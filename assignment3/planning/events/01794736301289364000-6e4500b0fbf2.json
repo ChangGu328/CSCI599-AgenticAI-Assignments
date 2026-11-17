@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-offline-checks-20261115.json",
+      "sha256": "4b67011740857d3f7c10f7ca31c46a8d1e6f3a4f54e721aa97ddf32744cfadc8"
+    }
+  ],
+  "git_commit": "69050236cb286a9a9dfd864b6e1bc747bcf9b24f",
+  "id": "01794736301289364000-6e4500b0fbf2",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M7 offline checks: ruff, format, mypy, pytest (2993 passed, 9 skipped) at b237542 and unittest (3002 tests OK) at the freeze commit; README tests after the edit; Gitleaks over history, tree and the Cloud Build upload set clean; secret-value scan 0 hits; 20 changed files ASCII",
+  "timestamp_utc": "2026-11-15T09:51:41.289382+00:00"
+}

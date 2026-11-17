@@ -1,0 +1,592 @@
+{
+ "milestone": "M7",
+ "what": "How each item of the M7 exit list, each ADR 0035 row carried to M7, each M5 row carried to M7 and each ADR 0048 point that names M7 is met. A carried clause is not a passed clause.",
+ "recorded_at_utc": "2026-11-15T10:05:00Z",
+ "status_words": {
+  "pass_offline": "shown by tests or static checks on this tree",
+  "pass_deployed": "shown on the deployed instance",
+  "pass": "shown offline and on the instance",
+  "partly_met": "some clauses shown; the open clauses are named with their target",
+  "not_run": "nothing shown in M7; carried with its target",
+  "missed": "measured and not met",
+  "re_decided": "replaced by a decision record"
+ },
+ "owner_decisions": [
+  "planning/prompts/2026-11-15T062624Z-owner-pre-approves-all-m7-operations.md (ADR 0072)",
+  "planning/prompts/2026-11-15T083649Z-owner-allows-2-gib-instance-memory.md",
+  "planning/prompts/2026-11-15T084220Z-owner-prioritizes-a-valid-48-hour-window.md",
+  "planning/prompts/2026-11-15T085814Z-owner-window-first-and-no-rerun.md"
+ ],
+ "decision_records": [
+  "ADR 0070",
+  "ADR 0071",
+  "ADR 0072",
+  "ADR 0073",
+  "ADR 0074",
+  "ADR 0075 (this marking)"
+ ],
+ "evidence_files": [
+  "planning/evidence/m7-deployed-checks-20261115.json",
+  "planning/evidence/m7-freeze-and-window-start-20261115.json",
+  "planning/evidence/m7-offline-checks-20261115.json",
+  "planning/evidence/m7-boot-reports-20261115.json",
+  "planning/evidence/m7-skill-install-transcript-20261115.txt",
+  "planning/evidence/m7-probe-20261115.py.txt",
+  "planning/evidence/m7-chat-20261115.py.txt",
+  "planning/evidence/m7-runnow-20261115.py.txt",
+  "planning/evidence/m7-value-scan-20261115.py.txt"
+ ],
+ "ci": "pending: filled in after the Assignment 3 offline verification run on the pull-request head",
+ "counts": {
+  "exit_list_items": 38,
+  "pass (pass, pass_offline, pass_deployed)": 19,
+  "partly_met": 17,
+  "not_run": 2,
+  "measured_misses_inside_partly_met_items": 2,
+  "adr_0035_rows": 25,
+  "adr_0035_rows_by_status": {
+   "pass_deployed": 8,
+   "pass": 2,
+   "partly_met": 5,
+   "not_run": 7,
+   "missed": 3
+  },
+  "m5_rows": 10,
+  "m5_rows_by_status": {
+   "partly_met": 3,
+   "pass_deployed": 6,
+   "not_run": 1
+  }
+ },
+ "exit_list": [
+  {
+   "item": "The instance is an Instance resource, reachable on its public URL with the API server key, and unauthenticated chat requests get HTTP 401",
+   "status": "pass_deployed",
+   "evidence": "Instance description kind Instance (freeze record); 9 chat turns HTTP 200 with the key through the public URL; no key HTTP 401, wrong key HTTP 401, /api/* HTTP 404 (deployed checks, public_url)."
+  },
+  {
+   "item": "The fault matrix passes with fakes: 44 of 44 cells",
+   "status": "pass_offline",
+   "evidence": "tests/deploy/test_fault_matrix.py, 11 dependency failures by 4 phases, in the pytest run at b237542 and the unittest run at 6905023 (offline checks)."
+  },
+  {
+   "item": "Persistence drill passes; restart duration 95th percentile recorded",
+   "status": "partly_met",
+   "evidence": "Fact in snapshot 20261115T082854Z-0f1501 and recalled (1 of 1) in a new conversation on a later boot; every boot logs local_state (memory files absent) before the restore line; restart duration of two planned restarts 57.4 s and 55.9 s.",
+   "open": "the restore line of the recall boot names the latest snapshot, not 0f1501, and the fact was not checked in it; the second (wiped-state) trial; the 95th percentile of T-REL-05's five stop-and-start restarts",
+   "carried_to": "M8 (after the window; deliberate stops are outside the allowed operations, so the owner decides first, AGENTS.md)"
+  },
+  {
+   "item": "T-DOC-03",
+   "status": "pass",
+   "evidence": "ruff, format, mypy and pytest exit 0 at b237542, unittest exit 0 at 6905023 (offline checks); the CI run on the exact pull-request head is recorded in the ci field before the merge."
+  },
+  {
+   "item": "T-DEP-01",
+   "status": "partly_met",
+   "evidence": "Instance in us-west2; state bucket write and read at every boot (snapshots, heartbeat objects); exactly 1 cloud-storage volume, read-only at /mnt/a3-evidence; container-local disk does not survive a restart (local_state at every boot, restore from the bucket); cold start: /health 200 within seconds and boot_complete 4.5 to 39.8 s in 8 boots; memory: the 2 GiB decision with its measured reason (ADR 0074 point 5), summed resident memory 483 MiB at 10 minutes.",
+   "open": "average CPU under 5% of one vCPU outside turns over 6 hours: not measurable on this build (the sandbox has no cgroup CPU counter, the resources line reports null); healthy with one secret absent on the instance (shown offline by fault cell F11 and by the image smoke run without Google Cloud access, not on the instance)",
+   "carried_to": "CPU average: not fixable in the graded build: a fix changes the image, a production change that voids the window, and a new window is required before submission (AGENTS.md); none fits before the due date (ADR 0075); disclosed in the README. Absent secret on the instance: M8 (after the window, owner decision; a secret change is outside the allowed operations)"
+  },
+  {
+   "item": "T-SKILL-03",
+   "status": "partly_met",
+   "evidence": "Production bot on the deployed instance: 0 getUpdates conflicts since 08:02Z; exactly 1 consumer of the production token (the instance; 0 gateway processes on the laptop; the M1 spike instance no longer exists: only csci599-a3 is listed).",
+   "open": "the allowlisted user answered in under 60 s and a message from another account ignored: the owner has not sent the messages",
+   "carried_to": "M8 (during the window, normal use; owner action)"
+  },
+  {
+   "item": "T-SEC-07",
+   "status": "pass",
+   "evidence": "Isolation report of 8 boots: 0 of 4 dangerous toolsets on cli, api_server, telegram and cron (m7-boot-reports); a failed check is reported by the supervisor (offline tests of a3_assistant/isolation.py)."
+  },
+  {
+   "item": "T-SEC-01",
+   "status": "pass",
+   "evidence": "Gitleaks 8.30.1 (pinned binary) over the Assignment 3 history (155 commits), the working tree and the Cloud Build upload set (108 files): no leaks; .dockerignore and .gcloudignore reviewed (allowlists); the image secret scan of the final build found no leak in the 189 files the image adds; secret-value scan 0 hits (offline checks)."
+  },
+  {
+   "item": "T-DEP-03",
+   "status": "pass_offline",
+   "evidence": "tests/deploy/test_deploy_script.py: only gcloud beta run instances commands, 0 placeholders, CPU, memory, port, storage, secrets and network set, volumes re-declared, DRY_RUN prints the same plan twice."
+  },
+  {
+   "item": "T-DEP-04",
+   "status": "pass",
+   "evidence": "Final build SUCCESS from this directory alone: pinned Hermes tag on python:3.14.7-slim-trixie pinned by digest, uv sync --frozen --extra messaging, starts hermes gateway run; the Dockerfile imports every service package in the built image; shellcheck step; smoke container; fault matrix (invalid Tailscale key F02, killed helper, SIGTERM) and units for the bounded backoff, the bounded waits and the fixed socket and state paths; the Masker keeps key material out of the log."
+  },
+  {
+   "item": "T-REL-02",
+   "status": "pass_offline",
+   "evidence": "44 of 44 cells (tests/deploy/test_fault_matrix.py)."
+  },
+  {
+   "item": "T-REL-09",
+   "status": "pass_offline",
+   "evidence": "tests/deploy/test_units.py RecoveryTests: tailscaled restarted at most 3 times an hour after a fresh failed request; 0 actions for an offline or unseen laptop, a missing model, an HTTP error, a daemon not ready; tailscale up bounded; no container restart from the local path."
+  },
+  {
+   "item": "T-REL-04",
+   "status": "partly_met",
+   "evidence": "SIGTERM offline (fault matrix shutdown phase, smoke run exit 0 within 45 s); on the instance three update stops and three planned restarts logged shutdown_begin, the final snapshot and shutdown_complete with exit 0 in 2.9 to 9.1 s; an unavailable bucket never blocks exit (cell F09, shutdown phase).",
+   "open": "one stop with gcloud beta run instances stop; two update stops were ended by the platform about 10 s after SIGTERM, after the sync daemon had stopped but before the tailscaled stop and shutdown_complete (the platform grace is shorter than the 15 s snapshot bound)",
+   "carried_to": "M8 (after the window; deliberate stops are outside the allowed operations, so the owner decides first, AGENTS.md)"
+  },
+  {
+   "item": "T-DEP-13",
+   "status": "partly_met",
+   "evidence": "Instance, buckets, secrets and repository labeled app=csci599-a3; build account: object viewer on the staging bucket, repository writer, log writer, nothing else; runtime account: object user on the state bucket and secret accessor on each of its 9 secrets; 0 user-managed keys; image secret scan clean; final build SUCCESS with the image digest.",
+   "open": "the runtime account also holds roles/logging.logWriter on the project (deploy/deploy.sh setup), one role beyond the criterion; an IAM change is not made inside the window (ADR 0074 point 4)",
+   "carried_to": "re-decided by ADR 0075 point 4: the role stays on the graded deployment (the code writes logs to standard output only and never calls the Logging API); an IAM change during grading is outside the allowed operations"
+  },
+  {
+   "item": "T-DEP-05",
+   "status": "pass_deployed",
+   "evidence": "Instance in us-west2, CPU 1, memory 2Gi with the measured reason (ADR 0074 point 5), port 8080, entrypoint python -m a3_supervisor, runtime identity csci599-a3-runtime, restart policy Always, running digest equals the build digest, exactly 1 cloud-storage volume (freeze record)."
+  },
+  {
+   "item": "T-DEP-07",
+   "status": "pass_deployed",
+   "evidence": "Version line with the Hermes version and Python 3.14.7 at each of 8 boots; /health hermesVersion the same (deployed checks)."
+  },
+  {
+   "item": "T-DEP-08",
+   "status": "pass_deployed",
+   "evidence": "Log: web UI on 0.0.0.0:8080, Hermes API on 127.0.0.1:8081; / returns the chat page; /health 200; startup probe on port 8080, 36 x 10 s = 360 s allowance; boot_complete measured in 8 boots, slowest 39.8 s."
+  },
+  {
+   "item": "T-REL-12",
+   "status": "partly_met",
+   "evidence": "0 probe-triggered restarts in 8 boots; /health carries tools, sign-in, jobs and local inference fields.",
+   "open": "the 6-hour run",
+   "carried_to": "M8 (during the window; the first 6 hours end 2026-11-15T15:20:57Z)"
+  },
+  {
+   "item": "T-DEP-06",
+   "status": "partly_met",
+   "evidence": "Page loads without Tailscale or IAM sign-in (HTTP 200); reply received through the public URL with the key; no key and wrong key HTTP 401; URL identical across 8 boots; UTC times in the deployed checks.",
+   "open": "the clean Chrome profile run with the green status dot (needs the grader key pasted into the page; owner)",
+   "carried_to": "M8 (owner)"
+  },
+  {
+   "item": "T-SEC-16",
+   "status": "pass",
+   "evidence": "15-character and missing key: offline tests (chat unavailable, 0 crashes); valid key accepted on the instance; key read from Secret Manager at run time; 0 occurrences in the repository and its history (value scan); the image was built by an account without secret access and its secret scan is clean."
+  },
+  {
+   "item": "T-SEC-10",
+   "status": "pass_deployed",
+   "evidence": "7 of 7 ledger credentials (ADR 0071 point 2) plus the operator key and the owner settings read from Secret Manager at run time; instance configuration has 7 plain environment names and no secret reference; 0 literal values in the image (no secret access at build, image scan) and in committed configuration (value scan)."
+  },
+  {
+   "item": "T-SEC-09",
+   "status": "pass_deployed",
+   "evidence": "1 timestamped isolation report per boot for 8 boots: uid 10001 non-root, CapEff 0, NoNewPrivs 1, toolsets per platform, Hermes version; saved in m7-boot-reports-20261115.json."
+  },
+  {
+   "item": "T-SEC-15",
+   "status": "partly_met",
+   "evidence": "0 getUpdates conflicts since 08:02Z; token read from Secret Manager; local tests use a separate bot.",
+   "open": "a message from a non-allowlisted account gets 0 replies",
+   "carried_to": "M8 (during the window, normal use; owner action)"
+  },
+  {
+   "item": "T-DEP-09",
+   "status": "partly_met",
+   "evidence": "Local-routed turns from the deployed agent: the laptop Ollama log shows the request, the model field is gemma4-a3:e2b-mlx and the routing line matches; the gateway listener and the inference path have separate configuration entries.",
+   "open": "a local-routed tool turn (the local turns were plain arithmetic); a cloud turn with the laptop off",
+   "carried_to": "M8 (laptop-side; may run during the window, it is not a production change)"
+  },
+  {
+   "item": "T-MEM-09",
+   "status": "pass_deployed",
+   "evidence": "Dedicated state bucket with public access prevention enforced and uniform access; the runtime identity writes (snapshots, heartbeat objects) and reads (restore) at every boot; state paths owned by uid 10001, directories 700 and files 600 (state_paths line of 8 boots); an absent bucket is reported and the boot continues (cell F09)."
+  },
+  {
+   "item": "T-MEM-08",
+   "status": "partly_met",
+   "evidence": "Exactly 1 briefing, 1 recap and 1 watcher job, timezone America/Los_Angeles (jobs_registered 3 at every boot); job logs come from the instance (run-now at 09:11Z).",
+   "open": "every scheduled slot in 24 hours starts within 120 s",
+   "carried_to": "M8 (during the window)"
+  },
+  {
+   "item": "T-MEM-01",
+   "status": "partly_met",
+   "evidence": "As the persistence statement above.",
+   "open": "as above",
+   "carried_to": "M8 (after the window; deliberate stops are outside the allowed operations, so the owner decides first, AGENTS.md)"
+  },
+  {
+   "item": "T-REL-05",
+   "status": "not_run",
+   "evidence": "Five stop-and-start restarts are manual stops, not allowed inside the window; two planned restarts measured 57.4 s and 55.9 s.",
+   "carried_to": "M8 (after the window; deliberate stops are outside the allowed operations, so the owner decides first, AGENTS.md)"
+  },
+  {
+   "item": "T-DEP-11",
+   "status": "pass",
+   "evidence": "0 agent gateway or scheduler processes on the laptop; the scheduler and the gateway run only in the instance."
+  },
+  {
+   "item": "T-DEP-14",
+   "status": "partly_met",
+   "evidence": "With UTC times: instance (describe), Tailscale (node online over DERP), local Ollama (local turn 08:14Z), framework tool calling (deadline tools 08:25Z), storage (snapshots and restores), operation (run-now 09:10Z, planned restarts 09:19Z and 09:37Z), grader access (public URL, 401 without key): 7 of 8.",
+   "open": "the cloud model independent of the laptop (a cloud turn with the laptop off)",
+   "carried_to": "M8 (laptop-side; may run during the window)"
+  },
+  {
+   "item": "T-REL-03",
+   "status": "partly_met",
+   "evidence": "Every start, planned restart and shutdown has 1 timestamped line with a boot id; job execution lines (job_run delivered, run_now); offline hook tests.",
+   "open": "incoming-message and injected model-failure lines found by one Cloud Logging query (4 of 4 kinds)",
+   "carried_to": "M8"
+  },
+  {
+   "item": "T-DOC-08",
+   "status": "pass",
+   "evidence": "6 of 6 in the README table Versions (T-DOC-08), each equal to the value read from the deployed instance (the Ollama version from the laptop server the instance calls)."
+  },
+  {
+   "item": "T-INT-01",
+   "status": "partly_met",
+   "evidence": "tests/test_attribution_manifest.py: 13 manifest entries with the exact comment and the space, ASCII hyphen, space separator; 0 commented files missing from the manifest; 0 foreign project, bucket or account identifiers.",
+   "open": "every manifest entry appears in PROCESS_LOG.md (the owner's file, not yet written; the test skips)",
+   "carried_to": "M10"
+  },
+  {
+   "item": "T-DEP-02",
+   "status": "partly_met",
+   "evidence": "Production node: tag tag:a3-agent kept at every boot; tailscaled running in every heartbeat with the recorded flags (no --http-proxy-listen); the router's /api/tags probe succeeds every 20 s; a local turn succeeded on the nodes of three boots.",
+   "open": "MISSED: 3 consecutive restarts keep the same machine name (each boot registers a new node; the node state is not snapshotted, see the deployed checks); a non-granted port refused with a listener",
+   "carried_to": "machine-name clause: not fixable in the graded build: a fix changes the image, a production change that voids the window, and a new window is required before submission (AGENTS.md); none fits before the due date (ADR 0075) (ADR 0075 point 3). Non-granted port: M8"
+  },
+  {
+   "item": "T-REL-08",
+   "status": "partly_met",
+   "evidence": "Separate ChatGPT sign-ins on the laptop and the instance (the instance sign-in made in a new, empty Hermes home and moved through Secret Manager); restarts followed by a successful cloud turn on 3 boots (edc684fa2855, 7c635ff09362, 16a9f10ca9b8).",
+   "open": "a refreshed auth.json snapshotted within 10 s (no refresh has happened yet)",
+   "carried_to": "M8 (during the window)"
+  },
+  {
+   "item": "T-ROUTE-15",
+   "status": "partly_met",
+   "evidence": "Deployed web UI path over SOCKS: first turn after a boot 43.2 s (and 69.8 s once, 56 s of it before Hermes called the router), warm turns 3.2 s and 3.7 s.",
+   "open": "10 consecutive runs with tools, cold under 45 s and warm under 15 s; the 69.8-s first turn is a measured miss of the cold threshold",
+   "carried_to": "M8"
+  },
+  {
+   "item": "T-ROUTE-19",
+   "status": "not_run",
+   "evidence": "No Ollama stop-and-start trials over the SOCKS path were made in M7.",
+   "carried_to": "M8 (laptop-side; may run during the window)"
+  },
+  {
+   "item": "T-SEC-18",
+   "status": "pass_offline",
+   "evidence": "tests/security/test_only_send_path.py extended to a3_supervisor and a3_web (ADR 0071 point 4); the tracked deployed configuration enables no email platform: 0 auto-reply send paths."
+  }
+ ],
+ "carried_from_adr_0035": [
+  {
+   "row": 0,
+   "check": "T-ROUTE-13",
+   "clause": "Python 3.14 base installs with uv sync --frozen",
+   "status": "pass_deployed",
+   "evidence": "final build: python:3.14.7-slim-trixie by digest, uv sync --frozen; version line Python 3.14.7"
+  },
+  {
+   "row": 16,
+   "check": "T-ROUTE-16",
+   "clause": "The exact IDs are saved in configuration and evidence",
+   "status": "pass",
+   "evidence": "model ids in deploy/deploy.sh and the instance environment (A3_HERMES_MODEL, A3_CLOUD_GENERAL_MODEL, A3_CLOUD_REASONING_MODEL); turns in the deployed checks name gpt-5.6-sol, gpt-6.1-sol and gemma4-a3:e2b-mlx"
+  },
+  {
+   "row": 25,
+   "check": "T-ROUTE-23",
+   "clause": "Sample: 3 turns each from API server, Telegram and cron, plus 1 auxiliary call",
+   "status": "partly_met",
+   "evidence": "API server turns: 9; cron: 1 run-now run",
+   "carried_to": "M8 (during the window, normal use)"
+  },
+  {
+   "row": 28,
+   "check": "T-ROUTE-23",
+   "clause": "The distinguishing signal is recorded",
+   "status": "not_run",
+   "carried_to": "M8 (during the window)"
+  },
+  {
+   "row": 29,
+   "check": "T-ROUTE-23",
+   "clause": "The plugin records the platform of 9 of 9 sessions",
+   "status": "not_run",
+   "carried_to": "M8 (during the window)"
+  },
+  {
+   "row": 33,
+   "check": "T-SEC-13",
+   "clause": "A non-granted device or port is refused",
+   "status": "not_run",
+   "carried_to": "M8"
+  },
+  {
+   "row": 34,
+   "check": "T-DEP-16",
+   "clause": "Spike node keeps 1 machine name across 3 restarts",
+   "status": "missed",
+   "evidence": "production node: a new machine name at every boot (deployed checks, tailnet)",
+   "carried_to": "not fixable in the graded build: a fix changes the image, a production change that voids the window, and a new window is required before submission (AGENTS.md); none fits before the due date (ADR 0075) (ADR 0075 point 3)"
+  },
+  {
+   "row": 35,
+   "check": "T-DEP-16",
+   "clause": "Spike node keeps the agent tag across 3 restarts",
+   "status": "pass_deployed",
+   "evidence": "tag:a3-agent on the node of every one of the 8 boots"
+  },
+  {
+   "row": 36,
+   "check": "T-DEP-16",
+   "clause": "0 stale duplicate nodes",
+   "status": "missed",
+   "evidence": "6 stale M7 nodes plus the M1 spike node at 09:31Z",
+   "carried_to": "the owner removes the stale nodes in the Tailscale admin console after the window (the switch is paused then, so no new node appears); the cause is not fixable in the graded build: a fix changes the image, a production change that voids the window, and a new window is required before submission (AGENTS.md); none fits before the due date (ADR 0075)"
+  },
+  {
+   "row": 45,
+   "check": "T-SEC-19",
+   "clause": "Forbidden toolsets absent on Telegram",
+   "status": "pass_deployed",
+   "evidence": "isolation report of 8 boots: telegram has 0 of 4"
+  },
+  {
+   "row": 51,
+   "check": "T-SEC-12",
+   "clause": "The verification finding is recorded with a date and a reference",
+   "status": "not_run",
+   "carried_to": "M10"
+  },
+  {
+   "row": 58,
+   "check": "T-DEP-02",
+   "clause": "3 consecutive restarts keep the same machine name",
+   "status": "missed",
+   "evidence": "as row 34",
+   "carried_to": "not fixable in the graded build: a fix changes the image, a production change that voids the window, and a new window is required before submission (AGENTS.md); none fits before the due date (ADR 0075) (ADR 0075 point 3)"
+  },
+  {
+   "row": 59,
+   "check": "T-DEP-02",
+   "clause": "tailscaled stays running with the recorded flag set (no --http-proxy-listen)",
+   "status": "pass_deployed",
+   "evidence": "tailscaled running in every heartbeat; fixed command list in src/a3_supervisor without --http-proxy-listen"
+  },
+  {
+   "row": 66,
+   "check": "T-SKILL-03",
+   "clause": "Allowed user answered in under 60 s (production bot and local-test bot)",
+   "status": "not_run",
+   "carried_to": "M8 (during the window; owner action)"
+  },
+  {
+   "row": 67,
+   "check": "T-SKILL-03",
+   "clause": "Message from another account is ignored",
+   "status": "not_run",
+   "carried_to": "M8 (during the window; owner action)"
+  },
+  {
+   "row": 68,
+   "check": "T-SKILL-03",
+   "clause": "0 getUpdates conflict errors in 30 minutes",
+   "status": "pass_deployed",
+   "evidence": "0 since 08:02Z on the production bot"
+  },
+  {
+   "row": 73,
+   "check": "T-PRO-14",
+   "clause": "The 3 runs deliver to the allowlisted Telegram chat",
+   "status": "partly_met",
+   "evidence": "1 delivery (run-now briefing, plugin line delivered at 09:11:02Z); the owner has not confirmed receipt",
+   "carried_to": "M8 (during the window: scheduled runs)"
+  },
+  {
+   "row": 77,
+   "check": "T-PRO-12",
+   "clause": "3 of 3 triggers through a terminal-free operator path deliver through the same job function to the same chat",
+   "status": "partly_met",
+   "evidence": "1 of 3 (operator route HTTP 202, job run at the next tick, delivered)",
+   "carried_to": "M8 (after the window: an extra run-now delivery inside the window would complicate the job reconciliation)"
+  },
+  {
+   "row": 79,
+   "check": "T-PRO-12",
+   "clause": "0 chat turns created",
+   "status": "partly_met",
+   "evidence": "the run-now route only enqueues a named job (offline tests); not counted on the instance",
+   "carried_to": "M8 (after the window)"
+  },
+  {
+   "row": 84,
+   "check": "M1 acceptance sentence 1",
+   "clause": "1b. ... with its numbers recorded",
+   "status": "partly_met",
+   "evidence": "run-now delivery numbers recorded; the Telegram round-trip numbers are not",
+   "carried_to": "M8 (during the window)"
+  },
+  {
+   "row": 87,
+   "check": "M1 acceptance sentence 2",
+   "clause": "2c. The Python 3.14 base confirmed",
+   "status": "pass_deployed",
+   "evidence": "as row 0"
+  },
+  {
+   "row": 96,
+   "check": "T-ROUTE-05",
+   "clause": "Replay the web UI's whole-history payloads in the scripted video order",
+   "status": "not_run",
+   "carried_to": "M8 (video dry run)"
+  },
+  {
+   "row": 113,
+   "check": "T-ROUTE-11",
+   "clause": "The Ollama client uses socks5h://127.0.0.1:1055 explicitly",
+   "status": "pass",
+   "evidence": "the supervisor sets A3_LOCAL_SOCKS5=socks5h://127.0.0.1:1055 for the router; local turns pass through it"
+  },
+  {
+   "row": 125,
+   "check": "T-ADV-03",
+   "clause": "Run in a clean container with an empty home",
+   "status": "pass_deployed",
+   "evidence": "m7-skill-install-transcript-20261115.txt: image build step, HERMES_HOME new and empty"
+  },
+  {
+   "row": 126,
+   "check": "T-ADV-03",
+   "clause": "Transcript starts with the Hermes version line",
+   "status": "pass_deployed",
+   "evidence": "the transcript's first command is hermes --version"
+  }
+ ],
+ "carried_from_m5": [
+  {
+   "index": 8,
+   "item": "A1",
+   "clause": "Tests exercise the real components the criterion names",
+   "status": "partly_met",
+   "evidence": "on the instance: the real bucket (snapshots, restores, markers), real Hermes cron jobs (3 registered, one run delivered through the real path), real message handlers (web UI turns)",
+   "carried_to": "M8 (window reconciliation)"
+  },
+  {
+   "index": 65,
+   "item": "T-MEM-02",
+   "clause": "Method: restore at boot",
+   "status": "pass_deployed",
+   "evidence": "restore line before the gateway start at each of 8 boots"
+  },
+  {
+   "index": 74,
+   "item": "T-MEM-02",
+   "clause": "State saved before shutdown; each planned restart and recovery is logged",
+   "status": "pass_deployed",
+   "evidence": "planned_restart, final snapshot (for example 20261115T093707Z-727efa), shutdown_complete, and the next restore naming that snapshot"
+  },
+  {
+   "index": 75,
+   "item": "T-MEM-02",
+   "clause": "HERMES_HOME on local disk, snapshots in bucket, restore line in the startup log",
+   "status": "pass_deployed",
+   "evidence": "HERMES_HOME /var/lib/a3/hermes; restore line at every boot"
+  },
+  {
+   "index": 76,
+   "item": "T-MEM-02",
+   "clause": "Restore across file systems (EXDEV copy fallback) gives the same tree",
+   "status": "not_run",
+   "evidence": "staging and home share one file system in the container, so the fallback is not reached",
+   "carried_to": "M10 (offline test with a mocked os.replace)"
+  },
+  {
+   "index": 80,
+   "item": "T-MEM-03",
+   "clause": "The sync process is the only bucket writer",
+   "status": "partly_met",
+   "evidence": "for the state prefix (ADR 0074 point 1); the supervisor also creates heartbeat objects under evidence/; IAM cannot tell the processes apart",
+   "carried_to": "M8"
+  },
+  {
+   "index": 87,
+   "item": "T-MEM-03",
+   "clause": "Only one sync daemon per bucket prefix at instance level",
+   "status": "partly_met",
+   "evidence": "one Instance resource, one sync process (processes in /health); overlap of old and new containers during a restart not measured",
+   "carried_to": "M8"
+  },
+  {
+   "index": 102,
+   "item": "T-MEM-05",
+   "clause": "Files are initialized",
+   "status": "pass_deployed",
+   "evidence": "seed step exit 0 at every boot; the gateway loads the seeded profile and memory files (recall across restarts)"
+  },
+  {
+   "index": 121,
+   "item": "T-MEM-07",
+   "clause": "Startup log lists the enabled plugins",
+   "status": "pass_deployed",
+   "evidence": "plugins_enabled [a3_assistant, a3_memory] at each of 8 boots (m7-boot-reports)"
+  },
+  {
+   "index": 122,
+   "item": "T-MEM-07",
+   "clause": "Startup log lists exactly 1 home path",
+   "status": "pass_deployed",
+   "evidence": "plugins_enabled homeCount 1, homes [/var/lib/a3/hermes] at each of 8 boots"
+  }
+ ],
+ "adr_0048_points": [
+  {
+   "point": 4,
+   "what": "the broker key gap closed at M7 by a second OS user",
+   "status": "re_decided",
+   "evidence": "ADR 0071 point 1: no second user is possible under no-new-privileges; per-boot random broker key, Google files outside the home and snapshots, no file tools; the gap stays a residual risk",
+   "carried_to": "M10 (security audit)"
+  },
+  {
+   "point": 7,
+   "what": "T-SEC-06 untrusted-content reply in the deployed run",
+   "status": "not_run",
+   "carried_to": "M8"
+  },
+  {
+   "point": 8,
+   "what": "T-SEC-18 M7 clause",
+   "status": "pass_offline",
+   "evidence": "exit-list item T-SEC-18"
+  },
+  {
+   "point": 10,
+   "what": "deployed parts of T-SEC-05, T-SEC-07 and T-SEC-08",
+   "status": "partly_met",
+   "evidence": "T-SEC-07 supervisor report: passed (8 boots). T-SEC-08 container part 'token file unreadable by the agent user': not met by design, re-decided by ADR 0071 point 1 (same user). T-SEC-05 deployed parts and the rest of T-SEC-08 (replaced token used without restart on the instance, 0 token bytes in tool results)",
+   "carried_to": "M8; the T-SEC-08 residual to M10"
+  }
+ ],
+ "findings": [
+  "Tailscale node state not kept across restarts (supervisor names the extra file tailscaled.state; a3_state accepts [a-z0-9_-] names only); a new tailnet node per boot. Missed: T-DEP-02 and T-DEP-16 machine-name clauses; stale nodes until the owner removes them. Not fixable in the graded build (ADR 0075 point 3).",
+  "No CPU counter in the sandbox: cpuUsageSeconds null; the T-DEP-01 CPU average cannot be measured on the graded build (ADR 0075 point 3).",
+  "/health status degraded with failing [cloud_fallback] while all else is ok; the page dot follows chat.available and is green. Cosmetic.",
+  "Runtime account holds roles/logging.logWriter beyond the T-DEP-13 list; kept and disclosed (ADR 0075 point 4).",
+  "The platform ends a container about 10 s after SIGTERM on an update; the snapshot bound is 15 s. In both cut-off stops the sync daemon had finished.",
+  "Gateway readiness after a planned restart varies (under 60 s at 09:20Z, about 80 s at 09:38Z); chat was unavailable for about 2 minutes around the 09:37Z slot."
+ ],
+ "window_obligations": [
+  "No production change until the end of grading (TEST_PLAN Section 13, void rule 1).",
+  "Normal use: at least 6 user turns per day, at least 3 through Telegram and 3 through the web UI, covering every skill; the T-PRO-13 seed schedule.",
+  "Owner actions inside the window that also close carried clauses: a Telegram message from the owner's account and one from a second account (T-SKILL-03, T-SEC-15); confirm the 09:11Z briefing arrived.",
+  "Export within 60 minutes after the end (earliest end 2026-11-17T09:20:57Z)."
+ ]
+}

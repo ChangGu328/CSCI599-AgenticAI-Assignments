@@ -1,0 +1,71 @@
+{
+ "schema": "a3-attribution-manifest-v1",
+ "description": "Every file of this assignment that starts with an attribution line '# Adapted from <source> - <rationale>' (ADR 0025: space, ASCII hyphen, space). Checked by tests/test_attribution_manifest.py (T-INT-01). The Process Log lists the same files (owed at M10, written by the owner). A source may be written as a prefix of the address in the header.",
+ "entries": [
+  {
+   "path": "Dockerfile",
+   "source": "https://tailscale.com/docs/install/cloud/cloudrun; https://github.com/NousResearch/hermes-agent/blob/v0.22.7/Dockerfile",
+   "kind": "documentation; hermes"
+  },
+  {
+   "path": "a3_assistant/google_client.py",
+   "source": "https://developers.google.com/workspace/calendar/api/v3/reference; https://developers.google.com/workspace/gmail/api/reference/rest",
+   "kind": "documentation"
+  },
+  {
+   "path": "a3_assistant/search_tools.py",
+   "source": "https://docs.tavily.com/documentation/api-reference/endpoint/search",
+   "kind": "documentation"
+  },
+  {
+   "path": "a3_assistant/weather_tools.py",
+   "source": "https://open-meteo.com/en/docs",
+   "kind": "documentation"
+  },
+  {
+   "path": "a3_memory/sources.py",
+   "source": "https://github.com/NousResearch/hermes-agent/tree/v0.22.7",
+   "kind": "hermes"
+  },
+  {
+   "path": "planning/evidence/m1-cloud-spike-dockerfile-20261111.txt",
+   "source": "https://tailscale.com/docs/install/cloud/cloudrun",
+   "kind": "documentation"
+  },
+  {
+   "path": "src/a3_broker/google.py",
+   "source": "https://developers.google.com/identity/protocols/oauth2/web-server#offline; https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages",
+   "kind": "documentation"
+  },
+  {
+   "path": "src/a3_state/bucket.py",
+   "source": "https://cloud.google.com/storage/docs/json_api/v1",
+   "kind": "documentation"
+  },
+  {
+   "path": "src/a3_state/registration.py",
+   "source": "https://github.com/NousResearch/hermes-agent/blob/v0.22.7/cron/jobs.py",
+   "kind": "hermes"
+  },
+  {
+   "path": "src/a3_web/__init__.py",
+   "source": "Assignment3_local_Gemma_scripts.zip, Hermes/web_ui.py (CSCI 599 Assignment 3 local-Gemma handout, Part 1, 2026-11-06)",
+   "kind": "instructor"
+  },
+  {
+   "path": "src/a3_web/page.py",
+   "source": "Assignment3_local_Gemma_scripts.zip, Hermes/web_ui.py (CSCI 599 Assignment 3 local-Gemma handout, Part 1, 2026-11-06)",
+   "kind": "instructor"
+  },
+  {
+   "path": "src/a3_web/server.py",
+   "source": "Assignment3_local_Gemma_scripts.zip, Hermes/web_ui.py (CSCI 599 Assignment 3 local-Gemma handout, Part 1, 2026-11-06)",
+   "kind": "instructor"
+  },
+  {
+   "path": "tests/state/memory_writer.py",
+   "source": "https://github.com/NousResearch/hermes-agent/blob/v0.22.7/tools/memory_tool_store.py",
+   "kind": "hermes"
+  }
+ ]
+}

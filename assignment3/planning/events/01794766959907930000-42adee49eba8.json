@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-15T181721Z-owner-keep-window-and-finish-remaining-work.md",
+      "sha256": "39fad39d7b0e93235de335668e96df355c221b01b3dc1c8d0aec20c7eb4bfd5a"
+    }
+  ],
+  "git_commit": "15c8c2cb0fc4668b4b690b909943b5c424bc8660",
+  "id": "01794766959907930000-42adee49eba8",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner: keep the 48-hour window running and finish the remaining work of the assignment (M7 merge, M8 deployed acceptance, M9 window end and export, M10 documentation and submission package); owner-only actions stay the owner's; production-changing drills wait for the window end",
+  "timestamp_utc": "2026-11-15T18:22:39.907942+00:00"
+}

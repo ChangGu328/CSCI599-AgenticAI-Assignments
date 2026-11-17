@@ -1,0 +1,92 @@
+{
+ "schema": "a3-freeze-and-window-start-v1",
+ "title": "Frozen release candidate of M7 and the start of the 48-hour window",
+ "authority": [
+  "planning/prompts/2026-11-15T084220Z-owner-prioritizes-a-valid-48-hour-window.md",
+  "planning/prompts/2026-11-15T085814Z-owner-window-first-and-no-rerun.md",
+  "planning/decisions/0074-start-the-window-on-the-frozen-m7-candidate.md"
+ ],
+ "window": {
+  "start_utc": "2026-11-15T09:20:57Z",
+  "start_source": "date -u '+%Y-%m-%dT%H:%M:%SZ' run at the moment of start, after the switch and the probe were in place",
+  "earliest_end_utc": "2026-11-17T09:20:57Z",
+  "rules": "planning/TEST_PLAN.md Section 13 (acceptance test and void rule)",
+  "soak": "The first 6 hours of the window serve as the preliminary soak of T-MEM-15 (ADR 0074 point 3).",
+  "heartbeat": {
+   "interval_seconds": 60,
+   "log_kind": "heartbeat (component a3-supervisor)",
+   "bucket_objects": "gs://csci599-a3-state-<number>/evidence/heartbeat/<UTC date>/<UTC stamp>-<boot id>.json",
+   "gap_limit_normal_seconds": 180,
+   "gap_limit_planned_restart_seconds": 177,
+   "gap_limit_planned_restart_basis": "measured planned-restart duration 57.4 s (planned_restart line to boot_complete, one live sample at the 09:19:00Z slot) plus 120 s; the cap of 600 s is not reached. T-REL-05's five stop-and-start restarts were not run before the start (they are manual stops, not allowed inside the window); they are owed after the window."
+  },
+  "restart_switch": {
+   "object": "gs://csci599-a3-state-<number>/control/restart-cadence.json",
+   "value": {"enabled": true, "interval_minutes": 180, "offset_minutes": 37},
+   "written_utc": "2026-11-15T09:20:45Z",
+   "health_after": {"state": "enabled", "intervalMinutes": 180, "offsetMinutes": 37, "nextRestartUtc": "2026-11-15T09:37:00Z"},
+   "slots_utc": "00:37, 03:37, 06:37, 09:37, 12:37, 15:37, 18:37, 21:37"
+  },
+  "external_probe": {
+   "kind": "Cloud Monitoring uptime check",
+   "name": "csci599-a3-health",
+   "created_utc": "2026-11-15T09:20:46Z",
+   "target": "https://<instance host>/health",
+   "period_seconds": 60,
+   "timeout_seconds": 10,
+   "expected_status": 200,
+   "creates_chat_turns": false
+  }
+ },
+ "freeze": {
+  "freeze_commit": "6905023",
+  "image_source_commit": "ea440a929c8f24c93f0878638d99e3f5d8a383d2",
+  "image_inputs_unchanged_between_them": "git diff --stat ea440a9 6905023 over Dockerfile, src, a3_assistant, a3_memory, profile, skills, deploy/hermes and deploy/install-skill.sh is empty; 6905023 changes only deploy/deploy.sh (MEMORY 2Gi), a test of it and planning records",
+  "branch": "a3/m7-deploy",
+  "image_digest": "sha256:bbbe34dfee93183b88a413bfb7e89f8fd1788c130ef3f39910e20819aa4dbcaa",
+  "image": "us-west2-docker.pkg.dev/<project>/csci599-a3/a3@sha256:bbbe34dfee93183b88a413bfb7e89f8fd1788c130ef3f39910e20819aa4dbcaa",
+  "build_id_on_instance": "ea440a929c8f",
+  "lockfiles": [
+   {"path": "assignment3/uv.lock", "sha256": "56553b4b3063c3b2a863ef3b1703c5daf00be28e4f3a6b61a2df4a105c0e6ca5"},
+   {"path": "hermes-agent v0.22.7 uv.lock (inside the image at /opt/hermes)", "sha256": "e7314b3489730fd1832e53d79979bb01986246e657058766ed09372fb30fbf70"}
+  ],
+  "hermes": {"tag": "v0.22.7", "commit": "b200f5bc60e31588ba2cb60e288029c4a54ba5fa", "version_line_on_instance": "Hermes Agent v0.22.7 (2026.9.24) - upstream b200f5bc"},
+  "python": "3.14.7 (base python:3.14.7-slim-trixie pinned by digest)",
+  "public_skill": {"repository": "the public deadline-radar repository of ADR 0008 (address in planning/evidence/m3-skill-publication-20261111.json)", "commit": "8d86d7deb458652d7fbec7214393f36ca3b442a2", "head_at_freeze": "8d86d7deb458652d7fbec7214393f36ca3b442a2", "installed": "from the tap at build time (deploy/install-skill.sh)"},
+  "local_model": {"ollama_version": "0.40.16", "tag": "gemma4-a3:e2b-mlx"},
+  "instance_description": {
+   "kind": "Instance",
+   "name": "csci599-a3",
+   "region": "us-west2",
+   "resources": {"cpu": "1", "memory": "2Gi"},
+   "port": 8080,
+   "restartPolicy": "Always",
+   "serviceAccount": "csci599-a3-runtime@<project>.iam.gserviceaccount.com",
+   "volumes": [{"name": "a3-evidence", "type": "cloud-storage", "readOnly": true, "mountPath": "/mnt/a3-evidence"}],
+   "envNames": ["A3_BUILD_ID", "A3_CLOUD_GENERAL_MODEL", "A3_CLOUD_REASONING_MODEL", "A3_HERMES_MODEL", "A3_IMAGE_DIGEST", "A3_STATE_BUCKET", "A3_STATE_SHUTDOWN_TIMEOUT_SECONDS"],
+   "startupProbe": {"httpGet": {"path": "/health", "port": 8080}, "periodSeconds": 10, "timeoutSeconds": 5, "failureThreshold": 36},
+   "labels": {"app": "csci599-a3"},
+   "public": "no IAM check; chat requests without the key get HTTP 401",
+   "captured_utc": "2026-11-15T09:22Z"
+  },
+  "secrets": "nine csci599-a3-* secrets, each with one enabled version added by the owner between 07:39Z and 07:52Z; read at run time; no value appears here"
+ },
+ "pre_start_proofs_on_the_instance": [
+  "Planned restart through the switch: slot 09:19:00Z, planned_restart line 09:19:03.575Z, clean shutdown in 6.8 s with exit status 0, container back at 09:19:25Z, restore of the final shutdown snapshot 20261115T091905Z-033657 (16 files, 0 skipped), boot complete 09:20:01Z; heartbeat gap 58 s (09:19:03 -> 09:20:01); no manual action.",
+  "Run-now of a3-briefing through the operator route: HTTP 202 enqueued 09:10:19Z, job run and marker claimed at the next tick, plugin line job_run delivered (trigger run_now) 09:11:02Z.",
+  "Heartbeat: one log line and one create-only bucket object every 60 s, each with the boot id, the uptime and every dependency status.",
+  "Memory recall across restarts: a fact taught at 08:28Z (boot 7c635ff09362) and present in snapshot 20261115T082854Z-0f1501 was recalled in a new conversation at 09:07Z on boot 16a9f10ca9b8, after two redeploys.",
+  "Local and cloud turns through the public URL: local 108 in 43 s (first turn after a boot) and about 3 s warm, cloud 6.4 s; chat without a key or with a wrong key HTTP 401; /api/* not forwarded (HTTP 404)."
+ ],
+ "after_start_obligations": [
+  "No production change until the window ends and through grading: no deploy, no instance configuration change, no secret change other than re-authorization without restart, no change of skill content, cron definitions or persona files.",
+  "Allowed operations only (AGENTS.md): pausing or resuming the switch object, /health probes, starting an instance the platform left stopped (recorded as an incident), read-only inspection and export, normal use.",
+  "Normal use as Section 13 requires: at least 6 user turns per day (at least 3 through Telegram and 3 through the web UI, covering every skill) and the seed schedule of T-PRO-13.",
+  "Export within 60 minutes after the end, with the recorded bounds (T-MEM-12)."
+ ],
+ "limits": [
+  "One planned-restart sample measures the restart duration; T-REL-05's five stop-and-start restarts are owed after the window.",
+  "M8 is not complete at the start (ADR 0074).",
+  "The memory figure is the summed resident memory of the container's processes (no cgroup files in the sandbox), an upper bound."
+ ]
+}

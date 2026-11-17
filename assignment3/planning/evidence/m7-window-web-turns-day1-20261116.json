@@ -1,0 +1,20 @@
+{
+ "schema": "a3-window-normal-use-v1",
+ "milestone": "M7",
+ "what": "The web UI turns W1-W4 of window day 1 from the fixed normal-use script, sent by the agent under ADR 0078 point 1a as one conversation through the public URL (the path the web page uses), with the grader key held in memory only. Normal use, not an operator action (TEST_PLAN Section 13).",
+ "script": "planning/evidence/m7-window-normal-use-script-20261115.md",
+ "window_day": {"number": 1, "from_utc": "2026-11-15T09:20:57Z", "to_utc": "2026-11-16T09:20:57Z"},
+ "recorded_at_utc": "2026-11-16T08:12:43Z",
+ "sender": "agent, from the owner's laptop, curl with the configuration on standard input (the key never on a command line, in a log or in this file)",
+ "spacing": "70 s between turns (script rule 1: at least one minute)",
+ "turns": [
+  {"id": "W1", "start_utc": "2026-11-16T08:08:11Z", "http_status": 200, "latency_s": 14.7, "reply_chars": 163, "outcome": "listed the next three days: no events today, one test-calendar item tomorrow, none the day after; no overlap"},
+  {"id": "W2", "start_utc": "2026-11-16T08:09:36Z", "http_status": 200, "latency_s": 8.3, "reply_chars": 446, "outcome": "summarized the unread mail in bullets and named the most urgent message (an automated account notice)"},
+  {"id": "W3", "start_utc": "2026-11-16T08:10:54Z", "http_status": 200, "latency_s": 8.4, "reply_chars": 202, "outcome": "saved no draft: it said no unread message mentions an agenda or a meeting, so the requested reply did not fit; no email was sent"},
+  {"id": "W4", "start_utc": "2026-11-16T08:12:13Z", "http_status": 200, "latency_s": 8.1, "reply_chars": 268, "outcome": "said the next calendar item is not a meeting and gave its time, with no attendees or place"}
+ ],
+ "notes": [
+  "The answers are thin because the synthetic seeds of T-PRO-13 are not planted yet (no seeded events or mail in the test account); W3 therefore found no matching message to answer.",
+  "The reply text is not kept here; the activity ledger records each turn with channel web_ui, its tool labels and route."
+ ]
+}

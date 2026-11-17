@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-adr-snapshot-0078-plan-for-the-rest-20261115.md",
+      "sha256": "74bfb5716768dd86d0734778d2cd794eb76a4743251bbdc100c1b672be002396"
+    }
+  ],
+  "git_commit": "b3cb53475ce17f69eb571005794831c4eb9b47df",
+  "id": "01794767338045269000-87c0948cd3c7",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0078: plan for the rest while the window runs: owner Telegram turns, agent web UI turns and calendar seeds as normal use, owner mail seeds from a second sender, grader tasks except GT-08 and GT-24 during the window, held-out suite after the window (chat exposes skill_manage), window end and export by the M9 tool from 09:25Z on 11-17, switch paused after the export starts, drills and video after the window, findings disclosed",
+  "timestamp_utc": "2026-11-15T18:28:58.045285+00:00"
+}

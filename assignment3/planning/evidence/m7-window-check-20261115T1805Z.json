@@ -1,0 +1,70 @@
+{
+ "schema": "a3-window-check-v1",
+ "milestone": "M7",
+ "what": "Read-only check of the 48-hour window on the deployed instance, asked by the owner. Inputs: the instance description (conditions only), one /health reply, the heartbeat objects in the state bucket, Cloud Logging (supervisor, gateway, router, platform and request lines, Cloud Run audit lines) and the newest snapshot's ledger files (counts only; the ledger holds no message text). No operation changed the instance, its configuration, a secret, IAM, the switch or the bucket.",
+ "checked_between_utc": ["2026-11-15T18:03:01Z", "2026-11-15T18:12:30Z"],
+ "recorded_at_utc": "2026-11-15T18:21:26Z",
+ "window": {"start_utc": "2026-11-15T09:20:57Z", "earliest_end_utc": "2026-11-17T09:20:57Z"},
+ "verdict": "valid so far: no void condition of TEST_PLAN Section 13 observed",
+ "production_unchanged": {
+  "image_digest_in_every_heartbeat": "sha256:bbbe34dfee93183b88a413bfb7e89f8fd1788c130ef3f39910e20819aa4dbcaa (523 of 523 heartbeat lines)",
+  "build_id_in_every_heartbeat": "ea440a929c8f",
+  "cloud_run_audit_lines_since_09_15Z": "5, all system_event Instances.ReplaceInstance without a principal (09:19:34Z, 09:37:35Z, 12:38:10Z, 15:38:08Z, 17:13:55Z); no update, stop, start or deploy by any principal",
+  "restart_switch_object": "{\"enabled\": true, \"interval_minutes\": 180, \"offset_minutes\": 37} (unchanged)"
+ },
+ "heartbeat": {
+  "bucket_objects_since_start": 519,
+  "log_lines_since_start": 520,
+  "first_utc": "2026-11-15T09:21:01Z",
+  "largest_gaps_seconds": [
+   {"gap": 139, "from": "12:36:42Z", "to": "12:39:01Z", "kind": "planned restart slot 12:37Z", "limit": 177},
+   {"gap": 116, "from": "09:36:05Z", "to": "09:38:01Z", "kind": "planned restart slot 09:37Z", "limit": 177},
+   {"gap": 94, "from": "17:12:27Z", "to": "17:14:01Z", "kind": "platform-managed replacement (incident 3)", "limit": 180},
+   {"gap": 83, "from": "15:36:42Z", "to": "15:38:05Z", "kind": "planned restart slot 15:37Z", "limit": 177},
+   {"gap": 63, "from": "17:48:11Z", "to": "17:49:14Z", "kind": "normal operation", "limit": 180}
+  ],
+  "gaps_above_177_s": 0,
+  "gaps_above_180_s": 0,
+  "boots_in_order": ["c33ecb670cae", "981fdd1b8d14", "a2502538cf65", "8af5bc3b3ae6", "7742e88c60f1"],
+  "dependency_states": "ok in 512 of 520 heartbeat lines; the other 8 are the first one or two lines after a boot (telegram starting, unknown or degraded/connecting; once local_model and tailscale starting); cloud_fallback is not_built throughout",
+  "google_token_created_field": null
+ },
+ "planned_restarts": [
+  {"slot_utc": "2026-11-15T09:37:00Z", "restart_line_utc": "09:37:05Z", "shutdown_seconds": 6.732, "exit": 0, "restore_files": 16, "gateway_alignment_wait_s": 31.1, "boot_complete_utc": "09:38:01Z"},
+  {"slot_utc": "2026-11-15T12:37:00Z", "restart_line_utc": "12:37:41Z", "shutdown_seconds": 9.586, "exit": 0, "restore_files": 17, "gateway_alignment_wait_s": 54.1, "boot_complete_utc": "12:39:01Z"},
+  {"slot_utc": "2026-11-15T15:37:00Z", "restart_line_utc": "15:37:42Z", "shutdown_seconds": 6.767, "exit": 0, "restore_files": 17, "gateway_alignment_wait_s": 0, "boot_complete_utc": "15:38:05Z", "note": "tailscale backend NeedsLogin at boot; the supervisor's own recovery ran tailscale up; ok at 15:38:21Z"}
+ ],
+ "planned_restart_gap_model": "The restart starts at the heartbeat tick one interval after the last heartbeat; shutdown 7-10 s, container replacement 10-14 s and boot steps about 5 s follow, then the supervisor waits up to 60 s to start the gateway at second 1 of a minute. Observed gaps 83-139 s; with the measured step times the largest possible gap is about 150 s, so the 177 s limit holds unless the restart steps take about 30 s longer than measured.",
+ "incidents": [
+  {"id": 1, "utc": "2026-11-15T16:27:37Z to 16:28:01Z", "timezone": "UTC", "what": "Cloud Run task pausing and resuming for scheduled maintenance (platform system log)", "effect": "one external /health probe answered 499 at 16:27:42Z; no heartbeat gap above 63 s; no restart", "recovery": "automatic", "void": false},
+  {"id": 2, "utc": "2026-11-15T17:10:16Z to 17:10:40Z", "timezone": "UTC", "what": "Cloud Run task pausing and resuming for scheduled maintenance (platform system log)", "effect": "external /health probe 499 at 17:10:20Z and 500 'aborted after waiting too long for an available instance' at 17:10:42Z; tailscaled rebound its DERP connection", "recovery": "automatic", "void": false},
+  {"id": 3, "utc": "2026-11-15T17:13:26Z", "timezone": "UTC", "what": "platform-managed replacement: SIGTERM from the platform, clean shutdown in 6.607 s with exit 0 and a complete final snapshot, audit line Instances.ReplaceInstance (system_event, no principal) at 17:13:55Z, new boot 7742e88c60f1 complete at 17:14:01Z", "effect": "heartbeat gap 94 s (limit 180 s); chat unavailable for about 2 minutes; the watcher run fell from 17:15 to 17:16:05Z", "recovery": "automatic (restart policy), no operator action", "void": false},
+  {"id": 4, "utc": "2026-11-15T12:37:53Z to 12:37:54Z", "timezone": "UTC", "what": "external /health probe answered 500 'instance could not start successfully' while the planned restart of 12:37Z had the container down", "effect": "part of the planned restart gap", "recovery": "automatic", "void": false}
+ ],
+ "section_13_rule_for_incidents": "A platform-managed restart with automatic recovery is an incident, not a void condition; every incident is listed in the deployment evidence (T-DOC-07).",
+ "jobs": {
+  "a3_briefing": "1 scheduled run at 2026-11-15T16:00:14Z: outcome delivered, marker decision deliver, items 1, catchUp false; delivery ledger: briefing 16:00:14Z, delivery delivered 16:05:15Z",
+  "a3_briefing_run_now_before_the_window": "09:11:02Z run-now, delivery delivered 09:16:00Z (ledger)",
+  "a3_recap": "first slot 2026-11-16T02:00:00Z (18:00 America/Los_Angeles), not yet due",
+  "a3_watcher": "106 scheduled runs 09:21:22Z to 18:05:21Z, all outcome silent, catchUp false; intervals 226-351 s, the two longer ones span the 12:37Z planned restart (330 s) and the 17:13Z replacement (351 s)",
+  "duplicate_deliveries": 0,
+  "delivery_errors_in_logs": 0
+ },
+ "requests": {
+  "external_probe": "Cloud Monitoring uptime check on /health: 1947 HTTP 200 in the first 2000 request lines; non-200 answers 12:37:53Z 500, 12:37:54Z 500, 16:27:42Z 499, 17:10:20Z 499, 17:10:42Z 500",
+  "other_clients": "owner browser and agent probes; no 5xx"
+ },
+ "normal_use_ledger_counts": {
+  "source": "plugin-data/a3_assistant/ledger/activity-2026-11-15.jsonl of snapshot 20261115T181026Z (counts and labels only)",
+  "turns_since_window_start": {"web_ui": 3, "telegram": 7},
+  "turns_after_the_fixed_script_10_07_07Z": {"web_ui": 0, "telegram": 3, "tools_used_by_these_turns": "none (label conversation)"},
+  "remaining_for_day_1": "the scripted turns T1-T4 (Telegram) and W1-W4 (web UI) of planning/evidence/m7-window-normal-use-script-20261115.md before 2026-11-16T09:20:57Z"
+ },
+ "findings_not_fixable_on_the_graded_build": [
+  "Every job_run record is logged at Cloud Logging severity ERROR (107 of 107), because the supervisor gives a JSON line from a child's stderr without its own severity the level ERROR (src/a3_supervisor/logs.py); the records themselves say outcome delivered or silent with an empty error field.",
+  "The activity ledger labels the route of every turn cloud, including the 3 turns that the router served with the local model (09:50:51Z web UI privacy_sensitive, 10:06:13Z and 10:25:34Z Telegram simple_task, router route_result servedModel gemma4-a3:e2b-mlx); routing evidence must come from the router's route_result lines, and the recap's route counts undercount local turns. Cause not yet determined.",
+  "The Telegram adapter logs a failed sticky network path and re-walks its address list about once an hour (ConnectError), and reconnected once at 18:05:08Z; the telegram dependency stayed ok outside boots.",
+  "A new Cloud Run instance condition appeared after the replacement: Retry True, reason WaitingForOperation, 'System will retry after 30:00 from lastTransitionTime for polling interval', lastTransitionTime 2026-11-15T18:03:07Z; no effect seen (Running True, every dependency ok). Watch it at the next check."
+ ],
+ "not_checked": "the owner's Telegram chat (whether the 16:00Z briefing text arrived as expected); the second-account Telegram check; CPU (no counter on this build)"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-adr-snapshot-0075-carry-forward-open-m7-clauses-20261115.md",
+      "sha256": "5142cf032771f05f4536ff0cc2ef604dbc0f89308317cd1fecccd914f77a9883"
+    }
+  ],
+  "git_commit": "69050236cb286a9a9dfd864b6e1bc747bcf9b24f",
+  "id": "01794736274564751000-60e6e0cfe5cf",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0075: M7 is marked complete with carried clauses after CI on the pull-request head (19 of 38 exit items pass, 17 partly met, 2 not run); open clauses move unchanged to M8 and M10; the machine name across restarts and the 6-hour CPU average cannot be fixed on the graded build without voiding the window and are disclosed; the runtime log-writer role stays, disclosed; no agent run-now during the window; agent proposal adopted under ADR 0072",
+  "timestamp_utc": "2026-11-15T09:51:14.564767+00:00"
+}

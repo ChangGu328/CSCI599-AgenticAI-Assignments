@@ -1,0 +1,317 @@
+{
+ "schema": "a3-m7-deployed-checks-v1",
+ "milestone": "M7",
+ "recorded_at_utc": "2026-11-15T09:45:00Z",
+ "branch": "a3/m7-deploy",
+ "method": "Value-free gcloud describe and IAM queries, Cloud Logging reads of the instance's own JSON lines, curl requests to the public URL (the grader key read from Secret Manager into the probe process only, never printed), and the laptop's own Ollama log. Probe scripts: planning/evidence/m7-probe-20261115.py.txt, m7-chat-20261115.py.txt, m7-runnow-20261115.py.txt. Project id and number are written as <project> and <number>.",
+ "cloud_resources": {
+  "instance": "csci599-a3, kind Instance, us-west2, created 2026-11-15T08:02Z by gcloud beta run instances deploy (no service)",
+  "images": "us-west2-docker.pkg.dev/<project>/csci599-a3/a3, one tag per build; final digest sha256:bbbe34dfee93183b88a413bfb7e89f8fd1788c130ef3f39910e20819aa4dbcaa",
+  "buckets": [
+   "csci599-a3-state-<number> (M1; label app=csci599-a3 added)",
+   "csci599-a3-build-<number> (new; uniform access, public access prevention, 7-day delete rule, label app=csci599-a3)"
+  ],
+  "service_accounts": [
+   "csci599-a3-runtime (new)",
+   "csci599-a3-build (new)"
+  ],
+  "secrets": "nine csci599-a3-* secrets (label app=csci599-a3), values added by the owner",
+  "uptime_check": "csci599-a3-health (Cloud Monitoring, /health every 60 s)",
+  "builds": "eight Cloud Build runs; five failed at the shellcheck, smoke or image-scan step and were fixed before the next (uploads, smoke probe stdin, hub index cache, version stamp), three succeeded"
+ },
+ "identities": {
+  "runtime_project_roles": [
+   "roles/logging.logWriter"
+  ],
+  "runtime_state_bucket_role": "roles/storage.objectUser",
+  "runtime_secret_accessor_bindings": "9 of 9, one per csci599-a3 secret, no project-wide secret role",
+  "runtime_user_managed_keys": 0,
+  "build_project_roles": [
+   "roles/logging.logWriter"
+  ],
+  "build_staging_bucket_role": "roles/storage.objectViewer",
+  "build_repository_role": "roles/artifactregistry.writer",
+  "service_account_json_in_image": "none: the image secret scan of the final build found no leak, and no key file exists for either account"
+ },
+ "final_build": {
+  "id": "86c9de00-f955-497c-a881-c7be1354ebb2",
+  "source_commit": "ea440a929c8f24c93f0878638d99e3f5d8a383d2",
+  "status": "SUCCESS",
+  "steps": {
+   "shellcheck": "SUCCESS",
+   "build": "SUCCESS",
+   "smoke": "SUCCESS",
+   "image-files": "SUCCESS",
+   "image-secret-scan": "SUCCESS"
+  },
+  "facts": [
+   "linked SQLite 3.53.4 (the build fails below 3.51.3)",
+   "the custom skill installed from the public tap in a new, empty Hermes home; the transcript starts with the hermes --version line (build log step 1, deploy/install-skill.sh)",
+   "smoke container with no Google Cloud access: /health answered HTTP 200, chat without a server key HTTP 503 chat_unavailable, uid 10001, exit status 0 within 45 s of SIGTERM, one version line naming Hermes Agent v0.22.7",
+   "Gitleaks 8.30.1 over the 189 files the image adds: no leaks found"
+  ]
+ },
+ "public_url": {
+  "page": "HTTP 200 with the chat page title (every boot checked)",
+  "chat_without_key": 401,
+  "chat_with_wrong_key": 401,
+  "api_path_not_forwarded": 404,
+  "health": "HTTP 200 with one entry per dependency, chat.available, processes, restartSwitch, hermesVersion, buildId, bootId, resources"
+ },
+ "boots": [
+  {
+   "bootId": "edc684fa2855",
+   "startupUtc": "2026-11-15T08:02:37Z",
+   "bootCompleteSeconds": 23.5,
+   "gatewaySecondOfMinute": 1.0,
+   "isolationOk": true,
+   "authSeed": "seeded_from_secret",
+   "shutdown": "SIGTERM, 2.9 s, exit 0"
+  },
+  {
+   "bootId": "ad2e34f71fe3",
+   "startupUtc": "2026-11-15T08:11:27Z",
+   "bootCompleteSeconds": 33.8,
+   "gatewaySecondOfMinute": 1.0,
+   "isolationOk": true,
+   "authSeed": "kept_restored",
+   "shutdown": "SIGTERM, 9.1 s, exit 0"
+  },
+  {
+   "bootId": "7c635ff09362",
+   "startupUtc": "2026-11-15T08:23:21Z",
+   "bootCompleteSeconds": 39.5,
+   "gatewaySecondOfMinute": 1.0,
+   "isolationOk": true,
+   "authSeed": "kept_restored",
+   "shutdown": "SIGTERM, 6.9 s, exit 0"
+  },
+  {
+   "bootId": "436782aa2c27",
+   "startupUtc": "2026-11-15T08:35:46Z",
+   "bootCompleteSeconds": 14.5,
+   "gatewaySecondOfMinute": 1.0,
+   "isolationOk": true,
+   "authSeed": "kept_restored",
+   "shutdown": "SIGTERM; every helper stopped in 9.6 s, then the platform ended the container before the shutdown_complete line"
+  },
+  {
+   "bootId": "16a9f10ca9b8",
+   "startupUtc": "2026-11-15T09:05:00Z",
+   "bootCompleteSeconds": 4.5,
+   "gatewaySecondOfMinute": 4.6,
+   "isolationOk": true,
+   "authSeed": "kept_restored",
+   "shutdown": "SIGTERM for the memory update; helpers up to the sync daemon stopped in 7.0 s, then the platform ended the container before the tailscaled stop and the shutdown_complete line"
+  },
+  {
+   "bootId": "244209144fe6",
+   "startupUtc": "2026-11-15T09:08:21Z",
+   "bootCompleteSeconds": 39.8,
+   "gatewaySecondOfMinute": 1.0,
+   "isolationOk": true,
+   "authSeed": "kept_restored",
+   "shutdown": "planned restart, 6.8 s, exit 0"
+  },
+  {
+   "bootId": "c33ecb670cae",
+   "startupUtc": "2026-11-15T09:19:25Z",
+   "bootCompleteSeconds": 35.7,
+   "gatewaySecondOfMinute": 1.0,
+   "isolationOk": true,
+   "authSeed": "kept_restored",
+   "shutdown": "planned restart at the 09:37:00Z slot (inside the window): planned_restart 09:37:05.072Z, shutdown_complete 6.7 s, exit 0"
+  },
+  {
+   "bootId": "981fdd1b8d14",
+   "startupUtc": "2026-11-15T09:37:25Z",
+   "bootCompleteSeconds": 35.5,
+   "gatewaySecondOfMinute": 1.0,
+   "isolationOk": true,
+   "authSeed": "kept_restored",
+   "shutdown": "running (the window)"
+  }
+ ],
+ "per_boot_constants": {
+  "version_line": "Hermes Agent v0.22.7 (2026.9.24) - upstream b200f5bc (the separator is a non-ASCII middle dot in the log, shown here as a hyphen)",
+  "python": "3.14.7",
+  "isolation_report": "ok true, 0 findings, uid 10001, gid 10001, nonRoot true, CapEff 0000000000000000, NoNewPrivs 1, 0 of 4 dangerous toolsets on cli, api_server, telegram and cron, google_mode broker",
+  "plugins_enabled": [
+   "a3_assistant",
+   "a3_memory"
+  ],
+  "home_paths_logged": 1,
+  "jobs_registered": 3,
+  "web_ui": "listening 0.0.0.0:8080, Hermes API 127.0.0.1:8081",
+  "shutdown_order": "gateway, operator, broker, router, sync, tailscaled",
+  "platform_grace": "two update-triggered stops were ended about 10 s after SIGTERM; the planned restart exits by itself"
+ },
+ "turns": [
+  {
+   "utc": "2026-11-15T08:05:21Z",
+   "prompt": "What is 12 times 9?",
+   "status": 200,
+   "seconds": 67.9,
+   "routing": "local simple_task timed out after 60 s with no request at Ollama, then cloud gpt-5.6-sol (simple_task_local_unavailable); finding of ADR 0073 point 1"
+  },
+  {
+   "utc": "2026-11-15T08:06:29Z",
+   "prompt": "Explain step by step why the sky is blue.",
+   "status": 200,
+   "seconds": 5.9,
+   "routing": "cloud reasoning_heavy gpt-6.1-sol"
+  },
+  {
+   "utc": "2026-11-15T08:12:45Z",
+   "prompt": "What is 12 times 9?",
+   "status": 200,
+   "seconds": 69.8,
+   "routing": "after DERP: local simple_task gemma4-a3:e2b-mlx 5.3 s; the 56 s before the router were the first request after a restart"
+  },
+  {
+   "utc": "2026-11-15T08:14:37Z",
+   "prompt": "What is 15 minus 6?",
+   "status": 200,
+   "seconds": 3.2,
+   "routing": "local, warm"
+  },
+  {
+   "utc": "2026-11-15T08:25:29Z",
+   "prompt": "a synthetic project with a Friday due date",
+   "status": 200,
+   "seconds": 96.9,
+   "routing": "cloud; the deadline tools answered; finding of ADR 0073 point 4"
+  },
+  {
+   "utc": "2026-11-15T08:28:35Z",
+   "prompt": "save a synthetic fact (boat name) to long-term memory",
+   "status": 200,
+   "seconds": 8.2,
+   "memory": "USER.md in snapshot 20261115T082854Z-0f1501 holds the fact"
+  },
+  {
+   "utc": "2026-11-15T09:06:27Z",
+   "prompt": "What is 12 times 9?",
+   "status": 200,
+   "seconds": 43.2,
+   "routing": "local, first turn of boot 16a9f10ca9b8"
+  },
+  {
+   "utc": "2026-11-15T09:07:11Z",
+   "prompt": "Explain step by step why the sky is blue.",
+   "status": 200,
+   "seconds": 6.4,
+   "routing": "cloud"
+  },
+  {
+   "utc": "2026-11-15T09:07:17Z",
+   "prompt": "What is my favourite fictional research boat called?",
+   "status": 200,
+   "seconds": 3.7,
+   "reply": "Sandpiper.",
+   "memory": "new conversation on boot 16a9f10ca9b8, after the redeploys of 08:29Z and 08:58Z"
+  }
+ ],
+ "laptop": {
+  "ollama_version": "0.40.16",
+  "local_tag": "gemma4-a3:e2b-mlx",
+  "requests_seen": "the instance's /api/tags probes every 20 s through tailscale serve; POST /v1/responses at 00:13:46 local time after the DERP change (5.16 s)",
+  "agent_gateway_or_scheduler_processes": 0,
+  "note": "three orphaned test doubles of the fault-matrix test (fake_children.py, from an early failing run) and their helper processes were found and stopped before the count; the harness now stops the supervisor with SIGTERM"
+ },
+ "tailnet": {
+  "node": "csci599-a3, tag tag:a3-agent, online",
+  "path_before": "direct UDP (path size 1360), netcheck send errors with rebinds every 20 to 25 s; large requests lost",
+  "path_after": "DERP region lax (about 4 ms), TS_DEBUG_ALWAYS_USE_DERP set by the supervisor (ADR 0073)",
+  "finding_node_state_not_kept": {
+   "what": "The Tailscale node state is not carried across restarts, so each boot registers a new tailnet node. The tag is kept (tag:a3-agent on every node); the machine name is not.",
+   "cause": "The supervisor passes A3_STATE_EXTRA_FILES entry 'tailscaled.state=/var/lib/a3/tailscale/tailscaled.state'; src/a3_state/config.py accepts names matching [a-z0-9_-]{1,64}, so the entry is ignored. Every boot logs the settings problem 'A3_STATE_EXTRA_FILES: entry 1 is not name=/absolute/path; ignored' from both the restore and the sync daemon.",
+   "nodes_2026_11_15T09_31Z": "8 nodes named csci599-a3*: the M1 spike node (offline since 2026-11-11) and one node per M7 boot (csci599-a3, csci599-a3-1 to csci599-a3-6); 1 belongs to the running boot, the others are stale. Read with tailscale status on the laptop; counts only.",
+   "effect": "Local routing works on every new node (the laptop grants access by tag; local turns succeeded on the nodes of three different boots). Each planned restart adds one stale node (about 16 in the window).",
+   "missed_clauses": [
+    "T-DEP-02: 3 consecutive restarts keep the same machine name (ADR 0035 row 58)",
+    "T-DEP-16: the node keeps 1 machine name across 3 restarts; 0 stale duplicate nodes (ADR 0035 rows 34 and 36)"
+   ],
+   "fix": "Not fixed in the graded build: a fix changes the image, a production change that voids the window, and a new window is required before submission (AGENTS.md); none fits before the due date (ADR 0075). A later build would rename the entry to a name a3_state accepts (for example tailscaled-state) with a test that the supervisor's entries pass the a3_state name rule. The owner can remove the stale nodes in the Tailscale admin console; that is not a production change."
+  }
+ },
+ "run_now": {
+  "utc": "2026-11-15T09:10:18Z",
+  "job": "a3-briefing",
+  "status": 202,
+  "reply": "enqueued, trigger run_now",
+  "after": "job run at the next scheduler tick, marker claimed, plugin line job_run delivered (trigger run_now) at 09:11:02Z"
+ },
+ "planned_restart_test": {
+  "switch": {
+   "enabled": true,
+   "interval_minutes": 30,
+   "offset_minutes": 19
+  },
+  "slot_utc": "2026-11-15T09:19:00Z",
+  "planned_restart_line_utc": "2026-11-15T09:19:03.575Z",
+  "shutdown_seconds": 6.848,
+  "container_back_utc": "2026-11-15T09:19:25Z",
+  "restore": {
+   "outcome": "restored",
+   "snapshot_id": "20261115T091905Z-033657",
+   "files_restored": 16,
+   "skipped": 0
+  },
+  "boot_complete_utc": "2026-11-15T09:20:01Z",
+  "restart_duration_seconds": 57.4,
+  "heartbeat_gap_seconds": 58,
+  "manual_actions": 0
+ },
+ "persistence": {
+  "fact_snapshot": "20261115T082854Z-0f1501 (memories/USER.md holds the fact)",
+  "recall": "new conversation at 09:07:17Z on boot 16a9f10ca9b8: Sandpiper",
+  "local_state_wiped": "every boot starts from a new container file system; the restore line of each boot reports the restored snapshot",
+  "sign_in_state": "auth.json seeded once from the secret at the first boot, then kept_restored from the bucket at every later boot",
+  "local_state_line": "Each boot logs event local_state from a3_state_restore before the restore line: boot c33ecb670cae at 09:19:27.480Z bucket_configured true, memory_absent 2, memory_present 0, memory_older 0, memory_newer 0; the restore line that follows names snapshot 20261115T091905Z-033657 and 16 files. Boot 981fdd1b8d14 at 09:37:27.650Z: memory_absent 2, then snapshot 20261115T093707Z-727efa, 16 files."
+ },
+ "resources": {
+  "memory_after_three_turns": "summed resident memory 527 MiB at 2.4 minutes of uptime (no cgroup files in the sandbox); instance moved to 2 GiB (ADR 0074 point 5)",
+  "cpu_count_reported": 5,
+  "cpu_limit": 1,
+  "cpu": "cpuUsageSeconds is null on every resources and heartbeat line: the sandbox exposes no cgroup cpu.stat. The 6-hour CPU average of T-DEP-01 cannot be read from the instance with this build, and a fix changes the image, a production change that voids the window, and a new window is required before submission (AGENTS.md); none fits before the due date (ADR 0075).",
+  "memory_in_window": "Summed resident memory 506122240 bytes (483 MiB) at 10.6 minutes of boot c33ecb670cae (resources line 09:30:01Z); 504188928 bytes at 10.7 minutes of boot 244209144fe6."
+ },
+ "not_shown": [
+  "Telegram round trip with the owner's account and the non-allowlisted account (T-SKILL-03, T-SEC-15): owner messages not yet sent",
+  "the 6-hour CPU average of T-DEP-01: not measurable on the graded build (no cgroup CPU counter in the sandbox; ADR 0075); the memory part is met through the 2 GiB decision with its measured reason (ADR 0074 point 5)",
+  "T-DEP-02 and T-DEP-16 machine name across restarts and 0 stale nodes: missed (see tailnet.finding_node_state_not_kept)",
+  "T-REL-05's five stop-and-start restarts with recall and a local turn after each (one planned restart and five update restarts happened; manual stops are not allowed inside the window)",
+  "10 Ollama stop and start trials over the SOCKS path (T-ROUTE-19 M7 part)",
+  "the fault drills of M8"
+ ],
+ "health_status_note": "/health and every heartbeat say status degraded with failing [cloud_fallback] while every other dependency is ok: the second cloud model is not built (ADR 0023 item D2) and its not_built entry counts as failing. The page's status dot follows chat.available and is green. Cosmetic; not changed inside the window.",
+ "window_first_hour": {
+  "heartbeat_lines_09_20_57Z_to_09_36_05Z": "16 lines, every gap at most 61 s, 0 non-ok dependency entries other than cloud_fallback not_built",
+  "planned_restart_09_37Z": {
+   "slot_utc": "2026-11-15T09:37:00Z",
+   "planned_restart_line_utc": "2026-11-15T09:37:05.072Z",
+   "shutdown_seconds": 6.732,
+   "exit_status": 0,
+   "container_back_utc": "2026-11-15T09:37:25.507Z",
+   "restore": {
+    "outcome": "restored",
+    "snapshot_id": "20261115T093707Z-727efa",
+    "files_restored": 16,
+    "skipped": 0
+   },
+   "jobs_registered": 3,
+   "isolation_ok": true,
+   "boot_complete_utc": "2026-11-15T09:38:01.001Z",
+   "restart_duration_seconds": 55.9,
+   "heartbeat_gap_seconds": 116.0,
+   "gap_limit_seconds": 177,
+   "chat_available_again": "between 09:39:01Z (heartbeat: not yet) and 09:39:23Z (/health: available, telegram ok); the gateway took about 80 s to become ready after its start at 09:38:01Z, against under 60 s on boot c33ecb670cae",
+   "manual_actions": 0
+  },
+  "restart_duration_samples_seconds": [
+   57.4,
+   55.9
+  ]
+ }
+}

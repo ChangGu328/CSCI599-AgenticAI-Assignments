@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-15T062624Z-owner-pre-approves-all-m7-operations.md",
+      "sha256": "0b9fea734fe914fbb7725fde177980ec4cc93f1fd0cc7767f63fc36553b6c4be"
+    }
+  ],
+  "git_commit": "550e9494f4dbadf96f7368a586d494d30af53289",
+  "id": "01794724002858356000-1354e2059b61",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner pre-approved all M7 operations (branch push, pull request, mark after CI, merge after CI on the exact head, the A3 cloud resources and bounded live calls), adopted every M7 recommendation of the agent as a decision, and asked for the most necessary checks only, without repeated reviews",
+  "timestamp_utc": "2026-11-15T06:26:42.858372+00:00"
+}

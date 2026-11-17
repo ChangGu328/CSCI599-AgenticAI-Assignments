@@ -1,0 +1,279 @@
+"""M7 deployed probe (developer tool, kept as evidence as a .py.txt file; not service code).
+
+Collects value-free facts about the Cloud Run instance csci599-a3:
+
+  python3 m7_probe.py facts                 # describe fields, /health, boot log lines
+  python3 m7_probe.py restart --times N      # stop then start N times, timing each
+  python3 m7_probe.py logs --since ISO       # supervisor lines since a UTC time
+
+It prints one JSON document. It never reads a secret value: the describe output is
+reduced to named fields, environment variables are listed by name only, and Cloud
+Logging entries are reduced to the supervisor's own value-free fields. Project facts come
+from gcloud; the project number is replaced by <number> in everything printed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from typing import Any
+
+REGION = "us-west2"
+INSTANCE = "csci599-a3"
+KINDS = (
+    "startup",
+    "version",
+    "isolation_report",
+    "plugins_enabled",
+    "state_paths",
+    "jobs_registered",
+    "boot_complete",
+    "gateway_start_aligned",
+    "gateway_started_at",
+    "secrets_loaded",
+    "hermes_home_ready",
+    "dependency_state",
+    "restore",
+    "shutdown_begin",
+    "shutdown_complete",
+    "planned_restart",
+    "restart_switch",
+    "tailscale_up",
+    "child_started",
+    "child_exited",
+    "child_given_up",
+    "web_ui_listening",
+)
+NUMBER = re.compile(r"\b\d{12}\b")
+
+
+def gcloud(*args: str) -> str:
+    result = subprocess.run(
+        ["gcloud", *args, "--quiet"], capture_output=True, text=True, timeout=300
+    )
+    if result.returncode != 0:
+        raise RuntimeError(f"gcloud {args[:3]} failed: {result.stderr[-300:]}")
+    return result.stdout
+
+
+def project() -> str:
+    return gcloud("config", "get-value", "project").strip()
+
+
+def clean(value: Any) -> Any:
+    text = json.dumps(value)
+    return json.loads(NUMBER.sub("<number>", text))
+
+
+def describe() -> dict[str, Any]:
+    raw = json.loads(
+        gcloud("beta", "run", "instances", "describe", INSTANCE, "--region", REGION,
+               "--format", "json")
+    )
+    spec = raw.get("spec", {})
+    containers = spec.get("containers") or [{}]
+    container = containers[0]
+    volumes = spec.get("volumes") or []
+    mounts = container.get("volumeMounts") or []
+    facts = {
+        "kind": raw.get("kind"),
+        "apiVersion": raw.get("apiVersion"),
+        "name": raw.get("metadata", {}).get("name"),
+        "labels": raw.get("metadata", {}).get("labels"),
+        "region_label": raw.get("metadata", {}).get("labels", {}).get("cloud.googleapis.com/location"),
+        "image": container.get("image"),
+        "resources": container.get("resources"),
+        "ports": container.get("ports"),
+        "command": container.get("command"),
+        "startupProbe": container.get("startupProbe"),
+        "envNames": sorted(item.get("name") for item in container.get("env") or []),
+        "serviceAccount": spec.get("serviceAccountName"),
+        "restartPolicy": spec.get("restartPolicy"),
+        "volumes": [
+            {"name": v.get("name"), "type": "cloud-storage" if "csi" in v or "gcs" in json.dumps(v) else "other",
+             "readOnly": json.dumps(v).count('"readOnly": true') > 0}
+            for v in volumes
+        ],
+        "volumeMounts": [{"name": m.get("name"), "mountPath": m.get("mountPath")} for m in mounts],
+        "conditions": [
+            {"type": c.get("type"), "status": c.get("status")}
+            for c in (raw.get("status", {}).get("conditions") or [])
+        ],
+        "url": raw.get("status", {}).get("url") or (raw.get("status", {}).get("urls") or [None])[0],
+        "annotations_keys": sorted((raw.get("metadata", {}).get("annotations") or {}).keys()),
+    }
+    return clean(facts)
+
+
+def _curl(args: list[str], body: bytes | None = None, timeout: float = 30.0) -> tuple[int, bytes]:
+    """One HTTP exchange through curl (the local Python has no usable CA store)."""
+    import os
+    import tempfile
+
+    with tempfile.NamedTemporaryFile(delete=False) as out:
+        path = out.name
+    try:
+        result = subprocess.run(
+            ["curl", "-sS", "-m", str(int(timeout)), "-o", path, "-w", "%{http_code}", *args],
+            input=body, capture_output=True, timeout=timeout + 10,
+        )
+        code = int(result.stdout.decode("ascii", "replace").strip() or "0")
+        with open(path, "rb") as stream:
+            return code, stream.read()
+    except (ValueError, subprocess.SubprocessError, OSError):
+        return 0, b""
+    finally:
+        os.unlink(path)
+
+
+def instance_url() -> str:
+    """The real URL (with the project number); only used for requests, never printed."""
+    return gcloud("beta", "run", "instances", "describe", INSTANCE, "--region", REGION,
+                  "--format", "value(status.urls[0])").strip()
+
+
+def get(url: str, timeout: float = 10.0) -> tuple[int, bytes]:
+    return _curl([url], timeout=timeout)
+
+
+def post(url: str, body: bytes, headers: dict[str, str]) -> int:
+    args = ["-X", "POST", "--data-binary", "@-"]
+    for name, value in headers.items():
+        args += ["-H", f"{name}: {value}"]
+    return _curl([*args, url], body=body)[0]
+
+
+def health(url: str) -> dict[str, Any]:
+    status, body = get(url + "/health")
+    data: Any = None
+    try:
+        data = json.loads(body)
+    except ValueError:
+        data = None
+    if not isinstance(data, dict):
+        return {"httpStatus": status}
+    keep = {
+        "httpStatus": status,
+        "status": data.get("status"),
+        "bootId": data.get("bootId"),
+        "buildId": data.get("buildId"),
+        "imageDigest": data.get("imageDigest"),
+        "hermesVersion": data.get("hermesVersion"),
+        "python": data.get("python"),
+        "uptimeSeconds": data.get("uptimeSeconds"),
+        "boot": data.get("boot"),
+        "chat": data.get("chat"),
+        "failing": data.get("failing"),
+        "dependencies": {k: v.get("status") for k, v in (data.get("dependencies") or {}).items()},
+        "processes": {k: (v or {}).get("state") for k, v in (data.get("processes") or {}).items()},
+        "scheduler": data.get("scheduler"),
+        "secrets": data.get("secrets"),
+        "restartSwitch": data.get("restartSwitch"),
+    }
+    return clean(keep)
+
+
+def logs(since: str, limit: int = 2000) -> list[dict[str, Any]]:
+    query = (
+        f'resource.labels.instance_name="{INSTANCE}" OR resource.labels.service_name="{INSTANCE}" '
+        f'OR labels."run.googleapis.com/instance_name"="{INSTANCE}"'
+    )
+    query = f'({query}) AND timestamp>="{since}" AND jsonPayload.component="a3-supervisor"'
+    raw = gcloud("logging", "read", query, "--limit", str(limit), "--order", "asc",
+                 "--format", "json", "--project", project())
+    entries = json.loads(raw or "[]")
+    out: list[dict[str, Any]] = []
+    for entry in entries:
+        payload = entry.get("jsonPayload") or {}
+        if payload.get("kind") not in KINDS:
+            continue
+        reduced = {k: v for k, v in payload.items() if k not in ("message",)}
+        reduced["logTimestamp"] = entry.get("timestamp")
+        reduced["resourceType"] = (entry.get("resource") or {}).get("type")
+        out.append(reduced)
+    return clean(out)
+
+
+def wait_health(url: str, deadline_seconds: float) -> tuple[float | None, dict[str, Any]]:
+    started = time.monotonic()
+    last: dict[str, Any] = {}
+    while time.monotonic() - started < deadline_seconds:
+        last = health(url)
+        if last.get("httpStatus") == 200:
+            return time.monotonic() - started, last
+        time.sleep(2)
+    return None, last
+
+
+def restart(times: int) -> dict[str, Any]:
+    url = instance_url()
+    runs = []
+    for index in range(times):
+        before = health(url)
+        t0 = time.monotonic()
+        stop_started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        gcloud("beta", "run", "instances", "stop", INSTANCE, "--region", REGION)
+        stopped = time.monotonic() - t0
+        t1 = time.monotonic()
+        gcloud("beta", "run", "instances", "start", INSTANCE, "--region", REGION)
+        start_cmd = time.monotonic() - t1
+        to_health, after = wait_health(url, 600)
+        runs.append(
+            {
+                "index": index + 1,
+                "stopIssuedUtc": stop_started,
+                "stopCommandSeconds": round(stopped, 1),
+                "startCommandSeconds": round(start_cmd, 1),
+                "startToHealthSeconds": round(to_health + start_cmd, 1) if to_health is not None else None,
+                "totalSeconds": round(time.monotonic() - t0, 1),
+                "bootIdBefore": before.get("bootId"),
+                "bootIdAfter": after.get("bootId"),
+                "healthAfter": after,
+                "conditionsAfter": describe()["conditions"],
+            }
+        )
+    totals = sorted(r["totalSeconds"] for r in runs)
+    p95 = totals[min(len(totals) - 1, int(round(0.95 * (len(totals) - 1))))] if totals else None
+    return {"runs": runs, "totalSecondsSorted": totals, "p95TotalSeconds": p95}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("facts")
+    r = sub.add_parser("restart")
+    r.add_argument("--times", type=int, default=1)
+    lg = sub.add_parser("logs")
+    lg.add_argument("--since", required=True)
+    args = parser.parse_args()
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    if args.action == "facts":
+        facts = describe()
+        url = instance_url()
+        page_status, page = get(url + "/")
+        doc = {
+            "capturedAtUtc": now,
+            "describe": facts,
+            "health": health(url),
+            "pageStatus": page_status,
+            "pageHasTitle": b"Hermes Agent - CSCI 599 A3" in page,
+            "chatWithoutKey": post(url + "/v1/chat/completions", b"{}", {"Content-Type": "application/json"}),
+            "chatWithWrongKey": post(url + "/v1/chat/completions", b"{}", {"Content-Type": "application/json", "Authorization": "Bearer " + "x" * 40}),
+            "apiPathNotForwarded": get(url + "/api/jobs")[0],
+        }
+    elif args.action == "restart":
+        doc = {"capturedAtUtc": now, **restart(args.times)}
+    else:
+        doc = {"capturedAtUtc": now, "lines": logs(args.since)}
+    print(json.dumps(doc, indent=1, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

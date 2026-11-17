@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-adr-snapshot-0076-relayed-owner-decisions-20261115.md",
+      "sha256": "a61e27f3d9a9d8d84d60bdc4cfeb0af46a6ab55c5f6b00adeb6be0ccf9cf816a"
+    }
+  ],
+  "git_commit": "5caae3923372a2001b0927203fbe32fa9c453216",
+  "id": "01794737336939734000-207aed4e9bdc",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0076: owner decision relayed from a fork carries the 6-hour CPU and memory parts of T-DEP-01 and the 6-hour run of T-REL-12 to M8 and M9 (CPU stays unmeasured on this build); state of the relayed window plan (T-REL-05 after the window; heartbeat bucket object built, so D3 is not adopted; Google token age not logged); fixed normal-use script; first CI run fixes; record-time corrections; owner-secrets.sh fixes after the merge",
+  "timestamp_utc": "2026-11-15T10:08:56.939754+00:00"
+}

@@ -1,0 +1,86 @@
+"""M7 deployed chat probe (developer tool, kept as evidence as a .py.txt file).
+
+Sends bounded chat turns to the deployed web UI with the grader key. The key is read from
+Secret Manager into this process and handed to curl inside its configuration on standard
+input, so it is never printed, logged or put on a command line. Prints one JSON document
+per turn: UTC start, HTTP status, latency and the reply text (first 300 characters).
+
+  python3 m7_chat.py "What is 12 times 9?" ["second prompt" ...]
+  python3 m7_chat.py --conversation "first" "second"   # one conversation, whole history
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import time
+
+REGION = "us-west2"
+INSTANCE = "csci599-a3"
+
+
+def run(*args: str) -> str:
+    return subprocess.run(["gcloud", *args, "--quiet"], capture_output=True, text=True,
+                          timeout=120, check=True).stdout
+
+
+def main() -> int:
+    argv = sys.argv[1:]
+    conversation = bool(argv) and argv[0] == "--conversation"
+    prompts = argv[1:] if conversation else argv
+    url = run("beta", "run", "instances", "describe", INSTANCE, "--region", REGION,
+              "--format", "value(status.urls[0])").strip()
+    key = run("secrets", "versions", "access", "latest", "--secret",
+              "csci599-a3-api-server-key").strip()
+    history: list[dict[str, str]] = []
+    results = []
+    for prompt in prompts:
+        messages = (history + [{"role": "user", "content": prompt}]) if conversation else [
+            {"role": "user", "content": prompt}
+        ]
+        body = json.dumps({"model": "hermes-agent", "messages": messages})
+        config = "\n".join(
+            [
+                f'url = "{url}/v1/chat/completions"',
+                'request = "POST"',
+                'header = "Content-Type: application/json"',
+                f'header = "Authorization: Bearer {key}"',
+                f"data = {json.dumps(body)}",
+                'write-out = "\\n%{http_code}"',
+                "max-time = 180",
+                "silent",
+            ]
+        )
+        started = time.time()
+        result = subprocess.run(["curl", "--config", "-"], input=config, capture_output=True,
+                                text=True, timeout=200)
+        latency = time.time() - started
+        out = result.stdout.rsplit("\n", 1)
+        status = int(out[-1]) if out and out[-1].isdigit() else 0
+        reply = ""
+        try:
+            data = json.loads(out[0]) if len(out) > 1 else {}
+            reply = (data.get("choices") or [{}])[0].get("message", {}).get("content") or ""
+            if not reply:
+                reply = json.dumps(data)[:300]
+        except ValueError:
+            reply = out[0][:300] if out else ""
+        if conversation and status == 200:
+            history = messages + [{"role": "assistant", "content": reply}]
+        results.append(
+            {
+                "startedUtc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)),
+                "prompt": prompt,
+                "httpStatus": status,
+                "latencySeconds": round(latency, 2),
+                "reply": reply.replace(key, "<redacted>")[:300],
+            }
+        )
+    del key
+    print(json.dumps(results, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

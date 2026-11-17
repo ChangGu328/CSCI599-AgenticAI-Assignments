@@ -1,0 +1,21 @@
+# Build context allowlist (T-SEC-01 M7 clause): everything is excluded, then only what the
+# image copies is let back in. Secrets, local state, planning records and tests never enter
+# the build context.
+*
+!Dockerfile
+!src/
+!a3_assistant/
+!a3_memory/
+!profile/
+!skills/
+!deploy/hermes/
+!deploy/install-skill.sh
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*
+**/auth.json
+**/tailscaled.state
+**/google_token.json
+**/*.pem
+**/*.key

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-merge-outcome-of-pr57-20261115.json",
+      "sha256": "66dbd383fbfac0a46f3d253bd0a78e41dfde2fc6e871bc38aeac8ae0eb3df68d"
+    }
+  ],
+  "git_commit": "550e9494f4dbadf96f7368a586d494d30af53289",
+  "id": "01794724490942105000-427ee8d939b0",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Merge outcome of pull request 57 (M6): merged 2026-11-15T06:21:40Z as 550e949 from head a4133ac; CI pull-request run 43682745822 passed; push run 43682743715 passed on attempt 2 after attempt 1 failed in the test step",
+  "timestamp_utc": "2026-11-15T06:34:50.942118+00:00"
+}

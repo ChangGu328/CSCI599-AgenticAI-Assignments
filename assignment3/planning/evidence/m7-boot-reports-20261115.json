@@ -1,0 +1,1023 @@
+{
+ "schema": "a3-m7-boot-reports-v1",
+ "milestone": "M7",
+ "what": "The startup isolation report, the enabled-plugins line and the state-paths line of every M7 boot of the instance csci599-a3 (T-SEC-09, T-SEC-07, T-SEC-19, T-MEM-07, T-MEM-09), as the instance logged them",
+ "source": "gcloud logging read of resource.type=cloud_run_instance, instance csci599-a3, component a3-supervisor, kinds isolation_report, plugins_enabled and state_paths, from 2026-11-15T07:00:00Z; read 2026-11-15 after the first planned restart of the window; entries copied unchanged (timestamp and jsonPayload); one edit: the non-ASCII middle dot in the Hermes version string is written as a hyphen",
+ "boots": [
+  "16a9f10ca9b8",
+  "244209144fe6",
+  "436782aa2c27",
+  "7c635ff09362",
+  "981fdd1b8d14",
+  "ad2e34f71fe3",
+  "c33ecb670cae",
+  "edc684fa2855"
+ ],
+ "counts": {
+  "isolation_report": 8,
+  "plugins_enabled": 8,
+  "state_paths": 8
+ },
+ "entries": [
+  {
+   "timestamp": "2026-11-15T08:02:39.469404Z",
+   "payload": {
+    "bootId": "edc684fa2855",
+    "component": "a3-supervisor",
+    "homeCount": 1,
+    "homes": [
+     "/var/lib/a3/hermes"
+    ],
+    "kind": "plugins_enabled",
+    "plugins": [
+     "a3_assistant",
+     "a3_memory"
+    ],
+    "ts": "2026-11-15T08:02:39.468Z"
+   }
+  },
+  {
+   "timestamp": "2026-11-15T08:02:41.319915Z",
+   "payload": {
+    "bootId": "edc684fa2855",
+    "component": "a3-supervisor",
+    "kind": "state_paths",
+    "paths": {
+     "auth_json": {
+      "mode": "0o600",
+      "uid": 10001
+     },
+     "hermes_home": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "memories": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "state_runtime": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "supervisor_runtime": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "tailscale_state": {
+      "mode": "0o700",
+      "uid": 10001
+     }
+    },
+    "processUid": 10001,
+    "ts": "2026-11-15T08:02:41.319Z"
+   }
+  },
+  {
+   "timestamp": "2026-11-15T08:02:41.320624Z",
+   "payload": {
+    "bootId": "edc684fa2855",
+    "component": "a3-supervisor",
+    "dangerous_toolsets_present": {
+     "api_server": [],
+     "cli": [],
+     "cron": [],
+     "telegram": []
+    },
+    "findings": [],
+    "gid": 10001,
+    "google_mode": "broker",
+    "hermesVersion": "Hermes Agent v0.22.7 (2026.9.24) - upstream b200f5bc",
+    "jobsChecked": 3,
+    "kind": "isolation_report",
+    "nonRoot": true,
+    "ok": true,
+    "platform_toolsets": {
+     "api_server": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "cli": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "clarify",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "cron": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "telegram": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "clarify",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ]
+    },
+    "process": {
+     "CapAmb": "0000000000000000",
+     "CapBnd": "000001fff7fcffff",
+     "CapEff": "0000000000000000",
+     "CapInh": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "ts": "2026-11-15T08:02:41.319Z",
+    "uid": 10001
+   }
+  },
+  {
+   "timestamp": "2026-11-15T08:11:30.086070Z",
+   "payload": {
+    "bootId": "ad2e34f71fe3",
+    "component": "a3-supervisor",
+    "homeCount": 1,
+    "homes": [
+     "/var/lib/a3/hermes"
+    ],
+    "kind": "plugins_enabled",
+    "plugins": [
+     "a3_assistant",
+     "a3_memory"
+    ],
+    "ts": "2026-11-15T08:11:30.084Z"
+   }
+  },
+  {
+   "timestamp": "2026-11-15T08:11:32.266188Z",
+   "payload": {
+    "bootId": "ad2e34f71fe3",
+    "component": "a3-supervisor",
+    "kind": "state_paths",
+    "paths": {
+     "auth_json": {
+      "mode": "0o600",
+      "uid": 10001
+     },
+     "hermes_home": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "memories": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "state_runtime": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "supervisor_runtime": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "tailscale_state": {
+      "mode": "0o700",
+      "uid": 10001
+     }
+    },
+    "processUid": 10001,
+    "ts": "2026-11-15T08:11:32.264Z"
+   }
+  },
+  {
+   "timestamp": "2026-11-15T08:11:32.270870Z",
+   "payload": {
+    "bootId": "ad2e34f71fe3",
+    "component": "a3-supervisor",
+    "dangerous_toolsets_present": {
+     "api_server": [],
+     "cli": [],
+     "cron": [],
+     "telegram": []
+    },
+    "findings": [],
+    "gid": 10001,
+    "google_mode": "broker",
+    "hermesVersion": "Hermes Agent v0.22.7 (2026.9.24) - upstream b200f5bc",
+    "jobsChecked": 3,
+    "kind": "isolation_report",
+    "nonRoot": true,
+    "ok": true,
+    "platform_toolsets": {
+     "api_server": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "cli": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "clarify",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "cron": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "telegram": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "clarify",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ]
+    },
+    "process": {
+     "CapAmb": "0000000000000000",
+     "CapBnd": "000001fff7fcffff",
+     "CapEff": "0000000000000000",
+     "CapInh": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "ts": "2026-11-15T08:11:32.269Z",
+    "uid": 10001
+   }
+  },
+  {
+   "timestamp": "2026-11-15T08:23:24.132784Z",
+   "payload": {
+    "bootId": "7c635ff09362",
+    "component": "a3-supervisor",
+    "homeCount": 1,
+    "homes": [
+     "/var/lib/a3/hermes"
+    ],
+    "kind": "plugins_enabled",
+    "plugins": [
+     "a3_assistant",
+     "a3_memory"
+    ],
+    "ts": "2026-11-15T08:23:24.131Z"
+   }
+  },
+  {
+   "timestamp": "2026-11-15T08:23:26.417029Z",
+   "payload": {
+    "bootId": "7c635ff09362",
+    "component": "a3-supervisor",
+    "kind": "state_paths",
+    "paths": {
+     "auth_json": {
+      "mode": "0o600",
+      "uid": 10001
+     },
+     "hermes_home": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "memories": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "state_runtime": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "supervisor_runtime": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "tailscale_state": {
+      "mode": "0o700",
+      "uid": 10001
+     }
+    },
+    "processUid": 10001,
+    "ts": "2026-11-15T08:23:26.415Z"
+   }
+  },
+  {
+   "timestamp": "2026-11-15T08:23:26.422652Z",
+   "payload": {
+    "bootId": "7c635ff09362",
+    "component": "a3-supervisor",
+    "dangerous_toolsets_present": {
+     "api_server": [],
+     "cli": [],
+     "cron": [],
+     "telegram": []
+    },
+    "findings": [],
+    "gid": 10001,
+    "google_mode": "broker",
+    "hermesVersion": "Hermes Agent v0.22.7 (2026.9.24) - upstream b200f5bc",
+    "jobsChecked": 3,
+    "kind": "isolation_report",
+    "nonRoot": true,
+    "ok": true,
+    "platform_toolsets": {
+     "api_server": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "cli": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "clarify",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "cron": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "telegram": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "clarify",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ]
+    },
+    "process": {
+     "CapAmb": "0000000000000000",
+     "CapBnd": "000001fff7fcffff",
+     "CapEff": "0000000000000000",
+     "CapInh": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "ts": "2026-11-15T08:23:26.421Z",
+    "uid": 10001
+   }
+  },
+  {
+   "timestamp": "2026-11-15T08:35:49.241975Z",
+   "payload": {
+    "bootId": "436782aa2c27",
+    "component": "a3-supervisor",
+    "homeCount": 1,
+    "homes": [
+     "/var/lib/a3/hermes"
+    ],
+    "kind": "plugins_enabled",
+    "plugins": [
+     "a3_assistant",
+     "a3_memory"
+    ],
+    "ts": "2026-11-15T08:35:49.240Z"
+   }
+  },
+  {
+   "timestamp": "2026-11-15T08:35:51.776514Z",
+   "payload": {
+    "bootId": "436782aa2c27",
+    "component": "a3-supervisor",
+    "kind": "state_paths",
+    "paths": {
+     "auth_json": {
+      "mode": "0o600",
+      "uid": 10001
+     },
+     "hermes_home": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "memories": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "state_runtime": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "supervisor_runtime": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "tailscale_state": {
+      "mode": "0o700",
+      "uid": 10001
+     }
+    },
+    "processUid": 10001,
+    "ts": "2026-11-15T08:35:51.774Z"
+   }
+  },
+  {
+   "timestamp": "2026-11-15T08:35:51.781824Z",
+   "payload": {
+    "bootId": "436782aa2c27",
+    "component": "a3-supervisor",
+    "dangerous_toolsets_present": {
+     "api_server": [],
+     "cli": [],
+     "cron": [],
+     "telegram": []
+    },
+    "findings": [],
+    "gid": 10001,
+    "google_mode": "broker",
+    "hermesVersion": "Hermes Agent v0.22.7 (2026.9.24) - upstream b200f5bc",
+    "jobsChecked": 3,
+    "kind": "isolation_report",
+    "nonRoot": true,
+    "ok": true,
+    "platform_toolsets": {
+     "api_server": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "cli": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "clarify",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "cron": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "telegram": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "clarify",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ]
+    },
+    "process": {
+     "CapAmb": "0000000000000000",
+     "CapBnd": "000001fff7fcffff",
+     "CapEff": "0000000000000000",
+     "CapInh": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "ts": "2026-11-15T08:35:51.779Z",
+    "uid": 10001
+   }
+  },
+  {
+   "timestamp": "2026-11-15T09:05:02.721391Z",
+   "payload": {
+    "bootId": "16a9f10ca9b8",
+    "component": "a3-supervisor",
+    "homeCount": 1,
+    "homes": [
+     "/var/lib/a3/hermes"
+    ],
+    "kind": "plugins_enabled",
+    "plugins": [
+     "a3_assistant",
+     "a3_memory"
+    ],
+    "ts": "2026-11-15T09:05:02.720Z"
+   }
+  },
+  {
+   "timestamp": "2026-11-15T09:05:04.601561Z",
+   "payload": {
+    "bootId": "16a9f10ca9b8",
+    "component": "a3-supervisor",
+    "kind": "state_paths",
+    "paths": {
+     "auth_json": {
+      "mode": "0o600",
+      "uid": 10001
+     },
+     "hermes_home": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "memories": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "state_runtime": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "supervisor_runtime": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "tailscale_state": {
+      "mode": "0o700",
+      "uid": 10001
+     }
+    },
+    "processUid": 10001,
+    "ts": "2026-11-15T09:05:04.600Z"
+   }
+  },
+  {
+   "timestamp": "2026-11-15T09:05:04.605249Z",
+   "payload": {
+    "bootId": "16a9f10ca9b8",
+    "component": "a3-supervisor",
+    "dangerous_toolsets_present": {
+     "api_server": [],
+     "cli": [],
+     "cron": [],
+     "telegram": []
+    },
+    "findings": [],
+    "gid": 10001,
+    "google_mode": "broker",
+    "hermesVersion": "Hermes Agent v0.22.7 (2026.9.24) - upstream b200f5bc",
+    "jobsChecked": 3,
+    "kind": "isolation_report",
+    "nonRoot": true,
+    "ok": true,
+    "platform_toolsets": {
+     "api_server": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "cli": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "clarify",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "cron": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "telegram": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "clarify",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ]
+    },
+    "process": {
+     "CapAmb": "0000000000000000",
+     "CapBnd": "000001fff7fcffff",
+     "CapEff": "0000000000000000",
+     "CapInh": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "ts": "2026-11-15T09:05:04.604Z",
+    "uid": 10001
+   }
+  },
+  {
+   "timestamp": "2026-11-15T09:08:23.942104Z",
+   "payload": {
+    "bootId": "244209144fe6",
+    "component": "a3-supervisor",
+    "homeCount": 1,
+    "homes": [
+     "/var/lib/a3/hermes"
+    ],
+    "kind": "plugins_enabled",
+    "plugins": [
+     "a3_assistant",
+     "a3_memory"
+    ],
+    "ts": "2026-11-15T09:08:23.941Z"
+   }
+  },
+  {
+   "timestamp": "2026-11-15T09:08:26.349707Z",
+   "payload": {
+    "bootId": "244209144fe6",
+    "component": "a3-supervisor",
+    "kind": "state_paths",
+    "paths": {
+     "auth_json": {
+      "mode": "0o600",
+      "uid": 10001
+     },
+     "hermes_home": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "memories": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "state_runtime": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "supervisor_runtime": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "tailscale_state": {
+      "mode": "0o700",
+      "uid": 10001
+     }
+    },
+    "processUid": 10001,
+    "ts": "2026-11-15T09:08:26.348Z"
+   }
+  },
+  {
+   "timestamp": "2026-11-15T09:08:26.355758Z",
+   "payload": {
+    "bootId": "244209144fe6",
+    "component": "a3-supervisor",
+    "dangerous_toolsets_present": {
+     "api_server": [],
+     "cli": [],
+     "cron": [],
+     "telegram": []
+    },
+    "findings": [],
+    "gid": 10001,
+    "google_mode": "broker",
+    "hermesVersion": "Hermes Agent v0.22.7 (2026.9.24) - upstream b200f5bc",
+    "jobsChecked": 3,
+    "kind": "isolation_report",
+    "nonRoot": true,
+    "ok": true,
+    "platform_toolsets": {
+     "api_server": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "cli": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "clarify",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "cron": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "telegram": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "clarify",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ]
+    },
+    "process": {
+     "CapAmb": "0000000000000000",
+     "CapBnd": "000001fff7fcffff",
+     "CapEff": "0000000000000000",
+     "CapInh": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "ts": "2026-11-15T09:08:26.354Z",
+    "uid": 10001
+   }
+  },
+  {
+   "timestamp": "2026-11-15T09:19:27.709644Z",
+   "payload": {
+    "bootId": "c33ecb670cae",
+    "component": "a3-supervisor",
+    "homeCount": 1,
+    "homes": [
+     "/var/lib/a3/hermes"
+    ],
+    "kind": "plugins_enabled",
+    "plugins": [
+     "a3_assistant",
+     "a3_memory"
+    ],
+    "ts": "2026-11-15T09:19:27.709Z"
+   }
+  },
+  {
+   "timestamp": "2026-11-15T09:19:29.419299Z",
+   "payload": {
+    "bootId": "c33ecb670cae",
+    "component": "a3-supervisor",
+    "kind": "state_paths",
+    "paths": {
+     "auth_json": {
+      "mode": "0o600",
+      "uid": 10001
+     },
+     "hermes_home": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "memories": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "state_runtime": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "supervisor_runtime": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "tailscale_state": {
+      "mode": "0o700",
+      "uid": 10001
+     }
+    },
+    "processUid": 10001,
+    "ts": "2026-11-15T09:19:29.419Z"
+   }
+  },
+  {
+   "timestamp": "2026-11-15T09:19:29.423275Z",
+   "payload": {
+    "bootId": "c33ecb670cae",
+    "component": "a3-supervisor",
+    "dangerous_toolsets_present": {
+     "api_server": [],
+     "cli": [],
+     "cron": [],
+     "telegram": []
+    },
+    "findings": [],
+    "gid": 10001,
+    "google_mode": "broker",
+    "hermesVersion": "Hermes Agent v0.22.7 (2026.9.24) - upstream b200f5bc",
+    "jobsChecked": 3,
+    "kind": "isolation_report",
+    "nonRoot": true,
+    "ok": true,
+    "platform_toolsets": {
+     "api_server": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "cli": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "clarify",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "cron": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "telegram": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "clarify",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ]
+    },
+    "process": {
+     "CapAmb": "0000000000000000",
+     "CapBnd": "000001fff7fcffff",
+     "CapEff": "0000000000000000",
+     "CapInh": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "ts": "2026-11-15T09:19:29.422Z",
+    "uid": 10001
+   }
+  },
+  {
+   "timestamp": "2026-11-15T09:37:27.902492Z",
+   "payload": {
+    "bootId": "981fdd1b8d14",
+    "component": "a3-supervisor",
+    "homeCount": 1,
+    "homes": [
+     "/var/lib/a3/hermes"
+    ],
+    "kind": "plugins_enabled",
+    "plugins": [
+     "a3_assistant",
+     "a3_memory"
+    ],
+    "ts": "2026-11-15T09:37:27.902Z"
+   }
+  },
+  {
+   "timestamp": "2026-11-15T09:37:29.895850Z",
+   "payload": {
+    "bootId": "981fdd1b8d14",
+    "component": "a3-supervisor",
+    "kind": "state_paths",
+    "paths": {
+     "auth_json": {
+      "mode": "0o600",
+      "uid": 10001
+     },
+     "hermes_home": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "memories": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "state_runtime": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "supervisor_runtime": {
+      "mode": "0o700",
+      "uid": 10001
+     },
+     "tailscale_state": {
+      "mode": "0o700",
+      "uid": 10001
+     }
+    },
+    "processUid": 10001,
+    "ts": "2026-11-15T09:37:29.895Z"
+   }
+  },
+  {
+   "timestamp": "2026-11-15T09:37:29.898813Z",
+   "payload": {
+    "bootId": "981fdd1b8d14",
+    "component": "a3-supervisor",
+    "dangerous_toolsets_present": {
+     "api_server": [],
+     "cli": [],
+     "cron": [],
+     "telegram": []
+    },
+    "findings": [],
+    "gid": 10001,
+    "google_mode": "broker",
+    "hermesVersion": "Hermes Agent v0.22.7 (2026.9.24) - upstream b200f5bc",
+    "jobsChecked": 3,
+    "kind": "isolation_report",
+    "nonRoot": true,
+    "ok": true,
+    "platform_toolsets": {
+     "api_server": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "cli": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "clarify",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "cron": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ],
+     "telegram": [
+      "a3_assistant",
+      "memory",
+      "todo",
+      "skills",
+      "clarify",
+      "session_search",
+      "a3_memory",
+      "no_mcp"
+     ]
+    },
+    "process": {
+     "CapAmb": "0000000000000000",
+     "CapBnd": "000001fff7fcffff",
+     "CapEff": "0000000000000000",
+     "CapInh": "0000000000000000",
+     "CapPrm": "0000000000000000",
+     "NoNewPrivs": "1",
+     "Seccomp": "2"
+    },
+    "ts": "2026-11-15T09:37:29.898Z",
+    "uid": 10001
+   }
+  }
+ ]
+}

@@ -14,6 +14,7 @@ platform_toolsets:
     - skills
     - clarify
     - session_search
+    - a3_memory
     - no_mcp
   api_server:
     - a3_assistant
@@ -21,6 +22,7 @@ platform_toolsets:
     - todo
     - skills
     - session_search
+    - a3_memory
     - no_mcp
   telegram:
     - a3_assistant
@@ -29,6 +31,7 @@ platform_toolsets:
     - skills
     - clarify
     - session_search
+    - a3_memory
     - no_mcp
   cron:
     - a3_assistant
@@ -36,6 +39,7 @@ platform_toolsets:
     - todo
     - skills
     - session_search
+    - a3_memory
     - no_mcp
 agent:
   disabled_toolsets:
@@ -50,6 +54,7 @@ agent:
 plugins:
   enabled:
     - a3_assistant
+    - a3_memory
   hook_callback_timeout: 30
 approvals:
   mode: manual
