@@ -159,12 +159,12 @@ class LiveCycleTests(unittest.TestCase):
             self.assertEqual(result["verdict"], common.PASS)
             self.assertEqual(result["restart_seconds"], 70.0)
             # The gap spans the stop, the fixed pause before the start and the boot.
-            self.assertEqual(result["heartbeat_gap_seconds"], 195.0)
+            self.assertEqual(result["heartbeat_gap_seconds"], 285.0)
             self.assertEqual(result["boot_before"], "boot-0001")
             self.assertEqual(result["boot_after"], "boot-0002")
             self.assertEqual(result["jobs"], {"a3-briefing": 1, "a3-recap": 1, "a3-watcher": 1})
             self.assertEqual(result["restore_lines"], 1)
-            self.assertEqual(harness.clock.sleeps, [90.0, 90.0])
+            self.assertEqual(harness.clock.sleeps, [180.0, 90.0])
             self.assertNotIn(harness.key, doubles.read_all_text(harness.folder))
             self.assertNotIn(harness.key, "\n".join(harness.printed))
             # The local turn is the second message of its conversation (first-turn finding).

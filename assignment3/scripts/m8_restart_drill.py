@@ -73,9 +73,10 @@ KIND_HEARTBEAT = "heartbeat"
 KIND_REGISTRATION = "registration"
 KIND_RESTORE = "restore"
 BOOT_SETTLE_SECONDS = 90.0
-# The platform refuses a start sent right after the stop returns ("could not be started:
-# Instance stopped", seen on 2026-11-17 at 3 s); a start about 2 minutes later worked.
-STOP_SETTLE_SECONDS = 90.0
+# The platform refuses a start while the stop still finishes ("could not be started:
+# Instance stopped", seen on 2026-11-17 at 4 s and at 92 s after the stop returned); starts
+# at 125 s and 199 s worked.
+STOP_SETTLE_SECONDS = 180.0
 GCLOUD_TIMEOUT_SECONDS = 900.0
 QUERY_TIMEOUT_SECONDS = 120.0
 HEALTH_TIMEOUT_SECONDS = 15.0
