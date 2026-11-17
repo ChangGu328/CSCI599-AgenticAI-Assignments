@@ -246,7 +246,9 @@ The prompts come from the fixed normal-use script of the window
 (`planning/evidence/m7-window-normal-use-script-20261115.md`). The last column
 shows the skill working on the deployed agent, not always with the same prompt.
 Those runs were made while the laptop was on; the five prompts route to the
-cloud model in both states. TODO(M8): the same prompts with the laptop off
+cloud model in both states. To see a local Gemma reply, send a first message
+(for example "Hi") and then a simple question such as "What is 12 times 9?" in
+the same conversation (Known defects item 15). TODO(M8): the same prompts with the laptop off
 (`planning/evidence/m8-grader-tasks-*.json`).
 
 ### One prompt per security control
@@ -634,6 +636,25 @@ limits of the design rather than defects.
     beyond the T-DEP-13 list; the code writes logs to standard output only.
     Removing the role during grading would be an IAM change outside the allowed
     operations (ADR 0075 point 4).
+15. The first message of a conversation is routed on more text than the user
+    typed. Hermes adds its per-turn notes (the skills index and plugin context)
+    to the user message, and the router classifies that text, so a short simple
+    first message such as "What is 12 times 9?" goes to the cloud model
+    (`tool_task` or `default_cloud`). From the second message of the same
+    conversation the router sees the text as typed and follows the rule table:
+    on the deployed agent on 2026-11-17, after a first message "Hi", the same
+    question was served by `gemma4-a3:e2b-mlx` as `simple_task`, while in a new
+    conversation it went to the cloud. The privacy rule is not affected (the
+    marker is found either way), and neither is any cloud-bound request. To
+    see a local reply in the web UI, send any first message, then the simple
+    question in the same conversation. Evidence:
+    `planning/evidence/m8-routing-first-turn-20261117.json`.
+16. Hermes keeps roughly the first 64,000 characters of one pasted message and
+    drops the rest before the router sees it. With a 146,847-character log and
+    the question first, the agent answered and named day 179 of 399 as the last
+    day it saw; with the question at the end (grader task GT-25 and the
+    performance runs), it asked what to do with the text. Put the question
+    first when pasting a long document. Evidence: same file as item 15.
 
 ## Deliverables in this ZIP
 
