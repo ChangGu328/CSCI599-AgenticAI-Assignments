@@ -592,6 +592,14 @@ TOOL_HOSTS: dict[str, dict[str, str]] = {
         )
     },
 }
+# Files with a runnable suffix that name a developer tool and start nothing, by exact path.
+TOOL_NAMING_RECORDS: dict[str, str] = {
+    "ATTRIBUTION_MANIFEST.json": (
+        "the attribution manifest of T-INT-01: lists every file adapted from an outside "
+        "source, a developer tool among them (scripts/m8_routing_log.py); it starts no "
+        "program and configures none"
+    ),
+}
 # Files that can start a program or configure one that does.
 RUNNABLE_SUFFIXES: tuple[str, ...] = (
     ".sh",
@@ -5625,6 +5633,7 @@ class DeveloperToolTests(unittest.TestCase):
             name
             for name, text in text_files().items()
             if (name.endswith(RUNNABLE_SUFFIXES) or name.rsplit("/", 1)[-1] in RUNNABLE_NAMES)
+            and name not in TOOL_NAMING_RECORDS
             and any(Path(tool).name in text for tool in DEVELOPER_TOOLS)
         )
         self.assertEqual(callers, [])
