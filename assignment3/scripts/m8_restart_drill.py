@@ -19,9 +19,11 @@ Commands:
 - ``summary``: reads the cycle results and reports the durations, the 95th percentile
   (nearest rank) and the verdict "5 of 5".
 
-Durations. ``restart_seconds`` is the time from the stop command to the
+Durations. ``restart_seconds`` is the time from the start command to the
 ``boot_complete`` log line of the new boot (log time minus the laptop clock; both are
-NTP-synchronised). ``command_seconds`` is the time the two gcloud commands took.
+NTP-synchronised); the stop and a fixed pause before the start are not part of it, and
+``utc_stop`` and ``utc_start`` record them. ``command_seconds`` is the time the two
+gcloud commands took.
 ``heartbeat_gap_seconds`` is the gap between the last heartbeat line before the stop and
 the first one after it, when heartbeat lines exist (the M9 gap allowance uses the 95th
 percentile of the restart duration, TEST_PLAN Section 13).
@@ -71,6 +73,9 @@ KIND_HEARTBEAT = "heartbeat"
 KIND_REGISTRATION = "registration"
 KIND_RESTORE = "restore"
 BOOT_SETTLE_SECONDS = 90.0
+# The platform refuses a start sent right after the stop returns ("could not be started:
+# Instance stopped", seen on 2026-11-17 at 3 s); a start about 2 minutes later worked.
+STOP_SETTLE_SECONDS = 90.0
 GCLOUD_TIMEOUT_SECONDS = 900.0
 QUERY_TIMEOUT_SECONDS = 120.0
 HEALTH_TIMEOUT_SECONDS = 15.0
@@ -223,7 +228,8 @@ def judge_local(reply: str, routes: Sequence[Mapping[str, Any]], laptop: str) ->
 
 
 def run_cycle(index: int, word: str, laptop: str, tools: Tools) -> dict[str, Any]:
-    """One stop and start, then the checks. Straight-line: one pause after the start."""
+    """One stop and start, then the checks. Straight-line: one pause between the stop and
+    the start, one pause after the start."""
     rec = tools.recorder
     rec.record("cycle_start", summary=f"cycle {index}", index=index, laptop=laptop)
     before_status, before_health = health(tools)
@@ -240,6 +246,14 @@ def run_cycle(index: int, word: str, laptop: str, tools: Tools) -> dict[str, Any
         purpose=f"cycle {index}: describe after the stop",
         mutating=False,
     )
+    common.settle(
+        tools.clock,
+        rec,
+        STOP_SETTLE_SECONDS,
+        reason=f"cycle {index}: let the stop finish before the start",
+        dry_run=tools.dry_run,
+    )
+    start_at = tools.clock.now()
     start = tools.runner.run(
         common.instance_start(tools.settings),
         timeout=GCLOUD_TIMEOUT_SECONDS,
@@ -302,7 +316,8 @@ def run_cycle(index: int, word: str, laptop: str, tools: Tools) -> dict[str, Any
         "boot_before": boot_before,
         "boot_after": boot_after,
         "command_seconds": round(stop.seconds + start.seconds, 3),
-        "restart_seconds": round((boot_done - stop_at).total_seconds(), 3) if boot_done else None,
+        "utc_start": common.utc_text(start_at),
+        "restart_seconds": round((boot_done - start_at).total_seconds(), 3) if boot_done else None,
         "heartbeat_gap_seconds": (
             round((beat_after - beat_before).total_seconds(), 3)
             if beat_before and beat_after
@@ -389,7 +404,8 @@ def plan_lines(index: int, laptop: str, settings: Any) -> list[str]:
         "1. GET /health: record the bootId before the stop",
         f"2. Stop: {common.shell_text(common.instance_stop(settings))}",
         f"3. Describe: {common.shell_text(common.instance_describe(settings))}",
-        f"4. Start: {common.shell_text(common.instance_start(settings))}",
+        f"4. Wait {STOP_SETTLE_SECONDS:g} s once, then start: "
+        f"{common.shell_text(common.instance_start(settings))}",
         f"5. Wait {BOOT_SETTLE_SECONDS:g} s once, then describe and GET /health (200, new bootId)",
         f"6. Memory recall in a new conversation: {RECALL_PROMPT!r}",
         f"7. Local turn {LOCAL_PROMPT!r} as the second message after {WARMUP_PROMPT!r}: reply "
