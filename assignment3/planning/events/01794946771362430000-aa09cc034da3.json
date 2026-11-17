@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-17T201920Z-owner-window-reached-finish-and-prepare-submission.md",
+      "sha256": "21a46c02f5e22514616d642f2a61ddeb22d215bf5ca6fcdb156415dc3f14a93f"
+    }
+  ],
+  "git_commit": "145e09c1fec4253593e0f51012a3969144a95996",
+  "id": "01794946771362430000-aa09cc034da3",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner: the 48-hour window has been reached; complete the follow-up work and prepare to submit the assignment (translated from Chinese)",
+  "timestamp_utc": "2026-11-17T20:19:31.362450+00:00"
+}

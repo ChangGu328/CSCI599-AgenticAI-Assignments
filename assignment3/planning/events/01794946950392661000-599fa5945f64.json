@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-restart-switch-pause-20261117.json",
+      "sha256": "9d8754fb5fce1740e0671e3d572513b8eecf61c80c6bb0d664bb0e60d14db395"
+    }
+  ],
+  "git_commit": "145e09c1fec4253593e0f51012a3969144a95996",
+  "id": "01794946950392661000-599fa5945f64",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Allowed operation: restart switch paused 2026-11-17T20:19:50Z (supervisor line state=paused 20:20:36Z); one-shot window-end launchd job removed 20:19:57Z",
+  "timestamp_utc": "2026-11-17T20:22:30.392680+00:00"
+}

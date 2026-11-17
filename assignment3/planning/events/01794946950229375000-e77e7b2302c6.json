@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-window-end-20261117T092505Z.json",
+      "sha256": "1cb5611406bd9f274c8e6a9808d3c835e400bd02ff725c1115c9f4698cd54711"
+    }
+  ],
+  "git_commit": "145e09c1fec4253593e0f51012a3969144a95996",
+  "id": "01794946950229375000-e77e7b2302c6",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Window end recorded by the scheduled local run at 2026-11-17T09:25:05Z (clock), 48 h 4 min 8 s after the start 2026-11-15T09:20:57Z; length rule met",
+  "timestamp_utc": "2026-11-17T20:22:30.229400+00:00"
+}
