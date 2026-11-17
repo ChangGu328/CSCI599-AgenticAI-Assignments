@@ -93,8 +93,11 @@ ACTOR_OWNER = "owner"
 
 # The runtime secrets by role (ADR 0070 names them; these are the expected names). The
 # live F11 run takes the real names from ``gcloud secrets list`` and one --secret each.
+# The API server key by its full secret name; its role is the part after the prefix.
+API_KEY_SECRET = "csci599-a3-api-server-key"
+API_KEY_ROLE = API_KEY_SECRET.removeprefix(str(common.SECRET_PREFIX))
 SECRET_ROLES: tuple[tuple[str, str, str], ...] = (
-    ("api-server-key", "", "without it the page says chat is unavailable; chat gets 503"),
+    (API_KEY_ROLE, "", "without it the page says chat is unavailable; chat gets 503"),
     ("operator-key", "", "run-now operator endpoint refuses; chat unaffected"),
     ("telegram-bot-token", "telegram", "Telegram adapter unavailable; web UI unaffected"),
     ("nvidia-api-key", "cloud_fallback", "second cloud model unavailable"),
@@ -104,7 +107,6 @@ SECRET_ROLES: tuple[tuple[str, str, str], ...] = (
     ("tavily-api-key", "", "web search reports unavailable; other skills work"),
     ("chatgpt-sign-in", "cloud_signin", "primary cloud model unhealthy; fallback answers"),
 )
-API_KEY_ROLE = "api-server-key"
 
 
 @dataclass(frozen=True)

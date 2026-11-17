@@ -33,6 +33,11 @@
    "kind": "documentation"
   },
   {
+   "path": "scripts/m8_routing_log.py",
+   "source": "Assignment3_local_Gemma_scripts.zip, Hermes/routing_log.sh (Brightspace, 2026-11-07)",
+   "kind": "instructor"
+  },
+  {
    "path": "src/a3_broker/google.py",
    "source": "https://developers.google.com/identity/protocols/oauth2/web-server#offline; https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages",
    "kind": "documentation"
