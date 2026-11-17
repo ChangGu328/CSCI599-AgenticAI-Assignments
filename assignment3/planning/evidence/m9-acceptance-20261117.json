@@ -1,0 +1,92 @@
+{
+ "schema": "a3-milestone-acceptance-v1",
+ "milestone": "M9",
+ "title": "48-hour window, evidence export, performance comparison report",
+ "written_utc": "2026-11-17T23:23:51Z",
+ "authority": "agent judgment under the owner's general pre-approval and adoption of the agent's recommendations (planning/prompts/2026-11-17T201920Z-owner-window-reached-finish-and-prepare-submission.md); marked complete with carried clauses as M7 was (ADR 0075); a carried clause is not a passed clause",
+ "exit_statements": [
+  {
+   "statement": "The window acceptance test passes: at least 48 hours, 0 heartbeat gaps above the limit, expected equals actual job runs, 0 duplicates, 0 void conditions",
+   "status": "pass",
+   "evidence": "planning/evidence/m9-window-reconciliation-20261117T092611Z.json (9 of 9 rules pass; 48 h 4 min 8 s)"
+  },
+  {
+   "statement": "Evidence export starts within 60 minutes after the window end",
+   "status": "pass",
+   "evidence": "planning/evidence/m9-window-export-20261117T092509Z.json (4 s after the recorded end)"
+  },
+  {
+   "statement": "The report covers at least 3 task types with measured latency, quality, cost and routing evidence",
+   "status": "pass",
+   "evidence": "PERFORMANCE_REPORT.md; planning/evidence/m9-performance-results-20261117T230231Z.json (4 types)"
+  }
+ ],
+ "exit_checks": [
+  {
+   "id": "T-MEM-10",
+   "status": "pass",
+   "evidence": "m9-window-reconciliation-20261117T092611Z.json"
+  },
+  {
+   "id": "T-MEM-12",
+   "status": "pass",
+   "evidence": "m9-window-export-20261117T092509Z.json"
+  },
+  {
+   "id": "T-MEM-14",
+   "status": "pass",
+   "evidence": "m9-window-reconciliation-20261117T092611Z.json (production_unchanged); deployment-evidence/iam-and-health-20261117.json (persona_check, on the M10 branch)"
+  },
+  {
+   "id": "T-SKILL-05",
+   "status": "pass",
+   "evidence": "m9-window-reconciliation-20261117T092611Z.json (skills; deadline radar 8 tool uses)"
+  },
+  {
+   "id": "T-ROUTE-21",
+   "status": "pass",
+   "evidence": "m9-window-reconciliation-20261117T092611Z.json (local_reachability: every heartbeat carries the local status, widest interval 140.1 s, every change logged)"
+  },
+  {
+   "id": "T-DOC-07",
+   "status": "pass",
+   "evidence": "m9-window-reconciliation-20261117T092611Z.json (incidents: 6, none void); deployment-evidence/incidents.json (M10 branch)"
+  },
+  {
+   "id": "T-SUB-05",
+   "status": "partly met",
+   "carried": "the Cloud Run URL is given in the Brightspace Comments, not in the deployment evidence (it contains the project number); the rest (answering 200, 48 h of timestamps within limits, storage configuration, bucket IAM, describe excerpt, 0 secret findings) is shown",
+   "evidence": "deployment-evidence/ (M10 branch)"
+  },
+  {
+   "id": "T-DOC-04",
+   "status": "partly met",
+   "carried": "T-ROUTE-22 never ran before the freeze, so the clause 'verdicts agree with the pre-freeze measurement' cannot be shown; the Cloud Run Tier 2 price is stated as a gap",
+   "evidence": "PERFORMANCE_REPORT.md sections 7, 8, 12"
+  },
+  {
+   "id": "T-PRO-08",
+   "status": "partly met",
+   "carried": "1 briefing and 1 recap per window day and alerts fired by themselves are shown; the review of 3 sampled deliveries against the account data (0 invented items) is not recorded",
+   "evidence": "m9-window-reconciliation-20261117T092611Z.json (jobs); m8-grader-tasks-20261117.json (GT-26)"
+  },
+  {
+   "id": "T-PRO-13",
+   "status": "partly met",
+   "carried": "calendar seeds planted (7 of 7); mail seeds not planted because no second test sender exists (ADR 0082 point 4)",
+   "evidence": "m9-window-calendar-seeds-20261116.json"
+  },
+  {
+   "id": "T-DEP-12",
+   "status": "partly met",
+   "carried": "memory peak in the measured runs 632 MiB of 2 GiB (31 percent), no out-of-memory termination seen; the CPU average cannot be measured on this build (no CPU counter, ADR 0076 point 1)",
+   "evidence": "PERFORMANCE_REPORT.md section 10"
+  },
+  {
+   "id": "T-REL-08",
+   "status": "partly met",
+   "carried": "Google and the cloud sign-in stayed ok in every window heartbeat; the token-age report is null; the restart clause rides on the M8 restart drill",
+   "evidence": "m9-window-reconciliation-20261117T092611Z.json"
+  }
+ ]
+}
