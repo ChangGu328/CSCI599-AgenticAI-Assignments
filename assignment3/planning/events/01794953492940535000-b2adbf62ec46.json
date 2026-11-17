@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-routing-first-turn-20261117.json",
+      "sha256": "f68bed317b927b2118f4c6a161cd4b3351ab22235c0a6e138ce9da6496ea8112"
+    }
+  ],
+  "git_commit": "fa38c098c4d3af073b3d21b35b0319778bc7e188",
+  "id": "01794953492940535000-b2adbf62ec46",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Deployed routing finding: a conversation's first message carries Hermes's per-turn notes, so simple first messages route to the cloud (10/10 tool_task) while second messages route as written (10/10 simple_task on local Gemma); Hermes keeps about the first 64,000 characters of a pasted message",
+  "timestamp_utc": "2026-11-17T22:11:32.940549+00:00"
+}

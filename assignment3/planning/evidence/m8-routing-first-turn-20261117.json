@@ -1,0 +1,32 @@
+{
+  "schema": "a3-m8-finding-v1",
+  "title": "Deployed routing of a conversation's first message, and the cut of long pasted input",
+  "captured_utc": "2026-11-17T22:11:32Z",
+  "captured_source": "date -u at the moment of writing",
+  "source": "read-only Cloud Logging lines of the router (route_decision, route_result, source api_server) for chat requests the agent sent through the public web chat API on 2026-11-17; the replies are not copied",
+  "production_change": "none (chat requests are normal use)",
+  "finding_1_first_turn": {
+    "statement": "The first user message of a conversation reaches the router with Hermes's per-turn notes added (the skills index and plugin context ride the user-message channel: agent/turn_context.py, _merge_gateway_notes, in Hermes v0.22.7). The router classifies that text, so a short simple first message is routed to the cloud model. From the second message of the same conversation the text arrives as typed and the rule table applies.",
+    "observations": [
+      {"utc": "2026-11-17T20:35:55.758934Z", "turn": "first message of a new conversation", "prompt": "What is 12 times 9?", "reason": "tool_task", "target": "cloud", "simple": false, "toolTask": true, "estPromptTokens": 10897, "context": "grader task GT-07 step 1"},
+      {"utc": "2026-11-17T21:53:26.605457Z", "turn": "first message of a new conversation", "prompt": "What is 12 times 9?", "reason": "default_cloud", "target": "cloud", "simple": false, "toolTask": false, "estPromptTokens": 10900},
+      {"utc": "2026-11-17T21:55:38.242543Z", "turn": "first message of a new conversation", "prompt": "Hi", "reason": "tool_task", "servedModel": "gpt-5.6-sol"},
+      {"utc": "2026-11-17T21:55:43.212890Z", "turn": "second message of the same conversation", "prompt": "What is 12 times 9?", "reason": "simple_task", "servedModel": "gemma4-a3:e2b-mlx", "simple": true, "toolTask": false},
+      {"utc_span": "2026-11-17T21:44:04Z to 21:51:32Z", "turn": "first messages, 10 simple prompts of the M9 performance prompt set", "result": "10 of 10 tool_task on gpt-5.6-sol", "run": "M9 performance run 20261117T214404Z-on"},
+      {"utc_span": "2026-11-17T22:04:39Z to 22:08:38Z", "turn": "second messages after a neutral first turn in the same conversation, the same 10 prompts", "result": "10 of 10 simple_task on gemma4-a3:e2b-mlx", "run": "M9 performance run 20261117T220439Z-on"}
+    ],
+    "not_affected": "privacy-marked requests (the marker is found in any case; 10 of 10 privacy prompts were served locally in run 20261117T214404Z-on) and every cloud-bound request",
+    "consequence": "a grader's or the video's simple first message is answered by the cloud model; the video's request 1 reaches local Gemma when one neutral message was sent earlier in the same web UI conversation (the page sends the conversation history)",
+    "disclosed_in": "README, Known defects and limits, item 15"
+  },
+  "finding_2_long_input_cut": {
+    "statement": "Hermes keeps roughly the first 64,000 characters of one pasted user message; the rest never reaches the router or the model.",
+    "observations": [
+      {"utc": "2026-11-17T21:43:27.045228Z", "input_chars": 146847, "layout": "question first, then a synthetic 399-day survey log", "router_estPromptTokens": 27447, "reason": "long_context", "servedModel": "gpt-6.1-sol", "reply_summary": "a three-sentence summary naming day 179 as the last day it saw, the second entry of that day cut off"},
+      {"utc_span": "2026-11-17T21:44:04Z to 21:51:32Z", "input": "about 40000 estimated tokens per document, question last (10 long-context prompts)", "router_estPromptTokens": "27461 or 27462", "reply_summary": "the agent said the document was cut off and asked what to do"},
+      {"utc": "2026-11-17T20:39:17Z", "input": "grader task GT-25 synthetic document, question last", "reason": "long_context", "reply_summary": "the agent said the text cuts off mid-sentence and asked what to do"}
+    ],
+    "consequence": "a long document pasted with its question at the end gets a clarifying question instead of an answer; with the question first it is answered from the first part",
+    "disclosed_in": "README, Known defects and limits, item 16"
+  }
+}
