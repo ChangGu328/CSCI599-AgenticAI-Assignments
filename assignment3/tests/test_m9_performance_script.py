@@ -484,6 +484,44 @@ class AgentRunTests(unittest.TestCase):
         systems = [json.loads(call["body"])["messages"][0]["content"] for call in transport.chats()]
         self.assertEqual(len(set(systems)), 3)
 
+    def test_warmup_first_makes_each_prompt_the_second_message(self) -> None:
+        transport = FakeTransport(reply="Hello.")
+        client = perf.AgentClient(BASE, KEY, 30.0, transport=transport)
+        prompts = perf.select_prompts("S01,S02", None)
+        with temp_dir() as folder:
+            writer = perf.JsonlWriter(folder / "run.jsonl", client.redactor())
+            records = perf.run_prompts(
+                client,
+                prompts,
+                writer,
+                run_id="20261118T100000Z-on",
+                laptop="on",
+                long_tokens=perf.DEFAULT_LONG_TOKENS,
+                pause_seconds=0.0,
+                redactor=client.redactor(),
+                sleep=lambda _seconds: None,
+                now=ticking(START, 1.0),
+                monotonic=counter(0.25),
+                report=lambda line: None,
+                warmup_first=True,
+            )
+            lines = [
+                json.loads(line)
+                for line in (folder / "run.jsonl").read_text(encoding="ascii").splitlines()
+            ]
+        self.assertEqual([line["kind"] for line in lines], ["warmup", "sample"] * 2)
+        self.assertEqual(len(records), 2)
+        self.assertTrue(all(record["warmupFirst"] for record in records))
+        chats = [json.loads(call["body"])["messages"] for call in transport.chats()]
+        self.assertEqual(len(chats), 4)
+        self.assertEqual([m["role"] for m in chats[0]], ["system", "user"])
+        self.assertEqual(chats[0][1]["content"], perf.AGENT_WARMUP_TEXT)
+        self.assertEqual([m["role"] for m in chats[1]], ["system", "user", "assistant", "user"])
+        self.assertEqual(chats[1][2]["content"], "Hello.")
+        # The warm-up ends before the measured request starts, so the join's time window
+        # of the sample never holds the warm-up's routing lines.
+        self.assertLess(lines[0]["endUtc"], lines[1]["startUtc"])
+
     def test_error_answer_is_kept_redacted(self) -> None:
         redactor = perf.Redactor(((KEY, "[REDACTED-KEY]"),))
         body = json.dumps({"error": {"message": "bad key " + KEY}}).encode()

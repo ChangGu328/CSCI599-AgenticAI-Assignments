@@ -1063,11 +1063,17 @@ class AgentClient:
             "GET", self._base + HEALTH_PATH, None, headers, HEALTH_TIMEOUT_SECONDS
         )
 
-    def chat(self, system_text: str, user_text: str) -> HttpResult:
+    def chat(
+        self,
+        system_text: str,
+        user_text: str,
+        history: Sequence[Mapping[str, str]] = (),
+    ) -> HttpResult:
         body = {
             "model": AGENT_MODEL,
             "messages": [
                 {"role": "system", "content": system_text},
+                *[dict(message) for message in history],
                 {"role": "user", "content": user_text},
             ],
             "stream": False,
@@ -1163,13 +1169,14 @@ def agent_record(
     redactor: Redactor,
     now: Callable[[], datetime] = utc_now,
     monotonic: Callable[[], float] = time.monotonic,
+    history: Sequence[Mapping[str, str]] = (),
 ) -> dict[str, Any]:
-    """Send one prompt in a new conversation and describe what happened."""
+    """Send one prompt (in a new conversation, or after ``history``) and describe it."""
     text = prompt_text(prompt, long_tokens)
     tag = run_tag(run_id, prompt.pid)
     started = now()
     clock = monotonic()
-    result = client.chat(system_line(tag), text)
+    result = client.chat(system_line(tag), text, history)
     latency_ms = int(round((monotonic() - clock) * 1000))
     ended = now()
     parsed = parse_chat(result, redactor)
@@ -1202,7 +1209,49 @@ def agent_record(
         "usage": parsed["usage"],
         "detail": parsed["detail"],
         "redactions": parsed["redactions"],
+        "warmupFirst": bool(history),
     }
+
+
+# The first user message of a conversation also carries Hermes's per-turn notes (the
+# skills index and plugin context ride the user-message channel), and the router
+# classifies that text. A fixed neutral first turn makes the measured prompt the second
+# message, which reaches the router as written (found 2026-11-17, M8).
+AGENT_WARMUP_TEXT = "Hi"
+
+
+def agent_warmup(
+    client: AgentClient,
+    *,
+    run_id: str,
+    seq: int,
+    redactor: Redactor,
+    now: Callable[[], datetime] = utc_now,
+    monotonic: Callable[[], float] = time.monotonic,
+) -> tuple[dict[str, Any], list[dict[str, str]]]:
+    """The neutral first turn of a conversation; returns its record and the history."""
+    tag = run_tag(run_id, f"warmup-{seq}")
+    started = now()
+    clock = monotonic()
+    result = client.chat(system_line(tag), AGENT_WARMUP_TEXT)
+    latency_ms = int(round((monotonic() - clock) * 1000))
+    parsed = parse_chat(result, redactor)
+    record = {
+        "schema": SCHEMA_RUN,
+        "kind": "warmup",
+        "channel": "agent",
+        "run": run_id,
+        "seq": seq,
+        "startUtc": utc_ms(started),
+        "endUtc": utc_ms(now()),
+        "clientLatencyMs": latency_ms,
+        "status": result.status,
+    }
+    history = [
+        {"role": "user", "content": AGENT_WARMUP_TEXT},
+        {"role": "assistant", "content": parsed["reply"]},
+    ]
+    return record, history
 
 
 def run_prompts(
@@ -1219,6 +1268,7 @@ def run_prompts(
     now: Callable[[], datetime] = utc_now,
     monotonic: Callable[[], float] = time.monotonic,
     report: Callable[[str], None] = print,
+    warmup_first: bool = False,
 ) -> list[dict[str, Any]]:
     """Send the prompts one at a time: one fixed pause before every request after the first
     (no poll, no condition), one record per request, written as soon as it is complete."""
@@ -1226,6 +1276,17 @@ def run_prompts(
     for index, prompt in enumerate(prompts):
         if index and pause_seconds > 0:
             sleep(pause_seconds)
+        history: list[dict[str, str]] = []
+        if warmup_first:
+            warm, history = agent_warmup(
+                client,
+                run_id=run_id,
+                seq=index + 1,
+                redactor=redactor,
+                now=now,
+                monotonic=monotonic,
+            )
+            writer.write(warm)
         record = agent_record(
             client,
             prompt,
@@ -1236,6 +1297,7 @@ def run_prompts(
             redactor=redactor,
             now=now,
             monotonic=monotonic,
+            history=history,
         )
         writer.write(record)
         records.append(record)
@@ -2405,6 +2467,7 @@ def cmd_run(args: argparse.Namespace, env: Mapping[str, str] | None = None) -> i
             "longDocumentTokens": args.long_tokens,
             "healthBefore": before,
             "healthCheckSkipped": bool(args.skip_health_check),
+            "warmupFirst": bool(args.warmup_first),
             "tool": TOOL,
             "toolSha256": sha256_file(Path(__file__)),
         }
@@ -2418,6 +2481,7 @@ def cmd_run(args: argparse.Namespace, env: Mapping[str, str] | None = None) -> i
         long_tokens=args.long_tokens,
         pause_seconds=args.pause,
         redactor=redactor,
+        warmup_first=bool(args.warmup_first),
     )
     finished = utc_now()
     writer.write(
@@ -2677,6 +2741,11 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--timeout", type=_seconds, default=DEFAULT_TIMEOUT_SECONDS)
     run.add_argument("--out-dir", default=PERF_DIR)
     run.add_argument("--skip-health-check", action="store_true")
+    run.add_argument(
+        "--warmup-first",
+        action="store_true",
+        help="send a neutral first turn before each prompt (the prompt is the 2nd message)",
+    )
 
     ollama = with_long(sub.add_parser("ollama", help="model-level local measurement"))
     ollama.add_argument("--live", action="store_true")
