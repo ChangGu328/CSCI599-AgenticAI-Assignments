@@ -1225,12 +1225,13 @@ def agent_warmup(
     *,
     run_id: str,
     seq: int,
+    tag: str,
     redactor: Redactor,
     now: Callable[[], datetime] = utc_now,
     monotonic: Callable[[], float] = time.monotonic,
 ) -> tuple[dict[str, Any], list[dict[str, str]]]:
-    """The neutral first turn of a conversation; returns its record and the history."""
-    tag = run_tag(run_id, f"warmup-{seq}")
+    """The neutral first turn of a conversation; returns its record and the history. It
+    carries the measured prompt's own tag, so both requests are one conversation."""
     started = now()
     clock = monotonic()
     result = client.chat(system_line(tag), AGENT_WARMUP_TEXT)
@@ -1282,6 +1283,7 @@ def run_prompts(
                 client,
                 run_id=run_id,
                 seq=index + 1,
+                tag=run_tag(run_id, prompt.pid),
                 redactor=redactor,
                 now=now,
                 monotonic=monotonic,

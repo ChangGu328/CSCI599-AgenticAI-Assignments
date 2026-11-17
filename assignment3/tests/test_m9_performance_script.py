@@ -518,6 +518,9 @@ class AgentRunTests(unittest.TestCase):
         self.assertEqual(chats[0][1]["content"], perf.AGENT_WARMUP_TEXT)
         self.assertEqual([m["role"] for m in chats[1]], ["system", "user", "assistant", "user"])
         self.assertEqual(chats[1][2]["content"], "Hello.")
+        # The warm-up carries the measured prompt's tag: one conversation for Hermes.
+        self.assertEqual(chats[0][0]["content"], chats[1][0]["content"])
+        self.assertNotEqual(chats[1][0]["content"], chats[3][0]["content"])
         # The warm-up ends before the measured request starts, so the join's time window
         # of the sample never holds the warm-up's routing lines.
         self.assertLess(lines[0]["endUtc"], lines[1]["startUtc"])
