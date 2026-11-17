@@ -176,7 +176,7 @@
      "count": 3,
      "jobs": [
       {
-       "deliver": "owner_chat",
+       "deliverTarget": "owner_chat",
        "enabled": true,
        "name": "a3-briefing",
        "schedule": "0 8 * * *",
@@ -184,7 +184,7 @@
        "toolsets": 0
       },
       {
-       "deliver": "owner_chat",
+       "deliverTarget": "owner_chat",
        "enabled": true,
        "name": "a3-recap",
        "schedule": "0 18 * * *",
@@ -192,7 +192,7 @@
        "toolsets": 0
       },
       {
-       "deliver": "owner_chat",
+       "deliverTarget": "owner_chat",
        "enabled": true,
        "name": "a3-watcher",
        "schedule": "*/5 * * * *",

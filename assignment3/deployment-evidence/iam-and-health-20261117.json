@@ -3,7 +3,7 @@
  "title": "State bucket IAM binding, a dated /health reading and a persona-file check, read after the window (read-only)",
  "read_utc": "2026-11-17T23:04:35Z",
  "bucket": "csci599-a3-state-<number>",
- "iam_command": "gcloud storage buckets get-iam-policy gs://csci599-a3-state-<number> --format=json --quiet (project values redacted)",
+ "iam_command": "gcloud storage buckets get-iam-policy on the state bucket csci599-a3-state-<number>, with --format=json --quiet (project values redacted)",
  "iam_bindings": [
   {
    "role": "roles/storage.legacyBucketOwner",

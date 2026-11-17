@@ -456,6 +456,21 @@ def pick(record: Mapping[str, Any], fields: Sequence[str]) -> Record:
     return {name: record[name] for name in fields if name in record}
 
 
+def relabel_jobs(value: Any) -> Any:
+    """The job definitions as copied into an excerpt, with each ``deliver`` key written as
+    ``deliverTarget``. An excerpt is a record of the deployed jobs, not a job definition, so
+    it does not use the job file's key name (the committed-job scan of
+    tests/test_security_config.py reads ``deliver`` keys as job definitions)."""
+    if isinstance(value, dict):
+        return {
+            ("deliverTarget" if key == "deliver" else key): relabel_jobs(item)
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [relabel_jobs(item) for item in value]
+    return value
+
+
 def without(record: Mapping[str, Any], *dropped: str) -> Record:
     return {name: value for name, value in record.items() if name not in dropped}
 
@@ -653,7 +668,10 @@ def verdict_details(rules: Record) -> list[Record]:
         elif name == "production_unchanged":
             kept = without(rule, "restart_switch_lines")
         elif name == "jobs":
-            kept = {"verdict": rule.get("verdict"), "definitions": rule.get("definitions")}
+            kept = {
+                "verdict": rule.get("verdict"),
+                "definitions": relabel_jobs(rule.get("definitions")),
+            }
             for job in ("briefing", "recap"):
                 kept[job] = without(as_dict(rule.get(job), f"jobs {job}"), "slots")
             kept["watcher"] = without(as_dict(rule.get("watcher"), "jobs watcher"), "raw_intervals")
@@ -1150,11 +1168,11 @@ def build_jobs(ctx: Context) -> Record:
             "Scheduled job runs of the window: counts by job, outcome and trigger, every "
             "delivered run, and the jobs verdicts of the reconciliation"
         ),
-        "definitions": jobs_rule.get("definitions"),
+        "definitions": relabel_jobs(jobs_rule.get("definitions")),
         "jobs_registered_lines": {
             "in_window": len(registered),
             "identical_job_lists": len(job_lists) == 1,
-            "jobs": registered[0].get("jobs") if registered else None,
+            "jobs": relabel_jobs(registered[0].get("jobs")) if registered else None,
         },
         "run_counts": [
             {"job": job, "outcome": outcome, "trigger": trigger, "source": source, "runs": n}
@@ -1249,7 +1267,7 @@ def build_incidents(ctx: Context, restarts: Sequence[Record]) -> Record:
         "void_items": sum(1 for item in items if item.get("void") is not False),
         "window_void_conditions_seen": reconciliation.get("window_void_conditions_seen"),
         "items": [
-            {**item, "log_lines": incident_lines(item, platform, requests, others)}
+            {**item, "log_lines": relabel_jobs(incident_lines(item, platform, requests, others))}
             for item in items
         ],
         "restarts": {

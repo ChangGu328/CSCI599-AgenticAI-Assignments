@@ -1133,6 +1133,17 @@ FEATURE_FILES = {
 }
 
 
+class RelabelTests(unittest.TestCase):
+    def test_job_records_use_deliver_target_not_the_job_file_key(self) -> None:
+        jobs = [{"deliver": "owner_chat", "name": "a3-briefing", "nested": {"deliver": "x"}}]
+        relabeled = m10.relabel_jobs({"jobs": jobs, "markerDecision": "deliver"})
+        self.assertEqual(relabeled["jobs"][0]["deliverTarget"], "owner_chat")
+        self.assertNotIn("deliver", relabeled["jobs"][0])
+        self.assertEqual(relabeled["jobs"][0]["nested"], {"deliverTarget": "x"})
+        # Values are kept; only the key name changes.
+        self.assertEqual(relabeled["markerDecision"], "deliver")
+
+
 class GuardTests(unittest.TestCase):
     def setUp(self) -> None:
         self.guard = m10.Guard(NUMBER, PROJECT)
