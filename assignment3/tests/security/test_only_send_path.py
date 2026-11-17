@@ -621,6 +621,11 @@ TOOL_HOSTS: dict[str, dict[str, str]] = {
 }
 # Files with a runnable suffix that name a developer tool and start nothing, by exact path.
 TOOL_NAMING_RECORDS: dict[str, str] = {
+    "ATTRIBUTION_MANIFEST.json": (
+        "the attribution manifest of T-INT-01: lists every file adapted from an outside "
+        "source, a developer tool among them (scripts/m8_routing_log.py); it starts no "
+        "program and configures none"
+    ),
     "RELEASE_MANIFEST.json": (
         "written by scripts/build_release.py at the root of the submission ZIP only: the "
         "digest list of every file, the tools among them; it starts no program and "
