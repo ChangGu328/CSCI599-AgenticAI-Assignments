@@ -57,6 +57,7 @@ each verdict with the numbers it rests on.
 | `platform.jsonl` | The Cloud Run system lines of the window (37) | export: `logs-platform` |
 | `audit.jsonl` | The Cloud Run audit lines of the window (17), without principals | export: `logs-audit` |
 | `dependency-state.jsonl` | Every dependency state change the supervisor logged (66) | export: `logs-dependency-state` |
+| `iam-and-health-20261117.json` | The state bucket's IAM binding (raw policy, project values redacted), a dated `/health` reading of the public URL (HTTP 200) and the persona-file check, all read after the window | read-only reads at 2026-11-17T23:04:35Z |
 
 Every `.json` file lists its sources as `path` and `sha256` pairs.
 
@@ -238,15 +239,19 @@ Also in the logs of the window, and not void conditions:
 
 ## Not shown here
 
-- TODO(M8): a dated check that the public URL answers `/health` with HTTP 200
-  at submission time (T-SUB-05, "URL present and answering").
-- TODO(M8): a snapshot object listing with timestamps across the whole window
-  (SUBMISSION_CHECKLIST Section 2 item 2). The bucket keeps only the newest 20
-  snapshots, so no such listing exists any more. The owner decides whether the
-  snapshot log lines and the heartbeat object listing above are enough.
-- TODO(M8): the bucket IAM binding is stored as a recorded summary, not as raw
-  query output. A raw excerpt needs a new read-only, value-free IAM read.
-- TODO(M8): token health (TEST_PLAN Section 13 row, T-REL-08) is not one of the
+- The public URL answered `/health` with HTTP 200 at 2026-11-17T23:04:35Z
+  (`iam-and-health-20261117.json`); the URL itself is given in the Brightspace
+  Comments, not stored here.
+- A snapshot object listing that spans the whole window does not exist any
+  more: the bucket keeps only the newest 20 snapshots. Snapshots across the
+  window are shown by the hourly snapshot log lines (`snapshot-log-hourly.jsonl`),
+  the final snapshot of every boot (`final-snapshots.jsonl`) and the hourly
+  heartbeat objects (`heartbeat-objects-hourly.jsonl`).
+- The bucket IAM binding is in `iam-and-health-20261117.json` as the raw policy
+  with project values redacted. Besides the runtime identity, the M1 spike
+  service account still holds `roles/storage.objectUser` on the bucket; this
+  residual access is disclosed in `SECURITY_AUDIT.md`.
+- Token health (TEST_PLAN Section 13 row, T-REL-08) is not one of the
   nine reconciliation rules. `googleTokenCreated` is null in every heartbeat,
   so the instance gave no token-age report.
 - TODO(M8): the planned-restart gap limit of 177 s rests on one measured
@@ -254,6 +259,7 @@ Also in the logs of the window, and not void conditions:
   T-REL-05 restarts, which are owed after the window
   (`m7-freeze-and-window-start-20261115.json`, `limits`). All 16 planned
   gaps, at most 140.1 s, are below 177 s.
-- TODO(M8): no start-and-end comparison of the persona file `SOUL.md`, which is
-  in the snapshot set, is stored. It is covered here only by the unchanged
-  image.
+- The persona file `SOUL.md` of the running Hermes home (restored from the
+  snapshot chain at every boot, seeded from the image only where absent) is
+  byte-identical to `profile/SOUL.md` at the freeze commit 6905023 after the
+  window (`iam-and-health-20261117.json`, `persona_check`).
