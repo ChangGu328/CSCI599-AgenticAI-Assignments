@@ -1,0 +1,27 @@
+{
+ "schema": "a3-scanner-review-v1",
+ "milestone": "M9",
+ "recorded_at_utc": "2026-11-16T22:51:33Z",
+ "scanner": "Gitleaks 8.30.1 with assignment3/.gitleaks.toml (default rules plus the assignment rules)",
+ "finding": {
+  "rule": "generic-api-key",
+  "entropy": 3.584963,
+  "file": "assignment3/tests/test_m9_window_script.py",
+  "commit": "dca11424b639136dc52f9a9156a4da3e1be0d7ab",
+  "line_in_that_commit": 919,
+  "fingerprint": "dca11424b639136dc52f9a9156a4da3e1be0d7ab:assignment3/tests/test_m9_window_script.py:generic-api-key:919",
+  "line_text": "            \"event_key_sha12\": \"a1b2c3d4e5f6\",",
+  "found_by": "the pre-push history scan of the coordinating session and the CI step 'Scan the Assignment 3 history' of runs 43853536297 and 43853577811 on 9414f4e"
+ },
+ "review": {
+  "verdict": "false positive",
+  "reason": "a synthetic test fixture: the ledger field event_key_sha12 holds the first 12 hex characters of a SHA-256 of an event key, and the test wrote the made-up value a1b2c3d4e5f6; the rule fired on the word key next to a 12-character hex string. It is not a credential of any service and was never used anywhere else.",
+  "tree": "commit 9414f4e replaced the value with \"ab\" * 6, so the working tree and later commits hold no such line",
+  "history": "dca1142 is published on origin/a3/m9-window-and-report; AGENTS.md forbids rewriting published history, so the line stays in history"
+ },
+ "allowlist_entry": {
+  "where": "assignment3/.gitleaks.toml, [[allowlists]] entry 1",
+  "scope": "condition AND: the path ^assignment3/tests/test_m9_window_script\\.py$ and the whole line (regexTarget line) ^\\s*\"event_key_sha12\": \"a1b2c3d4e5f6\",\\s*$ must both match; no directory, rule or commit is allowlisted",
+  "check_after_the_entry": "gitleaks git . --config assignment3/.gitleaks.toml --redact=100 --no-banner --log-opts=\"--all -- assignment3\": no leaks found; gitleaks dir assignment3: no leaks found"
+ }
+}

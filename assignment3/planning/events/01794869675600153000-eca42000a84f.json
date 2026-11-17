@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-adr-snapshot-0091-exact-allowlist-entry-20261116.md",
+      "sha256": "00b8dd274d1601a39ffb4a3aae20bbddbd01a5ac807895e4838bef8537cef810"
+    }
+  ],
+  "git_commit": "9414f4ebcc3e0faa5780093d17cb93f57ec37c41",
+  "id": "01794869675600153000-eca42000a84f",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0091: one exact allowlist entry (path and whole line, condition AND) for the published scanner false positive; tests/test_secret_scan.py accepts only exact reviewed entries that name an existing scanner-review report",
+  "timestamp_utc": "2026-11-16T22:54:35.600172+00:00"
+}

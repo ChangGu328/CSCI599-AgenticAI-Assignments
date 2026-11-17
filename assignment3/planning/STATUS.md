@@ -14,7 +14,7 @@ Run `python3 scripts/workflow.py status` to refresh. Do not edit this view by ha
 | M6 | Proactive features | complete |
 | M7 | Container and Cloud Run instance deployment, web UI, recovery | complete |
 | M8 | Deployed acceptance and code freeze | pending |
-| M9 | 48-hour window, evidence export, performance comparison report | pending |
+| M9 | 48-hour window, evidence export, performance comparison report | in_progress |
 | M10 | Documentation, security audit, Process Log facts, video, final rubric audit, ZIP, submission | pending |
 
 Foundation completion does not establish agent or deployment readiness.

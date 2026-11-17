@@ -1,0 +1,25 @@
+{
+  "schema": "a3-allowed-operation-v1",
+  "title": "Restart switch paused after the window export (ADR 0078 point 4; ADR 0018)",
+  "operation": "pause the restart switch (an allowed operation of AGENTS.md and SUBMISSION_CHECKLIST Section 7)",
+  "object": "gs://csci599-a3-state-<number>/control/restart-cadence.json",
+  "before": {"enabled": true, "interval_minutes": 180, "offset_minutes": 37},
+  "after": {"enabled": false},
+  "command": "printf '%s' '{\"enabled\": false}' | gcloud storage cp - gs://<state bucket>/control/restart-cadence.json (README, Deployment (M7))",
+  "write_started_utc": "2026-11-17T20:19:50Z",
+  "write_finished_utc": "2026-11-17T20:19:52Z",
+  "read_back": "gcloud storage cat of the object returned {\"enabled\": false}",
+  "supervisor_line": {
+    "timestamp_utc": "2026-11-17T20:20:36.871562Z",
+    "boot_id": "678bf7be7549",
+    "text": "component=a3-supervisor;kind=restart_switch;previous=enabled;state=paused"
+  },
+  "heartbeat_after": {
+    "timestamp_utc": "2026-11-17T20:21:36.988572Z",
+    "build_id": "ea440a929c8f",
+    "dependencies": "bucket ok, cloud_model ok, cloud_signin ok, google ok, local_model ok, secrets ok, snapshot ok, tailscale ok, telegram ok, cloud_fallback not_built (disclosed)"
+  },
+  "timing_note": "ADR 0078 point 4 asks for the pause right after the export starts (2026-11-17T09:25:09Z). The scheduled run did not pause it (by design, prompt record 2026-11-16T224725Z), so the switch stayed enabled until this pause, 10 h 55 min later; four planned restarts (2026-11-17 at 09:37, 12:37, 15:37 and 18:37 UTC, each with its planned_restart and boot lines in Cloud Logging) fell after the recorded window end and outside the reconciled export.",
+  "scheduled_job": "the one-shot launchd job com.csci599.a3.window-end ran once (exit 0) and was removed at 2026-11-17T20:19:57Z (bootout and plist deleted)",
+  "production_change": "none: the switch object lives outside the image and the instance configuration"
+}

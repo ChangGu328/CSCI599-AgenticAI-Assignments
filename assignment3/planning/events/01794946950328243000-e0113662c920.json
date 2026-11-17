@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-window-reconciliation-20261117T092611Z.json",
+      "sha256": "39d4b1da0c2d044252131b751c40eb56abce2b681e4553b9447edb4816b228fd"
+    }
+  ],
+  "git_commit": "145e09c1fec4253593e0f51012a3969144a95996",
+  "id": "01794946950328243000-e0113662c920",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Window reconciliation 2026-11-17T09:26:11Z: all 9 rules pass (length, heartbeat gaps max 140.1 s planned / 93.8 s normal, production unchanged in 2854 heartbeats, jobs 2+2 delivered 0 duplicates, 6 incidents none void, local reachability, skills incl. deadline radar 8 uses, normal use both days, export)",
+  "timestamp_utc": "2026-11-17T20:22:30.328257+00:00"
+}

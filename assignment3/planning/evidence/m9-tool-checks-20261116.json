@@ -1,0 +1,37 @@
+{
+ "schema": "a3-tool-checks-v1",
+ "milestone": "M9",
+ "tool": "scripts/m9_window.py (end, export, reconcile), procedure deploy/m9-window-end.md",
+ "recorded_at_utc": "2026-11-16T10:55:19Z",
+ "branch_commits": [
+  "7eef055 tool",
+  "b754241 procedure",
+  "dca1142 tests",
+  "719405f one clock reading",
+  "5951875 final delivery pairing"
+ ],
+ "offline_checks": {
+  "by_the_building_agent_on_5951875": "ruff check and format clean; mypy clean (163 files); tests/test_m9_window_script.py 45 passed; workflow.py check 0 issues; full suite 3038 passed, 9 skipped",
+  "rerun_by_the_coordinating_session_after_merging_main": "tests/test_m9_window_script.py, tests/security/test_only_send_path.py and tests/test_no_sleep_polling.py: 136 passed; ruff clean; the three new files ASCII"
+ },
+ "live_dry_run": {
+  "kind": "read-only, one run, about 20 gcloud calls with --quiet; outputs kept under .artifacts/m9 (ignored by Git), not committed",
+  "export_summary_file": "m9-window-export-20261116T103410Z.json",
+  "export_summary_sha256": "37900157bd91a59d53289ecdb175bd525ba4052b5757cc928c53f9dded42ebd3",
+  "reconciliation_file": "m9-window-reconciliation-20261116T104629Z.json",
+  "reconciliation_sha256": "7fe469cac7a775a3cfba1c7b6fae0e4f954d69e8ccb9cf57707ea41f5a51be02",
+  "verdicts": {
+   "window_length": "fail",
+   "heartbeat_gaps": "pass",
+   "production_unchanged": "pass",
+   "jobs": "pass",
+   "incidents": "pass",
+   "local_reachability": "pass",
+   "skills": "open",
+   "normal_use": "pass",
+   "export": "not_shown"
+  },
+  "matched_reference_facts": "1351 heartbeat lines and 1351 bucket objects to 2026-11-16T08:05Z; largest gap 139.0 s at the 12:37Z planned slot; largest normal gap 93.8 s at the 17:13Z platform replacement; maintenance pauses 16:27Z and 17:10Z; briefing 16:00:14Z and recap 02:00:12Z each paired with one delivery record; 274 watcher runs to 08:05:09Z and 302 of 302 slots matched at the run; one image digest and build id in all 1497 heartbeats; 10 audit lines, all system_event ReplaceInstance without a principal",
+  "expected_verdicts_before_the_end": "window_length fail (not yet 48 h); skills open (custom skill not yet used in the window); export not shown (no end record yet)"
+ }
+}

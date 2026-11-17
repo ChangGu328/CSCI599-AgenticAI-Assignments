@@ -1,0 +1,20 @@
+{
+ "schema": "a3-m9-window-end-v1",
+ "title": "End of the 48-hour window, read from the clock at the moment of recording",
+ "tool": "scripts/m9_window.py end",
+ "window": {
+  "start_utc": "2026-11-15T09:20:57Z",
+  "start_source": "planning/evidence/m7-freeze-and-window-start-20261115.json (window.start_utc)",
+  "end_utc": "2026-11-17T09:25:05Z",
+  "end_source": "date -u '+%Y-%m-%dT%H:%M:%SZ'",
+  "clock": "the system clock of the machine that ran the command",
+  "python_clock_utc": "2026-11-17T09:25:05.471744Z",
+  "clock_difference_seconds": -0.472,
+  "elapsed_seconds": 173048,
+  "elapsed": "48 h 4 min 8 s",
+  "required_seconds": 172800,
+  "length_rule": "end minus start at least 48 h 0 min 0 s (TEST_PLAN Section 13): met"
+ },
+ "minimum": "The end is a minimum: the window ran at least from the start to this reading. It is recorded once, at the moment, and never recreated; a later reading never replaces it.",
+ "next": "Export within 60 minutes with these bounds (T-MEM-12): python3 scripts/m9_window.py export --since 2026-11-15T09:20:57Z --until 2026-11-17T09:25:05Z"
+}

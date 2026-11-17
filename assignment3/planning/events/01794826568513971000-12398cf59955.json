@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-tool-checks-20261116.json",
+      "sha256": "41516f4370359c67ec1292065e9054b727f2aa501c3cfed980dd53506f2ec5fc"
+    }
+  ],
+  "git_commit": "67afb88f82b892b67193674b9a3f553997d656a2",
+  "id": "01794826568513971000-12398cf59955",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M9 window-end tool checks: offline tests pass (45 tool tests; 136 with the send-path and sleep scans after merging main); live read-only dry run at 2026-11-16T10:34Z matches the reference window facts; verdicts pass for gaps, production, jobs, incidents, local reachability and normal use; length, skills and export wait for the window end",
+  "timestamp_utc": "2026-11-16T10:56:08.513985+00:00"
+}

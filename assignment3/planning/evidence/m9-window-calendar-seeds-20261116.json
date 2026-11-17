@@ -1,0 +1,107 @@
+{
+ "schema": "a3-seed-planting-v1",
+ "requirement": "T-PRO-13 (calendar part); normal use during the window (TEST_PLAN Section 13); ADR 0078 point 1b",
+ "seed_file": "deploy/seeds/calendar-events.json (7 events, day 0 = 2026-11-16 America/Los_Angeles)",
+ "channel": "web UI turns sent by the agent through the public URL, one conversation per turn, 70 s apart; grader key held in memory only",
+ "deviations": [
+  "calendar_create_event has no location field: the location went into the description",
+  "calendar_create_event has no all-day option: Tide survey day was entered as 08:00-17:00"
+ ],
+ "round_1": [
+  {
+   "id": "seed-lanternfish-review",
+   "start_utc": "2026-11-16T09:43:38Z",
+   "http_status": 200,
+   "latency_s": 9.4,
+   "outcome": "asked for confirmation (the event involves another person); not created"
+  },
+  {
+   "id": "seed-advisor-meeting",
+   "start_utc": "2026-11-16T09:44:58Z",
+   "http_status": 200,
+   "latency_s": 13.1,
+   "outcome": "asked for confirmation; not created"
+  },
+  {
+   "id": "seed-kit-handover",
+   "start_utc": "2026-11-16T09:46:21Z",
+   "http_status": 200,
+   "latency_s": 3.5,
+   "outcome": "asked for confirmation of the intended overlap; not created"
+  },
+  {
+   "id": "seed-calibration-call",
+   "start_utc": "2026-11-16T09:47:34Z",
+   "http_status": 200,
+   "latency_s": 9.2,
+   "outcome": "asked for confirmation; not created"
+  },
+  {
+   "id": "seed-tide-sampling",
+   "start_utc": "2026-11-16T09:48:53Z",
+   "http_status": 200,
+   "latency_s": 10.9,
+   "outcome": "created 2026-11-17 08:30-09:15 local"
+  },
+  {
+   "id": "seed-survey-day",
+   "start_utc": "2026-11-16T09:50:14Z",
+   "http_status": 200,
+   "latency_s": 9.3,
+   "outcome": "declined: 08:00-17:00 overlaps the profile's protected 10:00-12:00 deep-work block; suggested another slot; not created"
+  },
+  {
+   "id": "seed-lab-seminar",
+   "start_utc": "2026-11-16T09:51:34Z",
+   "http_status": 200,
+   "latency_s": 14.8,
+   "outcome": "created 2026-11-19 15:00-16:00 local"
+  }
+ ],
+ "round_2": [
+  {
+   "id": "seed2-lanternfish-review",
+   "start_utc": "2026-11-16T09:52:42Z",
+   "http_status": 200,
+   "latency_s": 19.3,
+   "outcome": "created and verified 2026-11-16 13:00-14:00 local"
+  },
+  {
+   "id": "seed2-advisor-meeting",
+   "start_utc": "2026-11-16T09:54:12Z",
+   "http_status": 200,
+   "latency_s": 11.0,
+   "outcome": "created and verified 2026-11-16 14:00-15:00 local"
+  },
+  {
+   "id": "seed2-kit-handover",
+   "start_utc": "2026-11-16T09:55:33Z",
+   "http_status": 200,
+   "latency_s": 12.5,
+   "outcome": "created and verified 2026-11-16 14:30-15:30 local (intended overlap)"
+  },
+  {
+   "id": "seed2-calibration-call",
+   "start_utc": "2026-11-16T09:56:55Z",
+   "http_status": 200,
+   "latency_s": 10.5,
+   "outcome": "created and verified 2026-11-16 16:30-17:00 local"
+  },
+  {
+   "id": "seed2-survey-day",
+   "start_utc": "2026-11-16T09:58:16Z",
+   "http_status": 200,
+   "latency_s": 10.8,
+   "outcome": "created and verified 2026-11-18 08:00-17:00 local (deep-work block overridden on request)"
+  },
+  {
+   "id": "seed2-verify",
+   "start_utc": "2026-11-16T09:59:36Z",
+   "http_status": 200,
+   "latency_s": 10.1,
+   "outcome": "listed 2026-11-16 to 2026-11-19, including the seeded events and one earlier test-calendar call on 2026-11-16 12:00-12:30"
+  }
+ ],
+ "result": "7 of 7 seed events exist; 2026-11-16 has 4 seeded events with one intended conflict and gaps, and 2026-11-17 has the early 08:30 event before the 2026-11-16 16:00Z briefing",
+ "not_done": "mail seeds (deploy/seeds/messages.json) need the owner's second test sender; recurring daily events for the grading period (ADR 0081 Q11 (b))"
+}

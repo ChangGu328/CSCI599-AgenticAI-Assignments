@@ -1,0 +1,288 @@
+{
+ "schema": "a3-m9-window-export-v1",
+ "title": "Read-only export of the 48-hour window evidence (sanitized summary)",
+ "tool": "scripts/m9_window.py export",
+ "bounds": {
+  "since_utc": "2026-11-15T09:20:57Z",
+  "until_utc": "2026-11-17T09:25:05Z",
+  "length_seconds": 173048,
+  "length": "48 h 4 min 8 s"
+ },
+ "started_utc": "2026-11-17T09:25:09Z",
+ "finished_utc": "2026-11-17T09:26:11Z",
+ "complete": true,
+ "source_errors": [],
+ "export_dir": ".artifacts/m9/export-20261117T092509Z",
+ "instance": {
+  "name": "csci599-a3",
+  "region": "us-west2"
+ },
+ "sources": {
+  "cloud_logging": {
+   "filter_base": "resource.type=\"cloud_run_instance\" AND resource.labels.instance_name=\"csci599-a3\"",
+   "time_filter": "timestamp>=since AND timestamp<=until, read in slices of 43200 s (app and sync; the others in one), paged by time at 5000 entries",
+   "groups": [
+    {
+     "name": "app",
+     "filter": "jsonPayload.kind=(\"heartbeat\" OR \"startup\" OR \"restore\" OR \"boot_complete\" OR \"gateway_start_aligned\" OR \"planned_restart\" OR \"shutdown_begin\" OR \"shutdown_complete\" OR \"restart_switch\" OR \"tailscale_recovery\" OR \"child_started\" OR \"child_stopped\" OR \"jobs_registered\" OR \"secrets_changed\" OR \"heartbeat_object_failed\" OR \"supervisor_crashed\" OR \"boot_error\" OR \"dependency_state\" OR \"job_run\" OR \"route_decision\" OR \"route_result\" OR \"model_call\" OR \"state_change\" OR \"web_request\" OR \"marker\")",
+     "entries": 4284
+    },
+    {
+     "name": "sync",
+     "filter": "jsonPayload.kind=(\"sync\" OR \"snapshot\" OR \"shutdown\") AND jsonPayload.event=(\"snapshot\" OR \"final_snapshot\")",
+     "entries": 11042
+    },
+    {
+     "name": "platform",
+     "filter": "logName:\"varlog%2Fsystem\"",
+     "entries": 37
+    },
+    {
+     "name": "requests",
+     "filter": "logName:\"run.googleapis.com%2Frequests\" AND (httpRequest.status<200 OR httpRequest.status>=300)",
+     "entries": 32
+    },
+    {
+     "name": "audit",
+     "filter": "protoPayload.serviceName=\"run.googleapis.com\"",
+     "entries": 17
+    }
+   ]
+  },
+  "bucket": {
+   "bucket": "csci599-a3-state-<number>",
+   "heartbeat_prefix": "evidence/heartbeat/<UTC date>/",
+   "marker_prefix": "state/markers/",
+   "newest_snapshot": {
+    "id": "20261117T092553Z-1e11c5",
+    "created_utc": "2026-11-17T09:25:53Z",
+    "files_in_manifest": 21,
+    "ledger_files": [
+     {
+      "path": "plugin-data/a3_assistant/ledger/activity-2026-11-15.jsonl",
+      "sha256": "3d37b751cace90833220426b2d2c14e3e7bd590143cfd553e8dc267aa03f200a",
+      "verified": true
+     },
+     {
+      "path": "plugin-data/a3_assistant/ledger/activity-2026-11-16.jsonl",
+      "sha256": "770a1d79fc558beb773f1c6fcc6016fc62848d1cd9ec0b5397b82443387c9242",
+      "verified": true
+     },
+     {
+      "path": "plugin-data/a3_assistant/ledger/activity-2026-11-17.jsonl",
+      "sha256": "ff29e35274c94b3b661996f87a88da87b3f27513c20e64bbd6fd085e15fb27f0",
+      "verified": true
+     },
+     {
+      "path": "plugin-data/a3_assistant/ledger/deliveries-2026-11-15.jsonl",
+      "sha256": "0c169152a7ec79015092775f6cd2b47d837282d6c8356af829e11f4ffa5cfa35",
+      "verified": true
+     },
+     {
+      "path": "plugin-data/a3_assistant/ledger/deliveries-2026-11-16.jsonl",
+      "sha256": "56ed1b4cc8268501cdad68fde68514ec9e4d9b9304778b57fa996095b0fd1e78",
+      "verified": true
+     }
+    ]
+   },
+   "state_blobs_read": 5,
+   "state_blobs_read_are": "the ledger day files of the newest snapshot only"
+  },
+  "instance_conditions": "read with a conditions-only format"
+ },
+ "files": [
+  {
+   "name": "logs-heartbeat",
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-heartbeat.jsonl",
+   "records": 2854,
+   "first_utc": "2026-11-15T09:21:01Z",
+   "last_utc": "2026-11-17T09:24:45Z",
+   "sha256": "9e05a18f571a6757f787874091a958037a6474ff3ff6b138f281f3d5b5d10545"
+  },
+  {
+   "name": "logs-lifecycle",
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-lifecycle.jsonl",
+   "records": 357,
+   "first_utc": "2026-11-15T09:37:05Z",
+   "last_utc": "2026-11-17T06:38:01Z",
+   "sha256": "1f098c1643959693081b937aefa45e5420c30d9a931d650b37f5edd8c4e0aa18"
+  },
+  {
+   "name": "logs-dependency-state",
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-dependency-state.jsonl",
+   "records": 66,
+   "first_utc": "2026-11-15T09:38:01Z",
+   "last_utc": "2026-11-17T06:39:16Z",
+   "sha256": "cbb85e5e0094d35743210bd3f361cc6462b457da3ec83ac543965802ef8a0ad2"
+  },
+  {
+   "name": "logs-job-run",
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-job-run.jsonl",
+   "records": 581,
+   "first_utc": "2026-11-15T09:21:22Z",
+   "last_utc": "2026-11-17T09:20:16Z",
+   "sha256": "32822fad46754a38970f55aee29a24a424c3cf56cafc700ca6ddd75269b567a7"
+  },
+  {
+   "name": "logs-routing",
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-routing.jsonl",
+   "records": 235,
+   "first_utc": "2026-11-15T09:50:19Z",
+   "last_utc": "2026-11-17T07:17:14Z",
+   "sha256": "9c09875f09b5e02d3ffa45adb520f653b7e50ee647ff85221f682459f920f7f8"
+  },
+  {
+   "name": "logs-state-change",
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-state-change.jsonl",
+   "records": 17,
+   "first_utc": "2026-11-15T09:37:32Z",
+   "last_utc": "2026-11-17T06:37:36Z",
+   "sha256": "0c41c38e60e5b9e6af9f333fd1b0ad25472ae138b5a65a3577077997b5085ffe"
+  },
+  {
+   "name": "logs-web-request",
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-web-request.jsonl",
+   "records": 61,
+   "first_utc": "2026-11-15T09:22:23Z",
+   "last_utc": "2026-11-17T07:17:14Z",
+   "sha256": "7642ca4efcb50b09ad4dd1562a46e82767e0468a2a652f690844246d924c1654"
+  },
+  {
+   "name": "logs-marker",
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-marker.jsonl",
+   "records": 113,
+   "first_utc": "2026-11-15T09:21:22Z",
+   "last_utc": "2026-11-17T06:37:33Z",
+   "sha256": "afb9ef8cb0440a3388140361c5ba1e1b17fa5f9effffd30fd1c636f36f550898"
+  },
+  {
+   "name": "logs-sync",
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-sync.jsonl",
+   "records": 11042,
+   "first_utc": "2026-11-15T09:21:01Z",
+   "last_utc": "2026-11-17T09:24:51Z",
+   "sha256": "529173e3ffbe919ae7ac10d3b03e3ef880cfb14a99844677b506c2c31bf775fc"
+  },
+  {
+   "name": "logs-platform",
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-platform.jsonl",
+   "records": 37,
+   "first_utc": "2026-11-15T09:37:11Z",
+   "last_utc": "2026-11-17T06:37:35Z",
+   "sha256": "445f0782b494845fb94033ed9dfde24eb86899634f4f67010d7b34f032996866"
+  },
+  {
+   "name": "logs-requests",
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-requests.jsonl",
+   "records": 32,
+   "first_utc": "2026-11-15T09:22:23Z",
+   "last_utc": "2026-11-17T07:13:59Z",
+   "sha256": "67b371d2fdcab5a22445f408a425a3dda919eeafd4c821f3d739b6c8a663f07c"
+  },
+  {
+   "name": "logs-audit",
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-audit.jsonl",
+   "records": 17,
+   "first_utc": "2026-11-15T09:37:35Z",
+   "last_utc": "2026-11-17T06:37:35Z",
+   "sha256": "02e665e99584cd3e6ee30a79a0811597d1fc75c7e13991d85e9ae93c08d8e59c"
+  },
+  {
+   "name": "instance-conditions",
+   "path": ".artifacts/m9/export-20261117T092509Z/instance-conditions.jsonl",
+   "records": 4,
+   "first_utc": null,
+   "last_utc": null,
+   "sha256": "307f34329c96e1671129314185ffaaf82e9a0759c49dba6fdb7f0294ea30d3e4"
+  },
+  {
+   "name": "bucket-heartbeat",
+   "path": ".artifacts/m9/export-20261117T092509Z/bucket-heartbeat.jsonl",
+   "records": 2854,
+   "first_utc": "2026-11-15T09:21:01Z",
+   "last_utc": "2026-11-17T09:24:45Z",
+   "sha256": "9f4378c547fe2767970e1cf95f915149334dc66bbab604395b268c760e1e5009"
+  },
+  {
+   "name": "bucket-snapshots",
+   "path": ".artifacts/m9/export-20261117T092509Z/bucket-snapshots.jsonl",
+   "records": 21,
+   "first_utc": null,
+   "last_utc": null,
+   "sha256": "692e1cfa52cf0be6e64f70d02ff4f7a5b13bd8dd8c2c9aead2dc19de08bf187e"
+  },
+  {
+   "name": "bucket-markers",
+   "path": ".artifacts/m9/export-20261117T092509Z/bucket-markers.jsonl",
+   "records": 40,
+   "first_utc": null,
+   "last_utc": null,
+   "sha256": "478176cddc09f66369f7cac697d2532ab006da89832c4c2d5ba562e0c6bb2651"
+  },
+  {
+   "name": "ledger-activity",
+   "path": ".artifacts/m9/export-20261117T092509Z/ledger-activity.jsonl",
+   "records": 639,
+   "first_utc": "2026-11-15T09:21:22Z",
+   "last_utc": "2026-11-17T09:25:16Z",
+   "sha256": "962c21b2758899e62a8f30fd6ddbad03cd04c2cea3794b87d11b94af7bd9301e"
+  },
+  {
+   "name": "ledger-deliveries",
+   "path": ".artifacts/m9/export-20261117T092509Z/ledger-deliveries.jsonl",
+   "records": 34,
+   "first_utc": "2026-11-15T16:00:14Z",
+   "last_utc": "2026-11-17T02:05:21Z",
+   "sha256": "15f7f0c5e056fc86000319e8b65496438bcd7439b2e86ade39d2c1b2cea79499"
+  }
+ ],
+ "kinds_present": {
+  "lifecycle": 357,
+  "heartbeat": 5708,
+  "routing": 235,
+  "job": 581,
+  "alert": 14,
+  "backup_or_restore": 11059,
+  "present": 6,
+  "of": 6
+ },
+ "sanitizer": {
+  "replaced": {},
+  "rules": [
+   "project id -> <project>",
+   "project number (bucket suffix) -> <number>",
+   "URL authority -> <host>",
+   "mail address -> <email>",
+   "instance, tailnet and metadata host names -> <host>",
+   "IPv4 address -> <ip>",
+   "run of 6 or more digits outside a word -> <id>"
+  ],
+  "ascii_verified": true,
+  "secret_shape_findings": 0,
+  "identifiers_left": 0
+ },
+ "privacy": {
+  "message_text_kept": false,
+  "audit_principals_kept": false,
+  "request_hosts_queries_and_addresses_kept": false,
+  "private_state_backups_copied": 0
+ },
+ "read_only": {
+  "commands": {
+   "config get-value": 1,
+   "instances describe": 1,
+   "logging read": 13,
+   "storage cat": 6,
+   "storage ls": 5
+  },
+  "allowed": [
+   "gcloud logging read",
+   "gcloud storage ls",
+   "gcloud storage cat",
+   "gcloud config get-value",
+   "gcloud beta run instances describe"
+  ],
+  "always": "--quiet",
+  "cloud_writes": 0
+ }
+}

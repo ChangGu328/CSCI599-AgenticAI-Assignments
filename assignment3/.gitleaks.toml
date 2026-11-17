@@ -1,5 +1,5 @@
 # Assignment-local Gitleaks configuration (Gitleaks 8.30.1).
-# Keep every default rule. There are no allowlists. Add an allowlist entry only
+# Keep every default rule. There is one allowlist entry, at the end. Add an entry only
 # for an exact, reviewed public value (field, value, and path together), with a
 # scanner-review report under planning/evidence/. Never allowlist whole directories.
 #
@@ -79,3 +79,15 @@ id = "a3-tavily-key"
 description = "Tavily API key"
 regex = '''\btvly-[A-Za-z0-9_-]{16,}'''
 keywords = ["tvly-"]
+
+# Reviewed allowlist entries; each has a scanner-review report.
+# 1. planning/evidence/m9-scanner-review-20261116.json: the synthetic fixture value of
+#    the ledger field event_key_sha12 in the M9 tool tests, published in commit dca1142
+#    before 9414f4e replaced it. generic-api-key matched the word "key" next to a
+#    12-character hex string. The path and the whole line (field and value) must match.
+[[allowlists]]
+description = "Synthetic event_key_sha12 fixture of the M9 tool tests (m9-scanner-review-20261116)"
+condition = "AND"
+paths = ['''^assignment3/tests/test_m9_window_script\.py$''']
+regexTarget = "line"
+regexes = ['''^\s*"event_key_sha12": "a1b2c3d4e5f6",\s*$''']

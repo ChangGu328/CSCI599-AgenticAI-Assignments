@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-window-export-20261117T092509Z.json",
+      "sha256": "b529d86d606f81cadb2acca9357d03ab69e1971bf3b8f5f8e5b15022de18cd42"
+    }
+  ],
+  "git_commit": "145e09c1fec4253593e0f51012a3969144a95996",
+  "id": "01794946950281445000-683ef5a4317f",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Window evidence export started 2026-11-17T09:25:09Z, 4 s after the recorded end (T-MEM-12 within 60 min), with the recorded bounds; 18 sources read, sanitizer clean",
+  "timestamp_utc": "2026-11-17T20:22:30.281462+00:00"
+}

@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-16T105519Z-owner-continues-the-m7-mark-and-merge.md",
+      "sha256": "5f4567b217177c93d847b060e633857c630127bd9a8def53456cd7279bb7f2b8"
+    }
+  ],
+  "git_commit": "67afb88f82b892b67193674b9a3f553997d656a2",
+  "id": "01794826568365162000-38a0034c34d9",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner permission to proceed: continue the M7 mark and merge (button reply and a typed message after stopping a long check run, read as a wish for fewer checks)",
+  "timestamp_utc": "2026-11-16T10:56:08.365181+00:00"
+}

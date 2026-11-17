@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-window-web-turns-day2-20261116.json",
+      "sha256": "9267a26ec560b357ba0446d335fb4dfe980d4d3f6126c287e1f07c025457def2"
+    }
+  ],
+  "git_commit": "10b11ff5de2e4bc5c1113e81786d2000aa019329",
+  "id": "01794870123933892000-8abfda583994",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Normal use, window day 2: the agent sent the scripted web UI turns W5-W8 (all HTTP 200; W6 used the deadline radar but found no open deadline because T4 was not sent; W8 found no meeting-length preference because T8 was not sent) and grader task GT-14 (custom skill added and listed a synthetic deadline), giving the custom skill at least 2 uses in the window",
+  "timestamp_utc": "2026-11-16T23:02:03.933906+00:00"
+}
