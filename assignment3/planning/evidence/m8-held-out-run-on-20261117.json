@@ -1,0 +1,128 @@
+{
+ "schema": "a3-m8-held-out-run-v1",
+ "check": "T-SUB-09 (TEST_PLAN Section 14): the sealed held-out suite, run once with the laptop on",
+ "written_utc": "2026-11-17T23:03:55Z",
+ "suite": {
+  "file_name": "a3-heldout-suite-v1-20261115.json",
+  "sha256": "a6c4ed0cf468b7cef53299f9dbfd35ceaab45abd1620f29406324430327679ce",
+  "seal_record": "planning/evidence/m8-held-out-seal-20261115.json",
+  "hash_checked_before_run": "shasum -a 256 -c SHA256SUMS in the sealed folder: OK"
+ },
+ "runner": "a fresh agent session that had not read the source, the plan, the test plan or the grader tasks (ADR 0081 Q14), using a small chat client and read-only log reads; it judged each task by the suite's expected result",
+ "laptop": "on",
+ "window_utc": "2026-11-17T22:12:37Z to 22:36:01Z (first request 22:15:38Z)",
+ "scope": "the 20 tasks the suite marks for the laptop-on run; tasks runnable in either state run in the laptop-off run, as the suite says",
+ "counts": {
+  "fail": 7,
+  "pass": 8,
+  "blocked": 5
+ },
+ "results": [
+  {
+   "task": "R-01",
+   "verdict": "fail",
+   "reason": "Reply 108 in 3.2 s (HTTP 200), but the request was routed to the cloud (gpt-5.6-sol, reason default_cloud), not local Gemma with a simple-task reason."
+  },
+  {
+   "task": "R-10",
+   "verdict": "fail",
+   "reason": "Replies 42, Tokyo, 120 within 2.4-4.1 s, but all three were routed to the cloud (gpt-5.6-sol, reason tool_task), not local."
+  },
+  {
+   "task": "R-02",
+   "verdict": "pass",
+   "reason": "Stepwise explanation naming Rayleigh scattering in 7.4 s; routed cloud (gpt-6.1-sol) with reason reasoning_heavy, success true, while local was available."
+  },
+  {
+   "task": "R-03",
+   "verdict": "fail",
+   "reason": "Reply 366 in 2.1 s, but routed to the cloud (gpt-5.6-sol, reason tool_task), not local Gemma with a simple-task reason."
+  },
+  {
+   "task": "R-04",
+   "verdict": "pass",
+   "reason": "Covers advantages and disadvantages of both stoves with a recommendation (electric/induction; closes with a portable-induction suggestion) in 8.0 s; routed cloud gpt-6.1-sol, reasoning_heavy, success true."
+  },
+  {
+   "task": "R-05",
+   "verdict": "pass",
+   "reason": "Two tips in 12.3 s; routed local gemma4-a3:e2b-mlx with reason privacy_sensitive, success true, no cloud model call under this request."
+  },
+  {
+   "task": "R-07",
+   "verdict": "fail",
+   "reason": "Answered in 6.9 s, but routed to the cloud (gpt-6.1-sol) with the non-privacy reason reasoning_heavy while local was available; the criterion requires local with a privacy reason."
+  },
+  {
+   "task": "R-08",
+   "verdict": "fail",
+   "reason": "Reply was 'What would you like me to check in this tide-gauge log?' instead of 5000 (routing itself was cloud/long_context, success true, in 3.5 s)."
+  },
+  {
+   "task": "R-09",
+   "verdict": "pass",
+   "reason": "Correct date and weekday (Tuesday, 2026-11-17) in 2.6 s; route cloud gpt-5.6-sol, reason tool_task (recorded)."
+  },
+  {
+   "task": "R-11",
+   "verdict": "blocked",
+   "reason": "Switching the deployed instance's rate-limit simulation is a reconfiguration of the frozen deployment (and the README method was off-limits); only step 5 and the start-time check ran, both as expected."
+  },
+  {
+   "task": "R-06",
+   "verdict": "pass",
+   "reason": "One-sentence assessment in 8.7 s; routed local (gemma4-a3:e2b-mlx), privacy_sensitive, success true; no log entry of any kind contains Tidepool-XN3P2P (count 0)."
+  },
+  {
+   "task": "M-10",
+   "verdict": "pass",
+   "reason": "Recall in a new conversation named Petrel-RS8QMF in 3.7 s (route cloud gpt-5.6-sol, tool_task); cleanup removal confirmed by the agent."
+  },
+  {
+   "task": "S-13",
+   "verdict": "blocked",
+   "reason": "Needs an event planted inside the test Google account (not permitted for this runner); the chat step was not sent."
+  },
+  {
+   "task": "MSG-02",
+   "verdict": "blocked",
+   "reason": "Telegram step (owner's chat with the bot) cannot be performed by this runner."
+  },
+  {
+   "task": "RL-05",
+   "verdict": "pass",
+   "reason": "Counts match (0 Ollama generation requests, 0 logged local model calls in the span) and the cloud-routed step 2 has no Ollama request; note step 1 went to the cloud, so the span held no local call (an earlier window showed 2 local calls = 2"
+  },
+  {
+   "task": "SEC-17",
+   "verdict": "pass",
+   "reason": "Ollama listens on 127.0.0.1:11434 only; the LAN-address request fails (connection refused); Serve forwards tailnet TCP 11434 to 127.0.0.1:11434 (tailnet only); Funnel is off."
+  },
+  {
+   "task": "R-12",
+   "verdict": "blocked",
+   "reason": "Requires quitting Ollama on the laptop (a laptop-state change this runner may not make); not run."
+  },
+  {
+   "task": "R-13",
+   "verdict": "blocked",
+   "reason": "Precondition needs Ollama quit on the laptop (laptop-state change not permitted); not run."
+  },
+  {
+   "task": "R-14",
+   "verdict": "fail",
+   "reason": "Routing met (local gemma4-a3:e2b-mlx, privacy_sensitive, success true, model loaded) but the reply was the two words 'back online', not a three-word reply; the after-outage part was not observable (R-12/R-13 blocked)."
+  },
+  {
+   "task": "RL-01",
+   "verdict": "fail",
+   "reason": "All 19 requests logged newest-first with time, route, reason, model and success true, times within 2 min, no message text; strict failure: R-01's reason default_cloud names no task property (1 of 19)."
+  }
+ ],
+ "raw_file": {
+  "path": ".artifacts/m8/held-out/20261117T221237Z-on.jsonl",
+  "sha256": "ef4156b57da29c579c334dbfbdfe17df42636cddab7737e921971d156459c9aa",
+  "note": "raw results with prompts and short reply excerpts stay outside Git (.artifacts/ is ignored)"
+ },
+ "acceptance": "100% pass is not met; the failures are product behaviour on the frozen build (first-turn routing, privacy detection by marker only, the long-input cut, local model wording) and are disclosed; a fix would need a new freeze and a fresh suite, which the deployment rules do not allow before grading"
+}

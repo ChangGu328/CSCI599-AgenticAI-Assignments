@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-grader-tasks-20261117.json",
+      "sha256": "b60ad32b3c5fc1385f8514e36701e387869548dfbb9a7efd9f1cd59145592824"
+    }
+  ],
+  "git_commit": "df4114ed75b98a91d2f03ced8d3b0f3a5ab849dc",
+  "id": "01794956656560711000-b4daf13a7683",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M8 grader tasks GT-01..GT-26 on the deployed agent, laptop on (20:35Z) and laptop off (22:40Z): 9 pass in each state; fails GT-06, GT-07 (on and off), GT-09, GT-15, GT-18 (off); owner-block tasks pending, six email tasks not run (ADR 0082)",
+  "timestamp_utc": "2026-11-17T23:04:16.560726+00:00"
+}
