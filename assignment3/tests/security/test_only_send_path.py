@@ -440,6 +440,7 @@ LIVE_GATE_TOOL = "scripts/m4_live_gate.py"
 LIVE_GOOGLE_TOOL = "scripts/m4_live_google.py"
 CRON_CHECK_TOOL = "scripts/m6_cron_check.py"
 WINDOW_TOOL = "scripts/m9_window.py"
+PERFORMANCE_TOOL = "scripts/m9_performance.py"
 DEVELOPER_TOOLS: dict[str, str] = {
     WORKFLOW_TOOL: "planning ledger tool: runs git and the check commands",
     LIVE_GATE_TOOL: (
@@ -487,6 +488,12 @@ DEVELOPER_TOOLS: dict[str, str] = {
         "48-hour window, exports the window evidence with fixed read-only gcloud commands and "
         "reconciles the export; it holds no broker call and writes nothing to the cloud"
     ),
+    PERFORMANCE_TOOL: (
+        "owner-run performance comparison tool of M9 (T-DOC-04): analyses a window export "
+        "offline, sends timed chat requests to the deployed web chat API with the key from "
+        "the environment, calls the local Ollama on loopback, and joins and scores the "
+        "results; it holds no broker call and starts no program"
+    ),
 }
 # What each tool may do beyond service code. Nothing here lets a tool import a mail
 # library, name the Gmail API, name a mail program or pass a mail deliver target.
@@ -532,6 +539,9 @@ TOOL_EXEMPTIONS: dict[str, dict[str, str]] = {
             "without --quiet, before it starts"
         ),
     },
+    # Granted nothing beyond the reading every tool gets: it starts no program and names
+    # no send-capable operation.
+    PERFORMANCE_TOOL: {},
 }
 # Modules outside the standard library and the service packages that a tool may load.
 TOOL_IMPORTS: dict[str, dict[str, str]] = {

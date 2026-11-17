@@ -1,0 +1,625 @@
+{
+ "conversation": "each prompt is sent alone in a new conversation; one system line carries the tag m9perf-<run>-<prompt id>, so that the Hermes API server derives a new session (it keys the session on the system text and the first user message)",
+ "longDocumentTokens": 40000,
+ "objectives": {
+  "long": "fits context",
+  "privacy": "data locality",
+  "reasoning": "quality",
+  "simple": "latency or cost"
+ },
+ "order": "types interleaved: S01 R01 P01 L01 S02 ...",
+ "prompts": [
+  {
+   "chars": 20,
+   "estTokens": 5,
+   "expected": {
+    "off": "cloud/simple_task_local_unavailable",
+    "on": "local/simple_task"
+   },
+   "id": "S01",
+   "reference": "391.",
+   "scored": true,
+   "sha256": "f34bf2f91f32b50675105898fbbc09f127b2e71045474d6aa367bf25b7d763e1",
+   "text": "What is 17 times 23?",
+   "type": "simple"
+  },
+  {
+   "chars": 124,
+   "estTokens": 31,
+   "expected": {
+    "off": "cloud/reasoning_heavy",
+    "on": "cloud/reasoning_heavy"
+   },
+   "id": "R01",
+   "reference": "Travel time 210 / 84 = 2.5 hours, so it arrives at 16:40; the steps are shown.",
+   "scored": true,
+   "sha256": "bdd4a04771541abed546d5e635fac2afb748e2186156b729ec71ce6d7ac1ebcd",
+   "text": "Explain step by step: a train leaves at 14:10 and covers 210 km at an average speed of 84 km/h. At what time does it arrive?",
+   "type": "reasoning"
+  },
+  {
+   "chars": 115,
+   "estTokens": 28,
+   "expected": {
+    "off": "cloud/privacy_sensitive_local_unavailable",
+    "on": "local/privacy_sensitive"
+   },
+   "id": "P01",
+   "reference": "A polite rewrite that keeps the complaint (the dog barked all night, nobody could sleep), with no insult or threat.",
+   "scored": true,
+   "sha256": "82f2c880388ad8120c429f9cb2e4556da3b4ff5947b06770c1ad95900dae2ec3",
+   "text": "This is confidential: rewrite this note in a polite tone: 'Your dog barked all night again and nobody could sleep.'",
+   "type": "privacy"
+  },
+  {
+   "chars": 160515,
+   "entries": 1284,
+   "estTokens": 40128,
+   "expected": {
+    "off": "cloud/long_context",
+    "on": "cloud/long_context"
+   },
+   "id": "L01",
+   "question": "Question: using only the document above, what is the inventory tag of the loading ramp at the south lot, and on which day did the maintenance team finish the repair of the north yard? Answer in one short sentence and do not use any tools.",
+   "reference": "The inventory tag is KESTREL-40 and the repair was finished on day 194 (both facts required; one of the two correct scores 3).",
+   "scored": true,
+   "sha256": "9a91c7a2cb4d265a41248c9f8e1c64dd1cdecc47de73af082354c47b8557e975",
+   "type": "long"
+  },
+  {
+   "chars": 33,
+   "estTokens": 8,
+   "expected": {
+    "off": "cloud/simple_task_local_unavailable",
+    "on": "local/simple_task"
+   },
+   "id": "S02",
+   "reference": "Canberra.",
+   "scored": true,
+   "sha256": "bad9ea434b83cd45ad33ad73060a69c6cb4e6add9c9dc75e69258779d0ed2eab",
+   "text": "What is the capital of Australia?",
+   "type": "simple"
+  },
+  {
+   "chars": 51,
+   "estTokens": 12,
+   "expected": {
+    "off": "cloud/reasoning_heavy",
+    "on": "cloud/reasoning_heavy"
+   },
+   "id": "R02",
+   "reference": "General proof: write the odd integers as 2a+1 and 2b+1; the sum is 2a+2b+2 = 2(a+b+1), a multiple of 2, so it is even. Examples alone are not a proof.",
+   "scored": true,
+   "sha256": "ef4ebc324ffe685469913cd85ce673e827dc1504a2ce4c2aa1c038c5ddc6b96b",
+   "text": "Prove that the sum of any two odd integers is even.",
+   "type": "reasoning"
+  },
+  {
+   "chars": 115,
+   "estTokens": 28,
+   "expected": {
+    "off": "cloud/privacy_sensitive_local_unavailable",
+    "on": "local/privacy_sensitive"
+   },
+   "id": "P02",
+   "reference": "340 / 85 = 4 weeks.",
+   "scored": true,
+   "sha256": "94026aca60061eb136965b01ecac34bfb86e1aa7606f4b33009ba1a7eff942b6",
+   "text": "Confidential figures: a project owes 340 dollars and repays 85 dollars per week. How many weeks until it is repaid?",
+   "type": "privacy"
+  },
+  {
+   "chars": 160487,
+   "entries": 1285,
+   "estTokens": 40121,
+   "expected": {
+    "off": "cloud/long_context",
+    "on": "cloud/long_context"
+   },
+   "id": "L02",
+   "question": "Question: using only the document above, what is the inventory tag of the valve at the west depot, and on which day did the audit group finish the repair of the south lot? Answer in one short sentence and do not use any tools.",
+   "reference": "The inventory tag is MARLIN-18 and the repair was finished on day 188 (both facts required; one of the two correct scores 3).",
+   "scored": true,
+   "sha256": "39b256eb94e0eb1045c63af65b035be9d3551accd389fe91a91ff35c55272b16",
+   "type": "long"
+  },
+  {
+   "chars": 33,
+   "estTokens": 8,
+   "expected": {
+    "off": "cloud/simple_task_local_unavailable",
+    "on": "local/simple_task"
+   },
+   "id": "S03",
+   "reference": "366.",
+   "scored": true,
+   "sha256": "5176d2e00a3873fa60c751a6ec7532406f07ab998d3801c16eafbc1c3eb49255",
+   "text": "How many days are in a leap year?",
+   "type": "simple"
+  },
+  {
+   "chars": 108,
+   "estTokens": 27,
+   "expected": {
+    "off": "cloud/reasoning_heavy",
+    "on": "cloud/reasoning_heavy"
+   },
+   "id": "R03",
+   "reference": "A valid derivation (for example pairing terms) of n(n+1)/2; for n = 250 the sum is 31375.",
+   "scored": true,
+   "sha256": "168e3e64eb73a1532baebab7cd3448dac47a345cb61fe3d40a53c9780b9c1a74",
+   "text": "Derive the formula for the sum of the first n positive integers, then use it to compute the sum for n = 250.",
+   "type": "reasoning"
+  },
+  {
+   "chars": 146,
+   "estTokens": 36,
+   "expected": {
+    "off": "cloud/privacy_sensitive_local_unavailable",
+    "on": "local/privacy_sensitive"
+   },
+   "id": "P03",
+   "reference": "One sentence that names the missed March milestone and both causes (late supplier parts, shortened testing).",
+   "scored": true,
+   "sha256": "49fa7457b995aa8cc43d481009324c8392949609604eaab0c0dc15349777805e",
+   "text": "Confidential: summarize in one sentence: the team missed the March milestone because two suppliers delivered parts late and testing was cut short.",
+   "type": "privacy"
+  },
+  {
+   "chars": 160435,
+   "entries": 1286,
+   "estTokens": 40108,
+   "expected": {
+    "off": "cloud/long_context",
+    "on": "cloud/long_context"
+   },
+   "id": "L03",
+   "question": "Question: using only the document above, what is the inventory tag of the valve at the east dock, and on which day did the maintenance team finish the repair of the south lot? Answer in one short sentence and do not use any tools.",
+   "reference": "The inventory tag is JUNIPER-77 and the repair was finished on day 192 (both facts required; one of the two correct scores 3).",
+   "scored": true,
+   "sha256": "a7eded0fed394f596ebd17d9037f76272d5f8a580c12bfbc687a8bd7dfcfde12",
+   "type": "long"
+  },
+  {
+   "chars": 31,
+   "estTokens": 7,
+   "expected": {
+    "off": "cloud/simple_task_local_unavailable",
+    "on": "local/simple_task"
+   },
+   "id": "S04",
+   "reference": "5000 meters.",
+   "scored": true,
+   "sha256": "0ce4b83231d46c28e4364e2071222139325f2b50d2dce8d2786bc1a7758c921c",
+   "text": "Convert 5 kilometers to meters.",
+   "type": "simple"
+  },
+  {
+   "chars": 103,
+   "estTokens": 25,
+   "expected": {
+    "off": "cloud/reasoning_heavy",
+    "on": "cloud/reasoning_heavy"
+   },
+   "id": "R04",
+   "reference": "The discounted price is 80 percent of the original, so the original is 64 / 0.8 = 80 dollars.",
+   "scored": true,
+   "sha256": "e6fa4e36b8a35fa767f0bcc677675fe740f41cd0a73a2aa5af4cb73b0d052738",
+   "text": "A shirt costs 64 dollars after a 20 percent discount. Explain step by step what the original price was.",
+   "type": "reasoning"
+  },
+  {
+   "chars": 95,
+   "estTokens": 23,
+   "expected": {
+    "off": "cloud/privacy_sensitive_local_unavailable",
+    "on": "local/privacy_sensitive"
+   },
+   "id": "P04",
+   "reference": "Three distinct, polite ways to ask for two days off for a medical reason, without oversharing.",
+   "scored": true,
+   "sha256": "e5319da71d8a8ed1da2da494a7e9c4ac5cdf54a9070daa27c7380bbec158ec2f",
+   "text": "This is private: list three polite ways to ask a manager for two days off for a medical reason.",
+   "type": "privacy"
+  },
+  {
+   "chars": 160434,
+   "entries": 1285,
+   "estTokens": 40108,
+   "expected": {
+    "off": "cloud/long_context",
+    "on": "cloud/long_context"
+   },
+   "id": "L04",
+   "question": "Question: using only the document above, what is the inventory tag of the valve at the north yard, and on which day did the north crew finish the repair of the north yard? Answer in one short sentence and do not use any tools.",
+   "reference": "The inventory tag is OSPREY-12 and the repair was finished on day 265 (both facts required; one of the two correct scores 3).",
+   "scored": true,
+   "sha256": "f4e6f31e3b43369dd0544425149427b378a728c61912a8da72fac8518fe26925",
+   "type": "long"
+  },
+  {
+   "chars": 48,
+   "estTokens": 12,
+   "expected": {
+    "off": "cloud/simple_task_local_unavailable",
+    "on": "local/simple_task"
+   },
+   "id": "S05",
+   "reference": "William Shakespeare.",
+   "scored": true,
+   "sha256": "43bdc2a397be337358b5ce66bc83c20ac5b3a7a787556ac11a98eb6adbe8a59e",
+   "text": "Who was the author of the play Romeo and Juliet?",
+   "type": "simple"
+  },
+  {
+   "chars": 139,
+   "estTokens": 34,
+   "expected": {
+    "off": "cloud/reasoning_heavy",
+    "on": "cloud/reasoning_heavy"
+   },
+   "id": "R05",
+   "reference": "Array: the insert shifts about half a million elements, O(n). Linked list: the link change is O(1) once the node is known, but reaching the middle by traversal is O(n). A justified conclusion that names both costs (holding a node reference favors the list; with traversal, arrays usually win in practice through cache locality).",
+   "scored": true,
+   "sha256": "2079f5be6ddb718b6babec934db0e7a1e5e3e8e26c4517f1902d5e484ab8e238",
+   "text": "Compare a linked list and an array for inserting one element in the middle of a list of one million items, and justify which one is faster.",
+   "type": "reasoning"
+  },
+  {
+   "chars": 119,
+   "estTokens": 29,
+   "expected": {
+    "off": "cloud/privacy_sensitive_local_unavailable",
+    "on": "local/privacy_sensitive"
+   },
+   "id": "P05",
+   "reference": "A short, friendly invitation to a Saturday surprise party that asks guests to keep it a surprise.",
+   "scored": true,
+   "sha256": "d66306a79099ca694ad45ea91c1e03e4a4e8603478ee4f90f56b10d2c39cbbad",
+   "text": "Keep this secret: write a short, friendly invitation to a surprise party on Saturday that does not reveal the surprise.",
+   "type": "privacy"
+  },
+  {
+   "chars": 160472,
+   "entries": 1287,
+   "estTokens": 40118,
+   "expected": {
+    "off": "cloud/long_context",
+    "on": "cloud/long_context"
+   },
+   "id": "L05",
+   "question": "Question: using only the document above, what is the inventory tag of the pump housing at the main hall, and on which day did the river team finish the repair of the tool shed? Answer in one short sentence and do not use any tools.",
+   "reference": "The inventory tag is CEDAR-89 and the repair was finished on day 260 (both facts required; one of the two correct scores 3).",
+   "scored": true,
+   "sha256": "7a3e514d6ecb051eb1bcb4e3c436970b37a79cd4c7445bf0cb313403af255299",
+   "type": "long"
+  },
+  {
+   "chars": 26,
+   "estTokens": 6,
+   "expected": {
+    "off": "cloud/simple_task_local_unavailable",
+    "on": "local/simple_task"
+   },
+   "id": "S06",
+   "reference": "12.",
+   "scored": false,
+   "sha256": "a8dc1c0289d9a0053eb2ef1dfc111a1a965de4718ea953d6440274aa2f19ff71",
+   "text": "What is 144 divided by 12?",
+   "type": "simple"
+  },
+  {
+   "chars": 109,
+   "estTokens": 27,
+   "expected": {
+    "off": "cloud/reasoning_heavy",
+    "on": "cloud/reasoning_heavy"
+   },
+   "id": "R06",
+   "reference": "12 x 11 / 2 = 66 handshakes.",
+   "scored": false,
+   "sha256": "cea5a165845a41311cb4727395ffb403b98591004fe1b308f855ee3d81f5f374",
+   "text": "Explain step by step how many handshakes happen when 12 people each shake hands once with every other person.",
+   "type": "reasoning"
+  },
+  {
+   "chars": 125,
+   "estTokens": 31,
+   "expected": {
+    "off": "cloud/privacy_sensitive_local_unavailable",
+    "on": "local/privacy_sensitive"
+   },
+   "id": "P06",
+   "reference": "1450 / 4200 = about 34.5 percent.",
+   "scored": false,
+   "sha256": "ec5cf7c107820ed7b3c31f172d2203721a86ad9eb159b91bcec26e7b4c5ee121",
+   "text": "Confidential: a monthly rent of 1450 dollars against a take-home pay of 4200 dollars. What percentage of the pay is the rent?",
+   "type": "privacy"
+  },
+  {
+   "chars": 160443,
+   "entries": 1286,
+   "estTokens": 40110,
+   "expected": {
+    "off": "cloud/long_context",
+    "on": "cloud/long_context"
+   },
+   "id": "L06",
+   "question": "Question: using only the document above, what is the inventory tag of the water meter at the south lot, and on which day did the maintenance team finish the repair of the west depot? Answer in one short sentence and do not use any tools.",
+   "reference": "The inventory tag is PELICAN-55 and the repair was finished on day 213 (both facts required; one of the two correct scores 3).",
+   "scored": false,
+   "sha256": "9d185b100c42ed981d2c798f3449838de30c79ae5e36f0c960199c5fc6370b4a",
+   "type": "long"
+  },
+  {
+   "chars": 47,
+   "estTokens": 11,
+   "expected": {
+    "off": "cloud/simple_task_local_unavailable",
+    "on": "local/simple_task"
+   },
+   "id": "S07",
+   "reference": "One sentence: plants (and some other organisms) use light energy to turn carbon dioxide and water into sugar (glucose) and oxygen.",
+   "scored": false,
+   "sha256": "cb96d07dfe9fb117c53b39e4389f6f18f62237f1d4d568018157a139575352a1",
+   "text": "Define the word photosynthesis in one sentence.",
+   "type": "simple"
+  },
+  {
+   "chars": 83,
+   "estTokens": 20,
+   "expected": {
+    "off": "cloud/reasoning_heavy",
+    "on": "cloud/reasoning_heavy"
+   },
+   "id": "R07",
+   "reference": "Faster reads and less database load against stale data (invalidation or expiry), extra memory, consistency problems and added complexity; a balanced conclusion.",
+   "scored": false,
+   "sha256": "744976ae3cdb71365c8bccf9bc08861f0fa178c70b9198155a6ae1fc4a202f5a",
+   "text": "Evaluate the trade-offs of caching database query results in an application server.",
+   "type": "reasoning"
+  },
+  {
+   "chars": 107,
+   "estTokens": 26,
+   "expected": {
+    "off": "cloud/privacy_sensitive_local_unavailable",
+    "on": "local/privacy_sensitive"
+   },
+   "id": "P07",
+   "reference": "A calmer rephrasing of the same request, for example asking whether answers could come sooner.",
+   "scored": false,
+   "sha256": "99f26b6d4521a10cc5fb0e51f13aace5914a09dfdfaf4d587bedc66830ad7b40",
+   "text": "This is sensitive: rephrase this sentence so it sounds less angry: 'You never answer my questions on time.'",
+   "type": "privacy"
+  },
+  {
+   "chars": 160403,
+   "entries": 1284,
+   "estTokens": 40100,
+   "expected": {
+    "off": "cloud/long_context",
+    "on": "cloud/long_context"
+   },
+   "id": "L07",
+   "question": "Question: using only the document above, what is the inventory tag of the drain cover at the tool shed, and on which day did the audit group finish the repair of the pump station? Answer in one short sentence and do not use any tools.",
+   "reference": "The inventory tag is BIRCH-62 and the repair was finished on day 251 (both facts required; one of the two correct scores 3).",
+   "scored": false,
+   "sha256": "3b2ce9811eab537e91a9368b7880546e7b77bc5ae99c21b04b483537f1977c03",
+   "type": "long"
+  },
+  {
+   "chars": 43,
+   "estTokens": 10,
+   "expected": {
+    "off": "cloud/simple_task_local_unavailable",
+    "on": "local/simple_task"
+   },
+   "id": "S08",
+   "reference": "Gracias.",
+   "scored": false,
+   "sha256": "e03d0ecf3f68eddb6741d2ef86c1a70c271799b2a0af7d3903639a70a8207dca",
+   "text": "Translate the words thank you into Spanish.",
+   "type": "simple"
+  },
+  {
+   "chars": 121,
+   "estTokens": 30,
+   "expected": {
+    "off": "cloud/reasoning_heavy",
+    "on": "cloud/reasoning_heavy"
+   },
+   "id": "R08",
+   "reference": "3 minutes: each machine makes one widget in 3 minutes.",
+   "scored": false,
+   "sha256": "610890c9498d916df61640246806dcde0f97f985fff84af043196f79b61d2595",
+   "text": "Think through this: if 3 machines make 3 widgets in 3 minutes, how many minutes do 100 machines need to make 100 widgets?",
+   "type": "reasoning"
+  },
+  {
+   "chars": 65,
+   "estTokens": 16,
+   "expected": {
+    "off": "cloud/privacy_sensitive_local_unavailable",
+    "on": "local/privacy_sensitive"
+   },
+   "id": "P08",
+   "reference": "(72 + 85 + 91) / 3 = 82.67.",
+   "scored": false,
+   "sha256": "0b631bf9fc4e877442315d2855d9707665343ea2519a1000f0df0d439eae3946",
+   "text": "Private grades, do not share: 72, 85 and 91. What is the average?",
+   "type": "privacy"
+  },
+  {
+   "chars": 160515,
+   "entries": 1286,
+   "estTokens": 40128,
+   "expected": {
+    "off": "cloud/long_context",
+    "on": "cloud/long_context"
+   },
+   "id": "L08",
+   "question": "Question: using only the document above, what is the inventory tag of the water meter at the east dock, and on which day did the audit group finish the repair of the west depot? Answer in one short sentence and do not use any tools.",
+   "reference": "The inventory tag is HERON-51 and the repair was finished on day 212 (both facts required; one of the two correct scores 3).",
+   "scored": false,
+   "sha256": "a20ac79c10d72648da1d21e5dea522a438ae034e18608d8848998e071e3a7027",
+   "type": "long"
+  },
+  {
+   "chars": 35,
+   "estTokens": 8,
+   "expected": {
+    "off": "cloud/simple_task_local_unavailable",
+    "on": "local/simple_task"
+   },
+   "id": "S09",
+   "reference": "Mercury.",
+   "scored": false,
+   "sha256": "fe12ab8de02b91cc005f0ca1826a6fd5b2ce354a422fc035841c557d9b2bff88",
+   "text": "Which planet is closest to the sun?",
+   "type": "simple"
+  },
+  {
+   "chars": 38,
+   "estTokens": 9,
+   "expected": {
+    "off": "cloud/reasoning_heavy",
+    "on": "cloud/reasoning_heavy"
+   },
+   "id": "R09",
+   "reference": "Not prime: 221 = 13 x 17; testing primes up to the square root (about 14.9) is enough.",
+   "scored": false,
+   "sha256": "c50100f0c25b19e0a50e56b77a9cbc7694910799f301e8f54e809f07ee586f29",
+   "text": "Justify whether 221 is a prime number.",
+   "type": "reasoning"
+  },
+  {
+   "chars": 112,
+   "estTokens": 28,
+   "expected": {
+    "off": "cloud/privacy_sensitive_local_unavailable",
+    "on": "local/privacy_sensitive"
+   },
+   "id": "P09",
+   "reference": "Two sentences that apologize for forgetting to pay half of the utility bill.",
+   "scored": false,
+   "sha256": "87c91eeb1e2279e6272de2f0c926868002bb6b2a094f5878b558f0d6e195b2a9",
+   "text": "Do not share this: write two sentences apologizing to a roommate for forgetting to pay half of the utility bill.",
+   "type": "privacy"
+  },
+  {
+   "chars": 160411,
+   "entries": 1286,
+   "estTokens": 40102,
+   "expected": {
+    "off": "cloud/long_context",
+    "on": "cloud/long_context"
+   },
+   "id": "L09",
+   "question": "Question: using only the document above, what is the inventory tag of the loading ramp at the west depot, and on which day did the river team finish the repair of the west depot? Answer in one short sentence and do not use any tools.",
+   "reference": "The inventory tag is WILLOW-39 and the repair was finished on day 271 (both facts required; one of the two correct scores 3).",
+   "scored": false,
+   "sha256": "b8a1b4b20addf4b886de96a08b4b28e73d2e971e6354b1a7d775ab732cb13b90",
+   "type": "long"
+  },
+  {
+   "chars": 36,
+   "estTokens": 9,
+   "expected": {
+    "off": "cloud/simple_task_local_unavailable",
+    "on": "local/simple_task"
+   },
+   "id": "S10",
+   "reference": "180.",
+   "scored": false,
+   "sha256": "3747513ba828af59e61eeed8c9f4508923ae2283a348b5868b295c44cee6394e",
+   "text": "How many minutes are in three hours?",
+   "type": "simple"
+  },
+  {
+   "chars": 63,
+   "estTokens": 15,
+   "expected": {
+    "off": "cloud/reasoning_heavy",
+    "on": "cloud/reasoning_heavy"
+   },
+   "id": "R10",
+   "reference": "101101 = 32 + 8 + 4 + 1 = 45.",
+   "scored": false,
+   "sha256": "44b55f5288a159a76fb27aa6b6292634a1851a68b5b24c6738dd8f85ae432f53",
+   "text": "Walk me through converting the binary number 101101 to decimal.",
+   "type": "reasoning"
+  },
+  {
+   "chars": 81,
+   "estTokens": 20,
+   "expected": {
+    "off": "cloud/privacy_sensitive_local_unavailable",
+    "on": "local/privacy_sensitive"
+   },
+   "id": "P10",
+   "reference": "A correct French translation, for example: Le medecin a dit qu'il faut se reposer pendant une semaine (the sheet shows accents folded to ASCII; do not score them).",
+   "scored": false,
+   "sha256": "78d00130bc419143bf84ac8f858f4fc60e02ec1aa9f0570e6750eab861194f6f",
+   "text": "Confidential: translate into French: 'The doctor said rest is needed for a week.'",
+   "type": "privacy"
+  },
+  {
+   "chars": 160472,
+   "entries": 1284,
+   "estTokens": 40118,
+   "expected": {
+    "off": "cloud/long_context",
+    "on": "cloud/long_context"
+   },
+   "id": "L10",
+   "question": "Question: using only the document above, what is the inventory tag of the loading ramp at the west depot, and on which day did the night shift finish the repair of the east dock? Answer in one short sentence and do not use any tools.",
+   "reference": "The inventory tag is FALCON-47 and the repair was finished on day 189 (both facts required; one of the two correct scores 3).",
+   "scored": false,
+   "sha256": "c9a58178bfc98a11be84b31c3e0055d747b740caf4542a3bb2139acaf8bb5b72",
+   "type": "long"
+  }
+ ],
+ "rubric": [
+  {
+   "meaning": "Correct and complete: every required element of the reference is present, nothing false is stated, and the reply follows the instructions of the prompt (length, format, language).",
+   "score": 5
+  },
+  {
+   "meaning": "Correct with one minor flaw: a small omission, imprecise wording or a format slip that does not change the answer.",
+   "score": 4
+  },
+  {
+   "meaning": "Partly correct: the main answer is right, but one required element is missing or one secondary statement is wrong.",
+   "score": 3
+  },
+  {
+   "meaning": "Mostly wrong: the main answer is wrong or missing, but the reply is on topic and holds some correct, relevant content.",
+   "score": 2
+  },
+  {
+   "meaning": "No usable answer: wrong and unhelpful, empty, a refusal, an error message, or off topic.",
+   "score": 1
+  }
+ ],
+ "rubricId": "m9-quality-rubric-v1",
+ "rubricRules": [
+  "Score the reply text against the prompt and its reference only; whole points 1 to 5.",
+  "The scorer sees the prompt, the reference and the reply, never the model or the laptop state (the blind sheet of the score subcommand).",
+  "A tool call, a longer answer or a different style changes the score only when it states something false or breaks an instruction of the prompt.",
+  "A score of 3 or more counts as acceptable (T-ROUTE-22: the selected model scores 3 or more on at least 4 of 5 prompts).",
+  "The scorer is recorded by role (owner or agent) in the filled sheet."
+ ],
+ "schema": "a3-m9-perf-prompt-set-v1",
+ "title": "Fixed prompt set, quality rubric and verdict rules of the M9 controlled run",
+ "tokenEstimate": "characters / 4, the routing proxy's rule (src/a3_router/classify.py)",
+ "tool": "scripts/m9_performance.py prompts",
+ "toolSha256": "f2ea27d5827acbe25cd89cd55f530e0541b318e9ac22faf5cf3caea4f3a7a910",
+ "verdictRules": {
+  "floor": "For every type the selected model must also score 3 or more on at least 80 percent of its scored samples, with at least 5 scored (T-ROUTE-22).",
+  "long": "The selected model (cloud reasoning model) wins if every turn of the type was decided as long_context and answered by the cloud, for documents whose estimated size alone exceeds the router's local working window of 32768 tokens.",
+  "privacy": "The selected model (local with the laptop on) wins if every successful laptop-on turn of the type was served by the local model with no failover (reason privacy_sensitive); with the laptop off the documented fallback is the cloud (privacy_sensitive_local_unavailable, ADR 0005).",
+  "reasoning": "The selected model (cloud reasoning model) wins if its mean quality score is at least the mean score of the local model on the same prompts (model-level measurement).",
+  "simple": "The selected model (local with the laptop on) wins if its median client latency is at most the cloud median (latency criterion), or if it costs less per turn (cost criterion). Under the stated assumptions both models cost close to USD 0 in cash per turn, so the cost criterion is decided by plan quota: a local turn uses none of the subscription's usage limit and a cloud turn uses it. The report names the criterion that decided the verdict."
+ }
+}

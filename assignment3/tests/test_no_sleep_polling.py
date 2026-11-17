@@ -312,6 +312,14 @@ EXEMPTIONS: tuple[Exemption, ...] = (
         "Developer tool of the M4 live Google run: waits up to 180 s in 1 s steps for the "
         "Hermes gateway it started to answer /health.",
     ),
+    Exemption(
+        "scripts/m9_performance.py",
+        "run_prompts",
+        "Developer tool of the M9 performance run (laptop only, never deployed): one fixed "
+        "pause of --pause seconds (default 5 s) before each timed chat request after the "
+        "first, so that the requests reach the agent one at a time and apart; it polls "
+        "nothing, waits for no condition and starts no proactive run.",
+    ),
 )
 
 

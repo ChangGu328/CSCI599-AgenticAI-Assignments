@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-performance-prompt-set-20261117.json",
+      "sha256": "95750fec66e4ef7aa7c03e9c3b593b051da2236185d57388f5ea654f01a96da8"
+    }
+  ],
+  "git_commit": "3cee1bbd008563aebe38a049ba6441e3173382c8",
+  "id": "01794951953828629000-d69d95960462",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M9 performance tooling: scripts/m9_performance.py (prompts, run, ollama, join, score, report), its offline tests, the run procedure and the report draft with TODO markers for the controlled run",
+  "timestamp_utc": "2026-11-17T21:45:53.828641+00:00"
+}

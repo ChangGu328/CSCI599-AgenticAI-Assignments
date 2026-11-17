@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-performance-window-20261117T092509Z.json",
+      "sha256": "3868210aadd9c78c568bf81c73d0306520e41ebded15898f3cc9f729df64df3a"
+    }
+  ],
+  "git_commit": "3cee1bbd008563aebe38a049ba6441e3173382c8",
+  "id": "01794951953771323000-34a113964358",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M9 performance Part A: routing records of the 48-hour window export analysed per reason and served model (count, median and p95 latency, failovers); prompt set and 5-point rubric fixed before the controlled run",
+  "timestamp_utc": "2026-11-17T21:45:53.771341+00:00"
+}
