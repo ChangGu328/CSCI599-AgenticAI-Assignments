@@ -88,6 +88,7 @@ class InstanceState:
     local_up: bool = True
     requests: list[tuple[str, str, bool]] = field(default_factory=list)
     run_now_jobs: list[str] = field(default_factory=list)
+    chat_messages: list[list[dict[str, Any]]] = field(default_factory=list)
     chat_hook: Callable[[str], None] | None = None
 
     @property
@@ -169,6 +170,7 @@ class FakeInstance:
                     if not self._authorized(state.api_key):
                         self._send(401, {"error": "invalid API key"})
                         return
+                    state.chat_messages.append(list(body["messages"]))
                     prompt = str(body["messages"][-1]["content"])
                     self._send(200, _completion(state, prompt))
                 elif self.path == "/operator/run-now":

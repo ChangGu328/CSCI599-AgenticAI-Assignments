@@ -166,6 +166,13 @@ class LiveCycleTests(unittest.TestCase):
             self.assertEqual(harness.clock.sleeps, [90.0])
             self.assertNotIn(harness.key, doubles.read_all_text(harness.folder))
             self.assertNotIn(harness.key, "\n".join(harness.printed))
+            # The local turn is the second message of its conversation (first-turn finding).
+            local = [
+                m for m in harness.state.chat_messages if m[-1]["content"] == restart.LOCAL_PROMPT
+            ]
+            self.assertEqual(len(local), 1)
+            self.assertEqual([turn["role"] for turn in local[0]], ["user", "assistant", "user"])
+            self.assertEqual(local[0][0]["content"], restart.WARMUP_PROMPT)
 
     def test_a_missing_job_or_a_forgotten_fact_fails(self) -> None:
         with live() as harness:
