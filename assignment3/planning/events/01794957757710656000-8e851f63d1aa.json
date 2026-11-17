@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-performance-results-20261117T230231Z.json",
+      "sha256": "93bcb2c45320d930c19a29345c4a9c6c66fbdf937493863dd32504facb733b58"
+    }
+  ],
+  "git_commit": "8e21de4dbe6d4787e0a0235f9a2ad5004af3e106",
+  "id": "01794957757710656000-8e851f63d1aa",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M9 controlled performance runs through the deployed agent (laptop on and off, warm-up simple runs, direct Ollama reasoning), 55 samples scored blind on the fixed rubric: simple local 1.12 s vs cloud 3.14-3.61 s but local quality 3.4 below the floor; reasoning cloud 5.0 vs local 4.6; privacy local 3.6 (data locality kept); long 1.8 because of the input cut",
+  "timestamp_utc": "2026-11-17T23:22:37.710672+00:00"
+}

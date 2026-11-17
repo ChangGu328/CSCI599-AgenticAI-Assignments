@@ -2,8 +2,9 @@
 
 The procedure that produces the measured tables of `PERFORMANCE_REPORT.md`. The tool is
 `scripts/m9_performance.py` (standard library only). Part A (the routing analysis of the
-window export) runs offline and is done. Part B (a controlled run through the deployed
-agent) needs the deployed agent and the laptop and has not been run yet.
+window export) runs offline. Part B (a controlled run through the deployed agent) needs
+the deployed agent and the laptop; it was run on 2026-11-17 from 21:44Z to 23:00Z, and
+its results are `planning/evidence/m9-performance-results-20261117T230231Z.json`.
 
 - Who runs it: the owner, or the coordinating agent on the owner's laptop, from the
   `assignment3` directory. Agents prepare and check; nobody pastes a key into a chat.
@@ -13,10 +14,11 @@ agent) needs the deployed agent and the laptop and has not been run yet.
   `gcloud logging read` per run. No deploy, no instance update, no secret or IAM change,
   no restart: nothing here is a production change, and the deployed agent stays
   unchanged until regrades close.
-- Load: 80 agent turns in two runs (60 of them on the cloud model, 20 with a document of
-  about 40000 estimated tokens) and 11 to 22 direct Ollama calls. The cloud turns use the
-  ChatGPT plan's usage limit; there is no per-token charge (see the cost section of the
-  report).
+- Load: 80 agent turns in the two main runs (60 of them on the cloud model, 20 with a
+  document of about 40000 estimated tokens), 20 measured turns plus 20 warm-up turns in
+  the two `--warmup-first` runs of the simple prompts, and 11 to 22 direct Ollama calls.
+  The cloud turns use the ChatGPT plan's usage limit; there is no per-token charge (see
+  the cost section of the report).
 
 ## 1. What the controlled run measures
 
@@ -33,6 +35,12 @@ agent) needs the deployed agent and the laptop and has not been run yet.
   `src/a3_router/config.py`). The request stays below the Hermes context pin of 65536
   (`src/a3_supervisor/config.py`). `--long-tokens N` changes the size (allowed: 32769 to
   65536).
+- Measured on the deployed agent: Hermes keeps about the first 64,000 characters of one
+  message, so the documents reach the router at about 27,460 estimated tokens (above the
+  24000 budget, inside the 32768 window) and the question at their end is lost; the
+  replies say the log is cut off and ask for the question. Evidence:
+  `planning/evidence/m8-routing-first-turn-20261117.json` (branch
+  `a3/m8-acceptance-runs`, finding 2).
 - Every prompt is sent alone, in a new conversation: one request with one system line
   `Conversation tag m9perf-<run>-<prompt id>. Ignore this tag.` and the user prompt. The
   Hermes API server keys its session on the system text plus the first user message, so
@@ -43,11 +51,25 @@ agent) needs the deployed agent and the laptop and has not been run yet.
   (`simple_task_local_unavailable`, `privacy_sensitive_local_unavailable`). `reasoning` and
   `long` go to the cloud reasoning model in both runs (`reasoning_heavy`, `long_context`).
   So `simple` and `privacy` are measured on both models as full agent turns.
+- First messages and `--warmup-first`. Hermes adds per-turn notes (the skills index and
+  plugin context) to the first user message of a conversation, and the router classifies
+  that text, so a simple prompt sent as a first message goes to the cloud as `tool_task`
+  in both laptop states (10 of 10 each on 2026-11-17; finding 1 of the same evidence
+  file). Privacy-marked and cloud-bound prompts are not affected. With `--warmup-first`
+  the tool sends a neutral first turn `Hi` before each prompt, with the prompt's own
+  conversation tag, and then the prompt as the second user message with that first
+  exchange as history; the prompt then reaches the router as written (10 of 10
+  `simple_task` on local Gemma with the laptop on). The warm-up turn is written as a
+  `warmup` record (time, latency and status only), which the join, the scoring sheet and
+  the report ignore; the run header records `warmupFirst`. The simple comparison of the
+  report uses the two `--warmup-first` runs; the first-message runs are reported as
+  well.
 - `reasoning` on the local model is measured at model level only: the same prompts sent
   straight to Ollama `/api/chat` on the laptop, with `think` true. This is the bare model
   without the Hermes system prompt, tools or network, and the report labels it so.
-- `long` on the local model is not measured through the agent: its documents exceed the
-  router's local working window of 32768 tokens, so the router never sends them there.
+- `long` on the local model is not measured through the agent: its documents are above
+  the router's prompt budget of 24000 tokens (before and after the cut), so the router
+  never sends them there.
   An optional model-level run (`ollama --live --type long`) shows what the laptop does
   with such a document at the served Ollama context of 65536.
 - Order within a run: the types interleaved (S01 R01 P01 L01 S02 ...), one request at a
@@ -147,19 +169,21 @@ export M8_BASE_URL M8_API_KEY
 in memory, sent only in the `Authorization` header of the chat request, and never
 printed or written. Unset both after the runs: `unset M8_BASE_URL M8_API_KEY`.
 
-### 4.3 Smoke check (two requests, not counted)
+### 4.3 Smoke check (not counted)
 
 ```sh
 python3 scripts/m9_performance.py run --laptop on --live --only S01,L01 --out-dir .artifacts/m9/perf/smoke
+python3 scripts/m9_performance.py run --laptop on --live --only S01 --warmup-first --out-dir .artifacts/m9/perf/smoke
 ```
 
-Then export the routing lines of that span (4.6) into
+Then export the routing lines of each span (4.6) into
 `python3 scripts/m9_performance.py join --run <smoke run file> --routing -`. Pass when:
-both requests got HTTP 200 with a reply; S01 is `simple_task` on `gemma4-a3:e2b-mlx`;
-L01 is `long_context` on `gpt-6.1-sol` with `estPromptTokens` above 32768 on its
-`route_decision` line; and no `auxiliary_task` line appears in the span (a helper call
-would mean that Hermes compacted the request). If L01 fails or compacts, rerun the smoke
-check with `--long-tokens 36000` and use that value in every later command.
+every request got HTTP 200 with a reply; S01 as a first message is `tool_task` on
+`gpt-5.6-sol` and S01 after the warm-up turn is `simple_task` on `gemma4-a3:e2b-mlx`
+(the first-message behaviour of section 1); L01 is `long_context` on `gpt-6.1-sol` with
+`estPromptTokens` above 24000 on its `route_decision` line (about 27,460 after the cut of
+section 1); and no `auxiliary_task` line appears in the span (a helper call would mean
+that Hermes compacted the request).
 
 ### 4.4 Run 1: laptop on
 
@@ -180,7 +204,13 @@ check with `--long-tokens 36000` and use that value in every later command.
 
    The tool first checks that `/health` reports `local_model` `ok`, and refuses
    otherwise. At the end it prints the run file and the time span for the join.
-4. Join (4.6).
+4. The simple prompts again, each as the second message of its conversation:
+
+   ```sh
+   python3 scripts/m9_performance.py run --laptop on --live --types simple --warmup-first
+   ```
+
+5. Join both runs (4.6).
 
 ### 4.5 Run 2: laptop off
 
@@ -194,9 +224,15 @@ check with `--long-tokens 36000` and use that value in every later command.
    ```
 
    The tool refuses unless `/health` reports `local_model` `down`.
-3. Start Ollama again and wait until `/health` shows `local_model` `ok`; the deployed
+3. The simple prompts again, as second messages:
+
+   ```sh
+   python3 scripts/m9_performance.py run --laptop off --live --types simple --warmup-first
+   ```
+
+4. Start Ollama again and wait until `/health` shows `local_model` `ok`; the deployed
    agent is then back in its normal state.
-4. Join (4.6).
+5. Join both runs (4.6).
 
 ### 4.6 Join with the routing log (read only)
 
@@ -221,7 +257,7 @@ file with `--only`. Keep both files: the failed samples stay listed as excluded.
 ### 4.7 Scoring
 
 ```sh
-python3 scripts/m9_performance.py score --run .artifacts/m9/perf/<ON>-joined.jsonl --run .artifacts/m9/perf/<OFF>-joined.jsonl --run .artifacts/m9/perf/<OLLAMA>.jsonl --template .artifacts/m9/perf/score-sheet.json
+python3 scripts/m9_performance.py score --run .artifacts/m9/perf/<ON>-joined.jsonl --run .artifacts/m9/perf/<ON-WARMUP>-joined.jsonl --run .artifacts/m9/perf/<OFF>-joined.jsonl --run .artifacts/m9/perf/<OFF-WARMUP>-joined.jsonl --run .artifacts/m9/perf/<OLLAMA>.jsonl --template .artifacts/m9/perf/score-sheet.json
 ```
 
 The sheet lists only the samples marked for scoring, shuffled, without model, run or
@@ -229,7 +265,7 @@ laptop state. The scorer reads section 2 first, fills in `scorer` (`owner` or `a
 every `score`, and may add a `note`. Then:
 
 ```sh
-python3 scripts/m9_performance.py score --run .artifacts/m9/perf/<ON>-joined.jsonl --run .artifacts/m9/perf/<OFF>-joined.jsonl --run .artifacts/m9/perf/<OLLAMA>.jsonl --scores .artifacts/m9/perf/score-sheet.json
+python3 scripts/m9_performance.py score --run .artifacts/m9/perf/<ON>-joined.jsonl --run .artifacts/m9/perf/<ON-WARMUP>-joined.jsonl --run .artifacts/m9/perf/<OFF>-joined.jsonl --run .artifacts/m9/perf/<OFF-WARMUP>-joined.jsonl --run .artifacts/m9/perf/<OLLAMA>.jsonl --scores .artifacts/m9/perf/score-sheet.json
 ```
 
 It writes `<RUN>-scored.jsonl` next to each input and lists every sample that is not
@@ -238,15 +274,17 @@ scored.
 ### 4.8 Report
 
 ```sh
-python3 scripts/m9_performance.py report --run .artifacts/m9/perf/<ON>-scored.jsonl --run .artifacts/m9/perf/<OFF>-scored.jsonl --run .artifacts/m9/perf/<OLLAMA>-scored.jsonl
+python3 scripts/m9_performance.py report --run .artifacts/m9/perf/<ON>-scored.jsonl --run .artifacts/m9/perf/<ON-WARMUP>-scored.jsonl --run .artifacts/m9/perf/<OFF>-scored.jsonl --run .artifacts/m9/perf/<OFF-WARMUP>-scored.jsonl --run .artifacts/m9/perf/<OLLAMA>-scored.jsonl
 ```
 
 It prints the per-type table (router decision, objective, both models' median and p95
 latency, quality, cost per turn, verdict) and writes
 `planning/evidence/m9-performance-results-<stamp>.json` with every sample row, the
 excluded samples, the routing excerpts and the cost assumptions (`--local-watts`,
-`--kwh-usd`). `--dry-run` writes nothing. Replace the `TODO(M8)` markers of
-`PERFORMANCE_REPORT.md` with these numbers and cite the results file.
+`--kwh-usd`). `--dry-run` writes nothing. The report tool groups the samples of a type by
+served model, so the cloud group of `simple` holds first-message (`tool_task`) and
+second-message turns together; `PERFORMANCE_REPORT.md` gives the figures per run from the
+`samples` rows of the results file as well, and cites that file.
 
 ## 5. Files and their place
 
@@ -267,4 +305,10 @@ overwrite an existing file.
   turns.
 - The client latency includes the internet path from the laptop to us-west2; the server
   latency of the `web_request` line does not.
-- One run per laptop state; the numbers are a sample of one afternoon, not a load test.
+- One run per laptop state; the numbers are a sample of one evening, not a load test.
+- A first message is not measured as the router's simple rule intends: Hermes's
+  per-turn notes make it `tool_task` (section 1); `--warmup-first` measures the second
+  message instead, and the warm-up turn itself is not measured.
+- A long document pasted as one message is measured after the Hermes cut (section 1),
+  so the long-context quality shows the cut, not the cloud model's reading of the whole
+  document.
