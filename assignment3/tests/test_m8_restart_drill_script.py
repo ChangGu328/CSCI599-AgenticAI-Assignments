@@ -175,6 +175,34 @@ class LiveCycleTests(unittest.TestCase):
             self.assertEqual([turn["role"] for turn in local[0]], ["user", "assistant", "user"])
             self.assertEqual(local[0][0]["content"], restart.WARMUP_PROMPT)
 
+    def test_a_refused_first_start_is_tried_once_more(self) -> None:
+        for refusals, expected_code, attempts in ((1, 0, 2), (2, 1, 2)):
+            with self.subTest(refusals=refusals), live() as harness:
+                harness.run(["teach", "--word", "quillfern-abc123", "--live", "--confirm", "teach"])
+                harness.gcloud.log("heartbeat", seconds_ahead=-30)
+                harness.gcloud.refuse_starts = refusals
+                code = harness.run(
+                    [
+                        "cycle",
+                        "--index",
+                        "1",
+                        "--word",
+                        "quillfern-abc123",
+                        "--live",
+                        "--confirm",
+                        "cycle-1",
+                    ]
+                )
+                result = harness.cycle_results()[-1]
+                self.assertEqual(code, expected_code, result["criteria"])
+                self.assertEqual(result["start_attempts"], attempts)
+                starts = [
+                    c
+                    for c in harness.gcloud.calls
+                    if " ".join(c).startswith("gcloud beta run instances start")
+                ]
+                self.assertEqual(len(starts), 2)
+
     def test_a_missing_job_or_a_forgotten_fact_fails(self) -> None:
         with live() as harness:
             harness.gcloud.register_jobs = ("a3-briefing", "a3-recap")

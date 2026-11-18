@@ -221,6 +221,9 @@ class FakeGcloud:
         self.served_model_local = GEMMA_TAG
         self.on_command: list[Callable[[tuple[str, ...]], None]] = []
         self.detection_lines = True
+        # The number of next start commands the double refuses, as the platform did once
+        # after each stop on 2026-11-17 ("could not be started: Instance stopped").
+        self.refuse_starts = 0
 
     def log(self, kind: str, seconds_ahead: float = 0.0, **fields: Any) -> None:
         moment = self.clock.now() + timedelta(seconds=seconds_ahead)
@@ -241,6 +244,12 @@ class FakeGcloud:
         self.calls.append(command)
         for hook in self.on_command:
             hook(command)
+        if self.refuse_starts > 0 and " ".join(command).startswith(
+            "gcloud beta run instances start"
+        ):
+            self.refuse_starts -= 1
+            refusal = "ERROR: Instance [csci599-a3] could not be started: Instance stopped.\n"
+            return subprocess.CompletedProcess(list(command), 1, "", refusal)
         stdout = self._answer(command)
         return subprocess.CompletedProcess(list(command), 0, stdout, "")
 
