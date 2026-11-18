@@ -8,7 +8,7 @@ Every fact below comes from a stored record. Each one names its file. The
 excerpt files hold metadata only: timestamps, kinds, counts, boot ids, reasons,
 outcomes and model names. They hold no message text, no mail subject, no key,
 no address and no account name. Where a record is missing, the text says
-`TODO(M8)`.
+so.
 
 ## The deployed agent
 
@@ -254,11 +254,13 @@ Also in the logs of the window, and not void conditions:
 - Token health (TEST_PLAN Section 13 row, T-REL-08) is not one of the
   nine reconciliation rules. `googleTokenCreated` is null in every heartbeat,
   so the instance gave no token-age report.
-- TODO(M8): the planned-restart gap limit of 177 s rests on one measured
-  restart (57.4 s plus 120 s). TEST_PLAN asks for the 95th percentile of the
-  T-REL-05 restarts, which are owed after the window
-  (`m7-freeze-and-window-start-20261115.json`, `limits`). All 16 planned
-  gaps, at most 140.1 s, are below 177 s.
+- The planned-restart gap limit of 177 s rests on one measured planned
+  restart (57.4 s plus 120 s; `m7-freeze-and-window-start-20261115.json`,
+  `limits`). The T-REL-05 drill after the window measured stop-and-start
+  restarts of 40.0 s and 73.3 s from the start command to boot complete
+  (`planning/evidence/m8-drills-20261118.json`), which are not planned
+  restarts. All 16 planned gaps of the window, at most 140.1 s, are below
+  177 s.
 - The persona file `SOUL.md` of the running Hermes home (restored from the
   snapshot chain at every boot, seeded from the image only where absent) is
   byte-identical to `profile/SOUL.md` at the freeze commit 6905023 after the

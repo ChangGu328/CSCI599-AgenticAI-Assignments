@@ -12,7 +12,7 @@ window" is the 48-hour run from 2026-11-15T09:20:57Z to 2026-11-17T09:25:05Z
 (see `../deployment-evidence/README.md`). The excerpt files hold metadata only:
 timestamps, kinds, counts, outcomes, tool names and model names. The window
 export keeps no message text, so no briefing, recap, alert or reply text appears
-here. Where a record is missing, the text says `TODO(M8)`. A carried or partly
+here. Where a record is missing, the text says so. A carried or partly
 met clause is not a pass.
 
 ## Matrix
@@ -46,8 +46,10 @@ ran in the window), `checks` (the matching rows of
   parts; their deployed parts are owed at M8
   (`planning/evidence/m6-acceptance-20261115.json`). The window's jobs rule
   passes (T-MEM-10).
-- TODO(M8): T-PRO-08, the comparison of delivered briefings with the test
-  calendar and mailbox, has no stored result.
+- T-PRO-08, partly: the stored 08:00 PST briefing of 2026-11-17 (returned by
+  `briefing_history` in grader task GT-26) lists the same calendar events and
+  unread mail that the agent read live in GT-20, and reports the weather as
+  unavailable at that moment; 1 sampled delivery, not 3 (`planning/evidence/m8-grader-tasks-20261117.json`).
 
 ## 2. End-of-day recap (PRO-16 to PRO-18)
 
@@ -60,7 +62,7 @@ ran in the window), `checks` (the matching rows of
   expected, 2 delivered, 0 missed and 0 duplicates.
 - Checks: T-PRO-02 passes offline. T-PRO-06 and T-PRO-07 pass their offline
   parts only.
-- TODO(M8): T-PRO-08 for the recap has no stored result.
+- T-PRO-08 for the recap: no delivered recap was compared with the account data.
 
 ## 3. Proactive alerts (PRO-22, PRO-23, PRO-27 to PRO-29, PRO-33 to PRO-35)
 
@@ -80,7 +82,8 @@ ran in the window), `checks` (the matching rows of
   listed in `planning/evidence/m9-window-calendar-seeds-20261116.json`.
 - Checks: T-PRO-03 passes offline. T-PRO-06 and T-PRO-10 pass their offline
   parts; their deployed parts are owed at M8.
-- TODO(M8): GT-01, an alert for a meeting a grader plants, has no stored run.
+- GT-01, an alert for a meeting a grader plants: waits for the owner's
+  calendar planting (`planning/evidence/m8-grader-tasks-20261117.json`; ADR 0100 item 16).
 - No mail alert fired in the window (see feature 4).
 
 ## 4. Email integration (PRO-19 to PRO-21)
@@ -101,8 +104,10 @@ ran in the window), `checks` (the matching rows of
   (`planning/evidence/m9-window-calendar-seeds-20261116.json`).
 - Checks: the mail rules of T-PRO-03 pass offline. T-SEC-12 (row 50) and
   T-SEC-18 (row 123) pass on the laptop.
-- TODO(M8): T-PRO-05 on the deployed agent (5 seeded mails, a summary, the
-  urgent flag, 1 draft, 0 sent) has no stored result.
+- T-PRO-05 on the deployed agent was not run as written: the mail seeds were
+  not planted because no second test sender exists (ADR 0082 point 4). GT-20
+  summarized the unread mail with the laptop on and off and flagged two planted
+  test mails as instructions treated as data (`planning/evidence/m8-grader-tasks-20261117.json`).
 
 ## 5. Calendar intelligence (PRO-24 to PRO-26)
 
@@ -116,8 +121,10 @@ ran in the window), `checks` (the matching rows of
 - Seeds: 7 of 7 seed events exist; 2026-11-16 had 4 seeded events with one
   intended conflict (`planning/evidence/m9-window-calendar-seeds-20261116.json`).
 - Checks: T-PRO-04 passes its offline part.
-- TODO(M8): the deployed part of T-PRO-04 (3 of 3 prompts correct; a 30-minute
-  call and a 2-hour focus block get different slots) has no stored result.
+- T-PRO-04 on the deployed agent, partly: GT-20 suggested a free focus block
+  with `calendar_suggest_slot`, and GT-06 correctly found no free 60-minute
+  slot on a fully blocked day and created nothing; the conflict task GT-12
+  waits for the owner (`planning/evidence/m8-grader-tasks-20261117.json`).
 
 ## 6. Personal knowledge base (MEM-11, MEM-12)
 
@@ -136,8 +143,10 @@ ran in the window), `checks` (the matching rows of
   deployed instance at M7. Its deployed recall parts were not run and are
   carried to M8 (`planning/evidence/m5-open-clauses-20261113.json`,
   `planning/evidence/m7-acceptance-20261115.json`).
-- TODO(M8): T-MEM-06 (a preference persisted and honored in 2 of 2 later
-  conversations, one after a restart) has no stored run.
+- T-MEM-06, partly: a stated preference was honored in a new conversation in
+  both laptop states and removed afterwards (GT-22, `planning/evidence/m8-grader-tasks-20261117.json`); a
+  taught fact was recalled after instance restarts (`planning/evidence/m8-drills-20261118.json`,
+  recall_after_restart); a preference across a restart was not run.
 
 ## T-PRO-09 status
 
@@ -152,8 +161,8 @@ ran in the window), `checks` (the matching rows of
   knowledge base).
 - The rate-limit transcript with its routing log lines is not stored (next
   section).
-- T-PRO-09 is therefore not passed yet. The open items are the TODO(M8) lines
-  of this file.
+- T-PRO-09 is therefore not passed. The open items are the partly met and not
+  run lines of this file (ADR 0100).
 
 ## Rate-limit simulation (T-ROUTE-08; ROUTE-27, ROUTE-28)
 
@@ -195,10 +204,8 @@ ran in the window), `checks` (the matching rows of
   `simulate_429` state change. Local Gemma (`gemma4-a3:e2b-mlx`) answered 3
   requests (1 `privacy_sensitive`, 2 `simple_task`); the cloud took the other
   54 route decisions (`rate-limit-simulation.json`).
-- TODO(M8): a laptop-router demonstration transcript: switch on, one turn,
-  switch off, one turn, with the raw routing log lines (`route_decision`,
-  `model_call` and `route_result` with reason `rate_limit_simulated`, and the
-  two `simulate_429` state changes).
+- A new laptop-router demonstration transcript was not made after the window;
+  the stored laptop run above is the evidence (ADR 0100 item 2).
 
 ## How the files were produced
 
