@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-drills-20261118.json",
+      "sha256": "7c3327d4e6531e96302492672a84223add5a81bbc809bbd3378211c80f0f59f2"
+    }
+  ],
+  "git_commit": "5be94d800635af47aeff8bb885c5024116235d60",
+  "id": "01794962980873419000-f5af1fd2be13",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "GT-08 (memory recall across a restart) passed in both laptop states through restart-drill cycles 1 (laptop off) and 5 (laptop on); this supersedes the 'pending restart drill' rows of m8-grader-tasks-20261117.json",
+  "timestamp_utc": "2026-11-18T00:49:40.873430+00:00"
+}

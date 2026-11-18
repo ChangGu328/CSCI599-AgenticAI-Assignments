@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-17T203555Z-owner-chooses-m8-scope-after-the-window.md",
+      "sha256": "015476cacd819f27ff736debc9b14f8478f942edfdda26decf6965ac6594369c"
+    }
+  ],
+  "git_commit": "3472483d5172b77aaf85def39c1677167948afea",
+  "id": "01794947799828190000-8b0477fe0561",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner answers after the window: low-risk fault-drill cells only; attended block in the next 2 hours; no second test sender (six email grader tasks not run)",
+  "timestamp_utc": "2026-11-17T20:36:39.828212+00:00"
+}

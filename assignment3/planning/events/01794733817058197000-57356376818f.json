@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "b09947c7727dd1f04f0763aa7710cf58757eac64",
+  "id": "01794733817058197000-57356376818f",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M8 tools read the instance URL from status.urls[0] and the running state from a Running or Ready condition, after the read-only look at the instance; tests updated",
+  "timestamp_utc": "2026-11-15T09:10:17.058220+00:00"
+}

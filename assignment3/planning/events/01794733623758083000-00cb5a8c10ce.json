@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "695ee2fd4b68fba4b0aa0a2f14e428b242d742fc",
+  "id": "01794733623758083000-00cb5a8c10ce",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "Registered the six M8 developer tools in tests/security/test_only_send_path.py (append-only, commit 9d24724). Relaxed rule: the coordinating session allowed this edit of an existing file; the owner did not state it. Grading risk: a reader may see a security scan widened; it is widened only for listed developer tools, and scripts/ is not deployed",
+  "timestamp_utc": "2026-11-15T09:07:03.758100+00:00"
+}

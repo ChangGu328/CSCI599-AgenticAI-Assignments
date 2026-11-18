@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-adr-snapshot-0082-m8-scope-after-the-window-20261117.md",
+      "sha256": "006b685a89473778e37f6d58ff7a1d987700691a735cd40c16a7dc102eb053a2"
+    }
+  ],
+  "git_commit": "3472483d5172b77aaf85def39c1677167948afea",
+  "id": "01794947799877852000-494ba163af45",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0082: M8 after the window runs F01 (B,R,C,S), F02 (R,C), F10-B, F08-R and the 5-cycle restart drill; F02-B/S, F03-F07, F08-B/C/S, F09, F10-R/C/S, F11 not run on the instance (disclosed); GT-03/04/05/11/13/23 not run (no second sender); video before the drills",
+  "timestamp_utc": "2026-11-17T20:36:39.877866+00:00"
+}

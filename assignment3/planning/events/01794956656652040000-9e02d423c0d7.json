@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-held-out-run-on-20261117.json",
+      "sha256": "c61e6d2974d7624f5a9fe7185bbabadf429a5f7dccbfc7a88da9a1ecccd46723"
+    }
+  ],
+  "git_commit": "df4114ed75b98a91d2f03ced8d3b0f3a5ab849dc",
+  "id": "01794956656652040000-9e02d423c0d7",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Held-out suite (sealed, hash checked) laptop-on run by a fresh runner session, 22:12-22:36Z: 20 tasks, pass 8, fail 7, blocked 5; 100% not met, failures disclosed",
+  "timestamp_utc": "2026-11-17T23:04:16.652052+00:00"
+}

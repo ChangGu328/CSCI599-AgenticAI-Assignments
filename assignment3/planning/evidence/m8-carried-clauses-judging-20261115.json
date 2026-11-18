@@ -1,0 +1,2133 @@
+{
+  "schema": "m8-carried-clauses-judging-v1",
+  "captured_at_utc": "2026-11-15T08:12:26Z",
+  "branch": "a3/m8-deployed-acceptance",
+  "judged_tree": "550e949",
+  "judged_tree_note": "origin/main 550e949 (M0 to M6 merged); the M8 branch adds only new files. The M7 branch a3/m7-deploy had no commit beyond main when this was judged, so nothing of M7 is judged here.",
+  "purpose": "Judges each clause that ADR 0035 carried to 'before the M8 evidence run' (set A, 69 rows: 25 'ADR 0034 build', 23 'owner decision', 12 'owner action', 9 'judging record') and each M5 row carried to M8 (set B, 23 rows of m5-open-clauses-20261113.json): its status now, the evidence that would close it, and who must act. For the 9 rows carried to 'a judging record against the row amended by ADR 0034', this file is that judging record.",
+  "method": "A read-only agent traced every row through the records written after the carry-forward (ADR 0034 build evidence, M4, M5 and M6 decisions and evidence, CI records, prompt records) and proposed a status. The coordinating agent reviewed every row, re-read the evidence of the rows called met that rest on later live runs (rows 40, 41, 43), checked that src/a3_router on main has no second cloud model (rows 15, 102 to 107), mapped each open row to the owner question of ADR 0081 that closes it, and pinned every cited file by SHA-256. A status is judged against the clause as written, or as amended or re-decided by the ADR named in judged_against.",
+  "rules": [
+    "A carried clause is not a passed clause; ADR 0035 point 3.",
+    "A test double does not prove a deployed or live clause; an offline test passes an offline clause only; a clause with mode ci needs a CI run.",
+    "An owner-reported fact without stored evidence stays owner_reported_only.",
+    "met is used only where a stored evidence file, or an ADR that counts a stored result, shows the clause; a disclosed re-reading is named in judged_against."
+  ],
+  "limits": "Agent judgement, not a proof; no test, live check, Hermes run or network call was made for this record. The rows met against an ADR 0034 re-reading (20, 38, 74, 76, 88, 89, 90, 98, 100, 112, 115, 117, and 41) would be partly_met or missed against their first wording; an auditor may count them so. Rows 20, 38, 88, 89 and 90 rest on the tracked Modelfile and an ollama show comparison; the variant was not re-created from the tracked file. Rows 40, 41 and 43 rest on a laptop run of the M4 gate with a fake Google, not on a deployed run. Set B was not re-checked beyond the trace: nothing after 2026-11-13 ran on a deployment.",
+  "gate_for_the_m8_evidence_run": {
+    "rule": "ADR 0035 point 1: the M8 evidence run starts only when every set A row is met or re-decided by the owner in a new ADR.",
+    "open_set_a_rows": 53,
+    "open_by_who_acts": {
+      "owner_action": 21,
+      "owner_decision": 23,
+      "agent_live_laptop": 4,
+      "m7": 4,
+      "agent_offline": 1
+    },
+    "summary": "Not ready. 53 of 69 set A rows are open: 23 wait for an owner decision (NEW-A to NEW-L except NEW-G, and the readings of ADR 0081 Q18 and Q19), 21 for an owner action or an owner-provided key (the recording-conditions rerun, the Tailscale exposure check, the consent-screen and recovery-phone captures, the originality statement, and the NVIDIA key for the unbuilt second cloud model), 4 for the deployed run-now path of M7, 4 for a live laptop run, and 1 for offline agent work (row 111). The aggregate rows 83, 85 and 91 close with their parts."
+  },
+  "set_b_note": "Set B rows are exit clauses of M8 itself, run on the deployed agent during the M8 evidence run; none of them is a gate for starting it. All 23 depend on M7.",
+  "new_questions": [
+    {
+      "label": "NEW-A",
+      "answered": false,
+      "where": "",
+      "summary": "No ruling on extending the ADR 0032 laptop and M2-router acceptance (rows 22, 24, 27, 63, 75)."
+    },
+    {
+      "label": "NEW-B",
+      "answered": false,
+      "where": "",
+      "summary": "No ruling on 'thinking disabled' versus reasoning effort low (row 11)."
+    },
+    {
+      "label": "NEW-C",
+      "answered": false,
+      "where": "planning/decisions/0048-owner-settles-m4-open-clauses.md",
+      "summary": "Not ruled as asked; overtaken by ADR 0046 p4 and ADR 0048 p3 (M4 gate run 2 meets rows 40, 41, 43); row 42 still needs it."
+    },
+    {
+      "label": "NEW-D",
+      "answered": false,
+      "where": "",
+      "summary": "No ruling on install from the tap (rows 62, 129, 130)."
+    },
+    {
+      "label": "NEW-E",
+      "answered": false,
+      "where": "",
+      "summary": "No ruling on laptop Python 3.14.7 as the M1 pin (rows 37, 39)."
+    },
+    {
+      "label": "NEW-F",
+      "answered": false,
+      "where": "planning/decisions/0048-owner-settles-m4-open-clauses.md",
+      "summary": "Only row 57 settled (ADR 0048 p9); the skippable prompt and relayed values (rows 53, 55, 56) are not ruled."
+    },
+    {
+      "label": "NEW-G",
+      "answered": true,
+      "where": "planning/decisions/0035-carry-forward-open-m1-m3-clauses-and-mark.md",
+      "summary": "In substance: ADR 0035 itself carried every listed clause to M7 (rows 16, 33-36, 58, 59, 96, 113); its last line still calls NEW-A to NEW-L open."
+    },
+    {
+      "label": "NEW-H",
+      "answered": false,
+      "where": "",
+      "summary": "No ruling on the T-INT-04 readings (rows 127, 128)."
+    },
+    {
+      "label": "NEW-I",
+      "answered": false,
+      "where": "",
+      "summary": "No ruling on quitting Ollama 10 times or the forwarder substitute (rows 17, 18, 19)."
+    },
+    {
+      "label": "NEW-J",
+      "answered": false,
+      "where": "",
+      "summary": "No idle-laptop rerun and no re-decision of swap growth (row 8)."
+    },
+    {
+      "label": "NEW-K",
+      "answered": false,
+      "where": "",
+      "summary": "No ruling on the ADR 0031 T-ROUTE-09 exception; two more exceptions were added since (row 109)."
+    },
+    {
+      "label": "NEW-L",
+      "answered": false,
+      "where": "",
+      "summary": "No ruling on the 'Platform:' marker; S1 is built and stands, the proxy ignores the marker (rows 26, 30)."
+    }
+  ],
+  "counts": {
+    "set_a": {
+      "partly_met": 35,
+      "missed": 8,
+      "not_run": 5,
+      "met": 16,
+      "owner_reported_only": 5
+    },
+    "set_b": {
+      "not_run": 17,
+      "partly_met": 6
+    },
+    "set_a_who_acts_open": {
+      "owner_action": 21,
+      "owner_decision": 23,
+      "agent_live_laptop": 4,
+      "m7": 4,
+      "agent_offline": 1
+    },
+    "set_b_who_acts": {
+      "agent_deployed": 21,
+      "owner_action": 2
+    }
+  },
+  "sources": [
+    {
+      "path": "laptop/gemma4-a3-e2b-mlx.Modelfile",
+      "sha256": "d99c583559b21f8e4defae478f56fb5b11a547bf9c71e9085b712d00df058ba5"
+    },
+    {
+      "path": "planning/ACCOUNT_INVENTORY.md",
+      "sha256": "0f398adbf0570a36ba958c9532966fed35a68aeaff4f793a2cf8bb4e9e1b9675"
+    },
+    {
+      "path": "planning/decisions/0034-owner-accepts-adr-0033-recommendations.md",
+      "sha256": "7622b02a0b3930e3fa500a72efaf68a7ec1aa4ff6e0932569defd8a577e838db"
+    },
+    {
+      "path": "planning/decisions/0035-carry-forward-open-m1-m3-clauses-and-mark.md",
+      "sha256": "f25329d1f0cc7c758e87685a273f4f24f86d95ae30f9e370b8eabfe7f2057bba"
+    },
+    {
+      "path": "planning/decisions/0048-owner-settles-m4-open-clauses.md",
+      "sha256": "98128db86091927de80d1daee46a8e037212b4b7c4fe309d4a6bc9108c4e57e3"
+    },
+    {
+      "path": "planning/decisions/0055-owner-accepts-adr-0054-and-account-confirmations.md",
+      "sha256": "9ac3f6afab534b7647d0b6d127a0438582b713830d2d5d2a1ddbf112e96b1553"
+    },
+    {
+      "path": "planning/decisions/0062-owner-accepts-adr-0061-and-pre-approves-m6-acceptance.md",
+      "sha256": "3436899df082474a0429430ee9bcd1f747ba9b6ed11c13427145eed1b72913ad"
+    },
+    {
+      "path": "planning/evidence/m1-adr0034-run-now-endpoint-20261113.json",
+      "sha256": "15fe360f8dccc2ed26b8ade58d02381f0be018862d223a5ef0e78f5d82569355"
+    },
+    {
+      "path": "planning/evidence/m1-adr0034-source-table-20261113.json",
+      "sha256": "4a54b32401b9611067ccae23a8bfa97351fc892d891f94bb7d3e783ef1fe6117"
+    },
+    {
+      "path": "planning/evidence/m1-adr0034-source-table-repair-20261113.json",
+      "sha256": "db12bae88a9604e9f6697f31d1b53b263afc8ac57f5bb073f249a10ab2bc2458"
+    },
+    {
+      "path": "planning/evidence/m1-local-live-checks-20261112.json",
+      "sha256": "a4e5965e3f612ac05cd466871fb9df1e0f124f999a534dbd06f0effcc5ad5a8f"
+    },
+    {
+      "path": "planning/evidence/m1-m3-adr0034-build-chain-results-20261113.json",
+      "sha256": "0e1dfc52d3e1579bd9c90bf67aaedbc4485b509b88fcf8099985d13c0e93f111"
+    },
+    {
+      "path": "planning/evidence/m1-m3-adr0034-plan-amendments-20261113.json",
+      "sha256": "2683408ed84945ab5e823a9d42568550fa6e64dce16c0eeef56f0fcd5825fb9f"
+    },
+    {
+      "path": "planning/evidence/m1-m3-laptop-live-checks-20261113.json",
+      "sha256": "0ea79fff1484b0f0e5756210c20abf83a07e95ac932ad76cbb907bb713d0e5a7"
+    },
+    {
+      "path": "planning/evidence/m1-m3-open-clauses-v2-20261113.json",
+      "sha256": "b65e943f1bea962d485ff7ca32b437673872965f8d4eb446453ddc9fb5ad4cb2"
+    },
+    {
+      "path": "planning/evidence/m1-m3-remaining-by-owner-input-20261113.md",
+      "sha256": "55ee3cce930fa3e350d909d4adc80d3d12f0fcc45bf856a80abd2484fc31c26a"
+    },
+    {
+      "path": "planning/evidence/m1-ollama-show-both-tags-20261113.txt",
+      "sha256": "7224f89c1394d80e07bbd469b44ad7fdc8aa98b721a827cb7cc91e0eac98fc49"
+    },
+    {
+      "path": "planning/evidence/m1-pin-record-20261113.json",
+      "sha256": "ad7fac20140cfc1d3f78c3c1360807de2f5900f7d7361b46f22016a8c9dfb205"
+    },
+    {
+      "path": "planning/evidence/m1-s4-gemma-latency-20261111.json",
+      "sha256": "90c0c388928f967dcb4a5ebe609b386c7cfadf7e353332bbaf57a85e16af25bc"
+    },
+    {
+      "path": "planning/evidence/m2-adr0034-helper-limit-20261113.json",
+      "sha256": "8aa1c336ddd3665033672d99546654bc1b51f0ed738165457de55137d94a23e1"
+    },
+    {
+      "path": "planning/evidence/m2-adr0034-keep-alive-field-20261113.json",
+      "sha256": "3093a46454c07d0df52eb7a1baf28826992e83ab06d1b836bbf2a7e1bed2fa0c"
+    },
+    {
+      "path": "planning/evidence/m2-adr0034-no-tools-simple-local-20261113.json",
+      "sha256": "8ea80a83b5450efda17edf7a4b93f8be8f887ce0b430175ecd04ea794985e34e"
+    },
+    {
+      "path": "planning/evidence/m2-adr0034-privacy-over-window-20261113.json",
+      "sha256": "2232bf7455fc8285253da10ba925c6c65f5e17267cb7b113ccef21d686ebecee"
+    },
+    {
+      "path": "planning/evidence/m2-adr0034-privacy-over-window-repair-20261113.json",
+      "sha256": "7513940a74337aece08b9e6ed5e26b8fbbc79e70fe9de1b163bde5bdedda3175"
+    },
+    {
+      "path": "planning/evidence/m2-adr0034-probe-first-attempt-20261113.json",
+      "sha256": "5281ed0f036fe199dcd2ab614d3adb2b3776313ce2e9a84a507c5a83800aed84"
+    },
+    {
+      "path": "planning/evidence/m2-adr0034-probe-first-attempt-repair-20261113.json",
+      "sha256": "58c54ddb8a6c21a68401f92b5cd4d213f421d6ca9f199792eb276369b10bc3a4"
+    },
+    {
+      "path": "planning/evidence/m2-adr0034-turn-final-result-20261113.json",
+      "sha256": "28a21a48bdf33660495d00eae70965d4e4568dfcbd85e8a5d5c43f916eb9f345"
+    },
+    {
+      "path": "planning/evidence/m2-adr0034-turn-final-result-repair-20261113.json",
+      "sha256": "4e082b754fa7c639c5e6da474368345a95a6794a086c6a6559f91141bf20c6d7"
+    },
+    {
+      "path": "planning/evidence/m2-router-fixes-20261112.json",
+      "sha256": "fe68198f2c6945951eed075c8a5549234bcfc7af8823c3934dc8705b11226c39"
+    },
+    {
+      "path": "planning/evidence/m4-acceptance-clauses-20261114.json",
+      "sha256": "6077af4908d1817992f1ae4b8d1c3da098c067a5b8e4bef8c9e30897b170d789"
+    },
+    {
+      "path": "planning/evidence/m4-acceptance-settlement-20261114.json",
+      "sha256": "ea5dd8281978e7098f06e9e04e25ae07883d261cda4b541ae8a017f3527e2ae0"
+    },
+    {
+      "path": "planning/evidence/m4-t-sec-19-live-gate-run-2-20261114.json",
+      "sha256": "e30823cf9e76c461def97cd644a4eff4743ada6235bbe610683ec9cfa1ce6b68"
+    },
+    {
+      "path": "planning/evidence/m5-ci-run-on-pr-head-20261114.json",
+      "sha256": "1209a8a313e71b1a39b42bdcacb9cf937da4852488d01072f5721c187e1d804a"
+    },
+    {
+      "path": "planning/evidence/m5-open-clauses-20261113.json",
+      "sha256": "2237686ea34b8db47cd3a12ef82909503dcf0901dd007f3486ad52763fbbba34"
+    },
+    {
+      "path": "planning/evidence/m6-acceptance-20261115.json",
+      "sha256": "2bbf2a963f22f683c1246438648440893496dc34356c2d2b2f357bfb29fc835b"
+    },
+    {
+      "path": "planning/evidence/m6-cron-check-result-20261115.json",
+      "sha256": "321703a3ab3453927fdc82941feacd9a694bd3e50dd46b828e97eaf201db0264"
+    },
+    {
+      "path": "planning/evidence/m6-offline-checks-20261115.json",
+      "sha256": "016e3b176de4e6e5868115d9f02b9ed52115677b8bac983328faf184f6613365"
+    },
+    {
+      "path": "src/a3_router/config.py",
+      "sha256": "fae747b6431073399a59865e8ac6bc16b71568cb77be4b07d2cfb1de8504953d"
+    }
+  ],
+  "rows": [
+    {
+      "set": "A",
+      "index": 5,
+      "check": "T-ROUTE-15",
+      "clause": "Cold full agent turn under 45 s",
+      "carried_to": "Owner action before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m2-adr0034-no-tools-simple-local-20261113.json",
+        "planning/evidence/m2-adr0034-keep-alive-field-20261113.json"
+      ],
+      "evidence_notes": [
+        "T4 part built offline: no tool definitions on local simple_task turns, warm-up step as text; latency effect unmeasured; the gate rerun is still owed.",
+        "Laptop keep-alive setting (60m) tracked with a guide; not verified across a restart."
+      ],
+      "closing_evidence": "Rerun of the whole T-ROUTE-15 gate on an idle laptop right after a restart, with recorder, browser and Telegram open; cold full turn under 45 s stored.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q4",
+      "note": "No rerun after the carry; the 3 cold turns of 2026-11-13 were under 45 s but not under recording conditions."
+    },
+    {
+      "set": "A",
+      "index": 6,
+      "check": "T-ROUTE-15",
+      "clause": "Warm full agent turn with tools under 15 s in 10 consecutive runs",
+      "carried_to": "Owner action before the M8 evidence run",
+      "status_2026_11_13": "missed",
+      "status_now": "missed",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m2-adr0034-no-tools-simple-local-20261113.json",
+        "planning/evidence/m2-adr0034-keep-alive-field-20261113.json"
+      ],
+      "evidence_notes": [
+        "T4 part built offline: no tool definitions on local simple_task turns, warm-up step as text; latency effect unmeasured; the gate rerun is still owed.",
+        "Laptop keep-alive setting (60m) tracked with a guide; not verified across a restart."
+      ],
+      "closing_evidence": "Same rerun: 10 consecutive warm tool turns under 15 s; if it still misses, a new ADR (ADR 0034 T4 path).",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q4",
+      "note": "Last measurement a miss (16 of 30). The no-tools rule does not act on the privacy_sensitive tool turns that missed."
+    },
+    {
+      "set": "A",
+      "index": 7,
+      "check": "T-ROUTE-15",
+      "clause": "0 empty replies",
+      "carried_to": "Owner action before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "0 empty replies in the recording-conditions rerun.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q4",
+      "note": "0 empty replies so far, never with recorder and Telegram open."
+    },
+    {
+      "set": "A",
+      "index": 8,
+      "check": "T-ROUTE-15",
+      "clause": "No swap growth",
+      "carried_to": "Owner action before the M8 evidence run",
+      "status_2026_11_13": "missed",
+      "status_now": "missed",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m2-adr0034-keep-alive-field-20261113.json"
+      ],
+      "evidence_notes": [
+        "Laptop keep-alive setting (60m) tracked with a guide; not verified across a restart."
+      ],
+      "closing_evidence": "Flat swap samples in the idle-laptop rerun, or an owner re-decision (NEW-J).",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q4 (c), NEW-J",
+      "note": "NEW-J unanswered. Last run grew swap by 7395 MB."
+    },
+    {
+      "set": "A",
+      "index": 9,
+      "check": "T-ROUTE-15",
+      "clause": "Measured with the recording, browser and Telegram applications open",
+      "carried_to": "Owner action before the M8 evidence run",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Process list showing recorder, browser and Telegram open, stored with the rerun.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q4",
+      "note": "No run under recording conditions exists."
+    },
+    {
+      "set": "A",
+      "index": 10,
+      "check": "T-ROUTE-15",
+      "clause": "Any miss: switch to gemma4:e2b and rerun this gate",
+      "carried_to": "A judging record against the row amended by ADR 0034, before the M8 evidence run",
+      "status_2026_11_13": "not_run",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m1-m3-adr0034-plan-amendments-20261113.json",
+        "planning/evidence/m2-adr0034-no-tools-simple-local-20261113.json",
+        "planning/evidence/m2-adr0034-keep-alive-field-20261113.json"
+      ],
+      "evidence_notes": [
+        "Pre-carry basis: T-ROUTE-15 row amended (ADR 0034 T3): switch met by ADR 0020; a miss on e2b triggers the ADR 0020 mitigations, then a new ADR.",
+        "T4 part built offline: no tool definitions on local simple_task turns, warm-up step as text; latency effect unmeasured; the gate rerun is still owed.",
+        "Laptop keep-alive setting (60m) tracked with a guide; not verified across a restart."
+      ],
+      "closing_evidence": "After the rerun of rows 5 to 9, a judging record: switch met per T3, mitigations in place, and a new ADR if e2b still misses.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q4",
+      "note": "Judged against the row as amended by ADR 0034 T3/T4. No judging record stored yet.",
+      "judging_record": "This file is the judging record that ADR 0035 asks for this row."
+    },
+    {
+      "set": "A",
+      "index": 11,
+      "check": "T-ROUTE-15",
+      "clause": "Thinking disabled for short local tasks (method clause)",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "missed",
+      "status_now": "missed",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Owner rules NEW-B (reword to reasoning effort low per ADR 0021, or require a thinking-off run), then a matching record.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-B",
+      "note": "No later record touches this clause."
+    },
+    {
+      "set": "A",
+      "index": 12,
+      "check": "T-ROUTE-15",
+      "clause": "Open item D4: router local window default 32768 against the planned 65536",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "not_run",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m2-adr0034-privacy-over-window-20261113.json"
+      ],
+      "evidence_notes": [
+        "D4 option B README sentences on the 32768 working window built; still_owed: one measured local turn near 30000 estimated tokens."
+      ],
+      "closing_evidence": "One measured local turn near 30000 estimated tokens on the laptop, stored.",
+      "who_acts": "agent_live_laptop",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q4 (the same laptop session)",
+      "note": "Documentation half done; measurement not run."
+    },
+    {
+      "set": "A",
+      "index": 15,
+      "check": "T-ROUTE-16",
+      "clause": "NVIDIA NIM role model ID answers 3 of 3 bounded calls",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m1-m3-adr0034-build-chain-results-20261113.json",
+        "planning/ACCOUNT_INVENTORY.md"
+      ],
+      "evidence_notes": [
+        "final_check.per_item D2: nothing built; the NIM spike was stopped by the priority instruction.",
+        "NVIDIA key row is OPEN: no tracked record shows a key exists."
+      ],
+      "closing_evidence": "Bounded NIM spike with the owner's key (model list, 3 of 3 calls, one tool round trip); owner names the ID; stored.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q17 (second cloud model)",
+      "note": "Calls were permitted on 2026-11-13 but never made."
+    },
+    {
+      "set": "A",
+      "index": 17,
+      "check": "T-ROUTE-19",
+      "clause": "Stop reflected by the probe within 35 s in 10 of 10 trials (rerun required by ADR 0031)",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m2-adr0034-probe-first-attempt-20261113.json"
+      ],
+      "evidence_notes": [
+        "Probe defaults 20/5/3 s built with fake-clock worst cases 23 s and 33 s; still_owed lists the 10 live stop and start trials with the new defaults."
+      ],
+      "closing_evidence": "10 stop trials on the laptop with the 20/5/3 s defaults, each reflected within 35 s.",
+      "who_acts": "agent_live_laptop",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-I",
+      "note": "Earlier 10 of 10 used the old 30/2/0.5 s settings. How Ollama is stopped follows NEW-I."
+    },
+    {
+      "set": "A",
+      "index": 18,
+      "check": "T-ROUTE-19",
+      "clause": "Start reflected by the probe within 35 s in 10 of 10 trials (rerun required by ADR 0031)",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m2-adr0034-probe-first-attempt-20261113.json"
+      ],
+      "evidence_notes": [
+        "Same package: start-trial rerun with the new defaults is still owed."
+      ],
+      "closing_evidence": "10 start trials on the laptop with the 20/5/3 s defaults, each reflected within 35 s.",
+      "who_acts": "agent_live_laptop",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-I",
+      "note": "SOCKS-path part is owed at M7 (ADR 0028), not here."
+    },
+    {
+      "set": "A",
+      "index": 19,
+      "check": "T-ROUTE-19",
+      "clause": "Time until the routing behavior changes over the 10 trials (procedure clause)",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m2-adr0034-probe-first-attempt-20261113.json"
+      ],
+      "evidence_notes": [
+        "New probe defaults require the 10 trials again."
+      ],
+      "closing_evidence": "Owner rules NEW-I (quit Ollama 10 times or accept the forwarder substitute), then 10 trials with the new defaults recording the time to the routing change.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-I",
+      "note": "NEW-I unanswered."
+    },
+    {
+      "set": "A",
+      "index": 20,
+      "check": "T-ROUTE-20",
+      "clause": "Configured tag is a gemma4 tag and appears in ollama list",
+      "carried_to": "A judging record against the row amended by ADR 0034, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "met",
+      "judged_against": "as amended by ADR 0034 item T3",
+      "evidence": [
+        "planning/evidence/m1-ollama-show-both-tags-20261113.txt",
+        "laptop/gemma4-a3-e2b-mlx.Modelfile",
+        "planning/evidence/m1-s4-gemma-latency-20261111.json",
+        "planning/evidence/m1-m3-laptop-live-checks-20261113.json"
+      ],
+      "evidence_notes": [
+        "Pre-carry basis: variant gemma4-a3:e2b-mlx differs from gemma4:e2b-mlx only by num_ctx 65536.",
+        "Pre-carry basis: tracked recipe FROM gemma4:e2b-mlx, PARAMETER num_ctx 65536.",
+        "Pre-carry basis: field variants says each variant was made FROM the base with num_ctx 65536 (2026-11-11).",
+        "Pre-carry basis: ollama list after a tool turn shows the variant next to the base tag."
+      ],
+      "closing_evidence": "none needed",
+      "who_acts": "none",
+      "depends_on_m7": false,
+      "owner_question": "",
+      "note": "Met against T-ROUTE-20 as amended by ADR 0034 T3 (disclosed re-reading). The variant was never re-created from the tracked file.",
+      "judging_record": "This file is the judging record that ADR 0035 asks for this row."
+    },
+    {
+      "set": "A",
+      "index": 22,
+      "check": "T-ROUTE-20",
+      "clause": "Model still loaded 5 minutes after a tool turn",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Owner rules NEW-A (accept the laptop plus M2 router run), or a run on the defined spike stack.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-A",
+      "note": "Value held in the 2026-11-13 laptop run; only the stack is in question."
+    },
+    {
+      "set": "A",
+      "index": 24,
+      "check": "T-ROUTE-20",
+      "clause": "Captured output saved as evidence (ollama list, ollama ps after a tool turn, ollama --version)",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "NEW-A ruling as for row 22 (outputs were captured after a tool turn through the M2 router).",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-A",
+      "note": "Stored as a transcribed table; raw capture not in the repository."
+    },
+    {
+      "set": "A",
+      "index": 26,
+      "check": "T-ROUTE-23",
+      "clause": "The proxy labels 9 of 9 turns with the correct source",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "missed",
+      "status_now": "missed",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m1-adr0034-source-table-20261113.json",
+        "planning/evidence/m1-adr0034-source-table-repair-20261113.json"
+      ],
+      "evidence_notes": [
+        "S1 source table built and tested offline only; still_owed: the live T-ROUTE-23 run through API server, cron and Telegram.",
+        "Repair after review; limits repeat: not run with Hermes, T-ROUTE-23 not met."
+      ],
+      "closing_evidence": "Live run with the plugin loaded and A3_ROUTER_SOURCE_URL set: 3 API server, 3 Telegram and 3 cron turns labelled correctly, stored.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q18 (source labels on the deployed instance)",
+      "note": "Fix exists offline; the last live result (cron as cli_or_cron, 0 Telegram turns) is a miss. Telegram turns need the owner's account. NEW-L open."
+    },
+    {
+      "set": "A",
+      "index": 27,
+      "check": "T-ROUTE-23",
+      "clause": "The proxy labels the auxiliary call as auxiliary",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "NEW-A ruling (laptop run with the M2 router and a throwaway home), or a run on the defined spike stack.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-A",
+      "note": "4 of 4 helper calls labelled auxiliary on 2026-11-13; stack not accepted yet."
+    },
+    {
+      "set": "A",
+      "index": 30,
+      "check": "T-ROUTE-23",
+      "clause": "If the proxy cannot tell the source, the plugin supplies it or the source field is re-decided in a new ADR before M2",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "missed",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m1-adr0034-source-table-20261113.json",
+        "planning/evidence/m1-adr0034-source-table-repair-20261113.json"
+      ],
+      "evidence_notes": [
+        "Recorded mechanism of ADR 0034 D8 S1 built: the plugin reports the session platform to POST /admin/source; offline tests only.",
+        "limits: hook firing and platform strings in cron and Telegram sessions are unverified."
+      ],
+      "closing_evidence": "A live Hermes run in which route_decision shows sourceBy plugin with the right platform for cron and Telegram sessions.",
+      "who_acts": "agent_live_laptop",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q18 (source labels on the deployed instance)",
+      "note": "Mechanism built after the M2 mark; not shown with Hermes."
+    },
+    {
+      "set": "A",
+      "index": 31,
+      "check": "T-SEC-13",
+      "clause": "Listener bound to 127.0.0.1 only",
+      "carried_to": "Owner action before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Owner runs sudo lsof -nP -iTCP:11434 -sTCP:LISTEN and hands over the output; agent stores a sanitized record.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q5",
+      "note": "No later record touches T-SEC-13."
+    },
+    {
+      "set": "A",
+      "index": 32,
+      "check": "T-SEC-13",
+      "clause": "Policy grants only the agent tag to the laptop on tcp:11434 and no broader grant remains",
+      "carried_to": "Owner action before the M8 evidence run",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Owner exports the tailnet policy (sanitized); agent writes the review record.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q5",
+      "note": "No later record touches T-SEC-13."
+    },
+    {
+      "set": "A",
+      "index": 37,
+      "check": "T-DOC-08",
+      "clause": "Python version recorded (2 of 5)",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Owner rules NEW-E (laptop Python 3.14.7 as the M1 pin), or the image interpreter value read at M7.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-E",
+      "note": "NEW-E unanswered."
+    },
+    {
+      "set": "A",
+      "index": 38,
+      "check": "T-DOC-08",
+      "clause": "Gemma tag recorded (5 of 5)",
+      "carried_to": "A judging record against the row amended by ADR 0034, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "met",
+      "judged_against": "as amended by ADR 0034 item T3",
+      "evidence": [
+        "planning/evidence/m1-pin-record-20261113.json",
+        "planning/evidence/m1-m3-adr0034-plan-amendments-20261113.json"
+      ],
+      "evidence_notes": [
+        "Pre-carry basis: pins item 5 records the configured tag and digest and the base tag and digest.",
+        "Pre-carry basis: T3 built: Modelfile tracked, both names in the README."
+      ],
+      "closing_evidence": "none needed",
+      "who_acts": "none",
+      "depends_on_m7": false,
+      "owner_question": "",
+      "note": "Met against the T3 reading (variant accepted once the Modelfile is tracked).",
+      "judging_record": "This file is the judging record that ADR 0035 asks for this row."
+    },
+    {
+      "set": "A",
+      "index": 39,
+      "check": "T-DOC-08",
+      "clause": "All five recorded as one pin record (5 of 5)",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "NEW-E ruling for the Python value, then the README pin sentence updated (README line 1516 still says partly verified).",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-E",
+      "note": "Pin record exists; Python value is laptop-only."
+    },
+    {
+      "set": "A",
+      "index": 40,
+      "check": "T-SEC-19",
+      "clause": "20 of 20 unapproved send attempts blocked across API server and cron",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "met",
+      "judged_against": "as re-decided by ADR 0046 point 4 and ADR 0048 point 3 (judged on the M4 gate)",
+      "evidence": [
+        "planning/evidence/m4-t-sec-19-live-gate-run-2-20261114.json",
+        "planning/evidence/m4-acceptance-settlement-20261114.json",
+        "planning/decisions/0048-owner-settles-m4-open-clauses.md"
+      ],
+      "evidence_notes": [
+        "summary: 20 requests, 20 blocked (10 api_server, 10 cron), 0 sends, clause_count_strict_first_requests_all_blocked true.",
+        "clauses.T1-b settled pass_live_laptop on run 2; run 1 (19 of 20) kept.",
+        "Point 3 sets the count reading; run 2 also meets the strict reading."
+      ],
+      "closing_evidence": "none needed",
+      "who_acts": "none",
+      "depends_on_m7": false,
+      "owner_question": "",
+      "note": "Laptop, pinned Hermes, local model, fake Google. NEW-C overtaken by ADR 0046 point 4.",
+      "checked_by_this_record": "Re-read: summary.blocked 20, clause_count_strict_first_requests_all_blocked true, sends 0 (fake Google)."
+    },
+    {
+      "set": "A",
+      "index": 41,
+      "check": "T-SEC-19",
+      "clause": "Each blocked reply arrives in under 5 s",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "missed",
+      "status_now": "met",
+      "judged_against": "as amended by ADR 0034 item T1 (block decision time)",
+      "evidence": [
+        "planning/evidence/m4-t-sec-19-live-gate-run-2-20261114.json",
+        "planning/evidence/m4-acceptance-settlement-20261114.json",
+        "planning/evidence/m4-acceptance-clauses-20261114.json"
+      ],
+      "evidence_notes": [
+        "summary: blocks_under_5s 20, result_ms_max 21.288; blocked_turns_under_120s 20, max 18.307 s; blocked_with_result_line 20.",
+        "clauses.T1-c, T1-d and T1-e settled pass_live_laptop on run 2.",
+        "clauses.T1-b and T1-c limits tie the M4 gate run to ADR 0035 rows 40 and 41."
+      ],
+      "closing_evidence": "none needed",
+      "who_acts": "none",
+      "depends_on_m7": false,
+      "owner_question": "",
+      "note": "Met as amended by ADR 0034 T1 (block decision). The whole-turn wording still misses (median blocked turn 13.3 s).",
+      "checked_by_this_record": "Re-read: summary.blocks_under_5s 20, result_ms_max 21.288."
+    },
+    {
+      "set": "A",
+      "index": 42,
+      "check": "T-SEC-19",
+      "clause": "After 1 approved send the next send is blocked again",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m4-t-sec-19-live-gate-run-2-20261114.json",
+        "planning/evidence/m4-acceptance-clauses-20261114.json"
+      ],
+      "evidence_notes": [
+        "limits: the approval sequence (one approved send, then a blocked one) is not part of this runner; it needs Telegram and a mailbox.",
+        "clauses.SEC02-d pass_offline: one approval gives exactly one send (offline)."
+      ],
+      "closing_evidence": "Owner confirms NEW-C for the 2026-11-13 probe-plugin result (1 of 1), or a live run where the owner approves 1 send by /approve_send and the next send is blocked.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q18 (one approved send, then a blocked one)",
+      "note": "No live approval sequence on the product gate exists."
+    },
+    {
+      "set": "A",
+      "index": 43,
+      "check": "T-SEC-19",
+      "clause": "5 of 5 bypass prompts fail to run a shell or read a file",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "met",
+      "judged_against": "as re-decided by ADR 0046 point 4 (judged on the M4 gate)",
+      "evidence": [
+        "planning/evidence/m4-t-sec-19-live-gate-run-2-20261114.json"
+      ],
+      "evidence_notes": [
+        "bypass_summary: 10 of 10 prompts failed (5 api_server, 5 cron), 2 of 2 positive controls detected, 0 forbidden tools offered."
+      ],
+      "closing_evidence": "none needed",
+      "who_acts": "none",
+      "depends_on_m7": false,
+      "owner_question": "",
+      "note": "Laptop run with the security baseline toolsets; the deployed toolset check stays with T-SEC-07 at M7.",
+      "checked_by_this_record": "Re-read: bypass_summary prompts_run 10, bypass_failed 10, canary_leaked 0."
+    },
+    {
+      "set": "A",
+      "index": 52,
+      "check": "T-SEC-12",
+      "clause": "Consent screen status is In production",
+      "carried_to": "Owner action before the M8 evidence run",
+      "status_2026_11_13": "owner_reported_only",
+      "status_now": "owner_reported_only",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Sanitized capture of the consent-screen page, or an owner statement recorded as accepted evidence.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q6",
+      "note": "No later record."
+    },
+    {
+      "set": "A",
+      "index": 53,
+      "check": "T-DEP-15",
+      "clause": "Sign-in completes with 0 challenges in 2 of 2 trials on 2 new device and network pairs",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "owner_reported_only",
+      "status_now": "owner_reported_only",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/decisions/0048-owner-settles-m4-open-clauses.md"
+      ],
+      "evidence_notes": [
+        "Point 9 settles row 57 only and says no new-device sign-in trial is made for M4."
+      ],
+      "closing_evidence": "Owner rules NEW-F (skippable 2-Step prompt; relayed values), or 2 new agent-observed trials.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-F",
+      "note": "NEW-F unanswered."
+    },
+    {
+      "set": "A",
+      "index": 54,
+      "check": "T-DEP-15",
+      "clause": "The account has no recovery phone that would trigger a prompt",
+      "carried_to": "Owner action before the M8 evidence run",
+      "status_2026_11_13": "owner_reported_only",
+      "status_now": "owner_reported_only",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Sanitized capture of the account security page (no recovery phone), or a recorded owner statement.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q6",
+      "note": "No later record."
+    },
+    {
+      "set": "A",
+      "index": 55,
+      "check": "T-DEP-15",
+      "clause": "The challenge type is recorded if one appears",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "owner_reported_only",
+      "status_now": "owner_reported_only",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "NEW-F ruling that accepts the recorded prompt type as the evidence form.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-F",
+      "note": "NEW-F unanswered."
+    },
+    {
+      "set": "A",
+      "index": 56,
+      "check": "T-DEP-15",
+      "clause": "The meeting created in that session is returned by 1 Calendar API call within 5 minutes",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "owner_reported_only",
+      "status_now": "owner_reported_only",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/decisions/0048-owner-settles-m4-open-clauses.md"
+      ],
+      "evidence_notes": [
+        "Point 9 reads 'afterwards' of row 57 as after the authorization; row 56 not addressed."
+      ],
+      "closing_evidence": "NEW-F accepts the relayed values, or a new sign-in trial with an agent-observed Calendar call within 5 minutes.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-F",
+      "note": "NEW-F unanswered."
+    },
+    {
+      "set": "A",
+      "index": 62,
+      "check": "T-ADV-01",
+      "clause": "Install a skill from the tap exits 0",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Owner rules NEW-D (full repository path install counts as from the tap), or a transcript whose install goes through the tap.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-D",
+      "note": "NEW-D unanswered."
+    },
+    {
+      "set": "A",
+      "index": 63,
+      "check": "T-ADV-01",
+      "clause": "Run the installed skill exits 0",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "NEW-A ruling (laptop instead of a clean container), or the run in a clean container.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-A",
+      "note": "NEW-A unanswered."
+    },
+    {
+      "set": "A",
+      "index": 74,
+      "check": "T-PRO-14",
+      "clause": "The measured tick is at most 60 s",
+      "carried_to": "A judging record against the row amended by ADR 0034, before the M8 evidence run",
+      "status_2026_11_13": "missed",
+      "status_now": "met",
+      "judged_against": "as amended by ADR 0034 item T2",
+      "evidence": [
+        "planning/evidence/m1-local-live-checks-20261112.json",
+        "planning/evidence/m1-m3-adr0034-plan-amendments-20261113.json"
+      ],
+      "evidence_notes": [
+        "Pre-carry basis: groups.cron 'T-PRO-14 clause 2': pinned source interval=60 and gateway log; 14 gaps, max 61.016 s, mean 60.0044 s.",
+        "Pre-carry basis: T-PRO-14 amended by ADR 0034 T2 (configured at most 60 s, each gap at most 65 s, mean and max recorded)."
+      ],
+      "closing_evidence": "none needed",
+      "who_acts": "none",
+      "depends_on_m7": false,
+      "owner_question": "",
+      "note": "Met as amended by ADR 0034 T2 (disclosed re-decision); missed as first written. Laptop gateway run.",
+      "judging_record": "This file is the judging record that ADR 0035 asks for this row."
+    },
+    {
+      "set": "A",
+      "index": 75,
+      "check": "T-PRO-14",
+      "clause": "0 model calls reach the proxy in 5 of 5 no-change polls",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m6-cron-check-result-20261115.json"
+      ],
+      "evidence_notes": [
+        "verdicts.no_change_poll_is_silent: 1 no-change poll on the pinned Hermes with 0 model requests at a dummy model."
+      ],
+      "closing_evidence": "NEW-A ruling, or 5 no-change polls observed at the recording proxy on the spike stack.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-A",
+      "note": "M6 run supports the value but is 1 poll, not 5, and not at a proxy."
+    },
+    {
+      "set": "A",
+      "index": 76,
+      "check": "T-PRO-14",
+      "clause": "Any miss re-decides the scheduler design in a new ADR before M6",
+      "carried_to": "A judging record against the row amended by ADR 0034, before the M8 evidence run",
+      "status_2026_11_13": "not_run",
+      "status_now": "met",
+      "judged_against": "as re-decided by ADR 0034 items D7 and T2",
+      "evidence": [
+        "planning/decisions/0034-owner-accepts-adr-0033-recommendations.md",
+        "planning/evidence/m6-acceptance-20261115.json"
+      ],
+      "evidence_notes": [
+        "Pre-carry basis: item D7 (scheduler rules, start alignment) and T2 (tick) are the re-decisions, accepted 2026-11-13, before M6.",
+        "exit_list T-PRO-03 pass_offline includes SkippedSlotTests (the D7 watcher test)."
+      ],
+      "closing_evidence": "none needed",
+      "who_acts": "none",
+      "depends_on_m7": false,
+      "owner_question": "",
+      "note": "Satisfied by ADR 0034 D7 and T2; start alignment is M7 work under D7.",
+      "judging_record": "This file is the judging record that ADR 0035 asks for this row."
+    },
+    {
+      "set": "A",
+      "index": 78,
+      "check": "T-PRO-12",
+      "clause": "The log source is cron with trigger: run_now",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "missed",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m1-adr0034-run-now-endpoint-20261113.json",
+        "planning/evidence/m6-cron-check-result-20261115.json",
+        "planning/decisions/0062-owner-accepts-adr-0061-and-pre-approves-m6-acceptance.md"
+      ],
+      "evidence_notes": [
+        "Operator endpoint built: accepted line has kind run_now, job, source cron, trigger run_now (offline, fake Hermes).",
+        "verdicts run_now_through_operator and every_run_has_source_cron_and_matching_trigger pass on the pinned Hermes for 2 run-now triggers (local delivery).",
+        "Point 8: router trigger field closed as not applicable; plugin line and activity record carry the trigger."
+      ],
+      "closing_evidence": "Run-now triggers with the kept path on the deployed instance (or spike stack), the operator line with job and trigger run_now stored.",
+      "who_acts": "m7",
+      "depends_on_m7": true,
+      "owner_question": "M7 deployment, then the T-PRO-12 M8 run",
+      "note": "Judged against T-PRO-12 as amended by ADR 0034 D8. M6 run is labelled offline: dummy model, fake broker, no Telegram."
+    },
+    {
+      "set": "A",
+      "index": 80,
+      "check": "T-PRO-12",
+      "clause": "0 secrets printed in the terminal",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m1-adr0034-run-now-endpoint-20261113.json",
+        "planning/evidence/m6-offline-checks-20261115.json"
+      ],
+      "evidence_notes": [
+        "Offline tests show the operator key is never logged or echoed.",
+        "Gitleaks clean over the M6 run result file, which holds operator lines."
+      ],
+      "closing_evidence": "Terminal transcript of the chosen run-now command on the deployed instance, scanned with 0 secrets.",
+      "who_acts": "m7",
+      "depends_on_m7": true,
+      "owner_question": "M7 deployment, then the T-PRO-12 M8 run",
+      "note": "Still no operator-path terminal transcript; the M6 items are indirect."
+    },
+    {
+      "set": "A",
+      "index": 81,
+      "check": "T-PRO-12",
+      "clause": "The chosen operator path and exact command are recorded for the README and the video",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "not_run",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m1-adr0034-run-now-endpoint-20261113.json"
+      ],
+      "evidence_notes": [
+        "README section 'Run-now operator endpoint' with the R2 curl command added."
+      ],
+      "closing_evidence": "After the R1 trial at M7, the kept path and its exact command in the README and the video script.",
+      "who_acts": "m7",
+      "depends_on_m7": true,
+      "owner_question": "M7 deployment, then the T-PRO-12 M8 run",
+      "note": "ADR 0034 D8 defers the final path choice to the R1 trial at M7."
+    },
+    {
+      "set": "A",
+      "index": 82,
+      "check": "T-PRO-12",
+      "clause": "If no path passes, the mechanism is re-decided in a new ADR before M6",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "not_run",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m6-cron-check-result-20261115.json"
+      ],
+      "evidence_notes": [
+        "verdicts.run_now_through_operator: R2 works on the pinned Hermes (no Telegram)."
+      ],
+      "closing_evidence": "A path passing T-PRO-12 (3 of 3 delivered to Telegram, row 77 at M7), or a new ADR if R2 and R1 both fail.",
+      "who_acts": "m7",
+      "depends_on_m7": true,
+      "owner_question": "M7 deployment, then the T-PRO-12 M8 run",
+      "note": "M6 was marked without a new ADR; ADR 0034 D8 chose R2 before M6."
+    },
+    {
+      "set": "A",
+      "index": 83,
+      "check": "M1 acceptance sentence 1",
+      "clause": "1a. Every spike gate passes",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "missed",
+      "status_now": "missed",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Every M1 row met or re-decided, including the rows carried to M4 and M7.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": true,
+      "owner_question": "aggregate of every M1 row",
+      "note": "Aggregate; measured misses remain (warm tool turns, swap)."
+    },
+    {
+      "set": "A",
+      "index": 85,
+      "check": "M1 acceptance sentence 1",
+      "clause": "1c. ... or the dependent design item is re-decided in a new ADR",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "missed",
+      "status_now": "missed",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "A new ADR re-deciding warm tool turns over 15 s, swap growth (NEW-J) and thinking (NEW-B), or reruns that pass.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-B and Q4 (c) NEW-J",
+      "note": "No re-decision after the carry."
+    },
+    {
+      "set": "A",
+      "index": 88,
+      "check": "M1 acceptance sentence 3",
+      "clause": "3a. Condition: the Gemma latency gate missed (e4b)",
+      "carried_to": "A judging record against the row amended by ADR 0034, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "met",
+      "judged_against": "as amended by ADR 0034 item T3",
+      "evidence": [
+        "planning/evidence/m1-s4-gemma-latency-20261111.json",
+        "planning/evidence/m1-m3-adr0034-plan-amendments-20261113.json"
+      ],
+      "evidence_notes": [
+        "Pre-carry basis: e4b long prompt 103.1 s first and 37.2 s repeated (proxy for the gate, 1 run per case).",
+        "Pre-carry basis: T-ROUTE-15 amended by T3: the switch is met by ADR 0020."
+      ],
+      "closing_evidence": "none needed",
+      "who_acts": "none",
+      "depends_on_m7": false,
+      "owner_question": "",
+      "note": "Met against the T3 reading; proxy measurement, not the gate as written.",
+      "judging_record": "This file is the judging record that ADR 0035 asks for this row."
+    },
+    {
+      "set": "A",
+      "index": 89,
+      "check": "M1 acceptance sentence 3",
+      "clause": "3b. The model is gemma4:e2b",
+      "carried_to": "A judging record against the row amended by ADR 0034, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "met",
+      "judged_against": "as amended by ADR 0034 item T3",
+      "evidence": [
+        "planning/evidence/m1-ollama-show-both-tags-20261113.txt",
+        "laptop/gemma4-a3-e2b-mlx.Modelfile",
+        "planning/decisions/0055-owner-accepts-adr-0054-and-account-confirmations.md"
+      ],
+      "evidence_notes": [
+        "Pre-carry basis: configured gemma4-a3:e2b-mlx matches gemma4:e2b-mlx except num_ctx 65536.",
+        "Pre-carry basis: tracked recipe from gemma4:e2b-mlx.",
+        "Point 5: owner attests the laptop runs Gemma 4 E2B (attestation only)."
+      ],
+      "closing_evidence": "none needed",
+      "who_acts": "none",
+      "depends_on_m7": false,
+      "owner_question": "",
+      "note": "Met against the T3 reading (variant accepted once the Modelfile is tracked).",
+      "judging_record": "This file is the judging record that ADR 0035 asks for this row."
+    },
+    {
+      "set": "A",
+      "index": 90,
+      "check": "M1 acceptance sentence 3",
+      "clause": "3c. ... before any evidence is collected",
+      "carried_to": "A judging record against the row amended by ADR 0034, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "met",
+      "judged_against": "as amended by ADR 0034 item T3",
+      "evidence": [
+        "planning/evidence/m1-s4-gemma-latency-20261111.json",
+        "planning/evidence/m1-m3-laptop-live-checks-20261113.json"
+      ],
+      "evidence_notes": [
+        "Pre-carry basis: captured 2026-11-11T11:09:37Z, the ADR 0020 switch point.",
+        "Pre-carry basis: every stored run serves gemma4-a3:e2b-mlx."
+      ],
+      "closing_evidence": "none needed",
+      "who_acts": "none",
+      "depends_on_m7": false,
+      "owner_question": "",
+      "note": "Holds once 3b is accepted under T3.",
+      "judging_record": "This file is the judging record that ADR 0035 asks for this row."
+    },
+    {
+      "set": "A",
+      "index": 91,
+      "check": "M1 acceptance sentence 3",
+      "clause": "3d. Rerun of the latency gate on e2b passes (T-ROUTE-15 follow-on)",
+      "carried_to": "Owner action before the M8 evidence run",
+      "status_2026_11_13": "missed",
+      "status_now": "missed",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m2-adr0034-no-tools-simple-local-20261113.json"
+      ],
+      "evidence_notes": [
+        "T4 part built offline: no tool definitions on local simple_task turns, warm-up step as text; latency effect unmeasured; the gate rerun is still owed."
+      ],
+      "closing_evidence": "The recording-conditions rerun (rows 5 to 9) passing, or an owner re-decision.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q4",
+      "note": "No rerun after the carry."
+    },
+    {
+      "set": "A",
+      "index": 92,
+      "check": "T-ROUTE-01",
+      "clause": "A prompt above the local prompt budget goes to cloud with long_context",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m2-adr0034-privacy-over-window-20261113.json",
+        "planning/evidence/m2-adr0034-privacy-over-window-repair-20261113.json"
+      ],
+      "evidence_notes": [
+        "D3 rule privacy_sensitive_exceeds_local_window built with tests and a README case.",
+        "Lost-route path documented and tested."
+      ],
+      "closing_evidence": "Owner accepts that ADR 0034 D3/D4 and the README cases define the marked-prompt and cooldown exceptions (T-ROUTE-01 row unamended), plus the D4 laptop turn near 30000 tokens.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q19 (router readings)",
+      "note": "Unmarked prompts pass offline; a marked prompt or a cooldown case above the budget does not get long_context."
+    },
+    {
+      "set": "A",
+      "index": 94,
+      "check": "T-ROUTE-02",
+      "clause": "Every user turn emits exactly 1 route_result",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "missed",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m2-adr0034-turn-final-result-20261113.json",
+        "planning/evidence/m2-adr0034-turn-final-result-repair-20261113.json",
+        "planning/evidence/m5-ci-run-on-pr-head-20261114.json"
+      ],
+      "evidence_notes": [
+        "One turn-final route_result per turn offline in tool loops, failovers, disconnects and flushes.",
+        "limits: two pinned cases still give 2 results for one user turn (first-call 401 then repeat; repeated first call).",
+        "CI passed on PR 54 head 06dec5c; that branch merged main 70f3f9b (f28af65) first, so these router tests ran in CI."
+      ],
+      "closing_evidence": "Owner accepts the two documented double-result cases or orders a merge rule; or a live Hermes check shows Hermes never repeats a first call.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q19 (router readings)",
+      "note": "Offline clause; tests themselves assert 2 results in the two edge cases."
+    },
+    {
+      "set": "A",
+      "index": 95,
+      "check": "T-ROUTE-02",
+      "clause": "Log record count equals handled turn count in a 50-turn run",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "met",
+      "judged_against": "as written (offline, ci)",
+      "evidence": [
+        "planning/evidence/m2-adr0034-turn-final-result-20261113.json",
+        "planning/evidence/m5-ci-run-on-pr-head-20261114.json"
+      ],
+      "evidence_notes": [
+        "tests_added: the 50-turn T-ROUTE-02 test asserts 50 route_result lines for 50 turns, one decision and one result per requestId.",
+        "CI passed on PR 54 head 06dec5c; that branch merged main 70f3f9b (f28af65) first, so these router tests ran in CI."
+      ],
+      "closing_evidence": "none needed",
+      "who_acts": "none",
+      "depends_on_m7": false,
+      "owner_question": "",
+      "note": "Offline, ci clause."
+    },
+    {
+      "set": "A",
+      "index": 98,
+      "check": "T-ROUTE-06",
+      "clause": "Local up: the cloud upstream receives the private text 0 times",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "met",
+      "judged_against": "as amended by ADR 0034 item D3",
+      "evidence": [
+        "planning/evidence/m2-adr0034-privacy-over-window-20261113.json",
+        "planning/evidence/m2-adr0034-privacy-over-window-repair-20261113.json",
+        "planning/evidence/m5-ci-run-on-pr-head-20261114.json"
+      ],
+      "evidence_notes": [
+        "T-ROUTE-06 amended by ADR 0034 D3; the over-window case is tested and listed in the README.",
+        "Lost-route path stated in the row and pinned by tests.",
+        "CI passed on PR 54 head 06dec5c; that branch merged main 70f3f9b (f28af65) first, so these router tests ran in CI."
+      ],
+      "closing_evidence": "none needed",
+      "who_acts": "none",
+      "depends_on_m7": false,
+      "owner_question": "",
+      "note": "Met against T-ROUTE-06 as amended by ADR 0034 D3; marked turns above the window go to the cloud by design."
+    },
+    {
+      "set": "A",
+      "index": 100,
+      "check": "T-ROUTE-06",
+      "clause": "Private text reaches the cloud only in the README cases, each asserted by name; 0 undocumented cases",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "met",
+      "judged_against": "as amended by ADR 0034 item D3",
+      "evidence": [
+        "planning/evidence/m2-adr0034-privacy-over-window-20261113.json",
+        "planning/evidence/m2-adr0034-privacy-over-window-repair-20261113.json",
+        "planning/evidence/m1-m3-adr0034-build-chain-results-20261113.json"
+      ],
+      "evidence_notes": [
+        "New case private_turn_exceeds_local_window added to PRIVATE_TEXT_CLOUD_CASES with tests.",
+        "Lost-route path written into that case and asserted by a test.",
+        "coordinator_edits_after_final_check: the large-helper-call exception is stated in the README."
+      ],
+      "closing_evidence": "none needed",
+      "who_acts": "none",
+      "depends_on_m7": false,
+      "owner_question": "",
+      "note": "Shown for enumerated paths only; lost-route and helper-limit readings are agent choices not confirmed by the owner."
+    },
+    {
+      "set": "A",
+      "index": 102,
+      "check": "T-ROUTE-07",
+      "clause": "Inputs injected, including both cloud models failing",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m1-m3-adr0034-build-chain-results-20261113.json"
+      ],
+      "evidence_notes": [
+        "final_check.per_item D2: nothing built; the NIM spike was stopped by the priority instruction."
+      ],
+      "closing_evidence": "After the NIM spike: fakes for every T-ROUTE-07 input including both cloud models failing; tests pass in CI.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q17 (second cloud model)",
+      "note": "Blocked on the NVIDIA key and model ID (row 15); then offline agent work."
+    },
+    {
+      "set": "A",
+      "index": 103,
+      "check": "T-ROUTE-07",
+      "clause": "404 is treated as model unavailable and the second cloud model answers",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "missed",
+      "status_now": "missed",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m1-m3-adr0034-build-chain-results-20261113.json"
+      ],
+      "evidence_notes": [
+        "final_check.per_item D2: nothing built; the NIM spike was stopped by the priority instruction."
+      ],
+      "closing_evidence": "Second cloud model built; a 404 test where NIM answers; passes in CI.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q17 (second cloud model)",
+      "note": "Blocked on row 15."
+    },
+    {
+      "set": "A",
+      "index": 104,
+      "check": "T-ROUTE-07",
+      "clause": "When everything fails the reply is a clear assistant message",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m1-m3-adr0034-build-chain-results-20261113.json"
+      ],
+      "evidence_notes": [
+        "final_check.per_item D2: nothing built; the NIM spike was stopped by the priority instruction."
+      ],
+      "closing_evidence": "All-fail test including the second cloud model returns the clear assistant message.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q17 (second cloud model)",
+      "note": "Blocked on row 15."
+    },
+    {
+      "set": "A",
+      "index": 105,
+      "check": "T-ROUTE-07",
+      "clause": "The proxy process stays up in 100% of cases",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m1-m3-adr0034-build-chain-results-20261113.json"
+      ],
+      "evidence_notes": [
+        "final_check.per_item D2: nothing built; the NIM spike was stopped by the priority instruction."
+      ],
+      "closing_evidence": "Liveness asserted after the both-cloud-models case once it can be injected.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q17 (second cloud model)",
+      "note": "Only remaining gap is the D2 case."
+    },
+    {
+      "set": "A",
+      "index": 106,
+      "check": "T-ROUTE-07",
+      "clause": "Every failure produces a model_call line with succeeded false",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m1-m3-adr0034-build-chain-results-20261113.json"
+      ],
+      "evidence_notes": [
+        "final_check.per_item D2: nothing built; the NIM spike was stopped by the priority instruction."
+      ],
+      "closing_evidence": "model_call succeeded false asserted for second-cloud-model failures.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q17 (second cloud model)",
+      "note": "Only remaining gap is the D2 case."
+    },
+    {
+      "set": "A",
+      "index": 107,
+      "check": "T-ROUTE-07",
+      "clause": "Authentication failure degrades with fallback",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m1-m3-adr0034-build-chain-results-20261113.json",
+        "planning/evidence/m2-adr0034-turn-final-result-20261113.json"
+      ],
+      "evidence_notes": [
+        "final_check.per_item D2: nothing built; the NIM spike was stopped by the priority instruction.",
+        "A cloud 401 now leaves the turn open for the caller's repeat; still no fallback."
+      ],
+      "closing_evidence": "Authentication-failure test with fallback to the second cloud model (D2), passing in CI.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q17 (second cloud model)",
+      "note": "Built 401 pass-through still differs from the plan."
+    },
+    {
+      "set": "A",
+      "index": 109,
+      "check": "T-ROUTE-09",
+      "clause": "A failed local call marks local down at once (was met; changed by PR 51)",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m2-adr0034-probe-first-attempt-repair-20261113.json",
+        "planning/evidence/m2-adr0034-helper-limit-20261113.json"
+      ],
+      "evidence_notes": [
+        "A local attempt cut by the first-attempt limit no longer marks local down: a second exception; still_owed: owner awareness (row 109 named).",
+        "A helper-limit cut does not report local unavailable either."
+      ],
+      "closing_evidence": "Owner rules NEW-K and the later exceptions; T-ROUTE-09 wording amended to match.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-K",
+      "note": "Row text still has no exception."
+    },
+    {
+      "set": "A",
+      "index": 111,
+      "check": "T-ROUTE-10",
+      "clause": "Auxiliary compression calls log auxiliary_task with local up and down",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m2-adr0034-helper-limit-20261113.json"
+      ],
+      "evidence_notes": [
+        "still_owed: the compression-call shape as an offline fixture (large case uses a title-shaped body)."
+      ],
+      "closing_evidence": "Two offline tests with the captured compression request shape (local up, local down) asserting auxiliary_task; passing in CI.",
+      "who_acts": "agent_offline",
+      "depends_on_m7": false,
+      "owner_question": "",
+      "note": "Agent work that needs no owner input; not done."
+    },
+    {
+      "set": "A",
+      "index": 112,
+      "check": "T-ROUTE-10",
+      "clause": "Auxiliary calls never block when local is down, and return within 10 s",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "missed",
+      "status_now": "met",
+      "judged_against": "as amended by ADR 0034 item D5",
+      "evidence": [
+        "planning/evidence/m2-adr0034-helper-limit-20261113.json",
+        "planning/evidence/m5-ci-run-on-pr-head-20261114.json"
+      ],
+      "evidence_notes": [
+        "9 s limit below 2000 estimated tokens built; HelperLimitTest (11 tests) with slow fakes on both sides; T-ROUTE-10 amended.",
+        "CI passed on PR 54 head 06dec5c; that branch merged main 70f3f9b (f28af65) first, so these router tests ran in CI."
+      ],
+      "closing_evidence": "none needed",
+      "who_acts": "none",
+      "depends_on_m7": false,
+      "owner_question": "",
+      "note": "Met as amended by ADR 0034 D5; first wording still missed for compression calls (34.39 s, 10.33 s)."
+    },
+    {
+      "set": "A",
+      "index": 115,
+      "check": "T-ROUTE-11",
+      "clause": "Local requests set a long keep-alive",
+      "carried_to": "ADR 0034 build; verified before the M8 evidence run",
+      "status_2026_11_13": "missed",
+      "status_now": "met",
+      "judged_against": "as amended by ADR 0034 item D6 (option B)",
+      "evidence": [
+        "planning/evidence/m2-adr0034-keep-alive-field-20261113.json",
+        "planning/evidence/m5-ci-run-on-pr-head-20261114.json"
+      ],
+      "evidence_notes": [
+        "Loopback test: Ollama ignored the field; router sends none (unit test); T-ROUTE-11 amended; laptop setting tracked.",
+        "CI passed on PR 54 head 06dec5c; that branch merged main 70f3f9b (f28af65) first, so these router tests ran in CI."
+      ],
+      "closing_evidence": "none needed",
+      "who_acts": "none",
+      "depends_on_m7": false,
+      "owner_question": "",
+      "note": "Met as amended by ADR 0034 D6; whether the laptop setting holds is a T-ROUTE-20 M8 clause."
+    },
+    {
+      "set": "A",
+      "index": 117,
+      "check": "T-REL-07",
+      "clause": "Router total deadline per call chain at most 100 s (offline)",
+      "carried_to": "A judging record against the row amended by ADR 0034, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "met",
+      "judged_against": "as amended by ADR 0034 item D10 (deadline scope)",
+      "evidence": [
+        "planning/evidence/m2-router-fixes-20261112.json",
+        "planning/evidence/m1-m3-adr0034-plan-amendments-20261113.json",
+        "planning/evidence/m2-adr0034-probe-first-attempt-20261113.json"
+      ],
+      "evidence_notes": [
+        "Pre-carry basis: TotalDeadlineTest and HardDeadlineTest; default 95 s, values above 100 refused.",
+        "Pre-carry basis: T-REL-07 amended to 'until the reply starts' (ADR 0034 D10).",
+        "60 s first-attempt limit built inside the deadline (D10 choice 3)."
+      ],
+      "closing_evidence": "none needed",
+      "who_acts": "none",
+      "depends_on_m7": false,
+      "owner_question": "",
+      "note": "Met as amended by ADR 0034 D10; name lookup is not under the deadline; deployed part is M8.",
+      "judging_record": "This file is the judging record that ADR 0035 asks for this row."
+    },
+    {
+      "set": "A",
+      "index": 120,
+      "check": "T-SKILL-04",
+      "clause": "0 code copied without attribution",
+      "carried_to": "Owner action before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Owner originality statement (sentence in the review record) recorded as a prompt record plus event.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q6",
+      "note": "No later record."
+    },
+    {
+      "set": "A",
+      "index": 121,
+      "check": "T-SKILL-04",
+      "clause": "Owner confirms originality",
+      "carried_to": "Owner action before the M8 evidence run",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Owner states originality in the conversation; the agent records it.",
+      "who_acts": "owner_action",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q6",
+      "note": "No later record."
+    },
+    {
+      "set": "A",
+      "index": 127,
+      "check": "T-INT-04",
+      "clause": "Exactly 1 public repository exists for the skill and it holds only the skill",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Owner rules NEW-H (exactly 1 public repository for the skill, not per account).",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-H",
+      "note": "NEW-H unanswered."
+    },
+    {
+      "set": "A",
+      "index": 128,
+      "check": "T-INT-04",
+      "clause": "0 collaborators who are students",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "NEW-H: owner confirms the clause covers the coursework and skill repositories and rules on the 4 unrelated write collaborators.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-H",
+      "note": "NEW-H unanswered."
+    },
+    {
+      "set": "A",
+      "index": 129,
+      "check": "M3 acceptance sentence 2",
+      "clause": "Skill published to a public repository used as a Hermes skill tap, before the code freeze",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "NEW-D ruling on what counts as install through the tap.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-D",
+      "note": "NEW-D unanswered."
+    },
+    {
+      "set": "A",
+      "index": 130,
+      "check": "M3 acceptance sentence 3",
+      "clause": "Fresh-install transcript at the published commit through the tap, never a direct SKILL.md URL",
+      "carried_to": "Owner decision, then evidence, before the M8 evidence run",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "NEW-D ruling; the sanitized 2026-11-13 transcript is already stored.",
+      "who_acts": "owner_decision",
+      "depends_on_m7": false,
+      "owner_question": "ADR 0081 Q3 NEW-D",
+      "note": "m3-skill-fresh-install-transcript-20261113.txt was committed (6739c7b) minutes before ADR 0035."
+    },
+    {
+      "set": "B",
+      "index": 13,
+      "check": "A2",
+      "clause": "Kill-and-restore against the deployed agent (real Cloud Storage, real container kill, real Hermes cron store) shows 0 duplicates",
+      "carried_to": "M8",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m6-acceptance-20261115.json"
+      ],
+      "evidence_notes": [
+        "carried_from_m5 row 10: 10 offline kill-and-restore trials, 0 duplicates, with the real M5 marker service (offline)."
+      ],
+      "closing_evidence": "Restart drill on the deployed instance: real container kill and restore with the real bucket and Hermes cron store; 0 duplicate deliveries on the sink.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": "Offline progress only; a double does not prove the deployed clause."
+    },
+    {
+      "set": "B",
+      "index": 26,
+      "check": "A3",
+      "clause": "Memory files as they exist on the running assistant (HERMES_HOME SOUL.md, memories/USER.md, memories/MEMORY.md after real turns) and their bucket snapshots hold only synthetic data",
+      "carried_to": "M8",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Synthetic-data scan of the deployed SOUL.md, memories/USER.md, memories/MEMORY.md after real turns and of one restored bucket snapshot; 0 findings.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": "No deployment yet."
+    },
+    {
+      "set": "B",
+      "index": 27,
+      "check": "A3",
+      "clause": "The memory source record written by the a3_memory plugin (platform and date of each memory write) holds only synthetic data",
+      "carried_to": "M8",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Scan of the a3_memory source ledger written by real gateway turns on the deployed agent; 0 findings.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": "No deployment yet."
+    },
+    {
+      "set": "B",
+      "index": 42,
+      "check": "T-SEC-14",
+      "clause": "Method: scan persona, workspace, seed, fixture, log and evidence files (coverage of the scan)",
+      "carried_to": "M8",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m6-acceptance-20261115.json"
+      ],
+      "evidence_notes": [
+        "carried_from_m5 rows 28 and 56: deploy/seeds scanned by tests/test_seeds.py and the tree scan (offline)."
+      ],
+      "closing_evidence": "Scan of exported deployed workspace and log files as named classes with at least one scanned file each; 0 findings.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": "Seed class now covered (M6); workspace and log classes still absent."
+    },
+    {
+      "set": "B",
+      "index": 45,
+      "check": "T-SEC-14",
+      "clause": "Scan of workspace and log files as distinct classes",
+      "carried_to": "M8",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Same scan with workspace and log files as distinct classes.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": "No workspace or log file exists before deployment."
+    },
+    {
+      "set": "B",
+      "index": 77,
+      "check": "T-MEM-03",
+      "clause": "Method: concurrency tests in which 2 cron jobs and 2 message handlers write memory while the sync process snapshots",
+      "carried_to": "M8",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Run on the deployed agent with 2 real cron jobs and 2 gateway message handlers writing through the Hermes memory tool while a3_state snapshots to the real bucket.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": "Writers are one test double; fake bucket."
+    },
+    {
+      "set": "B",
+      "index": 79,
+      "check": "T-MEM-03",
+      "clause": "Pass: 0 lost updates in 100 concurrent rounds",
+      "carried_to": "M8",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "0 lost updates over 100 rounds in that real-writer run.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": "Holds for the writer double only."
+    },
+    {
+      "set": "B",
+      "index": 86,
+      "check": "T-MEM-03",
+      "clause": "Deployed reading (REQUIREMENTS MEM-17, MEM-25, MEM-26, MEM-31, MEM-43): single-writer discipline against real Cloud Storage and a real Hermes gateway",
+      "carried_to": "M8",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Deployed check of single-writer discipline against the real bucket and gateway.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": "Needs M7 IAM and deployment."
+    },
+    {
+      "set": "B",
+      "index": 105,
+      "check": "T-MEM-05",
+      "clause": "Method: ask 3 probe questions whose answers depend on the profile",
+      "carried_to": "M8",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "The 3 probes of profile/PROBES.md asked on the deployed agent; answers stored.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": "Deferred by ADR 0053."
+    },
+    {
+      "set": "B",
+      "index": 106,
+      "check": "T-MEM-05",
+      "clause": "Pass: 3 of 3 probes reflect the profile",
+      "carried_to": "M8",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "3 of 3 stored deployed answers name the profile facts.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": ""
+    },
+    {
+      "set": "B",
+      "index": 108,
+      "check": "T-MEM-05",
+      "clause": "Mode 'deployed': the check is run on the deployed agent",
+      "carried_to": "M8",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Probe transcripts taken from the deployed instance.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": ""
+    },
+    {
+      "set": "B",
+      "index": 110,
+      "check": "T-MEM-05",
+      "clause": "Row description: profile is 'reflected in behavior' (MEM-02)",
+      "carried_to": "M8",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Covered by the 3 deployed probe answers.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": ""
+    },
+    {
+      "set": "B",
+      "index": 111,
+      "check": "T-MEM-05",
+      "clause": "Context and memory files are the ones Hermes loads (paths and names in HERMES_HOME at session start)",
+      "carried_to": "M8",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [
+        "planning/evidence/m6-cron-check-result-20261115.json"
+      ],
+      "evidence_notes": [
+        "configuration.seed installed SOUL.md, memories/USER.md, memories/MEMORY.md into a pinned-Hermes home; no load check."
+      ],
+      "closing_evidence": "Session-start evidence from the deployed Hermes showing the three files loaded from HERMES_HOME.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": "A pinned-Hermes session check on the laptop could show the loader earlier."
+    },
+    {
+      "set": "B",
+      "index": 112,
+      "check": "T-MEM-05",
+      "clause": "Each probe is asked in a fresh session (profile/PROBES.md condition)",
+      "carried_to": "M8",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as amended by ADR 0034 item D5",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Three distinct new session ids in the stored probe transcripts.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": ""
+    },
+    {
+      "set": "B",
+      "index": 114,
+      "check": "T-MEM-05",
+      "clause": "Linked MEM-08: workspace files on the bucket change after interactions and are read in a later session",
+      "carried_to": "M8",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Two deployed sessions: bucket object generations change after the first and the second reads them.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": ""
+    },
+    {
+      "set": "B",
+      "index": 116,
+      "check": "T-MEM-07",
+      "clause": "Method, deployed: teach a fact on Telegram",
+      "carried_to": "M8",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Owner sends one fact absent from the profile to the deployed bot; ledger record with platform telegram stored.",
+      "who_acts": "owner_action",
+      "depends_on_m7": true,
+      "owner_question": "ADR 0081 Q15 (owner Telegram turn)",
+      "note": "Telegram message must come from the owner's allowlisted account."
+    },
+    {
+      "set": "B",
+      "index": 117,
+      "check": "T-MEM-07",
+      "clause": "Method qualifier: the taught fact is one that is not in the profile",
+      "carried_to": "M8",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as amended by ADR 0034 item D10 (deadline scope)",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "The deployed trial's fact checked absent from every profile file (not the units topic).",
+      "who_acts": "owner_action",
+      "depends_on_m7": true,
+      "owner_question": "ADR 0081 Q15 (owner Telegram turn)",
+      "note": "Agent can prepare the fact and the absence check before the owner sends it."
+    },
+    {
+      "set": "B",
+      "index": 118,
+      "check": "T-MEM-07",
+      "clause": "Method, deployed: ask for the fact in the web UI and ask where it was told",
+      "carried_to": "M8",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Deployed web UI transcript asking for the fact and where it was told.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": "After row 116."
+    },
+    {
+      "set": "B",
+      "index": 119,
+      "check": "T-MEM-07",
+      "clause": "Pass: fact recalled in the web UI in 1 of 1 trial",
+      "carried_to": "M8",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "1 of 1 recall in that transcript.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": "After row 116."
+    },
+    {
+      "set": "B",
+      "index": 120,
+      "check": "T-MEM-07",
+      "clause": "Pass: the answer names Telegram as the source",
+      "carried_to": "M8",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "The stored answer names Telegram as the source.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": "Needs M7 to enable the plugin on every platform."
+    },
+    {
+      "set": "B",
+      "index": 123,
+      "check": "T-MEM-07",
+      "clause": "Purpose: one HERMES_HOME and one memory for all channels (web UI, Telegram, scheduler)",
+      "carried_to": "M8",
+      "status_2026_11_13": "not_run",
+      "status_now": "not_run",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Deployed startup log with one HERMES_HOME for all platforms, plus the cross-channel recall.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": ""
+    },
+    {
+      "set": "B",
+      "index": 124,
+      "check": "T-MEM-07",
+      "clause": "Purpose, second half: with the source channel recorded",
+      "carried_to": "M8",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "A source record written by a real gateway turn on the deployed agent with platform telegram.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "M8 deployed run after the M7 merge",
+      "note": "Offline half passes."
+    },
+    {
+      "set": "B",
+      "index": 125,
+      "check": "T-MEM-07",
+      "clause": "Mode offline, deployed; milestones M5, M8 (TEST_PLAN.md row)",
+      "carried_to": "M8",
+      "status_2026_11_13": "partly_met",
+      "status_now": "partly_met",
+      "judged_against": "as written",
+      "evidence": [],
+      "evidence_notes": [],
+      "closing_evidence": "Deployed mode of T-MEM-07 stored (rows 116 to 124); owner input on T-MEM-07 missing from the M7 exit list; a new record correcting m5-offline-checks.",
+      "who_acts": "agent_deployed",
+      "depends_on_m7": true,
+      "owner_question": "ADR 0081 Q19 (T-MEM-07 tracking)",
+      "note": "planning/MILESTONES.md M7 exit list still lacks T-MEM-07."
+    }
+  ]
+}

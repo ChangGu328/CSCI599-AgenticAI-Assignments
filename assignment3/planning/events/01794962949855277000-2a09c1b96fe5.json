@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-drills-20261118.json",
+      "sha256": "7c3327d4e6531e96302492672a84223add5a81bbc809bbd3378211c80f0f59f2"
+    }
+  ],
+  "git_commit": "812f5eb327cfede5c91a0da3630a4f869aaa0b6f",
+  "id": "01794962949855277000-2a09c1b96fe5",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M8 restart drill and low-risk fault drills after the window: restart cycles 4 and 5 completed (cycle 5 pass), 1-3 failed on refused first starts (the platform refuses the first start after a stop, 6 of 6); GT-08 pass in both laptop states; F01-R, F02-R, F02-C run (reading in the file); finding: quitting Ollama with the laptop on the tailnet makes the instance restart its Tailscale daemon, which then stays disconnected until the next boot",
+  "timestamp_utc": "2026-11-18T00:49:09.855292+00:00"
+}

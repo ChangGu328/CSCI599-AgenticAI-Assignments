@@ -1,0 +1,335 @@
+{
+ "schema": "a3-m8-drills-v1",
+ "title": "M8 restart drill (T-REL-05) and the low-risk fault drills of ADR 0082, run after the window",
+ "written_utc": "2026-11-18T00:48:53Z",
+ "tools": "scripts/m8_restart_drill.py and scripts/m8_fault_drills.py, run with --live --outside-window; the fault cells were driven by an unattended operator script outside the repository that did the laptop steps (terminate or open the Ollama app, tailscale down or up) and left the behaviour question for review",
+ "lock_note": "m8-live-lock.md in the shared notes folder from 2026-11-17T23:42Z to 2026-11-18T00:47Z",
+ "restart_drill": {
+  "word_taught_utc": "2026-11-17T23:42:14Z",
+  "cycles": [
+   {
+    "index": 1,
+    "laptop": "off",
+    "verdict": "fail",
+    "criteria": {
+     "cloud": "fail",
+     "duration": "needs_review",
+     "health": "fail",
+     "jobs": "fail",
+     "memory": "fail",
+     "running": "fail"
+    },
+    "utc_stop": "2026-11-17T23:42:24Z",
+    "utc_start": null,
+    "utc_started": "2026-11-17T23:42:53Z",
+    "start_attempts": null,
+    "restart_seconds": null,
+    "heartbeat_gap_seconds": null,
+    "boot_before": "678bf7be7549",
+    "boot_after": null,
+    "jobs": {},
+    "restore_lines": 0
+   },
+   {
+    "index": 2,
+    "laptop": "off",
+    "verdict": "fail",
+    "criteria": {
+     "cloud": "fail",
+     "duration": "needs_review",
+     "health": "fail",
+     "jobs": "fail",
+     "memory": "fail",
+     "running": "fail"
+    },
+    "utc_stop": "2026-11-17T23:52:26Z",
+    "utc_start": "2026-11-17T23:54:14Z",
+    "utc_started": "2026-11-17T23:54:15Z",
+    "start_attempts": null,
+    "restart_seconds": null,
+    "heartbeat_gap_seconds": null,
+    "boot_before": "7976f653c45d",
+    "boot_after": null,
+    "jobs": {},
+    "restore_lines": 0
+   },
+   {
+    "index": 3,
+    "laptop": "on",
+    "verdict": "fail",
+    "criteria": {
+     "cloud": "fail",
+     "duration": "needs_review",
+     "health": "fail",
+     "jobs": "fail",
+     "local": "fail",
+     "memory": "fail",
+     "running": "fail"
+    },
+    "utc_stop": "2026-11-17T23:59:23Z",
+    "utc_start": "2026-11-18T00:02:41Z",
+    "utc_started": "2026-11-18T00:02:44Z",
+    "start_attempts": null,
+    "restart_seconds": null,
+    "heartbeat_gap_seconds": null,
+    "boot_before": "a79d92d9fcf8",
+    "boot_after": null,
+    "jobs": {},
+    "restore_lines": 0
+   },
+   {
+    "index": 4,
+    "laptop": "on",
+    "verdict": "fail",
+    "criteria": {
+     "cloud": "pass",
+     "duration": "pass",
+     "health": "pass",
+     "jobs": "pass",
+     "local": "pass",
+     "memory": "fail",
+     "running": "pass"
+    },
+    "utc_stop": "2026-11-18T00:07:55Z",
+    "utc_start": "2026-11-18T00:11:21Z",
+    "utc_started": "2026-11-18T00:11:42Z",
+    "start_attempts": 2,
+    "restart_seconds": 39.964,
+    "heartbeat_gap_seconds": 298.112,
+    "boot_before": "bbfa6161a0e8",
+    "boot_after": "c49558cc78e1",
+    "jobs": {
+     "a3-briefing": 1,
+     "a3-recap": 1,
+     "a3-watcher": 1
+    },
+    "restore_lines": 1
+   },
+   {
+    "index": 5,
+    "laptop": "on",
+    "verdict": "pass",
+    "criteria": {
+     "cloud": "pass",
+     "duration": "pass",
+     "health": "pass",
+     "jobs": "pass",
+     "local": "pass",
+     "memory": "pass",
+     "running": "pass"
+    },
+    "utc_stop": "2026-11-18T00:17:28Z",
+    "utc_start": "2026-11-18T00:20:47Z",
+    "utc_started": "2026-11-18T00:21:09Z",
+    "start_attempts": 2,
+    "restart_seconds": 73.251,
+    "heartbeat_gap_seconds": 297.624,
+    "boot_before": "c49558cc78e1",
+    "boot_after": "131c61c0e98f",
+    "jobs": {
+     "a3-briefing": 1,
+     "a3-recap": 1,
+     "a3-watcher": 1
+    },
+    "restore_lines": 1
+   }
+  ],
+  "platform_behaviour": "the first start after a stop was refused ('could not be started: Instance stopped') in 6 of 6 stops (cycles 1 to 5 and the recovery restart at 00:32Z), at 4 s, 92 s, 184 s, 184 s, 185 s and 180 s after the stop returned; a second start worked in 6 of 6",
+  "manual_starts_utc": [
+   {
+    "after_cycle": 1,
+    "start": "2026-11-17T23:44:54Z to 23:45:11Z"
+   },
+   {
+    "after_cycle": 2,
+    "start": "2026-11-17T23:56:02Z to 23:56:29Z"
+   },
+   {
+    "after_cycle": 3,
+    "start": "2026-11-18T00:04:38Z to 00:05:03Z"
+   }
+  ],
+  "tool_fixes_during_the_drill": "a pause before the start (90 s, then 180 s), one more start when the first is refused, the restart time measured from the start command, and a boot wait of 150 s before the checks (chat answered 117 to 143 s after a start; the recall of cycle 4, sent after 90 s, got HTTP 503)",
+  "recall_after_restart": [
+   {
+    "after": "cycle 1 (laptop off), manual check",
+    "utc": "2026-11-17T23:47:56Z",
+    "status": 200,
+    "seconds": 97.9,
+    "recalled": true
+   },
+   {
+    "after": "cycle 4 (laptop on), manual check",
+    "utc": "2026-11-18T00:16:12Z",
+    "status": 200,
+    "seconds": 2.2,
+    "recalled": true
+   },
+   {
+    "after": "cycle 5 (laptop on), drill check",
+    "status": 200,
+    "seconds": 89.3,
+    "recalled": true
+   }
+  ],
+  "verdict": "T-REL-05 not met: 1 cycle passed every criterion (5), 1 passed all but the recall that came before chat was ready (4), and 3 failed because the tool started too early and the platform refused the start (1 to 3); restart time from the start command 40.0 s and 73.3 s; jobs 3 of 3 and 1 restore line after each completed cycle; local inference after the restart served by gemma4-a3:e2b-mlx in cycles 4 and 5"
+ },
+ "gt08": {
+  "laptop_off": "pass: the word was taught at 23:42:14Z with the laptop off; after the stop (23:42:49Z) and the start (manual, 23:44:54Z) it was recalled in a new conversation at 23:47:56Z; the new boot logged its restore line",
+  "laptop_on": "pass: recalled by restart-drill cycle 5 (laptop on) in a new conversation after the restart, with the restore line of the new boot"
+ },
+ "fault_cells_run": [
+  {
+   "cell": "F01-R",
+   "verdict": "fail",
+   "criteria": {
+    "answers": "pass",
+    "baseline": "pass",
+    "behaviour": "needs_review",
+    "logged": "pass",
+    "marked": "pass",
+    "redeploys": "pass",
+    "request": "pass",
+    "restarts": "pass",
+    "restored": "fail"
+   },
+   "routes": [
+    {
+     "reason": "tool_task",
+     "servedModel": "gpt-5.6-sol",
+     "succeeded": true,
+     "target": "cloud"
+    }
+   ]
+  },
+  {
+   "cell": "F02-R",
+   "verdict": "fail",
+   "criteria": {
+    "answers": "pass",
+    "baseline": "pass",
+    "behaviour": "needs_review",
+    "logged": "fail",
+    "marked": "fail",
+    "redeploys": "pass",
+    "request": "pass",
+    "restarts": "pass",
+    "restored": "pass"
+   },
+   "routes": [
+    {
+     "reason": "tool_task",
+     "servedModel": "gpt-5.6-sol",
+     "succeeded": true,
+     "target": "cloud"
+    }
+   ]
+  },
+  {
+   "cell": "F02-C",
+   "verdict": "fail",
+   "criteria": {
+    "answers": "pass",
+    "baseline": "pass",
+    "behaviour": "needs_review",
+    "logged": "fail",
+    "marked": "fail",
+    "redeploys": "pass",
+    "request": "pass",
+    "restarts": "pass",
+    "restored": "pass"
+   },
+   "routes": [
+    {
+     "reason": "simple_task_local_unavailable",
+     "servedModel": "gpt-5.6-sol",
+     "succeeded": true,
+     "target": "cloud"
+    }
+   ]
+  }
+ ],
+ "fault_cells_reading": {
+  "F01-R": "fail: the request was answered by the cloud (as a first message, reason tool_task, not a *_local_unavailable reason), local_model was marked down within the detection wait, no restart or redeploy; but the local path did not come back after Ollama started again, because the supervisor restarted its Tailscale daemon (finding below)",
+  "F02-R": "fail on two clauses: the laptop's tailscale down left the instance's own tailscale dependency ok, so 'tailscale' was neither marked nor logged (local_model was); the request was answered by the cloud; after tailscale up the local path came back (restored pass)",
+  "F02-C": "same reading as F02-R"
+ },
+ "fault_cells_not_run": {
+  "F01-C": "not run: it quits Ollama with the laptop on the tailnet, which F01-R showed breaks the local path until the next boot",
+  "F01-B, F01-S, F10-B": "not run with the fault tool, whose stop and start lack the second start the platform needs; observed instead: boots with the local model unreachable (the restarts of 23:45Z and 23:56Z with the laptop off) answered chat through the cloud, and the boot of 00:05Z skipped an incomplete snapshot and restored the newest complete one (snapshot status skipped_incomplete, restored 20261117T235918Z-ae48f1, skipped 1)",
+  "F08-R": "not run: it needs the owner to run a second Telegram consumer with the bot token"
+ },
+ "findings": [
+  "Quitting Ollama while the laptop stays on the tailnet makes the instance's supervisor restart its Tailscale daemon (tailscale_recovery restart_tailscaled transport_failure_confirmed at 2026-11-18T00:27:23Z): the confirm request cannot tell a closed Ollama port behind tailscale serve from a broken transport; the restarted daemon did not reconnect, and the local path stayed down until the instance was restarted (00:32:33Z stop, 00:36:00Z start, healthy at 00:38:20Z). Taking the laptop off the tailnet (tailscale down) before quitting Ollama avoids it: the policy never acts on an offline laptop.",
+  "The platform refuses the first start after a stop (6 of 6) and accepts a second start (6 of 6)."
+ ],
+ "incidents_after_the_window": [
+  {
+   "kind": "drill stop",
+   "utc": "2026-11-17T23:42:24Z to 23:45:11Z start (refused start at 23:42:53Z)"
+  },
+  {
+   "kind": "drill stop",
+   "utc": "2026-11-17T23:52:26Z to 23:56:29Z start (refused start at 23:54:15Z)"
+  },
+  {
+   "kind": "drill stop",
+   "utc": "2026-11-17T23:59:23Z to 2026-11-18T00:05:03Z start (refused start at 00:02:44Z)"
+  },
+  {
+   "kind": "drill stop",
+   "utc": "2026-11-18T00:07:55Z to 00:12:00Z start (second attempt)"
+  },
+  {
+   "kind": "drill stop",
+   "utc": "2026-11-18T00:17:28Z to 00:21:27Z start (second attempt)"
+  },
+  {
+   "kind": "local path down after F01-R",
+   "utc": "2026-11-18T00:27:16Z to 00:38:20Z (recovered by the restart below)"
+  },
+  {
+   "kind": "recovery stop and start",
+   "utc": "2026-11-18T00:32:33Z to 00:36:26Z (first start refused at 00:35:59Z)"
+  }
+ ],
+ "raw_files": [
+  {
+   "path": ".artifacts/m8/drills/20261118T002653Z-F01-R.jsonl",
+   "sha256": "bf3f252fb9da1661f1d953b8f57406e6d520f185937936a679b5b2d51ed4a47d"
+  },
+  {
+   "path": ".artifacts/m8/drills/20261118T003918Z-F02-R.jsonl",
+   "sha256": "841c7fc53e29eb6b77db6eccf27f568c39d97301f0449201778a2664d68fb5fe"
+  },
+  {
+   "path": ".artifacts/m8/drills/20261118T004304Z-F02-C.jsonl",
+   "sha256": "5debf98b60559e793fcb6a5a1a8b1082ba1edd406429941d19da30301716ef92"
+  },
+  {
+   "path": ".artifacts/m8/restart/20261117T234207Z-teach.jsonl",
+   "sha256": "bdf0ae9755d12f6a325da08d6726e3eb581474f20c42ef4eed3e76a67c045c01"
+  },
+  {
+   "path": ".artifacts/m8/restart/20261117T234224Z-cycle-1.jsonl",
+   "sha256": "9eb1ffc651f20c46f871160e12afaa670feb918184866aaba1c5502d30817b07"
+  },
+  {
+   "path": ".artifacts/m8/restart/20261117T235226Z-cycle-2.jsonl",
+   "sha256": "df6b745c30a10a41a29a3fc3a8004ba1bcef1df60e7383288980c0a14d6bc056"
+  },
+  {
+   "path": ".artifacts/m8/restart/20261117T235923Z-cycle-3.jsonl",
+   "sha256": "1ffc291d204ec1668af3976e0b53b726195febeeda42331565bd80bfa9af153a"
+  },
+  {
+   "path": ".artifacts/m8/restart/20261118T000755Z-cycle-4.jsonl",
+   "sha256": "d6caec0283e51640df932c68eeaa7d06ae529be283860d42cef06462010c0da5"
+  },
+  {
+   "path": ".artifacts/m8/restart/20261118T001728Z-cycle-5.jsonl",
+   "sha256": "90f6811e4afb4b0ceb7ed858e823c30ee13a1dbee6e54883de5632138ea302d5"
+  }
+ ],
+ "note": "raw files stay outside Git (.artifacts/ is ignored); they hold command lines with the project id"
+}

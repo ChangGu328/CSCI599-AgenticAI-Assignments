@@ -457,6 +457,31 @@ DEVELOPER_TOOLS: dict[str, str] = {
         "operator endpoint and a dummy model, all on loopback; it counts the requests of the "
         "fake Google by kind and writes no send operation"
     ),
+    "scripts/m8_common.py": (
+        "shared helpers of the M8 deployed-acceptance tools (ADR 0080): runs gcloud commands "
+        "and, with the operator's flag, osascript, open and tailscale on the laptop, through "
+        "one Runner that is DRY_RUN by default; plain HTTP requests to the instance; JSON-lines "
+        "records with the held keys redacted; no broker client"
+    ),
+    "scripts/m8_fault_drills.py": (
+        "M8 fault drills on the deployed instance (T-REL-01): plans and runs the 44 cells "
+        "through m8_common; its F08 helper long-polls the Telegram getUpdates API with the "
+        "owner's token and confirms no update"
+    ),
+    "scripts/m8_restart_drill.py": (
+        "M8 restart drill on the deployed instance (T-REL-05) through m8_common"
+    ),
+    "scripts/m8_grader_tasks.py": (
+        "M8 grader-task runner (GT-01 to GT-26) over the public chat API through m8_common; "
+        "the tasks ask for drafts only and the tool never approves a send"
+    ),
+    "scripts/m8_routing_log.py": (
+        "M8 routing log command of video step 10 (T-ROUTE-18) and its offline checker, "
+        "through m8_common"
+    ),
+    "scripts/m8_video_timer.py": (
+        "M8 timed video dry run (T-VID-01): records the operator's key presses; no network"
+    ),
     WINDOW_TOOL: (
         "owner-run window-end tool of M9 (TEST_PLAN Section 13): records the end of the "
         "48-hour window, exports the window evidence with fixed read-only gcloud commands and "
@@ -488,6 +513,17 @@ TOOL_EXEMPTIONS: dict[str, dict[str, str]] = {
             "commands of a3_state"
         ),
     },
+    "scripts/m8_common.py": {
+        STARTS_PROGRAMS: (
+            "its Runner runs gcloud, and with the operator's flag osascript, open and tailscale "
+            "on the laptop; DRY_RUN unless --live and --confirm are given"
+        ),
+    },
+    "scripts/m8_fault_drills.py": {},
+    "scripts/m8_restart_drill.py": {},
+    "scripts/m8_grader_tasks.py": {},
+    "scripts/m8_routing_log.py": {},
+    "scripts/m8_video_timer.py": {},
     WINDOW_TOOL: {
         STARTS_PROGRAMS: (
             "runs date -u and the read-only gcloud commands of the window export (logging "
@@ -512,6 +548,21 @@ TOOL_IMPORTS: dict[str, dict[str, str]] = {
         ),
         "tests": "the labeled fake Google of tests/security/harness.py, for its broker child",
     },
+    "scripts/m8_fault_drills.py": {
+        "m8_common": "the shared helpers of the M8 tools, by fixed name from scripts/"
+    },
+    "scripts/m8_restart_drill.py": {
+        "m8_common": "the shared helpers of the M8 tools, by fixed name from scripts/"
+    },
+    "scripts/m8_grader_tasks.py": {
+        "m8_common": "the shared helpers of the M8 tools, by fixed name from scripts/"
+    },
+    "scripts/m8_routing_log.py": {
+        "m8_common": "the shared helpers of the M8 tools, by fixed name from scripts/"
+    },
+    "scripts/m8_video_timer.py": {
+        "m8_common": "the shared helpers of the M8 tools, by fixed name from scripts/"
+    },
     WINDOW_TOOL: {
         "workflow": (
             "reuses the ASCII and secret-shape check of the planning ledger tool (safe_text), "
@@ -524,6 +575,20 @@ TOOL_HOSTS: dict[str, dict[str, str]] = {
     LIVE_GOOGLE_TOOL: {
         "accounts.google.com": "OAuth consent page that the owner opens in a browser"
     },
+    "scripts/m8_fault_drills.py": {
+        "api.telegram.org": (
+            "Telegram Bot API: the second getUpdates consumer of fault drill F08, run by the "
+            "owner with the production token"
+        )
+    },
+}
+# Files with a runnable suffix that name a developer tool and start nothing, by exact path.
+TOOL_NAMING_RECORDS: dict[str, str] = {
+    "ATTRIBUTION_MANIFEST.json": (
+        "the attribution manifest of T-INT-01: lists every file adapted from an outside "
+        "source, a developer tool among them (scripts/m8_routing_log.py); it starts no "
+        "program and configures none"
+    ),
 }
 # Files that can start a program or configure one that does.
 RUNNABLE_SUFFIXES: tuple[str, ...] = (
@@ -5558,6 +5623,7 @@ class DeveloperToolTests(unittest.TestCase):
             name
             for name, text in text_files().items()
             if (name.endswith(RUNNABLE_SUFFIXES) or name.rsplit("/", 1)[-1] in RUNNABLE_NAMES)
+            and name not in TOOL_NAMING_RECORDS
             and any(Path(tool).name in text for tool in DEVELOPER_TOOLS)
         )
         self.assertEqual(callers, [])

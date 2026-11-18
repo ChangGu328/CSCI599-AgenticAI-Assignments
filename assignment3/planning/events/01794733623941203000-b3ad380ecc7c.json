@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-prep-offline-checks-20261115.json",
+      "sha256": "a48141ed0f8baca210366a1e05bc796b56b7dc659df08b29dd79e895efc12e7d"
+    }
+  ],
+  "git_commit": "695ee2fd4b68fba4b0aa0a2f14e428b242d742fc",
+  "id": "01794733623941203000-b3ad380ecc7c",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M8 preparation tree checked with the T-DOC-03 commands: ruff, format (311 files), mypy (152 files), pytest 3135 passed and 8 skipped, unittest 3143 OK (8 skipped); no CI run and no live run",
+  "timestamp_utc": "2026-11-15T09:07:03.941218+00:00"
+}

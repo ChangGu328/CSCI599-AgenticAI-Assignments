@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-carried-clauses-judging-20261115.json",
+      "sha256": "838267f8d6ce6a501ffe297cfb369e80ce56cd91da5c638c027ecc5dff606a29"
+    }
+  ],
+  "git_commit": "550e9494f4dbadf96f7368a586d494d30af53289",
+  "id": "01794732529759951000-e4c007d7ef24",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M8 judging record of the carried clauses: 69 ADR 0035 rows to before the M8 evidence run (16 met, 35 partly met, 8 missed, 5 not run, 5 owner reported only; 53 open, so the evidence run cannot start) and 23 M5 rows carried to M8 (17 not run, 6 partly met); judging record for the 9 rows ADR 0035 sent to one",
+  "timestamp_utc": "2026-11-15T08:48:49.759998+00:00"
+}

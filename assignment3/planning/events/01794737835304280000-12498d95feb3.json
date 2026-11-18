@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "fa95b1c9526317326343a2d04d42003f7e3a4b15",
+  "id": "01794737835304280000-12498d95feb3",
+  "kind": "change",
+  "schema_version": 1,
+  "summary": "M8 fault drills, the F08 consumer and restart cycles refuse a live run unless --outside-window states that the window has ended or the owner voided it; teach, grader tasks and read-only reads are unaffected; procedures and the run plan updated for the running window",
+  "timestamp_utc": "2026-11-15T10:17:15.304291+00:00"
+}

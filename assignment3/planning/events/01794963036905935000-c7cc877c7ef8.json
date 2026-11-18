@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M8",
+    "previous_status": "pending",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-acceptance-20261118.json",
+      "sha256": "56de41910d342fbba2e583d24ec6b8e4310ce4726b494522f00ce587593089e5"
+    }
+  ],
+  "git_commit": "488ef03aba9c9fe7178fe669ad05b663b677cc80",
+  "id": "01794963036905935000-c7cc877c7ef8",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M8 complete with carried clauses after the window: grader tasks 9 pass per laptop state with failures and owner-pending tasks, held-out suite below 100% in both states, 3 low-risk fault cells run (ADR 0082), restart drill 1 of 5, video dry run pending the owner; the freeze holds (digest unchanged, only stop and start calls)",
+  "timestamp_utc": "2026-11-18T00:50:36.905958+00:00"
+}

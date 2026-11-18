@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-held-out-run-off-20261117.json",
+      "sha256": "248af3d9a24b933f3eaec50f012ecaf4b3c99eeb3efd9db3b5282ad7ef4321d2"
+    }
+  ],
+  "git_commit": "5be94d800635af47aeff8bb885c5024116235d60",
+  "id": "01794962980831795000-2a177468a033",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Held-out suite laptop-off run, 23:01-23:39Z: 77 tasks, pass 26, fail 7, blocked 44 (Telegram, test Google account, owner); 100% not met in either state, failures disclosed",
+  "timestamp_utc": "2026-11-18T00:49:40.831806+00:00"
+}

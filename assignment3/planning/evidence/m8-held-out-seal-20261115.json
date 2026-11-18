@@ -1,0 +1,49 @@
+{
+  "schema": "m8-held-out-seal-v1",
+  "captured_at_utc": "2026-11-15T08:47:56Z",
+  "branch": "a3/m8-deployed-acceptance",
+  "check": "T-SUB-09 (TEST_PLAN Section 14): the suite is stored outside the repository and its SHA-256 is recorded in a ledger event before the first run; the implementing agents do not read it before the run",
+  "status": "sealed; not run",
+  "suite": {
+    "file_name": "a3-heldout-suite-v1-20261115.json",
+    "location": "~/Documents/CSCI599-AgenticAI/Assignments/Assignment3-heldout-sealed/",
+    "sha256": "a6c4ed0cf468b7cef53299f9dbfd35ceaab45abd1620f29406324430327679ce",
+    "sealed_at_utc": "2026-11-15T08:03:08Z",
+    "permissions": "file read-only (0444), folder read-only (0555), a SHA256SUMS file beside the suite",
+    "tasks": {
+      "total": 97,
+      "laptop_on": 18,
+      "laptop_off": 8,
+      "either_state": 71
+    }
+  },
+  "author": {
+    "role": "a separate agent session started by the coordinating session to write and seal the held-out grader suite",
+    "inputs_read": [
+      "the six instructor handout files (identified in planning/evidence/a3-source-inputs-20261111.json)",
+      "assignment3/README.md at commit 550e949, blob a5c6218"
+    ],
+    "actions": "wrote and sealed the suite; committed nothing and ran nothing",
+    "independence_caveat": "When the author opened the README, a prompt hook of the agent harness automatically loaded assignment3/AGENTS.md into the author's context. The author did not open that file itself; every task of the suite cites the handouts or the README; the suite file records this caveat. TEST_PLAN Section 14 point 1 asks for an author who has seen only the six handouts and the public README, so this is a disclosed departure. Whether the owner accepts it is open; the coordinating session asks the owner.",
+    "owner_acceptance_of_the_caveat": "open"
+  },
+  "how_recorded": {
+    "sha256_source": "relayed by the coordinating session from the author session; this session did not open the suite file or its folder, did not read the author session's transcript, and did not recompute the hash",
+    "checked_here": [
+      {
+        "fact": "README blob at 550e949",
+        "command": "git rev-parse 550e949:assignment3/README.md",
+        "result": "a5c621815cec679494df6c191c058eb71b52ef00 (short a5c6218), equal to the relayed value"
+      }
+    ]
+  },
+  "run_rules": [
+    "Until the single M8 run, no implementing agent opens the suite file or its folder or reads the author session's transcript.",
+    "At run time, inside the suite folder, `shasum -a 256 -c SHA256SUMS` must report OK for the suite file before the first task; the result is stored with the run.",
+    "The suite runs once on the frozen deployed build with the laptop on and once with the laptop off (ADR 0081 Q7 for what laptop off means); results are saved unchanged, failures included.",
+    "After the run, the suite is copied into the run evidence and its SHA-256 is checked again against this record.",
+    "A failure is fixed, the build is frozen again, and a fresh suite from a fresh author is sealed and run; this suite is never rerun as acceptance and never used for tuning (TEST_PLAN Section 14 point 6).",
+    "Who runs the suite is ADR 0081 Q14 (proposal: a fresh session that has not read the source, with the owner doing the Telegram, calendar and mailbox steps)."
+  ],
+  "limits": "This record holds the relayed hash and facts only. It does not show that the suite exists, has that hash, or meets Section 14; the run-time hash check and the run itself do. The independence caveat is disclosed, not resolved."
+}

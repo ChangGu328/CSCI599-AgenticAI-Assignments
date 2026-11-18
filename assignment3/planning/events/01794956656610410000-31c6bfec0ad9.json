@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-routing-log-command-20261117.json",
+      "sha256": "390e86a771ddc9201b786962ed2efd31d4c2306fd22b6855c2ba1ac40d8023c8"
+    }
+  ],
+  "git_commit": "df4114ed75b98a91d2f03ced8d3b0f3a5ab849dc",
+  "id": "01794956656610410000-31c6bfec0ad9",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "README routing log command run against Cloud Logging of the instance (read-only, 22:50:43Z): 30 rows newest first, PST time column, no message text",
+  "timestamp_utc": "2026-11-17T23:04:16.610420+00:00"
+}
