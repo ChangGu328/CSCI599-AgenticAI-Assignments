@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-adr-snapshot-0101-further-deviations-20261118.md",
+      "sha256": "3a717b36b3246f8e65575efaf9ab7f573368a160d43311883646212434cda1b9"
+    }
+  ],
+  "git_commit": "19150806b9b63ac2a1a33a22dcc95c8e878287fd",
+  "id": "01794965700146706000-647e7f94abd0",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0101: further deviations (security cases not run after the window, Ollama stop-start trials, periodic inference probe, region check record, token refresh record), evidence readings for six rows, and the open owner items",
+  "timestamp_utc": "2026-11-18T01:35:00.146724+00:00"
+}
