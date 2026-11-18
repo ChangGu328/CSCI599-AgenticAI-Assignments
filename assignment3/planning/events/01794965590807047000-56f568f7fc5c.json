@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-deployed-checks-20261118.json",
+      "sha256": "cac8e796e6f760e37c0a4b0195ca823f324d4bfbe0f724e0841bfeb2cc271333"
+    }
+  ],
+  "git_commit": "ce10e74ddff495712eaef512c8b3c1924bc5e77d",
+  "id": "01794965590807047000-56f568f7fc5c",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "M10 deployed checks: profile probes 3 of 3 pass (T-MEM-05), a local turn called a tool (ROUTE-51), conflict prompt correct for the account, 3 delivered messages match the account data (T-PRO-08), and the public skill repository and commit resolve without login (ADV-01, ADV-03)",
+  "timestamp_utc": "2026-11-18T01:33:10.807066+00:00"
+}

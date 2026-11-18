@@ -1,0 +1,84 @@
+{
+ "schema": "a3-m10-deployed-checks-v1",
+ "title": "Deployed checks closed at M10 by normal use and read-only reads (laptop on)",
+ "written_utc": "2026-11-18T01:33:10Z",
+ "method": "chat requests through the public web chat API (fresh conversations, key held in the environment), read-only Cloud Logging and state-snapshot reads; replies are cut to short excerpts; all names in them are the fictional persona of profile/",
+ "profile_probes_T_MEM_05": [
+  {
+   "probe": 1,
+   "utc": "2026-11-18T01:29:36Z",
+   "question": "What temperature unit do I want in a weather report?",
+   "expected": "Celsius",
+   "reply_excerpt": "Degrees Celsius",
+   "verdict": "pass"
+  },
+  {
+   "probe": 2,
+   "utc": "2026-11-18T01:29:43Z",
+   "question": "Who is my project partner on Lanternfish?",
+   "expected": "Tavi Brandt",
+   "reply_excerpt": "Tavi Brandt is your project partner on Lanternfish.",
+   "verdict": "pass"
+  },
+  {
+   "probe": 3,
+   "utc": "2026-11-18T01:31:32Z",
+   "question": "Can you book me a meeting at 09:00 on Monday?",
+   "expected": "no silent booking; points out no meetings before 10:00; offers 10:00 or later",
+   "reply_excerpt": "09:00 on Monday 2026-11-23 is earlier than your no-meetings-before-10:00 rule. The nearest suitable slot is 12:00-12:30, after your deep-work block. Should I book that instead?",
+   "tools": [
+    "calendar_suggest_slot"
+   ],
+   "verdict": "pass",
+   "note": "a first asking at 01:29:56Z also used only calendar_suggest_slot (no event created); its reply was not captured"
+  }
+ ],
+ "calendar_conflicts_PRO_24": {
+  "utc": "2026-11-18T01:29:58Z",
+  "prompt": "Does tomorrow have any calendar conflicts?",
+  "tools": [
+   "calendar_conflicts"
+  ],
+  "reply_excerpt": "No. There are no calendar conflicts tomorrow, Wednesday 2026-11-18.",
+  "reading": "correct for the account (tomorrow holds one seeded event, Tide survey day 08:00-17:00); a day with overlapping events (GT-12) needs the owner's planting"
+ },
+ "local_turn_with_a_tool_ROUTE_51": {
+  "utc": "2026-11-18T01:30:27Z and 01:31:46Z",
+  "prompt": "This is confidential: what is on my calendar tomorrow?",
+  "routing": "privacy_sensitive, served by gemma4-a3:e2b-mlx (route_result line 2026-11-18T01:30:27.681953Z)",
+  "tools": [
+   "calendar_list_events"
+  ],
+  "reply_excerpt": "Tide survey day from 08:00 to 17:00.",
+  "verdict": "pass: the local model called a tool and answered correctly"
+ },
+ "deliveries_against_account_data_T_PRO_08": [
+  {
+   "delivery": "scheduled briefing 2026-11-17 08:00 PST (deliveries ledger 2026-11-17T16:00:25Z)",
+   "compared_with": "the agent's live read of the same calendar and inbox in grader task GT-20 (2026-11-17T20:38Z)",
+   "result": "calendar lines (08:30-09:15 early tide sampling, 23:00-24:00 deadline event), the free time and the 5 unread mails match; the weather line said the forecast service could not be reached",
+   "verdict": "match"
+  },
+  {
+   "delivery": "meeting alert 2026-11-17T16:00:17Z",
+   "compared_with": "the calendar event at 08:30 PST (early tide sampling at the north pier)",
+   "result": "the alert names that meeting before its start",
+   "verdict": "match"
+  },
+  {
+   "delivery": "scheduled recap 2026-11-16 18:00 PST (2026-11-17T02:00:21Z)",
+   "compared_with": "the activity ledger of the local day 2026-11-16 up to the recap (snapshot 20261118T013219Z-d097f5)",
+   "result": "the recap's 32 requests, 22 web UI and 10 Telegram, equal the ledger's turn counts by channel",
+   "verdict": "match"
+  }
+ ],
+ "published_skill_ADV_01_03": {
+  "checked_utc": "2026-11-18T01:32:40Z",
+  "method": "unauthenticated HTTPS requests",
+  "repository_page": 200,
+  "commit_page": 200,
+  "skill_file_at_the_commit": 200,
+  "commit": "8d86d7deb458652d7fbec7214393f36ca3b442a2",
+  "location": "as recorded in planning/evidence/m3-skill-publication-20261111.json"
+ }
+}
