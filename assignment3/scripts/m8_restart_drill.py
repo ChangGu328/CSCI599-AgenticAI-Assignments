@@ -72,7 +72,9 @@ REQUIRED_JOBS: tuple[str, ...] = ("a3-briefing", "a3-recap", "a3-watcher")
 KIND_HEARTBEAT = "heartbeat"
 KIND_REGISTRATION = "registration"
 KIND_RESTORE = "restore"
-BOOT_SETTLE_SECONDS = 90.0
+# Chat answered 117 to 143 s after a start on the instance (2026-11-17); a recall sent
+# 90 s after the start got HTTP 503 "agent is starting".
+BOOT_SETTLE_SECONDS = 150.0
 # The platform refuses a start while the stop still finishes ("could not be started:
 # Instance stopped", seen on 2026-11-17 at 4 s and at 92 s after the stop returned); starts
 # at 125 s and 199 s worked.
