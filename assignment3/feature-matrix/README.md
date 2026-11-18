@@ -83,7 +83,7 @@ ran in the window), `checks` (the matching rows of
 - Checks: T-PRO-03 passes offline. T-PRO-06 and T-PRO-10 pass their offline
   parts; their deployed parts are owed at M8.
 - GT-01, an alert for a meeting a grader plants: waits for the owner's
-  calendar planting (`planning/evidence/m8-grader-tasks-20261117.json`; ADR 0100 item 16).
+  calendar planting (`planning/evidence/m8-grader-tasks-20261117.json`; ADR 0101 item 12).
 - No mail alert fired in the window (see feature 4).
 
 ## 4. Email integration (PRO-19 to PRO-21)
