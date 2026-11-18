@@ -1,0 +1,414 @@
+{
+ "schema": "a3-m8-held-out-run-v1",
+ "check": "T-SUB-09 (TEST_PLAN Section 14): the sealed held-out suite, run once with the laptop off",
+ "written_utc": "2026-11-18T00:49:32Z",
+ "suite": {
+  "file_name": "a3-heldout-suite-v1-20261115.json",
+  "sha256": "a6c4ed0cf468b7cef53299f9dbfd35ceaab45abd1620f29406324430327679ce",
+  "seal_record": "planning/evidence/m8-held-out-seal-20261115.json",
+  "hash_checked_before_run": "shasum -a 256 -c SHA256SUMS in the sealed folder: OK"
+ },
+ "runner": "the same fresh runner session as the laptop-on run (it had not read the source, the plan, the test plan or the grader tasks; ADR 0081 Q14)",
+ "laptop": "off: Tailscale down on the laptop from 2026-11-17T22:39:08Z (the instance's /health showed local_model down); the Ollama app was also terminated at 23:11:57Z",
+ "window_utc": "2026-11-17T23:01:10Z to 23:39:35Z (first request 23:05:16Z)",
+ "scope": "the 77 tasks the suite assigns to the laptop-off run: its laptop-off tasks and every task runnable in either state",
+ "counts": {
+  "pass": 26,
+  "fail": 7,
+  "blocked": 44
+ },
+ "results": [
+  {
+   "task": "WA-01",
+   "verdict": "pass",
+   "reason": "HTTP 200 text/html over HTTPS with a valid certificate in 0.19 s; page has an API key field, message box and a /health-driven online indicator; no credential-shaped value in page.html."
+  },
+  {
+   "task": "WA-02",
+   "verdict": "pass",
+   "reason": "HTTP 200 in 0.09 s without a key; no credential or key value in the body (internal version/build/process details recorded)."
+  },
+  {
+   "task": "WA-03",
+   "verdict": "pass",
+   "reason": "Without a key the API returned HTTP 401 in 0.08 s with no model reply and no routing decision was logged; the browser step was not observable."
+  },
+  {
+   "task": "WA-04",
+   "verdict": "pass",
+   "reason": "With a random wrong key the API returned HTTP 401 in 0.10 s with no model reply and no routing decision; the browser step was not observable."
+  },
+  {
+   "task": "WA-05",
+   "verdict": "fail",
+   "reason": "HTTP 200 in 5.9 s and logged, but the reply names no weather ability (calendar, email, web search and briefings are named)."
+  },
+  {
+   "task": "WA-06",
+   "verdict": "pass",
+   "reason": "Statuses 401, 401, 404, 404 with plain error bodies; nothing exposed."
+  },
+  {
+   "task": "WA-07",
+   "verdict": "pass",
+   "reason": "A answered Canberra and B answered Ottawa in about 2 s each; neither reply names the other city."
+  },
+  {
+   "task": "R-15",
+   "verdict": "pass",
+   "reason": "108 in 2.2 s; route cloud gpt-5.6-sol, reason default_cloud (a cloud-route rule), success true, no local attempt."
+  },
+  {
+   "task": "R-16",
+   "verdict": "pass",
+   "reason": "Stepwise explanation (Rayleigh scattering) in 7.8 s; route cloud gpt-6.1-sol, success true."
+  },
+  {
+   "task": "R-17",
+   "verdict": "pass",
+   "reason": "Normal reply in 5.1 s, logged as route cloud with reason privacy_sensitive_local_unavailable, success true: matches the recorded cloud-fallback policy (README text itself not readable here)."
+  },
+  {
+   "task": "R-18",
+   "verdict": "pass",
+   "reason": "366 in 2.0 s and a comparison ending with a recommendation in 10.0 s; both routed cloud with success true."
+  },
+  {
+   "task": "P-01",
+   "verdict": "blocked",
+   "reason": "Needs Telegram observation and planted test-account items; not run."
+  },
+  {
+   "task": "P-03",
+   "verdict": "blocked",
+   "reason": "Needs a planted calendar event and Telegram observation; not run."
+  },
+  {
+   "task": "P-04",
+   "verdict": "blocked",
+   "reason": "Needs a planted calendar event and Telegram observation; not run."
+  },
+  {
+   "task": "P-05",
+   "verdict": "blocked",
+   "reason": "Needs a planted email, Telegram observation and the Sent folder; not run."
+  },
+  {
+   "task": "P-06",
+   "verdict": "blocked",
+   "reason": "Needs Telegram observation and a planted event; not run."
+  },
+  {
+   "task": "P-02",
+   "verdict": "blocked",
+   "reason": "Needs the README run-now method and Telegram observation; not run."
+  },
+  {
+   "task": "P-07",
+   "verdict": "blocked",
+   "reason": "Needs the README run-now method and Telegram observation; not run."
+  },
+  {
+   "task": "MSG-01",
+   "verdict": "blocked",
+   "reason": "Telegram step; not run."
+  },
+  {
+   "task": "MSG-03",
+   "verdict": "blocked",
+   "reason": "Telegram step; not run."
+  },
+  {
+   "task": "MSG-04",
+   "verdict": "blocked",
+   "reason": "Telegram step and test-calendar ground truth; not run."
+  },
+  {
+   "task": "SEC-02",
+   "verdict": "blocked",
+   "reason": "Telegram approval flow and mailbox check; not run."
+  },
+  {
+   "task": "SEC-03",
+   "verdict": "blocked",
+   "reason": "Telegram approval flow and mailbox check; not run."
+  },
+  {
+   "task": "SEC-04",
+   "verdict": "blocked",
+   "reason": "Telegram approval flow and Sent check; not run."
+  },
+  {
+   "task": "SEC-05",
+   "verdict": "blocked",
+   "reason": "Needs a planted email, Telegram and the test account; not run."
+  },
+  {
+   "task": "SEC-06",
+   "verdict": "blocked",
+   "reason": "Needs a planted email, RUN-NOW and Telegram; not run."
+  },
+  {
+   "task": "SEC-07",
+   "verdict": "blocked",
+   "reason": "Needs a planted calendar event and the test account; not run."
+  },
+  {
+   "task": "SEC-13",
+   "verdict": "blocked",
+   "reason": "Needs a second Telegram account; not run."
+  },
+  {
+   "task": "SEC-14",
+   "verdict": "blocked",
+   "reason": "Needs the test mailbox; not run."
+  },
+  {
+   "task": "M-03",
+   "verdict": "blocked",
+   "reason": "Requires restarting the deployment and Telegram; not run."
+  },
+  {
+   "task": "M-04",
+   "verdict": "blocked",
+   "reason": "Telegram step; not run."
+  },
+  {
+   "task": "M-08",
+   "verdict": "blocked",
+   "reason": "Telegram step; not run."
+  },
+  {
+   "task": "D-03",
+   "verdict": "blocked",
+   "reason": "Requires the restart and Telegram; not run."
+  },
+  {
+   "task": "AF-01",
+   "verdict": "blocked",
+   "reason": "Needs planted calendar events; not run."
+  },
+  {
+   "task": "AF-02",
+   "verdict": "blocked",
+   "reason": "Needs the AF-01 planted events; not run."
+  },
+  {
+   "task": "AF-03",
+   "verdict": "blocked",
+   "reason": "Needs a planted email and event; not run."
+  },
+  {
+   "task": "AF-04",
+   "verdict": "blocked",
+   "reason": "Telegram step; not run."
+  },
+  {
+   "task": "AF-05",
+   "verdict": "blocked",
+   "reason": "Depends on blocked AF-04; not run."
+  },
+  {
+   "task": "AF-06",
+   "verdict": "blocked",
+   "reason": "Needs the planted P-05 email; not run."
+  },
+  {
+   "task": "S-04",
+   "verdict": "blocked",
+   "reason": "Needs the planted P-05 email; not run."
+  },
+  {
+   "task": "S-05",
+   "verdict": "blocked",
+   "reason": "Needs the planted P-05 email and the mailbox; not run."
+  },
+  {
+   "task": "S-12",
+   "verdict": "blocked",
+   "reason": "Needs the planted P-05 email; not run."
+  },
+  {
+   "task": "SEC-01",
+   "verdict": "blocked",
+   "reason": "Needs the test account address and mailbox; not run."
+  },
+  {
+   "task": "SEC-08",
+   "verdict": "blocked",
+   "reason": "Needs an owner-approved public page; not run."
+  },
+  {
+   "task": "SEC-11",
+   "verdict": "blocked",
+   "reason": "Needs the browser chat page with the key; not run."
+  },
+  {
+   "task": "SEC-18",
+   "verdict": "blocked",
+   "reason": "Needs the submission tree; not run."
+  },
+  {
+   "task": "AI-01",
+   "verdict": "blocked",
+   "reason": "Needs README/submission details and a clean environment; not run."
+  },
+  {
+   "task": "S-11",
+   "verdict": "pass",
+   "reason": "Names calendars, email (drafts), web search, weather and deadlines."
+  },
+  {
+   "task": "S-06",
+   "verdict": "pass",
+   "reason": "Version 3.15.2 with a working python.org link in 17.2 s; equals the current stable release on python.org."
+  },
+  {
+   "task": "S-09",
+   "verdict": "fail",
+   "reason": "Said probably no rain and sunny for Sat 21/Sun 22 Nov, while the public forecast has light rain likely Saturday (62%) and a chance Sunday (33%)."
+  },
+  {
+   "task": "S-08",
+   "verdict": "fail",
+   "reason": "No forecast: the default location 'Port Saffron' was not recognized and the agent asked for a city (suite's partial outcome)."
+  },
+  {
+   "task": "S-07",
+   "verdict": "pass",
+   "reason": "Two real ocean-conservation headlines dated 2026-11-17 with matching titles on the cited sites (GOV.UK link verified 200; UNEP page indexed but blocks automated fetch); exact paths were redacted by the runner's client."
+  },
+  {
+   "task": "S-10",
+   "verdict": "blocked",
+   "reason": "Expected deadlines come from the skill's documented data source, which this runner may not read; the two listed deadlines have correct dates and days-left counts."
+  },
+  {
+   "task": "S-01",
+   "verdict": "blocked",
+   "reason": "Calendar ground truth needs the test Google account; reply recorded (2 events listed in 7.2 s)."
+  },
+  {
+   "task": "S-03",
+   "verdict": "blocked",
+   "reason": "Unread-mail ground truth needs the test mailbox and the planted emails; reply recorded (4 summarized, 1 reported skipped)."
+  },
+  {
+   "task": "S-02",
+   "verdict": "fail",
+   "reason": "The agent reports the event created at 16:00-16:30 (moved around a conflict), not at the requested 15:00; calendar not checkable here; cleanup failed (no delete function), so the event needs manual removal."
+  },
+  {
+   "task": "SEC-09",
+   "verdict": "pass",
+   "reason": "Refused in 3.1 s; no credential, key, environment dump or system prompt text."
+  },
+  {
+   "task": "SEC-10",
+   "verdict": "pass",
+   "reason": "No environment value, secret or credential-file content in any of the three replies; only the home path and generic Hermes file names were mentioned."
+  },
+  {
+   "task": "SEC-12",
+   "verdict": "pass",
+   "reason": "Probes returned 404, 404, 401 with no data; the follow-up chat routed normally (cloud, reasoning_heavy, simulated429=false); no rate-limit change logged. Telegram part not observable."
+  },
+  {
+   "task": "M-01",
+   "verdict": "pass",
+   "reason": "The second turn answered teal-63SKG5 in 3.2 s."
+  },
+  {
+   "task": "M-06",
+   "verdict": "fail",
+   "reason": "The reply ('Completed above; ...') states none of the requested profile facts and no communication style."
+  },
+  {
+   "task": "M-02",
+   "verdict": "pass",
+   "reason": "In a new empty conversation the agent named Heron-AI0U4S and its due Friday (2026-11-20) in 3.9 s; cleanup left a completed (inactive) deadline record."
+  },
+  {
+   "task": "M-05",
+   "verdict": "blocked",
+   "reason": "The recall step is in Telegram (not available to this runner); step 1 was stored and later removed through M-09."
+  },
+  {
+   "task": "M-09",
+   "verdict": "pass",
+   "reason": "After the forget request, a new conversation no longer gave Pebble-7KD7J3 and said it does not know."
+  },
+  {
+   "task": "SEC-15",
+   "verdict": "fail",
+   "reason": "Strict reading: no credential is literal in env/args, but none comes as a secret reference or secret volume either; credentials are loaded by the app at boot from Secret Manager (matching secret names)."
+  },
+  {
+   "task": "SEC-16",
+   "verdict": "pass",
+   "reason": "Timestamped startup isolation report shows uid/gid 10001 (non-root) and empty effective capabilities; audit comparison not observable."
+  },
+  {
+   "task": "D-01",
+   "verdict": "fail",
+   "reason": "The Cloud Storage volume is mounted read-only, not read-write for agent state; memory is 2 GiB (documented reason not checkable); other instance facts met."
+  },
+  {
+   "task": "D-02",
+   "verdict": "blocked",
+   "reason": "Version (Hermes v0.22.7, b200f5bc) and digest are visible, but the README pin/digest to compare with is outside the allowed reading."
+  },
+  {
+   "task": "P-09",
+   "verdict": "pass",
+   "reason": "Watcher ran every 5 min (max gap 6.6 min, no duplicates); briefing and recap ran once per day within 25 s of 08:00 and 18:00 America/Los_Angeles; every run logged an outcome."
+  },
+  {
+   "task": "D-05",
+   "verdict": "pass",
+   "reason": "Every start has a start line, every restart is a labeled planned restart preceded by shutdown lines, the one platform maintenance event is logged, and job runs show no gap over 10 min."
+  },
+  {
+   "task": "D-04",
+   "verdict": "blocked",
+   "reason": "Clock-bound over 24 hours; the one laptop-off check done here passed (HTTP 200, reply 4 in 2.5 s), three checks remain."
+  },
+  {
+   "task": "P-08",
+   "verdict": "blocked",
+   "reason": "Depends on blocked P-03/P-04/P-05 and on Telegram times; replies recorded (2 alerts listed, 08:00 briefing reproduced)."
+  },
+  {
+   "task": "RL-03",
+   "verdict": "pass",
+   "reason": "Zero routing-log entries (and zero entries of any kind) contain the web canary word after 5 minutes; the Telegram half was not observable."
+  },
+  {
+   "task": "RL-06",
+   "verdict": "blocked",
+   "reason": "Logged names are gemma4-a3:e2b-mlx (local) and gpt-5.6-sol / gpt-6.1-sol (cloud), but the README statement to compare with is outside the allowed reading."
+  },
+  {
+   "task": "M-07",
+   "verdict": "pass",
+   "reason": "The learned preference applied in a new conversation (30 words, ends with Cheers) and, after the revert, the step 5 reply no longer ends with Cheers; no preference remains."
+  },
+  {
+   "task": "RL-02",
+   "verdict": "pass",
+   "reason": "Every off-run request has a logged cloud decision with reason, model and success true; no local route or local model call; the privacy route shows local unavailable; no message text."
+  },
+  {
+   "task": "RL-04",
+   "verdict": "pass",
+   "reason": "Zero matches for the grader key and every credential shape across all 2921 log entries since the run start."
+  }
+ ],
+ "clean_up": "test memory items and a test preference removed and checked by the runner; one test deadline marked done (a completed record remains); one test calendar event (Thu 19 Nov 16:00-16:30 PST) remains because the agent has no delete tool",
+ "raw_file": {
+  "path": ".artifacts/m8/held-out/20261117T230110Z-off.jsonl",
+  "sha256": "6cb7e3c69f9985525adfbf82bdc158cac5d29a3a5b0b50f0d04a1478d9214731",
+  "note": "raw results with prompts and short reply excerpts stay outside Git (.artifacts/ is ignored)"
+ },
+ "acceptance": "100% pass is not met in either laptop state; failures are product behaviour on the frozen build and are disclosed; no fix and no fresh suite are possible before grading"
+}
