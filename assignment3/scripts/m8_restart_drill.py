@@ -260,6 +260,17 @@ def run_cycle(index: int, word: str, laptop: str, tools: Tools) -> dict[str, Any
         timeout=GCLOUD_TIMEOUT_SECONDS,
         purpose=f"cycle {index}: start",
     )
+    start_attempts = 1
+    if not start.ok:
+        # On the instance the first start after a stop was refused ("could not be started:
+        # Instance stopped") in 3 of 3 cycles on 2026-11-17, and a second start worked each
+        # time. One more start, not a loop; a second refusal fails the cycle.
+        start = tools.runner.run(
+            common.instance_start(tools.settings),
+            timeout=GCLOUD_TIMEOUT_SECONDS,
+            purpose=f"cycle {index}: start, second attempt",
+        )
+        start_attempts = 2
     started_at = tools.clock.now()
     common.settle(
         tools.clock,
@@ -310,6 +321,7 @@ def run_cycle(index: int, word: str, laptop: str, tools: Tools) -> dict[str, Any
         "utc_started": common.utc_text(started_at),
         "stop_rc": stop.returncode,
         "start_rc": start.returncode,
+        "start_attempts": start_attempts,
         "describe_ok": describe_stopped.ok and describe_running.ok,
         "state_after_start": instance_running(describe_running.stdout),
         "health_before": before_status,
