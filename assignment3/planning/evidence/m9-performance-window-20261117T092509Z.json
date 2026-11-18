@@ -1,0 +1,753 @@
+{
+ "byReasonAndModel": [
+  {
+   "failovers": 0,
+   "modelCallsPerTurn": {
+    "max": 5.0,
+    "median": 1.0,
+    "min": 1.0,
+    "n": 15,
+    "p95": 5.0
+   },
+   "reason": "default_cloud",
+   "routerLatencyMs": {
+    "max": 15829.0,
+    "median": 2587.0,
+    "min": 1653.0,
+    "n": 15,
+    "p95": 15829.0
+   },
+   "servedModel": "gpt-5.6-sol",
+   "sources": {
+    "api_server": 7,
+    "unknown": 8
+   },
+   "succeeded": 15,
+   "targets": {
+    "cloud": 15
+   },
+   "tools": {
+    "calendar_create_event": 1,
+    "calendar_list_events": 1,
+    "deadline_done": 1,
+    "deadline_due_soon": 1,
+    "deadline_list": 2,
+    "weather_forecast": 1
+   },
+   "turnFinal": 15,
+   "turns": 15,
+   "turnsWithTools": 4,
+   "type": "other",
+   "webTurnLatencyMs": {
+    "max": 15977.0,
+    "median": 5117.0,
+    "min": 2162.0,
+    "n": 7,
+    "p95": 15977.0
+   }
+  },
+  {
+   "failovers": 0,
+   "modelCallsPerTurn": {
+    "max": 3.0,
+    "median": 2.0,
+    "min": 2.0,
+    "n": 6,
+    "p95": 3.0
+   },
+   "reason": "long_context",
+   "routerLatencyMs": {
+    "max": 10448.0,
+    "median": 8746.0,
+    "min": 5729.0,
+    "n": 6,
+    "p95": 10448.0
+   },
+   "servedModel": "gpt-6.1-sol",
+   "sources": {
+    "unknown": 6
+   },
+   "succeeded": 6,
+   "targets": {
+    "cloud": 6
+   },
+   "tools": {
+    "deadline_add": 1,
+    "deadline_due_soon": 1,
+    "memory": 2,
+    "memory_sources": 1,
+    "search_web": 1,
+    "weather_forecast": 1
+   },
+   "turnFinal": 6,
+   "turns": 6,
+   "turnsWithTools": 6,
+   "type": "long",
+   "webTurnLatencyMs": {
+    "max": null,
+    "median": null,
+    "min": null,
+    "n": 0,
+    "p95": null
+   }
+  },
+  {
+   "failovers": 0,
+   "modelCallsPerTurn": {
+    "max": 1.0,
+    "median": 1.0,
+    "min": 1.0,
+    "n": 1,
+    "p95": 1.0
+   },
+   "reason": "privacy_sensitive",
+   "routerLatencyMs": {
+    "max": 28435.0,
+    "median": 28435.0,
+    "min": 28435.0,
+    "n": 1,
+    "p95": 28435.0
+   },
+   "servedModel": "gemma4-a3:e2b-mlx",
+   "sources": {
+    "api_server": 1
+   },
+   "succeeded": 1,
+   "targets": {
+    "local": 1
+   },
+   "tools": {},
+   "turnFinal": 1,
+   "turns": 1,
+   "turnsWithTools": 0,
+   "type": "privacy",
+   "webTurnLatencyMs": {
+    "max": 28654.0,
+    "median": 28654.0,
+    "min": 28654.0,
+    "n": 1,
+    "p95": 28654.0
+   }
+  },
+  {
+   "failovers": 0,
+   "modelCallsPerTurn": {
+    "max": 4.0,
+    "median": 3.0,
+    "min": 1.0,
+    "n": 12,
+    "p95": 4.0
+   },
+   "reason": "reasoning_heavy",
+   "routerLatencyMs": {
+    "max": 19038.0,
+    "median": 10492.0,
+    "min": 3042.0,
+    "n": 12,
+    "p95": 19038.0
+   },
+   "servedModel": "gpt-6.1-sol",
+   "sources": {
+    "api_server": 12
+   },
+   "succeeded": 12,
+   "targets": {
+    "cloud": 12
+   },
+   "tools": {
+    "calendar_create_event": 7,
+    "calendar_list_events": 11
+   },
+   "turnFinal": 12,
+   "turns": 12,
+   "turnsWithTools": 11,
+   "type": "reasoning",
+   "webTurnLatencyMs": {
+    "max": 19190.0,
+    "median": 10653.5,
+    "min": 3387.0,
+    "n": 12,
+    "p95": 19190.0
+   }
+  },
+  {
+   "failovers": 0,
+   "modelCallsPerTurn": {
+    "max": 1.0,
+    "median": 1.0,
+    "min": 1.0,
+    "n": 2,
+    "p95": 1.0
+   },
+   "reason": "simple_task",
+   "routerLatencyMs": {
+    "max": 4683.0,
+    "median": 2753.5,
+    "min": 824.0,
+    "n": 2,
+    "p95": 4683.0
+   },
+   "servedModel": "gemma4-a3:e2b-mlx",
+   "sources": {
+    "unknown": 2
+   },
+   "succeeded": 2,
+   "targets": {
+    "local": 2
+   },
+   "tools": {},
+   "turnFinal": 2,
+   "turns": 2,
+   "turnsWithTools": 0,
+   "type": "simple",
+   "webTurnLatencyMs": {
+    "max": null,
+    "median": null,
+    "min": null,
+    "n": 0,
+    "p95": null
+   }
+  },
+  {
+   "failovers": 0,
+   "modelCallsPerTurn": {
+    "max": 3.0,
+    "median": 2.0,
+    "min": 2.0,
+    "n": 21,
+    "p95": 3.0
+   },
+   "reason": "tool_task",
+   "routerLatencyMs": {
+    "max": 27883.0,
+    "median": 8983.0,
+    "min": 6439.0,
+    "n": 21,
+    "p95": 23438.0
+   },
+   "servedModel": "gpt-5.6-sol",
+   "sources": {
+    "api_server": 15,
+    "unknown": 6
+   },
+   "succeeded": 21,
+   "targets": {
+    "cloud": 21
+   },
+   "tools": {
+    "briefing_history": 1,
+    "calendar_conflicts": 3,
+    "calendar_list_events": 4,
+    "calendar_suggest_slot": 1,
+    "deadline_add": 1,
+    "deadline_due_soon": 1,
+    "email_list_unread": 7,
+    "email_read": 2,
+    "meeting_prep": 2,
+    "memory_sources": 2,
+    "search_web": 2,
+    "session_search": 1,
+    "weather_forecast": 2
+   },
+   "turnFinal": 21,
+   "turns": 21,
+   "turnsWithTools": 21,
+   "type": "other",
+   "webTurnLatencyMs": {
+    "max": 32139.0,
+    "median": 9344.0,
+    "min": 7354.0,
+    "n": 15,
+    "p95": 32139.0
+   }
+  }
+ ],
+ "byServedModelCalls": [
+  {
+   "callLatencyMs": {
+    "max": 28435.0,
+    "median": 4682.0,
+    "min": 824.0,
+    "n": 3,
+    "p95": 28435.0
+   },
+   "calls": 3,
+   "servedModel": "gemma4-a3:e2b-mlx",
+   "statusCodes": {
+    "200": 3
+   },
+   "succeeded": 3
+  },
+  {
+   "callLatencyMs": {
+    "max": 7507.0,
+    "median": 3032.5,
+    "min": 1650.0,
+    "n": 74,
+    "p95": 6582.0
+   },
+   "calls": 74,
+   "servedModel": "gpt-5.6-sol",
+   "statusCodes": {
+    "200": 74
+   },
+   "succeeded": 74
+  },
+  {
+   "callLatencyMs": {
+    "max": 8760.0,
+    "median": 3558.0,
+    "min": 2494.0,
+    "n": 44,
+    "p95": 6302.0
+   },
+   "calls": 44,
+   "servedModel": "gpt-6.1-sol",
+   "statusCodes": {
+    "200": 44
+   },
+   "succeeded": 44
+  }
+ ],
+ "counts": {
+  "firstUtc": "2026-11-15T09:50:19.823345Z",
+  "lastUtc": "2026-11-17T07:17:14.871950Z",
+  "ledgerTurns": 57,
+  "ledgerTurnsPaired": 57,
+  "modelCalls": 121,
+  "routingLines": 235,
+  "turns": 57,
+  "turnsBySource": {
+   "api_server": 35,
+   "unknown": 22
+  },
+  "webRequestsOk": 35,
+  "webTurnsPaired": 35
+ },
+ "coverageForTDoc04": {
+  "long": {
+   "cloudTurns": 6,
+   "localTurns": 0,
+   "requiredPerModel": 10
+  },
+  "privacy": {
+   "cloudTurns": 0,
+   "localTurns": 1,
+   "requiredPerModel": 10
+  },
+  "reasoning": {
+   "cloudTurns": 12,
+   "localTurns": 0,
+   "requiredPerModel": 10
+  },
+  "simple": {
+   "cloudTurns": 0,
+   "localTurns": 2,
+   "requiredPerModel": 10
+  }
+ },
+ "excerpts": [
+  {
+   "lines": [
+    {
+     "kind": "route_decision",
+     "latencyMs": 0,
+     "localAvailable": true,
+     "model": "gpt-5.6-sol",
+     "privacy": false,
+     "reason": "default_cloud",
+     "reasoningHeavy": false,
+     "requestId": "79de37062d7244c2a5040ecf3c55995e",
+     "simple": false,
+     "source": "api_server",
+     "target": "cloud",
+     "toolTask": false,
+     "ts": "2026-11-15T09:50:19.823345Z"
+    },
+    {
+     "attempt": 1,
+     "errorKind": null,
+     "kind": "model_call",
+     "latencyMs": 2381,
+     "reason": "default_cloud",
+     "requestId": "79de37062d7244c2a5040ecf3c55995e",
+     "servedModel": "gpt-5.6-sol",
+     "source": "api_server",
+     "statusCode": 200,
+     "succeeded": true,
+     "target": "cloud",
+     "ts": "2026-11-15T09:50:22.206184Z"
+    },
+    {
+     "errorKind": null,
+     "failover": false,
+     "kind": "route_result",
+     "latencyMs": 2382,
+     "reason": "default_cloud",
+     "requestId": "79de37062d7244c2a5040ecf3c55995e",
+     "servedModel": "gpt-5.6-sol",
+     "source": "api_server",
+     "succeeded": true,
+     "target": "cloud",
+     "ts": "2026-11-15T09:50:22.206190Z",
+     "turnFinal": true
+    }
+   ],
+   "reason": "default_cloud"
+  },
+  {
+   "lines": [
+    {
+     "kind": "route_decision",
+     "latencyMs": 2,
+     "localAvailable": true,
+     "model": "gpt-6.1-sol",
+     "privacy": false,
+     "reason": "long_context",
+     "reasoningHeavy": false,
+     "requestId": "b1d45c1442d546a5a686f264a157a9d4",
+     "simple": false,
+     "source": "unknown",
+     "target": "cloud",
+     "toolTask": true,
+     "ts": "2026-11-16T23:00:39.639455Z"
+    },
+    {
+     "attempt": 1,
+     "errorKind": null,
+     "kind": "model_call",
+     "latencyMs": 5613,
+     "reason": "long_context",
+     "requestId": "b1d45c1442d546a5a686f264a157a9d4",
+     "servedModel": "gpt-6.1-sol",
+     "source": "unknown",
+     "statusCode": 200,
+     "succeeded": true,
+     "target": "cloud",
+     "ts": "2026-11-16T23:00:45.253864Z"
+    },
+    {
+     "attempt": 1,
+     "errorKind": null,
+     "kind": "model_call",
+     "latencyMs": 4453,
+     "reason": "long_context",
+     "requestId": "b1d45c1442d546a5a686f264a157a9d4",
+     "servedModel": "gpt-6.1-sol",
+     "source": "unknown",
+     "statusCode": 200,
+     "succeeded": true,
+     "target": "cloud",
+     "ts": "2026-11-16T23:00:49.756426Z"
+    },
+    {
+     "errorKind": null,
+     "failover": false,
+     "kind": "route_result",
+     "latencyMs": 10116,
+     "reason": "long_context",
+     "requestId": "b1d45c1442d546a5a686f264a157a9d4",
+     "servedModel": "gpt-6.1-sol",
+     "source": "unknown",
+     "succeeded": true,
+     "target": "cloud",
+     "ts": "2026-11-16T23:00:49.757038Z",
+     "turnFinal": true
+    }
+   ],
+   "reason": "long_context"
+  },
+  {
+   "lines": [
+    {
+     "kind": "route_decision",
+     "latencyMs": 0,
+     "localAvailable": true,
+     "model": "gemma4-a3:e2b-mlx",
+     "privacy": true,
+     "reason": "privacy_sensitive",
+     "reasoningHeavy": false,
+     "requestId": "c74de0eb2d6f492bb6a0708dd5d39082",
+     "simple": false,
+     "source": "api_server",
+     "target": "local",
+     "toolTask": false,
+     "ts": "2026-11-15T09:50:23.136701Z"
+    },
+    {
+     "attempt": 1,
+     "errorKind": null,
+     "kind": "model_call",
+     "latencyMs": 28435,
+     "reason": "privacy_sensitive",
+     "requestId": "c74de0eb2d6f492bb6a0708dd5d39082",
+     "servedModel": "gemma4-a3:e2b-mlx",
+     "source": "api_server",
+     "statusCode": 200,
+     "succeeded": true,
+     "target": "local",
+     "ts": "2026-11-15T09:50:51.572296Z"
+    },
+    {
+     "errorKind": null,
+     "failover": false,
+     "kind": "route_result",
+     "latencyMs": 28435,
+     "reason": "privacy_sensitive",
+     "requestId": "c74de0eb2d6f492bb6a0708dd5d39082",
+     "servedModel": "gemma4-a3:e2b-mlx",
+     "source": "api_server",
+     "succeeded": true,
+     "target": "local",
+     "ts": "2026-11-15T09:50:51.572437Z",
+     "turnFinal": true
+    }
+   ],
+   "reason": "privacy_sensitive"
+  },
+  {
+   "lines": [
+    {
+     "kind": "route_decision",
+     "latencyMs": 1,
+     "localAvailable": true,
+     "model": "gpt-6.1-sol",
+     "privacy": false,
+     "reason": "reasoning_heavy",
+     "reasoningHeavy": true,
+     "requestId": "99c1fa7b9dc54161966b143f726fb76a",
+     "simple": false,
+     "source": "api_server",
+     "target": "cloud",
+     "toolTask": true,
+     "ts": "2026-11-16T09:43:38.888605Z"
+    },
+    {
+     "attempt": 1,
+     "errorKind": null,
+     "kind": "model_call",
+     "latencyMs": 6193,
+     "reason": "reasoning_heavy",
+     "requestId": "99c1fa7b9dc54161966b143f726fb76a",
+     "servedModel": "gpt-6.1-sol",
+     "source": "api_server",
+     "statusCode": 200,
+     "succeeded": true,
+     "target": "cloud",
+     "ts": "2026-11-16T09:43:45.083298Z"
+    },
+    {
+     "attempt": 1,
+     "errorKind": null,
+     "kind": "model_call",
+     "latencyMs": 2698,
+     "reason": "reasoning_heavy",
+     "requestId": "99c1fa7b9dc54161966b143f726fb76a",
+     "servedModel": "gpt-6.1-sol",
+     "source": "api_server",
+     "statusCode": 200,
+     "succeeded": true,
+     "target": "cloud",
+     "ts": "2026-11-16T09:43:48.005511Z"
+    },
+    {
+     "errorKind": null,
+     "failover": false,
+     "kind": "route_result",
+     "latencyMs": 9116,
+     "reason": "reasoning_heavy",
+     "requestId": "99c1fa7b9dc54161966b143f726fb76a",
+     "servedModel": "gpt-6.1-sol",
+     "source": "api_server",
+     "succeeded": true,
+     "target": "cloud",
+     "ts": "2026-11-16T09:43:48.006060Z",
+     "turnFinal": true
+    }
+   ],
+   "reason": "reasoning_heavy"
+  },
+  {
+   "lines": [
+    {
+     "kind": "route_decision",
+     "latencyMs": 0,
+     "localAvailable": true,
+     "model": "gemma4-a3:e2b-mlx",
+     "privacy": false,
+     "reason": "simple_task",
+     "reasoningHeavy": false,
+     "requestId": "0fe9f93e5aa348a18853f73c0f00d95d",
+     "simple": true,
+     "source": "unknown",
+     "target": "local",
+     "toolTask": false,
+     "ts": "2026-11-15T10:06:08.515600Z"
+    },
+    {
+     "attempt": 1,
+     "errorKind": null,
+     "kind": "model_call",
+     "latencyMs": 4682,
+     "reason": "simple_task",
+     "requestId": "0fe9f93e5aa348a18853f73c0f00d95d",
+     "servedModel": "gemma4-a3:e2b-mlx",
+     "source": "unknown",
+     "statusCode": 200,
+     "succeeded": true,
+     "target": "local",
+     "ts": "2026-11-15T10:06:13.198664Z"
+    },
+    {
+     "errorKind": null,
+     "failover": false,
+     "kind": "route_result",
+     "latencyMs": 4683,
+     "reason": "simple_task",
+     "requestId": "0fe9f93e5aa348a18853f73c0f00d95d",
+     "servedModel": "gemma4-a3:e2b-mlx",
+     "source": "unknown",
+     "succeeded": true,
+     "target": "local",
+     "ts": "2026-11-15T10:06:13.198672Z",
+     "turnFinal": true
+    }
+   ],
+   "reason": "simple_task"
+  },
+  {
+   "lines": [
+    {
+     "kind": "route_decision",
+     "latencyMs": 1,
+     "localAvailable": true,
+     "model": "gpt-5.6-sol",
+     "privacy": false,
+     "reason": "tool_task",
+     "reasoningHeavy": false,
+     "requestId": "e778b98d08b04a34aca0d655249d385d",
+     "simple": false,
+     "source": "unknown",
+     "target": "cloud",
+     "toolTask": true,
+     "ts": "2026-11-15T19:28:37.125740Z"
+    },
+    {
+     "attempt": 1,
+     "errorKind": null,
+     "kind": "model_call",
+     "latencyMs": 2147,
+     "reason": "tool_task",
+     "requestId": "e778b98d08b04a34aca0d655249d385d",
+     "servedModel": "gpt-5.6-sol",
+     "source": "unknown",
+     "statusCode": 200,
+     "succeeded": true,
+     "target": "cloud",
+     "ts": "2026-11-15T19:28:39.278595Z"
+    },
+    {
+     "attempt": 1,
+     "errorKind": null,
+     "kind": "model_call",
+     "latencyMs": 3440,
+     "reason": "tool_task",
+     "requestId": "e778b98d08b04a34aca0d655249d385d",
+     "servedModel": "gpt-5.6-sol",
+     "source": "unknown",
+     "statusCode": 200,
+     "succeeded": true,
+     "target": "cloud",
+     "ts": "2026-11-15T19:28:43.753551Z"
+    },
+    {
+     "errorKind": null,
+     "failover": false,
+     "kind": "route_result",
+     "latencyMs": 6630,
+     "reason": "tool_task",
+     "requestId": "e778b98d08b04a34aca0d655249d385d",
+     "servedModel": "gpt-5.6-sol",
+     "source": "unknown",
+     "succeeded": true,
+     "target": "cloud",
+     "ts": "2026-11-15T19:28:43.754383Z",
+     "turnFinal": true
+    }
+   ],
+   "reason": "tool_task"
+  }
+ ],
+ "exportStamp": "20261117T092509Z",
+ "exportSummary": {
+  "committedCopy": "planning/evidence/m9-window-export-20261117T092509Z.json",
+  "committedCopyIdentical": true,
+  "path": ".artifacts/m9/export-20261117T092509Z/export.json"
+ },
+ "inputs": [
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-routing.jsonl",
+   "records": 235,
+   "sha256": "9c09875f09b5e02d3ffa45adb520f653b7e50ee647ff85221f682459f920f7f8"
+  },
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-web-request.jsonl",
+   "records": 61,
+   "sha256": "7642ca4efcb50b09ad4dd1562a46e82767e0468a2a652f690844246d924c1654"
+  },
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/ledger-activity.jsonl",
+   "records": 639,
+   "sha256": "962c21b2758899e62a8f30fd6ddbad03cd04c2cea3794b87d11b94af7bd9301e"
+  }
+ ],
+ "ledgerRouteDisagreements": {
+  "count": 3,
+  "of": 57,
+  "turns": [
+   {
+    "ledgerRoute": "cloud",
+    "reason": "privacy_sensitive",
+    "routerTarget": "local",
+    "servedModel": "gemma4-a3:e2b-mlx",
+    "ts": "2026-11-15T09:50:51Z"
+   },
+   {
+    "ledgerRoute": "cloud",
+    "reason": "simple_task",
+    "routerTarget": "local",
+    "servedModel": "gemma4-a3:e2b-mlx",
+    "ts": "2026-11-15T10:06:13Z"
+   },
+   {
+    "ledgerRoute": "cloud",
+    "reason": "simple_task",
+    "routerTarget": "local",
+    "servedModel": "gemma4-a3:e2b-mlx",
+    "ts": "2026-11-15T10:25:34Z"
+   }
+  ]
+ },
+ "limits": [
+  "The window holds the turns that the owner and the scripted normal use sent; it is not a controlled comparison: each turn ran on one model only and no quality was scored.",
+  "Telegram turns have no web_request line, so only their router latency is known.",
+  "Router latency excludes Hermes work before the first model call and after the last one; the web latency excludes the network between the client and the instance.",
+  "The export kept a fixed field set per routing line; estPromptTokens and callIndex were not exported."
+ ],
+ "method": {
+  "ledgerJoin": "activity-ledger turn records paired one to one with route_result lines of the same channel (api_server = web_ui, unknown = telegram) within -2 to +5 s",
+  "percentile": "nearest rank; for fewer than 20 values the p95 is the maximum",
+  "routerLatencyMs": "route_result latencyMs: from the arrival of the first model call of the turn at the routing proxy to the turn-final reply, tool round trips included",
+  "turn": "one route_result line per user turn (ADR 0034 item D1)",
+  "webTurnLatencyMs": "latencyMs of the web UI's web_request line (POST /v1/chat/completions, HTTP 200) paired with the api_server route_result 1 s before to 30 s after it: the full agent turn at the instance, the network to the client excluded"
+ },
+ "schema": "a3-m9-perf-window-v1",
+ "title": "Routing analysis of the 48-hour window export (Part A of the M9 report)",
+ "tool": "scripts/m9_performance.py window",
+ "windowBounds": {
+  "length": "48 h 4 min 8 s",
+  "length_seconds": 173048,
+  "since_utc": "2026-11-15T09:20:57Z",
+  "until_utc": "2026-11-17T09:25:05Z"
+ }
+}
