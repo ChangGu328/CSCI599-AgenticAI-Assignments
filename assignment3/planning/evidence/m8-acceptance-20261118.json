@@ -1,0 +1,45 @@
+{
+ "schema": "a3-milestone-acceptance-v1",
+ "milestone": "M8",
+ "title": "Deployed acceptance and code freeze (run after the 48-hour window)",
+ "written_utc": "2026-11-18T00:50:36Z",
+ "authority": "agent judgment under the owner's general pre-approval and adoption of the agent's recommendations (planning/prompts/2026-11-17T201920Z-owner-window-reached-finish-and-prepare-submission.md) and the owner's scope of ADR 0082; marked complete with carried clauses as M7 was (ADR 0075); a carried clause is not a passed clause; the exceptions are recorded in ADR 0100 on the M10 branch",
+ "exit_statements": [
+  {
+   "statement": "Grader tasks GT-01 onward (26 tasks) pass with the laptop on and with the laptop off",
+   "status": "not met, carried",
+   "detail": "9 pass in each state; fails GT-06 (no free slot tomorrow, behaviour correct), GT-07 (served model), GT-09 off (weather service unavailable), GT-15 off (first-turn reason), GT-18 off (absent capabilities); GT-21 partial; GT-08 pass in both states (drill cycles 1 and 5); GT-01, GT-02, GT-12 and the Telegram half of GT-18 wait for the owner; GT-03, GT-04, GT-05, GT-11, GT-13, GT-23 not run (no second sender, ADR 0082 point 4); GT-24 not available on the instance",
+   "evidence": "planning/evidence/m8-grader-tasks-20261117.json; planning/evidence/m8-drills-20261118.json (gt08)"
+  },
+  {
+   "statement": "Held-out suite: sealed, hash recorded before the run, run once per laptop state, 100% pass or a fresh suite after a fix",
+   "status": "not met, carried",
+   "detail": "sealed and hash-checked; laptop on 20 tasks: 8 pass, 7 fail, 5 blocked; laptop off 77 tasks: 26 pass, 7 fail, 44 blocked; no fix or fresh suite is possible before grading (the build is frozen)",
+   "evidence": "planning/evidence/m8-held-out-run-on-20261117.json; planning/evidence/m8-held-out-run-off-20261117.json"
+  },
+  {
+   "statement": "Fault matrix drills: 44 of 44 cells on the deployed instance",
+   "status": "not met, carried (owner scope ADR 0082)",
+   "detail": "run: F01-R, F02-R, F02-C (all fail on at least one clause; reading in the evidence); not run by the owner's scope: the secret, IAM and sign-in cells; F01-C, F01-B, F01-S, F10-B and F08-R not run for the reasons in the evidence, with observations instead",
+   "evidence": "planning/evidence/m8-drills-20261118.json"
+  },
+  {
+   "statement": "Timed video dry run: 16 of 16 steps in at most 720 s",
+   "status": "pending (owner)",
+   "detail": "the step sheet, the alert timing and the warm-up and Tailscale-order corrections are prepared; no rehearsal has been recorded yet",
+   "evidence": "deploy/m8-video-dry-run.md"
+  },
+  {
+   "statement": "Code freeze recorded at the end of this milestone; nothing after it may require a production change",
+   "status": "met",
+   "detail": "the freeze of the window start holds: /health at 2026-11-18T00:49:58Z reports the frozen image digest sha256:bbbe34df... and build ea440a929c8f; after the window the audit log holds only StopInstance and StartInstance calls of the drills and of the recovery restart; the restart switch is paused",
+   "evidence": "planning/evidence/m7-freeze-and-window-start-20261115.json; planning/evidence/m8-drills-20261118.json"
+  }
+ ],
+ "also_shown": [
+  "README routing log command run on the instance (planning/evidence/m8-routing-log-command-20261117.json)",
+  "first-turn routing and long-input cut findings (planning/evidence/m8-routing-first-turn-20261117.json)",
+  "restart drill: cycle 5 passed every criterion; memory, jobs, restore and local inference verified after restarts; T-REL-05 not met (1 of 5)",
+  "Tailscale recovery defect: quitting Ollama with the laptop on the tailnet breaks the local path until the next boot (planning/evidence/m8-drills-20261118.json, findings)"
+ ]
+}
