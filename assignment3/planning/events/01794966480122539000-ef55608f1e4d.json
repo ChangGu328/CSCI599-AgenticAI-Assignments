@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-adr-snapshot-0102-last-audit-items-20261118.md",
+      "sha256": "8c4dbe12a60b4f401fb03da5eaa9a53fc6c713f20480555734c70f6571ff25ed"
+    }
+  ],
+  "git_commit": "40d8c2cd5e434beb3d1040cf6cd27abe072e7a8e",
+  "id": "01794966480122539000-ef55608f1e4d",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0102: last audit items: owner-sent test mails (exception, owner archives them before the video), defects 5 and 6 for DOC-02, ROUTE-43 compression tests not written, DEP-52/53 strict, owner items added",
+  "timestamp_utc": "2026-11-18T01:48:00.122557+00:00"
+}

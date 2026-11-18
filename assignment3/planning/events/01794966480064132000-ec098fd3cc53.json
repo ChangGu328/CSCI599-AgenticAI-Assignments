@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-privacy-and-identity-checks-20261118.json",
+      "sha256": "a8dfe11dab3d7522e8563335ed5f44fc0c3d665f13f20a7681e5a97482a3dbd3"
+    }
+  ],
+  "git_commit": "40d8c2cd5e434beb3d1040cf6cd27abe072e7a8e",
+  "id": "01794966480064132000-ec098fd3cc53",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Privacy-window routing check (privacy_sensitive_exceeds_local_window logged, cloud) and a read-only scan of the deployed workspace: the owner's real name appears in stored briefings and session history because two test mails were sent from the owner's own account; the owner's known address and login do not",
+  "timestamp_utc": "2026-11-18T01:48:00.064157+00:00"
+}

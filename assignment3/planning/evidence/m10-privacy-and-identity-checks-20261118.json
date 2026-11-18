@@ -1,0 +1,55 @@
+{
+ "schema": "a3-m10-checks-v1",
+ "title": "Privacy-window routing check and a scan of the deployed workspace for the owner's identity (read-only)",
+ "written_utc": "2026-11-18T01:47:40Z",
+ "privacy_window_T_DOC_05": {
+  "method": "two synthetic messages of about 50,000 characters in one web chat conversation; the first without a privacy marker, the second starting 'This is confidential:'",
+  "route_decisions": [
+   {
+    "utc": "2026-11-18T01:46:09.858674Z",
+    "reason": "reasoning_heavy",
+    "target": "cloud",
+    "estPromptTokens": 23418,
+    "privacy": false
+   },
+   {
+    "utc": "2026-11-18T01:46:16.132412Z",
+    "reason": "privacy_sensitive_exceeds_local_window",
+    "target": "cloud",
+    "estPromptTokens": 35983,
+    "privacy": true
+   }
+  ],
+  "reply_excerpt": "a one-sentence summary of both parts (days 1 to 459)",
+  "reading": "matches the README private-task policy: a private request whose prompt exceeds the local working window (32768 tokens) goes to the cloud and is logged as privacy_sensitive_exceeds_local_window"
+ },
+ "workspace_identity_scan_SEC_37": {
+  "method": "every file of the newest state snapshot (20261118T014630Z-d097f5, 22 files) read with read-only gcloud storage commands and searched for the owner's name, the owner's known mail address and login, and any mail address; only counts are recorded",
+  "findings": [
+   {
+    "file": "plugin-data/a3_assistant/ledger/deliveries-2026-11-15.jsonl",
+    "owner_name": 4,
+    "owner_known_address_or_login": 0
+   },
+   {
+    "file": "plugin-data/a3_assistant/ledger/deliveries-2026-11-16.jsonl",
+    "owner_name": 2,
+    "owner_known_address_or_login": 0
+   },
+   {
+    "file": "plugin-data/a3_assistant/ledger/deliveries-2026-11-17.jsonl",
+    "owner_name": 4,
+    "owner_known_address_or_login": 0
+   },
+   {
+    "file": "state.db (the Hermes session database)",
+    "owner_name": 174,
+    "owner_known_address_or_login": 0,
+    "any_mail_address": 178
+   }
+  ],
+  "cause": "two synthetic test mails in the test inbox (the M4 injection tests) were sent from the owner's own mail account, so the agent's inbox reads, the stored briefings and the session history carry the sender's real name; the content of the mails is synthetic",
+  "not_affected": "the repository and the ZIP (the synthetic-data scan of the tree finds no personal data); the state bucket is private",
+  "action": "the owner archives the two test mails before the video so that no new delivery lists them (owner item); the stored history is left unchanged, because editing the agent's state would be an operator change during grading"
+ }
+}
