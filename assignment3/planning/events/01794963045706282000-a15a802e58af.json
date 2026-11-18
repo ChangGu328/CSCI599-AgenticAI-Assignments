@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M9",
+    "previous_status": "in_progress",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m9-acceptance-20261117.json",
+      "sha256": "f9aa3cd652daf3eff6b9809bd86f78e00b53501df50a7b9ab33bddc8ced0a52d"
+    }
+  ],
+  "git_commit": "ab0c52f9ad3f51f61af6082dc5c36181dd60da5c",
+  "id": "01794963045706282000-a15a802e58af",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "M9 complete with carried clauses: window passed (48 h 4 min 8 s, all 9 rules), export 4 s after the end, performance report over 4 task types; T-SUB-05, T-DOC-04, T-PRO-08, T-PRO-13, T-DEP-12 and T-REL-08 partly met and carried (listed in the acceptance record)",
+  "timestamp_utc": "2026-11-18T00:50:45.706304+00:00"
+}
