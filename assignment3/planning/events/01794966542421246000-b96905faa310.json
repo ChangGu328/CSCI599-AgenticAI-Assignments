@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-rubric-audit-20261118.json",
+      "sha256": "76bd4f5152e012f166edb3d6efb0f82cc10a9ffe2007a46cb3ae3b6cd33aaa1c"
+    }
+  ],
+  "git_commit": "2707d8fb0e86c2032a95b4fcdc8b0d393f591308",
+  "id": "01794966542421246000-b96905faa310",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Final rubric audit of the 436 requirement rows: pass 270, exception 49 (ADR 0100 to 0102), owner 101, pending_release 14 (ZIP rows), pending_ci 2 (DOC-02, SUB-33); no row partial, not run or failing",
+  "timestamp_utc": "2026-11-18T01:49:02.421277+00:00"
+}
