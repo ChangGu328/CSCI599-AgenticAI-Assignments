@@ -13,7 +13,7 @@ extend-exclude = [".artifacts", ".venv"]
 select = ["B", "C4", "E", "F", "I", "N", "PTH", "RUF", "SIM", "UP", "W"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["workflow"]
+known-first-party = ["samples", "workflow"]
 
 [tool.mypy]
 python_version = "3.12"

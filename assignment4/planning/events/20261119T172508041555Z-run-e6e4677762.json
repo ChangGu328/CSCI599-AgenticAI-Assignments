@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "2b36921400df74a1ae7eeaee45f85f291f2cba2d"
+  },
+  "id": "20261119T172508041555Z-run-e6e4677762",
+  "kind": "run",
+  "previous": [
+    "20261119T172507663447Z-run-1f8a0d38dd"
+  ],
+  "recorded_at_utc": "2026-11-19T17:25:08.041555Z",
+  "run": {
+    "duration_seconds": 0.286,
+    "exit_code": 0,
+    "label": "mypy strict type check"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "148a749241851de54592607adfbf2e0a7b1222974d0ec87b5d5deaa746a8a9c4",
+  "summary": "Run 'mypy strict type check' exited with status 0"
+}

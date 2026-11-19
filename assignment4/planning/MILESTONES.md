@@ -51,9 +51,11 @@ Done in this work unit (evidence in the ledger):
 
 Still open before M0 can be marked complete, in this order:
 
-1. The due date, time and time zone from the course calendar (ADR 0011). This
-   is the first owner answer, before ADR 0003 is accepted: the day budget and
-   the choice between this application and the fallback depend on it.
+1. The due date, time and time zone from the course calendar (ADR 0011). The
+   owner adopted the application before giving the date (ADR 0015). The day
+   budget is replanned when the date is known; if fewer than about 17 working
+   days remain, the agent recommends the fallback application and the owner
+   decides.
 2. The owner's answers to ADR 0001 (the proposed process changes) and ADR 0016
    (what the submission archive contains). The other decisions that plan
    Section 14 marks as needed before the M0 exit were adopted by ADR 0015.

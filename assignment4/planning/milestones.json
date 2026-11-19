@@ -6,7 +6,7 @@
       "title": "Planning package and owner decisions",
       "depends_on": [],
       "exit": [
-        "The due date, time and time zone are recorded from the course calendar; this is the first owner answer, before ADR 0003 is accepted",
+        "The due date, time and time zone are recorded from the course calendar (ADR 0011), and the day budget is replanned from them; if fewer than about 17 working days remain, the fallback rule of ADR 0015 is applied by a new decision record",
         "The owner has answered every decision that Section 14 of the implementation plan marks as needed before the M0 exit, each in a new decision record",
         "TEST_PLAN.md and SUBMISSION_CHECKLIST.md exist and `workflow.py trace` reports no gap",
         "The design-gate record lists the neighbouring samples and tutorials and the structural differences, and a paper storyboard timed with narration shows that the claim list fits the video",

@@ -101,6 +101,15 @@ BINARY_SUFFIXES = frozenset(
     }
 )
 
+# The one line that may hold a character outside ASCII (ADR 0010): an attribution
+# comment written as the handout prints it, "Adapted from <URL> <long dash>
+# <rationale>", with U+2014 between the source URL and the rationale. The dash
+# is built at run time so that this file stays ASCII.
+ATTRIBUTION_DASH = chr(0x2014)
+ATTRIBUTION_LINE = re.compile(
+    r"(?<![0-9A-Za-z])Adapted from https?://[!-~]+ " + ATTRIBUTION_DASH + r" [!-~][ -~]*$", re.ASCII
+)
+
 # Directories that never hold reviewed content. They are skipped when the
 # assignment is not inside a Git work tree; inside one, the ignore rules decide.
 SKIP_DIRECTORIES = frozenset(
@@ -958,17 +967,44 @@ def rule_json(tree: Tree) -> list[Finding]:
     return findings
 
 
+def is_attribution_line(raw: bytes) -> bool:
+    """True for a line whose only character outside ASCII is the long dash of an attribution comment.
+
+    The line must read "Adapted from <http or https URL> <long dash> <rationale>"
+    from the word Adapted to its end, whatever comment marker stands before it.
+    """
+    try:
+        line = raw.decode("utf-8").removesuffix("\r")
+    except UnicodeDecodeError:
+        return False
+    outside = [character for character in line if not character.isascii()]
+    return outside == [ATTRIBUTION_DASH] and ATTRIBUTION_LINE.search(line) is not None
+
+
+def first_non_ascii_line(data: bytes) -> int | None:
+    """The number of the first line that holds a byte outside ASCII and is not an attribution line."""
+    if data.isascii():
+        return None
+    for number, raw in enumerate(data.split(b"\n"), start=1):
+        if not raw.isascii() and not is_attribution_line(raw):
+            return number
+    return None
+
+
 def rule_ascii(tree: Tree) -> list[Finding]:
-    """Paths are ASCII for every file; content is ASCII for every file that is not binary."""
+    """Paths are ASCII for every file; content is ASCII for every file that is not binary.
+
+    One kind of line is exempt (ADR 0010): an attribution comment in the format
+    the handout prints, whose long dash is the only character outside ASCII.
+    """
     findings = [
         Finding("ascii", relative, "the path is not ASCII") for relative in tree.files if not relative.isascii()
     ]
     texts = [relative for relative in tree.files if not is_binary(relative)]
     for relative, data in _contents(tree, "ascii", texts, findings):
-        if data.isascii():
-            continue
-        line = 1 + data[: next(index for index, byte in enumerate(data) if byte > 127)].count(b"\n")
-        findings.append(Finding("ascii", relative, f"non-ASCII byte on line {line}"))
+        line = first_non_ascii_line(data)
+        if line is not None:
+            findings.append(Finding("ascii", relative, f"non-ASCII byte on line {line}"))
     return findings
 
 

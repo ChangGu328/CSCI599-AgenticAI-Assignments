@@ -3,8 +3,8 @@
 Standard library only. Every test builds its own small directory tree, so the
 tests do not depend on the state of the real planning directory. A test that
 needs Git creates a throwaway repository and is skipped when Git is missing.
-Credential-shaped samples are assembled at run time so that no file in the
-repository, and no compiled bytecode, contains a string that looks like one.
+Credential-shaped samples come from tests/samples.py, which assembles them at
+run time.
 """
 
 from __future__ import annotations
@@ -27,8 +27,10 @@ from unittest import mock
 
 ASSIGNMENT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ASSIGNMENT_ROOT / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import workflow  # noqa: E402
+from samples import credential_samples, literal_credential_urls, template_urls  # noqa: E402
 
 MILESTONES = {
     "schema": workflow.MILESTONE_SCHEMA,
@@ -38,65 +40,8 @@ MILESTONES = {
     ],
 }
 
-FILLER = "Ab3dE6gH9jK2mN5pQ8sT1vW4yZ7cF0hJ3lM6nR9tU2wX5zA8bD1eG4iK7mP0q"
 ZERO_DIGEST = "0" * 64
 ABSENT = object()
-
-
-def url(scheme: str, user: str, password: str, rest: str) -> str:
-    """A URL with a user part and a password part, assembled at run time."""
-    return "".join([scheme, ":", "//", user, ":", password, "@", rest])
-
-
-def credential_samples() -> dict[str, str]:
-    """One synthetic sample per secret pattern, keyed by the pattern name."""
-    return {
-        "openai-or-anthropic-style key": "".join(["sk", "-", FILLER[:32]]),
-        "google api key": "".join(["AI", "za", FILLER[:35]]),
-        "nvidia api key": "".join(["nvapi", "-", FILLER[:30]]),
-        "tavily api key": "".join(["tvly", "-", FILLER[:24]]),
-        "langsmith api key": "".join(["lsv2", "_pt_", FILLER[:32]]),
-        "github token": "".join(["gh", "p_", FILLER[:36]]),
-        "hugging face token": "".join(["hf", "_", FILLER[:34]]),
-        "slack token": "".join(["xox", "b-", "1234567890", "-", "abcdefghij"]),
-        "telegram bot token": "".join(["123456789", ":", FILLER[:35]]),
-        "google oauth client secret": "".join(["GOCSPX", "-", FILLER[:28]]),
-        "google refresh token": "".join(["1/", "/", FILLER[:40]]),
-        "aws access key id": "".join(["AKIA", "ABCDEFGHIJKLMNOP"]),
-        "tailscale key": "".join(["tskey", "-", "auth-", FILLER[:24]]),
-        "private key block": "".join(["-----BEGIN ", "RSA PRIVATE KEY", "-----"]),
-        "url with embedded credentials": url("https", "user", "hunter2", "example.com/x"),
-    }
-
-
-def template_urls() -> list[str]:
-    """URLs whose password part is a template, a placeholder or a mask, not a credential."""
-    return [
-        url("postgresql", "${POSTGRES_USER}", "${POSTGRES_PASSWORD}", "db:5432/desk"),
-        url("postgresql+psycopg", "{user}", "{password}", "{host}/{name}"),
-        url("postgresql", "{settings.user}", "{settings.password}", "localhost/desk"),
-        url("postgresql", "USER", "PASSWORD", "HOST/DB"),
-        url("postgresql", "user", "password", "localhost:5432/app"),
-        url("postgresql", "desk", "Password", "db/desk"),
-        url("postgresql", "desk", "***", "db:5432/desk"),
-        url("https", "user", "<password>", "example.com/x"),
-        url("mysql", "%s", "%s", "%s/%s"),
-        url("amqp", "guest", "%(password)s", "broker:5672"),
-        url("redis", "default", "REDACTED", "cache:6379/0"),
-        url("redis", "default", "redacted", "cache:6379/0"),
-    ]
-
-
-def literal_credential_urls() -> list[str]:
-    """URLs that carry a literal password, including shapes that only resemble a placeholder."""
-    return [
-        url("https", "user", "hunter2", "example.com/x"),
-        url("postgresql", "desk", "s3cr3tvalue", "db:5432/desk"),
-        url("postgresql", "desk", "passwordABC", "db/desk"),
-        url("postgresql", "desk", "redacted1", "db/desk"),
-        url("redis", "default", "$tr0ng", "cache:6379"),
-        url("https", "{user}", "hunter2", "example.com"),
-    ]
 
 
 def decision_text(number: str, status: str = "proposed", *header: str) -> str:
@@ -1313,6 +1258,69 @@ class HygieneTests(TreeCase):
         code, out = self.check_output()
         self.assertEqual(code, 1)
         self.assertIn("docs/note.md: non-ASCII byte on line 2", out)
+
+    def test_an_attribution_line_may_hold_the_long_dash_of_the_handout_format(self) -> None:
+        dash = chr(0x2014)
+        body = f"Adapted from https://example.com/docs/page#part {dash} the retry loop follows this example"
+        lines = {
+            "src/app/retry.py": f"def retry() -> None:\n    # {body}\n    return None\n",
+            "src/app/schema.sql": f"-- {body}\nSELECT 1;\n",
+            "src/app/static/app.js": f"// {body}\n",
+            "src/app/static/app.css": f"/* {body} */\n",
+            "src/app/templates/page.html": f"<!-- {body} -->\n",
+            "PROCESS_LOG.md": f"| `src/app/retry.py` | `# {body}` |\n",
+            "docs/windows.py": f"# {body}\r\nvalue = 1\r\n",
+            "docs/last.py": f"# {body}",
+        }
+        self.assertTrue(workflow.is_attribution_line(f"# {body}".encode()))
+        for relative, text in lines.items():
+            with self.subTest(relative):
+                self.assertFalse(text.isascii())
+                self.assertIsNone(workflow.first_non_ascii_line(text.encode("utf-8")))
+                path = self.write(relative, text)
+                code, out = self.check_output()
+                self.assertEqual(code, 0, out)
+                path.unlink()
+
+    def test_no_other_line_may_hold_a_character_outside_ascii(self) -> None:
+        dash, short_dash, accent = chr(0x2014), chr(0x2013), chr(0xE9)
+        source = "https://example.com/docs"
+        refused = {
+            "a hyphen-like dash of another kind": f"# Adapted from {source} {short_dash} the retry loop",
+            "a second long dash": f"# Adapted from {source} {dash} the retry loop {dash} and more",
+            "a long dash before the format": f"# note {dash} Adapted from {source} {dash} the retry loop",
+            "a rationale that is not ASCII": f"# Adapted from {source} {dash} the caf{accent} loop",
+            "a marker that is not ASCII": f"{accent} Adapted from {source} {dash} the retry loop",
+            "no rationale": f"# Adapted from {source} {dash} ",
+            "no source address": f"# Adapted from the documentation {dash} the retry loop",
+            "another scheme": f"# Adapted from ftp://example.com/docs {dash} the retry loop",
+            "no space before the dash": f"# Adapted from {source}{dash} the retry loop",
+            "no space after the dash": f"# Adapted from {source} {dash}the retry loop",
+            "the dash without the format": f"# The loop {dash} adapted from {source}",
+            "a word that only ends like the format": f"# ReAdapted from {source} {dash} the retry loop",
+            "another letter case": f"# adapted from {source} {dash} the retry loop",
+            "a tab inside the rationale": f"# Adapted from {source} {dash} the\tretry loop",
+        }
+        for label, line in refused.items():
+            with self.subTest(label):
+                self.assertFalse(workflow.is_attribution_line(line.encode("utf-8")))
+                path = self.write("src/app/retry.py", f"first = 1\n{line}\n")
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                self.assertIn("src/app/retry.py: non-ASCII byte on line 2", out)
+                path.unlink()
+        self.assertFalse(workflow.is_attribution_line(b"# Adapted from https://example.com/docs \xe2\x80 the loop"))
+        self.assertFalse(workflow.is_attribution_line(b"# Adapted from https://example.com/docs \xff the loop"))
+
+    def test_the_line_after_an_attribution_line_is_still_judged(self) -> None:
+        dash = chr(0x2014)
+        text = f"# Adapted from https://example.com/docs {dash} the retry loop\nvalue = 1\nlabel = 'a {dash} b'\n"
+        self.write("src/app/retry.py", text)
+        self.assertEqual(workflow.first_non_ascii_line(text.encode("utf-8")), 3)
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("src/app/retry.py: non-ASCII byte on line 3", out)
+        self.assertNotIn("line 1", out)
 
     def test_a_path_that_is_not_ascii_is_reported_in_ascii(self) -> None:
         names = {"text": "caf" + chr(0xE9) + ".md", "binary": "shot" + chr(0x202F) + "PM.png"}

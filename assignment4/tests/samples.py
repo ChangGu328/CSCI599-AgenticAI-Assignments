@@ -1,0 +1,66 @@
+"""Synthetic credential-shaped samples for the tests. Standard library only.
+
+Every sample is assembled at run time, so that no file in the repository, and
+no compiled bytecode, contains a string that looks like a credential. None of
+them is or ever was a working credential.
+"""
+
+from __future__ import annotations
+
+FILLER = "Ab3dE6gH9jK2mN5pQ8sT1vW4yZ7cF0hJ3lM6nR9tU2wX5zA8bD1eG4iK7mP0q"
+
+
+def url(scheme: str, user: str, password: str, rest: str) -> str:
+    """A URL with a user part and a password part, assembled at run time."""
+    return "".join([scheme, ":", "//", user, ":", password, "@", rest])
+
+
+def credential_samples() -> dict[str, str]:
+    """One synthetic sample per secret pattern, keyed by the pattern name."""
+    return {
+        "openai-or-anthropic-style key": "".join(["sk", "-", FILLER[:32]]),
+        "google api key": "".join(["AI", "za", FILLER[:35]]),
+        "nvidia api key": "".join(["nvapi", "-", FILLER[:30]]),
+        "tavily api key": "".join(["tvly", "-", FILLER[:24]]),
+        "langsmith api key": "".join(["lsv2", "_pt_", FILLER[:32]]),
+        "github token": "".join(["gh", "p_", FILLER[:36]]),
+        "hugging face token": "".join(["hf", "_", FILLER[:34]]),
+        "slack token": "".join(["xox", "b-", "1234567890", "-", "abcdefghij"]),
+        "telegram bot token": "".join(["123456789", ":", FILLER[:35]]),
+        "google oauth client secret": "".join(["GOCSPX", "-", FILLER[:28]]),
+        "google refresh token": "".join(["1/", "/", FILLER[:40]]),
+        "aws access key id": "".join(["AKIA", "ABCDEFGHIJKLMNOP"]),
+        "tailscale key": "".join(["tskey", "-", "auth-", FILLER[:24]]),
+        "private key block": "".join(["-----BEGIN ", "RSA PRIVATE KEY", "-----"]),
+        "url with embedded credentials": url("https", "user", "hunter2", "example.com/x"),
+    }
+
+
+def template_urls() -> list[str]:
+    """URLs whose password part is a template, a placeholder or a mask, not a credential."""
+    return [
+        url("postgresql", "${POSTGRES_USER}", "${POSTGRES_PASSWORD}", "db:5432/desk"),
+        url("postgresql+psycopg", "{user}", "{password}", "{host}/{name}"),
+        url("postgresql", "{settings.user}", "{settings.password}", "localhost/desk"),
+        url("postgresql", "USER", "PASSWORD", "HOST/DB"),
+        url("postgresql", "user", "password", "localhost:5432/app"),
+        url("postgresql", "desk", "Password", "db/desk"),
+        url("postgresql", "desk", "***", "db:5432/desk"),
+        url("https", "user", "<password>", "example.com/x"),
+        url("mysql", "%s", "%s", "%s/%s"),
+        url("amqp", "guest", "%(password)s", "broker:5672"),
+        url("redis", "default", "REDACTED", "cache:6379/0"),
+        url("redis", "default", "redacted", "cache:6379/0"),
+    ]
+
+
+def literal_credential_urls() -> list[str]:
+    """URLs that carry a literal password, including shapes that only resemble a placeholder."""
+    return [
+        url("https", "user", "hunter2", "example.com/x"),
+        url("postgresql", "desk", "s3cr3tvalue", "db:5432/desk"),
+        url("postgresql", "desk", "passwordABC", "db/desk"),
+        url("postgresql", "desk", "redacted1", "db/desk"),
+        url("redis", "default", "$tr0ng", "cache:6379"),
+        url("https", "{user}", "hunter2", "example.com"),
+    ]

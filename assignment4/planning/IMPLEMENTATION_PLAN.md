@@ -522,13 +522,17 @@ corpus and a minimal agent, so they form the thin-slice gate at the end of M3.
 
 ## 14. Owner decisions and prerequisites
 
-Decisions (each has a decision record with the risks). The due date is the
-first answer, before ADR 0003 is accepted.
+Decisions (each has a decision record with the risks). State on 2026-11-19:
+ADR 0015 accepted records 0002 to 0014 as a group, before the due date was
+known; what each of them still needs from the owner is listed there. Still
+open: the due date facts (ADR 0011, the first answer needed), ADR 0001 and
+ADR 0016. The column "Needed before" keeps the milestone by which each
+decision had to be made.
 
 | Decision | Record | Needed before |
 | --- | --- | --- |
 | Due date, time, time zone, late rule, any new course document | ADR 0011 | First answer; M0 exit |
-| Accept or change the application | ADR 0003 | M0 exit, after the due date |
+| Accept or change the application | ADR 0003 | M0 exit |
 | Accept the claim list, the claim rule and the cut order | ADR 0004 | M0 exit |
 | Accept the architecture and the single PostgreSQL store | ADR 0005, 0007 | M0 exit |
 | Identity and authentication on every edge | ADR 0014 | M0 exit |

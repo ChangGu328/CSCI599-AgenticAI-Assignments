@@ -1,0 +1,108 @@
+# Secret-scanner configuration for CSCI 599 Assignment 4.
+#
+# gitleaks-version: 8.30.1
+#
+# The version above is the pin. tests/test_secret_scan.py reads it, refuses a
+# scan by any other version, and keeps this file and SECRET_PATTERNS in
+# scripts/workflow.py in step: one rule here per pattern there, with the same
+# name and the same expression. The test also feeds one synthetic sample per
+# pattern to both scanners.
+#
+# The scanner's built-in rules stay enabled. The rules below add the shapes
+# that the ledger guards, so that a scan of the history before a push finds at
+# least what the ledger's own check finds in the working tree.
+
+title = "CSCI 599 Assignment 4"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "a4-openai-or-anthropic-style-key"
+description = "openai-or-anthropic-style key"
+regex = '''\bsk-(?:proj-|svcacct-|ant-)?[A-Za-z0-9_-]{20,}'''
+
+[[rules]]
+id = "a4-google-api-key"
+description = "google api key"
+regex = '''\bAIza[0-9A-Za-z_-]{35}\b'''
+
+[[rules]]
+id = "a4-nvidia-api-key"
+description = "nvidia api key"
+regex = '''\bnvapi-[A-Za-z0-9_-]{20,}'''
+
+[[rules]]
+id = "a4-tavily-api-key"
+description = "tavily api key"
+regex = '''\btvly-[A-Za-z0-9_-]{16,}'''
+
+[[rules]]
+id = "a4-langsmith-api-key"
+description = "langsmith api key"
+regex = '''\blsv2_(?:pt|sk)_[A-Za-z0-9_]{20,}'''
+
+[[rules]]
+id = "a4-github-token"
+description = "github token"
+regex = '''\b(?:gh[oprsu]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})'''
+
+[[rules]]
+id = "a4-hugging-face-token"
+description = "hugging face token"
+regex = '''\bhf_[A-Za-z0-9]{30,}\b'''
+
+[[rules]]
+id = "a4-slack-token"
+description = "slack token"
+regex = '''\bxox[abprs]-[A-Za-z0-9-]{10,}'''
+
+[[rules]]
+id = "a4-telegram-bot-token"
+description = "telegram bot token"
+regex = '''\b\d{8,10}:[A-Za-z0-9_-]{35}\b'''
+
+[[rules]]
+id = "a4-google-oauth-client-secret"
+description = "google oauth client secret"
+regex = '''\bGOCSPX-[A-Za-z0-9_-]{20,}'''
+
+[[rules]]
+id = "a4-google-refresh-token"
+description = "google refresh token"
+regex = '''\b1//[0-9A-Za-z_-]{30,}'''
+
+[[rules]]
+id = "a4-aws-access-key-id"
+description = "aws access key id"
+regex = '''\bAKIA[0-9A-Z]{16}\b'''
+
+[[rules]]
+id = "a4-tailscale-key"
+description = "tailscale key"
+regex = '''\btskey-[A-Za-z0-9-]{20,}'''
+
+[[rules]]
+id = "a4-private-key-block"
+description = "private key block"
+regex = '''-----BEGIN [A-Z ]*PRIVATE KEY-----'''
+
+# The ledger writes this pattern with a lookahead that skips a template or a
+# masked value. The scanner's expression language has no lookahead, so the
+# password part is captured as the secret and the same exceptions are written
+# as an allowlist on it: a password part that starts with "{", "<", "%", "*"
+# or "${", or that is the word PASSWORD or REDACTED in any letter case.
+[[rules]]
+id = "a4-url-with-embedded-credentials"
+description = "url with embedded credentials"
+regex = '''\b[a-z][a-z0-9+.-]*://[^/\s:@]+:([^/\s:@]+)@'''
+secretGroup = 1
+
+    [[rules.allowlists]]
+    description = "a template or a masked value is not a credential"
+    regexTarget = "secret"
+    regexes = [
+        '''^[{<%*]''',
+        '''^\$\{''',
+        '''(?i)^(?:password|redacted)$''',
+    ]

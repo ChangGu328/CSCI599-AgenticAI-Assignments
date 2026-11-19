@@ -148,6 +148,9 @@ is an obligation with the milestone that must deliver it.
   a grep character class. In Python source that needs a non-ASCII character at
   run time, build it with `chr()`; a formatter can rewrite escapes into literal
   characters. Binary deliverables (slides, PDF, video, images) are exempt.
+  One kind of line is exempt (ADR 0010): an attribution comment in the
+  handout's printed format, whose long dash is the only character outside
+  ASCII (see Academic integrity).
 - Never copy a Chinese prompt into the repository. Record a labeled faithful
   English translation and keep the agent's interpretation apart from the
   owner's words.
@@ -308,19 +311,35 @@ uvx mypy
   dependencies of the milestone must be complete and `trace` must report no
   gap. A waived check is not a passed check. `planning/README.md` has an
   example.
-- The foundation tests in `tests/test_workflow.py` use only the standard
-  library. The linter, the formatter and the type checker are configured in
-  `pyproject.toml` and run now through `uvx`, unpinned until the lock file
-  exists in M1; a run that serves as evidence is recorded with
-  `workflow.py run`. Application tests are added with the application and are
-  listed here when they exist.
+- The foundation tests in `tests/` use only the standard library. The linter,
+  the formatter and the type checker are configured in `pyproject.toml` and
+  run now through `uvx`, unpinned until the lock file exists in M1; a run that
+  serves as evidence is recorded with `workflow.py run`. Application tests are
+  added with the application and are listed here when they exist.
 - Ordinary tests never call a paid provider or the network. Live checks run
   only in the milestone that needs them, with bounded calls and a fresh
   evidence path.
 - Before every push, scan the staged content and the Assignment 4 history with
-  a version-pinned secret scanner, and gate the push on its exit status. A
-  finding needs review, not blind suppression; a matched value never goes into
-  chat, an issue or evidence.
+  the version-pinned secret scanner, and gate the push on the exit status. The
+  configuration is `.gitleaks.toml`; it names the pinned version and mirrors
+  the ledger's patterns, and `tests/test_secret_scan.py` keeps the two in
+  step. From this directory, inside the Git checkout:
+
+  ```sh
+  test "$(gitleaks version)" = "8.30.1" \
+    && gitleaks git --config .gitleaks.toml --no-banner --redact=100 --ignore-gitleaks-allow --exit-code 1 --pre-commit --staged .. \
+    && gitleaks git --config .gitleaks.toml --no-banner --redact=100 --ignore-gitleaks-allow --exit-code 1 --log-opts="--all -- assignment4" ..
+  ```
+
+  A plain copy of the directory has no history; scan its files with
+  `gitleaks dir --config .gitleaks.toml --no-banner --redact=100 --ignore-gitleaks-allow --exit-code 1 .`.
+  Do not pipe these commands into another program: the exit status must be
+  the scanner's. A finding needs review, not blind suppression; a matched
+  value never goes into chat, an issue or evidence.
+- `tests/test_secret_scan.py` runs the scanner on synthetic samples only. It is
+  skipped when the scanner is missing or is not the pinned version; with
+  `A4_REQUIRE_SECRET_SCANNER=1` either case is a failure. Set that variable
+  wherever the result is used as evidence.
 
 ## Secret handling
 
@@ -364,11 +383,17 @@ uvx mypy
   is listed in `PROCESS_LOG.md`:
 
   ```text
-  # Adapted from <source URL> - <one-line rationale>
+  # Adapted from <source URL> <dash> <one-line rationale>
   ```
 
-  The handout prints the separator as an em dash. Whether the repository writes
-  it as an ASCII hyphen is the owner's decision (ADR 0010, proposed).
+  `<dash>` stands for the long dash the handout prints there, the character
+  U+2014 with one space on each side. Write that character, not a hyphen (ADR
+  0010, option A, adopted by ADR 0015). The source is a full `http` or `https`
+  address and the rationale is one line of ASCII. The comment marker is the
+  one of the file's language. This is the only line on which
+  `scripts/workflow.py check` accepts a character outside ASCII, and it accepts
+  that one character only. The target is zero such lines: write code that
+  needs none, because every line also costs words in the process log.
 - Model-written code needs no source attribution, but its use is disclosed in
   the process log.
 - `PROCESS_LOG.md` is the owner's own account in 200 to 300 words: AI tools
