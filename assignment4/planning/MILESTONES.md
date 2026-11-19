@@ -1,6 +1,7 @@
 # Milestones
 
-Status: proposal, written 2026-11-19 in M0. The definitions are in
+Status: written 2026-11-19 in M0; the owner adopted the plan the same day (ADR
+0015). The definitions are in
 `milestones.json`; the generated state is in `STATUS.md`. The exit checks of a
 milestone are the rows of `TEST_PLAN.md` whose `Milestone` cell names it. That
 file is not written yet; it is written before M0 is marked complete. The prose
@@ -53,8 +54,9 @@ Still open before M0 can be marked complete, in this order:
 1. The due date, time and time zone from the course calendar (ADR 0011). This
    is the first owner answer, before ADR 0003 is accepted: the day budget and
    the choice between this application and the fallback depend on it.
-2. The owner's answers to the decisions that plan Section 14 marks as needed
-   before the M0 exit, recorded as new decision records.
+2. The owner's answers to ADR 0001 (the proposed process changes) and ADR 0016
+   (what the submission archive contains). The other decisions that plan
+   Section 14 marks as needed before the M0 exit were adopted by ADR 0015.
 3. The "Academic Integrity template" the handout refers to, located by the
    owner (ADR 0013).
 4. `TEST_PLAN.md`, not written yet: at least one check for every applicable
@@ -68,8 +70,9 @@ Still open before M0 can be marked complete, in this order:
    before features are built.
 7. A version-pinned secret-scanner configuration that mirrors the ledger's
    patterns, with a test that feeds one synthetic sample per pattern to both.
-8. If the owner approves the root change: the workflow file and the two root
-   pointers, on their own branch and pull request (ADR 0009).
+8. The workflow file and the two root pointers, on their own branch (ADR 0009,
+   adopted by ADR 0015). The push, the pull request and the merge each need the
+   owner's word.
 
 ## M1: Risk spikes with numeric gates
 

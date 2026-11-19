@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0015-owner-adopts-the-recommended-plan.md",
+      "sha256": "bb0810c7ce6be4b0bda575898abb590767d83a996c0d66471a71a1be7fddf9cb"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "bbc7420c63f1cb654a35d1562516462eeaa5429a"
+  },
+  "id": "20261119T170810263291Z-decision-c4c1c7295c",
+  "kind": "decision",
+  "previous": [
+    "20261119T170810125279Z-prompt-a82ae2fc5e"
+  ],
+  "recorded_at_utc": "2026-11-19T17:08:10.263291Z",
+  "schema": "a4-ledger/1",
+  "seal": "ff05368f71440bafd7a377a6ddb61d17a037ecb777778358817661c17a244c57",
+  "summary": "ADR 0015 recorded with status accepted: the owner adopts the recommended plan; it accepts ADR 0002 to 0014"
+}

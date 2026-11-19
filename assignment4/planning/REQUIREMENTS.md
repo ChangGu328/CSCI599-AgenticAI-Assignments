@@ -8,8 +8,8 @@ Every clause of the Assignment 4 handout that a grader can apply, one row per di
   handout text; six consolidators merged restatements into the rows below; a script confirmed that every
   extracted clause that states an obligation is covered by a row and that every anchor quote is verbatim.
   The mapping from rows to extracted clauses is in `evidence/m0-requirement-sources-20261119.json`.
-- The `Applies` column reflects decisions that are still proposals (ADR 0004, 0005, 0007, 0008, 0013).
-  If the owner decides otherwise, the affected rows change with the superseding decision record.
+- The `Applies` column reflects ADR 0004, 0005, 0007, 0008 and 0013, which the owner adopted as a group
+  (ADR 0015). If a later decision supersedes one of them, the affected rows change with that record.
 - Where the handout states one obligation in several places with different wording, the row takes the
   strictest reading and lists every page.
 - A clause that bears on two surfaces (for example the video and the README map) has a row in each area, so

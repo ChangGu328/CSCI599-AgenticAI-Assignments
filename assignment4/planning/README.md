@@ -31,19 +31,21 @@ or replaced only by a later record (see Record formats).
 | ADR | Decision | Status |
 | --- | --- | --- |
 | [0001](decisions/0001-workflow-of-earlier-assignments-carried-as-process.md) | The workflow of Assignments 1 to 3 is carried over as a process | proposed; the instruction is the owner's, the list of changes awaits the owner |
-| [0002](decisions/0002-no-file-from-earlier-assignments.md) | No application file from an earlier assignment enters Assignment 4 | proposed; followed so far, with one stated exception |
-| [0003](decisions/0003-application-accounts-payable-exception-desk.md) | Application: an accounts-payable exception desk | proposed; decided after the due date is known |
-| [0004](decisions/0004-claimed-advanced-features-and-the-claim-rule.md) | Claimed advanced features, the claim rule and the cut order | proposed |
-| [0005](decisions/0005-architecture-services-frameworks-and-boundaries.md) | Architecture: services, frameworks and trust boundaries | proposed; spike items are assumptions until M1 |
-| [0006](decisions/0006-model-access-and-the-course-priority-order.md) | Model access and the course priority order | proposed; the primary model is chosen by the M1 bake-off |
-| [0007](decisions/0007-deployment-topology-and-persistence.md) | Deployment topology and persistence | proposed |
-| [0008](decisions/0008-safety-subsystem-and-evaluation-method.md) | Safety subsystem and evaluation method | proposed |
-| [0009](decisions/0009-continuous-integration-for-assignment-4.md) | Continuous integration for Assignment 4 | proposed; a root change |
-| [0010](decisions/0010-attribution-separator-and-ascii-rule.md) | Attribution separator and the ASCII rule | proposed; two options |
-| [0011](decisions/0011-due-date-grace-days-and-full-marks-priority.md) | Due date, grace days and the full-marks priority | open; needs facts from the owner; the first answer |
-| [0012](decisions/0012-review-intensity.md) | Review intensity | open |
-| [0013](decisions/0013-individual-submission-and-process-log-authorship.md) | Individual submission and process-log authorship | open; individual submission assumed |
-| [0014](decisions/0014-identity-and-authentication-on-every-edge.md) | Identity and authentication on every edge | proposed |
+| [0002](decisions/0002-no-file-from-earlier-assignments.md) | No application file from an earlier assignment enters Assignment 4 | accepted by ADR 0015 |
+| [0003](decisions/0003-application-accounts-payable-exception-desk.md) | Application: an accounts-payable exception desk | accepted by ADR 0015 |
+| [0004](decisions/0004-claimed-advanced-features-and-the-claim-rule.md) | Claimed advanced features, the claim rule and the cut order | accepted by ADR 0015 |
+| [0005](decisions/0005-architecture-services-frameworks-and-boundaries.md) | Architecture: services, frameworks and trust boundaries | accepted by ADR 0015; spike items are assumptions until M1 |
+| [0006](decisions/0006-model-access-and-the-course-priority-order.md) | Model access and the course priority order | accepted by ADR 0015; the primary model is chosen by the M1 bake-off |
+| [0007](decisions/0007-deployment-topology-and-persistence.md) | Deployment topology and persistence | accepted by ADR 0015 |
+| [0008](decisions/0008-safety-subsystem-and-evaluation-method.md) | Safety subsystem and evaluation method | accepted by ADR 0015 |
+| [0009](decisions/0009-continuous-integration-for-assignment-4.md) | Continuous integration for Assignment 4 | accepted by ADR 0015 |
+| [0010](decisions/0010-attribution-separator-and-ascii-rule.md) | Attribution separator and the ASCII rule | accepted by ADR 0015 |
+| [0011](decisions/0011-due-date-grace-days-and-full-marks-priority.md) | Due date, grace days and the full-marks priority | accepted by ADR 0015; the due date is still missing |
+| [0012](decisions/0012-review-intensity.md) | Review intensity | accepted by ADR 0015 |
+| [0013](decisions/0013-individual-submission-and-process-log-authorship.md) | Individual submission and process-log authorship | accepted by ADR 0015; individual submission adopted by a general approval |
+| [0014](decisions/0014-identity-and-authentication-on-every-edge.md) | Identity and authentication on every edge | accepted by ADR 0015 |
+| [0015](decisions/0015-owner-adopts-the-recommended-plan.md) | The owner adopts the recommended plan (accepts ADR 0002 to 0014) | accepted; owner decision |
+| [0016](decisions/0016-submission-archive-contents.md) | What the submission archive contains | proposed |
 
 ## Routine commands
 

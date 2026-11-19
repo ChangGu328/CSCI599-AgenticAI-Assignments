@@ -11,11 +11,11 @@ ledger. No application code exists yet, so this README has no setup, run or
 deployment instructions and no Capability-to-Code Map; they are written with
 the application and are requirements `SRC-*` in the register.
 
-The application design is a proposal until the owner accepts it. The proposal
-and the open decisions are in `planning/IMPLEMENTATION_PLAN.md` and
-`planning/decisions/`.
+The owner accepted the application design on 2026-11-19 (decision record
+0015). The plan and the decisions that are still open are in
+`planning/IMPLEMENTATION_PLAN.md` and `planning/decisions/`.
 
-Proposed application: an accounts-payable exception desk. An agent investigates
+The application: an accounts-payable exception desk. An agent investigates
 supplier-invoice exceptions with a verified plan and cited contract clauses
 and can never pay: a separate service that runs no model executes a payment
 only after a controller's approval. Settling discrepancies with vendor agents

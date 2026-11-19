@@ -1,9 +1,10 @@
 # Implementation Plan
 
-Status: proposal, written 2026-11-19 in M0 and revised the same day after a
-review of the package. Nothing in this plan is built. The application, the
+Status: written 2026-11-19 in M0 and revised the same day after a review of the
+package. Nothing in this plan is built. The owner adopted the application, the
 feature list, the store, the model route, the deployment and the identity
-scheme are proposals (ADR 0003 to 0008 and 0014) until the owner accepts them.
+scheme as a group on 2026-11-19 (ADR 0015 accepts ADR 0002 to 0014). Still
+open: the due date, ADR 0001 and ADR 0016.
 A statement about a library, a protocol or a cloud service is an assumption
 until the spike named in Section 13 has verified it by running code.
 

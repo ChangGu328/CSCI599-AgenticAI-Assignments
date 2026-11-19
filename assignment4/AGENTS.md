@@ -13,15 +13,16 @@ needed for its normal commands.
   from the handout's menu of seven, a safety subsystem, an evaluation subsystem
   and five deliverables (source with README, demo video, technical
   presentation, evaluation report, process log). It is 35% of the course grade.
-- Current stage: M0, planning. No application code exists. The application, its
-  features, its framework, its model provider and its deployment path are
-  proposals in `planning/decisions/` until the owner accepts them. Every
+- Current stage: M0, planning. No application code exists. The owner adopted
+  decisions 0002 to 0014 as a group (ADR 0015); the due date is still missing,
+  ADR 0001 and ADR 0016 still await the owner, and no cloud resource, paid
+  call, push, pull request or merge is authorized by that adoption. Every
   document labels a proposal as a proposal.
-- Proposed application (ADR 0003, not yet accepted): an accounts-payable
+- The application (ADR 0003, accepted by ADR 0015): an accounts-payable
   exception desk. An agent service investigates invoice exceptions and cannot
   pay; a second service that runs no model holds the approval forms and the
   only code that inserts payments; vendor agents are reached over A2A; one
-  PostgreSQL database is the system of record. Proposed claim list (ADR 0004),
+  PostgreSQL database is the system of record. Claim list (ADR 0004),
   in the handout's names: Multi-step planning with self-correction,
   Human-in-the-loop approval workflows, Agentic RAG with iterative retrieval
   and Long-term memory with cross-session persistence, with Multi-agent
