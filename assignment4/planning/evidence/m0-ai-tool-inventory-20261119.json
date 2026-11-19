@@ -1,0 +1,35 @@
+{
+ "schema": "a4-ai-tool-inventory/1",
+ "recorded_at_utc": "2026-11-19T20:17:15Z",
+ "purpose": "The inventory of AI tools and models used in Assignment 4, kept in the ledger from M0 so that the AI-tools section of PROCESS_LOG.md is built from records (ADR 0017, item 12). A new tool or model gets a new inventory file in the work unit of its first use.",
+ "entries": [
+  {
+   "tool": "Claude Code, the coding agent in the Code tab of the Claude desktop application",
+   "model": "Claude Fable 5.2",
+   "first_used_utc": "2026-11-19T07:09:19Z",
+   "first_use_basis": "Capture time of the first prompt record of Assignment 4 (planning/prompts/2026-11-19T070919Z-start-a4-read-handout-plan-first.md); the work started minutes before it and no earlier record exists.",
+   "last_used_utc": "2026-11-19T18:02:18Z",
+   "last_use_basis": "First clock reading after the owner switched the model (planning/prompts/2026-11-19T180308Z-switch-agent-model-and-try-again.md).",
+   "commits": [
+    "bbc7420",
+    "2b36921",
+    "f8b4f63"
+   ],
+   "used_for": "Reading the handout; the requirement register, the plan, the milestones, the decision records 0001 to 0016 and the prompt records; the ledger tool and its tests; the secret-scanner configuration and its test; the agents of the M0 workflows (research, concept panel, review and verification, and four of the six design-gate neighbour searches)."
+  },
+  {
+   "tool": "Claude Code, the coding agent in the Code tab of the Claude desktop application",
+   "model": "Claude Opus 5.5",
+   "first_used_utc": "2026-11-19T18:02:18Z",
+   "first_use_basis": "The owner switched the model with the application's model command before this clock reading; the switch itself has no recorded time (prompt record 2026-11-19T180308Z).",
+   "last_used_utc": null,
+   "last_use_basis": "In use when this file was written.",
+   "commits": [
+    "5463021 (branch a4/ci-workflow-and-root-pointers)"
+   ],
+   "used_for": "From the switch on: the test-plan authors and reviewers, the remaining design-gate agents (two neighbour searches, the skeptic, both storyboard versions and their checks), the reader of Assignment 3's records, the design-gate refinements (ADR 0017), the submission checklist and the root workflow file."
+  }
+ ],
+ "not_listed": "Tools that are not AI tools (gitleaks, ruff, mypy, uv, Git) are named in the instructions and the ledger, not here. No other AI tool or model was used for Assignment 4 up to this file.",
+ "how_subagents_count": "The agents that Claude Code starts (workflow agents, reviewers, researchers) are part of the same tool and run on the model in use at the time; they are not separate tools."
+}

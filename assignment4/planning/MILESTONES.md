@@ -3,9 +3,8 @@
 Status: written 2026-11-19 in M0; the owner adopted the plan the same day (ADR
 0015). The definitions are in
 `milestones.json`; the generated state is in `STATUS.md`. The exit checks of a
-milestone are the rows of `TEST_PLAN.md` whose `Milestone` cell names it. That
-file is not written yet; it is written before M0 is marked complete. The prose
-exit lines in `milestones.json` summarize the checks and are not read by the
+milestone are the rows of `TEST_PLAN.md` whose `Milestone` cell names it. The
+prose exit lines in `milestones.json` summarize the checks and are not read by the
 tool. A milestone is marked complete only with an acceptance report that
 settles every one of its exit checks (`workflow.py milestone --status
 complete`).
@@ -47,7 +46,25 @@ Done in this work unit (evidence in the ledger):
 - the proposed plan and decision records 0001 to 0014;
 - the development ledger with its tests;
 - a review of the package by four reviewers, with its findings and their
-  resolution in `planning/evidence/m0-package-review-20261119.json`.
+  resolution in `planning/evidence/m0-package-review-20261119.json`;
+- the owner's adoption of decisions 0002 to 0014 (ADR 0015);
+- the exemption of the attribution line from the ASCII rule (ADR 0010) and the
+  version-pinned secret-scanner configuration with its test;
+- the workflow file and the two root pointers, committed on their own branch
+  `a4/ci-workflow-and-root-pointers` (ADR 0009); not pushed;
+- the test plan (311 checks): seven authors wrote it, five independent
+  reviewers judged it, three arbiters decided their 175 findings
+  (`planning/evidence/m0-test-plan-review-20261119.json`), and `workflow.py
+  trace` reports no gap;
+- the inventory of AI tools and models
+  (`planning/evidence/m0-ai-tool-inventory-20261119.json`) and the facts about
+  Assignment 3 that ADR 0017 relies on
+  (`planning/evidence/m0-assignment3-design-facts-20261119.json`);
+- the submission checklist, written to the proposal of ADR 0016;
+- the design-gate record `planning/evidence/m0-design-gate-20261119.md`
+  (neighbours, the skeptic's case, the axes against the earlier assignments,
+  two storyboard versions with their checks) and the refinements it led to
+  (ADR 0017).
 
 Still open before M0 can be marked complete, in this order:
 
@@ -61,20 +78,11 @@ Still open before M0 can be marked complete, in this order:
    Section 14 marks as needed before the M0 exit were adopted by ADR 0015.
 3. The "Academic Integrity template" the handout refers to, located by the
    owner (ADR 0013).
-4. `TEST_PLAN.md`, not written yet: at least one check for every applicable
-   requirement, each with a pass condition and a milestone, including the
-   checks written from the grader's seat; `workflow.py trace` without gaps.
-5. `SUBMISSION_CHECKLIST.md`, not written yet.
-6. The design-gate record: the neighbouring public samples and tutorials for
-   each claimed feature and what this design does differently; a table of the
-   axes on which the application differs from the three earlier assignments; a
-   paper storyboard timed with narration, so that the claim list is plausible
-   before features are built.
-7. A version-pinned secret-scanner configuration that mirrors the ledger's
-   patterns, with a test that feeds one synthetic sample per pattern to both.
-8. The workflow file and the two root pointers, on their own branch (ADR 0009,
-   adopted by ADR 0015). The push, the pull request and the merge each need the
-   owner's word.
+4. The owner's review of the paper storyboard (plan Section 14).
+5. The acceptance report of M0, which settles each M0 row of the test plan
+   with evidence or a waiver by an accepted decision record.
+6. The push of `a4/m0-planning` and of the root branch, and their pull
+   requests, each on the owner's word.
 
 ## M1: Risk spikes with numeric gates
 

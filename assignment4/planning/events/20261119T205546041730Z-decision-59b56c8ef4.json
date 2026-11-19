@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0017-design-gate-refinements-before-code.md",
+      "sha256": "5182d177d490794f5f319c0702a538d388c878f82b042c7a0eae7340b0fbeb61"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "f8b4f63670fdd635bad832036f63ef0fefe1169f"
+  },
+  "id": "20261119T205546041730Z-decision-59b56c8ef4",
+  "kind": "decision",
+  "previous": [
+    "20261119T180346700519Z-change-959edc4f91"
+  ],
+  "recorded_at_utc": "2026-11-19T20:55:46.041730Z",
+  "schema": "a4-ledger/1",
+  "seal": "9c43ebdb869c526705af355cce58a6fa6a7f32781319c0b929b7a72ee9c4c2e3",
+  "summary": "ADR 0017 recorded with status accepted (agent decision under ADR 0015): design-gate and test-plan review refinements; corrects step 1 of the approval seam; adds sealed two-session sequences"
+}

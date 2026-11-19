@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-19T180308Z-switch-agent-model-and-try-again.md",
+      "sha256": "871b4fcb6d7a390b162dd020e1020b2cf7a82e1a8d8150e9bba2881c93d4c1bd"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "f8b4f63670fdd635bad832036f63ef0fefe1169f"
+  },
+  "id": "20261119T180308427838Z-prompt-22d965e27a",
+  "kind": "prompt",
+  "previous": [
+    "20261119T172508144730Z-change-db976e5e70"
+  ],
+  "recorded_at_utc": "2026-11-19T18:03:08.427838Z",
+  "schema": "a4-ledger/1",
+  "seal": "68cfcc2dbcb518dd0db5da26feba49d0e849d350201d996485435f433e85ef96",
+  "summary": "Owner switched the agent model from Claude Fable 5.2 to Claude Opus 5.5 and asked to try again; the stopped workflow agents are rerun, the four returned searches reused"
+}

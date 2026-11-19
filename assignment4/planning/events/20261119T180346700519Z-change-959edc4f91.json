@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "f8b4f63670fdd635bad832036f63ef0fefe1169f"
+  },
+  "id": "20261119T180346700519Z-change-959edc4f91",
+  "kind": "change",
+  "previous": [
+    "20261119T180308427838Z-prompt-22d965e27a"
+  ],
+  "recorded_at_utc": "2026-11-19T18:03:46.700519Z",
+  "schema": "a4-ledger/1",
+  "seal": "8e296887d3878ee3eacd928abbea3b530ebcc739c971308bdb46df717eaaca0b",
+  "summary": "Root change of ADR 0009 committed on its own branch a4/ci-workflow-and-root-pointers (from origin/main db84a47, commit 5463021): offline workflow and root pointers; schema-validated; not pushed"
+}

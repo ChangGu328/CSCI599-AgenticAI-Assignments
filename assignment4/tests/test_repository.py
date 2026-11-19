@@ -24,6 +24,34 @@ def workflow_kinds() -> set[str]:
     return {"must", "must_not", "deliverable", "rubric", "hard_cap", "trap", "should", "info"}
 
 
+CHECK_COLUMNS = ("ID", "Check", "Method", "Pass condition", "Milestone", "Requirements", "Plan reference")
+# The first words of a Method cell, as the reading guide of the test plan lists them.
+METHOD_WORDS = (
+    "unit test",
+    "integration test",
+    "live check",
+    "evaluation run",
+    "attack run",
+    "drill",
+    "script",
+    "review",
+    "owner",
+)
+
+
+def requirement_applies() -> dict[str, str]:
+    """The Applies cell of every requirement row, keyed by the requirement id."""
+    text = (ASSIGNMENT_ROOT / "planning" / "REQUIREMENTS.md").read_text(encoding="ascii")
+    applies: dict[str, str] = {}
+    header: list[str] = []
+    for cells in workflow.table_rows(text):
+        if cells and cells[0] == "ID":
+            header = cells
+        elif cells and workflow.REQUIREMENT_ID.match(cells[0]) and "Applies" in header:
+            applies[cells[0]] = cells[header.index("Applies")]
+    return applies
+
+
 def run_cli(*arguments: str) -> tuple[int, str]:
     out = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
@@ -105,6 +133,69 @@ class RepositoryTests(unittest.TestCase):
                 "the counts stated in the register differ from the rows the tool reads",
             )
             self.assertEqual(rows, report.requirements)
+
+    def test_check_rows_are_unique_and_well_formed_and_the_stated_counts_match(self) -> None:
+        path = ASSIGNMENT_ROOT / "planning" / "TEST_PLAN.md"
+        self.assertTrue(path.is_file(), "planning/TEST_PLAN.md is missing")
+        text = path.read_text(encoding="ascii")
+        applies = requirement_applies()
+        milestones = [item.id for item in workflow.load_milestones(ASSIGNMENT_ROOT)]
+        seen: set[str] = set()
+        owned: dict[str, int] = dict.fromkeys(milestones, 0)
+        methods: dict[str, int] = {}
+        header: list[str] = []
+        for cells in workflow.table_rows(text):
+            if cells and cells[0] == "ID":
+                header = cells
+                self.assertEqual(header, list(CHECK_COLUMNS))
+                continue
+            if not cells or not workflow.CHECK_ID.match(cells[0]):
+                continue
+            with self.subTest(cells[0]):
+                self.assertNotIn(cells[0], seen)
+                seen.add(cells[0])
+                self.assertEqual(len(cells), len(header), "row width differs from its table header")
+                row = dict(zip(header, cells, strict=True))
+                for column in CHECK_COLUMNS:
+                    self.assertTrue(row[column], f"the {column} cell is empty")
+                word = next((word for word in METHOD_WORDS if row["Method"].startswith(word)), None)
+                self.assertIsNotNone(word, "the Method cell does not start with a method word")
+                methods[str(word)] = methods.get(str(word), 0) + 1
+                self.assertIn(row["Milestone"], milestones, "a check gates the exit of exactly one milestone")
+                owned[row["Milestone"]] += 1
+                cited = workflow.split_ids(row["Requirements"])
+                self.assertEqual(len(cited), len(set(cited)), "a requirement is cited twice")
+                for requirement in cited:
+                    self.assertIn(requirement, applies, "the check cites a row that the register does not hold")
+                    self.assertFalse(
+                        applies[requirement].startswith("not "), f"{requirement} is out of scope by a decision"
+                    )
+        for milestone, count in owned.items():
+            with self.subTest(milestone):
+                self.assertGreater(count, 0, "a milestone without a check can never be marked complete")
+        report = workflow.trace(ASSIGNMENT_ROOT)
+        self.assertEqual(report.problems, ())
+        self.assertEqual(report.checks, len(seen))
+        applicable = report.requirements - report.exempt - report.informational
+        stated = [
+            f"- Checks: {len(seen)}. Applicable requirements covered: {applicable} of {applicable}.",
+            "- By milestone: " + ", ".join(f"{milestone} {count}" for milestone, count in owned.items()) + ".",
+            "- By method: " + ", ".join(f"{word} {methods[word]}" for word in METHOD_WORDS if word in methods) + ".",
+        ]
+        for line in stated:
+            with self.subTest(line[:14]):
+                self.assertIn(line + "\n", text, "the counts stated in the test plan differ from its rows")
+
+    def test_the_submission_checklist_names_only_requirements_that_are_in_scope(self) -> None:
+        path = ASSIGNMENT_ROOT / "planning" / "SUBMISSION_CHECKLIST.md"
+        self.assertTrue(path.is_file(), "planning/SUBMISSION_CHECKLIST.md is missing")
+        applies = requirement_applies()
+        named = set(re.findall(r"\b[A-Z][A-Z0-9]{1,5}-\d{2,3}\b", path.read_text(encoding="ascii")))
+        self.assertGreater(len(named), 20)
+        for requirement in sorted(named):
+            with self.subTest(requirement):
+                self.assertIn(requirement, applies, "the checklist names a row that the register does not hold")
+                self.assertFalse(applies[requirement].startswith("not "), "the row is out of scope by a decision")
 
     def test_assignment_instructions_name_only_commands_that_exist(self) -> None:
         # A command is the word after the tool name in a code span or on a command line,

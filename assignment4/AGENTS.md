@@ -16,8 +16,9 @@ needed for its normal commands.
 - Current stage: M0, planning. No application code exists. The owner adopted
   decisions 0002 to 0014 as a group (ADR 0015); the due date is still missing,
   ADR 0001 and ADR 0016 still await the owner, and no cloud resource, paid
-  call, push, pull request or merge is authorized by that adoption. Every
-  document labels a proposal as a proposal.
+  call, push, pull request or merge is authorized by that adoption. ADR 0017
+  refines the design after the design gate. Every document labels a proposal
+  as a proposal.
 - The application (ADR 0003, accepted by ADR 0015): an accounts-payable
   exception desk. An agent service investigates invoice exceptions and cannot
   pay; a second service that runs no model holds the approval forms and the
@@ -124,8 +125,7 @@ is an obligation with the milestone that must deliver it.
 
 - Every clause of the handout that a grader can apply has a requirement ID in
   `planning/REQUIREMENTS.md`. Each applicable requirement must also have at
-  least one check in `planning/TEST_PLAN.md` and a milestone. `TEST_PLAN.md` is
-  not written yet; it is written before M0 is marked complete.
+  least one check in `planning/TEST_PLAN.md` and a milestone.
   `python3 scripts/workflow.py trace` reports the coverage and must pass before
   M0 is marked complete and after every later change to either file.
 - A requirement for a menu feature that is not selected stays in the register
@@ -258,11 +258,14 @@ reminders, in every work unit, including corrections received mid-task.
   commit, after review and after the checks have passed on the exact head
   commit. A new commit invalidates the earlier result. After a merge, refresh
   local main by fetch and fast-forward only.
-- Whether Assignment 4 has a continuous-integration workflow is the owner's
-  decision (ADR 0009, proposed). The same record proposes that, until the
-  workflow exists on main, the offline checks are run locally on the exact head
-  and the result is stated in the pull request. That rule is not settled until
-  the owner answers.
+- Assignment 4 uses continuous integration (ADR 0009, adopted by ADR 0015):
+  the workflow `Assignment 4 offline verification` runs the offline checks on
+  every pull request that changes this directory. The workflow file and the
+  root pointers are committed on their own branch,
+  `a4/ci-workflow-and-root-pointers`; the push, the pull request and the merge
+  of that root change each need the owner's word. Until the workflow is on
+  main, the offline checks run locally on the exact head and the result is
+  stated in the pull request.
 - Use small, reviewable commits with messages of the form
   `type(a4): summary`. Batch record-only commits before a push: every new head
   costs another check run.

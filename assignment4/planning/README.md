@@ -12,8 +12,8 @@ prompt written in another language is translated before it is recorded here.
 | `MILESTONES.md` | Milestones, their order and their exit criteria | Reviewed documentation edit |
 | `milestones.json` | Machine-readable milestone definitions with prose exit lines; holds no status | Owner-approved plan changes only |
 | `REQUIREMENTS.md` | Every gradable clause of the handout with a requirement ID | Reviewed edit; `workflow.py trace` |
-| `TEST_PLAN.md` | Not written yet; written before M0 is marked complete. Every check, its pass condition, its milestone and the requirements it covers | Reviewed edit; `workflow.py trace` |
-| `SUBMISSION_CHECKLIST.md` | Not written yet; written with the test plan. What is uploaded, where, and the checks before the upload | Reviewed documentation edit |
+| `TEST_PLAN.md` | Every check, its method, its pass condition, its milestone and the requirements it covers; the exit checks of each milestone | Reviewed edit; `workflow.py trace` and the tests |
+| `SUBMISSION_CHECKLIST.md` | What is uploaded, in which form, the archive contents (ADR 0016, proposed) and the last steps in order | Reviewed documentation edit |
 | `STATUS.md` | Generated milestone summary | `workflow.py status` |
 | `decisions/` | Numbered decision records | Agent capture; a change is a new record |
 | `prompts/` | Material owner prompts as labeled English translations | Agent capture |
@@ -46,6 +46,7 @@ or replaced only by a later record (see Record formats).
 | [0014](decisions/0014-identity-and-authentication-on-every-edge.md) | Identity and authentication on every edge | accepted by ADR 0015 |
 | [0015](decisions/0015-owner-adopts-the-recommended-plan.md) | The owner adopts the recommended plan (accepts ADR 0002 to 0014) | accepted; owner decision |
 | [0016](decisions/0016-submission-archive-contents.md) | What the submission archive contains | proposed |
+| [0017](decisions/0017-design-gate-refinements-before-code.md) | Design-gate refinements before application code | accepted; agent decision under the general approval of ADR 0015 |
 
 ## Routine commands
 

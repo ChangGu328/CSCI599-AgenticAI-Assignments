@@ -43,9 +43,8 @@ python3 -m unittest discover -s tests -p "test_*.py"
 ```
 
 `check` verifies repository hygiene and the integrity of the ledger. `trace`
-reports how the requirement register is covered by checks. It reports gaps
-until the test plan is written and the decisions that take rows out of scope
-are accepted; both are open items of M0. The linter, formatter and type checker
+reports how the requirement register is covered by the checks of
+`planning/TEST_PLAN.md` and fails on any gap. The linter, formatter and type checker
 run through `uvx`; the commands are in `AGENTS.md`.
 
 The directory is self-contained: the four commands above work in a copy of it

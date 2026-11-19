@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "f8b4f63670fdd635bad832036f63ef0fefe1169f"
+  },
+  "id": "20261119T205559649924Z-run-230dc4294e",
+  "kind": "run",
+  "previous": [
+    "20261119T205559553503Z-run-575d2cf8b1"
+  ],
+  "recorded_at_utc": "2026-11-19T20:55:59.649924Z",
+  "run": {
+    "duration_seconds": 0.024,
+    "exit_code": 0,
+    "label": "ruff format check"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "d841e132427e085a3a712427ecf12b3e9a27273d09338cc12dd8a0131bddf57c",
+  "summary": "Run 'ruff format check' exited with status 0"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-ai-tool-inventory-20261119.json",
+      "sha256": "145292998f5131d84a0bc3b4773a7cffd902ef99e000157d1241fa86df46efb4"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "f8b4f63670fdd635bad832036f63ef0fefe1169f"
+  },
+  "id": "20261119T205546319342Z-change-d9403aed09",
+  "kind": "change",
+  "previous": [
+    "20261119T205546234341Z-change-da56e64cff"
+  ],
+  "recorded_at_utc": "2026-11-19T20:55:46.319342Z",
+  "schema": "a4-ledger/1",
+  "seal": "5ff91acf3b4123b6a59cc2c2ae594ec03b9fb31795a4ecd0c9f93a03279307b8",
+  "summary": "AI-tool inventory started in M0: Claude Code with Claude Fable 5.2 (from 07:09Z) and Claude Opus 5.5 (from 18:02Z)"
+}
