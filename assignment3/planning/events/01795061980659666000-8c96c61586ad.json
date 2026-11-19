@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-adr-snapshot-0104-owner-marks-m10-complete-20261119.md",
+      "sha256": "b4930f8746e82a98d1a27845d589937e656c6e32cbe6c81612f824ff4aeac925"
+    }
+  ],
+  "git_commit": "90dc54333b72b787ead6ad2412cb33bfbcb87440",
+  "id": "01795061980659666000-8c96c61586ad",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0104: M10 marked complete with carried clauses by owner decision",
+  "timestamp_utc": "2026-11-19T04:19:40.659684+00:00"
+}

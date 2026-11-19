@@ -1,0 +1,19 @@
+{
+  "details": {
+    "milestone_id": "M10",
+    "previous_status": "pending",
+    "status": "complete"
+  },
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-acceptance-20261119.json",
+      "sha256": "928173bb076175271bd136920f0a9751fa08b4a70f2711a4f96a60e859860f6f"
+    }
+  ],
+  "git_commit": "90dc54333b72b787ead6ad2412cb33bfbcb87440",
+  "id": "01795061980771353000-f324cc23e352",
+  "kind": "milestone",
+  "schema_version": 1,
+  "summary": "Owner decision (ADR 0104): M10 complete with carried clauses; 17 exit checks pass, 6 partly met, 1 not run, 1 exception, 11 owner steps",
+  "timestamp_utc": "2026-11-19T04:19:40.771377+00:00"
+}

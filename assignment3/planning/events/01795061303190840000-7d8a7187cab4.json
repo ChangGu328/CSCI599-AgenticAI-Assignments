@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-19T040736Z-owner-approves-routing-decision-reading-in-the-report.md",
+      "sha256": "c56d8994520af0a7bf241e589eb8a5f08854694f26381f935fe087ea2fe932c4"
+    }
+  ],
+  "git_commit": "56f479a0f401222da15923d78aa5e34a23d120ba",
+  "id": "01795061303190840000-7d8a7187cab4",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approves adding a routing-decision reading to PERFORMANCE_REPORT.md; verdicts unchanged",
+  "timestamp_utc": "2026-11-19T04:08:23.190860+00:00"
+}

@@ -1,0 +1,206 @@
+{
+ "schema": "a3-milestone-acceptance-v1",
+ "milestone": "M10",
+ "title": "Documentation, security audit, Process Log facts, video, final rubric audit, ZIP, submission",
+ "written_utc": "2026-11-19T04:19:32Z",
+ "authority": "owner decision (planning/prompts/2026-11-19T041803Z-owner-marks-m10-complete-and-asks-for-the-final-zip.md; ADR 0104): marked complete with carried clauses as M7 and M9 were; a carried clause is not a passed clause",
+ "exit_statements": [
+  {
+   "statement": "Final rubric audit: 0 requirement rows without passing evidence or a recorded exception",
+   "status": "partly met",
+   "evidence": "planning/evidence/m10-rubric-audit-20261118.json and its coordinator update: 10 rows partly met or not run (ROUTE-43, PRO-24, PRO-31, SEC-25, SEC-26, SEC-35, SEC-37, SEC-43, SEC-45, DOC-14), carried by ADR 0104; owner rows follow the upload"
+  },
+  {
+   "statement": "ZIP named firstname_lastname_a3.zip, secret-free, reproducible in a clean directory, with a release manifest",
+   "status": "pass",
+   "evidence": "release ZIP built from merge commit 56f479a with scripts/build_release.py: verify passed, 0 findings, Gitleaks 0 leaks, manifest 845 of 845 files, SHA-256 71f54670700ffc6b55e59936445b6496d15849f92a0605faa45e35659def2dcc; the final ZIP is built from the merge of PR 65 with the same builder and verified before handover; the CI standalone-copy step reruns the offline checks in a clean directory (GitHub Actions runs 44435892275 (push) and 44435917625 (pull request), success on PR 64 head fe83542)"
+  },
+  {
+   "statement": "MP4 at most 720 s with the exact required file name, uploaded separately",
+   "status": "owner",
+   "evidence": "recorded and exported by the owner; uploaded separately by the owner (README section Demo video; ADR 0103 point 5)"
+  }
+ ],
+ "exit_checks": [
+  {
+   "id": "T-SUB-08",
+   "status": "pass",
+   "evidence": "CI standalone-copy step on the merged heads: GitHub Actions runs 44429087520 (push) and 44429090857 (pull request), success on PR 63 head e3eedf9; GitHub Actions runs 44435892275 (push) and 44435917625 (pull request), success on PR 64 head fe83542"
+  },
+  {
+   "id": "T-DOC-03",
+   "status": "pass",
+   "evidence": "the Assignment 3 workflow passed on the exact heads of PRs 61 to 64 before each merge (GitHub Actions runs 44429087520 (push) and 44429090857 (pull request), success on PR 63 head e3eedf9; GitHub Actions runs 44435892275 (push) and 44435917625 (pull request), success on PR 64 head fe83542)"
+  },
+  {
+   "id": "T-DOC-06",
+   "status": "partly met",
+   "evidence": "conflict C8 settled by ADR 0103 point 5 (video as a separate upload); an M10 re-review of the conflict table is not recorded"
+  },
+  {
+   "id": "T-SUB-07",
+   "status": "partly met",
+   "evidence": "planning/evidence/m10-rubric-audit-20261118.json; the 10 open rows are carried (ADR 0104)"
+  },
+  {
+   "id": "T-SEC-12",
+   "status": "owner",
+   "evidence": "console finding of SECURITY_AUDIT.md section 6.4 (ADR 0101 item 12)"
+  },
+  {
+   "id": "T-ROUTE-06",
+   "status": "pass",
+   "evidence": "planning/evidence/m10-rubric-audit-20261118.json"
+  },
+  {
+   "id": "T-SKILL-04",
+   "status": "owner",
+   "evidence": "originality statement with the owner's attestation (T-INT-03)"
+  },
+  {
+   "id": "T-SEC-14",
+   "status": "partly met",
+   "evidence": "agent review done (SECURITY_AUDIT.md section 10); two test mails carry the owner's real sender name (ADR 0102 item 1)"
+  },
+  {
+   "id": "T-SEC-01",
+   "status": "pass",
+   "evidence": "release ZIP built from merge commit 56f479a with scripts/build_release.py: verify passed, 0 findings, Gitleaks 0 leaks, manifest 845 of 845 files, SHA-256 71f54670700ffc6b55e59936445b6496d15849f92a0605faa45e35659def2dcc; the final ZIP is built from the merge of PR 65 with the same builder and verified before handover"
+  },
+  {
+   "id": "T-PRO-09",
+   "status": "partly met",
+   "evidence": "deployed checks partly met (ADR 0101 item 10)"
+  },
+  {
+   "id": "T-PRO-13",
+   "status": "partly met",
+   "evidence": "mail seeds not planted, no second test sender (ADR 0082 point 4)"
+  },
+  {
+   "id": "T-SUB-05",
+   "status": "exception",
+   "evidence": "the Cloud Run URL goes only into the Brightspace Comments (ADR 0100 item 12)"
+  },
+  {
+   "id": "T-DOC-07",
+   "status": "pass",
+   "evidence": "planning/evidence/m10-rubric-audit-20261118.json"
+  },
+  {
+   "id": "T-DOC-01",
+   "status": "pass",
+   "evidence": "README.md final: 19 required statements mapped, no status or pending markers (ADR 0103)"
+  },
+  {
+   "id": "T-DOC-02",
+   "status": "partly met",
+   "evidence": "no separate walk-through from the ZIP was recorded; the ZIP verify and the CI standalone copy cover the files"
+  },
+  {
+   "id": "T-DOC-05",
+   "status": "not run",
+   "evidence": "two long private messages in one conversation were not sent (README section Privacy policy; DOC-14)"
+  },
+  {
+   "id": "T-DOC-08",
+   "status": "pass",
+   "evidence": "release manifest present and matched (release ZIP built from merge commit 56f479a with scripts/build_release.py: verify passed, 0 findings, Gitleaks 0 leaks, manifest 845 of 845 files, SHA-256 71f54670700ffc6b55e59936445b6496d15849f92a0605faa45e35659def2dcc; the final ZIP is built from the merge of PR 65 with the same builder and verified before handover)"
+  },
+  {
+   "id": "T-SEC-11",
+   "status": "pass",
+   "evidence": "SECURITY_AUDIT.md final, no open markers"
+  },
+  {
+   "id": "T-ADV-04",
+   "status": "pass",
+   "evidence": "public repository, commit and skill file answered HTTP 200 without authentication (planning/evidence/m10-deployed-checks-20261118.json, published_skill_ADV_01_03); README names the address (ADR 0103)"
+  },
+  {
+   "id": "T-INT-01",
+   "status": "pass",
+   "evidence": "PROCESS_LOG.md with the five parts of the handout, drafted by the agent from the records and reviewed by the owner (ADR 0103)"
+  },
+  {
+   "id": "T-INT-02",
+   "status": "pass",
+   "evidence": "every file of ATTRIBUTION_MANIFEST.json named in PROCESS_LOG.md (tests/test_attribution_manifest.py)"
+  },
+  {
+   "id": "T-INT-03",
+   "status": "owner",
+   "evidence": "the owner's attestation of the Process Log"
+  },
+  {
+   "id": "T-INT-06",
+   "status": "pass",
+   "evidence": "each statement of PROCESS_LOG.md traced to a prompt record, a decision record, the Git history or planning/evidence/ before the merge of PR 64"
+  },
+  {
+   "id": "T-INT-04",
+   "status": "owner",
+   "evidence": "ruling NEW-H (ADR 0101 item 12)"
+  },
+  {
+   "id": "T-INT-05",
+   "status": "pass",
+   "evidence": "README section Attribution: Hermes fork point, tag, commit and license"
+  },
+  {
+   "id": "T-VID-02",
+   "status": "owner",
+   "evidence": "video recorded by the owner"
+  },
+  {
+   "id": "T-VID-03",
+   "status": "owner",
+   "evidence": "video recorded by the owner"
+  },
+  {
+   "id": "T-VID-04",
+   "status": "owner",
+   "evidence": "video recorded by the owner"
+  },
+  {
+   "id": "T-SUB-01",
+   "status": "pass",
+   "evidence": "release ZIP built from merge commit 56f479a with scripts/build_release.py: verify passed, 0 findings, Gitleaks 0 leaks, manifest 845 of 845 files, SHA-256 71f54670700ffc6b55e59936445b6496d15849f92a0605faa45e35659def2dcc; the final ZIP is built from the merge of PR 65 with the same builder and verified before handover"
+  },
+  {
+   "id": "T-SUB-02",
+   "status": "pass",
+   "evidence": "release ZIP built from merge commit 56f479a with scripts/build_release.py: verify passed, 0 findings, Gitleaks 0 leaks, manifest 845 of 845 files, SHA-256 71f54670700ffc6b55e59936445b6496d15849f92a0605faa45e35659def2dcc; the final ZIP is built from the merge of PR 65 with the same builder and verified before handover"
+  },
+  {
+   "id": "T-SUB-03",
+   "status": "pass",
+   "evidence": "release ZIP built from merge commit 56f479a with scripts/build_release.py: verify passed, 0 findings, Gitleaks 0 leaks, manifest 845 of 845 files, SHA-256 71f54670700ffc6b55e59936445b6496d15849f92a0605faa45e35659def2dcc; the final ZIP is built from the merge of PR 65 with the same builder and verified before handover"
+  },
+  {
+   "id": "T-SUB-04",
+   "status": "pass",
+   "evidence": "release ZIP built from merge commit 56f479a with scripts/build_release.py: verify passed, 0 findings, Gitleaks 0 leaks, manifest 845 of 845 files, SHA-256 71f54670700ffc6b55e59936445b6496d15849f92a0605faa45e35659def2dcc; the final ZIP is built from the merge of PR 65 with the same builder and verified before handover"
+  },
+  {
+   "id": "T-SUB-06",
+   "status": "owner",
+   "evidence": "Brightspace upload of the ZIP, the MP4 and the Comments block"
+  },
+  {
+   "id": "T-SEC-20",
+   "status": "owner",
+   "evidence": "credential rotation after regrades close"
+  },
+  {
+   "id": "T-DEP-15",
+   "status": "owner",
+   "evidence": "the Comments block text was prepared by the agent; the owner enters the key and the passwords"
+  },
+  {
+   "id": "T-REL-11",
+   "status": "owner",
+   "evidence": "the agent stays running and unchanged until regrades close"
+  }
+ ]
+}
