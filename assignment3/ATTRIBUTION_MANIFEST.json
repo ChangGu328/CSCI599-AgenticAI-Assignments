@@ -1,6 +1,6 @@
 {
  "schema": "a3-attribution-manifest-v1",
- "description": "Every file of this assignment that starts with an attribution line '# Adapted from <source> - <rationale>' (ADR 0025: space, ASCII hyphen, space). Checked by tests/test_attribution_manifest.py (T-INT-01). The Process Log lists the same files (owed at M10, written by the owner). A source may be written as a prefix of the address in the header.",
+ "description": "Every file of this assignment that starts with an attribution line '# Adapted from <source> - <rationale>' (ADR 0025: space, ASCII hyphen, space). Checked by tests/test_attribution_manifest.py (T-INT-01). The Process Log lists the same files (drafted by the agent from the records and reviewed by the owner, ADR 0103). A source may be written as a prefix of the address in the header.",
  "entries": [
   {
    "path": "Dockerfile",
