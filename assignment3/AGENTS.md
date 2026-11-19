@@ -352,7 +352,9 @@ uv run --frozen mypy
   manifest that a check can verify. Replace non-ASCII characters while adapting.
 - The README states the Hermes fork point: repository, tag, and commit, with its
   license, and cites the other external projects used.
-- `PROCESS_LOG.md` is the owner's own writing. Agents supply facts only: tools and
+- By owner decision (ADR 0103) the agent drafted `PROCESS_LOG.md` from recorded
+  facts only, and the owner reviews it before the upload. Otherwise agents
+  supply facts only: tools and
   versions actually used, a factual per-file attribution table from the ledger,
   word counts, and accuracy checks. Never draft the owner's narrative, experience,
   learning, or reflections.
@@ -368,7 +370,7 @@ Agents prepare, verify, and remind; the owner performs:
 - every OAuth sign-in or consent (ChatGPT on the laptop and on the cloud
   instance, Google);
 - recording the video;
-- writing the Process Log prose;
+- reviewing and approving the Process Log (drafted by the agent, ADR 0103);
 - the Brightspace upload and its Comments field;
 - publishing the public skill repository, approved explicitly at that moment.
 

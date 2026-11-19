@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-adr-snapshot-0103-agent-drafted-process-log-v2-20261119.md",
+      "sha256": "4283096c1122be8cd876f9b3541f3c5f92edc194d4d00c275201700fc0eb1968"
+    }
+  ],
+  "git_commit": "7a907729d60a5c0c05cff78f2d4946e669389861",
+  "id": "01795047503917480000-b5a6fa72fc3b",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0103 point 5: the demo video is a separate Brightspace upload, not in the ZIP; settles ADR 0027 (agent proposal under the general pre-approval)",
+  "timestamp_utc": "2026-11-19T00:18:23.917508+00:00"
+}

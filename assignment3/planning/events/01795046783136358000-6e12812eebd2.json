@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-adr-snapshot-0103-agent-drafted-process-log-20261119.md",
+      "sha256": "bed4fc967e874101d6f9fdccb11746528af22cc4d96c2a2d3c1e4ad9ae2ca93f"
+    }
+  ],
+  "git_commit": "7a907729d60a5c0c05cff78f2d4946e669389861",
+  "id": "01795046783136358000-6e12812eebd2",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0103: agent-drafted Process Log from records, real skill address in the README, final README, wrap-up through the M10 pull request",
+  "timestamp_utc": "2026-11-19T00:06:23.136370+00:00"
+}
