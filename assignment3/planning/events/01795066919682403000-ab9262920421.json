@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-19T053937Z-owner-approves-sign-in-failure-alerts.md",
+      "sha256": "66eae3fb150ac30cdb3b414b2bde9c5ced9100564c8c64d801ca141ea2ba9b80"
+    }
+  ],
+  "git_commit": "66b3338a90fdf105a13dd4b136dca6accc48716c",
+  "id": "01795066919682403000-ab9262920421",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approves log-based email alerts for ChatGPT and Google sign-in failures",
+  "timestamp_utc": "2026-11-19T05:41:59.682427+00:00"
+}
