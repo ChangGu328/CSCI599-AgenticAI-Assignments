@@ -1,0 +1,121 @@
+name: Assignment 4 offline verification
+
+# Offline checks only (decision record 0009 under assignment4/planning/decisions).
+# The job holds no secret and calls no model provider and no cloud service. The
+# only network use is the package index and the release page of the pinned
+# secret scanner. It proves nothing about a deployed service: live checks run
+# locally in their milestones and store evidence (assignment4/AGENTS.md).
+#
+# Each suite runs once. Until the Assignment 4 lock file exists (milestone M1)
+# the linter and the type checker are pinned here by version; from then on the
+# job uses the locked environment.
+#
+# A change to this file alone does not start a run. Use workflow_dispatch on the
+# branch, or the next pull request that changes assignment4/.
+
+on:
+  pull_request:
+    paths:
+      - "assignment4/**"
+  push:
+    branches:
+      - main
+    paths:
+      - "assignment4/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: assignment4-offline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    name: Offline checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      # The tests that run the secret scanner fail instead of skipping.
+      A4_REQUIRE_SECRET_SCANNER: "1"
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+      RUFF_VERSION: "0.17.6"
+      MYPY_VERSION: "2.4.1"
+      UV_VERSION: "0.12.18"
+    defaults:
+      run:
+        shell: bash
+        working-directory: assignment4
+    steps:
+      - name: Check out the repository with its history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+
+      - name: Install the pinned package runner
+        run: python3 -m pip install --disable-pip-version-check "uv==${UV_VERSION}"
+
+      - name: Install the checksum-pinned secret scanner
+        run: |
+          # The version in the scanner configuration is the pin; this job must agree with it.
+          configured="$(sed -n 's/^# gitleaks-version: //p' .gitleaks.toml)"
+          if [ "$configured" != "$GITLEAKS_VERSION" ]; then
+            echo "The scanner configuration names version ${configured:-none}; this job installs ${GITLEAKS_VERSION}." >&2
+            exit 1
+          fi
+          tool_dir="$RUNNER_TEMP/a4-secret-scanner"
+          mkdir -p "$tool_dir"
+          curl --fail --silent --show-error --location --retry 2 \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            --output "$tool_dir/gitleaks.tar.gz"
+          printf '%s  %s\n' "$GITLEAKS_SHA256" "$tool_dir/gitleaks.tar.gz" | sha256sum --check
+          tar -xzf "$tool_dir/gitleaks.tar.gz" -C "$tool_dir" gitleaks
+          echo "$tool_dir" >> "$GITHUB_PATH"
+
+      - name: Confirm the scanner version
+        run: test "$(gitleaks version)" = "$GITLEAKS_VERSION"
+
+      - name: Lint
+        run: uvx "ruff@${RUFF_VERSION}" check .
+
+      - name: Format check
+        run: uvx "ruff@${RUFF_VERSION}" format --check .
+
+      - name: Type check
+        run: uvx "mypy@${MYPY_VERSION}"
+
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -p "test_*.py"
+
+      - name: Repository check
+        run: python3 scripts/workflow.py check
+
+      - name: Requirement traceability
+        run: python3 scripts/workflow.py trace
+
+      - name: Secret scan of the Assignment 4 history
+        run: |
+          gitleaks git --config .gitleaks.toml --no-banner --redact=100 --ignore-gitleaks-allow \
+            --exit-code 1 --log-opts="--all -- assignment4" ..
+
+      - name: Tests, repository check and secret scan in a clean export
+        run: |
+          # The export holds only what Git tracks under assignment4/ at this commit, as a
+          # plain directory without a repository around it: the shape of a submission.
+          export_dir="$RUNNER_TEMP/a4-export"
+          mkdir -p "$export_dir"
+          git -C "$GITHUB_WORKSPACE" archive --format=tar HEAD assignment4 | tar -x -C "$export_dir"
+          cd "$export_dir/assignment4"
+          python3 -m unittest discover -s tests -p "test_*.py"
+          python3 scripts/workflow.py check
+          python3 scripts/workflow.py trace
+          gitleaks dir --config .gitleaks.toml --no-banner --redact=100 --ignore-gitleaks-allow --exit-code 1 .
