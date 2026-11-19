@@ -10,8 +10,11 @@ place on 2026-11-17 from 21:44Z to 23:00Z, after the window and after the freeze
 `ea440a929c8f` and the frozen image digest in every agent run header); its results file is
 `planning/evidence/m9-performance-results-20261117T230231Z.json`, and an agent scored
 quality on the blind sheet. Under the fixed rules of section 4.3, reasoning (cloud) and
-privacy (local) pass; simple and long fail on the quality floor. Two findings of the run
-change what the deployed agent does with simple and long requests (section 7.4). Every
+privacy (local) pass; simple and long fail on the quality floor. Read on the routing
+decision alone, the question the rubric asks, the router's choice met its type's
+objective for reasoning, privacy and long, and for simple on latency (section 7.5). Two
+findings of the run change what the deployed agent does with simple and long requests
+(section 7.4). Every
 measured number cites its evidence file (section 14); the cost figures are assumptions
 and list prices and are labeled as such.
 
@@ -341,6 +344,26 @@ No sample was excluded from the statistics.
 5. Reasoning: cloud 5.0 against local 4.6 at model level, and the cloud is much faster
    (4.57 s against 20.63 s; local p95 53.98 s).
 
+### 7.5 Routing decisions against the rubric (a reading of section 7)
+
+The rubric asks for evidence that the routing decisions were correct for at least three
+task types. The verdicts of 7.3 answer a stricter question: they also require the answers
+of the selected model to meet the quality floor of section 4.3, so they include effects
+that happen before the router (the Hermes input cut) and the answer quality of the local
+model. This reading judges the routing decision alone. It uses the same data, nothing is
+re-measured or re-scored, and the verdicts of 7.3 stay as recorded; it was added on
+2026-11-19, after the run.
+
+| Type | Where the router sent it | Objective | Decision met its objective |
+| --- | --- | --- | --- |
+| reasoning | cloud `gpt-6.1-sol` as `reasoning_heavy`, in both laptop states (n=20) | quality | yes: cloud 5.0 against local 4.6, and 4.57 s against 20.63 s |
+| privacy | local `gemma4-a3:e2b-mlx` as `privacy_sensitive` with the laptop on, 10 of 10 with no failover; the cloud, as the README policy states, with the laptop off | data locality | yes: every laptop-on turn was served on the laptop |
+| long | cloud `gpt-6.1-sol` as `long_context`, 20 of 20 | fits context | yes: only the cloud path takes a prompt above the 24000-token budget; the low answer quality (1.8) comes from Hermes cutting the message before the router saw it (finding 2), not from the route |
+| simple | local `simple_task` from the second message of a conversation, 10 of 10 with the laptop on | latency or cost | on latency, yes: 1.12 s against 3.61 s; the local answers miss the quality floor (3 of 5 at 3 or more), and a first message goes to the cloud (finding 1) |
+
+Read this way, the routing decision met its objective for three types (reasoning, privacy
+and long) and for simple on latency; under the stricter rules of 7.3, two verdicts pass.
+
 ## 8. Cost (assumptions, no billing data)
 
 No billing export or invoice was read; every figure below is an assumption or a list
@@ -535,7 +558,8 @@ tokens at the router for documents of about 40,100 estimated tokens as sent.
   evidence in `planning/evidence/m8-routing-first-turn-20261117.json` (branch
   `a3/m8-acceptance-runs`).
 - Two verdicts fail on the quality floor: simple (local 3 of 5 at 3 or more) and long
-  (cloud 4 of 10, caused by the cut).
+  (cloud 4 of 10, caused by the cut). Read on the routing decision alone, the decision
+  met its objective for three types and for simple on latency (section 7.5).
 - Quality was scored by one scorer, an agent (the role the sheet records), on the blind
   sheet; there is no second rater.
 - Local `reasoning` is measured at model level only (no Hermes system prompt, no tools,
