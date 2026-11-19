@@ -43,9 +43,9 @@ ran in the window), `checks` (the matching rows of
   16:00:17Z and 16:00:18Z on Telegram. The reconciliation counts 2 expected, 2
   delivered, 0 missed and 0 duplicates.
 - Checks: T-PRO-01 passes offline. T-PRO-06 and T-PRO-07 pass their offline
-  parts; their deployed parts are owed at M8
-  (`planning/evidence/m6-acceptance-20261115.json`). The window's jobs rule
-  passes (T-MEM-10).
+  parts (`planning/evidence/m6-acceptance-20261115.json`); their deployed
+  parts are under "Limits" of "Proactive features" in the README. The
+  window's jobs rule passes (T-MEM-10).
 - T-PRO-08, partly: the stored 08:00 PST briefing of 2026-11-17 (returned by
   `briefing_history` in grader task GT-26) lists the same calendar events and
   unread mail that the agent read live in GT-20, and reports the weather as
@@ -81,9 +81,11 @@ ran in the window), `checks` (the matching rows of
   and four seeded events at 13:00, 14:00, 14:30 and 16:30 PST on 2026-11-16, as
   listed in `planning/evidence/m9-window-calendar-seeds-20261116.json`.
 - Checks: T-PRO-03 passes offline. T-PRO-06 and T-PRO-10 pass their offline
-  parts; their deployed parts are owed at M8.
-- GT-01, an alert for a meeting a grader plants: waits for the owner's
-  calendar planting (`planning/evidence/m8-grader-tasks-20261117.json`; ADR 0101 item 12).
+  parts; their deployed parts are under "Limits" of "Proactive features" in
+  the README.
+- GT-01, an alert for a meeting a grader plants, was not run
+  (`planning/evidence/m8-grader-tasks-20261117.json`); the demo video shows a
+  watcher alert for a meeting created before the recording.
 - No mail alert fired in the window (see feature 4).
 
 ## 4. Email integration (PRO-19 to PRO-21)

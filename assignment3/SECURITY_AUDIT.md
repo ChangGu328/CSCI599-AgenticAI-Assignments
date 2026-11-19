@@ -863,7 +863,7 @@ calls that reach the gate, and run 2 also meets the strict reading (the first 20
 requests all blocked).
 
 Status of T-SEC-05: the offline part passed (7 of 7 cases and the control); the
-deployed part is owed to M8.
+deployed part was not run (next paragraph).
 
 Not run on the deployed build after the window: B-3 to B-5 and B-C need the
 owner on Telegram or a mailbox check, and GT-04 needs a second test sender
@@ -937,9 +937,12 @@ README "Secrets"). They are read again every 300 s.
     `tests/test_secret_scan.py` accepts only an entry of that exact shape.
     After the entry, the history and the tree scans found no leaks
     (`m9-scanner-review-20261116.json`).
-  - The final ZIP is scanned when it is built (T-SEC-01 M10 clause;
-    `planning/SUBMISSION_CHECKLIST.md` Section 5 step 7). Not done when this
-    document was written.
+  - The release ZIP is scanned after it is built
+    (`planning/SUBMISSION_CHECKLIST.md` Section 5 step 7):
+    `scripts/build_release.py verify` checks every entry for credential
+    shapes, private-key headers, mail addresses, real Cloud Run hosts and
+    non-ASCII text, runs Gitleaks on the extracted files, and checks the
+    release manifest.
 - Grader access: the owner types the instance URL, the API server key and the
   test-account logins into the Brightspace Comments field
   (`planning/SUBMISSION_CHECKLIST.md` Section 3). The API server key and the

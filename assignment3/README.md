@@ -9,13 +9,15 @@ calendar, email, web search, weather and one original published skill
 (`deadline-radar`). It sends a morning briefing, an evening recap and alerts, and
 it keeps its state in a Cloud Storage bucket across restarts.
 
-The public URL of the web page and the API server key are in the Brightspace
-Comments of the submission. This README holds neither.
+The public URL of the web page, the API server key and the test-account
+sign-in are in the Brightspace Comments of the submission. This README holds
+none of them.
 
 ## Required statements
 
-The 19 statements that `planning/SUBMISSION_CHECKLIST.md` Section 4 requires
-(check T-DOC-01), and the section that holds each one:
+The 19 statements that the submission checklist requires
+(`planning/SUBMISSION_CHECKLIST.md` Section 4), and the section that holds
+each one:
 
 | # | Statement | Section |
 | --- | --- | --- |
@@ -32,82 +34,53 @@ The 19 statements that `planning/SUBMISSION_CHECKLIST.md` Section 4 requires
 | 11 | Concurrent-write strategy and persistence design | [State persistence](#state-persistence) |
 | 12 | Restart cadence, its grading-window state, outages and missed jobs | [Restart cadence and grading-window state](#restart-cadence-and-grading-window-state) |
 | 13 | Gemma tag, served context length, Ollama version and hardware limitation | [Models, memory and authentication](#models-memory-and-authentication) |
-| 14 | Setup and deployment steps, the Hermes fork point and the versions table | [How to run](#how-to-run); [Versions (T-DOC-08)](#versions-t-doc-08); [Attribution](#attribution) |
+| 14 | Setup and deployment steps, the Hermes fork point and the versions table | [How to run](#how-to-run); [Versions](#versions); [Attribution](#attribution) |
 | 15 | Test-data statement, and cron-invoked polling as event driven with its interval | [Integrations and test data](#integrations-and-test-data); [Proactive features](#proactive-features) |
 | 16 | Advanced-integration option claimed (published skill) with location, commit and transcript; other options not claimed | [Deliverables in this ZIP](#deliverables-in-this-zip) |
 | 17 | Advanced features claimed (all six), with a link to the feature matrix | [Deliverables in this ZIP](#deliverables-in-this-zip) |
 | 18 | Grader verification guide: one prompt per skill and per security control, usable from the web UI with the laptop off | [Grader verification guide](#grader-verification-guide) |
 | 19 | Where the demo video is | [Deliverables in this ZIP](#deliverables-in-this-zip) |
 
-## Status
+## Submission summary
 
-State on 2026-11-18. `planning/STATUS.md` and the event ledger in
-`planning/events/` are the record; this section summarizes them. A carried
-clause keeps its text and pass criterion, and it is not a passed clause.
-
-- M0 to M9 are marked complete in the ledger (`planning/STATUS.md`). M1 to M3,
-  M5, M7, M8 and M9 are complete with carried clauses.
-  - M1 to M3 are complete with carried clauses: 103 open exit clauses were
-    carried forward
-    ([ADR 0035](planning/decisions/0035-carry-forward-open-m1-m3-clauses-and-mark.md)).
-  - M4 is complete after the owner settled its open clauses; the clauses named
-    in its points 4, 7, 8 and 10 moved to M7 and M8
-    ([ADR 0048](planning/decisions/0048-owner-settles-m4-open-clauses.md)).
-  - M5 is complete with carried clauses: 87 of 125 clauses were carried forward
-    (ADR 0054, accepted by ADR 0055;
-    `planning/evidence/m5-open-clauses-20261113.json`).
-  - M6 is complete on its offline checks; the deployed parts of T-PRO-04,
-    T-PRO-06, T-PRO-07 and T-PRO-10 were moved to M8
-    (`planning/evidence/m6-acceptance-20261115.json`), and their results are
-    under "Proactive features".
-  - M7 is complete with carried clauses: of 38 exit items, 19 pass, 17 are
-    partly met and 2 were not run
-    ([ADR 0075](planning/decisions/0075-carry-forward-open-m7-clauses-and-mark.md);
-    `planning/evidence/m7-acceptance-20261115.json`).
-  - M8 (deployed acceptance, run after the window in the owner's scope of
-    [ADR 0082](planning/decisions/0082-m8-scope-after-the-window.md)) is
-    complete with carried clauses
-    (`planning/evidence/m8-acceptance-20261118.json`). The 26 grader tasks ran
-    with the laptop on and off: 9 pass in each state, plus GT-08 through the
-    restart drill; the failures and the tasks not run are listed in "Grader
-    verification guide" (`planning/evidence/m8-grader-tasks-20261117.json`).
-    The sealed held-out
-    suite gave 8 pass, 7 fail and 5 blocked of 20 tasks with the laptop on, and
-    26 pass, 7 fail and 44 blocked of 77 with the laptop off
-    (`planning/evidence/m8-held-out-run-on-20261117.json`,
-    `planning/evidence/m8-held-out-run-off-20261117.json`). The restart drill
-    passed 1 of 5 cycles (T-REL-05 not met), and 3 fault cells ran, each
-    failing at least one clause (`planning/evidence/m8-drills-20261118.json`).
-    The code freeze of the window start holds.
-  - M9 is complete with carried clauses: the window acceptance test and the
-    export pass, and the performance comparison report covers 4 task types
-    (`planning/evidence/m9-acceptance-20261117.json`;
-    [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md)).
-  - The exceptions that cannot pass on the frozen build are recorded in
-    [ADR 0100](planning/decisions/0100-deviations-recorded-for-the-submission.md)
-    and listed under "Known defects and limits".
-- The 48-hour window ran on the frozen M7 build from 2026-11-15T09:20:57Z to
-  the recorded end 2026-11-17T09:25:05Z (48 h 4 min 8 s). The export started at
-  09:25:09Z, within 60 minutes of the end. All 9 rules of the reconciliation
-  passed, and no void condition was seen. Evidence:
-  `planning/evidence/m7-freeze-and-window-start-20261115.json`,
+- Deployed agent: one Cloud Run instance runs the frozen build (image
+  `sha256:bbbe34dfee93183b88a413bfb7e89f8fd1788c130ef3f39910e20819aa4dbcaa`,
+  built from commit `ea440a9` of this repository, Hermes Agent v0.22.7; see
+  "Versions"). It stays running and unchanged until regrades close. The
+  restart switch has been paused since 2026-11-17T20:19:50Z, so no planned
+  restart happens during grading
+  (`planning/evidence/m9-restart-switch-pause-20261117.json`).
+- 48-hour run: from 2026-11-15T09:20:57Z to 2026-11-17T09:25:05Z (48 h 4 min
+  8 s) on the frozen build. The log export started at 09:25:09Z, 4 s after the
+  end. All 9 rules of the reconciliation passed (window length, heartbeat
+  gaps, unchanged production, jobs, incidents, local reachability, skills,
+  normal use and export), and no void condition was seen. Summary and log
+  excerpts: [deployment-evidence/README.md](deployment-evidence/README.md).
+  Records: `planning/evidence/m7-freeze-and-window-start-20261115.json`,
   `planning/evidence/m9-window-end-20261117T092505Z.json`,
   `planning/evidence/m9-window-export-20261117T092509Z.json` and
   `planning/evidence/m9-window-reconciliation-20261117T092611Z.json`.
-- The restart switch was paused at 2026-11-17T20:19:50Z
-  (`planning/evidence/m9-restart-switch-pause-20261117.json`). The deployed
-  agent stays unchanged until regrades close.
-- M10 is pending (`planning/STATUS.md`). The security audit, the feature
-  matrix, the deployment evidence and the performance report are written. Owner:
-  the video (with its timed dry run), the Process Log prose and the Brightspace
-  upload. The final rubric audit and the ZIP with its release manifest follow
-  them.
+- Acceptance on the deployed agent after the window: the 26 grader tasks with
+  the laptop on and off, a sealed held-out suite, a five-cycle restart drill
+  and fault drills (`planning/evidence/m8-acceptance-20261118.json`). The
+  results, failures included, are under "Grader verification guide" and
+  "Known defects and limits".
+- Reports: the performance comparison of the local and the cloud model over
+  four task types, [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md), and the
+  security audit, [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
+- Demo video: a separate MP4 in the same Brightspace submission (see "Demo
+  video").
+- Deviations from the handouts that the frozen build cannot remove are
+  recorded in
+  [ADR 0100](planning/decisions/0100-deviations-recorded-for-the-submission.md),
+  [ADR 0101](planning/decisions/0101-further-deviations-and-evidence-readings.md)
+  and [ADR 0102](planning/decisions/0102-last-audit-items.md), and listed under
+  "Known defects and limits".
 - Where evidence lives: `planning/evidence/` holds immutable reports and
   snapshots, and the events in `planning/events/` reference them by hash.
   Decisions are in `planning/decisions/` (index: `planning/README.md`), and the
   owner's material prompts are in `planning/prompts/`. Raw exports stay
-  outside the repository (the window export is under the ignored
-  `.artifacts/` directory); their sanitized summaries are in
+  outside the repository; their sanitized summaries are in
   `planning/evidence/`.
 
 ## How to run
@@ -128,9 +101,9 @@ python3 scripts/workflow.py check --no-record
 ```
 
 `check --no-record` prints the ledger check and writes nothing. The workflow
-`Assignment 3 offline verification` runs the offline checks on every
-pull-request head (ADR 0014); the runs of M7 are recorded in
-`planning/evidence/m7-ci-result-20261116.json`.
+`Assignment 3 offline verification` runs the same offline checks on every
+pull-request head before a merge (ADR 0014; one record of such runs is
+`planning/evidence/m7-ci-result-20261116.json`).
 
 ### Local laptop stack
 
@@ -155,14 +128,13 @@ of the rule table). The setup, from the records of this repository:
    ([ADR 0006](planning/decisions/0006-local-gemma-and-tailscale-exposure.md)).
    The handout writes the command as
    `tailscale serve --bg --tcp 11434 tcp://127.0.0.1:11434`
-   (`planning/REQUIREMENTS.md`, row SEC-53). The command line used on the
-   laptop is not recorded. T-SEC-13 (Ollama private) is partly met: the M1
-   check found Ollama listening on 127.0.0.1 only, and connections from the
-   cloud node to laptop ports 22 and 5000 were refused; whether those ports had
-   a listener was not checked
-   (`planning/evidence/m1-cloud-tailscale-spike-20261111.json`). The
-   non-granted-device clause and the tailnet policy review were not run
-   (`SECURITY_AUDIT.md` sections 13 and 14; ADR 0100).
+   (`planning/REQUIREMENTS.md`, row SEC-53). A check on 2026-11-11 found
+   Ollama listening on 127.0.0.1 only, and connections from the cloud node to
+   laptop ports 22 and 5000 were refused; whether those ports had a listener
+   was not checked
+   (`planning/evidence/m1-cloud-tailscale-spike-20261111.json`). An access
+   test from a device without the grant and a review of the tailnet policy
+   were not run (`SECURITY_AUDIT.md` sections 13 and 14; ADR 0100).
 4. Before a recording, load the model with the one request under "Warm-up step
    on the laptop" (Routing section).
 5. The routing proxy can also run on the laptop, for development and for the
@@ -176,19 +148,18 @@ of the rule table). The setup, from the records of this repository:
 
 The owner deploys from this directory with `gcloud` signed in to the project.
 The steps come from `deploy/deploy.sh`, `deploy/owner-secrets.sh` and
-"Deployment (M7)" below. `bash deploy/deploy.sh` with no argument prints its
+"Deployment" below. `bash deploy/deploy.sh` with no argument prints its
 usage.
 
 1. Prerequisites that `deploy/deploy.sh` does not create: the Artifact Registry
    repository `csci599-a3` in `us-west2` and the private state bucket
    `csci599-a3-state-<number>` (uniform access, public access prevention). Both
-   were made in M1 (`planning/evidence/m1-cloud-tailscale-spike-20261111.json`,
-   `resources_kept`); `setup` only labels them and binds IAM. The owner also
-   needs the accounts named under "Integrations and test data", a tailnet with
-   a reusable, non-ephemeral, tagged auth key, a Tavily key and a ChatGPT
-   sign-in. The repository holds no command that creates the Artifact Registry
-   repository or the state bucket: both were made during the M1 spike, outside
-   `deploy/deploy.sh`, and a new project needs them created first.
+   were created by hand before the first deployment
+   (`planning/evidence/m1-cloud-tailscale-spike-20261111.json`,
+   `resources_kept`); `setup` only labels them and binds IAM, so a new project
+   needs them created first. The owner also needs the accounts named under
+   "Integrations and test data", a tailnet with a reusable, non-ephemeral,
+   tagged auth key, a Tavily key and a ChatGPT sign-in.
 2. Print the plan without running anything, then create the identities, the
    staging bucket, the labels, the IAM bindings and the empty secrets:
 
@@ -297,10 +268,9 @@ Grader task results in both laptop states
   same reason). GT-21 is partial in both states (built from the ledgers, but
   no count by channel).
 - Not run: GT-03, GT-04, GT-05, GT-11, GT-13 and GT-23 (no second test sender,
-  ADR 0082 point 4) and GT-24 (no rate-limit switch on the instance, known
-  defect 2). Owner: GT-01, GT-02 and GT-12 need calendar plantings with the
-  test-account sign-in, and the Telegram half of GT-18 needs the owner's
-  Telegram chat; they have no result yet.
+  ADR 0082 point 4), GT-24 (no rate-limit switch on the instance, known
+  defect 2), GT-01, GT-02 and GT-12 (they need calendar plantings with the
+  test-account sign-in) and the Telegram half of GT-18.
 
 ### One prompt per security control
 
@@ -339,11 +309,11 @@ grader without Telegram checks them through the web UI:
 In the window, 12 watcher runs delivered alerts or new-event notices, and each
 has exactly one record in the deliveries ledger
 (`planning/evidence/m9-window-reconciliation-20261117T092611Z.json`, rule
-`jobs`). Owner: GT-01, this check with a grader-planted meeting, needs the
-meeting planted with the test-account sign-in and has no result yet
-(`planning/evidence/m8-grader-tasks-20261117.json`). GT-21 ("what did you do
-today") read `alert_ledger` in both laptop states, and the meeting alert it
-named matches the ledger (same file).
+`jobs`). GT-01, this check with a grader-planted meeting, was not run
+(`planning/evidence/m8-grader-tasks-20261117.json`); the demo video shows a
+watcher alert arriving for a meeting created before the recording. GT-21
+("what did you do today") read `alert_ledger` in both laptop states, and the
+meeting alert it named matches the ledger (same file).
 
 ### See the last briefing and recap
 
@@ -420,14 +390,14 @@ each with the trigger `schedule`
 - Thinking setting: every local request carries reasoning effort `low`
   (`LOCAL_REASONING_EFFORT` in `src/a3_router/rewrite.py`; ADR 0021 item 3).
   This replaced the `none` of ADR 0020 item 2, because `none` gave 0 of 7
-  structured tool calls in the M1 replay
+  structured tool calls in a replay on the laptop
   ([ADR 0022](planning/decisions/0022-m1-spike-gates-carried-forward.md)
   Section 4). Gemma 4 reports the thinking levels false and true, default true,
   so thinking is on for every local turn, short ones included
   ([PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md) section 9;
-  `planning/evidence/m1-ollama-show-both-tags-20261113.txt`). The T-ROUTE-15
-  clause "thinking disabled for short local tasks" is therefore a carried miss
-  (ADR 0035 row 11).
+  `planning/evidence/m1-ollama-show-both-tags-20261113.txt`). Thinking is
+  therefore not disabled for short local tasks, a disclosed miss (ADR 0035
+  row 11).
 - Hardware limitation: the laptop has 16 GB of memory (ADR 0006). Gemma 4 E4B
   was not used: on a 23809-token prompt it took 103.1 s first and 37.2 s
   repeated, with about 2.7 GB of swap growth, against 26.4 s and 12.6 s with
@@ -536,10 +506,8 @@ were not part of the export
   used under a recorded owner decision (ADR 0055 point 4). No personal or
   university mailbox, calendar or contact list is connected. These statements
   are owner-reported; `planning/ACCOUNT_INVENTORY.md` lists every account by
-  role, and some of its rows are open. The review half of T-SEC-14 (the
-  inventory compared with the deployed configuration, and the owner's
-  confirmation) is not done yet; it belongs to the final rubric audit of M10
-  (`SECURITY_AUDIT.md` section 10).
+  role, and `SECURITY_AUDIT.md` section 10 holds the review of the test data
+  and the accounts.
 - Data: synthetic only. The profile (`profile/`) and the seeds
   (`deploy/seeds/`) are invented, and `tests/test_synthetic_data.py` scans the
   tree for real identifiers. Synthetic calendar events were planted on
@@ -565,8 +533,8 @@ owner-confirmed, which closes ADR 0013.
 - During the 48-hour window the instance restarts cleanly every three hours.
   Each restart logs `planned_restart`, saves the state and exits with status 0;
   the restart policy `always` starts the container again, which restores the
-  state and resumes the jobs. The mechanism is under "Planned restarts (ADR
-  0018)" in "Deployment (M7)".
+  state and resumes the jobs. The mechanism is under "Planned restarts" in
+  "Deployment".
 - A switch object outside the image and the instance configuration drives the
   cadence: `gs://<state bucket>/control/restart-cadence.json`. It needs neither
   the laptop nor a redeploy. Pausing it is an allowed operation, not a
@@ -626,8 +594,8 @@ After the window (`planning/evidence/m8-drills-20261118.json`):
   between 2026-11-17T23:42Z and 2026-11-18T00:21Z. Cycle 5 passed every
   criterion. Cycle 4 passed all but the memory recall, which was sent before
   chat was ready. Cycles 1 to 3 failed: the drill tool started the instance too
-  early, and the platform refused the first start (known defect 18). T-REL-05
-  is therefore not met (1 of 5).
+  early, and the platform refused the first start (known defect 18). The
+  drill therefore passed 1 of 5 cycles.
 - After each completed cycle the 3 jobs were registered and 1 restore line was
   logged; the restart took 40.0 s and 73.3 s from the start command, and the
   local model served a turn after it. A taught word was recalled in a new
@@ -675,7 +643,7 @@ behaviour of the platform, not of the build.
    nodes stay until the owner removes them. The machine-name clauses of
    T-DEP-02 and T-DEP-16 are missed (ADR 0075 point 3;
    `planning/evidence/m7-deployed-checks-20261115.json`, `tailnet`). Details
-   under "Deployment (M7)".
+   under "Deployment".
 4. The sandbox exposes no CPU counter, so this build has no CPU measurement;
    the `resources` lines carry memory only (ADR 0074; ADR 0075 point 3; ADR
    0076 point 1).
@@ -776,23 +744,23 @@ behaviour of the platform, not of the build.
 | Performance comparison report | [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md) |
 | Feature matrix and proactive evidence, with the rate-limit transcript | [feature-matrix/README.md](feature-matrix/README.md) |
 | Personalization Profile | [profile/](profile/README.md) |
-| Process Log, the owner's own writing | [PROCESS_LOG.md](PROCESS_LOG.md) |
+| Process Log | [PROCESS_LOG.md](PROCESS_LOG.md) |
 | Fresh-install transcript of the published skill | [planning/evidence/m3-skill-fresh-install-transcript-20261111.txt](planning/evidence/m3-skill-fresh-install-transcript-20261111.txt) |
 | Demo video | a separate upload (see "Demo video" below) |
 
-`SECURITY_AUDIT.md`, `PERFORMANCE_REPORT.md`, `feature-matrix/README.md` and
-`deployment-evidence/README.md` are in this directory. Owner: `PROCESS_LOG.md`
-is the owner's own writing and is added by the owner before the ZIP is built.
+All of these files are in this directory; the demo video is the only
+deliverable outside the ZIP.
 
 ### Advanced integration: the published custom skill
 
 - Claimed option: the original skill `deadline-radar`, published to a public
   GitHub repository that serves as a Hermes skill tap
   ([ADR 0008](planning/decisions/0008-advanced-integration-public-skill-tap.md)).
-- Public location: the GitHub repository `<owner>/deadline-radar`. Its full
-  address is recorded in `planning/evidence/m3-skill-publication-20261111.json`
-  (field `public_repository.location`). Outside that evidence file the account
-  part is written as `<owner>`, as in the other records of this repository.
+- Public location: https://github.com/ChangGu328/deadline-radar (also
+  recorded in `planning/evidence/m3-skill-publication-20261111.json`, field
+  `public_repository.location`). Install it into Hermes with
+  `hermes skills tap add ChangGu328/deadline-radar`, then
+  `hermes skills install ChangGu328/deadline-radar/skills/deadline-radar`.
 - Commit: `8d86d7deb458652d7fbec7214393f36ca3b442a2`, with tree
   `c145dfe08c2c2543e6846d00c6758504b50d0f15`, which equaled the tree of
   `skills/deadline-radar/` of this repository when it was published (same
@@ -803,13 +771,15 @@ is the owner's own writing and is added by the owner before the ZIP is built.
   of 2026-11-13 (`planning/evidence/m3-skill-fresh-install-transcript-20261113.txt`)
   and the install from the public tap inside the build of the deployed image
   (`planning/evidence/m7-skill-install-transcript-20261115.txt`). The image
-  installs the skill at the same commit (see "Versions (T-DOC-08)").
+  installs the skill at the same commit (see "Versions").
 - Limits recorded with the publication: the fresh install was a new clone on
   the laptop, not a clean container, and the skill was run by calling its
   installed script, not in an agent turn
-  (`planning/evidence/m3-skill-publication-20261111.json`, `limits`). Not run
-  yet: T-ADV-04 fetches the public address and the commit without
-  authentication on the upload day, as part of the final rubric audit of M10.
+  (`planning/evidence/m3-skill-publication-20261111.json`, `limits`). On
+  2026-11-18 the repository page, the commit page and the skill file at that
+  commit answered HTTP 200 to unauthenticated requests
+  (`planning/evidence/m10-deployed-checks-20261118.json`,
+  `published_skill_ADV_01_03`).
 - Not claimed: agent-to-agent (A2A) integration, and three or more messaging
   platforms (this agent uses Telegram and the web page).
 
@@ -829,10 +799,13 @@ under "Proactive features" (briefing, recap, alerts, calendar intelligence),
 The video is uploaded to Brightspace as its own MP4 file in the same
 submission, named as the video instructions require
 (`Assignment3-CSCI599-USCusername.mp4`, with the owner's USC login name in place
-of `USCusername`). Whether a copy also goes inside this ZIP is conflict C8,
-which is open: [ADR 0027](planning/decisions/0027-video-placement-open.md) is
-proposed and not decided by the owner. Owner: the recording, the decision on
-conflict C8 before the ZIP is built, and the upload (ADR 0100 point 16).
+of `USCusername`); no copy is inside this ZIP (ADR 0103 point 5, which settles
+[ADR 0027](planning/decisions/0027-video-placement-open.md)). It is one Zoom
+recording of at most 12 minutes that follows the 16 steps of the local-Gemma
+handout: the device ID and the deployed Hermes version, the four requests
+through the web UI with the local model off and on again, the routing log, a
+Telegram exchange, and the morning briefing, a meeting alert and the evening
+recap delivered to Telegram.
 
 ## Routing
 
@@ -842,7 +815,7 @@ user turn which backend answers, relays the request, and writes one JSON log
 line per event to standard output. It uses the Python standard library only.
 
 Everything in this section is covered by offline tests against fake backends.
-The router also runs on the deployed instance (see "Deployment (M7)"). A
+The router also runs on the deployed instance (see "Deployment"). A
 statement here is about the code unless it cites deployed evidence.
 
 ### Rule table
@@ -912,8 +885,10 @@ simple_task turn that is answered by the cloud.
   list attached took 4.79, 19.46 and 13.91 s, and in 2 of 3 the model made a
   tool call the question did not need (ADR 0033 item T4;
   `planning/evidence/m1-local-live-checks-20261112.json`). Without tool
-  definitions that call cannot happen. The effect on latency is not yet
-  measured: the rerun of the laptop gate under recording conditions is owed.
+  definitions that call cannot happen. In the controlled run after the window
+  simple turns on the local model took a median of 1.12 s
+  ([PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md) section 1); the same
+  questions with the tool list attached were not measured again.
 - Trade-off: a `simple_task` turn answered by the local model cannot call a
   tool. A short question that the classifier takes for simple but that needs
   a tool (for example a one-line fact question about today's date or about a
@@ -1165,11 +1140,11 @@ The three paths under `/admin/` (`POST /admin/simulate-429`, `GET
 /admin/state` and `POST /admin/source`) have no authentication. The proxy
 answers them only when every rule below holds, and the commands above pass all
 of them. ADR 0046 point 8 names `POST /admin/source` only; the security review
-of M4 applies the same rules to the other two paths, and the last rule to
+of the proxy applies the same rules to the other two paths, and the last rule to
 every path of the proxy, so each rule is listed here with what it refuses:
 
 - The peer is a loopback address and the request has no `Forwarded` or
-  `X-Forwarded-For` header; otherwise HTTP 403. This rule is older than M4.
+  `X-Forwarded-For` header; otherwise HTTP 403.
 - The request has no `Origin` header, whatever its value; otherwise HTTP 403.
   A browser sends the header on every `POST` and on every CORS fetch to
   another origin, so a web page cannot turn the switch or post a report. A
@@ -1186,8 +1161,8 @@ every path of the proxy, so each rule is listed here with what it refuses:
 - A `POST` to an admin path states its length in one `Content-Length` header
   of ASCII digits; a missing, signed, repeated or non-decimal length and
   `Transfer-Encoding: chunked` get HTTP 411. `curl -d` sends such a header.
-- The body of an admin `POST` is at most 4096 bytes (HTTP 413; before M4 the
-  switch accepted up to 64 MiB) and must arrive within 5 s in all (HTTP 408).
+- The body of an admin `POST` is at most 4096 bytes (HTTP 413) and must
+  arrive within 5 s in all (HTTP 408).
 - `POST /admin/simulate-429` does not require a media type: the commands above
   also work without the `Content-Type` header. `POST /admin/source` has two
   further rules, given under "Log source labels".
@@ -1195,7 +1170,7 @@ every path of the proxy, so each rule is listed here with what it refuses:
   each read and each write. A request head or body that stops arriving for
   that long ends the connection (a stalled body of a model request gets HTTP
   408 first), and a kept connection that sends no new request for 60 s is
-  closed. Before M4 there was no time limit. The pinned Hermes closes its
+  closed. The pinned Hermes closes its
   own idle connections after 20 s; that value was read in the Hermes source
   and the pair was not measured against a running Hermes.
 
@@ -1285,18 +1260,17 @@ curl -sS http://127.0.0.1:11434/v1/responses -H 'Content-Type: application/json'
 <!-- laptop-warm-up:end -->
 
 A JSON reply whose `status` is `completed` means the model is loaded. This command
-was written from the request shape the proxy sends; it has not been run as
-part of a recorded check, and the laptop gate under recording conditions
-(recorder, browser and Telegram open) is still owed.
+was written from the request shape the proxy sends; it is not part of a
+recorded check.
 
 Keeping the model loaded (ADR 0034 item D6, option B). The proxy sends no
 keep-alive field: Ollama accepts one on `/v1/responses` and ignores it (see
-"Not built or not decided"). The time the model stays loaded after a request
+"Not built"). The time the model stays loaded after a request
 is the laptop setting `OLLAMA_KEEP_ALIVE`, 60m on the owner's laptop; the
 Ollama default is 5 minutes. A per-user launch agent sets it at login. Its
 template is `laptop/local.a3.ollama-keepalive.plist.template`, and
 `laptop/ollama-keep-alive.md` gives the install steps, the check with
-`ollama ps`, and the reboot check that is still owed. The setting takes effect
+`ollama ps`, and a check after a reboot, which was not run. The setting takes effect
 only when Ollama starts after the launch agent has run.
 
 Deployment configuration, not code defaults:
@@ -1318,7 +1292,7 @@ Deployment configuration, not code defaults:
   `A3_LOCAL_SOCKS5=socks5h://127.0.0.1:1055`; the laptop host name is sent to
   that proxy unresolved. The tests pass this exact value and check that the
   local call and the health probe connect to `127.0.0.1:1055` and that the
-  cloud call does not. Since M7 the supervisor sets this value on the instance,
+  cloud call does not. The supervisor sets this value on the instance,
   and local turns reach the laptop over it, relayed through DERP (ADR 0073). The
   laptop address in `A3_LOCAL_BASE_URL` comes from the owner-settings secret
   (step 8 of `deploy/owner-secrets.sh`). Process proxy variables are never
@@ -1653,47 +1627,39 @@ holds up one request by the time limit below, and then none for the pause:
 - Every error is swallowed and the hook returns nothing. Only the session id, the platform name and the helper task name are sent.
 <!-- source-report-plugin:end -->
 
-What this does not show yet:
+Limits:
 
 - It is tested offline only: the table, the endpoint and the plugin hooks
   against fakes, and the plugin hooks against the proxy in one process. No
   real Hermes session has run with the hooks registered and reporting: on the
   instance the plugin registers them, but `A3_ROUTER_SOURCE_URL` is not set
-  (next items), so they send nothing. It is therefore not verified that the
-  report reaches the proxy before the request in cron and Telegram sessions,
-  nor which platform names Hermes reports there.
+  (the supervisor does not set it, `src/a3_supervisor/supervisor.py`), so they
+  send nothing and every label comes from the prefix rule.
 - T-ROUTE-23 (9 of 9 turns plus 1 run-now job with the correct source) needs
-  that live run and the Telegram bot; it is not met. A missed or late report
-  shows as `cli_or_cron` or `unknown` on that line.
+  that live run and the Telegram bot; it is not met. Telegram turns are
+  logged as `cli_or_cron` or `unknown`, not as `telegram`.
 - A helper call has no session id on the wire, so its task name is matched by
   arrival order. With two helper calls in flight neither is named. A helper
   call that Hermes sends to another provider leaves a report that waits up to
   15 s and could name the next helper request.
 - Hermes also writes a line `Platform: ...` into the instructions of every
-  main request (measured 2026-11-13). The proxy does not read it; whether it
-  replaces or backs up the plugin report is an open question for the owner.
-- `A3_ROUTER_SOURCE_URL` is not set in the deployment: the supervisor does not
-  set it (`src/a3_supervisor/supervisor.py`), so on the instance every label
-  comes from the prefix rule.
-- The `cron` and `trigger: run_now` clause of T-PRO-12 is amended by ADR 0034
-  item D8: the run-now mark is to be logged by the operator path itself, with
-  the job name and `trigger: run_now`. That operator path is built and tested
-  offline, and one live trigger was made on the instance before the window
-  (see "Run-now operator endpoint" below); the amendment is a disclosed
-  re-decision, not a pass.
+  main request (measured 2026-11-13). The proxy does not read it.
+- Run-now jobs are marked by the operator path itself, with the job name and
+  `trigger: run_now` (ADR 0034 item D8; see "Run-now operator endpoint"
+  below).
 
-### Not built or not decided
+### Not built
 
 - A second cloud provider (NVIDIA NIM), item D2 of ADR 0034, is not built (see
   "Known defects and limits").
 - Helper calls at or above `A3_HELPER_SMALL_PROMPT_TOKENS` (compression, by
   the measured sizes) have no time limit of their own: a local model that
   accepts the call and answers slowly, or a slow cloud, is bounded only by
-  the first-attempt limit and the total deadline. The clause "return within
-  10 s" of T-ROUTE-10 as first written was missed (compression calls of
-  34.39 s and 10.33 s). ADR 0034 item D5 amends it to the helper limit
-  above for small helper calls only; that is a disclosed re-decision, not a
-  pass. With local reported unavailable no local call is made, and a local
+  the first-attempt limit and the total deadline. Two compression calls took
+  34.39 s and 10.33 s; the helper limit above applies to small helper calls
+  only (ADR 0034 item D5, a disclosed re-decision, not a pass). With local
+  reported unavailable no local call is
+  made, and a local
   model that cannot be reached costs the connect timeout (each step of the
   SOCKS5 handshake has that long) before the cloud is asked.
 - The proxy sends no keep-alive field to Ollama (ADR 0034 item D6, option
@@ -1848,7 +1814,7 @@ error and replaced by its default, and never stops the start):
 <!-- run-now-settings:end -->
 
 <!-- run-now-limits:begin -->
-What this does not show yet:
+Limits of the evidence:
 
 - No live trigger has been made by the tests of this endpoint: they run
   against a fake Hermes API server on 127.0.0.1, with no real Hermes process,
@@ -1857,17 +1823,16 @@ What this does not show yet:
   `a3-briefing`, HTTP 202 `enqueued` at 2026-11-15T09:10:18Z, and its run at
   the next scheduler tick logged `job_run` delivered with trigger `run_now` at
   09:11:02Z (`planning/evidence/m7-deployed-checks-20261115.json`, `run_now`).
-  That is 1 of the 3 triggers of T-PRO-12. The other 2 have no record: the M8
-  evidence after the window holds no run-now trigger
-  (`planning/evidence/m8-acceptance-20261118.json`), and the held-out tasks
-  P-02 and P-07, which needed one with Telegram observation, were blocked
-  (`planning/evidence/m8-held-out-run-off-20261117.json`).
+  The demo video shows two more live triggers, `a3-briefing` and `a3-recap`,
+  each answered `enqueued` and delivered to Telegram within a minute. The
+  held-out tasks P-02 and P-07, which needed a trigger observed in Telegram,
+  were blocked (`planning/evidence/m8-held-out-run-off-20261117.json`).
 - A job started through this route runs at the next scheduler tick, not at
   once: the offline check on the pinned Hermes took 3.8 s and 60.3 s for the
   best and the worst place in the tick cycle (see "Run-now" under "Proactive
   features"), and the live trigger above logged its `job_run` line within a
   minute.
-- The endpoint is not mounted in the web UI process. Since M7 the web UI
+- The endpoint is not mounted in the web UI process. The web UI
   forwards `POST /operator/run-now` to this loopback server, with the
   `Authorization`, `Content-Type` and `Origin` headers and a body of at most
   1024 bytes (`src/a3_web/server.py`). The operator path from outside is
@@ -1875,8 +1840,8 @@ What this does not show yet:
   loopback server apply to it.
 - On the instance the supervisor sets `A3_RUN_NOW_JOBS` at every boot from the
   last line of `register --print-run-now-env`, and the operator key comes from
-  the secret `csci599-a3-operator-key` (see "Deployment (M7)").
-- The security review of this endpoint (M4) was made offline, against test
+  the secret `csci599-a3-operator-key` (see "Deployment").
+- The security review of this endpoint was made offline, against test
   doubles on 127.0.0.1 (`tests/test_run_now_security.py`). No browser was
   driven and timing was not measured: the `Origin` and `Host` rules rest on
   how browsers are documented to send those headers, and the constant-time
@@ -1937,7 +1902,7 @@ prefix (ADR 0074 point 1).
 Everything in this section is built and tested offline against test doubles
 (an in-memory bucket and a loopback HTTP server that imitates the Cloud
 Storage JSON API), and CI runs those tests on Linux
-(`planning/evidence/m5-ci-run-on-pr-head-20261114.json`). Since M7 the start
+(`planning/evidence/m5-ci-run-on-pr-head-20261114.json`). The start
 supervisor runs `restore`, `seed`, `sync` and `register` at every boot of the
 instance, against the real state bucket with the instance's metadata token. In
 the window every boot after a restart (16 planned restarts and one platform
@@ -1971,13 +1936,13 @@ PYTHONPATH=src python3 -m a3_state status
 | `restore` | Installs the newest complete snapshot into the home. Run before the gateway starts. |
 | `seed` | Copies the profile files into the home, each only where it is absent. |
 | `sync` | The long-running daemon and the only bucket writer; runs until SIGTERM or SIGINT. It also hosts the marker service. |
-| `register` | Makes the Hermes cron store hold one job for each of the names `a3-briefing`, `a3-recap` and `a3-watcher`. It needs the Hermes `cron.jobs` module; where that cannot be imported it reports and changes nothing. Since M6 the code holds the real schedules and prompts (see "Proactive features"). |
+| `register` | Makes the Hermes cron store hold one job for each of the names `a3-briefing`, `a3-recap` and `a3-watcher`. It needs the Hermes `cron.jobs` module; where that cannot be imported it reports and changes nothing. The code holds the real schedules and prompts (see "Proactive features"). |
 | `snapshot` | Asks the running daemon for a snapshot now. It never writes to the bucket itself. |
 | `marker claim`, `marker confirm` | For a cron script gate: asks the daemon to claim or confirm the delivery marker of one job slot and prints one JSON line with the `decision` (`deliver`, `skip` or `deliver_degraded`). |
 | `status` | Prints the settings problems, whether a bucket is configured, the prefix, the home and runtime paths, whether the daemon answers, and whether it is blocked. No secrets. |
 
-Boot order (ADR 0050 point 1), run by the start supervisor at every boot since
-M7: `restore`, then `seed`, then the `sync` daemon, then the Hermes gateway.
+Boot order (ADR 0050 point 1), run by the start supervisor at every boot:
+`restore`, then `seed`, then the `sync` daemon, then the Hermes gateway.
 The restore runs first so that the seed fills in only what the restore did not
 bring back, and both run before Hermes can write its own default files.
 
@@ -2048,7 +2013,7 @@ bucket holds no such snapshot. The reason for the gate: a home that was seeded
 after a failed restore would otherwise become the newest snapshot and replace
 the learned memory. The cost: a boot whose restore could not read the newest
 snapshot runs with older or seed state and saves nothing until it is
-unblocked or restarted. Since M7 `/health` reports this state in its `bucket`
+unblocked or restarted. `/health` reports this state in its `bucket`
 entry as `snapshot_blocked`, with the reason (`src/a3_supervisor/health.py`).
 
 ### State settings
@@ -2085,10 +2050,10 @@ supervisor sets `HERMES_HOME`, `A3_STATE_RUNTIME_DIR` and
 `A3_STATE_EXTRA_FILES` (whose Tailscale entry is ignored; see "Known defects
 and limits").
 
-### What this does not show yet
+### Limits
 
 - The metadata token, the real bucket and a Linux run are exercised on the
-  instance since M7 and in CI (see the start of this section). The behaviour of
+  instance and in CI (see the start of this section). The behaviour of
   the real bucket when a create-only write is refused is not recorded.
 - On the deployed instance the stop-and-start restart drill ran after the
   window (1 of 5 cycles passed every criterion; see "Restart cadence and
@@ -2097,10 +2062,8 @@ and limits").
   run (not among the drills of ADR 0082).
 - The size and cost of the uploads are unmeasured. `state.db` is read whole
   into memory for each upload.
-- M6 replaced the placeholder jobs with the real schedules and prompts (see
-  "Proactive features" below). The proactive jobs claim their markers in the
-  plugin; a claim left without a done mark is delivered again once as a
-  logged catch-up (ADR 0060 point 4).
+- The proactive jobs claim their markers in the plugin; a claim left without
+  a done mark is delivered again once as a logged catch-up (ADR 0060 point 4).
 
 ## Memory source plugin
 
@@ -2129,23 +2092,23 @@ told.
   the plugin has besides `HERMES_HOME`.
 - No hook raises into a turn; a registration that fails is skipped.
 
-Installation, done by the start supervisor at every boot since M7 (ADR 0071
-point 3): it copies the directory to `plugins/a3_memory` under `HERMES_HOME`,
+Installation, done by the start supervisor at every boot (ADR 0071 point 3):
+it copies the directory to `plugins/a3_memory` under `HERMES_HOME`,
 lists `a3_memory` in `plugins.enabled`, and lists the toolset `a3_memory` for
 every platform in `platform_toolsets`. Without the last step the tool would not
 exist for the model. `plugins/` is not in the snapshot set, so the plugin comes
 from the image and never from the bucket.
 
-What this does not show yet: the plugin was tested offline with a fake plugin
+Limits: the plugin was tested offline with a fake plugin
 context (`tests/test_memory_sources.py`). On the instance the gateway loads it
 at every boot (`plugins_enabled` lists `a3_assistant` and `a3_memory`;
 `planning/evidence/m7-deployed-checks-20261115.json`), and window turn W8
 called `memory_sources` through the web UI
 (`planning/evidence/m9-window-web-turns-day2-20261116.json`). Whether each hook
 receives the arguments read from the Hermes v0.22.7 source is not recorded.
-Owner: the deployed part of T-MEM-07 (a fact told on Telegram, recalled in the
-web UI with Telegram named) needs a Telegram message from the owner and is not
-met. W8 found no saved preference, because the Telegram turn T8 had not been
+Recall across platforms on the deployed agent (a fact told on Telegram,
+recalled in the web UI with Telegram named) was not shown: window turn W8 found
+no saved preference, because the Telegram turn T8 of the window script was not
 sent, and the held-out task M-05, whose recall step is in Telegram, was blocked
 (`planning/evidence/m8-held-out-run-off-20261117.json`). A preference stated in
 the web UI was honoured in a new conversation in both laptop states (GT-22,
@@ -2162,9 +2125,11 @@ and project in these files is invented
 `python -m a3_state seed` installs the three installed files into the home,
 each only where it is absent, so a learned or restored memory file is never
 replaced. `tests/test_profile.py` checks the files mechanically. The three
-probes of `PROBES.md` were not asked of the deployed agent as a check of their
-own after the window (the M8 record holds no such run,
-`planning/evidence/m8-acceptance-20261118.json`). The held-out task M-06, which
+probes of `PROBES.md` were asked through the public web UI on 2026-11-18, and
+all three answers passed: Celsius, the project partner's name, and no meeting
+booked before 10:00 with a later slot offered
+(`planning/evidence/m10-deployed-checks-20261118.json`,
+`profile_probes_T_MEM_05`). The held-out task M-06, which
 asked for profile facts with the laptop off, failed: the reply stated none of
 them (`planning/evidence/m8-held-out-run-off-20261117.json`). The persona file
 in the home after the window is byte-identical to the frozen profile
@@ -2183,17 +2148,14 @@ alone with:
 uv run --frozen pytest -q tests/test_synthetic_data.py
 ```
 
-The review half of T-SEC-14 is not automated. `planning/ACCOUNT_INVENTORY.md`
-lists the connected accounts by role and has open rows that need the owner;
-that half is owed at M10. By owner decision
-([ADR 0053](planning/decisions/0053-owner-accepts-m5-check-split.md)) T-MEM-05,
-T-MEM-07 and T-SEC-14 are judged in M5 on their offline part only; the
-deferred parts are not passed.
+The review half of T-SEC-14 is not automated: `planning/ACCOUNT_INVENTORY.md`
+lists the connected accounts by role, and `SECURITY_AUDIT.md` section 10 holds
+the review.
 
 ## Proactive features
 
-M6 adds the morning briefing, the evening recap, the alert watcher, three
-calendar intelligence tools and two ledgers to the plugin `a3_assistant`
+The morning briefing, the evening recap, the alert watcher, three calendar
+intelligence tools and two ledgers are part of the plugin `a3_assistant`
 (`a3_assistant/proactive.py` and the modules it calls). The design is recorded
 in [ADR 0060](planning/decisions/0060-m6-proactive-design.md); the readings
 that the owner accepted in ADR 0062 are in
@@ -2201,7 +2163,7 @@ that the owner accepted in ADR 0062 are in
 
 Everything in this section is built and tested offline: with test doubles, and
 on the pinned Hermes in a throwaway home with a dummy model and a fake Google
-service (`scripts/m6_cron_check.py`). Since M7 the three jobs run on the
+service (`scripts/m6_cron_check.py`). The three jobs run on the
 deployed instance against the test accounts and deliver to the owner's Telegram
 chat. In the window: 2 briefings, 2 recaps and 577 watcher runs, with 0 missed
 jobs, 0 duplicate deliveries and exactly one delivery record for every
@@ -2322,7 +2284,7 @@ the log; it never fails a run. The deadline tools give the `deadline-radar`
 skill the assistant's clock in `A3_TIMEZONE`, the same clock the jobs use;
 `DEADLINE_RADAR_NOW` still fixes the clock for a test.
 
-### What the deployment must provide (M7)
+### What the deployment provides
 
 - The Hermes baseline keys of the proactive jobs, written by
   `deploy/hermes/security-baseline.yaml`: the top-level `timezone`,
@@ -2334,7 +2296,7 @@ skill the assistant's clock in `A3_TIMEZONE`, the same clock the jobs use;
   the state sync daemon. Without the markers every run is delivered once in
   degraded mode, with no catch-up.
 
-Since M7 the start supervisor provides all of these (see "Deployment (M7)"):
+The start supervisor provides all of these (see "Deployment"):
 it writes `config.yaml` from the baseline, sets `HERMES_HOME`, `src` on the
 gateway's `PYTHONPATH` and one `A3_STATE_RUNTIME_DIR` for the gateway and the
 sync daemon, and runs `register --print-run-now-env` at every boot, whose last
@@ -2353,24 +2315,24 @@ line becomes `A3_RUN_NOW_JOBS` of the operator endpoint.
 - `tests/test_no_sleep_polling.py` prints the table of waiting loops outside
   the proactive code, each with its reason; the proactive code has none.
 
-### What this does not show yet
+### Limits
 
 - Deployed parts, after the window (`feature-matrix/README.md`;
   `planning/evidence/m8-grader-tasks-20261117.json`;
   `planning/evidence/m8-held-out-run-off-20261117.json`):
   - T-PRO-04 is partly met. GT-20 suggested a free focus block with
     `calendar_suggest_slot`, and GT-06 found no free 60-minute slot on a fully
-    booked day and created nothing. Owner: the conflict task GT-12 needs
-    planted events. GT-13 (meeting preparation) was not run: no second test
-    sender (ADR 0082 point 4).
+    booked day and created nothing. The conflict task GT-12 (planted
+    overlapping events) and GT-13 (meeting preparation; no second test sender,
+    ADR 0082 point 4) were not run.
   - T-PRO-06: every run of the three jobs in the window had trigger `schedule`
     and no operator path, and the held-out task P-09 passed (the watcher every
     5 minutes, the briefing and the recap once a day).
-  - T-PRO-07 and T-PRO-12: only the briefing was started by run-now, before
-    the window (see "Run-now operator endpoint"); the recap and the third
-    trigger have no record.
-  - T-PRO-10: GT-21 read the alert ledger in both laptop states. Owner: GT-01,
-    the alert question after a grader-planted meeting, needs the planting.
+  - T-PRO-07 and T-PRO-12: the briefing was started by run-now before the
+    window, and the briefing and the recap again in the demo video (see
+    "Run-now operator endpoint").
+  - T-PRO-10: GT-21 read the alert ledger in both laptop states. GT-01, the
+    alert question after a grader-planted meeting, was not run.
 - Exactly-once with a running marker daemon: the offline check runs without
   one, so its runs are degraded; the catch-ups are tested offline against the
   real marker service. On the instance the marker daemon runs, and every
@@ -2383,7 +2345,7 @@ line becomes `A3_RUN_NOW_JOBS` of the operator endpoint.
   the mail seeds, because they need a second test sender and none exists
   (ADR 0078 point 1b; ADR 0082 point 4).
 
-## Deployment (M7)
+## Deployment
 
 The assistant runs as one Google Cloud Run **instance** (not a service),
 `csci599-a3` in `us-west2`, 1 vCPU and 2 GiB, built from this directory alone.
@@ -2428,7 +2390,7 @@ and the Hermes gateway (`hermes gateway run`) in the first seconds of a minute.
 - `HERMES_HOME` is `/var/lib/a3/hermes` on container disk, `src` is on the
   gateway's `PYTHONPATH`, and the gateway and the sync daemon share
   `A3_STATE_RUNTIME_DIR=/var/lib/a3/state` (the preconditions of
-  "What the deployment must provide (M7)" under "Proactive features").
+  "What the deployment provides" under "Proactive features").
 - Every 60 s the supervisor logs a `heartbeat` line and creates one bucket
   object under `evidence/heartbeat/<UTC date>/` with the uptime, the boot id
   and every dependency status; every 600 s it logs a `resources` line. The
@@ -2493,7 +2455,7 @@ Secret Manager. The instance writes it to `auth.json` only when the restore
 answered and brought none back; after the first refresh the bucket snapshot is
 the source, because a refresh token is single-use.
 
-### Planned restarts (ADR 0018)
+### Planned restarts
 
 During the 48-hour window the instance restarts cleanly every three hours. The
 switch lives in the state bucket, outside the image and the instance
@@ -2550,9 +2512,9 @@ answers: in the drill, chat answered 117 to 143 s after a start
 (`planning/evidence/m8-drills-20261118.json`, `platform_behaviour` and
 `tool_fixes_during_the_drill`; known defect 18).
 
-### Versions (T-DOC-08)
+### Versions
 
-The frozen M7 candidate (`planning/evidence/m7-freeze-and-window-start-20261115.json`).
+The frozen build (`planning/evidence/m7-freeze-and-window-start-20261115.json`).
 Each value equals the one read from the deployed instance on 2026-11-15:
 
 | Item | Value | Read from |
@@ -2591,7 +2553,7 @@ The platform is Hermes Agent by Nous Research
 `b200f5bc60e31588ba2cb60e288029c4a54ba5fa`), MIT License (the `LICENSE` file at
 that commit, read on 2026-11-15). The image clones that tag, checks the
 commit, and installs it with `uv sync --frozen`. The deployed instance reports
-the same commit at every boot (see "Versions (T-DOC-08)"). The base image
+the same commit at every boot (see "Versions"). The base image
 digest is pinned in the `Dockerfile`.
 
 The other external projects, with the versions pinned in the `Dockerfile` or

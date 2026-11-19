@@ -190,10 +190,17 @@ def is_public_skill_address(line: str, start: int, end: int) -> bool:
 
 
 # Recorded exceptions: (relative path, rule, reason). Only the public skill
-# address rule may be excepted, and only for evidence files that are referenced
-# by digest and so cannot be edited. An entry that matches nothing is stale and
-# fails the suite (see ExceptionTests for the one limit of that check).
+# address rule may be excepted: for evidence files that are referenced by digest
+# and so cannot be edited, and for README.md, which gives the address to the
+# graders by owner decision (ADR 0103). An entry that matches nothing is stale
+# and fails the suite (see ExceptionTests for the one limit of that check).
 EXCEPTIONS: tuple[tuple[str, str, str], ...] = (
+    (
+        "README.md",
+        RULE_OPERATOR_PUBLIC,
+        "Owner decision (ADR 0103): the README gives the public skill repository "
+        "address and its tap and install commands so that graders can open them.",
+    ),
     (
         "planning/evidence/m3-skill-publication-20261111.json",
         RULE_OPERATOR_PUBLIC,
@@ -796,7 +803,7 @@ class ExceptionTests(unittest.TestCase):
         for path, rule, reason in EXCEPTIONS:
             with self.subTest(path=path):
                 self.assertEqual(rule, RULE_OPERATOR_PUBLIC)
-                self.assertTrue(path.startswith("planning/evidence/"))
+                self.assertTrue(path.startswith("planning/evidence/") or path == "README.md")
                 self.assertTrue((ROOT / path).is_file())
                 self.assertGreater(len(reason.strip()), 20)
                 self.assertNotIn("\n", reason)
