@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-19T011615Z-owner-asks-for-a-concise-process-log.md",
+      "sha256": "7dec3a615ece2caef43fa11298017cc79b4751ec66f3d24f7955a645fe7646d2"
+    }
+  ],
+  "git_commit": "6e05fbcee0b019a239e667f8e84eee065d057e7b",
+  "id": "01795051074129665000-0e5c381f27c3",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner asks for a concise PROCESS_LOG.md: keep the five parts, cut the long lists",
+  "timestamp_utc": "2026-11-19T01:17:54.129684+00:00"
+}
