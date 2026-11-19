@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-package-review-20261119.json",
+      "sha256": "c5eba9839ba79009747f51adeee62e5f9ff64a7d749da7e52bb59bd2fbce11d8"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120027493648Z-change-70004cd032",
+  "kind": "change",
+  "previous": [
+    "20261119T120027383129Z-change-09440b2f1d"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:27.493648Z",
+  "schema": "a4-ledger/1",
+  "seal": "b0be5a531856e02711d5a07b7073447c35553d36c2f65c0273f00ef0eaedfe7b",
+  "summary": "Package review by four reviewers and two verifiers: 56 findings, 32 resolved, 23 resolved in part, 1 carried to the completion of M0"
+}

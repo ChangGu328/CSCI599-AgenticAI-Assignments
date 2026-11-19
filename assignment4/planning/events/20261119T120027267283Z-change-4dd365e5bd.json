@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-concept-panel-20261119.json",
+      "sha256": "9eb87bc6838bdf371a01c740fa22f6364f12e74b0c0753cccc520a1131485709"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120027267283Z-change-4dd365e5bd",
+  "kind": "change",
+  "previous": [
+    "20261119T120027157322Z-change-eb3a60ae6e"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:27.267283Z",
+  "schema": "a4-ledger/1",
+  "seal": "ddb3bb476e081026fb3ae0c103a72a20f463231920c002a6315122373f9e2f49",
+  "summary": "Twelve application concepts scored by a four-judge panel; the accounts-payable exception desk is the recommendation put to the owner"
+}

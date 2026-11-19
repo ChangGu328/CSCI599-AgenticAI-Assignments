@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0002-no-file-from-earlier-assignments.md",
+      "sha256": "9cafd857d82a74d8d7738c32592f14d7bb552fa8a336de6c897333c19fd7fc75"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120025453520Z-decision-a52c99bdf2",
+  "kind": "decision",
+  "previous": [
+    "20261119T120025358866Z-decision-6da201f15e"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:25.453520Z",
+  "schema": "a4-ledger/1",
+  "seal": "0e90b5f2b2a851d780bf9c4cbfb1fae7a5b31fd6b4dfd19f977af96896313635",
+  "summary": "ADR 0002 recorded with status proposed: No Application File From an Earlier Assignment Enters Assignment 4"
+}

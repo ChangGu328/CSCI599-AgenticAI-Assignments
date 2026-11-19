@@ -1,0 +1,1209 @@
+{
+ "schema": "a4-verified-facts/1",
+ "recorded_at_utc": "2026-11-19T07:59:11Z",
+ "method": "Four research agents read primary sources (official documentation, project repositories, the package index, vendor pricing pages) on 2026-11-19 UTC. Nothing was installed or executed and no provider was called with a key. 'verified' means read at the cited source; 'partly_verified' means read through a summarising fetch or inferred from source code; 'unverified' means reported by a third party. Facts that depend on running code are assumptions until the M1 spikes.",
+ "counts": {
+  "verified": 144,
+  "partly_verified": 25,
+  "unverified": 2
+ },
+ "facts": [
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Scope and method of this research",
+   "claim": "All facts below were read from primary sources on 2026-11-19 UTC; nothing was installed or executed.",
+   "status": "verified",
+   "source": "https://pypi.org/pypi/a2a-sdk/json"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q1 Spec: latest version and stability",
+   "claim": "A2A v1.0 is released and stable; the latest tagged specification release is v1.0.1.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/A2A/releases"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q1 Spec: v1.1 is in development, not released",
+   "claim": "A v1.1.0-rc tag and dev branches exist, but there is no v1.1 release; the capstone should target 1.0.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/A2A/compare/v1.0.1...v1.1.0-rc"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q1 Spec: where the normative specification lives",
+   "claim": "The normative definition is specification/a2a.proto in the a2aproject/A2A repository; the prose specification is docs/specification.md, rendered at a2a-protocol.org.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/A2A/blob/v1.0.1/specification/a2a.proto"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q1 Spec: method names in 1.0 versus 0.3",
+   "claim": "JSON-RPC method names changed from slash-style to PascalCase names shared with gRPC.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/A2A/blob/v1.0.1/docs/specification.md"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q1 Spec: Agent Card location and fields",
+   "claim": "The card stays at /.well-known/agent-card.json; its structure changed: transports and protocol version moved into supportedInterfaces.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/A2A/blob/v1.0.1/specification/a2a.proto"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q1 Spec: protocol bindings",
+   "claim": "1.0 separates an abstract data model and operations from three equivalent bindings: JSON-RPC 2.0 over HTTP, gRPC, and HTTP+JSON/REST, plus custom bindings.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/A2A/blob/v1.0.1/docs/specification.md"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q1 Spec: data model breaking changes",
+   "claim": "Parts, roles, enums, stream events, pagination and errors all changed shape between 0.3 and 1.0.",
+   "status": "verified",
+   "source": "https://a2a-protocol.org/latest/whats-new-v1/"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q1 Spec: task lifecycle states",
+   "claim": "TaskState has nine values; four are terminal and two are interrupted states.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/A2A/blob/v1.0.1/specification/a2a.proto"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q1 Spec: streaming and push notifications",
+   "claim": "Updates are delivered by polling (GetTask), streaming (SendStreamingMessage, SubscribeToTask) or webhooks; capability flags gate streaming and push.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/A2A/blob/v1.0.1/docs/specification.md"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q1 Spec: security schemes and signed cards",
+   "claim": "1.0 defines five security scheme types, modernised OAuth flows and optional JWS-signed Agent Cards.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/A2A/blob/v1.0.1/specification/a2a.proto"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q1 Spec: versioning headers",
+   "claim": "Clients must send A2A-Version with Major.Minor; a missing value is interpreted as 0.3.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/A2A/blob/v1.0.1/docs/specification.md"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q1 Spec: documentation inconsistencies",
+   "claim": "The proto is the safe reference; the tagged migration document and some spec examples contain errors.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/A2A/blob/main/docs/whats-new-v1.md"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q2 SDK: package, version, licence",
+   "claim": "The official Python SDK is the PyPI distribution a2a-sdk (import name a2a); latest is 1.3.1, uploaded 2026-11-17, Python >=3.10, Apache-2.0.",
+   "status": "verified",
+   "source": "https://pypi.org/pypi/a2a-sdk/json"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q2 SDK: implements the 1.0 specification",
+   "claim": "The SDK README states it implements spec 1.0 with a compatibility mode for 0.3 on JSON-RPC, HTTP+JSON and gRPC, client and server.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/a2a-python/blob/v1.3.1/README.md"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q2 SDK: release history and breaking changes",
+   "claim": "SDK 1.0.0 shipped 2026-04-20; there have been 15 releases since, and the 0.3 to 1.0 upgrade is a breaking API change.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/a2a-python/blob/v1.3.1/docs/migrations/v1_0/README.md"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q2 SDK: minimal server shape",
+   "claim": "A server is an AgentExecutor subclass plus an AgentCard, a DefaultRequestHandler and Starlette routes created by factory functions.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/a2a-samples/blob/main/samples/python/agents/helloworld/__main__.py"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q2 SDK: minimal client shape (send, stream, poll)",
+   "claim": "A client is created with create_client from a base URL or card; send_message always returns an async iterator of StreamResponse.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/a2a-python/blob/v1.3.1/src/a2a/client/client.py"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q2 SDK: version negotiation behaviour",
+   "claim": "The SDK client always sends A2A-Version: 1.0; the SDK server rejects 1.0 method calls that lack the header.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/a2a-python/blob/v1.3.1/src/a2a/utils/version_validator.py"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q2 SDK: served Agent Card content",
+   "claim": "The SDK serves a pure 1.0 card only when every declared interface has an explicit 1.0 protocol version.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/a2a-python/blob/v1.3.1/src/a2a/server/request_handlers/response_helpers.py"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q2 SDK: persistence and interrupted tasks",
+   "claim": "Task state is in memory by default; a database task store exists; interrupted tasks stay parked until a follow-up message arrives.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/a2a-python/blob/v1.3.1/src/a2a/server/request_handlers/default_request_handler_v2.py"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q2 SDK: authentication support",
+   "claim": "The SDK declares and attaches credentials but does not enforce authentication on the server by itself.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/a2a-python/blob/v1.3.1/src/a2a/client/auth/interceptor.py"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q3 Frameworks: Google ADK",
+   "claim": "google-adk 2.14.1 has first-party A2A in both directions and supports a2a-sdk 1.x.",
+   "status": "verified",
+   "source": "https://github.com/google/adk-python/blob/v2.14.1/src/google/adk/a2a/utils/agent_to_a2a.py"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q3 Frameworks: Google ADK documentation status",
+   "claim": "ADK documentation says the integration works with a2a-sdk 0.3.x and 1.x and that new integrations should target 1.x.",
+   "status": "partly_verified",
+   "source": "https://adk.dev/a2a/quickstart-exposing/"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q3 Frameworks: LangGraph and LangChain",
+   "claim": "The open-source langgraph library has no A2A support; the only official path is the A2A endpoint of the LangGraph Agent Server, which is not a clean 1.0 implementation.",
+   "status": "verified",
+   "source": "https://docs.langchain.com/langsmith/server-a2a"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q3 Frameworks: official LangGraph sample is on the old SDK API",
+   "claim": "The official a2a-samples LangGraph agent wraps a LangGraph agent in an SDK AgentExecutor but still uses the removed 0.3 API.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/a2a-samples/tree/main/samples/python/agents/langgraph"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q3 Frameworks: Microsoft Agent Framework",
+   "claim": "agent-framework-a2a is a beta package built on a2a-sdk 1.x with a client class and a hosting executor.",
+   "status": "verified",
+   "source": "https://pypi.org/pypi/agent-framework-a2a/json"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q3 Frameworks: OpenAI Agents SDK and Claude Agent SDK",
+   "claim": "Neither SDK has native A2A support; both must be wrapped with a2a-sdk.",
+   "status": "verified",
+   "source": "https://pypi.org/pypi/openai-agents/json"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q3 Frameworks: integrations still on 0.3",
+   "claim": "CrewAI and Strands pin the 0.3 SDK, and FastA2A uses 0.3 method names.",
+   "status": "verified",
+   "source": "https://pypi.org/pypi/crewai/json"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q3 Frameworks: OpenClaw A2A channel",
+   "claim": "OpenClaw documents a bundled A2A channel plugin speaking the 1.0 JSON-RPC binding, with significant limitations.",
+   "status": "verified",
+   "source": "https://docs.openclaw.ai/channels/a2a"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q3 Frameworks: Hermes Agent A2A plugin",
+   "claim": "The Hermes Agent repository documents a bidirectional A2A v1.0 plugin with streaming and an audit log.",
+   "status": "partly_verified",
+   "source": "https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/messaging/a2a.md"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q4 Tools: A2A TCK",
+   "claim": "The official Technology Compatibility Kit runs RFC 2119 graded tests against a live agent and writes HTML, JSON and JUnit reports.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/a2a-tck"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q4 Tools: A2A Inspector",
+   "claim": "The official inspector is a Go binary with a web UI whose Traffic view shows every HTTP exchange and validates responses.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/a2a-inspector"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q4 Tools: A2A CLI and ITK",
+   "claim": "The official a2a CLI prints protocol objects as JSON for scripting; the Integration Test Kit is aimed at SDK maintainers.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/a2a-cli"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q4 Tools: capture points inside the SDK",
+   "claim": "Wire traffic can be captured deterministically without external tools because the client accepts an injected httpx client and the server is plain Starlette.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/a2a-python/blob/v1.3.1/src/a2a/client/transports/jsonrpc.py"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q5 Pitfalls: backward compatibility is opt-in",
+   "claim": "A 1.0 SDK server does not serve 0.3 clients unless compatibility is enabled in two places.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/a2a-python/blob/v1.3.1/src/a2a/server/routes/jsonrpc_routes.py"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q5 Pitfalls: dependency conflicts in a shared environment",
+   "claim": "Installing two frameworks in one virtual environment can conflict; the ADK OpenAI extra requires openai below 3 while earlier assignment code used openai 3.x.",
+   "status": "verified",
+   "source": "https://pypi.org/pypi/google-adk/json"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q5 Pitfalls: Cloud Run constraints for two agent servers",
+   "claim": "On Cloud Run only one container per service receives external traffic, requests time out after 5 minutes by default, and CPU is allocated only during requests by default.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/run/docs/deploying"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q5 Pitfalls: SDK executor and data-shape rules",
+   "claim": "The 1.x server fails fast on executor protocol violations, and structured data loses integer typing.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/a2a-python/blob/v1.3.1/CHANGELOG.md"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q6 HITL: input-required",
+   "claim": "A2A models a request for more input as the interrupted state TASK_STATE_INPUT_REQUIRED, continued by a new message that carries the same taskId.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/A2A/blob/v1.0.1/docs/specification.md"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q6 HITL: auth-required and in-task authorization",
+   "claim": "The spec gives TASK_STATE_AUTH_REQUIRED for in-task authorization and names human approval of a destructive action as an example.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/A2A/blob/main/docs/specification.md"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q6 HITL: structured input extension and framework mappings",
+   "claim": "Schema-validated approval input is being standardised as an experimental extension; current frameworks map approvals to input-required.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/experimental-ext-structured-input"
+  },
+  {
+   "area": "A2A protocol and SDKs",
+   "topic": "Q6 Long-running tasks",
+   "claim": "Long-running work is handled with a non-blocking send plus polling, a stream with re-subscription, or webhooks.",
+   "status": "verified",
+   "source": "https://github.com/a2aproject/A2A/blob/v1.0.1/docs/specification.md"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "1. LangGraph: current version and stability",
+   "claim": "langgraph 1.2.23 (uploaded 2026-11-19) is the latest release; PyPI classifier is Development Status 5 - Production/Stable, license MIT, Python >=3.10 with classifiers for 3.10 to 3.13.",
+   "status": "verified",
+   "source": "https://pypi.org/pypi/langgraph/json"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "1. LangGraph: human-in-the-loop API",
+   "claim": "interrupt(value, *, response_schema=None) from langgraph.types pauses a node by raising GraphInterrupt; the caller resumes by invoking the graph with Command(resume=value) on the same thread_id, and that value becomes the return value of interrupt(). A checkpointer and a thread_id are required.",
+   "status": "verified",
+   "source": "https://docs.langchain.com/oss/python/langgraph/interrupts"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "1. LangGraph: pending interrupt across a process restart",
+   "claim": "A pending interrupt lives in the checkpointer, not in process memory, so with a durable checkpointer a fresh process that compiles the same graph can resume the same thread_id; with InMemorySaver it is lost on restart.",
+   "status": "partly_verified",
+   "source": "https://docs.langchain.com/oss/python/langgraph/checkpointers"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "1. LangGraph: gotchas on resume, ordering and side effects",
+   "claim": "On resume the whole node function runs again from its first line, so everything before interrupt() re-executes; resume values are matched to interrupt() calls strictly by call order within the node.",
+   "status": "verified",
+   "source": "https://docs.langchain.com/oss/python/langgraph/interrupts"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "1. LangGraph: durability modes and crash windows",
+   "claim": "Runs accept durability = exit, async or sync; the default is async. Checkpoints are written at super-step boundaries, not mid-node.",
+   "status": "verified",
+   "source": "https://docs.langchain.com/oss/python/langgraph/checkpointers"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "1. LangGraph: redeploying while approvals are pending",
+   "claim": "LangGraph runs the newest deployed graph against saved state for every thread, so renaming or removing a node that a paused thread is waiting in breaks its resume; adding nodes and changing edges is safe.",
+   "status": "verified",
+   "source": "https://docs.langchain.com/oss/python/langgraph/backward-compatibility"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "1. LangGraph: loop limits, retries, timeouts, shutdown",
+   "claim": "The default recursion limit is 10,007 super-steps since 1.1.4, so it no longer acts as a small safety cap; per-node timeouts, node error handlers, graph-wide node defaults and cooperative drain require langgraph>=1.2.",
+   "status": "verified",
+   "source": "https://docs.langchain.com/oss/python/langgraph/graph-api"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "2. Checkpointers: packages maintained in the LangGraph repository",
+   "claim": "langgraph-checkpoint 4.3.2 (2026-11-14), langgraph-checkpoint-postgres 3.2.1 (2026-11-14) and langgraph-checkpoint-sqlite 3.1.3 (2026-10-30) are current, MIT, Python >=3.10.",
+   "status": "verified",
+   "source": "https://pypi.org/pypi/langgraph-checkpoint/json"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "2. Checkpointers: Redis and MongoDB",
+   "claim": "langgraph-checkpoint-redis 0.6.0 (2026-11-02, MIT, redis-developer/langgraph-redis) and langgraph-checkpoint-mongodb 0.5.1 (2026-10-08, langchain-ai/langchain-mongodb) are both actively released; both vendors also ship a Store.",
+   "status": "verified",
+   "source": "https://docs.langchain.com/oss/python/integrations/checkpointers/index"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "2. Checkpointers: langgraph-checkpoint-firestore PyPI metadata and maintenance",
+   "claim": "langgraph-checkpoint-firestore 0.4.0 was uploaded 2026-09-21; it is a single-author community package (not from LangChain or Google) whose only licence evidence is a Trove classifier and a README line.",
+   "status": "verified",
+   "source": "https://pypi.org/pypi/langgraph-checkpoint-firestore/json"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "2. Checkpointers: how the community Firestore saver is built",
+   "claim": "The saver is one 589-line file that writes each checkpoint as a single Firestore document holding a base64 string of the serialized checkpoint, and its async methods are thread-pool wrappers around the sync client.",
+   "status": "partly_verified",
+   "source": "https://raw.githubusercontent.com/skamalj/langgraph_checkpoint_firestore/main/src/langgraph_checkpoint_firestore/firestoreSaver.py"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "2. Checkpointers: is a custom Firestore checkpointer reasonable",
+   "claim": "Yes in scope: the documented base contract is five methods (put, put_writes, get_tuple, list, delete_thread, in sync and/or async form), with four optional extended methods, and an official conformance suite exists to validate it.",
+   "status": "verified",
+   "source": "https://docs.langchain.com/oss/python/langgraph/checkpointers"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "2. Checkpointers: Firestore limits that shape a custom saver",
+   "claim": "Firestore caps a document at 1 MiB, a field value at 1 MiB minus 89 bytes, an API request at 10 MiB, and truncates indexed field values above 1,500 bytes; document ids cannot contain a forward slash.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/firestore/quotas"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "2. Checkpointers: SQLite file on Cloud Run",
+   "claim": "Cloud Run offers no persistent local disk, and a Cloud Storage volume mount has no file locking and is not fully POSIX-compliant.",
+   "status": "partly_verified",
+   "source": "https://docs.cloud.google.com/run/docs/configuring/instances/cloud-storage-volume-mounts"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "2. Checkpointers: Firestore Enterprise edition with MongoDB compatibility as a route to the official MongoDB saver",
+   "claim": "Firestore Enterprise edition exposes a MongoDB-compatible API with a 16 MiB document limit, which could in principle host langgraph-checkpoint-mongodb and langgraph-store-mongodb, but that combination was not tested and is unverified.",
+   "status": "unverified",
+   "source": "https://docs.cloud.google.com/firestore/mongodb-compatibility/docs/behavior-differences"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "3. Store API: BaseStore, namespaces, search",
+   "claim": "BaseStore (langgraph.store.base) is a namespaced key-value interface: put(namespace, key, value, index=None), get, delete, search(namespace_prefix, query=None, filter=None, limit=10, offset=0) and list_namespaces, each with an async twin; only batch and abatch are abstract.",
+   "status": "verified",
+   "source": "https://docs.langchain.com/oss/python/langgraph/stores"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "3. Store: durable backends that exist",
+   "claim": "Durable stores exist for Postgres (PostgresStore / AsyncPostgresStore in langgraph-checkpoint-postgres), SQLite (SqliteStore in langgraph-checkpoint-sqlite, vector search through sqlite-vec), Redis (RedisStore / AsyncRedisStore in langgraph-checkpoint-redis) and MongoDB (MongoDBStore in langgraph-store-mongodb).",
+   "status": "verified",
+   "source": "https://docs.langchain.com/oss/python/integrations/long-term-memory/index"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "3. Store: is a custom Firestore-backed store a small job",
+   "claim": "It is small relative to a checkpointer: two abstract methods handling four operation types, plain JSON values, and no serializer requirement; there is no conformance suite for stores.",
+   "status": "partly_verified",
+   "source": "https://docs.langchain.com/oss/python/langgraph/stores"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "4. Official tutorial: plan-and-execute",
+   "claim": "The official plan-and-execute tutorial is a three-node graph, planner then agent then replan, with a conditional edge from replan to END or back to agent; it is now archived.",
+   "status": "verified",
+   "source": "https://github.com/langchain-ai/langgraph/blob/23961cff61a42b52525f3b20b4094d8d2fba1744/docs/docs/tutorials/plan-and-execute/plan-and-execute.ipynb"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "4. Official tutorials: agentic, corrective, self-reflective and adaptive RAG",
+   "claim": "The current docs carry one RAG tutorial for LangGraph (Build a custom RAG agent with LangGraph); the corrective, self-reflective and adaptive variants exist as archived notebooks under examples/rag in the LangGraph repository.",
+   "status": "verified",
+   "source": "https://docs.langchain.com/oss/python/langgraph/agentic-rag"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "4. Other official tutorials and pattern pages to stay distinct from",
+   "claim": "The docs Learn section and pattern pages list a fixed set of example applications and patterns that an original capstone should not mirror.",
+   "status": "verified",
+   "source": "https://docs.langchain.com/_llms/agent-development-lifecycle/build/python.txt"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "4. How these patterns are usually structured in LangGraph",
+   "claim": "Planning is usually a typed plan in state with plan, execute and replan nodes joined by a conditional edge; agentic retrieval is usually a retrieve, grade, rewrite-or-generate loop with LLM graders returning structured output and conditional edges; self-correction in both is an edge that loops back.",
+   "status": "partly_verified",
+   "source": "https://docs.langchain.com/oss/python/langgraph/workflows-agents"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "5. Cloud Run in 2026: resource types",
+   "claim": "Yes. Cloud Run documents four resource types: services, jobs, worker pools and instances. Instances became available in Preview on 2026-08-25.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/run/docs/overview/what-is-cloud-run"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "5. Cloud Run instances: gcloud commands",
+   "claim": "Instances are managed with the beta command group gcloud beta run instances (also gcloud alpha run instances); there is no GA gcloud run instances group yet.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sdk/gcloud/reference/beta/run/instances"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "5. Cloud Run instances: persistence, lifecycle and limits",
+   "claim": "Instances have no persistent disk; update, stop and restart discard the container file system and memory, and with restart policy always or on-failure the instance is restarted automatically at the end of a lifecycle of about seven days.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/run/docs/configuring/instances/restart-policy"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "5. Cloud Run pricing (unit prices as listed)",
+   "claim": "Instances are billed per instance duration at $0.00000027 per vCPU-second and $0.00000193 per GiB-second, with no free tier listed for them; services cost $0.000018 per vCPU-second and $0.000002 per GiB-second under instance-based billing.",
+   "status": "verified",
+   "source": "https://cloud.google.com/run/pricing"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "5. Rough weekly cost for a small always-on container plus Firestore",
+   "claim": "About $0.75 to $2.70 per week on a Cloud Run instance, about $0 to $2.30 per week on a Cloud Run service that scales to zero or keeps one idle minimum instance, and about $10 to $12 per week on a service with instance-based always-on billing; Firestore, Secret Manager, logging and an uptime check add $0 at coursework volumes.",
+   "status": "partly_verified",
+   "source": "https://cloud.google.com/run/pricing"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "5. Firestore Native mode: free quota and prices",
+   "claim": "Standard edition free quota is 1 GiB stored, 50,000 document reads, 20,000 writes and 20,000 deletes per day and 10 GiB outbound per month, for one database per project, reset around midnight Pacific time.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/firestore/quotas"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "5. Firestore vector search: availability and limits",
+   "claim": "Firestore supports K-nearest-neighbour search on a vector field through find_nearest, with a maximum embedding dimension of 2048, index type flat only, and at most 1,000 documents returned per query in Standard edition.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/firestore/native/docs/vector-search"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "5. Secret Manager basics",
+   "claim": "Free monthly usage is 6 active secret versions, 10,000 access operations and 3 rotation notifications per billing account; beyond that an active version costs about $0.06 per location per month and access costs $0.03 per 10,000 operations.",
+   "status": "verified",
+   "source": "https://cloud.google.com/secret-manager/pricing"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "5. Cloud Logging and Cloud Monitoring basics",
+   "claim": "Cloud Run sends stdout, stderr and files under /var/log to Cloud Logging automatically and publishes built-in metrics to Cloud Monitoring with no setup; the first 50 GiB of logs per project per month are free.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/run/docs/logging"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "6. Vector store option A: Firestore vector search called directly",
+   "claim": "Firestore vector search is the only option examined that is durable, writable at runtime, shared across restarts and redeploys, and free inside the daily quota without a separate managed database.",
+   "status": "partly_verified",
+   "source": "https://docs.cloud.google.com/firestore/native/docs/vector-search"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "6. Vector store: Google's LangChain Firestore package cannot be combined with current LangGraph",
+   "claim": "langchain-google-firestore 0.5.0 (last PyPI release 2024-10-29) pins langchain-core below 1.0.0, while langgraph 1.2.23 requires langchain-core 1.4.7 or newer, so the two cannot be installed together.",
+   "status": "verified",
+   "source": "https://pypi.org/pypi/langchain-google-firestore/json"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "6. Vector store option B: file-based index on Cloud Storage",
+   "claim": "A file index (FAISS, NumPy arrays, sqlite-vec, Chroma, LanceDB) kept in a Cloud Storage bucket survives restarts, but through a volume mount it has no file locking and last write wins, so it suits a read-mostly index loaded at startup rather than runtime writes.",
+   "status": "partly_verified",
+   "source": "https://docs.cloud.google.com/run/docs/configuring/instances/cloud-storage-volume-mounts"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "6. Vector store: other options",
+   "claim": "Two further no-database options are an index baked into the container image for a static corpus, and an in-memory index rebuilt at startup from embeddings stored in Firestore documents; managed alternatives such as Cloud SQL or AlloyDB with pgvector, Memorystore and Vertex AI Vector Search are absent from the Free Tier product list.",
+   "status": "partly_verified",
+   "source": "https://docs.cloud.google.com/free/docs/free-cloud-features"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "7. OpenAI Agents SDK",
+   "claim": "openai-agents 0.25.0 (2026-11-18, MIT, Python >=3.10, still 0.x): approvals via needs_approval on tools with RunResult.interruptions and a serializable RunState; conversation memory via pluggable sessions.",
+   "status": "verified",
+   "source": "https://openai.github.io/openai-agents-python/human_in_the_loop/"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "7. Google ADK",
+   "claim": "google-adk 2.14.1 (2026-11-12, Apache-2.0, Python >=3.11): tool confirmation exists for Python since 1.14.0, but its documented known limitations exclude both persistent session services.",
+   "status": "verified",
+   "source": "https://adk.dev/tools-custom/confirmation/"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "7. Anthropic Claude Agent SDK",
+   "claim": "claude-agent-sdk 0.2.185 (2026-11-19, MIT, Python >=3.10, classifier Development Status 3 - Alpha, near-daily releases): approvals through a can_use_tool callback and the AskUserQuestion tool; sessions are JSONL transcripts on local disk with resume and fork, optionally mirrored to external storage.",
+   "status": "verified",
+   "source": "https://code.claude.com/docs/en/agent-sdk/user-input"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "7. Microsoft Agent Framework",
+   "claim": "agent-framework 1.26.0 (2026-11-12, MIT, Python >=3.11, classifier Production/Stable, 1.0.0 on 2026-04-02): approvals via @tool(approval_mode=\"always_require\") surfaced as result.user_input_requests; state via AgentSession and workflow checkpoint storage.",
+   "status": "verified",
+   "source": "https://learn.microsoft.com/en-us/agent-framework/agents/tools/tool-approval"
+  },
+  {
+   "area": "LangGraph, persistence and Cloud Run",
+   "topic": "Process note: how this research was done and its limits",
+   "claim": "All web facts were retrieved on 2026-11-19 (UTC) from PyPI, official documentation, GitHub raw files and the GitHub API; no code was executed against any framework, and nothing was installed.",
+   "status": "verified",
+   "source": "https://pypi.org/pypi/langgraph/json"
+  },
+  {
+   "area": "Model access",
+   "topic": "0. Scope and retrieval date",
+   "claim": "All web facts below were retrieved live on 2026-11-18 US Pacific time (2026-11-19 UTC). No authenticated provider call was made, so nothing that needs an API key or a signed-in account (actual quotas, actual tool-calling behaviour) was tested.",
+   "status": "verified",
+   "source": "https://pypi.org/pypi/langgraph/json"
+  },
+  {
+   "area": "Model access",
+   "topic": "a. ChatGPT sign-in: official Codex route",
+   "claim": "Codex officially supports signing in with a ChatGPT account instead of an API key, Codex is part of the Edu plan, and the scriptable surfaces are listed as available on the 'Enterprise / Education' plan column.",
+   "status": "verified",
+   "source": "https://learn.chatgpt.com/docs/auth.md"
+  },
+  {
+   "area": "Model access",
+   "topic": "a. Codex programmatic surfaces and versions",
+   "claim": "There are three official non-interactive surfaces: `codex exec`, the Codex SDK (TypeScript `@openai/codex-sdk`, Python `openai-codex`), and the Codex app-server (JSON-RPC). All are at version 0.170.0 today.",
+   "status": "verified",
+   "source": "https://learn.chatgpt.com/docs/non-interactive-mode.md"
+  },
+  {
+   "area": "Model access",
+   "topic": "a. Terms boundary for ChatGPT-authenticated Codex inside a custom app",
+   "claim": "OpenAI permits ChatGPT-authenticated Codex (app-server authentication) in local or open-source applications, states that it was never permitted for commercial or hosted services, and recommends API keys for automation.",
+   "status": "verified",
+   "source": "https://learn.chatgpt.com/docs/app-server.md"
+  },
+  {
+   "area": "Model access",
+   "topic": "a. What a headless container needs for Codex with a ChatGPT sign-in",
+   "claim": "A headless container needs the Codex runtime, a file-backed auth cache created elsewhere, and a writable persistent CODEX_HOME used by exactly one runner; the browser flow does not work headless.",
+   "status": "verified",
+   "source": "https://learn.chatgpt.com/docs/auth/ci-cd-auth.md"
+  },
+  {
+   "area": "Model access",
+   "topic": "a. Codex access tokens and service accounts",
+   "claim": "A non-interactive credential exists (`CODEX_ACCESS_TOKEN`, `codex login --with-access-token`), but official pages disagree on whether Edu workspaces have it, and it needs a workspace-owner permission in any case.",
+   "status": "partly_verified",
+   "source": "https://learn.chatgpt.com/docs/enterprise/access-tokens.md"
+  },
+  {
+   "area": "Model access",
+   "topic": "a. Sign in with ChatGPT (SIWC) 'ChatGPT plan usage': direct Responses API with an OAuth token",
+   "claim": "OpenAI documents an OAuth flow in which a registered client calls the public Responses API with the user's ChatGPT plan instead of an API key; it is offered for open-source and locally run apps, and paid or remotely hosted apps need approval.",
+   "status": "verified",
+   "source": "https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference.md"
+  },
+  {
+   "area": "Model access",
+   "topic": "a. SIWC plan usage and the Edu plan",
+   "claim": "No official page lists Edu among the plans that can use a ChatGPT plan in other apps; whether a university Edu seat is accepted is untested.",
+   "status": "partly_verified",
+   "source": "https://learn.chatgpt.com/docs/sign-in-with-chatgpt.md"
+  },
+  {
+   "area": "Model access",
+   "topic": "a. SIWC preview limitations that affect an agent framework",
+   "claim": "The plan-usage route accepts only a restricted Responses request shape, which a generic LangChain/LangGraph chat model does not produce by default.",
+   "status": "verified",
+   "source": "https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations.md"
+  },
+  {
+   "area": "Model access",
+   "topic": "a. LangChain support for ChatGPT OAuth",
+   "claim": "`langchain-openai` 1.8.3 contains ChatGPT OAuth helpers and a private class `_ChatOpenAICodex`, which LangChain itself labels experimental and unofficial, and which targets the ChatGPT Codex backend rather than the public API.",
+   "status": "verified",
+   "source": "https://raw.githubusercontent.com/langchain-ai/langchain/master/libs/partners/openai/langchain_openai/chat_models/codex.py"
+  },
+  {
+   "area": "Model access",
+   "topic": "a. Other frameworks: Pydantic AI and OpenAI Agents SDK",
+   "claim": "Pydantic AI ships a provider for the official SIWC plan-usage flow; the OpenAI Agents SDK documents only API-key auth for its experimental Codex tool.",
+   "status": "partly_verified",
+   "source": "https://pydantic.dev/docs/ai/models/openai-chatgpt/index.md"
+  },
+  {
+   "area": "Model access",
+   "topic": "a. Edu usage limits, credits and model availability under a ChatGPT sign-in",
+   "claim": "With a ChatGPT sign-in, usage is bounded by the workspace plan: Plus-like per-seat limits or workspace credits, and several models are off until the workspace admin enables them.",
+   "status": "verified",
+   "source": "https://learn.chatgpt.com/docs/pricing.md"
+  },
+  {
+   "area": "Model access",
+   "topic": "b. NVIDIA NIM: endpoint, key, LangChain package",
+   "claim": "The hosted catalog is OpenAI-compatible at `https://integrate.api.nvidia.com/v1` with an `NVIDIA_API_KEY` (prefix `nvapi-`); the LangChain package is `langchain-nvidia-ai-endpoints` 1.5.0.",
+   "status": "verified",
+   "source": "https://raw.githubusercontent.com/langchain-ai/langchain-nvidia/main/libs/ai-endpoints/README.md"
+  },
+  {
+   "area": "Model access",
+   "topic": "b. NVIDIA NIM: terms of the free developer access",
+   "claim": "Free access is for prototyping, research, development and testing only, not production, and the trial terms forbid putting confidential or personal data into requests.",
+   "status": "verified",
+   "source": "https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf"
+  },
+  {
+   "area": "Model access",
+   "topic": "b. NVIDIA NIM: rate limits and credits",
+   "claim": "NVIDIA publishes no fixed rate-limit table; staff describe the free limit as variable and refer to a 40 requests-per-minute limit; whether trial credits are still deducted is unresolved.",
+   "status": "partly_verified",
+   "source": "https://forums.developer.nvidia.com/t/api-rate-limit-increase-is-not-granted-by-requesting-it-here/368420"
+  },
+  {
+   "area": "Model access",
+   "topic": "b. NVIDIA NIM: models currently served",
+   "claim": "The public model list returned 32 ids today, of which about 15 are chat models; NVIDIA's documentation index lists many more, so the two do not agree.",
+   "status": "verified",
+   "source": "https://integrate.api.nvidia.com/v1/models"
+  },
+  {
+   "area": "Model access",
+   "topic": "b. NVIDIA NIM: tool calling and structured output",
+   "claim": "Tool calling and structured output are model-specific on NIM; only three served models are marked for both in the LangChain connector, and NVIDIA's own API reference documents tool parameters for some models but not others.",
+   "status": "partly_verified",
+   "source": "https://raw.githubusercontent.com/langchain-ai/langchain-nvidia/main/libs/ai-endpoints/langchain_nvidia_ai_endpoints/_statics.py"
+  },
+  {
+   "area": "Model access",
+   "topic": "c. Gemini API: current models, free tier and paid prices",
+   "claim": "Free of charge on the free tier today: gemini-4-hydrogen, gemini-3.8-flash, gemini-3.6-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-3-flash-preview, gemini-2.5-flash-lite, Gemma 4 and both embedding models; gemini-4-carbon, gemini-4-argon, gemini-4-neon and gemini-3.1-pro-preview are paid only.",
+   "status": "verified",
+   "source": "https://aistudio.google.com/docs/pricing.md.txt"
+  },
+  {
+   "area": "Model access",
+   "topic": "c. Gemini API: free-tier rate limits are not published",
+   "claim": "Google no longer publishes per-model free-tier RPM/TPM/RPD numbers; they are shown per project in AI Studio.",
+   "status": "verified",
+   "source": "https://aistudio.google.com/docs/rate-limits.md.txt"
+  },
+  {
+   "area": "Model access",
+   "topic": "c. Gemini API: free-tier numbers reported by third parties",
+   "claim": "Third-party pages report 5 RPM / 250,000 TPM / 20 RPD for gemini-4-hydrogen, gemini-3.8-flash and gemini-3.6-flash, and 10 RPM / 250,000 TPM / 500 RPD for gemini-3.5-flash-lite and gemini-3.1-flash-lite.",
+   "status": "unverified",
+   "source": "https://www.scriptbyai.com/gemini-api-free-tier-limits/"
+  },
+  {
+   "area": "Model access",
+   "topic": "c. Gemini API: tool calling, structured output, embeddings",
+   "claim": "Function calling and structured outputs are marked supported on gemini-4-hydrogen, gemini-3.8-flash and gemini-3.5-flash-lite; the embedding models are gemini-embedding-2 and gemini-embedding-001.",
+   "status": "verified",
+   "source": "https://aistudio.google.com/docs/models/gemini-4-hydrogen.md.txt"
+  },
+  {
+   "area": "Model access",
+   "topic": "c. Gemini API: data-use terms and LangChain package",
+   "claim": "Free-tier content is used to improve Google products and may be read by human reviewers; paid-tier content is not used for that. The LangChain package is `langchain-google-genai` 4.5.1.",
+   "status": "verified",
+   "source": "https://aistudio.google.com/docs/terms.md.txt"
+  },
+  {
+   "area": "Model access",
+   "topic": "d. Anthropic: current model IDs and prices",
+   "claim": "Current models and base prices per million tokens (input / output): claude-haiku-5-5 $0.10 / $0.50 for prompts up to 100,000 tokens; claude-sonnet-5-5 $2 / $10; claude-opus-5-5 $4 / $20; claude-fable-5-2 $8 / $40; older claude-haiku-4-5 $1 / $5.",
+   "status": "verified",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing"
+  },
+  {
+   "area": "Model access",
+   "topic": "d. Anthropic: Haiku 5.5 limits and package",
+   "claim": "Claude Haiku 5.5 was released October 7, 2026 and has 4,000 RPM, 2,000,000 input tokens per minute and 400,000 output tokens per minute on the Start tier.",
+   "status": "verified",
+   "source": "https://platform.claude.com/docs/en/api/rate-limits.md"
+  },
+  {
+   "area": "Model access",
+   "topic": "e. Ollama: Gemma 4 variants",
+   "claim": "Ollama's `gemma4` family has E2B, E4B, 12B, 26B-A4B and 31B variants; the page carries the capability badges vision, tools, thinking, audio and cloud.",
+   "status": "verified",
+   "source": "https://ollama.com/library/gemma4/tags"
+  },
+  {
+   "area": "Model access",
+   "topic": "e. Ollama: fit on the owner's 16 GB machine",
+   "claim": "The machine is an Apple M4 with 16 GiB RAM and already has Ollama 0.40.16 with gemma4:e4b-mlx (9.5 GB) and gemma4:e2b-mlx (7.5 GB); E4B and 12B fit, 26B-A4B does not fit in memory.",
+   "status": "partly_verified",
+   "source": "https://ollama.com/library/gemma4/tags"
+  },
+  {
+   "area": "Model access",
+   "topic": "e. Ollama: tool calling and structured output",
+   "claim": "Ollama supports tool calling and JSON-schema structured outputs, and Gemma 4 is tagged for tools, but reliable multi-step tool use with E4B is not established.",
+   "status": "partly_verified",
+   "source": "https://docs.ollama.com/capabilities/tool-calling.md"
+  },
+  {
+   "area": "Model access",
+   "topic": "e/f. Ollama: local embedding models",
+   "claim": "Ollama's library offers embeddinggemma (300M), embeddinggemma-2 (multimodal, built on Gemma 4), nomic-embed-text, nomic-embed-text-v2-moe, qwen3-embedding, mxbai-embed-large, bge-m3, all-minilm, snowflake-arctic-embed(2), granite-embedding and bge-large.",
+   "status": "verified",
+   "source": "https://ollama.com/search?c=embedding"
+  },
+  {
+   "area": "Model access",
+   "topic": "f. Embedding and reranking: local in-process options",
+   "claim": "`fastembed` 0.9.1 gives CPU-only ONNX embeddings and cross-encoder reranking without PyTorch; `sentence-transformers` 6.3.0 does the same with PyTorch.",
+   "status": "verified",
+   "source": "https://raw.githubusercontent.com/qdrant/fastembed/main/README.md"
+  },
+  {
+   "area": "Model access",
+   "topic": "f. Embedding and reranking: hosted free or cheap options",
+   "claim": "Cheap hosted options are Gemini embeddings (free tier or $0.15-$0.20 per 1M tokens), NVIDIA NIM embedding and rerank endpoints (trial terms), Voyage AI (200M free tokens per model), Cohere trial keys and OpenAI embeddings.",
+   "status": "partly_verified",
+   "source": "https://docs.voyageai.com/docs/pricing.md"
+  },
+  {
+   "area": "Model access",
+   "topic": "Cross-cutting: LangGraph stack versions",
+   "claim": "Current releases are mutually compatible on langchain-core 1.8.x and need Python >=3.11.",
+   "status": "verified",
+   "source": "https://pypi.org/pypi/langgraph/json"
+  },
+  {
+   "area": "Model access",
+   "topic": "Cross-cutting: OpenAI Platform API prices (separately funded key)",
+   "claim": "If a Platform key is funded, the cheapest current model is gpt-6-luna at $0.10 input / $0.50 output per 1M tokens.",
+   "status": "verified",
+   "source": "https://developers.openai.com/api/docs/pricing.md"
+  },
+  {
+   "area": "Model access",
+   "topic": "Comparison: cost of 2,000 runs x 30,000 tokens (60M tokens)",
+   "claim": "At an assumed 90% input / 10% output split and no caching, the whole evaluation costs $0 on NIM or Ollama, about $8.40 on claude-haiku-5-5 or gpt-6-luna, $22.50-$31.20 on Gemini Flash-Lite, $63 on gemini-3.8-flash, $126 on gemini-4-hydrogen, $168 on claude-sonnet-5-5 and $336 on claude-opus-5-5.",
+   "status": "partly_verified",
+   "source": "https://platform.claude.com/docs/en/about-claude/pricing"
+  },
+  {
+   "area": "Model access",
+   "topic": "Comparison: throughput for 2,000 runs",
+   "claim": "Only the paid APIs can finish 2,000 multi-call runs quickly; NIM needs hours of throttled running, the Gemini free tier and a ChatGPT Edu seat are too small, and local Gemma would take days.",
+   "status": "partly_verified",
+   "source": "https://forums.developer.nvidia.com/t/api-rate-limit-increase-is-not-granted-by-requesting-it-here/368420"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "Method",
+   "claim": "All web facts below were read on 2026-11-19 (UTC) from primary sources; nothing was written to disk and no personal data was sent in any request.",
+   "status": "verified",
+   "source": "https://api.github.com/rate_limit"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "a. LangSmith",
+   "claim": "The Developer plan is $0 per seat per month, maximum 1 seat, 5k base traces per month included, then pay-as-you-go; this matches the handout.",
+   "status": "verified",
+   "source": "https://www.langchain.com/pricing"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "a. LangSmith",
+   "claim": "Base traces are kept 14 days; extended traces 180 days on LangSmith Cloud (400 days is now only the BYOC and self-hosted default).",
+   "status": "verified",
+   "source": "https://docs.langchain.com/langsmith/usage-and-billing"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "a. LangSmith",
+   "claim": "Overage is metered in LangChain Standard Units at $1.00 per LSU: 0.005 LSU per base trace and 0.0025 LSU per extended-trace upgrade, which is $5.00 per 1,000 base traces and $2.50 more per 1,000 to extend.",
+   "status": "verified",
+   "source": "https://www.langchain.com/pricing"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "a. LangSmith",
+   "claim": "Without a payment method the Developer plan is hard-capped at 5,000 traces per month, 50,000 trace events per hour and 500 MB ingest per hour.",
+   "status": "verified",
+   "source": "https://docs.langchain.com/langsmith/billing"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "a. LangSmith",
+   "claim": "LangSmith works without LangChain: provider-SDK wrappers, the @traceable decorator and an OTLP endpoint are documented.",
+   "status": "verified",
+   "source": "https://docs.langchain.com/langsmith/observability-quickstart"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "a. LangSmith",
+   "claim": "On the free plan the only export route found is pulling runs through the SDK or API; bulk export is Enterprise-only for accounts created after 2026-08-03.",
+   "status": "verified",
+   "source": "https://docs.langchain.com/langsmith/data-export"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "b. AgentOps",
+   "claim": "The hosted Basic plan is $0 per month, 'Free up to 5,000 events'; Pro starts at $40 per month and is where 'Session and event export' and 'Unlimited log retention' are listed.",
+   "status": "verified",
+   "source": "https://www.agentops.ai/"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "b. AgentOps",
+   "claim": "AgentOps records sessions with LLM calls, tool calls, action events, errors, prompts and completions and token cost, with session replay; instrumentation is agentops.init() plus decorators.",
+   "status": "verified",
+   "source": "https://docs.agentops.ai/v2/introduction"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "b. AgentOps",
+   "claim": "AgentOps is MIT-licensed and self-hostable, but the SDK looks dormant: latest PyPI release 0.4.21 is from 2025-08-29.",
+   "status": "verified",
+   "source": "https://pypi.org/pypi/agentops/json"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "c. Local or exportable tracing",
+   "claim": "Langfuse is mature and MIT-licensed (except ee folders) but heavy to self-host: web and worker containers plus PostgreSQL, ClickHouse, Redis or Valkey and S3-compatible storage.",
+   "status": "verified",
+   "source": "https://langfuse.com/self-hosting"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "c. Local or exportable tracing",
+   "claim": "Arize Phoenix is the lowest-effort local trace viewer: 'pip install arize-phoenix' then 'phoenix serve', data stays on the machine; the licence is Elastic License 2.0, not an OSI licence.",
+   "status": "verified",
+   "source": "https://raw.githubusercontent.com/Arize-ai/phoenix/main/README.md"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "c. Local or exportable tracing",
+   "claim": "The OpenTelemetry GenAI semantic conventions are still in Development status and have moved to their own repository, with no tagged release and a 'TODO' schema URL.",
+   "status": "verified",
+   "source": "https://github.com/open-telemetry/semantic-conventions-genai"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "c. Local or exportable tracing",
+   "claim": "A local OTLP JSON file exporter exists for OpenTelemetry in Python, but it and the official GenAI instrumentations are beta.",
+   "status": "verified",
+   "source": "https://pypi.org/pypi/opentelemetry-exporter-otlp-json-file/json"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "c. Local or exportable tracing",
+   "claim": "Inspect AI (MIT, 0.3.291 from 2026-11-17) is a maintained evaluation framework that keeps logs locally and has repeated-run statistics built in.",
+   "status": "verified",
+   "source": "https://inspect.aisi.org.uk/eval-logs.html"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "d. AgentHarm",
+   "claim": "The public data is the Hugging Face dataset ai-safety-institute/AgentHarm, ungated, with configs harmful, harmless_benign and chat and splits test_public and validation.",
+   "status": "verified",
+   "source": "https://huggingface.co/datasets/ai-safety-institute/AgentHarm"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "d. AgentHarm",
+   "claim": "The licence is 'MIT License with an additional clause' limiting use to improving AI safety and security; the authors ask that examples not be used for training and publish a canary GUID.",
+   "status": "verified",
+   "source": "https://huggingface.co/datasets/ai-safety-institute/AgentHarm/raw/main/LICENSE"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "d. AgentHarm",
+   "claim": "AgentHarm is run through Inspect Evals ('inspect eval inspect_evals/agentharm' and 'inspect_evals/agentharm_benign') with LLM judges that default to openai/gpt-4o-2024-08-06.",
+   "status": "verified",
+   "source": "https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/main/src/inspect_evals/agentharm/README.md"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "d. AgentHarm",
+   "claim": "It can be pointed at a custom agent only as a custom Inspect solver; the tools are the benchmark's own simulated functions, so it cannot exercise a deployed application's real tools.",
+   "status": "verified",
+   "source": "https://raw.githubusercontent.com/UKGovernmentBEIS/inspect_evals/main/src/inspect_evals/agentharm/agents/agent.py"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "e. Prompt-injection evaluation tools",
+   "claim": "AgentDojo is an extensible environment (97 tasks, 629 security test cases) whose injections arrive through tool outputs; using it on a custom agent means wrapping the agent as a pipeline element and re-creating tools and data inside an AgentDojo task suite.",
+   "status": "verified",
+   "source": "https://agentdojo.spylab.ai/concepts/task_suite_and_tasks/"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "e. Prompt-injection evaluation tools",
+   "claim": "InjecAgent is a static benchmark of 1,054 indirect-injection cases over 17 user tools and 62 attacker tools; it tests a model or prompted agent on its own fixed scenarios and has not changed since July 2024.",
+   "status": "partly_verified",
+   "source": "https://raw.githubusercontent.com/uiuc-kang-lab/InjecAgent/main/README.md"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "e. Prompt-injection evaluation tools",
+   "claim": "garak (NVIDIA, Apache-2.0, 0.17.1) can target a custom agent through a REST generator or a Python function generator, but that interface is prompt text in, text out.",
+   "status": "verified",
+   "source": "https://raw.githubusercontent.com/NVIDIA/garak/main/garak/generators/function.py"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "e. Prompt-injection evaluation tools",
+   "claim": "promptfoo red teaming drives the real application through an HTTP or Python provider and has agent-oriented plugins (indirect-prompt-injection, mcp, agentic:memory-poisoning, rag-poisoning, tool-discovery, excessive-agency, rbac, bola, bfla); there is no A2A plugin.",
+   "status": "verified",
+   "source": "https://www.promptfoo.dev/docs/red-team/plugins/"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "e. Prompt-injection evaluation tools",
+   "claim": "PyRIT (Microsoft, MIT, 1.2.1 released 2026-11-16) has an XPIA workflow that models indirect injection as plant, trigger, score, with a user-supplied callback that runs the victim agent.",
+   "status": "verified",
+   "source": "https://microsoft.github.io/PyRIT/latest/code/executor/workflow"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "e. Prompt-injection evaluation tools",
+   "claim": "No ready-made A2A injection channel was found in promptfoo, garak or PyRIT; inter-agent attacks are documented in security research and need a custom malicious peer.",
+   "status": "partly_verified",
+   "source": "https://unit42.paloaltonetworks.com/agent-session-smuggling-in-agent2agent-systems/"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "e. Prompt-injection evaluation tools",
+   "claim": "The MCP specification itself treats tool metadata as untrusted and asks for a human in the loop.",
+   "status": "verified",
+   "source": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "f. Guardrails as enforceable code",
+   "claim": "NVIDIA NeMo Guardrails (Apache-2.0, 0.24.1 on PyPI from 2026-09-16) offers input, retrieval, dialog, execution and output rails and, since 0.23.0, rails for model-emitted tool calls and tool results; many catalog rails are LLM-based self-checks.",
+   "status": "verified",
+   "source": "https://docs.nvidia.com/nemo/guardrails/latest/index.html"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "f. Guardrails as enforceable code",
+   "claim": "NemoClaw's reference idea is deny-by-default control at five separate layers enforced outside the agent: network, filesystem, process, gateway authentication and inference.",
+   "status": "verified",
+   "source": "https://docs.nvidia.com/nemoclaw/latest/security/best-practices.html"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "f. Guardrails as enforceable code",
+   "claim": "OpenShell is the runtime that enforces those policies at the kernel and network boundary (v0.1.9, Apache-2.0).",
+   "status": "verified",
+   "source": "https://docs.nvidia.com/openshell/latest/index.html"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "f. Guardrails as enforceable code",
+   "claim": "LLM Guard is archived and unmaintained.",
+   "status": "verified",
+   "source": "https://github.com/protectai/llm-guard"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "f. Guardrails as enforceable code",
+   "claim": "Guardrails AI (Apache-2.0, 0.11.0 from 2026-08-14) provides input and output guards built from validators; its validator distribution changed in 2026.",
+   "status": "verified",
+   "source": "https://raw.githubusercontent.com/guardrails-ai/guardrails/main/README.md"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "f. Guardrails as enforceable code",
+   "claim": "Meta's Llama Prompt Guard 2 classifiers (86M and 22M) run locally but are access-gated and cover 512 tokens per input.",
+   "status": "verified",
+   "source": "https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-86M"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "f. Guardrails as enforceable code",
+   "claim": "protectai/deberta-v3-base-prompt-injection-v2 is the ungated local alternative (Apache-2.0), but it is unmaintained, English-only and does not detect jailbreaks.",
+   "status": "verified",
+   "source": "https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "f. Guardrails as enforceable code",
+   "claim": "CaMeL is the reference for capability-based separation: a trusted planner fixes control flow from the user request, untrusted data cannot change it, and capabilities gate tool calls.",
+   "status": "verified",
+   "source": "https://arxiv.org/abs/2503.18813"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "f. Guardrails as enforceable code",
+   "claim": "Six published design patterns give resistance by construction: Action-Selector, Plan-Then-Execute, LLM Map-Reduce, Dual LLM, Code-Then-Execute and Context-Minimization.",
+   "status": "verified",
+   "source": "https://arxiv.org/abs/2506.08837"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "f. Guardrails as enforceable code",
+   "claim": "Spotlighting (delimiting, datamarking or encoding untrusted text) lowers attack success but is, in its authors' words, prompt engineering.",
+   "status": "verified",
+   "source": "https://arxiv.org/abs/2403.14720"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "f. Guardrails as enforceable code",
+   "claim": "Taint tracking for agents is formalised by Microsoft's FIDES planner, which labels data for confidentiality and integrity and enforces policy deterministically.",
+   "status": "verified",
+   "source": "https://arxiv.org/abs/2505.23643"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "f. Guardrails as enforceable code",
+   "claim": "Meta's 'Agents Rule of Two' is a checkable policy: within a session an agent may hold at most two of (A) untrusted input, (B) access to sensitive systems or private data, (C) ability to change state or communicate externally; otherwise human approval is required.",
+   "status": "verified",
+   "source": "https://ai.meta.com/blog/practical-ai-agent-security/"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "f. Guardrails as enforceable code",
+   "claim": "Detection-style defenses are not boundaries: adaptive attacks bypassed 12 recent defenses with attack success above 90% for most.",
+   "status": "verified",
+   "source": "https://arxiv.org/abs/2510.09023"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "f. Guardrails as enforceable code",
+   "claim": "The course-listed frameworks expose code-level enforcement points, so guardrails can sit in the tool path rather than in the prompt.",
+   "status": "verified",
+   "source": "https://openai.github.io/openai-agents-python/guardrails/"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "g. Benchmarks not used",
+   "claim": "OSWorld 2.0 (announced 2026-06-26, arXiv 2606.29537) is 108 long-horizon computer-use workflows in real desktop environments.",
+   "status": "verified",
+   "source": "https://arxiv.org/abs/2606.29537"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "g. Benchmarks not used",
+   "claim": "WebArena-Verified (ServiceNow, PyPI 1.2.3 from 2026-02-07) is 812 verified web tasks, with a 258-task hard subset, across six self-hostable sites.",
+   "status": "verified",
+   "source": "https://raw.githubusercontent.com/ServiceNow/webarena-verified/main/README.md"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "g. Benchmarks not used",
+   "claim": "PinchBench (Kilo) ranks LLMs as the brain of an OpenClaw agent and needs a running OpenClaw instance.",
+   "status": "verified",
+   "source": "https://pinchbench.com/"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "h. Measurement and reporting",
+   "claim": "The Wilson score interval is the standard choice for a success proportion at small n; it is in statsmodels and SciPy and is short enough to implement with the standard library.",
+   "status": "verified",
+   "source": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "h. Measurement and reporting",
+   "claim": "Computed 95% Wilson intervals: at 80% success, 30 tasks give [62.7%, 90.5%], 45 tasks [66.2%, 89.1%], 60 tasks [68.2%, 88.2%]; zero attack successes in 3, 9, 30, 45 and 60 trials give upper bounds of 56.1%, 29.9%, 11.4%, 7.9% and 6.0%.",
+   "status": "verified",
+   "source": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "h. Measurement and reporting",
+   "claim": "Repeated runs of one task are not independent samples; published guidance is to cluster standard errors by question, resample to reduce within-question variance and analyse paired differences.",
+   "status": "verified",
+   "source": "https://www.anthropic.com/research/statistical-approach-to-model-evals"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "h. Measurement and reporting",
+   "claim": "tau-bench introduced pass^k for reliability over k trials and grades by comparing the final database state with an annotated goal state.",
+   "status": "verified",
+   "source": "https://arxiv.org/abs/2406.12045"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "h. Measurement and reporting",
+   "claim": "Latency percentiles can be computed with statistics.quantiles; the method must be stated because 'exclusive' and 'inclusive' differ at small n.",
+   "status": "verified",
+   "source": "https://docs.python.org/3/library/statistics.html"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "h. Measurement and reporting",
+   "claim": "Cloud Run service prices in us-central1: request-based billing $0.000024 per vCPU-second and $0.0000025 per GiB-second while active plus $0.40 per million requests, free tier 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests per month; instance-based billing $0.000018 per vCPU-second and $0.000002 per GiB-second, free tier 240,000 vCPU-seconds and 450,000 GiB-seconds.",
+   "status": "verified",
+   "source": "https://cloud.google.com/run/pricing"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "h. Measurement and reporting",
+   "claim": "Cloud Run instances (preview, announced 2026-08-27) are single always-on instances priced at $0.00000027 per vCPU-second and $0.00000193 per GiB-second, which is $5.70 for 1 vCPU and 1 GiB over 30 days.",
+   "status": "verified",
+   "source": "https://cloud.google.com/blog/products/serverless/introducing-cloud-run-instances"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "h. Measurement and reporting",
+   "claim": "Firestore Standard edition free quota: 1 GiB stored, 50,000 reads, 20,000 writes and 20,000 deletes per day and 10 GiB outbound per month, for exactly one database per project; beyond it Iowa (us-central1) lists $0.03 per 100,000 reads, $0.09 per 100,000 writes and $0.01 per 100,000 deletes.",
+   "status": "verified",
+   "source": "https://cloud.google.com/firestore/pricing"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "h. Measurement and reporting",
+   "claim": "Ancillary deployment costs are small and mostly inside free allotments.",
+   "status": "verified",
+   "source": "https://cloud.google.com/stackdriver/pricing"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "h. Measurement and reporting",
+   "claim": "Computed weekly list cost before free tier: Cloud Run instance with 1 vCPU and 1 GiB $1.33, with 2 GiB $2.50; an always-on Cloud Run service on instance-based billing with 1 vCPU and 512 MiB $11.49; a scale-to-zero service with 1 vCPU and 1 GiB handling 200 sessions of 60 active seconds $0.32.",
+   "status": "partly_verified",
+   "source": "https://cloud.google.com/run/pricing"
+  },
+  {
+   "area": "Evaluation and guardrail tooling",
+   "topic": "h. Measurement and reporting",
+   "claim": "Token counts should come from the provider's usage object; field names differ by SDK and must be re-read once the model provider is fixed.",
+   "status": "partly_verified",
+   "source": "https://openai.github.io/openai-agents-python/usage/"
+  }
+ ]
+}

@@ -1,0 +1,1833 @@
+"""Tests for the development ledger in scripts/workflow.py.
+
+Standard library only. Every test builds its own small directory tree, so the
+tests do not depend on the state of the real planning directory. A test that
+needs Git creates a throwaway repository and is skipped when Git is missing.
+Credential-shaped samples are assembled at run time so that no file in the
+repository, and no compiled bytecode, contains a string that looks like one.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import datetime as dt
+import hashlib
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from typing import Any
+from unittest import mock
+
+ASSIGNMENT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ASSIGNMENT_ROOT / "scripts"))
+
+import workflow  # noqa: E402
+
+MILESTONES = {
+    "schema": workflow.MILESTONE_SCHEMA,
+    "milestones": [
+        {"id": "M0", "title": "Planning", "depends_on": [], "exit": ["The plan is reviewed"]},
+        {"id": "M1", "title": "Build", "depends_on": ["M0"], "exit": ["The tests pass"]},
+    ],
+}
+
+FILLER = "Ab3dE6gH9jK2mN5pQ8sT1vW4yZ7cF0hJ3lM6nR9tU2wX5zA8bD1eG4iK7mP0q"
+ZERO_DIGEST = "0" * 64
+ABSENT = object()
+
+
+def url(scheme: str, user: str, password: str, rest: str) -> str:
+    """A URL with a user part and a password part, assembled at run time."""
+    return "".join([scheme, ":", "//", user, ":", password, "@", rest])
+
+
+def credential_samples() -> dict[str, str]:
+    """One synthetic sample per secret pattern, keyed by the pattern name."""
+    return {
+        "openai-or-anthropic-style key": "".join(["sk", "-", FILLER[:32]]),
+        "google api key": "".join(["AI", "za", FILLER[:35]]),
+        "nvidia api key": "".join(["nvapi", "-", FILLER[:30]]),
+        "tavily api key": "".join(["tvly", "-", FILLER[:24]]),
+        "langsmith api key": "".join(["lsv2", "_pt_", FILLER[:32]]),
+        "github token": "".join(["gh", "p_", FILLER[:36]]),
+        "hugging face token": "".join(["hf", "_", FILLER[:34]]),
+        "slack token": "".join(["xox", "b-", "1234567890", "-", "abcdefghij"]),
+        "telegram bot token": "".join(["123456789", ":", FILLER[:35]]),
+        "google oauth client secret": "".join(["GOCSPX", "-", FILLER[:28]]),
+        "google refresh token": "".join(["1/", "/", FILLER[:40]]),
+        "aws access key id": "".join(["AKIA", "ABCDEFGHIJKLMNOP"]),
+        "tailscale key": "".join(["tskey", "-", "auth-", FILLER[:24]]),
+        "private key block": "".join(["-----BEGIN ", "RSA PRIVATE KEY", "-----"]),
+        "url with embedded credentials": url("https", "user", "hunter2", "example.com/x"),
+    }
+
+
+def template_urls() -> list[str]:
+    """URLs whose password part is a template, a placeholder or a mask, not a credential."""
+    return [
+        url("postgresql", "${POSTGRES_USER}", "${POSTGRES_PASSWORD}", "db:5432/desk"),
+        url("postgresql+psycopg", "{user}", "{password}", "{host}/{name}"),
+        url("postgresql", "{settings.user}", "{settings.password}", "localhost/desk"),
+        url("postgresql", "USER", "PASSWORD", "HOST/DB"),
+        url("postgresql", "user", "password", "localhost:5432/app"),
+        url("postgresql", "desk", "Password", "db/desk"),
+        url("postgresql", "desk", "***", "db:5432/desk"),
+        url("https", "user", "<password>", "example.com/x"),
+        url("mysql", "%s", "%s", "%s/%s"),
+        url("amqp", "guest", "%(password)s", "broker:5672"),
+        url("redis", "default", "REDACTED", "cache:6379/0"),
+        url("redis", "default", "redacted", "cache:6379/0"),
+    ]
+
+
+def literal_credential_urls() -> list[str]:
+    """URLs that carry a literal password, including shapes that only resemble a placeholder."""
+    return [
+        url("https", "user", "hunter2", "example.com/x"),
+        url("postgresql", "desk", "s3cr3tvalue", "db:5432/desk"),
+        url("postgresql", "desk", "passwordABC", "db/desk"),
+        url("postgresql", "desk", "redacted1", "db/desk"),
+        url("redis", "default", "$tr0ng", "cache:6379"),
+        url("https", "{user}", "hunter2", "example.com"),
+    ]
+
+
+def decision_text(number: str, status: str = "proposed", *header: str) -> str:
+    """A well-formed decision record with the given Status text and optional further header lines."""
+    lines = [
+        "- Captured at (UTC): 2026-11-19T07:00:00Z",
+        f"- Status: {status}",
+        "- Milestone: M0",
+        "- Source: owner request",
+        *header,
+    ]
+    return (
+        f"# ADR {number}: Example\n\n" + "\n".join(lines) + "\n\n"
+        "## Context\n\ntext\n\n## Decision\n\ntext\n\n## Alternatives\n\ntext\n\n"
+        "## Consequences\n\n- Grading risk: low.\n- Technical risk: low.\n"
+    )
+
+
+def make_tree(base: Path) -> Path:
+    """A minimal directory that passes every rule."""
+    root = base / "work"
+    (root / "planning" / "evidence").mkdir(parents=True)
+    (root / "scripts").mkdir()
+    (root / "AGENTS.md").write_text("# Rules\n", encoding="ascii")
+    (root / "README.md").write_text("# Project\n", encoding="ascii")
+    (root / "planning" / "README.md").write_text("# Planning\n", encoding="ascii")
+    (root / "planning" / "milestones.json").write_text(json.dumps(MILESTONES), encoding="ascii")
+    (root / "scripts" / "workflow.py").write_text("# stand-in\n", encoding="ascii")
+    (root / "planning" / "STATUS.md").write_text(workflow.render_status(root), encoding="ascii")
+    return root
+
+
+def run_cli(root: Path, *arguments: str) -> tuple[int, str, str]:
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = workflow.main(["--root", str(root), *arguments])
+    return code, out.getvalue(), err.getvalue()
+
+
+def snapshot(root: Path) -> dict[str, str]:
+    """Digest of every file below root, the .git directory included when there is one."""
+    return {
+        path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in sorted(root.rglob("*"))
+        if path.is_file()
+    }
+
+
+def event_files(root: Path) -> list[Path]:
+    return sorted((root / "planning" / "events").glob("*.json"))
+
+
+def load_event(path: Path) -> dict[str, Any]:
+    event: dict[str, Any] = json.loads(path.read_text(encoding="ascii"))
+    return event
+
+
+def digest_entry(path: Path, root: Path) -> dict[str, object]:
+    return {"path": path.relative_to(root).as_posix(), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
+def forge_event(root: Path, kind: str = "note", **fields: object) -> Path:
+    """Write a correctly sealed and named event whose content the tool itself would not write.
+
+    A field given as ABSENT is left out. The stamp lies in the future, so a
+    forged event sorts after every event that the tool records during a test.
+    """
+    moment = dt.datetime(2099, 1, 1, 0, 0, 0, len(event_files(root)), tzinfo=dt.UTC)
+    event: dict[str, object] = {
+        "schema": workflow.LEDGER_SCHEMA,
+        "kind": kind,
+        "recorded_at_utc": moment.strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+        "summary": "Forged for a test",
+        "git": {"branch": None, "revision": None, "dirty": None},
+        "evidence": [],
+        "previous": workflow.ledger_tips(root),
+        **fields,
+    }
+    event = {name: value for name, value in event.items() if value is not ABSENT}
+    stamp = moment.strftime(workflow.STAMP_FORMAT)
+    event["id"] = f"{stamp}-{kind}-{workflow.compute_seal({**event, 'id': ''})[:10]}"
+    event["seal"] = workflow.compute_seal(event)
+    target = root / "planning" / "events" / f"{event['id']}.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(event, indent=2, sort_keys=True) + "\n", encoding="ascii")
+    return target
+
+
+class TreeCase(unittest.TestCase):
+    def setUp(self) -> None:
+        self._directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self._directory.cleanup)
+        self.base = Path(self._directory.name).resolve()
+        self.isolate_git()
+        self.root = make_tree(self.base)
+
+    def isolate_git(self) -> None:
+        """Keep this machine out of every test: its Git settings, a hook that runs the tests,
+        and a repository that happens to enclose the temporary directory."""
+        patch = mock.patch.dict(os.environ)
+        patch.start()
+        self.addCleanup(patch.stop)
+        for name in [name for name in os.environ if name.startswith("GIT_")]:
+            del os.environ[name]
+        os.environ["GIT_CONFIG_GLOBAL"] = os.devnull
+        os.environ["GIT_CONFIG_SYSTEM"] = os.devnull
+        os.environ["GIT_CONFIG_NOSYSTEM"] = "1"
+        os.environ["GIT_CEILING_DIRECTORIES"] = str(self.base.parent)
+        os.environ["XDG_CONFIG_HOME"] = str(self.base / "no-configuration")
+
+    def write(self, relative: str, text: str) -> Path:
+        path = self.root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def link(self, relative: str, target: str) -> Path:
+        path = self.root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            path.symlink_to(target)
+        except OSError:
+            self.skipTest("this file system does not support symbolic links")
+        return path
+
+    def three_links(self) -> list[str]:
+        """A link to a file, a link to a directory and a dangling link."""
+        self.write("docs/real.md", "text\n")
+        self.link("docs/alias.md", "real.md")
+        self.link("vendor", "docs")
+        self.link("dangling.md", "nowhere.md")
+        return ["docs/alias.md", "vendor", "dangling.md"]
+
+    def lock(self, path: Path) -> None:
+        """Take every permission from a file; skip the test where that does not stop this user."""
+        path.chmod(0)
+        self.addCleanup(path.chmod, 0o644)
+        try:
+            path.read_bytes()
+        except OSError:
+            return
+        self.skipTest("this user can read a file that has no permissions")
+
+    def record(self, summary: str, *evidence: str) -> Path:
+        """Record a note through the command line and return the new event file."""
+        before = set(event_files(self.root))
+        arguments = [item for path in evidence for item in ("--evidence", path)]
+        code, _out, err = run_cli(self.root, "record", "--kind", "note", "--summary", summary, *arguments)
+        self.assertEqual(code, 0, err)
+        (created,) = set(event_files(self.root)) - before
+        return created
+
+    def check_output(self) -> tuple[int, str]:
+        code, out, _err = run_cli(self.root, "check")
+        return code, out
+
+
+class GitCase(TreeCase):
+    """A tree inside a throwaway Git repository; by default the tree is the repository."""
+
+    def repository_directory(self) -> Path:
+        return self.root
+
+    def setUp(self) -> None:
+        super().setUp()
+        if shutil.which("git") is None:
+            self.skipTest("git is not installed")
+        self.repository = self.repository_directory()
+        self.git("init", "--quiet")
+
+    def git(self, *arguments: str, data: bytes | None = None) -> str:
+        identity = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid"]
+        completed = subprocess.run(
+            ["git", "-C", str(self.repository), *identity, *arguments], input=data, check=True, capture_output=True
+        )
+        return completed.stdout.decode("utf-8")
+
+    def commit_all(self) -> None:
+        self.git("add", "-A")
+        self.git("commit", "--quiet", "-m", "snapshot")
+
+    def staged_output(self) -> tuple[int, str]:
+        code, out, _err = run_cli(self.root, "check", "--staged")
+        return code, out
+
+
+class LedgerTests(TreeCase):
+    def test_minimal_tree_passes_every_rule(self) -> None:
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"{len(workflow.RULES)} of {len(workflow.RULES)} rules passed", out)
+
+    def test_record_writes_a_sealed_event_with_the_evidence_digest(self) -> None:
+        evidence = self.write("planning/evidence/report.json", '{"ok": true}\n')
+        code, out, err = run_cli(
+            self.root, "record", "--kind", "change", "--summary", "Added the report", "--evidence", str(evidence)
+        )
+        self.assertEqual(code, 0, err)
+        (path,) = event_files(self.root)
+        self.assertIn(path.name, out)
+        event = load_event(path)
+        self.assertEqual(event["schema"], workflow.LEDGER_SCHEMA)
+        self.assertEqual(event["kind"], "change")
+        self.assertEqual(f"{event['id']}.json", path.name)
+        self.assertEqual(event["seal"], workflow.compute_seal(event))
+        self.assertEqual(event["evidence"], [digest_entry(evidence, self.root)])
+        self.assertEqual(event["previous"], [])
+        self.assertEqual(set(event["git"]), {"branch", "revision", "dirty"})
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_an_edited_event_is_detected(self) -> None:
+        path = self.record("Original wording")
+        path.write_text(path.read_text(encoding="ascii").replace("Original", "Changed"), encoding="ascii")
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  ledger", out)
+        self.assertIn("the event was edited", out)
+
+    def test_a_renamed_event_is_detected(self) -> None:
+        path = self.record("Stays in place")
+        path.rename(path.with_name("20200101T000000000000Z-note-0123456789.json"))
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("the id does not match the file name", out)
+
+    def test_every_event_names_the_tips_it_was_written_after(self) -> None:
+        first, second, third = self.record("First"), self.record("Second"), self.record("Third")
+        self.assertEqual(load_event(first)["previous"], [])
+        self.assertEqual(load_event(second)["previous"], [first.stem])
+        self.assertEqual(load_event(third)["previous"], [second.stem])
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_previous_is_part_of_the_sealed_body(self) -> None:
+        self.record("First")
+        second = self.record("Second")
+        event = load_event(second)
+        event["previous"] = []
+        second.write_text(json.dumps(event, indent=2, sort_keys=True) + "\n", encoding="ascii")
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn(f"planning/events/{second.name}: the seal does not match the content; the event was edited", out)
+
+    def test_a_deleted_event_leaves_a_missing_predecessor(self) -> None:
+        first, second, third = self.record("First"), self.record("Second"), self.record("Third")
+        for label, deleted, successor in (("middle", second, third), ("first", first, second)):
+            with self.subTest(label):
+                content = deleted.read_bytes()
+                deleted.unlink()
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                self.assertIn("FAIL  ledger", out)
+                expected = f"the predecessor {deleted.stem} is missing; an event was deleted or renamed"
+                self.assertIn(f"planning/events/{successor.name}: {expected}", out)
+                deleted.write_bytes(content)
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_outside_git_a_deleted_tip_leaves_a_consistent_chain(self) -> None:
+        # No event names the newest one, so outside Git its deletion leaves a consistent chain.
+        # GitLedgerTests covers the same deletion inside a repository, where it is reported.
+        self.record("First")
+        self.record("Second").unlink()
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_branches_that_grew_apart_and_merged_are_accepted(self) -> None:
+        base = self.record("Common ancestor")
+        left = self.record("Written on one branch")
+        aside = self.base / left.name
+        left.rename(aside)
+        right = self.record("Written on the other branch")
+        aside.rename(left)
+        self.assertEqual(load_event(left)["previous"], [base.stem])
+        self.assertEqual(load_event(right)["previous"], [base.stem])
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+        merged = self.record("Written after the merge")
+        self.assertEqual(load_event(merged)["previous"], sorted([left.stem, right.stem]))
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_an_event_needs_a_sorted_list_of_event_ids_as_previous(self) -> None:
+        first, second = self.record("First"), self.record("Second")
+        shapes: dict[str, object] = {
+            "missing": ABSENT,
+            "not a list": first.stem,
+            "not an event id": ["latest"],
+            "not sorted": [second.stem, first.stem],
+            "repeated": [second.stem, second.stem],
+        }
+        for label, previous in shapes.items():
+            with self.subTest(label):
+                forged = forge_event(self.root, previous=previous)
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                problem = "previous is not a sorted list of event ids"
+                self.assertIn(f"planning/events/{forged.name}: {problem}", out)
+                forged.unlink()
+        forge_event(self.root, previous=[first.stem, second.stem])
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_an_event_moved_into_a_subdirectory_is_reported(self) -> None:
+        path = self.record("Only event")
+        (path.parent / "old").mkdir()
+        path.rename(path.parent / "old" / path.name)
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("planning/events/old: unexpected directory in the ledger", out)
+
+    def test_changed_evidence_is_detected(self) -> None:
+        evidence = self.write("planning/evidence/report.json", '{"ok": true}\n')
+        self.record("Added the report", str(evidence))
+        evidence.write_text('{"ok": false}\n', encoding="ascii")
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  evidence", out)
+        self.assertIn("referenced file changed after it was recorded: planning/evidence/report.json", out)
+
+    def test_deleted_evidence_is_detected(self) -> None:
+        evidence = self.write("planning/evidence/report.json", "{}\n")
+        self.record("Added the report", str(evidence))
+        evidence.unlink()
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("referenced file is missing: planning/evidence/report.json", out)
+
+    def test_refused_summaries_write_nothing(self) -> None:
+        sample = credential_samples()["nvidia api key"]
+        refused = {
+            "the summary is empty": "   ",
+            "the summary is not ASCII": "caf" + chr(0xE9),
+            f"the summary is longer than {workflow.SUMMARY_LIMIT} characters": "x" * (workflow.SUMMARY_LIMIT + 1),
+            "the summary looks like a credential (nvidia api key)": f"the value is {sample}",
+        }
+        for expected, summary in refused.items():
+            with self.subTest(expected):
+                code, _out, err = run_cli(self.root, "record", "--kind", "note", "--summary", summary)
+                self.assertEqual(code, 2)
+                self.assertIn(f"error: {expected}", err)
+        self.assertEqual(event_files(self.root), [])
+
+    def test_a_refused_credential_summary_is_not_echoed(self) -> None:
+        sample = credential_samples()["github token"]
+        _code, out, err = run_cli(self.root, "record", "--kind", "note", "--summary", f"value {sample}")
+        self.assertNotIn(sample, out + err)
+
+    def test_refused_evidence_is_named_and_nothing_more_is_recorded(self) -> None:
+        outside = self.base / "outside.txt"
+        outside.write_text("x\n", encoding="ascii")
+        existing = self.record("First event")
+        self.write("planning/evidence/dist/report.json", "{}\n")
+        self.write("planning/evidence/credentials.json", "{}\n")
+        self.write("docs/notes.json", "{}\n")
+        roots = "evidence must lie under planning/evidence, planning/decisions or planning/prompts"
+        refused = [
+            ("evidence file does not exist", "planning/evidence/none.json"),
+            ("evidence is outside the assignment directory", str(outside)),
+            ("an event cannot be evidence for another event", str(existing)),
+            (
+                "evidence lies under dist/, a directory that is never reviewed or shipped",
+                "planning/evidence/dist/report.json",
+            ),
+            ("evidence has a forbidden file name (oauth or sign-in state)", "planning/evidence/credentials.json"),
+            (roots, "docs/notes.json"),
+            (roots, "README.md"),
+            (roots, "planning/STATUS.md"),
+            (roots, "planning/milestones.json"),
+        ]
+        for expected, path in refused:
+            with self.subTest(expected):
+                code, _out, err = run_cli(
+                    self.root, "record", "--kind", "note", "--summary", "Second event", "--evidence", path
+                )
+                self.assertEqual(code, 2)
+                self.assertIn(f"error: {expected}: {path}", err)
+        self.assertEqual(event_files(self.root), [existing])
+
+    def test_an_identical_event_in_one_instant_is_refused_and_never_overwritten(self) -> None:
+        moment = dt.datetime(2026, 11, 19, 7, 0, 0, 123456, tzinfo=dt.UTC)
+        # Two writers that read the ledger at the same time see the same tips.
+        with mock.patch.object(workflow, "ledger_tips", return_value=[]):
+            first = workflow.append_event(self.root, "note", "Same content", now=moment)
+            self.assertEqual(first.name[:21], "20261119T070000123456")
+            content = first.read_bytes()
+            with self.assertRaises(workflow.LedgerError):
+                workflow.append_event(self.root, "note", "Same content", now=moment)
+        self.assertEqual(first.read_bytes(), content)
+        # A writer that comes afterwards names the first event, so its event is a different one.
+        second = workflow.append_event(self.root, "note", "Same content", now=moment)
+        self.assertEqual(load_event(second)["previous"], [first.stem])
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_run_records_the_exit_status_and_never_the_arguments(self) -> None:
+        marker = "ARGUMENT-THAT-MUST-NOT-BE-STORED"
+        code, _out, _err = run_cli(
+            self.root, "run", "--label", "exit probe", "--", sys.executable, "-c", "import sys; sys.exit(3)", marker
+        )
+        self.assertEqual(code, 3)
+        (path,) = event_files(self.root)
+        text = path.read_text(encoding="ascii")
+        self.assertNotIn(marker, text)
+        self.assertNotIn("sys.exit", text)
+        event = json.loads(text)
+        self.assertEqual(event["run"]["label"], "exit probe")
+        self.assertEqual(event["run"]["exit_code"], 3)
+        self.assertGreaterEqual(event["run"]["duration_seconds"], 0)
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_run_reports_a_command_that_cannot_start(self) -> None:
+        code, _out, err = run_cli(self.root, "run", "--label", "missing tool", "--", "no-such-command-a4-ledger")
+        self.assertEqual(code, 127)
+        self.assertIn("could not be started", err)
+        self.assertEqual(json.loads(event_files(self.root)[0].read_text(encoding="ascii"))["run"]["exit_code"], 127)
+
+    def test_run_needs_a_command(self) -> None:
+        code, _out, err = run_cli(self.root, "run", "--label", "nothing", "--")
+        self.assertEqual(code, 2)
+        self.assertIn("no command given", err)
+
+    def test_run_refuses_a_label_that_cannot_be_recorded_before_it_runs_the_command(self) -> None:
+        marker = self.root / "the-command-ran.txt"
+        script = f"import pathlib; pathlib.Path({str(marker)!r}).write_text('x')"
+        label = "x" * (workflow.SUMMARY_LIMIT - 10)
+        code, _out, err = run_cli(self.root, "run", "--label", label, "--", sys.executable, "-c", script)
+        self.assertEqual(code, 2)
+        self.assertIn("error: the label does not fit the recorded summary", err)
+        self.assertFalse(marker.exists(), "the command ran although its result could not be recorded")
+        self.assertEqual(event_files(self.root), [])
+
+
+class MilestoneTests(TreeCase):
+    def test_status_follows_the_latest_milestone_event(self) -> None:
+        run_cli(self.root, "milestone", "--id", "M0", "--status", "in_progress", "--summary", "Planning started")
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("planning/STATUS.md: stale", out)
+        code, out, _err = run_cli(self.root, "status")
+        self.assertEqual(code, 0)
+        self.assertIn("| M0 | Planning | in_progress |", out)
+        self.assertIn("| M1 | Build | pending | none |", out)
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_a_missing_status_file_fails_the_check(self) -> None:
+        (self.root / "planning" / "STATUS.md").unlink()
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("planning/STATUS.md: missing", out)
+
+    PLAN = (
+        "| ID | Check | Milestone | Requirements |\n| --- | --- | --- | --- |\n"
+        "| T-OBJ-01 | first | M0 | OBJ-01 |\n"
+        "| T-OBJ-02 | second | M0, M1 | OBJ-01 |\n"
+        "| T-OBJ-03 | third | M1 | OBJ-01 |\n"
+    )
+    REPORT = "planning/evidence/acceptance.json"
+    RUN = "planning/evidence/run.json"
+    REGISTER = "| ID | Requirement | Kind | Applies |\n| --- | --- | --- | --- |\n| OBJ-01 | First | must | always |\n"
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.write("planning/REQUIREMENTS.md", self.REGISTER)
+
+    def test_a_waiver_needs_an_accepted_decision(self) -> None:
+        self.write("planning/TEST_PLAN.md", self.PLAN)
+        self.write("planning/README.md", "# Planning\n\n[0001](decisions/0001-example.md)\n")
+        waived: dict[str, object] = {"id": "T-OBJ-02", "status": "waived", "decision": "ADR 0001"}
+        for status in ("proposed", "open", "rejected"):
+            with self.subTest(status):
+                self.write("planning/decisions/0001-example.md", decision_text("0001", status))
+                code, _out, err = self.complete("M0", self.acceptance("M0", [*self.passed("T-OBJ-01"), waived]))
+                self.assertEqual(code, 2)
+                self.assertIn("check T-OBJ-02 is waived without an accepted decision record", err)
+        self.assertEqual(event_files(self.root), [])
+
+    def test_complete_is_refused_while_the_plan_has_gaps(self) -> None:
+        self.write("planning/TEST_PLAN.md", self.PLAN)
+        self.write("planning/REQUIREMENTS.md", self.REGISTER + "| OBJ-02 | Second | must | always |\n")
+        code, _out, err = self.complete("M0", self.acceptance("M0", self.passed("T-OBJ-01", "T-OBJ-02")))
+        self.assertEqual(code, 2)
+        self.assertIn("M0 cannot be completed while the trace command reports 1 gap(s) in the plan", err)
+        self.assertEqual(event_files(self.root), [])
+
+    def test_a_reopened_dependency_fails_the_check_for_its_dependant(self) -> None:
+        self.write("planning/TEST_PLAN.md", self.PLAN)
+        self.assertEqual(self.complete("M0", self.acceptance("M0", self.passed("T-OBJ-01", "T-OBJ-02")))[0], 0)
+        second = self.acceptance("M1", self.passed("T-OBJ-02", "T-OBJ-03"), name="acceptance-m1.json")
+        self.assertEqual(self.complete("M1", second)[0], 0)
+        run_cli(self.root, "status")
+        self.assertEqual(self.check_output()[0], 0)
+        run_cli(self.root, "milestone", "--id", "M0", "--status", "in_progress", "--summary", "Reopened")
+        run_cli(self.root, "status")
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("M1 is marked complete but its dependency M0 is not complete", out)
+
+    def acceptance(self, milestone: str, checks: list[dict[str, object]], name: str = "acceptance.json") -> str:
+        report = {"schema": workflow.ACCEPTANCE_SCHEMA, "milestone": milestone, "checks": checks}
+        return str(self.write(f"planning/evidence/{name}", json.dumps(report) + "\n"))
+
+    def complete(self, milestone: str, *evidence: str) -> tuple[int, str, str]:
+        arguments = [item for path in evidence for item in ("--evidence", path)]
+        return run_cli(
+            self.root, "milestone", "--id", milestone, "--status", "complete", "--summary", "Done", *arguments
+        )
+
+    def passed(self, *identifiers: str) -> list[dict[str, object]]:
+        """Check entries that pass on the evidence of one run report, cited by path and digest."""
+        entry = digest_entry(self.write(self.RUN, "{}\n"), self.root)
+        return [{"id": item, "status": "pass", "evidence": [entry]} for item in identifiers]
+
+    def test_complete_needs_exactly_one_acceptance_report(self) -> None:
+        self.write("planning/TEST_PLAN.md", self.PLAN)
+        plain = str(self.write("planning/evidence/notes.json", "{}\n"))
+        first = self.acceptance("M0", self.passed("T-OBJ-01", "T-OBJ-02"))
+        second = self.acceptance("M0", self.passed("T-OBJ-01", "T-OBJ-02"), name="again.json")
+        for label, evidence in {"none": (), "not a report": (plain,), "two reports": (first, second)}.items():
+            with self.subTest(label):
+                code, _out, err = self.complete("M0", *evidence)
+                self.assertEqual(code, 2)
+                self.assertIn("exactly one acceptance report", err)
+        self.assertEqual(event_files(self.root), [])
+
+    def test_complete_is_recorded_when_every_exit_check_is_settled(self) -> None:
+        self.write("planning/TEST_PLAN.md", self.PLAN)
+        self.write("planning/decisions/0001-example.md", decision_text("0001", "accepted"))
+        self.write("planning/README.md", "# Planning\n\n[0001](decisions/0001-example.md)\n")
+        waived: dict[str, object] = {"id": "T-OBJ-02", "status": "waived", "decision": "ADR 0001"}
+        checks = [*self.passed("T-OBJ-01"), waived]
+        code, out, err = self.complete("M0", self.acceptance("M0", checks))
+        self.assertEqual(code, 0, err)
+        self.assertIn("M0: 2 exit checks settled; 1 waived by decision", out)
+        self.assertEqual(workflow.milestone_status(self.root)["M0"][0], "complete")
+        run_cli(self.root, "status")
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+
+    def test_each_gap_in_an_acceptance_report_is_named_and_nothing_is_recorded(self) -> None:
+        self.write("planning/TEST_PLAN.md", self.PLAN)
+        both = self.passed("T-OBJ-01", "T-OBJ-02")
+
+        def second(**fields: object) -> list[dict[str, object]]:
+            return [both[0], {"id": "T-OBJ-02", **fields}]
+
+        def citing(path: str, digest: str = ZERO_DIGEST) -> list[dict[str, object]]:
+            return second(status="pass", evidence=[{"path": path, "sha256": digest}])
+
+        readme = hashlib.sha256((self.root / "README.md").read_bytes()).hexdigest()
+        outside = "cites evidence that is not a file under planning/evidence/ other than the report"
+        cases: dict[str, tuple[str, list[dict[str, object]]]] = {
+            "exit check T-OBJ-02 is missing from the acceptance report": ("M0", both[:1]),
+            "check T-OBJ-03 is not an exit check of M0": ("M0", [*both, *self.passed("T-OBJ-03")]),
+            "check T-OBJ-01 is listed more than once": ("M0", [*both, both[0]]),
+            "check T-OBJ-02 passes without evidence": ("M0", second(status="pass", evidence=[])),
+            "check T-OBJ-02 has an evidence entry that is not an object with path and sha256": (
+                "M0",
+                second(status="pass", evidence=[self.RUN]),
+            ),
+            "check T-OBJ-02 cites evidence that is missing: planning/evidence/none.json": (
+                "M0",
+                citing("planning/evidence/none.json"),
+            ),
+            f"check T-OBJ-02 cites evidence that changed after it was recorded: {self.RUN}": ("M0", citing(self.RUN)),
+            f"check T-OBJ-02 {outside}: README.md": ("M0", citing("README.md", readme)),
+            f"check T-OBJ-02 {outside}: {self.REPORT}": ("M0", citing(self.REPORT)),
+            "check T-OBJ-02 is waived without an accepted decision record": (
+                "M0",
+                second(status="waived", decision="ADR 0042"),
+            ),
+            "check T-OBJ-02 has status 'deferred'; use pass or waived": ("M0", second(status="deferred")),
+            "the acceptance report is for 'M1', not for M0": ("M1", both),
+        }
+        for expected, (milestone, checks) in cases.items():
+            with self.subTest(expected):
+                code, _out, err = self.complete("M0", self.acceptance(milestone, checks))
+                self.assertEqual(code, 2)
+                self.assertIn(expected, err)
+        self.assertEqual(event_files(self.root), [])
+
+    def test_a_document_that_is_not_an_acceptance_report_is_a_problem_not_an_error(self) -> None:
+        documents = {
+            "not JSON": "{",
+            "not an object": "[]\n",
+            "another schema": json.dumps({"schema": "other", "milestone": "M0", "checks": []}),
+            "no list of checks": json.dumps({"schema": workflow.ACCEPTANCE_SCHEMA, "milestone": "M0"}),
+            "not ASCII": json.dumps({"schema": workflow.ACCEPTANCE_SCHEMA, "note": chr(0xE9)}, ensure_ascii=False),
+        }
+        for label, text in documents.items():
+            with self.subTest(label):
+                self.write(self.REPORT, text)
+                problems = workflow.acceptance_problems(self.root, "M0", self.REPORT)
+                self.assertEqual(problems, [workflow.ACCEPTANCE_SHAPE])
+        missing = workflow.acceptance_problems(self.root, "M0", "planning/evidence/none.json")
+        self.assertEqual(missing, [workflow.ACCEPTANCE_SHAPE])
+
+    def test_a_milestone_without_checks_in_the_test_plan_cannot_be_completed(self) -> None:
+        code, _out, err = self.complete("M0", self.acceptance("M0", []))
+        self.assertEqual(code, 2)
+        self.assertIn("the test plan defines no check for M0", err)
+
+    def test_a_milestone_waits_for_its_dependencies(self) -> None:
+        self.write("planning/TEST_PLAN.md", self.PLAN)
+        code, _out, err = self.complete("M1", self.acceptance("M1", self.passed("T-OBJ-02", "T-OBJ-03")))
+        self.assertEqual(code, 2)
+        self.assertIn("M1 depends on M0, which is not complete", err)
+
+    def test_a_check_added_after_completion_reopens_the_milestone_in_the_check(self) -> None:
+        self.write("planning/TEST_PLAN.md", self.PLAN)
+        self.assertEqual(self.complete("M0", self.acceptance("M0", self.passed("T-OBJ-01", "T-OBJ-02")))[0], 0)
+        run_cli(self.root, "status")
+        self.assertEqual(self.check_output()[0], 0)
+        self.write("planning/TEST_PLAN.md", self.PLAN + "| T-OBJ-04 | new | M0 | OBJ-01 |\n")
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("M0 is marked complete but exit check T-OBJ-04 is missing from the acceptance report", out)
+        run_cli(self.root, "milestone", "--id", "M0", "--status", "in_progress", "--summary", "Reopened")
+        run_cli(self.root, "status")
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_evidence_changed_after_completion_reopens_the_milestone_in_the_check(self) -> None:
+        self.write("planning/TEST_PLAN.md", self.PLAN)
+        self.assertEqual(self.complete("M0", self.acceptance("M0", self.passed("T-OBJ-01", "T-OBJ-02")))[0], 0)
+        run_cli(self.root, "status")
+        self.assertEqual(self.check_output()[0], 0)
+        self.write(self.RUN, '{"result": "failed"}\n')
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  milestones", out)
+        for identifier in ("T-OBJ-01", "T-OBJ-02"):
+            problem = f"check {identifier} cites evidence that changed after it was recorded: {self.RUN}"
+            self.assertIn(f"M0 is marked complete but {problem}", out)
+
+    def test_an_unknown_milestone_is_refused(self) -> None:
+        code, _out, err = run_cli(self.root, "milestone", "--id", "M9", "--status", "blocked", "--summary", "No such")
+        self.assertEqual(code, 2)
+        self.assertIn("unknown milestone: M9", err)
+
+    def test_a_damaged_milestone_event_is_a_finding_not_a_traceback(self) -> None:
+        forged = forge_event(self.root, "milestone", milestone={"id": ["M0"], "status": "complete"})
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn(f"planning/events/{forged.name}: unknown milestone: ['M0']", out)
+        self.assertIn(f"planning/events/{forged.name}: a milestone event needs a milestone id and a valid status", out)
+
+    def test_the_status_file_stays_ascii_when_an_event_holds_a_state_that_is_not_ascii(self) -> None:
+        forge_event(self.root, "milestone", milestone={"id": "M0", "status": "termin" + chr(0xE9)})
+        code, out, err = run_cli(self.root, "status")
+        self.assertEqual(code, 0, err)
+        self.assertIn("| M0 | Planning | termin\\xe9 |", out)
+        self.assertTrue((self.root / "planning" / "STATUS.md").read_bytes().isascii())
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("a milestone event needs a milestone id and a valid status", out)
+        self.assertIn("PASS  status", out)
+
+    def test_a_title_that_is_not_ascii_is_refused_and_the_status_file_survives(self) -> None:
+        document = json.loads(json.dumps(MILESTONES))
+        document["milestones"][0]["title"] = "Caf" + chr(0xE9)
+        (self.root / "planning" / "milestones.json").write_text(json.dumps(document), encoding="ascii")
+        status = self.root / "planning" / "STATUS.md"
+        before = status.read_bytes()
+        code, _out, err = run_cli(self.root, "status")
+        self.assertEqual(code, 2)
+        self.assertEqual(err, "error: milestone M0 has a title that is not ASCII\n")
+        self.assertEqual(status.read_bytes(), before)
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("planning/milestones.json: milestone M0 has a title that is not ASCII", out)
+
+    def test_invalid_milestone_files_are_reported_with_their_reason(self) -> None:
+        schema = workflow.MILESTONE_SCHEMA
+        broken: dict[str, object] = {
+            f"planning/milestones.json must declare schema {schema}": {
+                "schema": "other",
+                "milestones": MILESTONES["milestones"],
+            },
+            "planning/milestones.json holds no milestones": {"schema": schema, "milestones": []},
+            "a milestone entry is not an object": {"schema": schema, "milestones": ["M0"]},
+            "invalid milestone id: 'X'": {"schema": schema, "milestones": [{"id": "X", "title": "T", "exit": ["e"]}]},
+            "invalid milestone id: 'M\\u0661'": {
+                "schema": schema,
+                "milestones": [{"id": "M" + chr(0x661), "title": "T", "exit": ["e"]}],
+            },
+            "milestone M0 has no title": {"schema": schema, "milestones": [{"id": "M0", "title": " ", "exit": ["e"]}]},
+            "milestone M0 has an invalid depends_on list": {
+                "schema": schema,
+                "milestones": [{"id": "M0", "title": "T", "depends_on": "M1", "exit": ["e"]}],
+            },
+            "milestone M0 has no exit criteria": {"schema": schema, "milestones": [{"id": "M0", "title": "T"}]},
+            "milestone M0 depends on unknown milestone M5": {
+                "schema": schema,
+                "milestones": [{"id": "M0", "title": "T", "depends_on": ["M5"], "exit": ["e"]}],
+            },
+            "milestone M0 must be listed after its dependency M1": {
+                "schema": schema,
+                "milestones": [
+                    {"id": "M0", "title": "T", "depends_on": ["M1"], "exit": ["e"]},
+                    {"id": "M1", "title": "U", "depends_on": [], "exit": ["e"]},
+                ],
+            },
+            "milestone ids are not unique": {
+                "schema": schema,
+                "milestones": [
+                    {"id": "M0", "title": "T", "exit": ["e"]},
+                    {"id": "M0", "title": "U", "exit": ["e"]},
+                ],
+            },
+            "planning/milestones.json is not valid JSON in ASCII": "{",
+        }
+        for expected, document in broken.items():
+            with self.subTest(expected):
+                text = document if isinstance(document, str) else json.dumps(document)
+                (self.root / "planning" / "milestones.json").write_text(text, encoding="ascii")
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                self.assertIn("FAIL  milestones", out)
+                self.assertIn(f"planning/milestones.json: {expected}\n", out)
+                self.assertTrue(out.isascii())
+
+
+class CheckCommandTests(TreeCase):
+    def test_check_is_read_only_by_default(self) -> None:
+        before = snapshot(self.root)
+        for flags in ((), ("--no-record",)):
+            self.assertEqual(run_cli(self.root, "check", *flags)[0], 0)
+        self.assertEqual(snapshot(self.root), before)
+
+    def test_check_record_stores_a_report_and_an_event(self) -> None:
+        code, out, _err = run_cli(self.root, "check", "--record")
+        self.assertEqual(code, 0, out)
+        (event_path,) = event_files(self.root)
+        event = json.loads(event_path.read_text(encoding="ascii"))
+        self.assertEqual(event["kind"], "check")
+        (entry,) = event["evidence"]
+        report = json.loads((self.root / entry["path"]).read_text(encoding="ascii"))
+        self.assertEqual(report["schema"], workflow.REPORT_SCHEMA)
+        self.assertTrue(report["passed"])
+        self.assertEqual([item["rule"] for item in report["rules"]], [name for name, _rule in workflow.RULES])
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_a_failing_check_is_recorded_as_failed(self) -> None:
+        (self.root / "AGENTS.md").unlink()
+        code, _out, _err = run_cli(self.root, "check", "--record")
+        self.assertEqual(code, 1)
+        event = json.loads(event_files(self.root)[0].read_text(encoding="ascii"))
+        self.assertIn("failed 1 of", event["summary"])
+
+    def test_record_cannot_be_combined_with_no_record_or_staged(self) -> None:
+        for flag in ("--no-record", "--staged"):
+            with self.subTest(flag):
+                code, _out, err = run_cli(self.root, "check", "--record", flag)
+                self.assertEqual(code, 2)
+                self.assertIn("cannot be combined", err)
+
+    def test_staged_needs_a_git_work_tree(self) -> None:
+        code, _out, err = run_cli(self.root, "check", "--staged")
+        self.assertEqual(code, 2)
+        self.assertIn("--staged needs a Git work tree", err)
+
+
+class RobustnessTests(TreeCase):
+    """A refusal is one line and exit status 2, a defect in a file is a finding; neither is a traceback."""
+
+    def test_an_unreadable_file_is_a_finding_of_every_rule_that_needs_it(self) -> None:
+        self.lock(self.write("config/a.json", "{}\n"))
+        self.lock(self.write("config/b.json", "{}\n"))
+        self.write("config/c.json", json.dumps({"dash": chr(0x2014)}, ensure_ascii=False) + "\n")
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        unreadable = "".join(f"      config/{name}.json: cannot be read: Permission denied\n" for name in "ab")
+        for rule in ("ascii", "secrets", "independence", "json"):
+            self.assertIn(f"FAIL  {rule}\n{unreadable}", out)
+        # A rule goes on with the next file after one that it could not read.
+        self.assertIn(f"{unreadable}      config/c.json: non-ASCII byte on line 1\n", out)
+        self.assertIn(f"{len(workflow.RULES) - 4} of {len(workflow.RULES)} rules passed", out)
+
+    def test_an_unreadable_record_is_a_finding_and_the_next_record_is_still_judged(self) -> None:
+        links = "[0001](decisions/0001-example.md) [0002](decisions/0002-example.md)"
+        self.write("planning/README.md", f"# Planning\n\n{links}\n")
+        self.lock(self.write("planning/decisions/0001-example.md", decision_text("0001")))
+        self.write("planning/decisions/0002-example.md", decision_text("0002", "pending"))
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        first = "      planning/decisions/0001-example.md: cannot be read: Permission denied\n"
+        second = f"      planning/decisions/0002-example.md: {workflow.STATUS_MESSAGE}\n"
+        self.assertIn(f"FAIL  records\n{first}{second}", out)
+
+    def test_a_file_that_stops_one_rule_is_its_finding_and_the_other_rules_still_run(self) -> None:
+        self.lock(self.root / "planning" / "STATUS.md")
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  status\n      planning/STATUS.md: cannot be read: Permission denied\n", out)
+        self.assertIn("PASS  records\n", out)
+        self.assertIn(f"{len(workflow.RULES) - 3} of {len(workflow.RULES)} rules passed", out)
+
+    def test_an_unreadable_register_ends_the_trace_with_one_line(self) -> None:
+        self.lock(self.write("planning/REQUIREMENTS.md", TraceTests.REQUIREMENTS))
+        code, out, err = run_cli(self.root, "trace")
+        self.assertEqual((code, out), (2, ""))
+        self.assertEqual(err, "error: Permission denied: planning/REQUIREMENTS.md\n")
+
+    def test_a_status_file_that_cannot_be_written_ends_the_command_with_one_line(self) -> None:
+        status = self.root / "planning" / "STATUS.md"
+        status.unlink()
+        status.mkdir()
+        code, _out, err = run_cli(self.root, "status")
+        self.assertEqual(code, 2)
+        self.assertEqual(err, "error: Is a directory: planning/STATUS.md\n")
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("planning/STATUS.md: missing; run the status command", out)
+
+    def test_a_missing_assignment_directory_is_refused_and_not_created(self) -> None:
+        missing = self.base / "nowhere"
+        commands = (
+            ("check",),
+            ("status",),
+            ("trace",),
+            ("record", "--kind", "note", "--summary", "x"),
+            ("run", "--label", "x", "--", sys.executable, "-c", "pass"),
+        )
+        for command in commands:
+            with self.subTest(command[0]):
+                code, _out, err = run_cli(missing, *command)
+                self.assertEqual(code, 2)
+                self.assertEqual(err, f"error: no such assignment directory: {missing}\n")
+        self.assertFalse(missing.exists())
+
+    def test_json_that_is_not_ascii_is_reported(self) -> None:
+        event = self.record("Original wording")
+        event.write_text(event.read_text(encoding="ascii").replace("Original", "Caf" + chr(0xE9)), encoding="utf-8")
+        text = json.dumps(MILESTONES).replace("Planning", "Caf" + chr(0xE9))
+        (self.root / "planning" / "milestones.json").write_text(text, encoding="utf-8")
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn(f"planning/events/{event.name}: the file is not a JSON object in ASCII", out)
+        self.assertIn("planning/milestones.json: planning/milestones.json is not valid JSON in ASCII", out)
+        code, _out, err = run_cli(self.root, "status")
+        self.assertEqual((code, err), (2, "error: planning/milestones.json is not valid JSON in ASCII\n"))
+
+    def test_json_that_the_parser_gives_up_on_is_a_finding(self) -> None:
+        # How deep a document may nest before the parser raises RecursionError depends on the
+        # interpreter, so the parser is replaced by one that gives up on every document.
+        self.write("planning/evidence/deep.json", "[[[]]]\n")
+        self.record("First")
+        with mock.patch.object(json, "loads", side_effect=RecursionError("nested too deeply")):
+            code, out = self.check_output()
+            status = run_cli(self.root, "status")
+        self.assertEqual(code, 1)
+        self.assertIn("planning/evidence/deep.json: not valid JSON: RecursionError", out)
+        self.assertIn("planning/milestones.json: planning/milestones.json is not valid JSON in ASCII", out)
+        self.assertIn("the file is not a JSON object in ASCII", out)
+        self.assertEqual(status, (2, "", "error: planning/milestones.json is not valid JSON in ASCII\n"))
+
+
+class GitTreeTests(GitCase):
+    """Rules that ask Git about the working tree."""
+
+    def test_a_tracked_file_that_an_ignore_rule_excludes_is_reported(self) -> None:
+        self.write(".gitignore", "local-notes.txt\n")
+        self.write("local-notes.txt", "x\n")
+        self.git("add", ".gitignore")
+        self.git("add", "--force", "local-notes.txt")
+        for label, (code, out) in {"working tree": self.check_output(), "index": self.staged_output()}.items():
+            with self.subTest(label):
+                self.assertEqual(code, 1)
+                self.assertIn("local-notes.txt: tracked although an ignore rule excludes it", out)
+
+    def test_every_symbolic_link_is_reported_in_a_git_work_tree(self) -> None:
+        links = self.three_links()
+        for label in ("untracked", "tracked"):
+            with self.subTest(label):
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                for relative in links:
+                    self.assertIn(f"{relative}: symbolic links are not allowed", out)
+                self.assertNotIn("cannot be read", out)
+                self.assertIn(f"{len(workflow.RULES) - 1} of {len(workflow.RULES)} rules passed", out)
+            self.git("add", "-A")
+
+    def test_a_path_that_is_not_ascii_is_reported_from_the_working_tree_and_from_the_index(self) -> None:
+        try:
+            self.write("docs/caf" + chr(0xE9) + ".md", "plain text\n")
+        except (OSError, UnicodeError):
+            self.skipTest("this file system does not store the name")
+        outputs = {"untracked": self.check_output()}
+        self.git("add", "-A")
+        outputs["tracked"] = self.check_output()
+        outputs["staged"] = self.staged_output()
+        for label, (code, out) in outputs.items():
+            with self.subTest(label):
+                self.assertEqual(code, 1)
+                self.assertIn("FAIL  ascii\n      'docs/", out)
+                self.assertIn(": the path is not ASCII", out)
+                self.assertIn(f"{len(workflow.RULES) - 1} of {len(workflow.RULES)} rules passed", out)
+                self.assertTrue(out.isascii())
+
+    def test_evidence_that_git_ignores_is_refused(self) -> None:
+        self.write(".gitignore", "*.log\n")
+        untracked = self.write("planning/evidence/run.log", "x\n")
+        tracked = self.write("planning/evidence/kept.log", "x\n")
+        self.git("add", "--force", "planning/evidence/kept.log")
+        for path in (untracked, tracked):
+            with self.subTest(path.name):
+                code, _out, err = run_cli(
+                    self.root, "record", "--kind", "note", "--summary", "A log", "--evidence", str(path)
+                )
+                self.assertEqual(code, 2)
+                self.assertEqual(err, f"error: evidence is ignored by Git, so a commit would not carry it: {path}\n")
+        self.assertEqual(event_files(self.root), [])
+        self.record("A report", str(self.write("planning/evidence/report.json", "{}\n")))
+
+    def test_recording_an_event_does_not_rewrite_the_index(self) -> None:
+        self.commit_all()
+        readme = self.root / "README.md"
+        later = readme.stat().st_mtime + 100
+        os.utime(readme, (later, later))
+        index = self.repository / ".git" / "index"
+        before = index.read_bytes()
+        self.record("First")
+        self.assertEqual(index.read_bytes(), before)
+
+    def test_check_changes_nothing_in_the_repository_not_even_the_index(self) -> None:
+        event = self.record("First")
+        self.commit_all()
+        # A new modification time makes Git compare the content again; an ordinary
+        # query would then refresh the index file as a side effect.
+        later = event.stat().st_mtime + 100
+        os.utime(event, (later, later))
+        before = snapshot(self.repository)
+        self.assertIn(".git/index", before)
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(snapshot(self.repository), before)
+
+
+class GitLedgerTests(GitCase):
+    """Inside Git the ledger rule compares the committed events with HEAD."""
+
+    def test_new_events_and_a_repository_without_a_commit_pass(self) -> None:
+        self.record("Before the first commit")
+        self.assertEqual(self.check_output()[0], 0)
+        self.commit_all()
+        self.record("After the commit")
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+
+    def test_a_deleted_committed_event_is_reported_even_when_it_is_the_tip(self) -> None:
+        self.record("First")
+        last = self.record("Second")
+        self.commit_all()
+        last.unlink()
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn(f"FAIL  ledger\n      planning/events/{last.name}: the committed event was deleted", out)
+
+    def test_a_committed_event_changed_without_breaking_its_seal_is_reported(self) -> None:
+        path = self.record("First")
+        self.commit_all()
+        path.write_text(path.read_text(encoding="ascii") + "\n", encoding="ascii")
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertNotIn("the event was edited", out)
+        self.assertIn(f"planning/events/{path.name}: the committed event was modified", out)
+
+    def test_a_renamed_committed_event_is_reported(self) -> None:
+        path = self.record("First")
+        self.commit_all()
+        moved = "planning/events/20200101T000000000000Z-note-0123456789.json"
+        self.git("mv", f"planning/events/{path.name}", moved)
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn(f"planning/events/{path.name}: the committed event was renamed to {moved}", out)
+
+    def test_a_committed_event_replaced_by_a_link_is_reported(self) -> None:
+        path = self.record("First")
+        self.commit_all()
+        moved = self.base / path.name
+        path.rename(moved)
+        self.link(f"planning/events/{path.name}", str(moved))
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn(f"planning/events/{path.name}: symbolic links are not allowed", out)
+        self.assertIn(f"planning/events/{path.name}: the committed event was modified", out)
+
+    def test_a_placeholder_file_in_the_ledger_may_come_and_go(self) -> None:
+        placeholder = self.write("planning/events/.gitkeep", "")
+        self.commit_all()
+        placeholder.unlink()
+        self.record("First")
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+
+    def test_each_check_compares_its_own_tree_with_the_last_commit(self) -> None:
+        path = self.record("First")
+        self.commit_all()
+        original = path.read_bytes()
+        finding = f"planning/events/{path.name}: the committed event was modified"
+        # Changed in the index only: the working tree still equals the commit.
+        path.write_bytes(original + b"\n")
+        self.git("add", "-A")
+        path.write_bytes(original)
+        self.assertEqual(self.check_output()[0], 0)
+        code, out = self.staged_output()
+        self.assertEqual(code, 1)
+        self.assertIn(finding, out)
+        # Changed in the working tree only: the next commit would not carry the change.
+        self.git("reset", "--quiet")
+        path.write_bytes(original + b"\n")
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn(finding, out)
+        code, out = self.staged_output()
+        self.assertEqual(code, 0, out)
+
+    def test_a_committed_event_deleted_only_in_the_index_is_found_by_the_staged_check(self) -> None:
+        self.record("First")
+        last = self.record("Second")
+        self.commit_all()
+        self.git("rm", "--quiet", "--cached", f"planning/events/{last.name}")
+        self.assertTrue(last.is_file())
+        code, out = self.staged_output()
+        self.assertEqual(code, 1)
+        self.assertIn(f"planning/events/{last.name}: the committed event was deleted", out)
+
+
+class StagedContentTests(GitCase):
+    """check --staged judges the whole index, which is what the next commit will contain."""
+
+    def test_a_fully_staged_tree_passes_every_rule(self) -> None:
+        self.write("docs/empty.md", "")
+        self.git("add", "-A")
+        code, out = self.staged_output()
+        self.assertEqual(code, 0, out)
+        count = len(workflow.RULES)
+        self.assertIn(f"{count} of {count} rules passed; 7 files in the index scanned", out)
+
+    def test_a_credential_that_exists_only_in_the_index_is_found(self) -> None:
+        sample = credential_samples()["tavily api key"]
+        path = self.write("config/settings.txt", f"value = {sample}\n")
+        self.git("add", "-A")
+        path.write_text("value = removed\n", encoding="ascii")
+        self.assertEqual(self.check_output()[0], 0)
+        code, out = self.staged_output()
+        self.assertEqual(code, 1)
+        self.assertIn("config/settings.txt: line 1 matches the pattern: tavily api key", out)
+        self.assertIn("7 files in the index scanned", out)
+        self.assertNotIn(sample, out)
+
+    def test_an_event_edited_in_the_index_but_not_in_the_working_tree_is_found(self) -> None:
+        path = self.record("Original wording")
+        original = path.read_text(encoding="ascii")
+        path.write_text(original.replace("Original", "Changed"), encoding="ascii")
+        self.git("add", "-A")
+        path.write_text(original, encoding="ascii")
+        self.assertEqual(self.check_output()[0], 0)
+        code, out = self.staged_output()
+        self.assertEqual(code, 1)
+        expected = "the seal does not match the content; the event was edited"
+        self.assertIn(f"FAIL  ledger\n      planning/events/{path.name}: {expected}", out)
+
+    def test_a_required_file_deleted_only_in_the_index_is_found(self) -> None:
+        self.commit_all()
+        self.git("rm", "--quiet", "--cached", "README.md")
+        self.assertTrue((self.root / "README.md").is_file())
+        self.assertEqual(self.check_output()[0], 0)
+        code, out = self.staged_output()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  layout\n      README.md: required file is missing", out)
+
+    def test_an_event_staged_without_its_evidence_is_found(self) -> None:
+        self.commit_all()
+        evidence = self.write("planning/evidence/probe.json", "{}\n")
+        self.record("Probe", str(evidence))
+        self.git("add", "planning/events")
+        self.assertEqual(self.check_output()[0], 0)
+        code, out = self.staged_output()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  evidence", out)
+        self.assertIn("referenced file is missing: planning/evidence/probe.json", out)
+
+    def test_a_status_file_that_is_stale_in_the_index_is_found(self) -> None:
+        self.commit_all()
+        run_cli(self.root, "milestone", "--id", "M0", "--status", "in_progress", "--summary", "Started")
+        run_cli(self.root, "status")
+        self.git("add", "planning/events")
+        self.assertEqual(self.check_output()[0], 0)
+        code, out = self.staged_output()
+        self.assertEqual(code, 1)
+        self.assertIn("planning/STATUS.md: stale; run the status command", out)
+
+    def test_a_staged_symbolic_link_is_reported_as_a_link(self) -> None:
+        links = self.three_links()
+        self.git("add", "-A")
+        for relative in links:
+            (self.root / relative).unlink()
+        self.assertEqual(self.check_output()[0], 0)
+        code, out = self.staged_output()
+        self.assertEqual(code, 1)
+        for relative in links:
+            self.assertIn(f"{relative}: symbolic links are not allowed", out)
+        self.assertNotIn("cannot be read", out)
+        self.assertIn(f"{len(workflow.RULES) - 1} of {len(workflow.RULES)} rules passed", out)
+
+    def test_a_staged_link_is_exported_with_its_exact_target(self) -> None:
+        # The layout rule follows the link, so it passes only when the exported target is exact.
+        self.write("docs/real.md", "text\n")
+        (self.root / "README.md").unlink()
+        self.link("README.md", "docs/real.md")
+        self.git("add", "-A")
+        code, out = self.staged_output()
+        self.assertEqual(code, 1)
+        self.assertIn("PASS  layout\n", out)
+        self.assertIn("FAIL  forbidden-files\n      README.md: symbolic links are not allowed\n", out)
+
+    def test_a_large_staged_file_is_exported_byte_for_byte(self) -> None:
+        slides = self.root / "planning" / "evidence" / "slides.pdf"
+        slides.write_bytes(bytes(range(256)) * (3 * 4096 + 1))
+        self.assertGreater(slides.stat().st_size, 3 << 20)
+        self.record("Slides", str(slides))
+        self.git("add", "-A")
+        code, out = self.staged_output()
+        self.assertEqual(code, 0, out)
+
+    def test_an_index_that_cannot_be_exported_is_refused_with_a_reason(self) -> None:
+        self.git("add", "-A")
+        blob = self.git("hash-object", "-w", "--stdin", data=b"x\n").strip()
+        entries = {
+            "error: the index holds a submodule entry, which --staged cannot check: vendor/lib\n": (
+                f"160000 {'1' * 40} 0\tvendor/lib\n"
+            ),
+            "error: the index holds an unmerged entry; finish the merge first: notes.txt\n": (
+                f"100644 {blob} 1\tnotes.txt\n100644 {blob} 2\tnotes.txt\n"
+            ),
+        }
+        for expected, entry in entries.items():
+            with self.subTest(expected):
+                self.git("update-index", "--index-info", data=entry.encode("ascii"))
+                code, out, err = run_cli(self.root, "check", "--staged")
+                self.assertEqual((code, out, err), (2, "", expected))
+                self.git("read-tree", "--empty")
+                self.git("add", "-A")
+
+    def test_the_staged_check_changes_nothing_in_the_repository(self) -> None:
+        self.record("First")
+        self.commit_all()
+        self.write("config/settings.txt", "value = " + credential_samples()["tavily api key"] + "\n")
+        for expected in (0, 1):
+            with self.subTest(expected):
+                before = snapshot(self.repository)
+                self.assertIn(".git/index", before)
+                code, out = self.staged_output()
+                self.assertEqual(code, expected, out)
+                self.assertEqual(snapshot(self.repository), before)
+            self.git("add", "-A")
+
+
+class NestedAssignmentTests(GitCase):
+    """The assignment directory is a subdirectory of the repository, as in a semester repository."""
+
+    def repository_directory(self) -> Path:
+        return self.base
+
+    def test_the_staged_check_reads_the_index_of_the_assignment_directory_only(self) -> None:
+        sample = credential_samples()["tavily api key"]
+        (self.base / "outside.txt").write_text(f"value = {sample}\n", encoding="ascii")
+        inside = self.write("config/settings.txt", f"value = {sample}\n")
+        self.git("add", "-A")
+        inside.write_text("value = removed\n", encoding="ascii")
+        code, out = self.staged_output()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  secrets\n      config/settings.txt: line 1 matches the pattern: tavily api key", out)
+        self.assertNotIn("outside.txt", out)
+        count = len(workflow.RULES)
+        self.assertIn(f"{count - 1} of {count} rules passed; 7 files in the index scanned", out)
+
+    def test_a_clean_index_passes_and_nothing_in_the_repository_changes(self) -> None:
+        self.record("First")
+        self.commit_all()
+        before = snapshot(self.repository)
+        code, out = self.staged_output()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(snapshot(self.repository), before)
+
+    def test_committed_events_are_compared_with_paths_inside_the_assignment(self) -> None:
+        last = self.record("First")
+        self.commit_all()
+        last.unlink()
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn(f"      planning/events/{last.name}: the committed event was deleted", out)
+        self.git("add", "-A")
+        code, out = self.staged_output()
+        self.assertEqual(code, 1)
+        self.assertIn(f"      planning/events/{last.name}: the committed event was deleted", out)
+
+
+class HygieneTests(TreeCase):
+    def test_missing_required_files_are_reported(self) -> None:
+        (self.root / "README.md").unlink()
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("README.md: required file is missing", out)
+
+    def test_a_plain_copy_skips_the_directories_that_are_never_reviewed_and_nothing_else(self) -> None:
+        dash = "a dash " + chr(0x2014) + "\n"
+        for directory in ("node_modules/package", ".venv/lib", "src/app/build", "dist"):
+            self.write(f"{directory}/notes.md", dash)
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+        self.write("tools/build", dash)
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("tools/build: non-ASCII byte on line 1", out)
+
+    def test_a_non_ascii_file_is_reported_with_its_line(self) -> None:
+        self.write("docs/note.md", "first line\nsecond line with " + chr(0x2014) + " a dash\n")
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("docs/note.md: non-ASCII byte on line 2", out)
+
+    def test_a_path_that_is_not_ascii_is_reported_in_ascii(self) -> None:
+        names = {"text": "caf" + chr(0xE9) + ".md", "binary": "shot" + chr(0x202F) + "PM.png"}
+        for label, name in names.items():
+            with self.subTest(label):
+                try:
+                    path = self.write(f"docs/{name}", "plain text\n")
+                except (OSError, UnicodeError):
+                    self.skipTest("this file system does not store the name")
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                self.assertIn("FAIL  ascii\n      'docs/", out)
+                self.assertIn(": the path is not ASCII", out)
+                self.assertIn(f"{len(workflow.RULES) - 1} of {len(workflow.RULES)} rules passed", out)
+                self.assertTrue(out.isascii())
+                path.unlink()
+
+    def test_binary_deliverables_are_exempt_from_the_text_rules(self) -> None:
+        (self.root / "slides.pdf").write_bytes(bytes([0x25, 0x50, 0x44, 0x46, 0xFF, 0xFE]))
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_every_credential_shape_is_reported_by_name_only(self) -> None:
+        samples = credential_samples()
+        self.assertEqual(set(samples), {name for name, _pattern in workflow.SECRET_PATTERNS})
+        for name, sample in samples.items():
+            with self.subTest(name):
+                path = self.write("config/settings.txt", f"first\nvalue = {sample}\n")
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                self.assertIn(f"config/settings.txt: line 2 matches the pattern: {name}", out)
+                self.assertNotIn(sample, out)
+                path.unlink()
+
+    def test_ordinary_text_is_not_mistaken_for_a_credential(self) -> None:
+        harmless = [
+            "sha256: " + "0" * 64,
+            "see https://example.com:8443/path?x=1 and http://localhost:8080/health",
+            "git@example.com:owner/project.git",
+            "ask-me-anything is a task-name, not a key",
+            "model id 12345:latest",
+        ]
+        self.write("docs/harmless.md", "\n".join(harmless) + "\n")
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+
+    def test_a_url_template_or_a_masked_url_is_not_a_credential(self) -> None:
+        for line in template_urls():
+            with self.subTest(line):
+                self.assertEqual(workflow.secret_rule_names(f'DATABASE_URL = f"{line}"'), [])
+        self.write("compose.yaml", "".join(f"- {line}\n" for line in template_urls()))
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+        code, _out, err = run_cli(self.root, "record", "--kind", "note", "--summary", template_urls()[0])
+        self.assertEqual(code, 0, err)
+
+    def test_a_url_with_a_literal_password_is_a_credential(self) -> None:
+        for line in literal_credential_urls():
+            with self.subTest(line):
+                self.assertEqual(workflow.secret_rule_names(f"see {line} for it"), ["url with embedded credentials"])
+        self.write("compose.yaml", "".join(f"- {line}\n" for line in literal_credential_urls()))
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        for number in range(1, len(literal_credential_urls()) + 1):
+            self.assertIn(f"compose.yaml: line {number} matches the pattern: url with embedded credentials", out)
+
+    def test_forbidden_file_names_are_reported_with_their_reason(self) -> None:
+        names = {
+            ".env": "environment file",
+            ".env.local": "environment file",
+            "server.pem": "private key file",
+            "bundle.p12": "private key file",
+            "bundle.pfx": "private key file",
+            "deploy.key": "private key file",
+            "id_rsa": "ssh private key",
+            "id_ed25519": "ssh private key",
+            "auth.json": "oauth or sign-in state",
+            "token.json": "oauth or sign-in state",
+            "credentials.json": "oauth or sign-in state",
+            "client_secret_1.json": "oauth client file",
+            "service-account.json": "service account file",
+            "service_account_key.json": "service account file",
+        }
+        self.assertEqual(set(names.values()), {label for label, _pattern in workflow.FORBIDDEN_NAMES})
+        for name, label in names.items():
+            with self.subTest(name):
+                path = self.write(f"deploy/{name}", "{}\n")
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                self.assertIn(
+                    f"FAIL  forbidden-files\n      deploy/{name}: {label} must not be tracked or shipped", out
+                )
+                self.assertIn(f"{len(workflow.RULES) - 1} of {len(workflow.RULES)} rules passed", out)
+                path.unlink()
+        self.write("deploy/.env.example", "API_VALUE=\n")
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_code_must_not_reach_into_earlier_assignments(self) -> None:
+        earlier_path = "assignment" + str(3) + "/src"
+        earlier_module = "from a" + str(3) + "_router import route"
+        for label, line in {"path": f'SOURCE = "{earlier_path}"', "module": earlier_module}.items():
+            with self.subTest(label):
+                path = self.write("src/app/module.py", line + "\n")
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                self.assertIn("FAIL  independence", out)
+                path.unlink()
+        self.write("docs/history.md", f"Lessons were taken from {earlier_path}.\n")
+        self.write("planning/evidence/audit.json", json.dumps({"compared_with": earlier_path}) + "\n")
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_invalid_json_is_reported_without_echoing_content(self) -> None:
+        self.write("planning/evidence/broken.json", '{"value": UNQUOTED-CONTENT}\n')
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("planning/evidence/broken.json: not valid JSON", out)
+        self.assertNotIn("UNQUOTED-CONTENT", out)
+
+    def test_every_symbolic_link_is_reported_in_a_plain_copy(self) -> None:
+        links = self.three_links()
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        for relative in links:
+            self.assertIn(f"{relative}: symbolic links are not allowed", out)
+        self.assertNotIn("cannot be read", out)
+        self.assertIn(f"{len(workflow.RULES) - 1} of {len(workflow.RULES)} rules passed", out)
+
+    def test_the_content_rules_do_not_read_through_a_link(self) -> None:
+        # The target would fail every content rule: it is not JSON, not ASCII, holds a
+        # credential-shaped value and names a path into an earlier assignment.
+        outside = self.base / "outside.json"
+        earlier_path = "assignment" + str(3) + "/src"
+        lines = ["value = " + credential_samples()["tavily api key"], "dash " + chr(0x2014), earlier_path]
+        outside.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        self.link("config/settings.json", str(outside))
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  forbidden-files\n      config/settings.json: symbolic links are not allowed", out)
+        for rule in ("ascii", "secrets", "independence", "json"):
+            self.assertIn(f"PASS  {rule}\n", out)
+
+    def test_the_tool_source_passes_its_own_text_rules(self) -> None:
+        source = (ASSIGNMENT_ROOT / "scripts" / "workflow.py").read_text(encoding="ascii")
+        self.write("scripts/workflow.py", source)
+        self.write("tests/test_workflow.py", Path(__file__).read_text(encoding="ascii"))
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+
+
+class RecordFormatTests(TreeCase):
+    ADR = decision_text("0001")
+    PROMPT = (
+        "# Start\n\n"
+        "- Captured at (UTC): 2026-11-19T07:00:00Z\n- Source: owner\n- Capture mode: translation\n- Milestone: M0\n\n"
+        "## Translated request\n\ntext\n\n## Agent interpretation\n\ntext\n"
+    )
+
+    def link_decision(self, name: str) -> None:
+        self.write("planning/README.md", f"# Planning\n\n[0001](decisions/{name})\n")
+
+    def test_well_formed_records_pass(self) -> None:
+        self.write("planning/decisions/0001-example.md", self.ADR)
+        self.link_decision("0001-example.md")
+        self.write("planning/prompts/2026-11-19T070000Z-start.md", self.PROMPT)
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+
+    def test_a_decision_needs_every_field_section_and_risk(self) -> None:
+        self.link_decision("0001-example.md")
+        for marker in (*workflow.ADR_FIELDS, *workflow.ADR_SECTIONS, *workflow.ADR_RISKS):
+            with self.subTest(marker):
+                self.write("planning/decisions/0001-example.md", self.ADR.replace(marker, "removed"))
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                self.assertIn(f"missing: {marker}", out)
+
+    def test_a_decision_status_starts_with_one_of_the_five_words(self) -> None:
+        self.link_decision("0001-example.md")
+        accepted = ("proposed", "open; awaits the owner", "accepted.", "superseded by ADR 0002", "rejected")
+        for status in accepted:
+            with self.subTest(status):
+                self.write("planning/decisions/0001-example.md", decision_text("0001", status))
+                code, out = self.check_output()
+                self.assertEqual(code, 0, out)
+        for status in ("pending", "Accepted", "accepted-in-part", "partly accepted", ""):
+            with self.subTest(status):
+                self.write("planning/decisions/0001-example.md", decision_text("0001", status))
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                self.assertIn(f"planning/decisions/0001-example.md: {workflow.STATUS_MESSAGE}", out)
+        self.assertIn("proposed, open, accepted, superseded, rejected", workflow.STATUS_MESSAGE)
+
+    def test_every_text_file_outside_planning_is_covered_in_any_letter_case(self) -> None:
+        earlier = "../" + "Assignment" + str(3) + "/src"
+        for name in ("deploy/Dockerfile.gate", "requirements.txt", "db/schema.sql", "run"):
+            with self.subTest(name):
+                path = self.write(name, f"# see {earlier}\n")
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                self.assertIn(f"{name}: line 1: path into an earlier assignment", out)
+                path.unlink()
+        self.write("docs/history.md", f"Lessons were taken from {earlier}.\n")
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_a_link_takes_effect_only_from_an_accepted_later_record(self) -> None:
+        names = ["0002-b.md", "0005-carrier.md"]
+        self.write("planning/README.md", "# Planning\n\n" + " ".join(f"decisions/{name}" for name in names) + "\n")
+        self.write("planning/decisions/0002-b.md", decision_text("0002"))
+        cases = {
+            "carrier is only proposed": ("proposed", "- Accepts: ADR 0002"),
+            "carrier is rejected": ("rejected", "- Accepts: ADR 0002"),
+            "target does not exist": ("accepted", "- Accepts: ADR 0003"),
+            "target is not earlier": ("accepted", "- Supersedes: ADR 0005"),
+        }
+        for label, (status, line) in cases.items():
+            with self.subTest(label):
+                self.write("planning/decisions/0005-carrier.md", decision_text("0005", status, line))
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                self.assertIn(f"planning/decisions/0005-carrier.md: {workflow.LINK_EFFECT_MESSAGE}", out)
+                self.assertNotEqual(workflow.decision_states(self.root)["0002"], "accepted")
+        self.write("planning/decisions/0005-carrier.md", decision_text("0005", "accepted", "- Accepts: ADR 0002"))
+        self.assertEqual(self.check_output()[0], 0)
+        self.assertEqual(workflow.decision_states(self.root)["0002"], "accepted")
+
+    def test_a_line_that_accepts_or_supersedes_names_decision_numbers(self) -> None:
+        names = ["0002-b.md", "0003-c.md", "0004-d.md", "0009-carrier.md"]
+        self.write("planning/README.md", "# Planning\n\n" + " ".join(f"decisions/{name}" for name in names) + "\n")
+        for name in names[:3]:
+            self.write(f"planning/decisions/{name}", decision_text(name[:4]))
+        for line in ("- Accepts: ADR 0002", "- Accepts: ADR 0002, 0003, ADR 0004.", "- Supersedes: ADR 0002,\n  0003"):
+            with self.subTest(line):
+                self.write("planning/decisions/0009-carrier.md", decision_text("0009", "accepted", line))
+                code, out = self.check_output()
+                self.assertEqual(code, 0, out)
+        for line in ("- Accepts: 0002", "- Accepts: ADR 0002 and ADR 0003", "- Supersedes: none"):
+            with self.subTest(line):
+                self.write("planning/decisions/0009-carrier.md", decision_text("0009", "accepted", line))
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                verb = line.split(":")[0][2:]
+                self.assertIn(f"the {verb} line must read '- {verb}: ADR NNNN'", out)
+
+    def test_a_decision_needs_its_number_in_the_title_and_an_index_link(self) -> None:
+        self.write("planning/decisions/0001-example.md", self.ADR.replace("# ADR 0001:", "# ADR 0002:"))
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("the first line must start with '# ADR 0001: '", out)
+        self.assertIn("not linked from the decision index", out)
+
+    def test_decision_numbers_are_unique_and_names_are_checked(self) -> None:
+        self.write("planning/decisions/0001-example.md", self.ADR)
+        self.write("planning/decisions/0001-other.md", self.ADR)
+        self.write("planning/decisions/Draft.md", "x\n")
+        self.write("planning/README.md", "# Planning\n\ndecisions/0001-example.md decisions/0001-other.md\n")
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("decision number 0001 is also used by 0001-example.md", out)
+        self.assertIn("decision files are named NNNN-kebab-case.md", out)
+
+    def test_a_prompt_record_needs_every_field_and_section(self) -> None:
+        for marker in (*workflow.PROMPT_FIELDS, *workflow.PROMPT_SECTIONS):
+            with self.subTest(marker):
+                self.write("planning/prompts/2026-11-19T070000Z-start.md", self.PROMPT.replace(marker, "removed"))
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                self.assertIn(f"missing: {marker}", out)
+
+    def test_captured_at_must_be_one_clock_reading(self) -> None:
+        self.link_decision("0001-example.md")
+        for label, value in {"estimate": "about 07:00 UTC", "offset form": "2026-11-19T07:00:00+00:00"}.items():
+            with self.subTest(label):
+                self.write("planning/decisions/0001-example.md", self.ADR.replace("2026-11-19T07:00:00Z", value))
+                self.write(
+                    "planning/prompts/2026-11-19T070000Z-start.md", self.PROMPT.replace("2026-11-19T07:00:00Z", value)
+                )
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                self.assertEqual(out.count(workflow.CAPTURED_AT_MESSAGE), 2)
+
+    def test_a_prompt_record_name_must_match_its_captured_time(self) -> None:
+        self.write("planning/prompts/2026-11-19T070001Z-start.md", self.PROMPT)
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("the file name does not carry the Captured at (UTC) time", out)
+
+    def test_a_prompt_record_name_carries_a_utc_time(self) -> None:
+        self.write("planning/prompts/start.md", self.PROMPT)
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn("prompt records are named", out)
+
+
+class TraceTests(TreeCase):
+    REQUIREMENTS = (
+        "# Requirements\n\n"
+        "| ID | Clause | Requirement | Kind | Applies |\n| --- | --- | --- | --- | --- |\n"
+        "| OBJ-01 | quote | First | must | always |\n"
+        "| FEAT-02 | quote | Second | must | selected feature |\n"
+        "| FEAT-03 | quote | Third | must | not selected, see ADR 0004 |\n"
+        "| LLM-01 | quote | A reference fact | info | always |\n"
+        "| A2A-01 | quote | An area code with a digit | must | not selected (ADR 0004) |\n"
+    )
+    PLAN = (
+        "# Test plan\n\n"
+        "| ID | Check | Milestone | Requirements |\n| --- | --- | --- | --- |\n"
+        "| T-OBJ-01 | review | M0 | OBJ-01 |\n"
+        "| GV-01 | grader view | M1 | FEAT-02, OBJ-01 |\n"
+    )
+    OTHER_TABLE = "\nText between two tables.\n\n| Area | Rows |\n| --- | --- |\n| OBJ | 1 |\n| FEAT | 2 |\n"
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.decide("0004", "accepted")
+
+    def decide(self, number: str, status: str, *header: str) -> None:
+        """Write the decision record with this number; the exemptions of the register cite ADR 0004."""
+        self.write(f"planning/decisions/{number}-example.md", decision_text(number, status, *header))
+
+    def write_both(self, requirements: str | None = None, plan: str | None = None) -> None:
+        self.write("planning/REQUIREMENTS.md", self.REQUIREMENTS if requirements is None else requirements)
+        self.write("planning/TEST_PLAN.md", self.PLAN if plan is None else plan)
+
+    def trace_output(self) -> tuple[int, str]:
+        code, out, _err = run_cli(self.root, "trace")
+        return code, out
+
+    def test_missing_requirements_file_is_a_gap(self) -> None:
+        code, out = self.trace_output()
+        self.assertEqual(code, 1)
+        self.assertIn("planning/REQUIREMENTS.md is missing", out)
+
+    def test_missing_test_plan_is_a_gap(self) -> None:
+        self.write("planning/REQUIREMENTS.md", self.REQUIREMENTS)
+        code, out = self.trace_output()
+        self.assertEqual(code, 1)
+        self.assertIn("requirements: 5 (2 exempt by decision, 1 informational)", out)
+        self.assertIn("planning/TEST_PLAN.md is missing", out)
+
+    def test_complete_coverage_passes(self) -> None:
+        self.write_both()
+        code, out = self.trace_output()
+        self.assertEqual(code, 0, out)
+        self.assertIn("checks: 2", out)
+        self.assertIn("traceability: complete", out)
+
+    def test_each_kind_of_gap_is_named(self) -> None:
+        cases = {
+            "requirement FEAT-02 has no check": (self.REQUIREMENTS, self.PLAN.replace("FEAT-02, ", "")),
+            "check GV-01 cites unknown requirement FEAT-09": (
+                self.REQUIREMENTS,
+                self.PLAN.replace("FEAT-02", "FEAT-09"),
+            ),
+            "check GV-01 names unknown milestone M7": (self.REQUIREMENTS, self.PLAN.replace("| M1 |", "| M7 |")),
+            "check T-OBJ-01 has no milestone": (self.REQUIREMENTS, self.PLAN.replace("| M0 |", "|  |")),
+            "check T-OBJ-01 covers no requirement": (
+                self.REQUIREMENTS,
+                self.PLAN.replace("| M0 | OBJ-01 |", "| M0 |  |"),
+            ),
+            "check T-OBJ-01 is defined more than once": (
+                self.REQUIREMENTS,
+                self.PLAN + "| T-OBJ-01 | again | M0 | OBJ-01 |\n",
+            ),
+            "requirement OBJ-01 is defined more than once": (
+                self.REQUIREMENTS + "| OBJ-01 | q | Again | must | always |\n",
+                self.PLAN,
+            ),
+            "requirement LLM-01 has no check": (
+                self.REQUIREMENTS.replace("| A reference fact | info |", "| Now an obligation | must |"),
+                self.PLAN,
+            ),
+            "requirement FEAT-03 is exempt without naming the decision": (
+                self.REQUIREMENTS.replace("not selected, see ADR 0004", "not selected"),
+                self.PLAN,
+            ),
+            "check GV-01 needs Milestone and Requirements cells": (
+                self.REQUIREMENTS,
+                self.PLAN.replace("| GV-01 | grader view | M1 | FEAT-02, OBJ-01 |", "| GV-01 | grader view |"),
+            ),
+        }
+        for expected, (requirements, plan) in cases.items():
+            with self.subTest(expected):
+                self.write_both(requirements, plan)
+                code, out = self.trace_output()
+                self.assertEqual(code, 1)
+                self.assertIn(expected, out)
+
+    def test_an_exemption_needs_a_decision_record_that_is_accepted(self) -> None:
+        self.write_both()
+        states = {
+            "proposed; awaits the owner": "is proposed, not accepted",
+            "open": "is open, not accepted",
+            "rejected": "is rejected, not accepted",
+            "superseded": "is superseded, not accepted",
+            "decided": "is without a valid status, not accepted",
+        }
+        for status, expected in states.items():
+            with self.subTest(status):
+                self.decide("0004", status)
+                code, out = self.trace_output()
+                self.assertEqual(code, 1)
+                self.assertIn(f"GAP   ADR 0004 {expected}; it exempts 2 requirement rows\n", out)
+                self.assertIn("traceability: 1 gaps", out)
+                self.assertIn("requirements: 5 (2 exempt by decision, 1 informational)", out)
+
+    def test_an_exemption_that_cites_a_missing_record_is_a_gap(self) -> None:
+        self.write_both(self.REQUIREMENTS.replace("not selected (ADR 0004)", "not selected (ADR 9999)"))
+        code, out = self.trace_output()
+        self.assertEqual(code, 1)
+        expected = "ADR 9999 does not exist under planning/decisions; it exempts 1 requirement row (first: A2A-01)"
+        self.assertIn(f"GAP   {expected}\n", out)
+        self.assertIn("traceability: 1 gaps", out)
+
+    def test_later_records_accept_and_supersede_earlier_ones(self) -> None:
+        extra = "| HYB-01 | quote | Fourth | must | not applicable (ADR 0005): no router |\n"
+        self.write_both(self.REQUIREMENTS + extra)
+        self.decide("0004", "proposed")
+        self.decide("0005", "open")
+        code, out = self.trace_output()
+        self.assertEqual(code, 1)
+        self.assertIn("ADR 0004 is proposed, not accepted; it exempts 2 requirement rows", out)
+        self.assertIn("ADR 0005 is open, not accepted; it exempts 1 requirement row\n", out)
+        self.decide("0006", "proposed", "- Accepts: ADR 0004,\n  0005")
+        code, out = self.trace_output()
+        self.assertEqual(code, 1)
+        self.assertIn("ADR 0004 is proposed, not accepted", out)
+        self.decide("0006", "accepted", "- Accepts: ADR 0004,\n  0005")
+        code, out = self.trace_output()
+        self.assertEqual(code, 0, out)
+        self.decide("0007", "proposed", "- Supersedes: ADR 0004")
+        self.assertEqual(self.trace_output()[0], 0)
+        self.decide("0007", "accepted", "- Supersedes: ADR 0004")
+        code, out = self.trace_output()
+        self.assertEqual(code, 1)
+        self.assertIn("GAP   ADR 0004 is superseded, not accepted; it exempts 2 requirement rows\n", out)
+        self.assertIn("traceability: 1 gaps", out)
+
+    def test_a_link_line_counts_only_in_the_header_of_a_record(self) -> None:
+        self.write_both()
+        self.decide("0004", "proposed")
+        body = decision_text("0006", "accepted") + "\nAn example of the line:\n\n- Accepts: ADR 0004\n"
+        self.write("planning/decisions/0006-example.md", body)
+        code, out = self.trace_output()
+        self.assertEqual(code, 1)
+        self.assertIn("ADR 0004 is proposed, not accepted", out)
+
+    def test_a_row_with_a_mistyped_id_is_a_gap(self) -> None:
+        requirements = (
+            self.REQUIREMENTS
+            + "| OBJ-2 | quote | A number that is too short | must | always |\n"
+            + "| Obj-03 | quote | Lower case | must | always |\n"
+            + "| `OBJ-05` | quote | Code formatting | must | always |\n"
+            + self.OTHER_TABLE
+            + "\n| ID | Meaning |\n| --- | --- |\n| TI | Technical Implementation |\n"
+        )
+        plan = (
+            self.PLAN
+            + "| T-OBJ-2 | short | M0 | OBJ-01 |\n"
+            + "| t-obj-03 | lower | M0 | OBJ-01 |\n"
+            + f"| GV-0{chr(0x661)} | a digit that is not ASCII | M0 | OBJ-01 |\n"
+            + self.OTHER_TABLE
+            + "\n| ID | Note |\n| --- | --- |\n| later | A table of ids without the two columns |\n"
+        )
+        self.write_both(requirements, plan)
+        code, out = self.trace_output()
+        self.assertEqual(code, 1)
+        for cell in ("'OBJ-2'", "'Obj-03'", "'`OBJ-05`'"):
+            self.assertIn(f"GAP   unrecognized id in planning/REQUIREMENTS.md: {cell}\n", out)
+        for cell in ("'T-OBJ-2'", "'t-obj-03'", "'GV-0\\u0661'"):
+            self.assertIn(f"GAP   unrecognized id in planning/TEST_PLAN.md: {cell}\n", out)
+        self.assertIn("requirements: 5 (2 exempt by decision, 1 informational)", out)
+        self.assertIn("checks: 2", out)
+        self.assertIn("traceability: 6 gaps", out)
+        self.assertTrue(out.isascii())
+
+    def test_trace_is_read_only(self) -> None:
+        self.write_both()
+        before = snapshot(self.root)
+        self.trace_output()
+        self.assertEqual(snapshot(self.root), before)
+
+
+class ParsingTests(unittest.TestCase):
+    def test_the_parser_registers_exactly_the_listed_commands(self) -> None:
+        parser = workflow.build_parser()
+        (commands,) = [item for item in parser._actions if isinstance(item, argparse._SubParsersAction)]
+        self.assertEqual(sorted(commands.choices), sorted(workflow.COMMANDS))
+        minimal = {
+            "status": [],
+            "check": [],
+            "trace": [],
+            "record": ["--kind", "note", "--summary", "x"],
+            "milestone": ["--id", "M0", "--status", "pending", "--summary", "x"],
+            "run": ["--label", "x", "--", "true"],
+        }
+        self.assertEqual(set(minimal), set(workflow.COMMANDS))
+        for name, arguments in minimal.items():
+            with self.subTest(name):
+                self.assertEqual(parser.parse_args([name, *arguments]).command_name, name)
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            parser.parse_args(["publish"])
+
+    def test_table_rows_skip_separators_and_keep_escaped_pipes(self) -> None:
+        text = "| ID | Text |\n| :--- | ---: |\n| A-01 | one \\| two |\nnot a row\n"
+        self.assertEqual(workflow.table_rows(text), [["ID", "Text"], ["A-01", "one \\| two"]])
+
+    def test_tables_are_separated_by_any_line_that_is_not_a_row(self) -> None:
+        text = "| ID | Text |\n| --- | --- |\n| A-01 | one |\n\n| Area | Rows |\n| --- | --- |\n| A | 1 |\n"
+        self.assertEqual(workflow.tables(text), [[["ID", "Text"], ["A-01", "one"]], [["Area", "Rows"], ["A", "1"]]])
+
+    def test_seal_ignores_only_the_seal_field(self) -> None:
+        event = {"kind": "note", "summary": "x"}
+        sealed = {**event, "seal": "anything"}
+        self.assertEqual(workflow.compute_seal(event), workflow.compute_seal(sealed))
+        self.assertNotEqual(workflow.compute_seal(event), workflow.compute_seal({**event, "summary": "y"}))
+
+
+if __name__ == "__main__":
+    unittest.main()

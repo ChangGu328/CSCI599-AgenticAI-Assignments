@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0010-attribution-separator-and-ascii-rule.md",
+      "sha256": "d1662389a5c42dff5073e354dedb93afefcb73ad862ce0c8993c8b038f9643ad"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120026320888Z-decision-045c990ed2",
+  "kind": "decision",
+  "previous": [
+    "20261119T120026207164Z-decision-d6308d2704"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:26.320888Z",
+  "schema": "a4-ledger/1",
+  "seal": "d301b83dab50909e2316682ceed3eb9e1e22e5ff2b2dc03b95414157f66a3bc8",
+  "summary": "ADR 0010 recorded with status proposed: Attribution Separator and the ASCII Rule"
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "a4-source-inputs/1",
+  "recorded_at_utc": "2026-11-19T07:09:19Z",
+  "purpose": "Identify the instructor files that define Assignment 4. They stay outside the repository and outside the submission archive, and they are read-only.",
+  "digest_command": "shasum -a 256 <file>",
+  "files": [
+    {
+      "name": "Assignment_4_Description.pdf",
+      "role": "Description, deliverables, hard caps and rubric. The authority for every requirement.",
+      "bytes": 173526,
+      "pages": 13,
+      "modified_on_owner_disk": "2026-11-16T20:41:28-08:00",
+      "sha256": "193df9fd4ce3f9132c7169af63f93d978237d52f09c8d3e457bd976254612108"
+    },
+    {
+      "name": "Capability-to-Code-Map.md",
+      "role": "Instructor sample of the Capability-to-Code Map that the README must contain.",
+      "bytes": 1170,
+      "lines": 11,
+      "modified_on_owner_disk": "2026-11-16T18:23:02-08:00",
+      "sha256": "72c8c4cf02fb1e3991ca5e5637b7e7325e00e8611319a863284e9b52e5f31d17"
+    }
+  ],
+  "observations": [
+    "The description is titled 'CSCI 599 Assignment 4 - Final Capstone: Production-Ready Agentic Application' and says the capstone is 35% of the final grade.",
+    "The description gives no due date or time. Section 6 says 'by the due date (see Brightspace calendar)'.",
+    "The description says its benchmark and evaluation-framework reference information was verified on July 16, 2026 and asks the student to confirm current releases.",
+    "The sample map has five columns (Category; Claimed Feature / Guardrail / Eval; Source File(s) & Line Numbers; Key Class / Function; Notes / Scope) and seven rows (three advanced features, one guardrail, adversarial evals, evaluation harness, deployment and persistence).",
+    "Text was extracted with pdftotext for reading. The extracted text is a working copy outside the repository and is not evidence."
+  ],
+  "revision_rule": "If the owner supplies a revised file, its digest goes into a new evidence file and the requirement register is audited again."
+}

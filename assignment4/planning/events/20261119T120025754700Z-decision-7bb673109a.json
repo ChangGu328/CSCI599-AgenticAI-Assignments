@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0005-architecture-services-frameworks-and-boundaries.md",
+      "sha256": "473551dad818adc7eeca323912e5d457b994438c463824d18a752fd01dda8be8"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120025754700Z-decision-7bb673109a",
+  "kind": "decision",
+  "previous": [
+    "20261119T120025648512Z-decision-3829f4097b"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:25.754700Z",
+  "schema": "a4-ledger/1",
+  "seal": "4b8c3a5332dc1a9a82003aa79abd322627caafbedc1a6cc5c0af2ca0f3f7f305",
+  "summary": "ADR 0005 recorded with status proposed: Architecture: Services, Frameworks and Trust Boundaries"
+}

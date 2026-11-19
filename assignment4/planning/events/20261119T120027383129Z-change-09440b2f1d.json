@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-earlier-assignment-facts-20261119.json",
+      "sha256": "cf8daa1b00f53a25295a3c79e2daade07ff1e0daad68762c787e26a75e4a9a90"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120027383129Z-change-09440b2f1d",
+  "kind": "change",
+  "previous": [
+    "20261119T120027267283Z-change-4dd365e5bd"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:27.383129Z",
+  "schema": "a4-ledger/1",
+  "seal": "414fa8e3185c3142870ac72208ee9106ca2895ad1b0639b87f31fdd4e8a92a4a",
+  "summary": "Origin and check status of every cited fact about Assignments 1 to 3"
+}

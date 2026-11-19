@@ -1,4 +1,52 @@
-# Assignment 4
+# Assignment 4: Final Capstone
 
-Requirements have not been received. No implementation or architecture is assumed.
-This directory will become self-contained when the assignment is scoped.
+CSCI 599 Agentic AI, Fall 2026. The capstone is one original, production-ready
+agentic application with at least three advanced features, a safety subsystem,
+an evaluation subsystem and five deliverables.
+
+## Stage
+
+Planning (M0). This directory holds the planning package and the development
+ledger. No application code exists yet, so this README has no setup, run or
+deployment instructions and no Capability-to-Code Map; they are written with
+the application and are requirements `SRC-*` in the register.
+
+The application design is a proposal until the owner accepts it. The proposal
+and the open decisions are in `planning/IMPLEMENTATION_PLAN.md` and
+`planning/decisions/`.
+
+Proposed application: an accounts-payable exception desk. An agent investigates
+supplier-invoice exceptions with a verified plan and cited contract clauses
+and can never pay: a separate service that runs no model executes a payment
+only after a controller's approval. Settling discrepancies with vendor agents
+over A2A is a gated fifth feature. All data is synthetic.
+
+## What is here
+
+| Path | Content |
+| --- | --- |
+| `AGENTS.md` | Rules for anyone, human or agent, who changes this directory |
+| `planning/` | Plan, requirement register, milestones, decisions, prompts, ledger, evidence |
+| `scripts/workflow.py` | Development ledger: status, check, trace, record, milestone, run |
+| `tests/` | Tests of the ledger and of this directory's records |
+| `pyproject.toml` | Linter, formatter and type-checker settings |
+
+## Checks
+
+Run from this directory. Python 3.12 or later; no third-party package is needed.
+
+```sh
+python3 scripts/workflow.py status
+python3 scripts/workflow.py check
+python3 scripts/workflow.py trace
+python3 -m unittest discover -s tests -p "test_*.py"
+```
+
+`check` verifies repository hygiene and the integrity of the ledger. `trace`
+reports how the requirement register is covered by checks. It reports gaps
+until the test plan is written and the decisions that take rows out of scope
+are accepted; both are open items of M0. The linter, formatter and type checker
+run through `uvx`; the commands are in `AGENTS.md`.
+
+The directory is self-contained: the four commands above work in a copy of it
+outside the semester repository and outside Git.

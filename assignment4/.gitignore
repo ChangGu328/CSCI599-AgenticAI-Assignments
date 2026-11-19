@@ -1,0 +1,46 @@
+# Assignment 4 ignore rules. Self-contained: they do not rely on the semester root.
+
+# Secrets and local configuration. Only the placeholder example is committed.
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+auth.json
+token.json
+tokens.json
+credentials.json
+client_secret*.json
+service-account*.json
+service_account*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Node
+node_modules/
+
+# Local work that is never reviewed or shipped: raw traces, model caches, scratch output.
+.artifacts/
+
+# Editors and operating system
+.idea/
+.vscode/
+.DS_Store
+*.swp
+
+# Logs
+*.log

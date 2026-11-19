@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0007-deployment-topology-and-persistence.md",
+      "sha256": "978f18f4669d43fa4dce0619d37095b64611accd4d8eca37fe6a6a053784c67f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120025986015Z-decision-3b39c2b478",
+  "kind": "decision",
+  "previous": [
+    "20261119T120025860133Z-decision-b198bff62c"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:25.986015Z",
+  "schema": "a4-ledger/1",
+  "seal": "fb1c19e9db34c3d2e7efed27af00020d52b52df7edba883f7d5cfd9cfcc7c718",
+  "summary": "ADR 0007 recorded with status proposed: Deployment Topology and Persistence"
+}

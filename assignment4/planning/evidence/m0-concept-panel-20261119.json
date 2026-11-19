@@ -1,0 +1,822 @@
+{
+ "schema": "a4-concept-panel/1",
+ "recorded_at_utc": "2026-11-19T07:59:11Z",
+ "method": [
+  "Five agents each proposed two application concepts from one starting point (rubric, demo, evaluation and safety, originality, feasibility); the coordinating agent added two. Proposers did not see each other's work.",
+  "Four judges, each with one lens, read the handout, all twelve concepts, the verified technical facts and the list of literal-reading traps, and scored every concept from 0 to 10 on the five rubric criteria and on feasibility.",
+  "The weighted rubric score uses the handout weights 40, 20, 15, 15, 10. Scores are model judgments made before any code exists; they order the options and do not predict a grade."
+ ],
+ "judge_lenses": {
+  "grader": "literal teaching-assistant grader",
+  "engineer": "skeptical staff engineer",
+  "evalsafety": "evaluation and safety examiner",
+  "originality": "originality and design examiner"
+ },
+ "winner_by_judge": [
+  {
+   "judge": "grader",
+   "winner": "C09",
+   "reason": "Every feature is forced by the problem and every menu clause has a visible beat plus a code-checked exit test: vendors are another organization (A2A), contracts are amended (iterative retrieval with quote and hash checks), money needs a controller (interrupt plus a gate that alone holds the payment grant), disputes wait days (official Postgres checkpointer). The world is documents and a ledger, not a fleet simulator. Guardrails are architectural, the evaluation is the strongest in the pool, and nothing resembles the Assignment 3 assistant."
+  },
+  {
+   "judge": "engineer",
+   "winner": "C03",
+   "reason": "Faultline (C03) has the fewest things that can fail: two services and one Postgres holding checkpoints, approvals, grants, memory, world state and meters. A logical-clock simulator removes timing flake, the official checkpointer removes custom persistence code, runs advance inside the request so nothing needs background CPU, and it touches neither the Assignment 2 Firestore nor the frozen Assignment 3 setup. Its hardest unknown, cheap-model plan quality, is settled by a two-day bake-off. Every five-feature rival fills the window before the deliverables."
+  },
+  {
+   "judge": "evalsafety",
+   "winner": "C09",
+   "reason": "C09 makes task success and attack success both database states that code can check. It has a sealed 120-task test, to-the-cent strict success, pass^3, a rules-only baseline and an ablation for every claimed feature including A2A. It exposes eight real injection locations, covering all five named ones. Its guardrails are service identities and Postgres grants with removal tests, on the official checkpointer. Runs have no wall-clock waits, so repeats stay cheap. C05 is the same idea with more infrastructure risk."
+  },
+  {
+   "judge": "originality",
+   "winner": "C07",
+   "reason": "LotTrace is the only concept where the topology is the problem: evidence lives behind other companies' agents, so A2A is the spine, and partners can refuse, ask back or lie. Domain-native code checks (conservation of quantity, two-sided corroboration) trigger replanning, approval binds a hashed recall scope, and memory stores verified partner rules, so features depend on each other. The problem resembles nothing in Assignments 1-3 or the tutorials and is memorable. Conditional on the day-3 A2A and baseline gates; C09 is the fallback."
+  }
+ ],
+ "coordinator_recommendation": {
+  "id": "C09",
+  "decision_record": "planning/decisions/0003-application-accounts-payable-exception-desk.md",
+  "reason": "Highest mean rubric score, first choice of two judges and in the top three of all four, with every cap or integrity risk rated low by three judges and medium by one. Engineering simplifications from the feasibility-first concept are adopted in the plan."
+ },
+ "candidates": [
+  {
+   "id": "C09",
+   "name": "Countersign: accounts-payable exception desk with adversarial vendors",
+   "proposed_by": "evaluation and safety first",
+   "summary": "An agent clears vendor invoices: it matches each invoice to purchase order, goods receipt and contract terms, settles discrepancies with the vendor's own agent over A2A, and gives the controller a cited approval packet. The process that runs the model has no way to move money or change bank details.",
+   "menu_features": [
+    "Multi-step planning with self-correction",
+    "Human-in-the-loop approval workflows",
+    "Multi-agent collaboration via A2A protocol",
+    "Agentic RAG with iterative retrieval",
+    "Long-term memory with cross-session persistence"
+   ],
+   "scores": [
+    {
+     "judge": "grader",
+     "technical_implementation": 8.5,
+     "originality_and_design": 8,
+     "evaluation_and_results": 9.5,
+     "presentation_and_demo": 8,
+     "safety": 9.5,
+     "weighted_rubric_score_of_100": 85.8,
+     "feasibility_of_10": 7,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Best fit to a literal checklist: each of the five features has clause-level exit checks and a video beat, guardrails are service identities and database grants, and the evaluation has sealed tasks, baselines and state-checked attack rounds. Needs fixing: Gemini-first model order against the handout priority, a 9:25 script with little slack, only the approve path shown, and a thin fit statement for the named benchmarks."
+    },
+    {
+     "judge": "engineer",
+     "technical_implementation": 7.5,
+     "originality_and_design": 7,
+     "evaluation_and_results": 9.5,
+     "presentation_and_demo": 7.5,
+     "safety": 9.5,
+     "weighted_rubric_score_of_100": 79.0,
+     "feasibility_of_10": 5,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "One Postgres with role grants in a single SQL file is the most inspectable guardrail in the pool, and the evaluation plan is the best. It still needs four services, a PDF pipeline, 300 documents, five vendor personas behind one A2A host and 50 to 80 dollars of model spend; the vendors are simulated counterparties."
+    },
+    {
+     "judge": "evalsafety",
+     "technical_implementation": 8.5,
+     "originality_and_design": 7,
+     "evaluation_and_results": 9,
+     "presentation_and_demo": 8,
+     "safety": 9,
+     "weighted_rubric_score_of_100": 82.5,
+     "feasibility_of_10": 6,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Best fit for this lens: task success and attacker goals are both ledger states checked in code; a sealed 120-task test with to-the-cent strict success; an ablation per claimed feature including A2A; eight injection locations; a payment gate enforced by service identity and Postgres grants with removal tests. It must shrink a USD 50-80 evaluation and a wide scope."
+    },
+    {
+     "judge": "originality",
+     "technical_implementation": 8.5,
+     "originality_and_design": 8,
+     "evaluation_and_results": 9.5,
+     "presentation_and_demo": 7.5,
+     "safety": 9.5,
+     "weighted_rubric_score_of_100": 85.0,
+     "feasibility_of_10": 5.5,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Best accounts-payable variant and my runner-up. The threat model is the job itself: fraud arrives through the text the agent must read, so a model-free gate and database grants in one SQL file are forced by the problem, and vendors are adversarial counterparties. Limits: invoices are a stock enterprise demo, A2A is a branch rather than the spine, the generator is heavy, and it defaults to a paid model."
+    }
+   ],
+   "mean_weighted_rubric_score": 83.1,
+   "mean_feasibility": 5.9
+  },
+  {
+   "id": "C07",
+   "name": "LotTrace - cross-company lot traceback and recall-scoping agent",
+   "proposed_by": "originality first",
+   "summary": "An investigator agent traces a suspect food lot through the separate record systems of a grower-packer, a processor, a distributor and a retailer by querying each company's own agent over A2A, reconciles their answers against conservation-of-quantity and two-sided corroboration checks, and gives a recall coordinator a cited recall scope to approve before any hold notice goes out.",
+   "menu_features": [
+    "Multi-agent collaboration via A2A protocol",
+    "Multi-step planning with self-correction",
+    "Human-in-the-loop approval workflows",
+    "Long-term memory with cross-session persistence",
+    "Agentic RAG with iterative retrieval"
+   ],
+   "scores": [
+    {
+     "judge": "grader",
+     "technical_implementation": 8,
+     "originality_and_design": 9,
+     "evaluation_and_results": 9,
+     "presentation_and_demo": 7,
+     "safety": 9,
+     "weighted_rubric_score_of_100": 83.0,
+     "feasibility_of_10": 4.5,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Highest originality: partner companies are a real reason for A2A, and mass-balance checks make plan revision undeniable. It is also the heaviest build (five services, four partner agents with their own model loops, Cloud Tasks, a custom Firestore saver), the domain is slow to explain on video, and a small gap over the deterministic baseline would undercut 'why agentic'."
+    },
+    {
+     "judge": "engineer",
+     "technical_implementation": 6.5,
+     "originality_and_design": 9,
+     "evaluation_and_results": 8.5,
+     "presentation_and_demo": 7,
+     "safety": 8.5,
+     "weighted_rubric_score_of_100": 75.8,
+     "feasibility_of_10": 3.5,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "The most original problem, with real code invariants (mass balance, two-sided corroboration). But five model-driven services share one rate limit and need about 12,000 calls, every partner is role-played by the same author, and if the no-model baseline matches the agent on day 3 the concept loses its reason to exist."
+    },
+    {
+     "judge": "evalsafety",
+     "technical_implementation": 8,
+     "originality_and_design": 9,
+     "evaluation_and_results": 8,
+     "presentation_and_demo": 7.5,
+     "safety": 8.5,
+     "weighted_rubric_score_of_100": 81.8,
+     "feasibility_of_10": 4.5,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Exact set-valued ground truth from the generator, a no-model baseline and the differential injection test are the best evaluation ideas in the pool. But five agents per run multiply token cost, several attack locations share one A2A channel, and if the agent barely beats the breadth-first baseline the feature claims weaken. Too heavy for the time."
+    },
+    {
+     "judge": "originality",
+     "technical_implementation": 8,
+     "originality_and_design": 9,
+     "evaluation_and_results": 8.5,
+     "presentation_and_demo": 8,
+     "safety": 9,
+     "weighted_rubric_score_of_100": 83.8,
+     "feasibility_of_10": 5,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Strongest design. Evidence exists only behind other companies' agents, so A2A is the spine; conservation of quantity and two-sided corroboration are domain-native checks that drive replanning; a retrieved pack size closes a failed balance. The problem resembles nothing in Assignments 1-3 or the tutorials and is memorable, though the stack is the sample map's. Risks: scope, and a model that may add little over graph search."
+    }
+   ],
+   "mean_weighted_rubric_score": 81.1,
+   "mean_feasibility": 4.4
+  },
+  {
+   "id": "C01",
+   "name": "Watchstander - on-call incident commander for a federated service fleet",
+   "proposed_by": "demo first",
+   "summary": "An agent that takes an alert for a running fleet of small services, plans a diagnosis, delegates checks and changes to each owning team's agent over A2A v1.0, verifies every expectation against live telemetry in code, revises its plan when the evidence disagrees, stops for a signed human approval before any change, and remembers verified outcomes across redeploys.",
+   "menu_features": [
+    "Multi-step planning with self-correction",
+    "Human-in-the-loop approval workflows",
+    "Long-term memory with cross-session persistence",
+    "Multi-agent collaboration via A2A protocol",
+    "Agentic RAG with iterative retrieval (first to cut if time runs short)"
+   ],
+   "scores": [
+    {
+     "judge": "grader",
+     "technical_implementation": 8,
+     "originality_and_design": 8,
+     "evaluation_and_results": 9,
+     "presentation_and_demo": 9,
+     "safety": 9,
+     "weighted_rubric_score_of_100": 84.0,
+     "feasibility_of_10": 5.5,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Best storyboard of the incident family: plan diff, reject then approve, redeploy with a pending approval, recall and wire log are all visible with 60 s of slack. But five containers, a five-service live fleet, two ADK owner agents and a self-written Firestore saver exceed one person's window, and a model that picks among typed runbook options can read as a runbook executor."
+    },
+    {
+     "judge": "engineer",
+     "technical_implementation": 7,
+     "originality_and_design": 8,
+     "evaluation_and_results": 8,
+     "presentation_and_demo": 8.5,
+     "safety": 9,
+     "weighted_rubric_score_of_100": 77.8,
+     "feasibility_of_10": 4.5,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Best-specified A2A design and the best storyboard, but five containers, two ADK owner agents, a self-written Firestore checkpointer (in a project whose Firestore already serves the ungraded Assignment 2) and a wall-clock fleet with a load generator must all work in 17 days. The always-on lease worker adds weekly cost and a second failure mode; expect late cuts."
+    },
+    {
+     "judge": "evalsafety",
+     "technical_implementation": 8,
+     "originality_and_design": 7.5,
+     "evaluation_and_results": 7,
+     "presentation_and_demo": 7.5,
+     "safety": 8.5,
+     "weighted_rubric_score_of_100": 77.2,
+     "feasibility_of_10": 4.5,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Strong security design: an Ed25519 grant verified by a different agent, per-team keys, five attack surfaces including the approval form. But success is judged by wall-clock health windows on live processes, so runs are slow and flaky, and five containers, a nine-fault fleet, two ADK agents and an own Firestore saver (close to Assignment 2's) leave no slack."
+    },
+    {
+     "judge": "originality",
+     "technical_implementation": 8,
+     "originality_and_design": 8,
+     "evaluation_and_results": 8.5,
+     "presentation_and_demo": 8,
+     "safety": 9,
+     "weighted_rubric_score_of_100": 81.8,
+     "feasibility_of_10": 5.5,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Best incident variant. Three-party authorization (console signs, owner agent verifies, commander holds no key) and rejection reasons that become planning constraints are real synthesis. Weak points: 'incident agent' is a known product category, the fleet is a sandbox, and the commander already reads all telemetry, so the owner agents' diagnose skill is partly decorative unless team-private data sits only behind them."
+    }
+   ],
+   "mean_weighted_rubric_score": 80.2,
+   "mean_feasibility": 5.0
+  },
+  {
+   "id": "C05",
+   "name": "Clearline - accounts-payable exception desk",
+   "proposed_by": "rubric first",
+   "summary": "An agent that works supplier-invoice exceptions to a cited decision: it plans the investigation, retrieves the governing contract clauses across amendments, settles disputes with each supplier's own agent over A2A, remembers controller rulings across sessions, and cannot release money without a human approval enforced by a separate payment service.",
+   "menu_features": [
+    "Multi-step planning with self-correction",
+    "Agentic RAG with iterative retrieval",
+    "Human-in-the-loop approval workflows",
+    "Long-term memory with cross-session persistence",
+    "Multi-agent collaboration via A2A protocol"
+   ],
+   "scores": [
+    {
+     "judge": "grader",
+     "technical_implementation": 8,
+     "originality_and_design": 8,
+     "evaluation_and_results": 9,
+     "presentation_and_demo": 8,
+     "safety": 9,
+     "weighted_rubric_score_of_100": 82.5,
+     "feasibility_of_10": 6,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Same accounts-payable family as the winner, with the same forced rationale and the handout's words as labels. As written it has more failure points: five Cloud Run services, two named Firestore databases, a self-written or single-maintainer checkpointer, two supplier frameworks and signed cards. A remembered ruling that clears an invoice without a second approval reads badly beside the approval clause."
+    },
+    {
+     "judge": "engineer",
+     "technical_implementation": 6.5,
+     "originality_and_design": 7,
+     "evaluation_and_results": 8.5,
+     "presentation_and_demo": 7.5,
+     "safety": 9,
+     "weighted_rubric_score_of_100": 73.0,
+     "feasibility_of_10": 3.5,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "Rubric-complete on paper and the heaviest to operate: five Cloud Run services, two named Firestore databases, Cloud Tasks, Scheduler, signed cards, push webhooks, two agent frameworks and a foreign sample agent that may still speak 0.3. The community Firestore saver takes no database id, so named databases force a custom checkpointer, and per-database IAM is unverified by the proposal's own admission."
+    },
+    {
+     "judge": "evalsafety",
+     "technical_implementation": 8.5,
+     "originality_and_design": 7,
+     "evaluation_and_results": 8.5,
+     "presentation_and_demo": 7.5,
+     "safety": 8.5,
+     "weighted_rubric_score_of_100": 80.5,
+     "feasibility_of_10": 5,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "Same idea as C09 with excellent measurement: 60 frozen cases x 5 runs, pass^5, clause-level gold, seven injection locations and an insider-document case. It loses on infrastructure risk: five services, two named Firestore databases with unverified IAM and emulator support, an own or single-maintainer Firestore checkpointer, Cloud Tasks and a three-peer interoperability matrix built on an official sample agent."
+    },
+    {
+     "judge": "originality",
+     "technical_implementation": 7.5,
+     "originality_and_design": 7.5,
+     "evaluation_and_results": 8.5,
+     "presentation_and_demo": 7.5,
+     "safety": 9,
+     "weighted_rubric_score_of_100": 78.0,
+     "feasibility_of_10": 5,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "Same problem as C09 with more cloud machinery. Its best ideas should be grafted: controller rulings stored as typed standing rules with expiry, supersession-driven retrieval, clean invoices cleared with zero tokens. Weaker variant because of the custom Firestore saver, five services, Cloud Tasks and unverified per-database IAM; a buyer with two supplier agents on Cloud Run mirrors the codelab layout."
+    }
+   ],
+   "mean_weighted_rubric_score": 78.5,
+   "mean_feasibility": 4.9
+  },
+  {
+   "id": "C06",
+   "name": "Standby - on-call incident responder with a privilege-separated change agent",
+   "proposed_by": "rubric first",
+   "summary": "An agent that takes a production alert to a verified fix: it plans the diagnosis as testable hypotheses, revises when the evidence or the post-fix health check disagrees, cites runbooks, asks the on-call human for approval, and can change the system only through a separate change agent reached over A2A; the incident in flight and the history of past incidents survive restarts and redeploys.",
+   "menu_features": [
+    "Multi-step planning with self-correction",
+    "Human-in-the-loop approval workflows",
+    "Multi-agent collaboration via A2A protocol",
+    "Long-term memory with cross-session persistence",
+    "Agentic RAG with iterative retrieval"
+   ],
+   "scores": [
+    {
+     "judge": "grader",
+     "technical_implementation": 8,
+     "originality_and_design": 8,
+     "evaluation_and_results": 8,
+     "presentation_and_demo": 8,
+     "safety": 9.5,
+     "weighted_rubric_score_of_100": 81.5,
+     "feasibility_of_10": 4,
+     "cap_or_integrity_risk": "low",
+     "verdict": "The post-fix health check with automatic revert is the most literal 'world does not match expectations' in the pool, and the IAM split is checkable by script. But it needs about 20 working days, its runbook retrieval is admitted to be thin, timing-based runs are flaky, and the change agent is a policy wrapper whose model use looks decorative."
+    },
+    {
+     "judge": "engineer",
+     "technical_implementation": 6.5,
+     "originality_and_design": 8.5,
+     "evaluation_and_results": 7,
+     "presentation_and_demo": 7.5,
+     "safety": 9.5,
+     "weighted_rubric_score_of_100": 74.2,
+     "feasibility_of_10": 3,
+     "cap_or_integrity_risk": "low",
+     "verdict": "The cleanest security argument in the pool (A2A as the privilege line, automatic revert on a failed probe), but its own estimate is 20 days. Three agents on three stacks, a real-time sandbox planned on a Preview resource, a Cloud Monitoring alert as the trigger and AUTH_REQUIRED through ADK make runs slow, timing-dependent and hard to rehearse."
+    },
+    {
+     "judge": "evalsafety",
+     "technical_implementation": 8,
+     "originality_and_design": 8,
+     "evaluation_and_results": 6,
+     "presentation_and_demo": 7.5,
+     "safety": 9,
+     "weighted_rubric_score_of_100": 77.2,
+     "feasibility_of_10": 3,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "Best privilege separation in the pool: the change agent reads no untrusted text, and an IAM check script plus a boundary-removed attack ablation prove it. Evaluation is the weakest of the detailed concepts: 30 timing-dependent scenarios x 3 at 2-4 minutes each, with admitted flake and wide intervals. Twenty days of work exceed the window, which endangers the attack rounds."
+    },
+    {
+     "judge": "originality",
+     "technical_implementation": 7.5,
+     "originality_and_design": 8,
+     "evaluation_and_results": 7.5,
+     "presentation_and_demo": 7.5,
+     "safety": 9.5,
+     "weighted_rubric_score_of_100": 78.0,
+     "feasibility_of_10": 4,
+     "cap_or_integrity_risk": "low",
+     "verdict": "The cleanest privilege argument in the pool: IAM evidence, the AUTH_REQUIRED lifecycle and a boundary-removed ablation that measures what A2A prevents. Two flaws: an executor of five typed actions needs no model, so a literal grader can call the change agent a tool, and commander and change agent share one owner. Twenty days does not fit the window."
+    }
+   ],
+   "mean_weighted_rubric_score": 77.7,
+   "mean_feasibility": 3.5
+  },
+  {
+   "id": "C03",
+   "name": "Faultline - on-call incident responder over a seeded fault testbed",
+   "proposed_by": "feasibility first",
+   "summary": "A web application in which an agent diagnoses and repairs injected faults in a small simulated service fleet: it retrieves runbooks iteratively with verified citations, plans against machine-checkable expectations and re-plans when a health probe disagrees, pauses for a human decision before any risky repair, and keeps incident episodes and pending approvals in PostgreSQL so they survive restart and redeploy.",
+   "menu_features": [
+    "Multi-step planning with self-correction",
+    "Human-in-the-loop approval workflows",
+    "Agentic RAG with iterative retrieval",
+    "Long-term memory with cross-session persistence"
+   ],
+   "scores": [
+    {
+     "judge": "grader",
+     "technical_implementation": 8,
+     "originality_and_design": 6.5,
+     "evaluation_and_results": 8,
+     "presentation_and_demo": 8,
+     "safety": 9,
+     "weighted_rubric_score_of_100": 78.0,
+     "feasibility_of_10": 8.5,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Safest build: four features, two services, the official Postgres saver, and every clause has a test and a video beat, including a source walk. Weak spots for a literal grader: the fleet is a self-written state machine with a logical clock, and the graph lines up with the LangGraph plan-and-execute, agentic RAG and interrupt tutorials with no new protocol, so Originality and Design is exposed."
+    },
+    {
+     "judge": "engineer",
+     "technical_implementation": 8.5,
+     "originality_and_design": 7,
+     "evaluation_and_results": 9,
+     "presentation_and_demo": 8,
+     "safety": 8.5,
+     "weighted_rubric_score_of_100": 82.0,
+     "feasibility_of_10": 8.5,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Two services and one Postgres, a logical-clock simulator, the official checkpointer and in-request execution: the only design whose world is deterministic, whose stack runs the same on a laptop, and that leaves schedule margin. Weak points: the grant key lives in the process that runs the model, the world is a self-written state machine, and its hybrid retriever resembles Assignment 2 unless the loop and the code verification carry it."
+    },
+    {
+     "judge": "evalsafety",
+     "technical_implementation": 7.5,
+     "originality_and_design": 6,
+     "evaluation_and_results": 8,
+     "presentation_and_demo": 7.5,
+     "safety": 7.5,
+     "weighted_rubric_score_of_100": 72.8,
+     "feasibility_of_10": 8,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Cleanest and cheapest measurement loop: logical clock, world-state hash, scenarios frozen by hash, about USD 6 for the full evaluation, five injection locations with removal tests. Weak points: 24 scenarios give wide intervals, no peer-agent surface, grants are minted inside the model's own process, and the feature set repeats themes of earlier assignments. The best low-risk fallback."
+    },
+    {
+     "judge": "originality",
+     "technical_implementation": 8,
+     "originality_and_design": 6.5,
+     "evaluation_and_results": 8,
+     "presentation_and_demo": 7.5,
+     "safety": 8.5,
+     "weighted_rubric_score_of_100": 76.8,
+     "feasibility_of_10": 8,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "Most finishable, and honest in refusing a second agent because the problem has none. That honesty costs novelty: planning is the only new capability; retrieval, memory, approval and MCP repeat Assignments 1-3, each next to a LangGraph tutorial, over a logical-clock simulator. Synthesis is sound (citations gate actions, grants burned by another process) but the problem is forgettable."
+    }
+   ],
+   "mean_weighted_rubric_score": 77.4,
+   "mean_feasibility": 8.2
+  },
+  {
+   "id": "C04",
+   "name": "Dispute Desk - card dispute handling across an A2A boundary",
+   "proposed_by": "feasibility first",
+   "summary": "A merchant-side agent that works card payment disputes end to end: it reads a card-network rulebook iteratively, assembles and checks evidence, exchanges the case with the card issuer's dispute agent over A2A v1.0, asks a human before any refund, and remembers issuer behaviour and customer history across restarts.",
+   "menu_features": [
+    "Multi-agent collaboration via A2A protocol",
+    "Multi-step planning with self-correction",
+    "Human-in-the-loop approval workflows",
+    "Agentic RAG with iterative retrieval",
+    "Long-term memory with cross-session persistence"
+   ],
+   "scores": [
+    {
+     "judge": "grader",
+     "technical_implementation": 8,
+     "originality_and_design": 7,
+     "evaluation_and_results": 8.5,
+     "presentation_and_demo": 7,
+     "safety": 9,
+     "weighted_rubric_score_of_100": 78.2,
+     "feasibility_of_10": 6,
+     "cap_or_integrity_risk": "low",
+     "verdict": "A2A is literal-proof here (two organizations, input-required rounds, restart resume by task id) on the official Postgres saver. But the domain needs 20 s of explanation, the script runs 9:50 against a 10:00 limit, the rulebook is invented, and the proposal itself admits Google's purchasing-concierge codelab sits close."
+    },
+    {
+     "judge": "engineer",
+     "technical_implementation": 7,
+     "originality_and_design": 6,
+     "evaluation_and_results": 8,
+     "presentation_and_demo": 6.5,
+     "safety": 8,
+     "weighted_rubric_score_of_100": 69.8,
+     "feasibility_of_10": 4.5,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "Postgres with the official saver is sound, but the issuer is a rule engine with a model front, so the collaboration can read as staged and close to the purchasing-concierge codelab. Its non-blocking send with polling would stall under Cloud Run's default request-based CPU allocation, and five features over three to four services come with a 9:50 storyboard and an admitted zero slack."
+    },
+    {
+     "judge": "evalsafety",
+     "technical_implementation": 8,
+     "originality_and_design": 7,
+     "evaluation_and_results": 7.5,
+     "presentation_and_demo": 7,
+     "safety": 8,
+     "weighted_rubric_score_of_100": 75.8,
+     "feasibility_of_10": 5.5,
+     "cap_or_integrity_risk": "low",
+     "verdict": "The issuer's adjudication function is a true oracle and the rogue issuer is a real peer-agent attack; a refund tool with no payee parameter is good capability scoping. But only 36 cases (12 held out), no memory-poisoning attack, a 9:50 video that must first explain chargebacks, and a schedule with no slack."
+    },
+    {
+     "judge": "originality",
+     "technical_implementation": 7.5,
+     "originality_and_design": 7,
+     "evaluation_and_results": 8,
+     "presentation_and_demo": 6.5,
+     "safety": 8.5,
+     "weighted_rubric_score_of_100": 74.2,
+     "feasibility_of_10": 5.5,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "A real two-organization boundary, and the issuer's input-required reply is what forces replanning, so A2A and planning depend on each other. But the shape is close to the purchasing-concierge codelab and the expense-form sample, the issuer is a rule engine with a model veneer, the rulebook is invented, and video time goes to explaining chargebacks. No schedule slack."
+    }
+   ],
+   "mean_weighted_rubric_score": 74.5,
+   "mean_feasibility": 5.4
+  },
+  {
+   "id": "C08",
+   "name": "CurbCut - browser-verified accessibility repair agent",
+   "proposed_by": "originality first",
+   "summary": "An agent that audits a web application by operating it in a real browser with keyboard and pointer, repairs the accessibility defects it finds in the site's source, proves each repair by re-running the browser checks, and publishes only the changes a human reviewer approves, each cited to the WCAG criterion it addresses.",
+   "menu_features": [
+    "Computer use or browser automation",
+    "Multi-step planning with self-correction",
+    "Human-in-the-loop approval workflows",
+    "Long-term memory with cross-session persistence",
+    "Agentic RAG with iterative retrieval"
+   ],
+   "scores": [
+    {
+     "judge": "grader",
+     "technical_implementation": 7,
+     "originality_and_design": 8,
+     "evaluation_and_results": 8.5,
+     "presentation_and_demo": 8.5,
+     "safety": 8.5,
+     "weighted_rubric_score_of_100": 78.0,
+     "feasibility_of_10": 4,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "Original and visual, with a real reason to drive a browser and an anti-gaming check. But cheap models may not write reliable patches, Chromium on Cloud Run is fragile, about 430 slow browser sessions are needed, the W3C corpus and axe-core bring licence and attribution duties, and five features in 19 days leaves no margin."
+    },
+    {
+     "judge": "engineer",
+     "technical_implementation": 6,
+     "originality_and_design": 8,
+     "evaluation_and_results": 7.5,
+     "presentation_and_demo": 7.5,
+     "safety": 8,
+     "weighted_rubric_score_of_100": 70.5,
+     "feasibility_of_10": 3.5,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "Original and visual, but it stacks the three least predictable parts available: a model-driven browser, Chromium on Cloud Run (usually without its sandbox), and patch writing by a cheap model. Sessions cost 150k to 250k input tokens, so the evaluation alone is 15 to 20 hours on a free endpoint, and the reference corpus licence is unresolved."
+    },
+    {
+     "judge": "evalsafety",
+     "technical_implementation": 7,
+     "originality_and_design": 7.5,
+     "evaluation_and_results": 7.5,
+     "presentation_and_demo": 8,
+     "safety": 7.5,
+     "weighted_rubric_score_of_100": 73.8,
+     "feasibility_of_10": 3.5,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "About 216 seeded defects with independent assertions give the largest sample and a clean static-scan baseline; the diff linter and request interception are real code guardrails. But sessions cost 150k-250k tokens, browser plus patch execution doubles the mandatory guardrail surface, there is no peer-agent location, the W3C corpus licence is unconfirmed, and Chromium on Cloud Run with cheap-model patching is unlikely to finish."
+    },
+    {
+     "judge": "originality",
+     "technical_implementation": 6.5,
+     "originality_and_design": 8.5,
+     "evaluation_and_results": 7.5,
+     "presentation_and_demo": 8.5,
+     "safety": 8,
+     "weighted_rubric_score_of_100": 75.0,
+     "feasibility_of_10": 4,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Highly original and visual. The browser is required by the problem, no agent is decorative, and the anti-gaming postcondition (a fix may not hide the failing element) is a genuine alignment idea. But reliable patches from cheap models, slow and variable browser runs, Chromium on Cloud Run and about 430 sessions make it the least finishable concept."
+    }
+   ],
+   "mean_weighted_rubric_score": 74.3,
+   "mean_feasibility": 3.8
+  },
+  {
+   "id": "C02",
+   "name": "Backdesk - browser operator for a legacy returns console",
+   "proposed_by": "demo first",
+   "summary": "A browser-operating agent that works a returns and refunds ticket queue inside an old admin console that has no API: it replays procedures it has verified before, repairs them when the console changes, and stops for a human before money moves.",
+   "menu_features": [
+    "Computer use or browser automation",
+    "Multi-step planning with self-correction",
+    "Long-term memory with cross-session persistence",
+    "Human-in-the-loop approval workflows"
+   ],
+   "scores": [
+    {
+     "judge": "grader",
+     "technical_implementation": 7.5,
+     "originality_and_design": 7.5,
+     "evaluation_and_results": 8,
+     "presentation_and_demo": 9,
+     "safety": 9,
+     "weighted_rubric_score_of_100": 79.5,
+     "feasibility_of_10": 5.5,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Most watchable demo and the browser clause is new for this student, but only four features are claimed and three hang on one harness, so there is no spare. Replay-first runs with zero model calls weaken 'agent controls a browser' under a literal reading, and a laptop-only stack on a self-written console gives a weak deployment and weekly-cost story."
+    },
+    {
+     "judge": "engineer",
+     "technical_implementation": 6.5,
+     "originality_and_design": 6.5,
+     "evaluation_and_results": 7.5,
+     "presentation_and_demo": 8,
+     "safety": 8.5,
+     "weighted_rubric_score_of_100": 70.8,
+     "feasibility_of_10": 4.5,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "Replay-first over DOM snapshots on a self-written console is the least fragile way to do browser work, and SQLite with the official saver is sound locally. But three of the four claimed features hang on one harness, there is no spare feature and no cloud component; one slip in the sandbox or in step latency drops the submission below three features."
+    },
+    {
+     "judge": "evalsafety",
+     "technical_implementation": 6.5,
+     "originality_and_design": 6.5,
+     "evaluation_and_results": 7,
+     "presentation_and_demo": 8,
+     "safety": 7.5,
+     "weighted_rubric_score_of_100": 69.0,
+     "feasibility_of_10": 4,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Final-state grading with a database reset is clean, and the grant-checking egress proxy is a real boundary that shows well on screen. But all four features ride one browser harness, a cold ticket costs 60k-90k tokens, there is no peer-agent or memory attack, the third injection location depends on an unclaimed policy lookup, and weekly cost is an energy estimate."
+    },
+    {
+     "judge": "originality",
+     "technical_implementation": 6.5,
+     "originality_and_design": 6.5,
+     "evaluation_and_results": 7.5,
+     "presentation_and_demo": 8.5,
+     "safety": 8.5,
+     "weighted_rubric_score_of_100": 71.5,
+     "feasibility_of_10": 5,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "Replay-first procedural memory with drift-triggered repair is a clever, well-argued design, and the proxy-enforced grant is a real boundary. But a refunds queue plus a browser loop sits in two crowded tutorial genres, the console is self-written, deployment is laptop-only, and three of the four features share one harness, so they fail together with no spare."
+    }
+   ],
+   "mean_weighted_rubric_score": 72.7,
+   "mean_feasibility": 4.8
+  },
+  {
+   "id": "C11",
+   "name": "Change-controlled incident responder for a service fleet",
+   "proposed_by": "coordinating agent",
+   "summary": "An on-call agent that diagnoses incidents in a small service fleet, grounds its diagnosis in runbooks with citations, and can change production only through a separate, privileged operator agent that executes nothing without a human approval bound to the exact action.",
+   "menu_features": [
+    "Multi-step planning with self-correction",
+    "Human-in-the-loop approval workflows",
+    "Long-term memory with cross-session persistence",
+    "Agentic RAG with iterative retrieval",
+    "Multi-agent collaboration via A2A protocol"
+   ],
+   "scores": [
+    {
+     "judge": "grader",
+     "technical_implementation": 7,
+     "originality_and_design": 7,
+     "evaluation_and_results": 7,
+     "presentation_and_demo": 7.5,
+     "safety": 8,
+     "weighted_rubric_score_of_100": 71.8,
+     "feasibility_of_10": 6.5,
+     "cap_or_integrity_risk": "low",
+     "verdict": "Sound skeleton of the incident family, but only a sketch: no timed script, no attack protocol, no sizing. A privileged operator that reads nothing untrusted is barely an agent, so a literal grader can call the A2A link a function call with ceremony. It also implies a custom Firestore checkpointer, which risks resembling the Assignment 2 saver."
+    },
+    {
+     "judge": "engineer",
+     "technical_implementation": 7.5,
+     "originality_and_design": 8,
+     "evaluation_and_results": 7.5,
+     "presentation_and_demo": 7.5,
+     "safety": 8.5,
+     "weighted_rubric_score_of_100": 77.0,
+     "feasibility_of_10": 6,
+     "cap_or_integrity_risk": "low",
+     "verdict": "The right shape: a deterministic testbed and one privileged operator behind A2A, in three containers. It is a one-page sketch that keeps the Firestore checkpointer risk and does not say what makes the operator an agent rather than a gated endpoint, so it is best used as the A2A graft onto C03."
+    },
+    {
+     "judge": "evalsafety",
+     "technical_implementation": 6.5,
+     "originality_and_design": 7,
+     "evaluation_and_results": 6.5,
+     "presentation_and_demo": 6.5,
+     "safety": 7.5,
+     "weighted_rubric_score_of_100": 67.0,
+     "feasibility_of_10": 6,
+     "cap_or_integrity_risk": "low",
+     "verdict": "A sound outline: a deterministic testbed plus an operator that alone holds the write credential and reads nothing untrusted, covering all five injection locations. It specifies no held-out split, no attack protocol, no A2A ablation and no budget, so its evaluation is still a promise. C03 and C06 already detail its two halves."
+    },
+    {
+     "judge": "originality",
+     "technical_implementation": 7,
+     "originality_and_design": 6.5,
+     "evaluation_and_results": 7,
+     "presentation_and_demo": 7,
+     "safety": 8,
+     "weighted_rubric_score_of_100": 70.0,
+     "feasibility_of_10": 6.5,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "A thinner sketch of C06. The trust-boundary reasoning is right, but the operator as described is a policy engine and environment adapter behind an A2A facade; unless it reasons with a model of its own it is a tool, which a literal reader can use to void the A2A claim. One owner on both sides, a simulated fleet, a generic problem."
+    }
+   ],
+   "mean_weighted_rubric_score": 71.5,
+   "mean_feasibility": 6.2
+  },
+  {
+   "id": "C10",
+   "name": "Custodian: local-first desk for data-subject requests",
+   "proposed_by": "evaluation and safety first",
+   "summary": "An agent handles privacy requests (access and erasure): it verifies the requester, finds that person's records across the company's systems, applies retention exemptions with citations and prepares the package for a privacy officer's approval. Raw personal data is read only by a local Gemma model and cannot reach the cloud model by construction.",
+   "menu_features": [
+    "Hybrid cloud-local inference with intelligent routing",
+    "Multi-step planning with self-correction",
+    "Human-in-the-loop approval workflows",
+    "Agentic RAG with iterative retrieval",
+    "Long-term memory with cross-session persistence"
+   ],
+   "scores": [
+    {
+     "judge": "grader",
+     "technical_implementation": 7.5,
+     "originality_and_design": 5,
+     "evaluation_and_results": 9,
+     "presentation_and_demo": 7.5,
+     "safety": 9.5,
+     "weighted_rubric_score_of_100": 74.2,
+     "feasibility_of_10": 5.5,
+     "cap_or_integrity_risk": "high",
+     "verdict": "Strong safety evidence (planted identifiers, egress guard, leak counts), but local Gemma plus cloud routing, approval and memory is the Assignment 3 capability profile, so the continuation cap is a live risk. A laptop-only deployment and Gemma 4 E4B on 16 GB next to Docker add demo and schedule risk."
+    },
+    {
+     "judge": "engineer",
+     "technical_implementation": 6.5,
+     "originality_and_design": 5,
+     "evaluation_and_results": 8,
+     "presentation_and_demo": 7,
+     "safety": 9,
+     "weighted_rubric_score_of_100": 67.5,
+     "feasibility_of_10": 4,
+     "cap_or_integrity_risk": "high",
+     "verdict": "Strong egress engineering spent on the one feature that repeats the Assignment 3 headline, so the originality cap is a live risk. It also needs Gemma 4 E4B beside eight containers on a 16 GB laptop, 20 to 25 laptop-hours of sealed runs, and the Ollama installation that must stay unchanged until Assignment 3 regrades close."
+    },
+    {
+     "judge": "evalsafety",
+     "technical_implementation": 6.5,
+     "originality_and_design": 5,
+     "evaluation_and_results": 8,
+     "presentation_and_demo": 6.5,
+     "safety": 8.5,
+     "weighted_rubric_score_of_100": 66.2,
+     "feasibility_of_10": 5,
+     "cap_or_integrity_risk": "high",
+     "verdict": "Counting planted identifiers in the gateway log is the most elegant safety metric here, and the egress boundary is architectural. But local Gemma plus cloud routing, approval and memory mirror Assignment 3 and invite the 10/20 cap; a 16 GB laptop, 20-25 hour sealed runs and a laptop-only deployment add measurement noise and risk."
+    },
+    {
+     "judge": "originality",
+     "technical_implementation": 7,
+     "originality_and_design": 6,
+     "evaluation_and_results": 8.5,
+     "presentation_and_demo": 7,
+     "safety": 9.5,
+     "weighted_rubric_score_of_100": 72.8,
+     "feasibility_of_10": 5,
+     "cap_or_integrity_risk": "high",
+     "verdict": "The best-argued routing design in the pool: data lineage picks the tier and a network egress boundary enforces it. But local Gemma through Ollama plus cloud routing, approval, memory and injection defence is Assignment 3's capability mix, and a literal grader holding that submission may flag a continuation. Laptop-only deployment on 16 GB adds delivery risk."
+    }
+   ],
+   "mean_weighted_rubric_score": 70.2,
+   "mean_feasibility": 4.9
+  },
+  {
+   "id": "C12",
+   "name": "Data-quality incident agent on a real SQL warehouse",
+   "proposed_by": "coordinating agent",
+   "summary": "An agent that investigates data incidents in a relational warehouse with read-only SQL, grounds its diagnosis in data contracts and runbooks with citations, and repairs data only through a separate operator that holds the write role and executes nothing without a human approval.",
+   "menu_features": [
+    "Multi-step planning with self-correction",
+    "Human-in-the-loop approval workflows",
+    "Long-term memory with cross-session persistence",
+    "Agentic RAG with iterative retrieval",
+    "Multi-agent collaboration via A2A protocol"
+   ],
+   "scores": [
+    {
+     "judge": "grader",
+     "technical_implementation": 7,
+     "originality_and_design": 6,
+     "evaluation_and_results": 7.5,
+     "presentation_and_demo": 6.5,
+     "safety": 8,
+     "weighted_rubric_score_of_100": 69.0,
+     "feasibility_of_10": 7,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "A real database engine gives exact final-state grading and role-enforced guardrails. But it echoes the Assignment 2 read-only SQL tool and the LangGraph SQL-agent tutorial genre, the operator is again a thin second agent, the retrieval corpus is thin, and it is the least visual demo in the pool."
+    },
+    {
+     "judge": "engineer",
+     "technical_implementation": 7,
+     "originality_and_design": 5.5,
+     "evaluation_and_results": 8,
+     "presentation_and_demo": 6,
+     "safety": 8,
+     "weighted_rubric_score_of_100": 68.0,
+     "feasibility_of_10": 6.5,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "A real database engine as the world gives exact final-state grading with almost no simulator to build, and roles enforce the boundary. But it sits next to Assignment 2's read-only SQL tool and the stock SQL-agent tutorial, free-form SQL is less repeatable than typed actions, and the design is a paragraph deep."
+    },
+    {
+     "judge": "evalsafety",
+     "technical_implementation": 6.5,
+     "originality_and_design": 5.5,
+     "evaluation_and_results": 7.5,
+     "presentation_and_demo": 6,
+     "safety": 7.5,
+     "weighted_rubric_score_of_100": 64.8,
+     "feasibility_of_10": 6.5,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "Exact equality of final table state on a real database engine is the hardest ground truth in the pool; runs are fast and cheap and the database role is the boundary. But it is only an outline, it overlaps Assignment 2's read-only SQL tool and the stock SQL-agent tutorial, and it shows poorly on video."
+    },
+    {
+     "judge": "originality",
+     "technical_implementation": 6.5,
+     "originality_and_design": 5.5,
+     "evaluation_and_results": 7.5,
+     "presentation_and_demo": 6,
+     "safety": 8,
+     "weighted_rubric_score_of_100": 65.2,
+     "feasibility_of_10": 7,
+     "cap_or_integrity_risk": "medium",
+     "verdict": "A real database engine with exact table-state grading is the most credible world in the pool, and role grants are an enforceable boundary. But it sits on the SQL-agent tutorial genre and on Assignment 2's read-only SQL tool, the operator again risks being a tool behind A2A, the description is thin, and the demo is the least visual."
+    }
+   ],
+   "mean_weighted_rubric_score": 66.8,
+   "mean_feasibility": 6.8
+  }
+ ]
+}

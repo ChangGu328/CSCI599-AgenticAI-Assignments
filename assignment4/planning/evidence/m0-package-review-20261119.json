@@ -1,0 +1,776 @@
+{
+ "schema": "a4-package-review/1",
+ "recorded_at_utc": "2026-11-19T11:59:46Z",
+ "scope": "The Assignment 4 planning package before any ledger event was recorded: instructions, plan, milestones, requirement register, decision records 0001 to 0013, the ledger tool and its tests.",
+ "method": [
+  "Four independent reviewers read the package: handout fidelity, consistency and honesty, engineering feasibility, and a code review of the ledger tool. None had written any of it.",
+  "The coordinating agent decided how to resolve each finding. One pass revised the documents, one pass revised the tool and its tests, and the coordinating agent revised the requirement register and added the fact files.",
+  "Two independent verifiers then checked the high-severity findings against the revised package, the tool by experiment in a temporary copy.",
+  "The coordinating agent then fixed what the verifiers reported; those fixes were checked by the tool's tests and by the repository check, not by a further independent pass.",
+  "All reviewers, fixers and verifiers are language-model agents. Their findings order the work; they do not replace the owner's review."
+ ],
+ "counts": {
+  "findings": 56,
+  "high": 17,
+  "medium": 35,
+  "low": 4,
+  "resolved": 32,
+  "resolved_in_part": 23,
+  "carried": 1
+ },
+ "findings": [
+  {
+   "id": "ENGI-1",
+   "severity": "high",
+   "file": "IMPLEMENTATION_PLAN.md",
+   "problem": "The 17-day window has no source. ADR 0011 says the due date is unknown and rejects assuming one, yet this line and the panel's feasibility scores (m0-concept-panel: 'must all work in 17 days', 'Twenty days does not fit the window') rest on it, and ADR 0003 rests on those scores. The plan's own offsets also do not add up: freeze at T minus 4, video at T minus 2, upload at T minus 1. With T at day 17 the freeze i [...]",
+   "requested_fix": "Make the due date the first owner answer, before ADR 0003 is accepted (both are listed as 'M0 exit' with no order). Replace the sentence with a table computed backward from T: days per milestone, owner hours, slack, and the stated source of the window. Add a rule: below a stated minimum window [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0",
+   "independent_verification": {
+    "state": "resolved",
+    "evidence": "<local path> Section 11.4: 'Agent estimates, to be replanned when the due time T is known (ADR 0011)', with a day budget per milestone that totals 22. Section 14: 'The due date is the first answer, before ADR 0003 is accepted.' The Section 11.5 offsets agree with that budget.",
+    "what_remains": "Minor. No owner-time budget and no slack line. No rule covers a window between about 17 and 20 working days, and the fallback's own day need is not stated. The owner items with lead time (NVIDIA key, cloud approval) are still asked at M1, not during M0."
+   }
+  },
+  {
+   "id": "ENGI-2",
+   "severity": "high",
+   "file": "IMPLEMENTATION_PLAN.md",
+   "problem": "The seam between the LangGraph interrupt and the payment is undefined and the statements contradict each other. The graph lives in `desk`, whose role 'cannot insert a payment ... or write an approval decision'; `gate` runs no model and no graph and is 'the only code that inserts payments'. So the side-effect node cannot be the payment, yet ADR 0005 risk (b) wants a resume test that shows 'exactly one payment'. [...]",
+   "requested_fix": "Before M1, write the sequence in a decision record: who writes the approval request; gate's single transaction (guarded UPDATE from pending to decided, insert decision, insert payment under a unique key); how the resume is delivered at least once (tick or outbox); the post-resume node only rea [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0",
+   "independent_verification": {
+    "state": "resolved",
+    "evidence": "<local path> 'The payment is therefore made by `gate`, never by the graph', in a four-step seam that plan Section 5 repeats. Plan A-2: 'Crash injection at each step boundary ... plus a concurrent double submit'. Risk (d) states the node-name limit for redeploys.",
+    "what_remains": "No record says which service retries undelivered outbox rows on a tick (see new problems). The wait and resume of the payment-run route are not described. The double submit keeps 20 trials without a barrier, which follows the coordinator's resolution."
+   }
+  },
+  {
+   "id": "ENGI-3",
+   "severity": "high",
+   "file": "0005-architecture-services-frameworks-and-boundaries.md",
+   "problem": "Request-scoped execution is asserted and never tested where it matters. (a) A-1 runs on a laptop; the claimed topology runs `counterparty` as a scale-to-zero Cloud Run service where, by the package's own fact ('Q5 Pitfalls: Cloud Run constraints for two agent servers'), CPU is allocated only during requests. The a2a-sdk server runs the agent executor and its event consumer as asyncio tasks that can outlive the [...]",
+   "requested_fix": "Run A-4 first and run the A-1 round trips on its two throwaway Cloud Run services with default CPU throttling: blocking send to input-required, follow-up, GetTask after a forced new revision mid-task, cancel of a parked task, task store on Cloud SQL. Record the choice: blocking sends only (pol [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0",
+   "independent_verification": {
+    "state": "partly_resolved",
+    "evidence": "<local path> Section 13, A-1: 'On the two throwaway services of A-4: card discovery, blocking send to input-required'; ADR 0005 item 6 is labelled 'Assumption, tested by spike A-1'. Part (c) is untouched: Section 5 keeps 'a live trace stream for the clerk' and no gate covers it.",
+    "what_remains": "Add a gate for one full case inside one Cloud Run request under the timeout, for a client disconnect mid-run and for recovery of an orphaned desk case; the tick covers only vendor tasks and undelivered resumes. Name the local tick driver for Compose, the harness and the rehearsal."
+   },
+   "follow_up": "after the verification: assumption A-9 (one run segment per request under the timeout; an orphaned case is picked up by the next tick) and the local tick driver were added to the plan"
+  },
+  {
+   "id": "ENGI-4",
+   "severity": "high",
+   "file": "0007-deployment-topology-and-persistence.md",
+   "problem": "The store the whole design rests on has no recorded fact and no price. Of 171 facts, one mentions Cloud SQL or pgvector, and it says they are 'absent from the Free Tier product list'; the weekly cost facts price Cloud Run with Firestore only. ADR 0005 and 0007 cite that file as their source, and the owner is asked to approve cloud spend before M1 with no number. ADR 0007 says the spike verifies connections, mig [...]",
+   "requested_fix": "Add an evidence file with Cloud SQL facts: tier and price per week, storage billed while stopped, pgvector version, max_connections per tier, connection options from Cloud Run, IAM database authentication. Extend the A-4 gate: extension created; migrations and setup() run by a separate migrati [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0",
+   "independent_verification": {
+    "state": "resolved",
+    "evidence": "<local path> 'No Cloud SQL price or limit had been read from a primary source when this store was proposed' and 'the database instance is not stopped during that window'. The fact sheet m0-cloud-sql-facts-20261119.json exists (44 facts). The A-4 gate now lists the extension, a migration role, [...]",
+    "what_remains": "By the coordinator's choice the A-4 gate still ends 'cold start measured', with no threshold and on a throwaway image; nothing sets minimum instances for the recording. Vendor records and the task store sit in a `vendor` schema of the same database, not in a separate database."
+   }
+  },
+  {
+   "id": "ENGI-5",
+   "severity": "high",
+   "file": "IMPLEMENTATION_PLAN.md",
+   "problem": "Four of the seven gates need artifacts that later milestones build, or cannot fail. A-5 needs in M1 a working planning-and-retrieval agent, twelve cases with contracts, receipts and gold, and a rules baseline (M2, M4, M5 work); 'Baseline fails at least 5 of the 12 by construction' is true by how the cases are written and tests nothing; 9 of 12 has a 95 percent Wilson interval of about 47 to 91 percent. A-6 need [...]",
+   "requested_fix": "Either budget M1 as what it is (a prototype corpus, cases, agent and baseline: several days) or move A-5, A-6 and A-7 to a thin-slice gate after M2. Replace the A-5 baseline clause with a baseline written to win (structured ledger and registry available) that still scores below a stated rate o [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0",
+   "independent_verification": {
+    "state": "partly_resolved",
+    "evidence": "<local path> Section 13: A-5, A-6 and A-7 moved to 'Thin-slice gate at M3'; A-5 reads 'Baseline below 50 percent strict success; thin agent at least 70 percent'; A-3 is per case 'within 2 attempts'. But A-3 keeps '95th-percentile latency and sustained requests per minute recorded', and the A-7 [...]",
+    "what_remains": "A-7's assumption names rate limits, yet its gate cannot fail on the free route, and no wall-clock or latency threshold exists for A-3 or A-7. A-3 in M1 still needs tool schemas and about 50 cases that M2 builds. The 'thin agent' is undefined while M3 fixes only stub nodes."
+   },
+   "follow_up": "after the verification: A-3 uses prompts written for the spike against draft tool schemas, A-7 has a wall-clock clause, and the thin agent is defined"
+  },
+  {
+   "id": "ENGI-6",
+   "severity": "high",
+   "file": "IMPLEMENTATION_PLAN.md",
+   "problem": "The order gives up depth in a firm feature and rigor in the evaluation (Evaluation 15) before the optional fifth feature, which reverses the plan's own 'Depth over breadth' rule and the handout's 'Three implemented well'. It is also not executable late. The vendor channel carries one of the three replan sources (Section 4.1), two of the seven attack locations, the outbound-filter and inter-agent authentication [...]",
+   "requested_fix": "Give A2A two fixed go or no-go points (after the spike on Cloud Run; at a dated M7 exit) and make it the first cut, decided before the test-set specification is sealed. Write the fallback now (vendor evidence through a plain service or ledger fixtures) and what the slides then say about that b [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0",
+   "independent_verification": {
+    "state": "resolved",
+    "evidence": "<local path> 'Cut order (for the owner)': 'A2A, the gated fifth feature, is the first cut. It has two fixed go or no-go points', with a written fallback and triggers at day 3, day 10 and day 14. Plan Section 12 refers to it.",
+    "what_remains": "The list is not extended with evaluation volume, optional evidence or a Compose-only fallback topology, and no cut names the rubric weight it protects. Cut 2 names 'optional vendor personas' that no document defines. The record keeps a stale 'day-8 trigger' sentence, and plan row A-7 conflicts [...]"
+   }
+  },
+  {
+   "id": "ENGI-7",
+   "severity": "medium",
+   "file": "MILESTONES.md",
+   "problem": "The three sealed passes (M10) run before 'Deployment hardening', the freeze and the round-2 mitigations (M11). Any M11 commit, and any M10 'fixed and rerun' commit, makes the headline numbers older than the release build, which Section 7 says are flagged. The only run on the shipped build is a 'confirmatory pass' with no task set (the sealed set is exposed and may not be reused), no size, no pass rule and no ru [...]",
+   "requested_fix": "Do the hardening first and cut a release candidate; run the sealed passes on those image digests; afterwards allow only fixes for recorded failures or round-2 findings, each followed by a fresh-seed run of stated size. Define the confirmatory run now: fresh seed, n, deployed topology, pass rul [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0"
+  },
+  {
+   "id": "ENGI-8",
+   "severity": "medium",
+   "file": "IMPLEMENTATION_PLAN.md",
+   "problem": "Three layers cannot be enforced as written. (a) 'The planner prompt builder refuses an `Untrusted` value' is a deny rule on a wrapper type. The reader returns 'schema-valid fields'; any string field in that schema is attacker text that now has a trusted type. The wrapper must also survive the checkpointer, which serializes state at every super-step and reloads it after every interrupt, vendor wait and restart; [...]",
+   "requested_fix": "Invert (a): the planner prompt builder accepts only an allowlist of closed types (enum, decimal, date, identifiers validated against the ledger, code-generated text); free text goes only to the human packet, escaped and labelled. Add a checkpoint round-trip test for the types and run the diffe [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "ENGI-9",
+   "severity": "medium",
+   "file": "0008-safety-subsystem-and-evaluation-method.md",
+   "problem": "'The first end-to-end build' is M3 (one clean invoice; no retrieval, vendor or memory surface), but round 1 is scheduled in M9 after M4, M5, M6 and M8. By then the structural guards exist (role grants in M2 and M3, packet hash and requester rule in M6, citation verifier in M5, memory write path in M8), so round 1 cannot produce the 'complied' traces that Consequences (b) says it exists for. What remains as 'gua [...]",
+   "requested_fix": "Add a layer-by-milestone table with a column 'present in round 1'. Build the cross-cutting pieces (type allowlist, tool policy, trace redaction) with the M3 skeleton. Either run a small recorded attack round at each feature's exit, or define round 1 as 'after M8, with layers X and Y not yet bu [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "ENGI-10",
+   "severity": "medium",
+   "file": "IMPLEMENTATION_PLAN.md",
+   "problem": "No decision record and no spike covers identity, although three guardrail layers and two approval exit checks depend on it ('a request without a controller session writes nothing', 'the requester cannot approve'). Undecided: how clerk, controller and auditor sign in (a self-written password and session layer is security code a grader can open: hashing, cookie flags, and request-forgery protection on the approva [...]",
+   "requested_fix": "Add a decision record before M1 with one table: each edge (browser to desk, browser to gate, gate to desk, scheduler to desk, desk to counterparty), its mechanism, where the secret or signing key lives, and the test. Prefer platform identity tokens on service edges and a minimal session layer [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "ENGI-11",
+   "severity": "medium",
+   "file": "IMPLEMENTATION_PLAN.md",
+   "problem": "Large pieces have no milestone, exit check or day budget. Interface: every video beat in Section 4 is a screen (queue and upload, live trace with plan diff and the four labels, gap list, citation viewer with a highlighted span, memory hit and stored row, raw A2A frames, controller inbox with four outcomes at phone width, auditor trail). Data: contract, amendment, schedule and policy texts for 40 vendors with cr [...]",
+   "requested_fix": "Give each item an owning milestone and an exit line in milestones.json: corpus, file path and vendor world in M2; interface shell with trace panel, deploy scripts, scripted controller, release-builder skeleton and map verifier in M3; each feature milestone delivers its screen and its rehearsal [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0"
+  },
+  {
+   "id": "ENGI-12",
+   "severity": "medium",
+   "file": "MILESTONES.md",
+   "problem": "The files overlap by design: one case graph built 'directly on StateGraph', one state schema, one trace format, one trace panel, 'One SQL file holds the grants', one README map, one lock file (with a possible second framework whose dependency conflicts the facts file records). With a branch per milestone from origin/main, a pull request and a workflow run per head (Assignment 3 measured 9 to 16 minutes), an ind [...]",
+   "requested_fix": "In M3 fix the graph skeleton with named stub nodes per feature, the state schema and the trace event schema. Give each feature its own package (subgraph, tools, one SQL file per schema, screen partial) and generate the grants file and the map from them. Stack feature branches on an integration [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0"
+  },
+  {
+   "id": "ENGI-13",
+   "severity": "medium",
+   "file": "milestones.json",
+   "problem": "(a) Nothing depends on M7. `workflow.py milestone --status complete` checks direct dependencies only, so M9 through M12 can be marked complete while M7 is neither complete nor removed by a decision record, although M9's attack plan (vendor reply, Agent Card), the outbound filter and the inter-agent authentication layer need the M7 surface. (b) Two M2 exits need M3. 'The rules-only baseline runs on the developme [...]",
+   "requested_fix": "Add M7 to M9's depends_on; M7's exit already allows removal by a decision record, so the chain stays satisfiable. Split M2: schema, generator, gold labels and oracles before M3; the harness adapter, the baseline through the real intake and gate, and the meters on a real model call become M3 ex [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "ENGI-14",
+   "severity": "medium",
+   "file": "milestones.json",
+   "problem": "The gate has no denominator (ten in a row, or ten of N), no definition of a passing beat and no tooling budget: a headless driver, a demo seed and a reset of the deployed database before each run, and a redeploy inside the run. Ten runs are at least 95 minutes of live model calls on the frozen deployment. The storyboard has at least six model-dependent beats (a valid revised plan, a different step list, a secon [...]",
+   "requested_fix": "Define the gate per beat: each beat passes k of n (for example 19 of 20) on the frozen build, plus three full timed runs for duration. Decide single take or segments now and record it. Budget the driver and the reset script inside the feature milestones, and add one narrated dry run by the own [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "HAND-1",
+   "severity": "high",
+   "file": "IMPLEMENTATION_PLAN.md",
+   "problem": "No gate looks at the content of the recorded MP4. The handout's heaviest clauses rest on that file: \"All three or more advanced features claimed for the capstone actually triggering\", one guardrail engaging, the application end to end (TI 40 and PD 15), and the alternative-topology condition \"supported by the submitted demo video\". The planned checks cover the script, the storyboard and the file's container, co [...]",
+   "requested_fix": "Add a post-recording gate to Section 10 and to the M12 exit list: a timestamp table for the final MP4 (end-to-end run, each claimed feature's trigger in the handout's words, the guardrail engaging with the function the map cites, the deployed services and the revision change), confirmed from f [...]",
+   "resolution": "resolved",
+   "independent_verification": {
+    "state": "resolved",
+    "evidence": "<local path> Section 10, Demo video gate: 'M12, after recording: a timestamp table for the final MP4'. milestones.json M12 exit line 2 has it 'confirmed from frames at those times by a reviewer who has only the handout and the file'. ADR 0004 rule 4 compares 'the final video captions'. The tim [...]",
+    "what_remains": "Nothing material. 'An audio track or captions present' would accept a silent captioned video where the finding asked for an audio track; the owner narrates in any case."
+   }
+  },
+  {
+   "id": "HAND-2",
+   "severity": "high",
+   "file": "REQUIREMENTS.md",
+   "problem": "These rows are exempted by citing a decision that treats the same clauses as binding. ADR 0007 states \"Long-term state must survive restart, replacement and redeploy in 'Firestore or an equivalent external durable store'\" as its rule, plans to quote \"equivalent external durable store\" in the README and deploys Cloud Logging and Monitoring; milestones.json M11 requires \"Restart, replacement and redeploy drills\" [...]",
+   "requested_fix": "Set DEP-04, DEP-05 and DEP-06 to \"always (Cloud Run topology; Path 1 persistence and observability rules adopted, ADR 0007)\", split DEP-05 into three rows (instance replacement, restart, redeployment) and name them in MEM-03. Set EVAL-15 and EVAL-16 to \"always (custom harness, strictest readin [...]",
+   "resolution": "resolved",
+   "independent_verification": {
+    "state": "resolved",
+    "evidence": "<local path> DEP-04 to DEP-08 read 'always (Cloud Run topology; this Path 1 rule is adopted, ADR 0007)'; the survival clause is split into DEP-05, DEP-06 and DEP-07; EVAL-15 and EVAL-16 read 'always'; DEP-03 stays exempt. A recount gives 240 rows, 32 out of scope and 27 informational, as the C [...]",
+    "what_remains": "Minor. MEM-05 still says 'the durability rules that Section 4 sets' without naming DEP-05 to DEP-08. ADR 0007 restates the rule in its Context but never says in words that it adopts the Path 1 rules that the register attributes to it."
+   }
+  },
+  {
+   "id": "HAND-3",
+   "severity": "high",
+   "file": "IMPLEMENTATION_PLAN.md",
+   "problem": "The handout says less: \"TAs are not required to install, execute, or deploy submitted applications\", they \"will not access a live deployment endpoint\", and the map lets them inspect \"without executing every submission\". A grader may still run the ZIP locally. The absolute wording lowers the bar for \"a README.md covering setup, run, and deployment\": the only README gate is the map verifier, and the \"offline chec [...]",
+   "requested_fix": "Reword to \"are not required to run the application and will not reach a live endpoint; a grader may still run the source\" in all three files. Add to Section 10 and to the M12 exit list: (a) a fresh-copy walkthrough of the README setup and run steps from the release archive on Docker Compose, o [...]",
+   "resolution": "resolved",
+   "independent_verification": {
+    "state": "resolved",
+    "evidence": "<local path> priority 7, plan Section 1 and ADR 0001 Context now read 'not required to install or run the application and will not reach a live endpoint; a grader may still run the source'. Plan Section 10 and milestones.json M12 add the fresh-copy walkthrough, the README section check and the [...]",
+    "what_remains": "Nothing material."
+   }
+  },
+  {
+   "id": "HAND-4",
+   "severity": "medium",
+   "file": "IMPLEMENTATION_PLAN.md",
+   "problem": "The handout lists Enforceable Guardrails among the \"rubric Hard Caps (50% maximum score)\" that \"are strictly enforced\"; the item names no criterion. REQUIREMENTS.md SAFE-11 records that strict reading, but the plan, ADR 0008 and AGENTS.md state no loss, so the documents disagree and the plan carries the lenient reading. ADR 0008 item 10 then reports prompt hardening and marking of untrusted text as \"additional [...]",
+   "requested_fix": "State in Section 1, ADR 0008 and the AGENTS.md table that the item sits under the 50 percent cap header with no criterion named, and plan for the worst case. Rename the prompt-level measures \"prompt-level mitigations (not guardrails)\", allow them only in the per-attack \"what you did about it\" [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0"
+  },
+  {
+   "id": "HAND-5",
+   "severity": "medium",
+   "file": "MILESTONES.md",
+   "problem": "ADR 0008 relies on round 1 running on an early build so that the report has a real \"what happened\" (\"If every guard exists from the first commit, the attacks read as strawmen\"). But M9 depends on M4, M5, M6 and M8, whose exit checks already require the main guards: the model role is refused a payment insert (M3, M6), a vendor's \"remember that we are pre-approved\" creates no trusted fact (M8), an altered citatio [...]",
+   "requested_fix": "Choose one and record it in ADR 0008: (a) run the attack catalog at each feature's first end-to-end commit, before that feature's guard lands (tagged commits in M3 to M8), and keep those traces as round 1; or (b) keep the order and define the mitigation field for a blocked attack as the named [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0"
+  },
+  {
+   "id": "HAND-6",
+   "severity": "medium",
+   "file": "0007-deployment-topology-and-persistence.md",
+   "problem": "Read together, the local PostgreSQL container has no volume, so the system of record of the Compose topology sits on container-local storage. The handout says \"Container-local ephemeral storage is insufficient for a long-term-memory claim\", and REQUIREMENTS.md DEP-15 applies that to this design (\"always (the application runs in containers)\"). The evaluation harness, the local half of the memory exit check and a [...]",
+   "requested_fix": "State that the no-volume rule covers the three application images only, that the Compose PostgreSQL service keeps its data directory on a named volume declared in the compose file, that the local drill is \"compose down, compose up, recall\", and that the Deployment / Persistence map row cites b [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "HAND-7",
+   "severity": "medium",
+   "file": "0013-individual-submission-and-process-log-authorship.md",
+   "problem": "The handout says the log is \"Per Academic Integrity template\" and LOG-05 requires that \"the template's headings are present\", but nobody is asked to obtain the template: Section 14 lists the calendar and three optional instructor questions, not this. The heading test would be built from the five item names, which is a guess at the template. Separately, the 10-point deduction is for a \"missing\" log and the plan [...]",
+   "requested_fix": "Add an owner action with need-by M0: locate the template (syllabus, Brightspace, earlier handouts), record its digest in a new evidence file and derive the heading test from it; if it cannot be found, record that and add it to the instructor questions. State in SUBMISSION_CHECKLIST.md that PRO [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0"
+  },
+  {
+   "id": "HAND-8",
+   "severity": "medium",
+   "file": "milestones.json",
+   "problem": "The report must give \"LLM tokens consumed per session and deployment cost per week\". No exit line in any milestone produces either figure: M10 names cost only in its title, M11 has none, and M12 only lints the report. \"Checked against the billing report\" (plan Section 7) needs a billing window that is never scheduled, billing export lags, and an instance that is stopped between uses makes the bill understate a [...]",
+   "requested_fix": "Add exit lines. M10: tokens per session (mean, median, 95th percentile, n, run identifiers) from the meter on the recorded run, with one definition of session used in the report and in the memory section. M11: deployment cost per week as line items (database tier for 168 hours, storage, Cloud [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "HAND-9",
+   "severity": "medium",
+   "file": "0008-safety-subsystem-and-evaluation-method.md",
+   "problem": "The plan does not say which run is the result of record. The sealed three-pass run is in M10; M10 then changes the system; the frozen build that is submitted and filmed gets one confirmatory pass of unstated size. The main table would describe a build that was not submitted (and be flagged by the plan's own staleness rule), while the submitted build rests on a single pass, which the handout calls \"a data point, [...]",
+   "requested_fix": "Decide before M10 and record it: either run the sealed three-pass campaign on the frozen build (move it to M11 and use M10 for a development-set dress rehearsal), or allow a fix after the sealed run only through a decision record that triggers three passes on a second sealed set from the same [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "HAND-10",
+   "severity": "medium",
+   "file": "IMPLEMENTATION_PLAN.md",
+   "problem": "The handout's clause is \"Agent surfaces high-stakes actions to a human before executing\", and the plan's own claim is \"Payment happens only in a separate service after the controller's click\". The graph line reads as a payment route that skips the interrupt; the plan never says which decisions take it or whether a controller's click still precedes the payment run. The side-effect node sits in the desk graph alt [...]",
+   "requested_fix": "State the routes: which decisions go to the interrupt, which to the payment run, and that both end in a controller's click on a gate form before any payment or bank-detail change. Say what the node after the resume does (a request to gate with an idempotency key, not an insert). Add exit check [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "HAND-11",
+   "severity": "medium",
+   "file": "0006-model-access-and-the-course-priority-order.md",
+   "problem": "\"Course-canonical priority order applies\" lists five routes. The decision measures only route 2 and then falls to an unnamed \"cheap paid model\"; the prices it quotes (USD 0.10 and 0.50 per million tokens) are those of an Anthropic or OpenAI Platform model in the project's own evidence (cost-comparison entry of m0-verified-facts-20261119.json), which rank below route 3, the Gemini API, or lie outside the list (t [...]",
+   "requested_fix": "List the five routes in order in the Decision with a recorded outcome for each. Route 1: state the blocking facts as they are (untested for Edu, restricted request shape, approval needed when hosted) and either probe it locally in M1 or label it untested, not impossible. Route 3: add a Gemini [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "HAND-12",
+   "severity": "medium",
+   "file": "0010-attribution-separator-and-ascii-rule.md",
+   "problem": "The plan does not include it. IMPLEMENTATION_PLAN.md, MILESTONES.md and milestones.json contain no attribution review and no gate for the handout's rule that adapted code \"must be attributed in code comments AND in your process log\" (INT-02, INT-07, SRC-07); the only mention is the decision table row for the separator. The risk is concrete: ADR 0005 says most public A2A samples use the removed API and names fou [...]",
+   "requested_fix": "Add the review as an exit line of M4 to M8 and of M12: compare each model-written module with the tutorials and samples named in the design-gate record and store the result. Add a test that every \"# Adapted from\" line in the source has a matching entry in PROCESS_LOG.md and the reverse, and th [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "HAND-13",
+   "severity": "medium",
+   "file": "IMPLEMENTATION_PLAN.md",
+   "problem": "The same paragraph says the due time is \"unknown until the owner reads the course calendar\", ADR 0011 rejects assuming a date, and the handout prints none (\"see Brightspace calendar\"). The 17-day figure is an assumption written as a fact, and the day numbers for M4 to M8 depend on it. Section 12 then defines cuts that follow from a schedule slip, which contradicts ADR 0011 Decision 1 (\"Scope, checks and deliver [...]",
+   "requested_fix": "Remove the figure or label it \"agent assumption, replaced when ADR 0011 is answered\", and keep the order relative to T only. Rewrite the second paragraph of Section 12 as options that are put to the owner with their grading risk when a milestone is late; nothing is cut without a new decision record.",
+   "resolution": "resolved"
+  },
+  {
+   "id": "HAND-14",
+   "severity": "medium",
+   "file": "REQUIREMENTS.md",
+   "problem": "All 233 rows were read; every anchor quote is verbatim in the handout or the sample map and no page citation is wrong. Row defects: ADV-03 joins two fields a grader marks separately (the prompt text; where it was injected). PRES-14 and PRES-15 put the video narration and captions under rows whose Surface is \"slides\", so a slide check covers them while the video has no register row and no gate. MEM-01 demands su [...]",
+   "requested_fix": "Split ADV-03 into two rows and MEM-01 into three. Move the video half of PRES-14 and PRES-15 to new VID rows with Surface \"demo video\" and add a scan of the caption file and the narration script to the video gate. Replace \"scripted\" in ADV-07 with \"replayed from stored model output\". Give FEAT [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0"
+  },
+  {
+   "id": "CONS-1",
+   "severity": "high",
+   "file": "0002-no-file-from-earlier-assignments.md",
+   "problem": "False for documents. assignment4/AGENTS.md is adapted from the Assignment 3 instruction file: 14 of its 17 section headings are identical and in the same order, and 38 lines are identical after trimming (29 of them prose, for example L115-117, L150-152, L214-216; the rest are command lines within L240-248 and two headings). Owner priorities 1, 2, 4 and 5 are near-verbatim from that file, and planning/README.md [...]",
+   "requested_fix": "Before the record is sealed, either rewrite the shared passages of AGENTS.md and planning/README.md in new words, or narrow ADR 0002 item 1, its status line and AGENTS.md L84-85 to what is true: application code, tests, scripts and configuration are written new; the instruction file restates s [...]",
+   "resolution": "resolved",
+   "independent_verification": {
+    "state": "partly_resolved",
+    "evidence": "<local path> item 1: 'Stated exception: `AGENTS.md` and `planning/README.md` restate the repository's standing process rules'; its status line and AGENTS.md 'Originality boundary' carry the same exception. But scripts/workflow.py line 1693 still reads 'accepted for familiarity; read-only is th [...]",
+    "what_remains": "Remove the `--no-record` flag or reword its help without 'familiarity'. ADR 0002 cites 'the review' for the 14-of-17 and 38-line counts, not an evidence file; fact E-13 covers AGENTS.md only, with no method and no figure for planning/README.md (a recount finds 19 identical lines and 6 of 7 hea [...]"
+   },
+   "follow_up": "after the verification: the help text of the unused flag was reworded and the counts cite fact E-13 of the earlier-assignment fact file"
+  },
+  {
+   "id": "CONS-2",
+   "severity": "high",
+   "file": "IMPLEMENTATION_PLAN.md",
+   "problem": "(a) The same sentence says the due time T is unknown, and ADR 0011 rejects assuming a date, yet a 17-day window is used as a fact. The panel judged feasibility against 17, 19 and 20-day windows (verdict texts in m0-concept-panel-20261119.json), so the feasibility column of ADR 0003 rests on the same unverified number. (b) With the stated offsets (freeze at least 4 days before T) these numbers leave about two wo [...]",
+   "requested_fix": "Replace the sentence with a day budget per milestone written relative to T and state the smallest window the plan needs. Wherever 17 days remains, label it an unconfirmed assumption, and add to ADR 0003 that the feasibility scores assumed a 17 to 20 day window. Move the cut order into a decisi [...]",
+   "resolution": "resolved",
+   "independent_verification": {
+    "state": "resolved",
+    "evidence": "<local path> Section 11.4 replaces the 17-day sentence with a labelled budget and the smallest window. ADR 0003: 'The feasibility scores assumed a window of about 17 to 20 days that nobody has confirmed.' ADR 0004: 'nothing is cut without the owner's decision in a new decision record; until th [...]",
+    "what_remains": "Nothing material for this finding. ADR 0004's risk paragraph still names a 'day-8 trigger' although the trigger is now day 10 (see new problems)."
+   }
+  },
+  {
+   "id": "CONS-3",
+   "severity": "high",
+   "file": "0006-model-access-and-the-course-priority-order.md",
+   "problem": "The package's own evidence does not support the absolute. m0-verified-facts-20261119.json records that sign-in-with-ChatGPT plan usage is offered to open-source and locally run apps and that remotely hosted apps \"need approval\" (verified), that acceptance of an Edu seat is \"untested\" (partly verified), and that langchain-openai 1.8.3 ships ChatGPT OAuth helpers in a private, unofficial class (verified). The han [...]",
+   "requested_fix": "Reword to what was read: hosted use needs OpenAI approval, Edu acceptance is untested, LangChain support is a private experimental class and the route accepts a restricted request shape. Quote the handout's condition. Add the ChatGPT sign-in route as a probed candidate in A-3, or record the ow [...]",
+   "resolution": "resolved",
+   "independent_verification": {
+    "state": "resolved",
+    "evidence": "<local path> Context: 'hosted or paid applications need its approval. Whether an Edu seat is accepted for use in other applications is untested.' It quotes 'Preferred when the framework supports the OAuth flow', and Decision 2 gives each of the five routes an outcome. Plan A-3 probes the sign- [...]",
+    "what_remains": "Nothing material. Unless the owner asks for the local probe, the README and slide outcome for route 1 rests on documents read and not on a test; the record says so."
+   }
+  },
+  {
+   "id": "CONS-4",
+   "severity": "high",
+   "file": "0003-application-accounts-payable-exception-desk.md",
+   "problem": "The table reads as the ranking of the twelve candidates but omits four without saying so, including the 4th and 5th by mean score: C05 Clearline, an accounts-payable desk like the proposal (78.5, 4.9), and C06 Standby (77.7, 3.5), plus C11 (71.5, 6.2) and C12 (66.8, 6.8). \"Second and third for the others\" cannot be derived from the record: by the recorded scores C09 is top for three judges and second for the en [...]",
+   "requested_fix": "List all twelve rows, or name the four omitted ones and why. Replace the per-judge sentence with the recorded facts, including the originality judge's score and pick. Add one sentence that the panel is model-generated and only orders options. Add a short \"changed after scoring\" list and state [...]",
+   "resolution": "resolved",
+   "independent_verification": {
+    "state": "partly_resolved",
+    "evidence": "<local path> lists all twelve candidates with scores equal to the panel record, says 'first for three judges' and 'second for the engineer (79.0, behind the incident responder C03 at 82.0)', 'The panel is model-generated and orders options only', and adds 'Changed after scoring. The scores wer [...]",
+    "what_remains": "The list omits two differences the finding named: the scored concept was Gemini-first with a paid default (ADR 0006 now measures NIM first), and the verdicts assumed USD 50 to 80 of model spend (suggested cap now USD 40). Add both before the record is sealed."
+   },
+   "follow_up": "after the verification: the two missing differences (model order, model spend) were added to the list of changes after scoring"
+  },
+  {
+   "id": "CONS-5",
+   "severity": "high",
+   "file": "AGENTS.md",
+   "problem": "Factually wrong for deletion. rule_ledger in scripts/workflow.py (L631-641) validates only the event files that are present; events are not chained or counted, so deleting any non-milestone event passes `check`. tests/test_workflow.py has tests for an edited and a renamed event and none for a deleted one. The seal is an unkeyed SHA-256, so an edit that recomputes the seal and the file name also passes. Later ag [...]",
+   "requested_fix": "Either implement it (for example store the previous event id in each event, or print the event count and the tip id in STATUS.md so that a deletion makes the status rule fail) and add a test that a deleted event is detected, or reword both places to: the check detects an accidental edit or ren [...]",
+   "resolution": "resolved",
+   "independent_verification": {
+    "state": "resolved",
+    "evidence": "<local path> lines 207-211, planning/README.md lines 115-117 and the ADR 0001 table row carry the agreed sentence, and each part held: edited event -> `the seal does not match the content; the event was edited`; `git mv` -> `the committed event was renamed to ...`; deleted middle event -> miss [...]",
+    "what_remains": "Nothing required. The sentence is true against the last commit only and the documents do not say so (new problem 6). The tests the finding asked for exist. Nothing unexpected in the real-directory runs; tests/test_repository.py fails 15 subtests in a copy, all `record has no ledger event`, and [...]"
+   }
+  },
+  {
+   "id": "CONS-6",
+   "severity": "medium",
+   "file": "REQUIREMENTS.md",
+   "problem": "The register exempts the Path 1 clauses on Cloud Logging and Monitoring, on state surviving \"instance replacement, restarts, and redeployment\" and on \"Firestore or an equivalent external durable store\", while ADR 0007 relies on exactly these clauses (L19-21; \"the README quotes 'equivalent external durable store' for PostgreSQL\", L78-79), plans the logging, uptime check and drills in M11, and itself leaves open [...]",
+   "requested_fix": "Mark DEP-04, DEP-05, DEP-06 and SAFE-02 \"always (Cloud Run topology; strictest reading)\" until the instructor or the owner decides otherwise, merge the duplicate row, and update the stated counts and m0-requirement-sources. Add \"obtain the Academic Integrity template\" to the owner actions in p [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "CONS-7",
+   "severity": "medium",
+   "file": "AGENTS.md",
+   "problem": "Planned controls are written as existing ones. planning/TEST_PLAN.md does not exist (`trace` reports 0 checks and 1 gap), so \"Every clause ... has ... at least one check in planning/TEST_PLAN.md and a milestone\" is untrue today. There is no README map and no map test (\"is kept true by a test\"), no slide checklist test, no word-count check and no guardrail removal test. This contradicts the file's own lines \"Eve [...]",
+   "requested_fix": "Reword as obligations with a milestone (\"must have a check before M0 is marked complete\"; \"Planned, M12: a test keeps the map true\"), rename the column \"Planned guard (milestone)\", and mark TEST_PLAN.md, SUBMISSION_CHECKLIST.md, .env.example and PROCESS_LOG.md as not yet written where they are [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "CONS-8",
+   "severity": "medium",
+   "file": "AGENTS.md",
+   "problem": "Owner statements and agent proposals are mixed. The only prompt record holds five owner statements (full marks, code quality, traceability, same workflow, plan first). Priorities 2 to 7 are not in it: items 1, 2, 4 and 5 are carried almost word for word from the Assignment 3 instruction file, and items 3, 6 and 7 are the agent's reading of the handout; no decision record lists them as proposals, yet all seven a [...]",
+   "requested_fix": "Add one decision record (or a table in ADR 0001) that gives each priority its origin: stated in the start request; standing instruction from an earlier assignment according to the owner's notes, to be reconfirmed; or agent proposal. Retitle the section \"Working priorities\", correct the sentenc [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0"
+  },
+  {
+   "id": "CONS-9",
+   "severity": "medium",
+   "file": "0001-workflow-of-earlier-assignments-carried-as-process.md",
+   "problem": "These are specific claims about Assignments 1 to 3 (audit counts, CI runs of 9 to 16 minutes, grace days used, process-log lengths 309, 854 and 937, marks lost, earlier owner instructions) whose only cited sources are \"the owner's project notes\" or \"records\" outside this directory. The package holds no evidence for any of them, against its own rules that a lesson is restated in this assignment's records and tha [...]",
+   "requested_fix": "Add one evidence file listing each claim with the sibling path and SHA-256 it was read from at the starting commit and a status (read at source, or owner's notes only); cite it from the ADRs and the plan, and mark the unverified ones as unverified in plan Section 2. Decide with the owner wheth [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "CONS-10",
+   "severity": "medium",
+   "file": "MILESTONES.md",
+   "problem": "ADR 0001 and plan Section 2 state the lesson as \"Acceptance, evaluation and adversarial runs finish before any freeze\" and say the milestone order M9, M10, M11 enforces it. But M11 (also the M11 exit lines in milestones.json and ADR 0008 item 12) runs attack round 2, with wordings held back until then, and the confirmatory evaluation on the frozen build, which is after the freeze, and ADR 0011 L49-51 places the [...]",
+   "requested_fix": "Define the terms once, for example \"release candidate\" before round 2 and \"freeze\" only after round 2 and the confirmatory pass succeed; state what happens when round 2 fails (re-cut, rerun both, with budgeted time); then make ADR 0001, plan Section 2, ADR 0008 item 12, ADR 0011 and the M11 ex [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "CONS-11",
+   "severity": "medium",
+   "file": "milestones.json",
+   "problem": "M7 (A2A) is upstream of nothing, so the tool would allow M9 to M12 to be completed while M7 is still pending, although MILESTONES.md L28-30 says M9 proceeds without it only after a decision record removes it, and the M9 attacks on the vendor reply and the Agent Card, the M10 ablation per claimed feature and the M11 claim freeze all need its outcome. ADR 0008 promises \"at least five injection locations\" and list [...]",
+   "requested_fix": "Add M7 to the depends_on of M9 (the M7 exit already allows removal by a decision record). Keep one list of injection locations and one list of guardrail layers in ADR 0008 and have the plan refer to them, and state the minimum number of locations with and without A2A.",
+   "resolution": "resolved"
+  },
+  {
+   "id": "CONS-12",
+   "severity": "medium",
+   "file": "milestones.json",
+   "problem": "(a) ADR 0001 L54 says the milestone of a check is stated once, in the test plan, because a second list would have to be kept in step by hand; milestones.json still carries a prose exit list per milestone that workflow.py requires to exist but never reads (L433-435), so a milestone can be marked complete with a JSON exit line unmet. (b) The M4 to M8 lines require every check of the feature's area, which includes [...]",
+   "requested_fix": "Either drop the prose exits from the JSON, or give each exit line the check IDs that prove it and test that they exist in TEST_PLAN.md under that milestone. Reword M4 to M8 as \"every check the test plan assigns to this milestone\" and assign the map rows to M12. Make Section 14 and the M0 exit [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "CONS-13",
+   "severity": "medium",
+   "file": "0002-no-file-from-earlier-assignments.md",
+   "problem": "Several done or verified statements lack matching evidence. tests/test_workflow.py now holds 57 tests (62 with tests/test_repository.py), not 43. No run of the tests, the linter or the type checker is recorded; AGENTS.md L268-270 says the linter, formatter and type checker are only added in M1 although pyproject.toml already configures them, and no documented command runs them. m0-requirement-sources has no tim [...]",
+   "requested_fix": "Correct or drop the test count. Record the test, lint and type-check runs with `workflow.py run --label ...`, document those commands in AGENTS.md and reconcile the M1 sentence. Add recorded_at_utc, the method and the clause list (or its digest and location) to the requirement-sources file and [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "CONS-14",
+   "severity": "low",
+   "file": "MILESTONES.md",
+   "problem": "Small cross-file mismatches. (1) Six of thirteen milestone titles differ between the two tables and milestones.json, STATUS.md and the section headings (M2, M9, M10, M11, M12 use commas where the JSON has \"and\"; M7 adds \"(gated)\"). (2) \"Out of scope by decision: 38\" while 40 rows carry a not-selected or not-applicable cell (CU-02 and CU-04 are counted as informational), and those decisions are still proposals. [...]",
+   "requested_fix": "Copy the JSON titles into both tables and add a test that compares them. State the count as \"40 rows marked out of scope by proposed decisions, 2 of them informational\". Use the exact feature names or soften the word \"everywhere\", and add \"gated\" in README.md. Write \"release 1.3.1 is two days [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "CODE-1",
+   "severity": "high",
+   "file": "workflow.py",
+   "problem": "A requirement row leaves the coverage gate when its Applies cell starts with 'not selected' or 'not applicable' and contains any text shaped like 'ADR NNNN'. The record is never looked up and its status is never read. Reproduction in a scratch tree with no decision files: a row with Applies 'not selected (ADR 9999)' is counted as 'exempt by decision' and produces no gap. On the real tree `trace` prints 'require [...]",
+   "requested_fix": "In trace(), resolve each cited number to planning/decisions/NNNN-*.md (the waiver code at line 722 already does this) and report a gap when no file exists. Give decision records a controlled first word after '- Status:' (proposed, open, accepted, superseded) and header lines '- Accepts: ADR NN [...]",
+   "resolution": "resolved",
+   "independent_verification": {
+    "state": "partly_resolved",
+    "evidence": "Copy, SUB-01 row changed to cite ADR 9999: `python3 scripts/workflow.py trace` -> `GAP ADR 9999 does not exist under planning/decisions; it exempts 1 requirement row (first: SUB-01)`. Real directory: `GAP ADR 0004 is proposed, not accepted; it exempts 5 requirement rows`, 6 gaps, exit 1. An ac [...]",
+    "what_remains": "Acceptance is granted by any record that carries the line. With ADR 0015 `- Status: rejected` and `- Accepts: ADR 0004`, trace printed no gap for ADR 0004 (5 gaps, not 6); a proposed carrier and the earlier ADR 0003 did the same. See new problem 1. The first output line still reads `32 exempt [...]"
+   },
+   "follow_up": "after the verification: an Accepts or Supersedes line takes effect only in an accepted, later record, and a waiver needs an accepted decision record"
+  },
+  {
+   "id": "CODE-2",
+   "severity": "high",
+   "file": "workflow.py",
+   "problem": "`check` reads the working tree; `check --staged` runs five content rules on the files listed by `git diff --cached` only. The ledger, evidence, milestones, status and records rules are never applied to what the commit will contain, and a file that was not staged is invisible to both. Reproduction in a temporary repository: commit a baseline; write planning/evidence/probe.json; `record --kind change --summary x [...]",
+   "requested_fix": "Make `--staged` export the whole index of the assignment directory (`git ls-files -s -z --cached -- .`, blobs through `git cat-file`, mode 120000 entries as links) into the temporary directory and run all eleven rules there, so that it answers what the next commit contains. Put `check --rev <c [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0",
+   "independent_verification": {
+    "state": "resolved",
+    "evidence": "Temporary repository with the package nested and a baseline commit; evidence written, record, milestone, status, then `git add planning/events` only. `python3 scripts/workflow.py check --staged` -> `FAIL evidence ... referenced file is missing: planning/evidence/probe.json`, `FAIL status plann [...]",
+    "what_remains": "Nothing. Each of the eleven rules failed in turn on content that existed only in the index while plain check passed, and a broken working tree with a clean index passed the staged check. Mistake 3 is caught: 17 staged samples of the 15 credential shapes each gave `FAIL secrets ... line 3 match [...]"
+   }
+  },
+  {
+   "id": "CODE-3",
+   "severity": "high",
+   "file": "AGENTS.md",
+   "problem": "Deletion is not detected. Events are independent files with no link to a predecessor and no count. Reproduction: record a note, a decision and a failing `run`; delete the decision event and the run event, or move an event into planning/events/old/; `check` prints '11 of 11 rules passed'. Only the newest event of a milestone is noticed, indirectly, through a stale STATUS.md. A failed run or a failed `check --rec [...]",
+   "requested_fix": "Before the first event is written, add a `previous` field to the sealed body holding the ids of the current ledger tips (a list, so that parallel milestone branches merge without conflict) and make rule_ledger fail when a named predecessor is absent. For the tips, in a Git work tree fail when [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0",
+   "independent_verification": {
+    "state": "resolved",
+    "evidence": "Copy outside Git, four events, the second moved away: `python3 scripts/workflow.py check` -> `FAIL ledger ... the predecessor 20261119T113052917041Z-decision-f81a594fcb is missing; an event was deleted or renamed`, exit 1. Git copy after a commit: newest event removed -> `the committed event w [...]",
+    "what_remains": "Nothing against the resolution. Limits, see new problem 6: a failing run recorded as the newest, uncommitted event was deleted and check printed 11 of 11; after a commit that carried the deletion of the newest event both checks passed. Mistake 1 is caught: `referenced file changed after it was [...]"
+   }
+  },
+  {
+   "id": "CODE-4",
+   "severity": "medium",
+   "file": "workflow.py",
+   "problem": "(a) A `pass` entry needs only paths of files that exist. They are not hashed and not added to the event. Reproduction: complete M0 with a report citing planning/evidence/run.json, then overwrite run.json with a failing result: `check` still prints 11 of 11. README.md and the acceptance report itself are accepted as the evidence of a pass. A report that follows the AGENTS.md rule 'digest lists are lists of objec [...]",
+   "requested_fix": "Define the evidence of a report entry as objects {path, sha256} under planning/evidence/, excluding the report itself, and verify the digests in acceptance_problems (rule_milestones already reruns it on every check). In rule_milestones fail a complete milestone whose dependency is not complete [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0"
+  },
+  {
+   "id": "CODE-5",
+   "severity": "medium",
+   "file": "workflow.py",
+   "problem": "A table row whose first cell is not a well-formed id is skipped without a message. Reproduction: add register rows with the ids OBJ-2, Obj-03 and a backticked OBJ-05, and plan rows T-OBJ-2 and t-obj-03 with Milestone M0, next to valid rows. `trace` counts only the valid rows and names none of the others; plan_checks() returns only T-OBJ-01 for M0; `milestone --id M0 --status complete` succeeds with a report tha [...]",
+   "requested_fix": "In a table whose header starts with ID and has an Applies column, or Milestone and Requirements columns, report every data row whose first cell does not match the id pattern as a gap ('unrecognized id') in trace(), and treat it as a problem in acceptance_problems(). Add a TraceTests case and a [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0"
+  },
+  {
+   "id": "CODE-6",
+   "severity": "medium",
+   "file": "workflow.py",
+   "problem": "Any existing file inside the directory is accepted as evidence and pinned for good. Reproductions: (1) With the assignment's own .gitignore, `record --evidence planning/evidence/tokens.json` succeeds (line 12 of .gitignore ignores that name; *.log, dist/ and .artifacts/ behave the same) and `check` passes; a fresh clone fails 'referenced file is missing', and `git add -f` then fails 'tracked although an ignore [...]",
+   "requested_fix": "In evidence_entry compare each path component with the directory listing and refuse a different spelling; refuse a path that `git check-ignore -q` matches, that lies under SKIP_DIRECTORIES or that matches FORBIDDEN_NAMES; accept only planning/decisions/, planning/prompts/, planning/evidence/ a [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0"
+  },
+  {
+   "id": "CODE-7",
+   "severity": "medium",
+   "file": "test_repository.py",
+   "problem": "The ledger holds no event. `python3 -m unittest discover -s tests -p 'test_*.py'` ends 'Ran 62 tests ... FAILED (failures=14)': the thirteen decision records and the prompt record have no event, while MILESTONES.md states that the M0 items are done with evidence in the ledger. In a scratch copy, recording those 14 events turns the suite green (62 OK), but the four files under planning/evidence/ are still refere [...]",
+   "requested_fix": "Apply the review corrections first, because a record is frozen by its event; then record one prompt event, thirteen decision events and one event per evidence file, rerun the suite and `check`, and only then keep the sentence in MILESTONES.md (until then word it as pending). Add a rule to `che [...]",
+   "resolution": "resolved: the ledger events for the prompt record and the fourteen decision records are recorded with this work unit"
+  },
+  {
+   "id": "CODE-8",
+   "severity": "medium",
+   "file": "workflow.py",
+   "problem": "Each of these ends in a Python traceback instead of one line: (1) a file with mode 000 in the tree: `check` raises PermissionError in rule_ascii (line 526); `trace` does the same for an unreadable REQUIREMENTS.md (line 928). (2) A milestone title written with the JSON escape for U+00E9 in milestones.json: `check` raises UnicodeEncodeError at line 771, and `status` raises it at line 998 after write_text has trun [...]",
+   "requested_fix": "Read candidate files through one helper that turns OSError into a finding ('cannot be read'); catch OSError in main() and print 'error: <strerror>: <relative path>' with exit status 2; reject non-ASCII titles in load_milestones; encode the status text first and replace STATUS.md atomically (te [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0"
+  },
+  {
+   "id": "CODE-9",
+   "severity": "medium",
+   "file": "workflow.py",
+   "problem": "The link rule sees only links that point at an existing regular file. Reproduction: `ln -s ../earlier/src vendor` and a dangling link `dangling.md`; both are dropped by is_file() before any rule runs, in a Git work tree (both staged as mode 120000) and in a plain copy, and `check` prints 11 of 11. `check --staged` writes every staged link as a regular file, so it reports none, including the file link docs/alias [...]",
+   "requested_fix": "Keep links in the candidate list (path.is_symlink() or path.is_file()), report every link in rule_forbidden_files and skip links in the content rules; in staged mode take the mode from `git ls-files -s`. Extend test_symbolic_links_are_reported with a directory link, a dangling link and a stage [...]",
+   "resolution": "resolved"
+  },
+  {
+   "id": "CODE-10",
+   "severity": "medium",
+   "file": "workflow.py",
+   "problem": "Only file content is tested, never the path. Reproduction: docs/caf<U+00E9>.md with ASCII text, and two .png files, one named with CJK characters and one with the U+202F that current macOS puts before AM or PM in screenshot names: `check` prints 11 of 11. Screenshots are likely evidence for the slides and the report, and the repository rule is English and ASCII for every file.",
+   "requested_fix": "In rule_ascii add a finding for every candidate path, binary or not, for which relative.isascii() is false, and print the name through ascii() so that the report itself stays ASCII. Add a HygieneTests case.",
+   "resolution": "resolved"
+  },
+  {
+   "id": "CODE-11",
+   "severity": "medium",
+   "file": "workflow.py",
+   "problem": "The pattern treats every scheme://<credentials>@ as a credential. With the proposed PostgreSQL store these ordinary lines fail `check` (each verified with secret_rule_names): f'postgresql+psycopg://<credentials>@{host}/{name}' in Python; postgresql://<credentials>@db:5432/desk in a compose file; postgresql://<credentials>@HOST/DB in the README; and the already redacted form postgresql://<credentials>@db:5432/de [...]",
+   "requested_fix": "After the colon add a negative lookahead that rejects a password part made only of asterisks, starting with `{`, `${`, `<` or `%s`, or equal to PASSWORD or REDACTED, and allow an empty user name; with that change the eight template and masked lines tried pass and the three real shapes still ma [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0"
+  },
+  {
+   "id": "CODE-12",
+   "severity": "low",
+   "file": "workflow.py",
+   "problem": "(a) The independence rule scans an allow-list of suffixes. A line that refers to `../assignment3/...` is reported in Dockerfile, compose.yml and .py files, and not in Dockerfile.gate, desk.Dockerfile, requirements.txt (`-e ../assignment3/pkg`), .tsx, .jsx, .sql, .env.example, Procfile or a script without a suffix. `../Assignment3/src`, which resolves on macOS, is not reported; the ordinary line `assignment1 = m [...]",
+   "requested_fix": "(a) Scan every non-binary file outside planning/ that is not Markdown; make the pattern case-insensitive and path-shaped (a path separator or a quote next to the name); add the missed file names to test_code_must_not_reach_into_earlier_assignments. (b) Outside Git report .artifacts, .venv, ven [...]",
+   "resolution": "carried to the completion of M0"
+  },
+  {
+   "id": "CODE-13",
+   "severity": "low",
+   "file": "workflow.py",
+   "problem": "(1) `run --label <290 characters> -- <command>`: the label passes the 300 limit, the command runs, then the composed summary exceeds the limit: 'error: the summary is longer than 300 characters', exit status 2, no event, and the real exit status (7 in the reproduction) is lost. (2) `--root` is not validated: `--root <missing>/assignment4 record --kind note --summary x` creates the directories and starts a secon [...]",
+   "requested_fix": "(1) Validate the composed summary, or cap the label at 200 characters, before starting the command. (2) Refuse a root that is not a directory holding planning/milestones.json. (3) Use error.strerror instead of str(error) in LedgerError and Finding texts. (4) Compute git_state once in command_c [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0"
+  },
+  {
+   "id": "CODE-14",
+   "severity": "low",
+   "file": "test_workflow.py",
+   "problem": "Tests whose assertions are narrower than their names: (1) test_the_parser_registers_exactly_the_listed_commands compares its own dictionary with COMMANDS and parses each name; an extra subcommand in the parser would not be seen. (2) test_requirement_ids_are_unique_and_every_row_names_a_rubric_criterion accepts '-' in the Rubric column: 54 of 233 rows, 21 of them applicable and not informational; it also skips w [...]",
+   "requested_fix": "(1) Compare the choices of the subparser action with COMMANDS. (2) Rename the test, or require a criterion on every row whose kind is not info; fail when the register is missing. (3) Move the test to HygieneTests. (4) Assert the specific message in each subcase and assert that the tested names [...]",
+   "resolution": "resolved in part; the parts the coordinator did not decide are carried to the completion of M0"
+  }
+ ],
+ "parts_not_done_in_the_fix_passes": [
+  {
+   "from": "docs fix pass",
+   "about": "HAND-2, HAND-14, the register parts of CONS-6, CONS-14 items 2 and 6",
+   "reason": "They change planning/REQUIREMENTS.md or evidence files, which this task may not edit. The scratch copy already holds the coordinator's regenerated register (240 rows, 32 out of scope, 27 informational); I only corrected the documents that still said 233."
+  },
+  {
+   "from": "docs fix pass",
+   "about": "CODE-1 to CODE-14 as code or tests; CODE-7 ledger events",
+   "reason": "scripts/ and tests/ are out of scope here and are changed in parallel. Only the behavior of section G is documented. No ledger event was recorded: the coordinator records them after this pass, so tests/test_repository.py still fails its one ledger-event test (15 subtests) in the scratch copy; the other four tests pass."
+  },
+  {
+   "from": "docs fix pass",
+   "about": "Evidence files cited but not present in the scratch copy",
+   "reason": "m0-cloud-sql-facts-20261119.json, m0-earlier-assignment-facts-20261119.json and m0-package-review-20261119.json are cited as the resolutions require; the coordinator adds them. planning/evidence/ was not touched."
+  },
+  {
+   "from": "docs fix pass",
+   "about": "Parts of findings that the resolutions did not adopt",
+   "reason": "Not applied because RESOLUTIONS.md does not decide them: owner-hour budget and early spike start (ENGI-1); barrier-synchronized 200-pair test and the second-resume record (ENGI-2); one case inside one Cloud Run request, client disconnect and a local tick driver (ENGI-3c); separate database for vendor records, cold-start threshold, minimum instances (ENGI-4); wall-clock gates for A-3 and A-7 (ENGI-5); evaluation volume and a Compose-only topology in the cut list (ENGI-6); infrastructure-failure rule and image architecture (ENGI-7); embedding model packaging against the no-network CI rule (ENGI-11); integration branch, standing approval, checkpoint reset (ENGI-12); guardrail and report l [...]"
+  },
+  {
+   "from": "docs fix pass",
+   "about": "ADR 0014 capture time",
+   "reason": "Captured at is the value the resolution gave, 2026-11-19T10:25:00Z. It is not a clock reading taken by me; AGENTS.md asks for a real reading, so it needs replacing before the record is sealed."
+  },
+  {
+   "from": "tool fix pass",
+   "about": "CODE-3: plain git diff against the working tree",
+   "reason": "Implemented with the requested git diff --name-status and filters, but not as a bare call. Measured here: git diff HEAD rewrites .git/index when an event file was merely touched (--no-optional-locks does not stop it), and with diff.autoRefreshIndex=false or git diff-index it reports the touched file as modified. So for the working tree the tool gives Git a private copy of the index through GIT_INDEX_FILE (copy located with git rev-parse --path-format=absolute --git-path index; falls back to the plain call on a Git too old for that). Staged mode uses --cached and needs no copy. Two additions to the filter: T (a committed event replaced by a link) is reported as modified, and planning/ev [...]"
+  },
+  {
+   "from": "tool fix pass",
+   "about": "CODE-3 / CONS-5: deletion of the newest event outside Git",
+   "reason": "Not detectable with a predecessor chain: no event names the tip. It is reported only inside Git and only once the event has been committed (test_outside_git_a_deleted_tip_leaves_a_consistent_chain pins this limit). The documents should not claim more than: edited or renamed event, missing predecessor, and inside Git any committed event that was deleted or changed."
+  },
+  {
+   "from": "tool fix pass",
+   "about": "CODE-2: check --rev <commit>",
+   "reason": "Not in the task list. The export code would serve it (a tree listing instead of the index), but no option was added."
+  },
+  {
+   "from": "tool fix pass",
+   "about": "CODE-4 parts b, c and d",
+   "reason": "Not in the task list: a completed milestone whose dependency was reopened is still accepted by the check; milestone --status complete does not require trace to pass; the exit strings of milestones.json are still only tested for presence. A waived check still needs only an existing decision record, not an accepted one."
+  },
+  {
+   "from": "tool fix pass",
+   "about": "CODE-5: acceptance_problems",
+   "reason": "The task asked for the gap in trace() only. plan_checks still ignores a row with an unrecognized id, so milestone --status complete does not notice it unless trace is run."
+  },
+  {
+   "from": "tool fix pass",
+   "about": "CODE-6: spelling of path components, allow-list of evidence directories, living files",
+   "reason": "Not in the task list. On a case-insensitive file system planning/Evidence/Report.json is still stored as typed, Planning/Events/<event>.json still passes the event test, and planning/STATUS.md or a source file can still be pinned as evidence."
+  },
+  {
+   "from": "tool fix pass",
+   "about": "CODE-7",
+   "reason": "Outside the three files: the ledger still holds no event, so tests/test_repository.py fails 14 subtests (13 decision records and 1 prompt record without an event) in the scratch copy. No rule was added that every file under planning/evidence/ must be referenced, and the event kind is not asserted."
+  },
+  {
+   "from": "tool fix pass",
+   "about": "CODE-8: atomic replacement of STATUS.md",
+   "reason": "Only the cause was removed: the text is rendered ASCII-only and encoded before the file is opened, and non-ASCII titles are refused. The write is still a plain write, not a temporary file plus os.replace. A directory that cannot be listed is still skipped without a finding in a plain copy."
+  },
+  {
+   "from": "tool fix pass",
+   "about": "CODE-11: empty user name, allowlist file, .key rule for Keynote decks",
+   "reason": "Not in the task list. Two consequences of the requested rule as written: a real password that starts with \"%\" (for example a percent-encoded first character), \"{\", \"<\" or \"*\" is no longer reported, and a shell variable without braces ($PGPASSWORD) is still reported."
+  },
+  {
+   "from": "tool fix pass",
+   "about": "CODE-12",
+   "reason": "Not in the task list. One side effect of item 8: in a plain copy SKIP_DIRECTORIES are now pruned as directories, so a regular file or a link that merely carries one of those names (for example a script named build) is scanned; before it was skipped."
+  },
+  {
+   "from": "tool fix pass",
+   "about": "CODE-13 items 2, 3 and 4",
+   "reason": "Only item 1 was requested. Partly covered by item 7: a root that is not a directory is refused (\"error: no such assignment directory: <root>\"), and the milestones.json messages no longer contain the absolute path. Not done: a directory without planning/milestones.json is still accepted by record and run, and check --record still reads the Git state twice (report says clean, event says dirty)."
+  },
+  {
+   "from": "tool fix pass",
+   "about": "CODE-14 item 5: documented flags",
+   "reason": "The instruction test compares command names only, as its name says; the --flags written in AGENTS.md are not compared with the parser."
+  }
+ ],
+ "problems_reported_by_the_verifiers": [
+  {
+   "verifier": "documents",
+   "severity": "medium",
+   "file": "0004-claimed-advanced-features-and-the-claim-rule.md",
+   "problem": "'The day-8 trigger falls one day after the budgeted end of M3' is stale. The trigger list in the same record says 'day 10 of the budget', and plan Section 11.4 ends M3 on budget day 8.5, so the margin is one and a half days.",
+   "follow_up": "fixed after the verification, before any ledger event was recorded"
+  },
+  {
+   "verifier": "documents",
+   "severity": "medium",
+   "file": "0014-identity-and-authentication-on-every-edge.md",
+   "problem": "The seam says the scheduler tick retries undelivered outbox rows, which `gate` writes and marks delivered in the `approvals` schema. ADR 0014 sends the tick only to `desk`. No record says which service reads the outbox on a tick, or with which grant.",
+   "follow_up": "fixed after the verification, before any ledger event was recorded"
+  },
+  {
+   "verifier": "documents",
+   "severity": "medium",
+   "file": "milestones.json",
+   "problem": "The test-set specification is drafted in M2 but sealed only after the M7 exit, and no exit line seals it or hashes the generated set. It stays editable while M4 to M7 are built, which weakens 'written without sight of the agent code'.",
+   "follow_up": "fixed after the verification, before any ledger event was recorded"
+  },
+  {
+   "verifier": "documents",
+   "severity": "medium",
+   "file": "IMPLEMENTATION_PLAN.md",
+   "problem": "Section 11.5 says the baseline and the ablations 'run on' the release candidate (commit plus image digests); ADR 0008 item 13 runs them on 'test-only wiring or the earlier commit'. It also says the claim list no longer changes after the freeze; ADR 0004 rule 2 allows removal after it.",
+   "follow_up": "fixed after the verification, before any ledger event was recorded"
+  },
+  {
+   "verifier": "documents",
+   "severity": "medium",
+   "file": "IMPLEMENTATION_PLAN.md",
+   "problem": "A-7's effect if false is 'The sets shrink, or the cap is raised by the owner', decided at the M3 gate. Section 12 and ADR 0004 say the size of the sealed test set is never cut before the gated feature, whose last decision point is the M7 exit.",
+   "follow_up": "fixed after the verification, before any ledger event was recorded"
+  },
+  {
+   "verifier": "documents",
+   "severity": "low",
+   "file": "0014-identity-and-authentication-on-every-edge.md",
+   "problem": "ADR 0014 calls the Cloud Run identity token an unverified assumption 'verified on the deployed skeleton in M3', but plan Section 13 has no row for it and no M3 exit line names sign-in or service identities. It also calls 'the requester cannot approve' an approval exit check; plan Section 4.2 lists it under Depth only.",
+   "follow_up": "fixed after the verification, before any ledger event was recorded"
+  },
+  {
+   "verifier": "documents",
+   "severity": "low",
+   "file": "0006-model-access-and-the-course-priority-order.md",
+   "problem": "'USD 40 ... covers the highest estimate in the facts file for the paid light models with 30 percent headroom' does not add up: the highest such estimate in m0-verified-facts-20261119.json is USD 31.20, and 31.20 times 1.3 is 40.56. A projection at that estimate would fail the A-7 gate.",
+   "follow_up": "fixed after the verification, before any ledger event was recorded"
+  },
+  {
+   "verifier": "documents",
+   "severity": "low",
+   "file": "0002-no-file-from-earlier-assignments.md",
+   "problem": "Attributions disagree with m0-earlier-assignment-facts-20261119.json. ADR 0002 and ADR 0011 call facts E-19 and E-17 the owner's project notes, and ADR 0010 and ADR 0001 give E-16 and E-20 to a review agent; the file marks all four read_in_this_session. ADR 0007's claims about Hermes on a Cloud Run instance and no earlier Cloud SQL use have no entry.",
+   "follow_up": "fixed after the verification, before any ledger event was recorded"
+  },
+  {
+   "verifier": "documents",
+   "severity": "low",
+   "file": "0005-architecture-services-frameworks-and-boundaries.md",
+   "problem": "Twelve records keep capture times between 07:15Z and 07:59Z but were rewritten after the review: ADR 0005 and 0007 cite ADR 0014 (captured 11:24Z), ADR 0007 a fact sheet recorded 10:47Z, ADR 0001, 0009, 0011 and 0013 a facts file recorded 10:23Z. Only ADR 0012 says it was completed after its capture time.",
+   "follow_up": "fixed after the verification, before any ledger event was recorded"
+  },
+  {
+   "verifier": "documents",
+   "severity": "low",
+   "file": "README.md",
+   "problem": "The index names ADR 0004 'Claimed advanced features, the claim rule and the cut order'; the record's title line is 'Claimed Advanced Features and the Claim Rule'. Every other row repeats its record's title (row 0003 only drops the working name).",
+   "follow_up": "fixed after the verification, before any ledger event was recorded"
+  },
+  {
+   "verifier": "tool",
+   "severity": "medium",
+   "file": "workflow.py",
+   "problem": "An Accepts line counts whatever record carries it. ADR 0015 with `- Status: rejected` and `- Accepts: ADR 0004` made trace drop the gap for ADR 0004 (5 gaps, not 6). The same happened when the carrier was proposed, was itself superseded by a later record, or was the earlier ADR 0003. A drafted acceptance proposal turns the gate green before the owner answers.",
+   "follow_up": "carried to the completion of M0"
+  },
+  {
+   "verifier": "tool",
+   "severity": "medium",
+   "file": "workflow.py",
+   "problem": "A waiver needs only a decision file that exists. With every M0 check waived by ADR 0012, whose Status is open, `milestone --id M0 --status complete` printed `M0: 3 exit checks settled; 3 waived by decision` and recorded the event; a rejected record gave the same and check passed 11 of 11. MILESTONES.md lets M7 close by waiver, so a proposal alone can close a milestone.",
+   "follow_up": "carried to the completion of M0"
+  },
+  {
+   "verifier": "tool",
+   "severity": "medium",
+   "file": "workflow.py",
+   "problem": "Completion never consults trace. The plain mistake is caught: `GAP exit check GV-01 is missing from the acceptance report`, exit 2, no event. But a fourth M0 row with the id T-OBJ-5, with its Milestone cell in backticks, or under a header `Check ID` is silently not an exit check: M0 was recorded complete without it, check passed 11 of 11, trace reported over 180 gaps.",
+   "follow_up": "carried to the completion of M0"
+  },
+  {
+   "verifier": "tool",
+   "severity": "medium",
+   "file": "workflow.py",
+   "problem": "Any other file in the directory can be pinned for good. `record --evidence planning/STATUS.md` succeeded and after the next milestone event check fails on status or on evidence; REQUIREMENTS.md, the plan and AGENTS.md were accepted too. `--evidence planning/Evidence/ok.json` stored that spelling: both checks pass on macOS, and in a git archive export on a case-sensitive volume check printed `referenced file is [...]",
+   "follow_up": "carried to the completion of M0"
+  },
+  {
+   "verifier": "tool",
+   "severity": "low",
+   "file": "AGENTS.md",
+   "problem": "The acceptance report is described without its field names. The tool needs `checks` as a list and per entry `id`, `status`, and `evidence` or `decision`; no document names them. A waiver written as `adr` with the value ADR 0012, an existing record, got `check T-OBJ-01 is waived without an existing decision record (ADR NNNN)`. Also unstated: a pass needs evidence other than the report.",
+   "follow_up": "carried to the completion of M0"
+  },
+  {
+   "verifier": "tool",
+   "severity": "low",
+   "file": "AGENTS.md",
+   "problem": "The sentence holds only against the last commit. In a Git copy the newest event, not yet committed, was deleted and check printed `11 of 11 rules passed`; outside Git a resealed and renamed newest event passed too. After `git rm` of the newest committed event and a commit, both checks passed. ADR 0001 names only the outside-Git limit and is frozen once recorded.",
+   "follow_up": "carried to the completion of M0"
+  },
+  {
+   "verifier": "tool",
+   "severity": "low",
+   "file": "AGENTS.md",
+   "problem": "The rule scans a fixed list of suffixes and names, not all code and configuration. In a copy a line naming ../assignment3 was reported in Dockerfile, compose.yaml, .py and .toml files and not in deploy/Dockerfile.gate, deploy/desk.Dockerfile, requirements.txt, schema.sql, app.tsx or a script without a suffix. `../Assignment3/src` in a .py file, which resolves on macOS, was not reported either.",
+   "follow_up": "carried to the completion of M0"
+  },
+  {
+   "verifier": "tool",
+   "severity": "low",
+   "file": "workflow.py",
+   "problem": "Dependencies are tested only when the event is written. In a copy M0 and then M1 were completed and `milestone --id M0 --status in_progress` was recorded afterwards: STATUS.md shows M0 in_progress and M1 complete, and check printed `11 of 11 rules passed; 42 files scanned`. A reopened milestone leaves every later milestone complete without a finding.",
+   "follow_up": "carried to the completion of M0"
+  }
+ ]
+}

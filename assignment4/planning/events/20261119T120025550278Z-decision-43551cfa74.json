@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0003-application-accounts-payable-exception-desk.md",
+      "sha256": "6c4db4c45514fa96642fc1f1ee121945c451222b039c582e3fc4604eaaf8664b"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120025550278Z-decision-43551cfa74",
+  "kind": "decision",
+  "previous": [
+    "20261119T120025453520Z-decision-a52c99bdf2"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:25.550278Z",
+  "schema": "a4-ledger/1",
+  "seal": "7197d5ab150f3c14d928020fd03e0f7e6dd09e85aeffd89f30200cebbd8584e5",
+  "summary": "ADR 0003 recorded with status proposed: Application: an Accounts-Payable Exception Desk (Working Name Countersign)"
+}

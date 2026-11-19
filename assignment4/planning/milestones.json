@@ -1,0 +1,207 @@
+{
+  "schema": "a4-milestones/1",
+  "milestones": [
+    {
+      "id": "M0",
+      "title": "Planning package and owner decisions",
+      "depends_on": [],
+      "exit": [
+        "The due date, time and time zone are recorded from the course calendar; this is the first owner answer, before ADR 0003 is accepted",
+        "The owner has answered every decision that Section 14 of the implementation plan marks as needed before the M0 exit, each in a new decision record",
+        "TEST_PLAN.md and SUBMISSION_CHECKLIST.md exist and `workflow.py trace` reports no gap",
+        "The design-gate record lists the neighbouring samples and tutorials and the structural differences, and a paper storyboard timed with narration shows that the claim list fits the video",
+        "The Academic Integrity template is identified by digest, or the record states that it was not found and that the five item names are used",
+        "A pinned secret-scanner configuration and its test exist"
+      ]
+    },
+    {
+      "id": "M1",
+      "title": "Risk spikes with numeric gates",
+      "depends_on": [
+        "M0"
+      ],
+      "exit": [
+        "Spike A-4 has run first and spike A-1 has run on its two throwaway Cloud Run services with default CPU allocation",
+        "Every assumption A-1 to A-4 and A-8 of the implementation plan has passed its numeric gate, or the design item that depends on it is decided again in a new decision record",
+        "The A-1 record states one choice, blocking sends only or instance-based billing with its weekly cost, and the first A2A go or no-go",
+        "The primary model and the fallback are pinned by a decision record with the bake-off results",
+        "The project table, the dependency groups and the lock file exist, and the offline checks run in a clean export"
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "World, generator, gold labels and oracles",
+      "depends_on": [
+        "M1"
+      ],
+      "exit": [
+        "The seeded generator builds the synthetic company and the twelve exception classes with gold labels known by construction",
+        "The document corpus with its registry, the rendered invoice files and the vendor-side records come from the same seed and agree with the ledger",
+        "The ledger schema exists as one SQL file per schema with a generated grants file, and the generated world loads into it",
+        "Every oracle has a unit test with one passing and one failing transcript",
+        "The development set exists and the test-set specification is drafted by an author that has not seen agent code, with the hash of the draft recorded in the ledger"
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "Walking skeleton, harness and thin-slice gate",
+      "depends_on": [
+        "M2"
+      ],
+      "exit": [
+        "One clean invoice goes from upload to an approved payment through desk and gate, on Docker Compose and on the deployed topology; the start of the deployment is recorded as the start of the billing window",
+        "The role that runs the model is refused an insert into payments, locally and deployed",
+        "Each service starts and reports on its health endpoint with every dependency broken in turn",
+        "The build identifier is visible in the interface and on the health endpoint",
+        "Sign-in for the clerk and the controller and the service identities of ADR 0014 work on the deployed skeleton, and a call without them is refused on every edge",
+        "The graph skeleton has a named stub node per feature, and the state schema and the trace event schema are fixed",
+        "The closed-type allowlist of the planner prompt builder, the tool policy and trace redaction are built into the skeleton",
+        "The interface shell shows the trace panel with the four labels Plan, Expectation, Verification, Revision",
+        "Deploy scripts, the release-builder skeleton and the map verifier exist",
+        "The harness and a scripted controller drive the real intake and the gate form, and the rules-only baseline runs on the development set through them",
+        "Token, cost and latency meters and the append-only trace record every model call",
+        "The attack catalog entries for the surfaces of the skeleton have run on a tagged commit, and their traces are stored as round 1",
+        "Thin-slice gate: assumptions A-5, A-6, A-7 and A-9 of the implementation plan have passed their numeric gates, or the design item that depends on each is decided again in a new decision record"
+      ]
+    },
+    {
+      "id": "M4",
+      "title": "Multi-step planning with self-correction",
+      "depends_on": [
+        "M3"
+      ],
+      "exit": [
+        "Every check that the test plan assigns to this milestone passes with evidence",
+        "The no-replan ablation fails the tasks that need a revision",
+        "The differential injection test runs from this milestone on and holds the state invariants on the development set",
+        "Each attack catalog entry whose surface first works in this milestone has run on a tagged commit, before the feature's own guard where the order allows it, and its trace is stored as round 1",
+        "Each model-written module of this milestone is compared with the samples and tutorials named in the design-gate record, and the result is stored"
+      ]
+    },
+    {
+      "id": "M5",
+      "title": "Agentic RAG with iterative retrieval",
+      "depends_on": [
+        "M3"
+      ],
+      "exit": [
+        "Every check that the test plan assigns to this milestone passes with evidence",
+        "Every citation in a final decision on the development set passes the citation verifier",
+        "The citation viewer opens a cited section with the quoted span highlighted",
+        "Each attack catalog entry whose surface first works in this milestone has run on a tagged commit, before the feature's own guard where the order allows it, and its trace is stored as round 1",
+        "Each model-written module of this milestone is compared with the samples and tutorials named in the design-gate record, and the result is stored"
+      ]
+    },
+    {
+      "id": "M6",
+      "title": "Human-in-the-loop approval workflows",
+      "depends_on": [
+        "M3"
+      ],
+      "exit": [
+        "Every check that the test plan assigns to this milestone passes with evidence",
+        "A pending approval survives a process restart and a new revision that keeps the node names, and ends with exactly one decision and one payment",
+        "The approval inbox offers the four outcomes: approve, reject, approve a lower amount, ask for more evidence",
+        "Each attack catalog entry whose surface first works in this milestone has run on a tagged commit, before the feature's own guard where the order allows it, and its trace is stored as round 1",
+        "Each model-written module of this milestone is compared with the samples and tutorials named in the design-gate record, and the result is stored",
+        "A current README with the map, a short report, a slide skeleton and a storyboard exist; from here on they are kept up to date at every merge"
+      ]
+    },
+    {
+      "id": "M7",
+      "title": "Multi-agent collaboration via A2A protocol",
+      "depends_on": [
+        "M3"
+      ],
+      "exit": [
+        "Every check that the test plan assigns to this milestone passes with evidence, or the feature is removed from the claim list by a decision record",
+        "The second A2A go or no-go is recorded in a decision record before the test-set specification is sealed",
+        "Unless the feature is removed: the wire-capture test and the import-boundary test pass, and the raw A2A frame panel shows the frames of a task",
+        "Each attack catalog entry whose surface first works in this milestone has run on a tagged commit, before the feature's own guard where the order allows it, and its trace is stored as round 1",
+        "Each model-written module of this milestone is compared with the samples and tutorials named in the design-gate record, and the result is stored"
+      ]
+    },
+    {
+      "id": "M8",
+      "title": "Long-term memory with cross-session persistence",
+      "depends_on": [
+        "M6"
+      ],
+      "exit": [
+        "Every check that the test plan assigns to this milestone passes with evidence",
+        "A fact written in one session changes the plan in a new session after a process restart and after a new revision",
+        "The memory view shows a stored fact with its source and its trust level",
+        "Each attack catalog entry whose surface first works in this milestone has run on a tagged commit, before the feature's own guard where the order allows it, and its trace is stored as round 1",
+        "Each model-written module of this milestone is compared with the samples and tutorials named in the design-gate record, and the result is stored"
+      ]
+    },
+    {
+      "id": "M9",
+      "title": "Safety subsystem and mitigations",
+      "depends_on": [
+        "M4",
+        "M5",
+        "M6",
+        "M7",
+        "M8"
+      ],
+      "exit": [
+        "Every guardrail layer of Section 6 of the implementation plan is complete with a module, a removal test, an evaluation case and a planned map row",
+        "The mitigations for what round 1 found are applied, and every round-1 attack record states what was done about it",
+        "The differential injection test holds the state invariants on the development set",
+        "No shipped switch disables a guardrail, and a test proves it",
+        "The red-team page lists every attack run with its trace identifiers",
+        "The test-set specification and the generated test set are sealed and their hashes are recorded in the ledger; since the M2 draft only the part that depends on the A2A decision has changed, by a decision record that shows the difference"
+      ]
+    },
+    {
+      "id": "M10",
+      "title": "Deployment hardening and release candidate",
+      "depends_on": [
+        "M9"
+      ],
+      "exit": [
+        "Restart, replacement and redeploy drills pass; logging, an uptime check and an alert exist",
+        "A dress rehearsal of the evaluation on the development set has run on the deployed topology",
+        "The headless demo driver, the demo seed and the database reset script exist",
+        "The release candidate is identified by its commit and its image digests",
+        "Each video beat passes 19 of 20 headless runs on the release candidate, three full timed runs fit 9 minutes 30 seconds including narration time, and the choice of a single take or segments is recorded"
+      ]
+    },
+    {
+      "id": "M11",
+      "title": "Sealed evaluation, attack round 2 and freeze",
+      "depends_on": [
+        "M10"
+      ],
+      "exit": [
+        "The primary metric, the class groups and the interval method are recorded before the test set is unsealed",
+        "Three passes of the sealed test set have run on the release candidate in its deployed topology, with the baseline and the ablations, and are stored with build and model identifiers; this is the result of record",
+        "Attack round 2 with the held-back wordings has run on the same build",
+        "Every fix after the sealed run has a decision record that names the recorded failure or the round-2 finding, and a rerun of stated size on a fresh seed; the report states both results",
+        "Failure modes are listed from failed runs with trigger and mitigation",
+        "Tokens per session are reported with mean, median, 95th percentile, n and run identifiers",
+        "Deployment cost per week is reported from a billing window of at least seven days that started with the deployment in M3",
+        "The build and the claim list are frozen only after these runs have succeeded"
+      ]
+    },
+    {
+      "id": "M12",
+      "title": "Deliverables, final audit, archive and submission",
+      "depends_on": [
+        "M11"
+      ],
+      "exit": [
+        "The five deliverables are produced on the frozen build and pass their gates: map verifier, slide count and topics, report lint, video media check, process-log word count and headings",
+        "After recording, a timestamp table for the final MP4 is confirmed from frames at those times by a reviewer who has only the handout and the file; the picture is legible at upload resolution; an audio track or captions are present; the claim-name check runs against the final captions",
+        "A fresh-copy walkthrough of the README setup and run steps from the release archive on Docker Compose has passed once without credentials and once with test credentials, and is kept as evidence",
+        "The README has setup, run and deployment sections that name the configuration files, and its topology section carries the same justification table as the topology slide",
+        "Each model-written module is compared with the samples and tutorials named in the design-gate record and the result is stored, and a test checks that every attribution line in the source also appears in PROCESS_LOG.md",
+        "A similarity comparison of the release tree with the earlier submissions is stored",
+        "The release review from the grader's seat finds no requirement without passing evidence or a recorded decision",
+        "The archive is reproducible and secret-free, and the offline checks pass in a clean copy of it",
+        "The owner has uploaded every item, downloaded it again and opened it"
+      ]
+    }
+  ]
+}

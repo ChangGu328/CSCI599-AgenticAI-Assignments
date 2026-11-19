@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/a4-source-inputs-20261119.json",
+      "sha256": "55c0603d96d26c84e29a7fc38b1a7e06ab37e34d40de543dbe17917f8c24e9f1"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120026872739Z-change-8087c89c81",
+  "kind": "change",
+  "previous": [
+    "20261119T120026774349Z-decision-606757657f"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:26.872739Z",
+  "schema": "a4-ledger/1",
+  "seal": "52939c21fdeea63550fb588d72a67c24756eca4ee98561b804de77fbe2b4f72d",
+  "summary": "Instructor files for Assignment 4 identified by digest; they stay outside the repository"
+}

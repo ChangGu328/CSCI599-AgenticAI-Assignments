@@ -1,0 +1,23 @@
+# Tool configuration for Assignment 4.
+#
+# The [project] table, the dependency groups and the lock file are added in M1,
+# once the owner has confirmed the application design. Until then the checks in
+# this directory use the Python standard library only.
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = [".artifacts", ".venv"]
+
+[tool.ruff.lint]
+select = ["B", "C4", "E", "F", "I", "N", "PTH", "RUF", "SIM", "UP", "W"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["workflow"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["scripts", "tests"]
+mypy_path = "scripts"
+warn_unreachable = true

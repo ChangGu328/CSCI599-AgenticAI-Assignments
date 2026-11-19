@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0011-due-date-grace-days-and-full-marks-priority.md",
+      "sha256": "5668feb0917fba4e75591dfc622600513f25eac9d1876193ab83dc378df911c1"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120026431845Z-decision-3d93b95132",
+  "kind": "decision",
+  "previous": [
+    "20261119T120026320888Z-decision-045c990ed2"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:26.431845Z",
+  "schema": "a4-ledger/1",
+  "seal": "a3a5588d3ef59fb12bbcbe4be03486a046d341fb64a5b17bf23f4e6f8934fce7",
+  "summary": "ADR 0011 recorded with status open: Due Date, Grace Days and the Full-Marks Priority"
+}

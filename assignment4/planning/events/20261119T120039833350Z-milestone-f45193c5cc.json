@@ -1,0 +1,21 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120039833350Z-milestone-f45193c5cc",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M0",
+    "status": "in_progress"
+  },
+  "previous": [
+    "20261119T120039758947Z-run-8a8399c894"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:39.833350Z",
+  "schema": "a4-ledger/1",
+  "seal": "9f390665fa2cebfb628b9abb0a4eb152d2b25eeaf2a1876a920f7bc8b4ababce",
+  "summary": "M0 in progress: package drafted, reviewed and revised; owner decisions, the due date, the test plan, the checklist and the design gate are open"
+}

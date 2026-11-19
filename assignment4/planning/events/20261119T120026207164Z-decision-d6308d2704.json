@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0009-continuous-integration-for-assignment-4.md",
+      "sha256": "67a770fdaf88565b5ee7310c8b99a4ecb56b12d17f0b9c44604a10e2d3170e13"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120026207164Z-decision-d6308d2704",
+  "kind": "decision",
+  "previous": [
+    "20261119T120026102249Z-decision-96f630917f"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:26.207164Z",
+  "schema": "a4-ledger/1",
+  "seal": "ae1269e231a26cac6edffdbda4be51ece689776513f392772b86f16b5d50d014",
+  "summary": "ADR 0009 recorded with status proposed: Continuous Integration for Assignment 4"
+}
