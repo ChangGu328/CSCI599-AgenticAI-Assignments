@@ -1,0 +1,17 @@
+{"bootId":"c33ecb670cae","event":"final_snapshot","kind":"shutdown","outcome":"complete","snapshot_id":"20261115T093707Z-727efa","ts":"2026-11-15T09:37:08.620642Z","waited_ms":1083}
+{"bootId":"981fdd1b8d14","event":"final_snapshot","kind":"shutdown","outcome":"complete","snapshot_id":"20261115T123746Z-e9e89e","ts":"2026-11-15T12:37:48.027012Z","waited_ms":1114}
+{"bootId":"a2502538cf65","event":"final_snapshot","kind":"shutdown","outcome":"complete","snapshot_id":"20261115T153744Z-4c58a5","ts":"2026-11-15T15:37:45.710116Z","waited_ms":1173}
+{"bootId":"8af5bc3b3ae6","event":"final_snapshot","kind":"shutdown","outcome":"complete","snapshot_id":"20261115T171329Z-9fb3da","ts":"2026-11-15T17:13:30.240752Z","waited_ms":1027}
+{"bootId":"7742e88c60f1","event":"final_snapshot","kind":"shutdown","outcome":"complete","snapshot_id":"20261115T183730Z-8a17ea","ts":"2026-11-15T18:37:31.655145Z","waited_ms":1502}
+{"bootId":"525621fa7043","event":"final_snapshot","kind":"shutdown","outcome":"unchanged","snapshot_id":"","ts":"2026-11-15T21:37:09.852602Z","waited_ms":817}
+{"bootId":"47b85dd70469","event":"final_snapshot","kind":"shutdown","outcome":"complete","snapshot_id":"20261116T003713Z-e0200e","ts":"2026-11-16T00:37:15.728273Z","waited_ms":2034}
+{"bootId":"0447b22059da","event":"final_snapshot","kind":"shutdown","outcome":"complete","snapshot_id":"20261116T033706Z-3f6b6e","ts":"2026-11-16T03:37:07.782014Z","waited_ms":1643}
+{"bootId":"5c522729a6fd","event":"final_snapshot","kind":"shutdown","outcome":"complete","snapshot_id":"20261116T063711Z-4dd5f8","ts":"2026-11-16T06:37:13.247277Z","waited_ms":1821}
+{"bootId":"9fd817ce6dba","event":"final_snapshot","kind":"shutdown","outcome":"complete","snapshot_id":"20261116T093751Z-69854f","ts":"2026-11-16T09:37:52.771176Z","waited_ms":1180}
+{"bootId":"44d3a6bd58f4","event":"final_snapshot","kind":"shutdown","outcome":"complete","snapshot_id":"20261116T123743Z-ccf92e","ts":"2026-11-16T12:37:44.212067Z","waited_ms":1211}
+{"bootId":"3c40e8924f73","event":"final_snapshot","kind":"shutdown","outcome":"complete","snapshot_id":"20261116T153746Z-e92416","ts":"2026-11-16T15:37:53.469977Z","waited_ms":6631}
+{"bootId":"a8683b61e153","event":"final_snapshot","kind":"shutdown","outcome":"complete","snapshot_id":"20261116T183710Z-231a3f","ts":"2026-11-16T18:37:12.316950Z","waited_ms":1918}
+{"bootId":"8990162994ab","event":"final_snapshot","kind":"shutdown","outcome":"complete","snapshot_id":"20261116T213705Z-a3d181","ts":"2026-11-16T21:37:07.794012Z","waited_ms":2371}
+{"bootId":"3db434fb5e7e","event":"final_snapshot","kind":"shutdown","outcome":"complete","snapshot_id":"20261117T003709Z-0b08c7","ts":"2026-11-17T00:37:11.612014Z","waited_ms":1763}
+{"bootId":"4f74737b4eb2","event":"final_snapshot","kind":"shutdown","outcome":"complete","snapshot_id":"20261117T033707Z-90f860","ts":"2026-11-17T03:37:10.092916Z","waited_ms":2554}
+{"bootId":"b8790879c9b6","event":"final_snapshot","kind":"shutdown","outcome":"complete","snapshot_id":"20261117T063709Z-b801dd","ts":"2026-11-17T06:37:11.649583Z","waited_ms":1887}

@@ -1,0 +1,253 @@
+{
+ "feature": "Calendar intelligence",
+ "trigger": {
+  "kind": "user request (activity ledger turn)",
+  "tools": [
+   "calendar_conflicts",
+   "calendar_suggest_slot",
+   "meeting_prep"
+  ],
+  "turns": 6,
+  "by_channel": {
+   "telegram": 1,
+   "web_ui": 5
+  },
+  "by_tool": {
+   "calendar_conflicts": 3,
+   "calendar_suggest_slot": 1,
+   "meeting_prep": 2
+  },
+  "first_utc": "2026-11-16T08:08:26Z",
+  "last_utc": "2026-11-17T02:12:32Z"
+ },
+ "execution": {
+  "outcomes": {
+   "ok": 6
+  },
+  "turn_records": [
+   {
+    "ts": "2026-11-16T08:08:26Z",
+    "channel": "web_ui",
+    "label": "calendar, scheduling",
+    "tools": [
+     "calendar_list_events",
+     "calendar_conflicts"
+    ],
+    "route": "cloud",
+    "outcome": "ok"
+   },
+   {
+    "ts": "2026-11-16T08:12:21Z",
+    "channel": "web_ui",
+    "label": "meeting prep",
+    "tools": [
+     "meeting_prep"
+    ],
+    "route": "cloud",
+    "outcome": "ok"
+   },
+   {
+    "ts": "2026-11-16T09:41:38Z",
+    "channel": "telegram",
+    "label": "scheduling",
+    "tools": [
+     "calendar_suggest_slot"
+    ],
+    "route": "cloud",
+    "outcome": "ok"
+   },
+   {
+    "ts": "2026-11-16T09:59:47Z",
+    "channel": "web_ui",
+    "label": "calendar, scheduling",
+    "tools": [
+     "calendar_list_events",
+     "calendar_conflicts"
+    ],
+    "route": "cloud",
+    "outcome": "ok"
+   },
+   {
+    "ts": "2026-11-17T02:11:37Z",
+    "channel": "web_ui",
+    "label": "calendar, scheduling",
+    "tools": [
+     "calendar_list_events",
+     "calendar_conflicts"
+    ],
+    "route": "cloud",
+    "outcome": "ok"
+   },
+   {
+    "ts": "2026-11-17T02:12:32Z",
+    "channel": "web_ui",
+    "label": "meeting prep",
+    "tools": [
+     "meeting_prep"
+    ],
+    "route": "cloud",
+    "outcome": "ok"
+   }
+  ],
+  "reconciliation_skills": {
+   "calendar": {
+    "tool_uses_lower_bound": 28,
+    "turns": 17,
+    "tools": {
+     "calendar_list_events": 16,
+     "calendar_conflicts": 3,
+     "calendar_suggest_slot": 1,
+     "calendar_create_event": 8
+    },
+    "required": 1
+   }
+  }
+ },
+ "checks": [
+  {
+   "item": "T-PRO-03",
+   "status": "pass_offline",
+   "evidence": "test_watcher.LeadWindowTests, MeetingContextTests (context and the preparation offer), MailRuleTests (urgent and unanswered; one alert for a message that is both, ADR 0061 point 6 accepted in ADR 0062), FirstStartTests, FailureTests (reconnect, 0 missed), RepeatPollTests (0 duplicates across 10 polls), SkippedSlotTests; on the pinned Hermes first_poll_reports_existing_items and three_consecutive_change_polls"
+  },
+  {
+   "item": "T-PRO-04",
+   "status": "offline_part_pass; deployed_part_owed_to_M8",
+   "evidence": "test_calendar_intel.ConflictTests (touching, nested, all-day), SuggestSlotsTests (slots in real gaps; a 30-minute call and a 2-hour focus block get different slots with reasons), MeetingContextTests and MeetingPrepToolTests (a related seeded message is cited); tests/test_seeds.py (overlapping seeded events and the related message). Split by ADR 0061 point 1, accepted in ADR 0062"
+  }
+ ],
+ "sources": [
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/ledger-activity.jsonl",
+   "sha256": "962c21b2758899e62a8f30fd6ddbad03cd04c2cea3794b87d11b94af7bd9301e"
+  },
+  {
+   "path": "planning/evidence/m9-window-reconciliation-20261117T092611Z.json",
+   "sha256": "39d4b1da0c2d044252131b751c40eb56abce2b681e4553b9447edb4816b228fd"
+  },
+  {
+   "path": "planning/evidence/m6-acceptance-20261115.json",
+   "sha256": "2bbf2a963f22f683c1246438648440893496dc34356c2d2b2f357bfb29fc835b"
+  },
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/ledger-deliveries.jsonl",
+   "sha256": "15f7f0c5e056fc86000319e8b65496438bcd7439b2e86ade39d2c1b2cea79499"
+  },
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-job-run.jsonl",
+   "sha256": "32822fad46754a38970f55aee29a24a424c3cf56cafc700ca6ddd75269b567a7"
+  },
+  {
+   "path": "planning/evidence/m9-window-calendar-seeds-20261116.json",
+   "sha256": "eb117b3f68e4c17da62f7678abc8f8bb88c29b33a5d0568608208db9593b5782"
+  }
+ ],
+ "proactive": {
+  "meeting_alerts_in_window": 6,
+  "meeting_alert_records": [
+   {
+    "ts": "2026-11-16T01:00:11Z",
+    "kind": "alert",
+    "job": "a3-watcher",
+    "alert_kind": "meeting",
+    "trigger": "schedule",
+    "trigger_time": "2026-11-16T01:00:00Z",
+    "channel": "telegram",
+    "shown": true,
+    "catch_up": false,
+    "marker": "deliver",
+    "supersedes": "",
+    "retry_of": "",
+    "execution_id": "e0d3b590dc5b43f3a0c4973c5eeff1a6",
+    "id": "f8cc8cd766a06ed9"
+   },
+   {
+    "ts": "2026-11-16T19:30:27Z",
+    "kind": "alert",
+    "job": "a3-watcher",
+    "alert_kind": "meeting",
+    "trigger": "schedule",
+    "trigger_time": "2026-11-16T19:30:00Z",
+    "channel": "telegram",
+    "shown": true,
+    "catch_up": false,
+    "marker": "deliver",
+    "supersedes": "",
+    "retry_of": "",
+    "execution_id": "b9d550291c304270804aee2706bc9b6d",
+    "id": "1df21dec75a8f61d"
+   },
+   {
+    "ts": "2026-11-16T20:30:27Z",
+    "kind": "alert",
+    "job": "a3-watcher",
+    "alert_kind": "meeting",
+    "trigger": "schedule",
+    "trigger_time": "2026-11-16T20:30:00Z",
+    "channel": "telegram",
+    "shown": true,
+    "catch_up": false,
+    "marker": "deliver",
+    "supersedes": "",
+    "retry_of": "",
+    "execution_id": "97a72152ac934e799891953c414bb007",
+    "id": "2129bed83495ef80"
+   },
+   {
+    "ts": "2026-11-16T21:30:27Z",
+    "kind": "alert",
+    "job": "a3-watcher",
+    "alert_kind": "meeting",
+    "trigger": "schedule",
+    "trigger_time": "2026-11-16T21:30:00Z",
+    "channel": "telegram",
+    "shown": true,
+    "catch_up": false,
+    "marker": "deliver",
+    "supersedes": "",
+    "retry_of": "",
+    "execution_id": "ab71699fbbbc4f3a88bee31ea868020a",
+    "id": "70c1b4e645f53a07"
+   },
+   {
+    "ts": "2026-11-16T22:00:17Z",
+    "kind": "alert",
+    "job": "a3-watcher",
+    "alert_kind": "meeting",
+    "trigger": "schedule",
+    "trigger_time": "2026-11-16T22:00:00Z",
+    "channel": "telegram",
+    "shown": true,
+    "catch_up": false,
+    "marker": "deliver",
+    "supersedes": "",
+    "retry_of": "",
+    "execution_id": "a1f630c82012455284e248e57ab08343",
+    "id": "7a4bd0a33b6685fb"
+   },
+   {
+    "ts": "2026-11-17T00:00:18Z",
+    "kind": "alert",
+    "job": "a3-watcher",
+    "alert_kind": "meeting",
+    "trigger": "schedule",
+    "trigger_time": "2026-11-17T00:00:00Z",
+    "channel": "telegram",
+    "shown": true,
+    "catch_up": false,
+    "marker": "deliver",
+    "supersedes": "",
+    "retry_of": "",
+    "execution_id": "0178f9cbf8e1478e897ddff1a112874c",
+    "id": "1e94eb37a0639a39"
+   }
+  ]
+ },
+ "seed_planting": {
+  "result": "7 of 7 seed events exist; 2026-11-16 has 4 seeded events with one intended conflict and gaps, and 2026-11-17 has the early 08:30 event before the 2026-11-16 16:00Z briefing",
+  "deviations": [
+   "calendar_create_event has no location field: the location went into the description",
+   "calendar_create_event has no all-day option: Tide survey day was entered as 08:00-17:00"
+  ],
+  "recorded_in": "planning/evidence/m9-window-calendar-seeds-20261116.json"
+ }
+}

@@ -441,6 +441,8 @@ LIVE_GOOGLE_TOOL = "scripts/m4_live_google.py"
 CRON_CHECK_TOOL = "scripts/m6_cron_check.py"
 WINDOW_TOOL = "scripts/m9_window.py"
 PERFORMANCE_TOOL = "scripts/m9_performance.py"
+RELEASE_TOOL = "scripts/build_release.py"
+EXCERPTS_TOOL = "scripts/m10_evidence_excerpts.py"
 DEVELOPER_TOOLS: dict[str, str] = {
     WORKFLOW_TOOL: "planning ledger tool: runs git and the check commands",
     LIVE_GATE_TOOL: (
@@ -494,6 +496,17 @@ DEVELOPER_TOOLS: dict[str, str] = {
         "the environment, calls the local Ollama on loopback, and joins and scores the "
         "results; it holds no broker call and starts no program"
     ),
+    RELEASE_TOOL: (
+        "release tool of M10 (T-SUB-01, T-SUB-02, T-SUB-04): builds the submission ZIP from "
+        "one commit with git archive and checks a ZIP for secret shapes; it holds no broker "
+        "call and opens no network connection"
+    ),
+    EXCERPTS_TOOL: (
+        "owner-run evidence excerpt tool of M10 (SUBMISSION_CHECKLIST Section 2, items 2 and "
+        "8): reads the local window export and the stored evidence records and writes "
+        "metadata-only excerpt files; standard library only, it starts no program, opens no "
+        "connection and holds no broker call"
+    ),
 }
 # What each tool may do beyond service code. Nothing here lets a tool import a mail
 # library, name the Gmail API, name a mail program or pass a mail deliver target.
@@ -542,6 +555,14 @@ TOOL_EXEMPTIONS: dict[str, dict[str, str]] = {
     # Granted nothing beyond the reading every tool gets: it starts no program and names
     # no send-capable operation.
     PERFORMANCE_TOOL: {},
+    RELEASE_TOOL: {
+        STARTS_PROGRAMS: (
+            "runs the read-only git commands rev-parse, ls-tree and archive to export one "
+            "commit, and gitleaks dir and version over an extracted release"
+        ),
+    },
+    # Reads and writes local files only; it is granted nothing beyond service code.
+    EXCERPTS_TOOL: {},
 }
 # Modules outside the standard library and the service packages that a tool may load.
 TOOL_IMPORTS: dict[str, dict[str, str]] = {
@@ -579,6 +600,12 @@ TOOL_IMPORTS: dict[str, dict[str, str]] = {
             "by fixed name, so that every file it writes passes workflow.py check"
         ),
     },
+    RELEASE_TOOL: {
+        "workflow": (
+            "reuses the secret shapes (SECRET_PATTERNS) and the ASCII and secret-shape check "
+            "(safe_text) of the planning ledger tool, by fixed name"
+        ),
+    },
 }
 # Hosts that only a developer tool writes.
 TOOL_HOSTS: dict[str, dict[str, str]] = {
@@ -598,6 +625,12 @@ TOOL_NAMING_RECORDS: dict[str, str] = {
         "the attribution manifest of T-INT-01: lists every file adapted from an outside "
         "source, a developer tool among them (scripts/m8_routing_log.py); it starts no "
         "program and configures none"
+    ),
+    "RELEASE_MANIFEST.json": (
+        "written by scripts/build_release.py at the root of the submission ZIP only: the "
+        "digest list of every file, the tools among them; it starts no program and "
+        "configures none, and it is read here when the offline checks run in an extracted "
+        "release (T-SUB-03)"
     ),
 }
 # Files that can start a program or configure one that does.

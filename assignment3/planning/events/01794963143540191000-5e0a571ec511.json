@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/m10-adr-snapshot-0100-deviations-recorded-20261118.md",
+      "sha256": "562bef9540ecbb8b3eccb9c3f301b17cdadf700b6ead0fe952929439d2ed376d"
+    }
+  ],
+  "git_commit": "dc5aa9ccd9a36548651f3367683fbcff4c3d0e29",
+  "id": "01794963143540191000-5e0a571ec511",
+  "kind": "decision",
+  "schema_version": 1,
+  "summary": "ADR 0100: 15 deviations recorded for the submission (not fixable on the frozen build), each disclosed with its evidence and grading risk; owner-only items listed separately",
+  "timestamp_utc": "2026-11-18T00:52:23.540202+00:00"
+}

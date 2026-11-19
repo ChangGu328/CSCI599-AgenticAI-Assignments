@@ -1,0 +1,84 @@
+{
+ "schema": "a3-deployment-evidence-v1",
+ "title": "State bucket IAM binding, a dated /health reading and a persona-file check, read after the window (read-only)",
+ "read_utc": "2026-11-17T23:04:35Z",
+ "bucket": "csci599-a3-state-<number>",
+ "iam_command": "gcloud storage buckets get-iam-policy on the state bucket csci599-a3-state-<number>, with --format=json --quiet (project values redacted)",
+ "iam_bindings": [
+  {
+   "role": "roles/storage.legacyBucketOwner",
+   "members": [
+    "projectEditor:<project>",
+    "projectOwner:<project>"
+   ]
+  },
+  {
+   "role": "roles/storage.legacyBucketReader",
+   "members": [
+    "projectViewer:<project>"
+   ]
+  },
+  {
+   "role": "roles/storage.legacyObjectOwner",
+   "members": [
+    "projectEditor:<project>",
+    "projectOwner:<project>"
+   ]
+  },
+  {
+   "role": "roles/storage.legacyObjectReader",
+   "members": [
+    "projectViewer:<project>"
+   ]
+  },
+  {
+   "role": "roles/storage.objectUser",
+   "members": [
+    "serviceAccount: the M1 spike service account (named a3-agent) of <project>",
+    "serviceAccount: csci599-a3-runtime, the runtime identity of the instance, of <project>"
+   ]
+  }
+ ],
+ "iam_note": "Besides the project legacy roles, roles/storage.objectUser is held by the runtime identity and by the M1 spike service account. The second grant is residual access, disclosed in SECURITY_AUDIT.md; removing it during grading would be an IAM change outside the allowed operations.",
+ "health_command": "curl -s <instance URL>/health (the URL is given in the Brightspace Comments, not stored here)",
+ "health": {
+  "httpStatus": 200,
+  "status": "degraded",
+  "failing": [
+   "cloud_fallback",
+   "local_model"
+  ],
+  "bootId": "678bf7be7549",
+  "buildId": "ea440a929c8f",
+  "imageDigest": "sha256:bbbe34dfee93183b88a413bfb7e89f8fd1788c130ef3f39910e20819aa4dbcaa",
+  "hermesVersion": "Hermes Agent v0.22.7 (2026.9.24) - upstream b200f5bc",
+  "uptimeSeconds": 15983.1,
+  "dependencies": {
+   "local_model": "down",
+   "tailscale": "ok",
+   "cloud_signin": "ok",
+   "cloud_model": "ok",
+   "cloud_fallback": "not_built",
+   "google": "ok",
+   "telegram": "ok",
+   "bucket": "ok",
+   "snapshot": "ok",
+   "secrets": "ok"
+  },
+  "restartSwitch": {
+   "state": "paused",
+   "intervalMinutes": 180,
+   "offsetMinutes": 37,
+   "nextRestartUtc": null
+  }
+ },
+ "health_note": "Read while the laptop was off for the M8 laptop-off runs (Tailscale down on the laptop since 22:39:08Z), so local_model reads down; cloud_fallback is not built (README known defect 1). The image digest and build id equal the freeze record and every window heartbeat.",
+ "persona_check": {
+  "read_utc": "2026-11-17T23:06:31Z",
+  "method": "sha256 of SOUL.md in the newest state snapshot manifest (snapshot 20261117T230631Z-299ba7, read-only gcloud storage cat) against git show 6905023:assignment3/profile/SOUL.md (the freeze commit)",
+  "snapshot_sha256": "bd510578a1c80958eb22bdfb9ecd72356052687e77c9e5e2b0c05ac860452da6",
+  "freeze_profile_sha256": "bd510578a1c80958eb22bdfb9ecd72356052687e77c9e5e2b0c05ac860452da6",
+  "equal": true,
+  "note": "The persona file in the Hermes home is restored from the snapshot chain at every boot and seeded from the image only where absent (src/a3_state/seed.py); it is byte-identical to the frozen profile after the window."
+ }
+}

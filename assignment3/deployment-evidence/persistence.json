@@ -1,0 +1,139 @@
+{
+ "what": "Value-free persistence configuration of the instance from the stored records: the instance description excerpt with its one volume, the state bucket, the bucket IAM binding, the snapshot listing at export time and the restore of the boot that was running when the window started",
+ "instance_description": {
+  "excerpt": {
+   "kind": "Instance",
+   "name": "csci599-a3",
+   "region": "us-west2",
+   "resources": {
+    "cpu": "1",
+    "memory": "2Gi"
+   },
+   "port": 8080,
+   "restartPolicy": "Always",
+   "serviceAccountName": "csci599-a3-runtime",
+   "volumes": [
+    {
+     "name": "a3-evidence",
+     "type": "cloud-storage",
+     "readOnly": true,
+     "mountPath": "/mnt/a3-evidence"
+    }
+   ],
+   "envNames": [
+    "A3_BUILD_ID",
+    "A3_CLOUD_GENERAL_MODEL",
+    "A3_CLOUD_REASONING_MODEL",
+    "A3_HERMES_MODEL",
+    "A3_IMAGE_DIGEST",
+    "A3_STATE_BUCKET",
+    "A3_STATE_SHUTDOWN_TIMEOUT_SECONDS"
+   ],
+   "startupProbe": {
+    "httpGet": {
+     "path": "/health",
+     "port": 8080
+    },
+    "periodSeconds": 10,
+    "timeoutSeconds": 5,
+    "failureThreshold": 36
+   },
+   "labels": {
+    "app": "csci599-a3"
+   },
+   "public": "no IAM check; chat requests without the key get HTTP 401",
+   "captured_utc": "2026-11-15T09:22Z"
+  },
+  "recorded_in": "planning/evidence/m7-freeze-and-window-start-20261115.json",
+  "form": "value-free description fields recorded at the freeze; environment values and secret references are not part of it; the service account is shown by name"
+ },
+ "state_bucket": [
+  "csci599-a3-state-<number> (M1; label app=csci599-a3 added)"
+ ],
+ "bucket_iam_binding": {
+  "member": "service account csci599-a3-runtime",
+  "role": "roles/storage.objectUser",
+  "resource": "the state bucket csci599-a3-state-<number>",
+  "recorded_in": "planning/evidence/m7-deployed-checks-20261115.json",
+  "recorded_at_utc": "2026-11-15T09:45:00Z",
+  "form": "summary of a value-free IAM query; the raw query output is not stored"
+ },
+ "runtime_identity": {
+  "project_roles": [
+   "roles/logging.logWriter"
+  ],
+  "secret_accessor_bindings": "9 of 9, one per csci599-a3 secret, no project-wide secret role",
+  "user_managed_keys": 0
+ },
+ "snapshot_objects_at_export": {
+  "objects": 20,
+  "manifests": 1,
+  "first_created_utc": "2026-11-17T09:21:01Z",
+  "last_created_utc": "2026-11-17T09:25:53Z",
+  "listed_in": "snapshot-objects.jsonl"
+ },
+ "instance_conditions_at_export": [
+  {
+   "type": "ContainerReady",
+   "status": "True",
+   "message": "Imported container image.",
+   "lastTransitionTime": "2026-11-17T06:37:20.591204Z"
+  },
+  {
+   "type": "ResourcesAvailable",
+   "status": "True",
+   "message": "Provisioned imported containers.",
+   "lastTransitionTime": "2026-11-17T06:37:20.918361Z"
+  },
+  {
+   "type": "Retry",
+   "status": "True",
+   "reason": "WaitingForOperation",
+   "severity": "Info",
+   "message": "System will retry after 30:00 from lastTransitionTime for polling interval",
+   "lastTransitionTime": "2026-11-17T07:26:47.630631Z"
+  },
+  {
+   "type": "Running",
+   "status": "True",
+   "message": "Started instance in 3.21s.",
+   "lastTransitionTime": "2026-11-17T06:37:25.380696Z"
+  }
+ ],
+ "restore_of_the_boot_running_at_window_start": {
+  "boot": "c33ecb670cae",
+  "startup_utc": "2026-11-15T09:19:25Z",
+  "container_back_utc": "2026-11-15T09:19:25Z",
+  "restore": {
+   "outcome": "restored",
+   "snapshot_id": "20261115T091905Z-033657",
+   "files_restored": 16,
+   "skipped": 0
+  },
+  "boot_complete_utc": "2026-11-15T09:20:01Z",
+  "before_window_start": true,
+  "recorded_in": "planning/evidence/m7-deployed-checks-20261115.json"
+ },
+ "sources": [
+  {
+   "path": "planning/evidence/m7-freeze-and-window-start-20261115.json",
+   "sha256": "5e32ccb72bd6db2e6f9c65d608470195ba1039e62cc52246085555e6c5eb55c6"
+  },
+  {
+   "path": "planning/evidence/m7-deployed-checks-20261115.json",
+   "sha256": "102675d9bb1783b4af86ed5592b44bfa9fbe67dcff5807efd328152fa6f64d69"
+  },
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/bucket-snapshots.jsonl",
+   "sha256": "692e1cfa52cf0be6e64f70d02ff4f7a5b13bd8dd8c2c9aead2dc19de08bf187e"
+  },
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/instance-conditions.jsonl",
+   "sha256": "307f34329c96e1671129314185ffaaf82e9a0759c49dba6fdb7f0294ea30d3e4"
+  },
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-heartbeat.jsonl",
+   "sha256": "9e05a18f571a6757f787874091a958037a6474ff3ff6b138f281f3d5b5d10545"
+  }
+ ]
+}

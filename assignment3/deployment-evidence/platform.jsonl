@@ -1,0 +1,37 @@
+{"kind":"platform","severity":"INFO","text":"Container called exit(0).","ts":"2026-11-15T09:37:11.862216Z"}
+{"kind":"platform","severity":"INFO","text":"Default STARTUP HTTP probe succeeded after 2 attempts for container \"worker\" on port 8080 path \"/health\".","ts":"2026-11-15T09:37:34.570311Z"}
+{"kind":"platform","severity":"INFO","text":"Container called exit(0).","ts":"2026-11-15T12:37:51.621398Z"}
+{"kind":"platform","severity":"INFO","text":"Default STARTUP HTTP probe succeeded after 2 attempts for container \"worker\" on port 8080 path \"/health\".","ts":"2026-11-15T12:38:10.193755Z"}
+{"kind":"platform","severity":"INFO","text":"Container called exit(0).","ts":"2026-11-15T15:37:49.407388Z"}
+{"kind":"platform","severity":"INFO","text":"Default STARTUP HTTP probe succeeded after 2 attempts for container \"worker\" on port 8080 path \"/health\".","ts":"2026-11-15T15:38:08.043793Z"}
+{"kind":"platform","severity":"INFO","text":"Cloud Run task pausing due to scheduled maintenance","ts":"2026-11-15T16:27:37.258753Z"}
+{"kind":"platform","severity":"INFO","text":"Cloud Run task resuming after scheduled maintenance","ts":"2026-11-15T16:28:01.928083Z"}
+{"kind":"platform","severity":"INFO","text":"Cloud Run task pausing due to scheduled maintenance","ts":"2026-11-15T17:10:16.271913Z"}
+{"kind":"platform","severity":"INFO","text":"Cloud Run task resuming after scheduled maintenance","ts":"2026-11-15T17:10:40.992005Z"}
+{"kind":"platform","severity":"INFO","text":"Default STARTUP HTTP probe succeeded after 2 attempts for container \"worker\" on port 8080 path \"/health\".","ts":"2026-11-15T17:13:54.738742Z"}
+{"kind":"platform","severity":"INFO","text":"Container called exit(0).","ts":"2026-11-15T18:37:35.159871Z"}
+{"kind":"platform","severity":"INFO","text":"Default STARTUP HTTP probe succeeded after 2 attempts for container \"worker\" on port 8080 path \"/health\".","ts":"2026-11-15T18:37:56.573159Z"}
+{"kind":"platform","severity":"INFO","text":"Container called exit(0).","ts":"2026-11-15T21:37:13.380223Z"}
+{"kind":"platform","severity":"INFO","text":"Default STARTUP HTTP probe succeeded after 2 attempts for container \"worker\" on port 8080 path \"/health\".","ts":"2026-11-15T21:37:34.775286Z"}
+{"kind":"platform","severity":"INFO","text":"Container called exit(0).","ts":"2026-11-16T00:37:19.393473Z"}
+{"kind":"platform","severity":"INFO","text":"Default STARTUP HTTP probe succeeded after 2 attempts for container \"worker\" on port 8080 path \"/health\".","ts":"2026-11-16T00:37:42.970790Z"}
+{"kind":"platform","severity":"INFO","text":"Container called exit(0).","ts":"2026-11-16T03:37:11.390057Z"}
+{"kind":"platform","severity":"INFO","text":"Default STARTUP HTTP probe succeeded after 2 attempts for container \"worker\" on port 8080 path \"/health\".","ts":"2026-11-16T03:37:31.456186Z"}
+{"kind":"platform","severity":"INFO","text":"Container called exit(0).","ts":"2026-11-16T06:37:16.857024Z"}
+{"kind":"platform","severity":"INFO","text":"Default STARTUP HTTP probe succeeded after 2 attempts for container \"worker\" on port 8080 path \"/health\".","ts":"2026-11-16T06:37:37.097622Z"}
+{"kind":"platform","severity":"INFO","text":"Container called exit(0).","ts":"2026-11-16T09:37:56.185266Z"}
+{"kind":"platform","severity":"INFO","text":"Default STARTUP HTTP probe succeeded after 2 attempts for container \"worker\" on port 8080 path \"/health\".","ts":"2026-11-16T09:38:18.643926Z"}
+{"kind":"platform","severity":"INFO","text":"Container called exit(0).","ts":"2026-11-16T12:37:47.439478Z"}
+{"kind":"platform","severity":"INFO","text":"Default STARTUP HTTP probe succeeded after 2 attempts for container \"worker\" on port 8080 path \"/health\".","ts":"2026-11-16T12:38:08.915199Z"}
+{"kind":"platform","severity":"INFO","text":"Container called exit(0).","ts":"2026-11-16T15:37:56.886671Z"}
+{"kind":"platform","severity":"INFO","text":"Default STARTUP HTTP probe succeeded after 2 attempts for container \"worker\" on port 8080 path \"/health\".","ts":"2026-11-16T15:38:19.302524Z"}
+{"kind":"platform","severity":"INFO","text":"Container called exit(0).","ts":"2026-11-16T18:37:15.847662Z"}
+{"kind":"platform","severity":"INFO","text":"Default STARTUP HTTP probe succeeded after 2 attempts for container \"worker\" on port 8080 path \"/health\".","ts":"2026-11-16T18:37:34.458661Z"}
+{"kind":"platform","severity":"INFO","text":"Container called exit(0).","ts":"2026-11-16T21:37:11.365132Z"}
+{"kind":"platform","severity":"INFO","text":"Default STARTUP HTTP probe succeeded after 2 attempts for container \"worker\" on port 8080 path \"/health\".","ts":"2026-11-16T21:37:32.909850Z"}
+{"kind":"platform","severity":"INFO","text":"Container called exit(0).","ts":"2026-11-17T00:37:14.893262Z"}
+{"kind":"platform","severity":"INFO","text":"Default STARTUP HTTP probe succeeded after 2 attempts for container \"worker\" on port 8080 path \"/health\".","ts":"2026-11-17T00:37:35.915941Z"}
+{"kind":"platform","severity":"INFO","text":"Container called exit(0).","ts":"2026-11-17T03:37:13.681799Z"}
+{"kind":"platform","severity":"INFO","text":"Default STARTUP HTTP probe succeeded after 2 attempts for container \"worker\" on port 8080 path \"/health\".","ts":"2026-11-17T03:37:33.353518Z"}
+{"kind":"platform","severity":"INFO","text":"Container called exit(0).","ts":"2026-11-17T06:37:14.893951Z"}
+{"kind":"platform","severity":"INFO","text":"Default STARTUP HTTP probe succeeded after 2 attempts for container \"worker\" on port 8080 path \"/health\".","ts":"2026-11-17T06:37:35.474574Z"}

@@ -1,0 +1,250 @@
+{
+ "feature": "Morning briefing",
+ "trigger": {
+  "kind": "schedule (Hermes cron job of the deployed instance)",
+  "job": "a3-briefing",
+  "definition": [
+   {
+    "name": "a3-briefing",
+    "schedule": "0 8 * * *",
+    "timezone": "America/Los_Angeles"
+   }
+  ],
+  "timezone": "America/Los_Angeles",
+  "definitions_source": "src/a3_state/registration.py",
+  "deployed_matches_definitions": true,
+  "jobs_registered_lines_in_window": 17,
+  "jobs_registered_lines_with_this_job": 17,
+  "runs_by_trigger_source_and_operator_path": {
+   "schedule/cron/none": 2
+  },
+  "marker_objects": [
+   "state/markers/a3-briefing/2026-11-15T08-00.claim",
+   "state/markers/a3-briefing/2026-11-15T08-00.done",
+   "state/markers/a3-briefing/2026-11-16T08-00.claim",
+   "state/markers/a3-briefing/2026-11-16T08-00.done"
+  ]
+ },
+ "execution": {
+  "runs": 2,
+  "outcomes": {
+   "delivered": 2
+  },
+  "first_run_utc": "2026-11-15T16:00:14.542207Z",
+  "last_run_utc": "2026-11-16T16:00:15.374858Z",
+  "delivered_items_by_kind": {
+   "briefing": 2
+  },
+  "job_run_lines": [
+   {
+    "ts": "2026-11-15T16:00:14.542207Z",
+    "bootId": "8af5bc3b3ae6",
+    "job": "a3-briefing",
+    "source": "cron",
+    "trigger": "schedule",
+    "operatorPath": "",
+    "outcome": "delivered",
+    "items": 1,
+    "catchUp": false,
+    "markerDecision": "deliver",
+    "takenSlot": "",
+    "latencyMs": 1089,
+    "error": "",
+    "executionId": "4e974a7d7d864a87a1de65c64fa9d2bc"
+   },
+   {
+    "ts": "2026-11-16T16:00:15.374858Z",
+    "bootId": "a8683b61e153",
+    "job": "a3-briefing",
+    "source": "cron",
+    "trigger": "schedule",
+    "operatorPath": "",
+    "outcome": "delivered",
+    "items": 1,
+    "catchUp": false,
+    "markerDecision": "deliver",
+    "takenSlot": "",
+    "latencyMs": 10972,
+    "error": "",
+    "executionId": "76071541a2924e718bf8c90eeaaaa240"
+   }
+  ],
+  "job_run_lines_shown": "every delivered run",
+  "deliveries_ledger": [
+   {
+    "ts": "2026-11-15T16:00:14Z",
+    "kind": "briefing",
+    "job": "a3-briefing",
+    "trigger": "schedule",
+    "trigger_time": "2026-11-15T16:00:00Z",
+    "channel": "telegram",
+    "catch_up": false,
+    "marker": "deliver",
+    "supersedes": "",
+    "retry_of": "",
+    "execution_id": "4e974a7d7d864a87a1de65c64fa9d2bc",
+    "id": "fd70d50cf6e09646"
+   },
+   {
+    "ts": "2026-11-15T16:05:15Z",
+    "kind": "delivery",
+    "delivery_time": "2026-11-15T16:00:17Z",
+    "outcome": "delivered",
+    "error": "",
+    "execution_id": "4e974a7d7d864a87a1de65c64fa9d2bc",
+    "id": "f423208662fab5e5",
+    "refs": [
+     "fd70d50cf6e09646"
+    ]
+   },
+   {
+    "ts": "2026-11-16T16:00:15Z",
+    "kind": "briefing",
+    "job": "a3-briefing",
+    "trigger": "schedule",
+    "trigger_time": "2026-11-16T16:00:00Z",
+    "channel": "telegram",
+    "catch_up": false,
+    "marker": "deliver",
+    "supersedes": "",
+    "retry_of": "",
+    "execution_id": "76071541a2924e718bf8c90eeaaaa240",
+    "id": "80d3cfd8ab482de4"
+   },
+   {
+    "ts": "2026-11-16T16:05:04Z",
+    "kind": "delivery",
+    "delivery_time": "2026-11-16T16:00:18Z",
+    "outcome": "delivered",
+    "error": "",
+    "execution_id": "76071541a2924e718bf8c90eeaaaa240",
+    "id": "2633afe1bb7a4717",
+    "refs": [
+     "80d3cfd8ab482de4"
+    ]
+   }
+  ],
+  "reconciliation": {
+   "verdict": "pass",
+   "expected": 2,
+   "delivered": 2,
+   "open": 0,
+   "missed": 0,
+   "duplicate": 0,
+   "delivered_slots_without_claim_and_done_markers": [],
+   "slots": [
+    {
+     "slot_utc": "2026-11-15T16:00:00Z",
+     "slot_local": "2026-11-15T08:00 PST",
+     "status": "delivered",
+     "runs": [
+      {
+       "finished_utc": "2026-11-15T16:00:14.542207Z",
+       "trigger": "schedule",
+       "outcome": "delivered",
+       "catchUp": false,
+       "executionId": "4e974a7d7d864a87a1de65c64fa9d2bc"
+      }
+     ],
+     "attempts_in_grace": [],
+     "delivery": [
+      {
+       "job": "a3-briefing",
+       "finished_utc": "2026-11-15T16:00:14.542207Z",
+       "trigger": "schedule",
+       "outcome": "delivered",
+       "catchUp": false,
+       "executionId": "4e974a7d7d864a87a1de65c64fa9d2bc",
+       "records": 1,
+       "delivery_records": 1,
+       "queued_records": 0,
+       "delivery_outcome": "delivered",
+       "status": "paired"
+      }
+     ],
+     "markers": {
+      "claim": true,
+      "done": true
+     }
+    },
+    {
+     "slot_utc": "2026-11-16T16:00:00Z",
+     "slot_local": "2026-11-16T08:00 PST",
+     "status": "delivered",
+     "runs": [
+      {
+       "finished_utc": "2026-11-16T16:00:15.374858Z",
+       "trigger": "schedule",
+       "outcome": "delivered",
+       "catchUp": false,
+       "executionId": "76071541a2924e718bf8c90eeaaaa240"
+      }
+     ],
+     "attempts_in_grace": [],
+     "delivery": [
+      {
+       "job": "a3-briefing",
+       "finished_utc": "2026-11-16T16:00:15.374858Z",
+       "trigger": "schedule",
+       "outcome": "delivered",
+       "catchUp": false,
+       "executionId": "76071541a2924e718bf8c90eeaaaa240",
+       "records": 1,
+       "delivery_records": 1,
+       "queued_records": 0,
+       "delivery_outcome": "delivered",
+       "status": "paired"
+      }
+     ],
+     "markers": {
+      "claim": true,
+      "done": true
+     }
+    }
+   ]
+  }
+ },
+ "checks": [
+  {
+   "item": "T-PRO-01",
+   "status": "pass_offline",
+   "evidence": "test_briefing.BriefingContentTests (events, computed gaps, forecast, up to 5 messages with summaries, optional sections), BriefingFailureTests (each upstream failing alone names the missing part), BriefingLengthTests (at most 1,500 characters), LaterInTheDayTests, OldMailTests"
+  },
+  {
+   "item": "T-PRO-06",
+   "status": "offline_part_pass; deployed_part_owed_to_M8",
+   "evidence": "tests/test_no_sleep_polling.py; tests/state/test_registration.py (explicit time zone, every 5 minutes); test_jobs.HookTests (a chat turn never runs a job) and RunJobTests (source cron, trigger, operator path); on the pinned Hermes every_run_has_source_cron_and_matching_trigger, zero_model_calls_in_proactive_runs, no_change_poll_is_silent and three_consecutive_change_polls"
+  },
+  {
+   "item": "T-PRO-07",
+   "status": "offline_part_pass; deployed_part_owed_to_M8",
+   "evidence": "the same function object for both triggers (test_jobs); run-now through the operator endpoint on the pinned Hermes, same job and delivery target (run_now_through_operator); run-now took 3.8 s and 60.3 s (informational)"
+  }
+ ],
+ "sources": [
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-job-run.jsonl",
+   "sha256": "32822fad46754a38970f55aee29a24a424c3cf56cafc700ca6ddd75269b567a7"
+  },
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/ledger-deliveries.jsonl",
+   "sha256": "15f7f0c5e056fc86000319e8b65496438bcd7439b2e86ade39d2c1b2cea79499"
+  },
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/bucket-markers.jsonl",
+   "sha256": "478176cddc09f66369f7cac697d2532ab006da89832c4c2d5ba562e0c6bb2651"
+  },
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/logs-lifecycle.jsonl",
+   "sha256": "1f098c1643959693081b937aefa45e5420c30d9a931d650b37f5edd8c4e0aa18"
+  },
+  {
+   "path": "planning/evidence/m9-window-reconciliation-20261117T092611Z.json",
+   "sha256": "39d4b1da0c2d044252131b751c40eb56abce2b681e4553b9447edb4816b228fd"
+  },
+  {
+   "path": "planning/evidence/m6-acceptance-20261115.json",
+   "sha256": "2bbf2a963f22f683c1246438648440893496dc34356c2d2b2f357bfb29fc835b"
+  }
+ ]
+}

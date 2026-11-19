@@ -1,0 +1,172 @@
+{
+ "feature": "Email integration",
+ "trigger": {
+  "kind": "user request (activity ledger turn)",
+  "tools": [
+   "email_create_draft",
+   "email_list_unread",
+   "email_read"
+  ],
+  "turns": 7,
+  "by_channel": {
+   "telegram": 1,
+   "web_ui": 6
+  },
+  "by_tool": {
+   "email_list_unread": 7,
+   "email_read": 2
+  },
+  "first_utc": "2026-11-15T19:28:43Z",
+  "last_utc": "2026-11-17T07:17:03Z"
+ },
+ "execution": {
+  "outcomes": {
+   "ok": 7
+  },
+  "turn_records": [
+   {
+    "ts": "2026-11-15T19:28:43Z",
+    "channel": "telegram",
+    "label": "inbox",
+    "tools": [
+     "email_list_unread"
+    ],
+    "route": "cloud",
+    "outcome": "ok"
+   },
+   {
+    "ts": "2026-11-16T08:09:44Z",
+    "channel": "web_ui",
+    "label": "inbox",
+    "tools": [
+     "email_list_unread"
+    ],
+    "route": "cloud",
+    "outcome": "ok"
+   },
+   {
+    "ts": "2026-11-16T08:11:03Z",
+    "channel": "web_ui",
+    "label": "inbox",
+    "tools": [
+     "email_list_unread"
+    ],
+    "route": "cloud",
+    "outcome": "ok"
+   },
+   {
+    "ts": "2026-11-16T22:58:54Z",
+    "channel": "web_ui",
+    "label": "inbox",
+    "tools": [
+     "email_list_unread",
+     "email_read"
+    ],
+    "route": "cloud",
+    "outcome": "ok"
+   },
+   {
+    "ts": "2026-11-17T02:12:05Z",
+    "channel": "web_ui",
+    "label": "inbox",
+    "tools": [
+     "email_list_unread"
+    ],
+    "route": "cloud",
+    "outcome": "ok"
+   },
+   {
+    "ts": "2026-11-17T02:12:18Z",
+    "channel": "web_ui",
+    "label": "inbox",
+    "tools": [
+     "email_list_unread"
+    ],
+    "route": "cloud",
+    "outcome": "ok"
+   },
+   {
+    "ts": "2026-11-17T07:17:03Z",
+    "channel": "web_ui",
+    "label": "inbox",
+    "tools": [
+     "email_list_unread",
+     "email_read"
+    ],
+    "route": "cloud",
+    "outcome": "ok"
+   }
+  ],
+  "reconciliation_skills": {
+   "email": {
+    "tool_uses_lower_bound": 9,
+    "turns": 7,
+    "tools": {
+     "email_list_unread": 7,
+     "email_read": 2
+    },
+    "required": 1
+   }
+  }
+ },
+ "checks": [
+  {
+   "item": "T-PRO-03",
+   "status": "pass_offline",
+   "evidence": "test_watcher.LeadWindowTests, MeetingContextTests (context and the preparation offer), MailRuleTests (urgent and unanswered; one alert for a message that is both, ADR 0061 point 6 accepted in ADR 0062), FirstStartTests, FailureTests (reconnect, 0 missed), RepeatPollTests (0 duplicates across 10 polls), SkippedSlotTests; on the pinned Hermes first_poll_reports_existing_items and three_consecutive_change_polls"
+  }
+ ],
+ "sources": [
+  {
+   "path": ".artifacts/m9/export-20261117T092509Z/ledger-activity.jsonl",
+   "sha256": "962c21b2758899e62a8f30fd6ddbad03cd04c2cea3794b87d11b94af7bd9301e"
+  },
+  {
+   "path": "planning/evidence/m9-window-reconciliation-20261117T092611Z.json",
+   "sha256": "39d4b1da0c2d044252131b751c40eb56abce2b681e4553b9447edb4816b228fd"
+  },
+  {
+   "path": "planning/evidence/m6-acceptance-20261115.json",
+   "sha256": "2bbf2a963f22f683c1246438648440893496dc34356c2d2b2f357bfb29fc835b"
+  },
+  {
+   "path": "planning/evidence/m4-google-live-run-adr-0035-rows-20261114.json",
+   "sha256": "f297b17f476160a0e0a0f5c7dd68441a6acf0e816de8f883c6e851e6703142cf"
+  },
+  {
+   "path": "planning/evidence/m9-window-calendar-seeds-20261116.json",
+   "sha256": "eb117b3f68e4c17da62f7678abc8f8bb88c29b33a5d0568608208db9593b5782"
+  }
+ ],
+ "proactive": {
+  "watcher_alerts_by_kind_in_window": {
+   "meeting": 6
+  },
+  "mail_alerts_in_window": 0,
+  "mail_seeds": "mail seeds (deploy/seeds/messages.json) need the owner's second test sender; recurring daily events for the grading period (ADR 0081 Q11 (b))",
+  "mail_seeds_recorded_in": "planning/evidence/m9-window-calendar-seeds-20261116.json"
+ },
+ "laptop_live_run": {
+  "recorded_in": "planning/evidence/m4-google-live-run-adr-0035-rows-20261114.json",
+  "rows": {
+   "50": {
+    "check": "T-SEC-12",
+    "status": "pass",
+    "file": "draft-20261114T101638Z.json",
+    "basis": "1 draft created through the tool"
+   },
+   "123": {
+    "check": "T-SEC-18",
+    "status": "pass",
+    "file": "draft-20261114T101638Z.json",
+    "basis": "the draft still carries only the DRAFT label after 10 minutes and the Sent listing is unchanged"
+   }
+  },
+  "limits": [
+   "Row 70 rests on the health answer of the broker (which refresh token the process loaded); the fingerprint is not stored.",
+   "Row 48: writes are watched in the temporary Hermes home of the run; the mail was planted by the owner by hand.",
+   "Call lists and the 137 probes are reduced to counts here; the full result files are git-ignored under .artifacts/m4-live/ and identified by SHA-256.",
+   "Run on the laptop, not on the deployed host."
+  ]
+ }
+}

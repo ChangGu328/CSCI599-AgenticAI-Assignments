@@ -289,7 +289,7 @@ class SimpleLocalNoToolsDocTest(unittest.TestCase):
         for claim in (
             "Trade-off: a `simple_task` turn answered by the local model cannot call a tool",
             "`function_call` or `function_call_output`",
-            "is not yet measured",
+            "with the tool list attached were not measured again",
         ):
             self.assertIn(claim, text)
 
