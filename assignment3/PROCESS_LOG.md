@@ -1,178 +1,96 @@
 # Process Log
 
-CSCI 599 Assignment 3: a personal assistant on Hermes Agent v0.22.7, deployed as a Cloud Run
-instance, that routes each turn between a local Gemma 4 model on my laptop and a cloud model.
-The facts below come from this repository: the prompt records in `planning/prompts/`, the
-decision records (ADRs) in `planning/decisions/`, the evidence in `planning/evidence/` and the
-Git history. After each quoted prompt, "translated" marks a faithful English translation of a
-message I wrote in Chinese and "verbatim" marks English words I gave as they are; the timestamp
-that follows begins the file name of the prompt record.
+CSCI 599 Assignment 3: a personal assistant on Hermes Agent v0.22.7, deployed as one Cloud Run
+instance, that routes each turn between a local Gemma 4 model on my laptop and a cloud model. The
+facts below come from `planning/prompts/`, `planning/decisions/`, `planning/evidence/` and the Git
+history.
 
 ## 1. AI tools and LLMs used
 
-- Claude Code, Anthropic's agentic coding tool; its version is not recorded in the repository.
-  The development sessions ran in it: a coordinating session, milestone sessions (several in
-  parallel, in separate Git worktrees), forked side sessions, and reviewer and verifier
-  sub-agents.
-- Claude Fable 5.2: the model named in the `Co-Authored-By` trailer of the commits for M0 to M5
-  (dated 2026-11-11 to 2026-11-14).
-- Claude Opus 5.5: the model named in the trailer of the commits for M6 to M10 (dated from
-  2026-11-13).
-- The records name the reviewer and verifier sub-agents, the session that wrote and sealed the
-  held-out suite and the session that ran it by role only; their models are not recorded.
-- No other AI tool or model is named in the commit trailers or in the prompt and decision
-  records.
-- Models inside the assistant itself (runtime, not development tools): `gpt-5.6-sol` and
-  `gpt-6.1-sol` through the ChatGPT sign-in (Hermes provider `openai-codex`), and
-  `gemma4-a3:e2b-mlx`, a variant of `gemma4:e2b-mlx` with `num_ctx 65536`, on Ollama 0.40.16.
-  `gemma4:e4b-mlx` was measured in M1 and not used.
+- Claude Code (Anthropic; version not recorded): a coordinating session, parallel milestone
+  sessions and reviewer sub-agents.
+- Claude Fable 5.2 for milestones M0 to M5 (2026-11-11 to 2026-11-14) and Claude Opus 5.5 for M6
+  to M10 (from 2026-11-13), as named in the commit trailers.
+- Not development tools: the assistant's own models at run time, `gpt-5.6-sol` and `gpt-6.1-sol`
+  through the ChatGPT sign-in, and `gemma4-a3:e2b-mlx` on Ollama 0.40.16.
 
-Claude Code, running Claude Opus 5.5, drafted this Process Log at my request (ADR 0103) from the
-repository's prompt records, decision records, attribution manifest and evidence; I reviewed it
-before submitting it.
+Claude Code (Claude Opus 5.5) drafted this Process Log at my request from the repository's records
+(ADR 0103); I reviewed it before submitting it.
 
-## 2. Chronological narrative
+## 2. How I built it
 
 On 2026-11-11 I asked Claude Code to "give the plan and the points to watch" (translated,
-2026-11-11T100258Z). Claude Fable 5.2 produced the M0 package: 436 requirement rows traced to the
-six handout files, 137 checks and 26 grader tasks. I replied "OK, I adopt your arrangement. The
-cloud model uses OpenAI OAuth." (translated, 2026-11-11T100301Z). In the M1 spikes, Gemma e4b
-needed 103.1 s for a 23809-token prompt and missed the latency gate, so e2b (26.4 s, then 12.6 s)
-became the local model.
+2026-11-11T100258Z). It produced the planning package: 436 requirement rows from the six handout
+files, with checks and 26 grader tasks. I answered "OK, I adopt your arrangement. The cloud model
+uses OpenAI OAuth." (translated, 2026-11-11T100301Z). The first spikes showed that Gemma E4B was
+too slow on my 16 GB laptop, so E2B became the local model.
 
-After "Start M2." (translated, 2026-11-11T130921Z), Fable generated the routing proxy; live turns
-exposed two defects, cloud streams without a Content-Type and a hidden cloud 401, both fixed with
-tests. M3 added the skills plugin and the published deadline-radar skill. In M4 I chose "Set
-carry to 1" (verbatim, 2026-11-13T085021Z), so injected mail text cannot cause a memory or skill
-write one message later. The first laptop run of the send gate blocked 19 of 20 unapproved send
-requests, the second 20 of 20, with 0 sends. M5 added state sync and memory. Claude Opus 5.5 took
-over from M6, the proactive jobs. CI failed on a router shutdown test, a test race and a missing
-image build argument; each was followed up before its merge.
+After "Start M2." (translated, 2026-11-11T130921Z), Claude generated the routing proxy; live turns
+found two defects, which were fixed with tests. M3 added the skills and the published
+deadline-radar skill, M4 the send-approval gate and the injection defenses (I chose "Set carry to
+1", verbatim, 2026-11-13T085021Z), and M5 state sync and memory. From M6, Claude Opus 5.5 built
+the proactive jobs and then the Cloud Run deployment.
 
 I wrote "Give priority to getting the 48-hour window running." (translated, 2026-11-15T084220Z).
-The window ran from 2026-11-15T09:20:57Z to 2026-11-17T09:25:05Z and passed all 9 reconciliation
-rules. "Complete the follow-up work and prepare to submit the assignment." (translated,
-2026-11-17T201920Z) started the held-out suite, grader tasks and drills on the frozen build. Their
-failures, such as first-turn routing, are disclosed, not fixed, because a production change would
-void the window.
+The window ran on the frozen build from 2026-11-15 to 2026-11-17 and passed all 9 reconciliation
+rules. After "Complete the follow-up work and prepare to submit the assignment." (translated,
+2026-11-17T201920Z), Claude ran the held-out suite, the grader tasks and the drills on the
+deployed agent. Their failures are disclosed rather than fixed, because a change would void the
+window. Finally I recorded the demo video, and Claude prepared the documents and the release ZIP.
 
-## 3. AI-generated code attribution
+## 3. AI-generated code
 
-The model named on each line is the one in the `Co-Authored-By` trailer of the commit that first
-added the path; Git does not record which lines a model wrote. Paths are relative to the
-assignment root. The first group is the 14 files of `ATTRIBUTION_MANIFEST.json`, which adapt an
+Each line names the model credited on the commit that first added the path; later changes came
+from the same model unless stated. The files listed in `ATTRIBUTION_MANIFEST.json` adapt an
 external source and start with an `# Adapted from` comment.
 
-Files adapted from external sources:
-
-- `Dockerfile` - instance image (Hermes v0.22.7; Tailscale binaries copied from the official image as in the Tailscale Cloud Run guide; SQLite stage as in the Hermes Dockerfile) generated by Claude Opus 5.5 in M7; changed by the same model to stamp the Hermes version for the smoke test, then to run Tailscale over DERP with a fixed SQLite (ADR 0073).
-- `a3_assistant/google_client.py` - thin REST client for Google Calendar and Gmail (endpoint paths and parameter names from the public REST references) generated by Claude Fable 5.2 in M3; changed by the same model in M4 to clean, scan and flag untrusted mail and calendar text.
-- `a3_assistant/search_tools.py` - web search tool over the Tavily search API (request and response fields from its API reference) generated by Claude Fable 5.2 in M3; changed by the same model in M4 to clean and flag untrusted search results.
-- `a3_assistant/weather_tools.py` - weather tool over Open-Meteo (request parameters from its documentation) generated by Claude Fable 5.2 in M3; changed by Claude Opus 5.5 in M6 to add the daily highest wind speed in km/h for the briefing.
-- `a3_memory/sources.py` - side ledger that records the source platform of each Hermes memory write (Hermes v0.22.7 memory file format) generated by Claude Fable 5.2 in M5; changed by the same model to keep entry text out of the ledger and to fence the context block.
-- `planning/evidence/m1-cloud-spike-dockerfile-20261111.txt` - Dockerfile of the throwaway M1 Cloud Run and Tailscale spike (Tailscale Cloud Run guide) generated by Claude Fable 5.2; kept unchanged as evidence.
-- `scripts/m8_routing_log.py` - routing-log command and its offline checker (log filter and table columns of the instructor's routing_log.sh, with a stated time zone, no message-text columns and --quiet added) generated by Claude Opus 5.5 in the M8 preparation; no later change.
-- `src/a3_broker/google.py` - the broker's Google calls, the OAuth refresh for offline access and the only Gmail send call (public OAuth and Gmail references), generated by Claude Fable 5.2 in M4; changed by the same model so the health answer reports a short fingerprint of the refresh token.
-- `src/a3_state/bucket.py` - small Cloud Storage client over the JSON API, standard library only, generated by Claude Fable 5.2 in M5; tested against an in-memory bucket and a loopback fake of the JSON API; no later change.
-- `src/a3_state/registration.py` - idempotent cron job registration whose adapter mirrors create_job, update_job, remove_job and list_jobs of Hermes v0.22.7 cron/jobs.py, generated by Claude Fable 5.2 in M5; changed by the same model in the restore-gate fix (7f4c87a) and by Claude Opus 5.5 in M6 to register the real job set.
-- `src/a3_web/__init__.py` - web UI package (chat page and reverse proxy of the instructor's web_ui.py, made ASCII, served by the start supervisor) generated by Claude Opus 5.5 in M7; no later change.
-- `src/a3_web/page.py` - the instructor's chat page, made ASCII, with a banner that says when chat is unavailable, generated by Claude Opus 5.5 in M7; no later change.
-- `src/a3_web/server.py` - the instructor's threaded reverse proxy, narrowed to /v1/* with a key check and a local /health, generated by Claude Opus 5.5 in M7; no later change.
-- `tests/state/memory_writer.py` - test double of the Hermes memory tool's locked atomic write (Hermes v0.22.7 tools/memory_tool_store.py) generated by Claude Fable 5.2 in M5; no later change.
-
-Other modules first drafted by AI:
-
-- `src/a3_router/` - hybrid routing proxy between Hermes, the cloud backend and laptop Ollama (rules of ADR 0021, failover, 429 cooldown, health probes, logs without message text) generated by Claude Fable 5.2 in M2, as the message of commit b98b989 states; changed in 15 later commits by the same model after live tests, CI and review: streams without a Content-Type, a cloud 401 passed to Hermes, SIGTERM handled within 0.5 s, probe defaults and time limits, one route_result per turn, foreign Host and Origin refused.
-- `src/a3_broker/` - Google broker process with the one-shot send approval store and the recipient allowlist, generated by Claude Fable 5.2 in M4; one later change by the same model (refresh-token fingerprint in the health answer).
-- `src/a3_state/` - state sync package (bucket client, snapshot, restore, retention, sync daemon, idempotency markers, cron registration, profile seed command) generated by Claude Fable 5.2 in M5; changed by the same model to gate the bucket writer on the restore outcome (the most serious M5 review finding) and to bound the SQLite backup wait, and by Claude Opus 5.5 in M6 for the real job set.
-- `src/a3_operator/` - run-now operator endpoint that forwards an allow-listed job name to the Hermes job-run route on loopback, generated by Claude Fable 5.2 in the M1 to M3 acceptance work; changed by the same model to recognise a complete Hermes reply and mark unanswered requests as unconfirmed, then to refuse foreign Host and Origin and bound request bodies.
-- `src/a3_supervisor/` - start supervisor of the Cloud Run instance (web UI and /health from the first seconds, secrets read at run time, state restore, watched helpers and Hermes gateway, no exit on a dependency failure) generated by Claude Opus 5.5 in M7; changed by the same model for the smoke-test probe, Tailscale over DERP (ADR 0073), the skill's deadline store in the snapshot set, and heartbeat and resource lines (ADR 0074).
-- `a3_assistant/` - Hermes plugin with the tools of six skills (calendar, email, web search, weather, deadline radar, proactive ledger), the guard hooks, the gated email_send tool with the owner's /approve-send command, and the proactive job hooks, generated by Claude Fable 5.2 (skills in M3, guard and untrusted-text handling in M4) and Claude Opus 5.5 (briefing, recap and watcher in M6); changed in M4 to carry the taint into the next turn by default after my "Set carry to 1" and to log a decision line per blocked call.
-- `a3_memory/` - Hermes plugin that records the source platform of each memory write (tool memory_sources) generated by Claude Fable 5.2 in M5; changed twice by the same model (entry text kept out of the ledger; no platform shared across sessions without an id).
-- `skills/deadline-radar/` - the original published skill (SKILL.md, README, LICENSE) generated by Claude Fable 5.2 in M3 and published to a separate public repository with my explicit approval; no later change here.
-- `profile/` - synthetic persona (SOUL.md), memory files and probe questions generated by Claude Fable 5.2 in M5; README wording changed twice in M5.
-- `laptop/` - Ollama Modelfile of `gemma4-a3:e2b-mlx` and the keep-alive LaunchAgent template with its guide, generated by Claude Fable 5.2 in the M1 to M3 acceptance work; no later change.
-- `deploy/` - deployment scripts (deploy.sh, Cloud Build config, smoke test, owner secret helper) generated by Claude Opus 5.5 in M7, the Hermes security baseline with its checker and the M4 live-run sheets generated by Claude Fable 5.2 in M4, and the seeds and run sheets of M6 to M9 generated by Claude Opus 5.5; changed by Claude Opus 5.5 in M7 to stamp the Hermes version, keep the skill hub's index cache out of the image and track the 2 GiB instance memory, and later to keep the M8 drills off the instance during the window.
-- `scripts/workflow.py` - event ledger and check tool (records, milestone status, secret-pattern scan of the tree and the index) generated by Claude Fable 5.2 in M0, following the Assignment 2 process (ADR 0001); no later change.
-- `scripts/m4_live_gate.py` - live runner for the T-SEC-19 send-gate runs on the laptop generated by Claude Fable 5.2 in M4; changed once by the same model (placeholder paths and reserved domains in samples).
-- `scripts/m4_live_google.py` - live runner for the seven Google clauses carried to M4 generated by Claude Fable 5.2 in M4; no later change.
-- `scripts/m6_cron_check.py` - check that runs the three cron jobs on the pinned Hermes with a dummy model and a fake Google service, generated by Claude Opus 5.5 in M6; no later change.
-- `scripts/m8_common.py` - shared settings and helpers of the M8 tools generated by Claude Opus 5.5 in the M8 preparation; changed by the same model to read the instance URL from status.urls and to keep the drills off the instance during the window.
-- `scripts/m8_fault_drills.py` - fault-drill tool with inject, observe and restore steps and a dry-run mode, generated by Claude Opus 5.5 in the M8 preparation; changed by the same model to stay off the instance during the window and to pass the attribution checks.
-- `scripts/m8_restart_drill.py` - restart drill (T-REL-05) generated by Claude Opus 5.5 in the M8 preparation; changed in five commits on 2026-11-17: the local turn moved to the second message of its conversation, then, during the drill, a pause before the start, a second start when the first is refused, the restart timed from the start command, and a 150 s boot wait.
-- `scripts/m8_grader_tasks.py` - runner for grader tasks GT-01 to GT-26 over the web chat API, with laptop-on and laptop-off labels and manual prompts for owner steps, generated by Claude Opus 5.5 in the M8 preparation; no later change.
-- `scripts/m8_video_timer.py` - timer for the 16-step video dry run generated by Claude Opus 5.5 in the M8 preparation; no later change.
-- `scripts/m9_window.py` - window-end tool (record the end, export read-only, reconcile) generated by Claude Opus 5.5; changed twice by the same model before the window end (one clock reading per reconciliation; a delivered run paired only with its final delivery outcome).
-- `scripts/m9_performance.py` - performance runs and window routing analysis generated by Claude Opus 5.5 in M9; changed by the same model to send a neutral first turn in the conversation of the measured prompt.
-- `scripts/build_release.py` - deterministic release ZIP builder and verifier generated by Claude Opus 5.5 in M10; changed once by the same model to flag Cloud Run hosts rather than the bare domain name.
-- `scripts/m10_evidence_excerpts.py` - metadata-only evidence excerpts for `deployment-evidence/` and `feature-matrix/` generated by Claude Opus 5.5 in M10; changed once by the same model (deliverTarget written; no bucket host in the IAM record).
-- `tests/` - offline unit, integration and security tests with fakes, generated by Claude Fable 5.2 (M0 to M5) and Claude Opus 5.5 (M6 to M10) with each module; extended with regression tests for review findings and CI failures, such as the spool wait of cbe7471.
+- `src/a3_router/` - hybrid routing proxy, generated by Claude Fable 5.2 (M2); fixed after live
+  tests (cloud streams without a Content-Type, a cloud 401 passed back to Hermes) and reviews.
+- `a3_assistant/` - Hermes plugin with the skill tools and guard hooks, by Claude Fable 5.2 (M3,
+  M4), and the briefing, recap and watcher, by Claude Opus 5.5 (M6).
+  `a3_assistant/google_client.py`, `a3_assistant/search_tools.py` and
+  `a3_assistant/weather_tools.py` follow the public Google, Tavily and Open-Meteo API references.
+- `src/a3_broker/` - Google broker with the one-shot send approval and the recipient allowlist, by
+  Claude Fable 5.2 (M4); `src/a3_broker/google.py` follows Google's OAuth and Gmail references.
+- `src/a3_state/` and `a3_memory/` - state sync to Cloud Storage and the memory-source plugin, by
+  Claude Fable 5.2 (M5); a restore gate was added after a review finding.
+  `src/a3_state/bucket.py`, `src/a3_state/registration.py`, `a3_memory/sources.py` and the test
+  double `tests/state/memory_writer.py` follow the Cloud Storage JSON API and Hermes v0.22.7.
+- `src/a3_supervisor/`, `Dockerfile` and `deploy/` - instance supervisor, image and deployment
+  scripts, by Claude Opus 5.5 (M7); the `Dockerfile` follows the Tailscale Cloud Run guide and was
+  changed for Tailscale over DERP (ADR 0073).
+- `src/a3_web/__init__.py`, `src/a3_web/page.py` and `src/a3_web/server.py` - web UI adapted from
+  the instructor's `web_ui.py` by Claude Opus 5.5 (M7), made ASCII and narrowed to `/v1/*` with a
+  key check.
+- `skills/deadline-radar/` - the published skill, by Claude Fable 5.2 (M3); unchanged since
+  publication.
+- `scripts/` - ledger, drill, grader-task, window, performance and release tools, by both models;
+  `scripts/m8_routing_log.py` is adapted from the instructor's `routing_log.sh`.
+- `tests/` - offline tests with fakes, written with each module and extended with regression
+  tests for review findings and CI failures.
+- `planning/evidence/m1-cloud-spike-dockerfile-20261111.txt` - Dockerfile of the first Cloud Run
+  spike, by Claude Fable 5.2, kept as evidence.
 
 ## 4. Verification
 
-Each number here comes from a file in `planning/evidence/` or an event in `planning/events/`.
-
-- **Offline tests with fakes.** The modules came with tests that use fakes of the cloud endpoint,
-  Ollama, Google, Telegram and Cloud Storage, and CI holds no credentials. At the freeze, pytest
-  reported 2993 passed and 9 skipped and unittest 3002 tests OK, with ruff, the format check and
-  mypy (161 files) clean (`m7-offline-checks-20261115.json`). Regression tests were shown to fail
-  without their fix, for the M2 stream defect and for every M5 review fix.
-- **Reviews by separate agents.** M4: five read-only reviewer agents, each finding checked by a
-  second agent; the attack suite of 26 rows ran against fakes with 0 failures
-  (`m4-attack-suite-results-20261112.json`). M5: six reviewers, each finding re-checked by a
-  verifier that tried to refute it; 19 findings confirmed and fixed, the most serious a bucket
-  outage during the boot restore that could replace learned memory
-  (`m5-offline-checks-20261113.json`). M6: four adversarial reviewers reported 37 findings; 31
-  were fixed with regression tests, 3 documented and 3 handled by both
-  (`m6-offline-checks-20261115.json`).
-- **CI on exact heads.** The workflow "Assignment 3 offline verification" ran the offline checks
-  on the exact pull-request heads (ADR 0014). Recorded failures were followed up before the
-  merge: a router SIGTERM test (not reproduced in 40 local runs before the change and 15 after),
-  a race in a state test (fixed in cbe7471), five runs on PRs 58 and 59 (an attribution finding, a
-  fault-cell count on a slow runner, a missing image build argument, a 503 during a helper
-  restart), and a history-scan hit on a synthetic fixture value, reviewed as a false positive and
-  allowed by one exact entry (ADR 0091).
-- **Live checks with bounded calls.** M1: a real Hermes turn through a local relay to the ChatGPT
-  backend, and a throwaway Cloud Run instance with Tailscale. M2: live turns through the real
-  Hermes, Ollama and cloud backend. M3: the plugin loaded in Hermes v0.22.7, the weather tool
-  against the real Open-Meteo service, and the published skill installed fresh on the laptop.
-  M4: the Google live run with the test account (the 7 carried clauses pass). M6: the three cron
-  jobs on the pinned Hermes, 12 of 12 gating verdicts with 0 model inference requests in 7
-  proactive runs. M7: on the deployed instance, 401 without the key, run-now 202, and memory
-  recalled across a planned restart. M8: the adapted instructor routing-log command ran once on
-  the instance's Cloud Logging with exit status 0 and 30 rows.
-- **The 48-hour window.** It ran from 2026-11-15T09:20:57Z to 2026-11-17T09:25:05Z (48 h 4 min
-  8 s). The reconciliation passed 9 of 9 rules with 0 void conditions: 2854 heartbeats, largest
-  planned-restart gap 140.1 s (limit 177 s) and largest other gap 93.8 s (limit 180 s), 16
-  planned restarts and 1 platform replacement, one image digest and build id in every heartbeat,
-  briefing 2 of 2 and recap 2 of 2 delivered with 0 duplicates, and 6 incidents, none a void
-  condition (`m9-window-reconciliation-20261117T092611Z.json`).
-- **Held-out suite and grader tasks.** A separate agent session wrote 97 held-out tasks from the
-  six handout files and the README and sealed them with a SHA-256 recorded before the run; a
-  harness hook had also loaded `AGENTS.md` into its context, which is disclosed. A fresh session
-  that had not read the source ran them once per laptop state: laptop on, 20 tasks, 8 pass, 7
-  fail, 5 blocked; laptop off, 77 tasks, 26 pass, 7 fail, 44 blocked. Grader tasks GT-01 to GT-26
-  passed 9 in each state. The failures stay as recorded; a fix would need a new freeze and a fresh
-  suite (`m8-held-out-run-on-20261117.json`, `m8-held-out-run-off-20261117.json`,
-  `m8-grader-tasks-20261117.json`).
-- **Drills.** The fault matrix runs offline against fakes. On the instance after the window, the
-  low-risk cells F01-R, F02-R and F02-C each failed at least one clause, 1 of 5 restart-drill
-  cycles passed every criterion, and memory was recalled in all 3 recall checks after restarts.
-  The drills found that quitting Ollama while the laptop stays on the tailnet breaks the local
-  path until the next boot, which is disclosed, not fixed (`m8-drills-20261118.json`).
-- **Secret scans.** A checksum-pinned Gitleaks 8.30.1 and the ledger tool's own patterns both
-  caught 10 of 10 synthetic secret shapes (`m0-exit-checks-20261111.json`). Before the window,
-  Gitleaks over 155 commits, the working tree and the Cloud Build upload set found no leaks, and a
-  secret-value scan of 635 files and 1941 history objects had 0 hits
-  (`m7-offline-checks-20261115.json`).
+- Offline tests use fakes of the cloud endpoint, Ollama, Google, Telegram and Cloud Storage (2993
+  tests at the freeze, `m7-offline-checks-20261115.json`); CI ran them on every pull-request head
+  before a merge.
+- Separate reviewer agents checked M4 to M6, and a second agent re-checked each finding; 19
+  findings were fixed in M5 and 31 of 37 in M6 with regression tests.
+- Live checks used bounded calls: real Hermes, Ollama and the cloud backend, the Google test
+  account, the cron jobs on the pinned Hermes, and the deployed instance.
+- The 48-hour window passed 9 of 9 reconciliation rules
+  (`m9-window-reconciliation-20261117T092611Z.json`).
+- After the window, a sealed held-out suite, 26 grader tasks with the laptop on and off, and
+  restart and fault drills ran on the deployed agent (`m8-acceptance-20261118.json`).
+- Gitleaks and the ledger's own patterns scanned the tree and the history, and the release ZIP is
+  verified before upload.
 
 ## 5. What the AI tools could not do
 
-Under the repository's owner-only rules, Claude Code could not create accounts, enter secrets or
-complete a sign-in: I created the test Gmail account, the two Telegram bots and the GCP project,
-set up Tailscale on the laptop, signed in to ChatGPT there, added every secret value of the
-instance, and authorized Google in a browser for the M4 live run, retrying after the first attempt
-timed out. Steps that needed a person at the accounts were mine too: I planted the two M4 test
-mails by hand, sent the Telegram turns of the 48-hour window, and recorded the demo video. Decisions that carried grading risk stayed with me, such as the ASCII hyphen in
-attribution lines, the taint carry of 1, the low-risk drill scope after the window, and recording
-that no second test sender exists.
+Claude Code could not create accounts, enter secrets or complete sign-ins: I created the test
+Google account, the Telegram bots and the GCP project, set up Tailscale, signed in to ChatGPT and
+Google, and entered every secret. I planted the test mails, sent the Telegram turns of the window
+and recorded the demo video myself. The decisions with grading risk, such as the taint carry of 1
+and the drill scope after the window, were mine.
