@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-19T041803Z-owner-marks-m10-complete-and-asks-for-the-final-zip.md",
+      "sha256": "7ee6cece0f5c4fecd3ad535fdb0a736a7b4954e39883a9b222466c51c854fb5d"
+    }
+  ],
+  "git_commit": "90dc54333b72b787ead6ad2412cb33bfbcb87440",
+  "id": "01795061980616544000-25723c5bb997",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner marks M10 complete, asks to merge after CI and to deliver the final ZIP",
+  "timestamp_utc": "2026-11-19T04:19:40.616560+00:00"
+}
