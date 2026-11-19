@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/post-submission-sign-in-alerts-20261119.json",
+      "sha256": "ab3e2f39872a866eada0f2981eace5382aeee58e78c77daeb2fb69cef844c0d2"
+    }
+  ],
+  "git_commit": "66b3338a90fdf105a13dd4b136dca6accc48716c",
+  "id": "01795066919737535000-ffb92565c4b7",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Two log-based alert policies created and read back; filters valid with 0 matches over 30 days",
+  "timestamp_utc": "2026-11-19T05:41:59.737559+00:00"
+}

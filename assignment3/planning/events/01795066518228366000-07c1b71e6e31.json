@@ -1,0 +1,10 @@
+{
+  "details": {},
+  "evidence": [],
+  "git_commit": "948dabd27261e0e4438156a5aadd2ebdc4e35b77",
+  "id": "01795066518228366000-07c1b71e6e31",
+  "kind": "note",
+  "schema_version": 1,
+  "summary": "Alert email test: a temporary policy that fired on purpose was created at 2026-11-19T05:27:38Z; the owner confirmed the email arrived; the test policy was deleted at 05:35:10Z (GET then returned 404); only csci599-a3-health-alerts remains",
+  "timestamp_utc": "2026-11-19T05:35:18.228391+00:00"
+}

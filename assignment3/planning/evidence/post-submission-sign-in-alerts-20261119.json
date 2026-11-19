@@ -1,0 +1,46 @@
+{
+ "schema": "a3-monitoring-setup-v1",
+ "title": "Log-based email alerts for ChatGPT and Google sign-in failures",
+ "written_utc": "2026-11-19T05:41:59Z",
+ "authority": "owner decision: planning/prompts/2026-11-19T053937Z-owner-approves-sign-in-failure-alerts.md",
+ "operation_class": "reads Cloud Logging only; no change to the image, the code or the instance configuration",
+ "resources": [
+  {
+   "kind": "alert policy (log match)",
+   "display_name": "csci599-a3-chatgpt-signin-rejected",
+   "id": "6914448755442556414",
+   "state": "created 2026-11-19 about 05:41Z, enabled",
+   "filter": "resource.type=\"cloud_run_instance\" AND resource.labels.instance_name=\"csci599-a3\" AND jsonPayload.kind=\"model_call\" AND jsonPayload.target=\"cloud\" AND jsonPayload.statusCode=401",
+   "meaning": "every cloud call that the ChatGPT backend rejected with HTTP 401 (src/a3_router/service.py _auth_rejected logs a failed model_call line)",
+   "notification_rate_limit_s": 3600,
+   "auto_close_s": 1800,
+   "notification_channel": "existing email channel 'MyEmail' (address not recorded here)",
+   "labels": {
+    "app": "csci599-a3"
+   }
+  },
+  {
+   "kind": "alert policy (log match)",
+   "display_name": "csci599-a3-google-oauth-refused",
+   "id": "10225528250035515780",
+   "state": "created 2026-11-19 about 05:41Z, enabled",
+   "filter": "resource.type=\"cloud_run_instance\" AND resource.labels.instance_name=\"csci599-a3\" AND jsonPayload.component=\"a3-broker\" AND jsonPayload.event=\"call\" AND jsonPayload.ok=false AND (jsonPayload.code=\"unauthorized\" OR jsonPayload.code=\"no_token\")",
+   "meaning": "a broker call refused because Google rejected the token (400, 401 or 403 from the token service: code unauthorized) or no token is loaded (code no_token); the watcher's reads every 5 minutes make such a call within minutes",
+   "notification_rate_limit_s": 3600,
+   "auto_close_s": 1800,
+   "notification_channel": "existing email channel 'MyEmail' (address not recorded here)",
+   "labels": {
+    "app": "csci599-a3"
+   }
+  }
+ ],
+ "verification": {
+  "checked_utc": "2026-11-19T05:41:59Z",
+  "filters": "both filters ran in gcloud logging read over the previous 30 days: valid, 0 matching entries",
+  "traffic": "the broker logged 18 calls in the 15 minutes before, all ok, so the Google filter sees fresh calls",
+  "policies": "read back: 3 A3 policies, each enabled with 1 notification channel; the two log policies have a 3600 s notification rate limit",
+  "not_tested": "no real sign-in failure was caused; the alerts are checked by their filters only"
+ },
+ "cost": "log-match alert conditions are billed like other alert conditions, stated to the owner as small (not checked against the current price page)",
+ "removal": "after regrades close: delete both policies with the other A3 alerts"
+}

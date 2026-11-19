@@ -1,0 +1,72 @@
+{
+ "schema": "a3-monitoring-setup-v1",
+ "title": "Health alerts by email for the deployed agent during grading",
+ "written_utc": "2026-11-19T05:25:12Z",
+ "authority": "owner decision: planning/prompts/2026-11-19T051131Z-owner-approves-health-alerts-by-email.md",
+ "operation_class": "external health probes that call /health only and never create a chat turn (AGENTS.md, allowed operation 3); no change to the image, the code or the instance configuration",
+ "resources": [
+  {
+   "kind": "uptime check",
+   "display_name": "csci599-a3-health",
+   "id": "csci599-a3-health-PM1B62B1uwk",
+   "state": "existing, unchanged",
+   "target": "GET https://<instance-host>/health",
+   "period_s": 60,
+   "timeout_s": 10,
+   "pass_rule": "HTTP 2xx",
+   "checker_regions": "all six default regions"
+  },
+  {
+   "kind": "uptime check",
+   "display_name": "csci599-a3-health-deps",
+   "id": "csci599-a3-health-deps-Vrd1qXg2EX8",
+   "state": "created 2026-11-19 about 05:12Z",
+   "target": "GET https://<instance-host>/health",
+   "period_s": 300,
+   "timeout_s": 10,
+   "pass_rule": "HTTP 2xx and the body does not match the regex (NOT_MATCHES_REGEX)",
+   "regex": "\"failing\"\\s*:\\s*\\[[^\\]]*\"(cloud_signin|cloud_model|google|telegram|bucket|snapshot|secrets)\"|\"chat\"\\s*:\\s*\\{\\s*\"available\"\\s*:\\s*false",
+   "meaning": "fails when cloud_signin, cloud_model, google, telegram, bucket, snapshot or secrets is listed as failing, or chat.available is false; local_model and tailscale (laptop off) and cloud_fallback (never built) are ignored",
+   "labels": {
+    "app": "csci599-a3"
+   }
+  },
+  {
+   "kind": "alert policy",
+   "display_name": "csci599-a3-health-alerts",
+   "id": "18315503664846564996",
+   "state": "created 2026-11-19 about 05:12Z, enabled",
+   "combiner": "OR",
+   "conditions": [
+    {
+     "name": "A3 /health unreachable for 5 minutes",
+     "check": "csci599-a3-health-PM1B62B1uwk",
+     "rule": "more than 1 checker region failing (REDUCE_COUNT_FALSE > 1, 60 s alignment) for 300 s"
+    },
+    {
+     "name": "A3 dependency failing or chat unavailable for 10 minutes",
+     "check": "csci599-a3-health-deps-Vrd1qXg2EX8",
+     "rule": "more than 1 checker region failing (REDUCE_COUNT_FALSE > 1, 300 s alignment) for 600 s"
+    }
+   ],
+   "notification_channel": "existing email channel 'MyEmail' of the project (address not recorded here)",
+   "auto_close_s": 1800,
+   "documentation": "steps for the owner: read /health, sign in to ChatGPT again for cloud_signin, start the instance again if the platform stopped it; never redeploy",
+   "labels": {
+    "app": "csci599-a3"
+   }
+  }
+ ],
+ "verification": {
+  "checked_utc": "2026-11-19T05:24:34Z",
+  "existing_check": "check_passed over the 25 minutes before: 884 passed, 0 failed, in all six regions",
+  "new_check": "first results arrived about 12 minutes after creation: 72 passed, 0 failed, latest point 05:24:20Z",
+  "policy": "read back with 2 conditions, 1 notification channel, enabled"
+ },
+ "cost": "uptime-check runs stay inside the free monthly allowance; alerting is billed per condition, stated to the owner as on the order of USD 1.50 per condition per month (not checked against the current price page)",
+ "removal": "after regrades close: delete the alert policy and the uptime check csci599-a3-health-deps; the MyEmail channel stays",
+ "limits": [
+  "No failure was induced, so no alert email was sent as a test; the email path is the project's existing channel.",
+  "The content check depends on the /health body layout of the frozen build (JSON keys failing and chat.available)."
+ ]
+}
