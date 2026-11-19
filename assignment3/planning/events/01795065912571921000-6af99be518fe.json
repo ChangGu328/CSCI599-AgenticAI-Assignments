@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/evidence/post-submission-health-alerts-20261119.json",
+      "sha256": "edfe26b732e19130da67b43190ada38d12d809c2de4229696c78f4ab8b341962"
+    }
+  ],
+  "git_commit": "6de3c7c1a1558b92f489480b4b0dc48f7d9ec397",
+  "id": "01795065912571921000-6af99be518fe",
+  "kind": "verification",
+  "schema_version": 1,
+  "summary": "Health alerts created and verified: content uptime check and alert policy emailing the existing channel; both checks passing",
+  "timestamp_utc": "2026-11-19T05:25:12.571933+00:00"
+}

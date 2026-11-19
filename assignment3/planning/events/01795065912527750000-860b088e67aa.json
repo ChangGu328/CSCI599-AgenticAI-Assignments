@@ -1,0 +1,15 @@
+{
+  "details": {},
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-19T051131Z-owner-approves-health-alerts-by-email.md",
+      "sha256": "189a9d48d004ddb0dc623fff9a945630e0945867834d0201c4ac5c09202a324b"
+    }
+  ],
+  "git_commit": "6de3c7c1a1558b92f489480b4b0dc48f7d9ec397",
+  "id": "01795065912527750000-860b088e67aa",
+  "kind": "prompt",
+  "schema_version": 1,
+  "summary": "Owner approves health alerts by email for the deployed agent during grading",
+  "timestamp_utc": "2026-11-19T05:25:12.527766+00:00"
+}
