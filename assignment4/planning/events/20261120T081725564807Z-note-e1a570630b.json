@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-design-gate-review-20261120b.json",
+      "sha256": "31c8be837205535ae82beee250539b1e7af97bb3ea454170419276bbae81deb9"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "42bd36237a88b57b9a4757684804609f52a0a0dc"
+  },
+  "id": "20261120T081725564807Z-note-e1a570630b",
+  "kind": "note",
+  "previous": [
+    "20261120T081725467391Z-note-b0c7b87e37"
+  ],
+  "recorded_at_utc": "2026-11-20T08:17:25.564807Z",
+  "schema": "a4-ledger/1",
+  "seal": "e213b2557ef2fbb40fddbb8dc373a047daf6f0985424fbd58bc4015db96d816f",
+  "summary": "Independent re-review of T-OBJ-01 with the first axes addendum: failed on the clause that names the lesson for each value shared with Assignment 3 (two shared values without a lesson); the addendum is being revised"
+}

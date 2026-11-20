@@ -1,0 +1,124 @@
+{
+ "recorded_at_utc": "2026-11-20T08:17:15Z",
+ "recorded_by": "coordinator, after review of the draft of the evidence-addenda agent (fix round of pull request 68)",
+ "schema": "a4-ai-tool-inventory-addendum/1",
+ "drafted_at_utc": "2026-11-20T06:46:35Z",
+ "drafted_by": "a model agent (Claude Opus 5.5) of the pull request 68 fix workflow, read-only toward the repository; the coordinating agent reviews this draft and sets recorded_at_utc when it records it",
+ "amends": [
+  {
+   "path": "planning/evidence/m0-ai-tool-inventory-20261119.json",
+   "sha256": "145292998f5131d84a0bc3b4773a7cffd902ef99e000157d1241fa86df46efb4"
+  }
+ ],
+ "purpose": "Corrections to the M0 inventory of AI tools and models, found by the pre-merge review of pull request 68 (finding ai-inventory-gaps) and reproduced against the records at revision ea8100e. The inventory file is immutable; this file corrects it, and the AI-tools section of PROCESS_LOG.md is built from both files (ADR 0017, item 12; checks T-LOG-04, T-LOG-07 and T-LOG-09).",
+ "corrections": [
+  {
+   "id": "C1",
+   "subject": "First use of Claude Code with Claude Fable 5.2 (entries[0].first_used_utc and entries[0].first_use_basis)",
+   "recorded_value": "first_used_utc 2026-11-19T07:09:19Z, on the basis that the work started minutes before the first prompt record and 'no earlier record exists'",
+   "corrected_value": {
+    "first_used_utc": "2026-11-19T06:57:05Z",
+    "first_used_qualifier": "at the latest; the exact start of use was not captured",
+    "first_use_basis": "The capture note of the first prompt record states that the owner's message opened the session and arrived before 2026-11-19T06:57:05Z, the first clock reading taken in the session. The coding agent took that reading, so the tool was in use by then."
+   },
+   "reason": "An earlier recorded time exists: the capture note of the very prompt record the inventory cites names the clock reading of 06:57:05Z, 12 minutes 14 seconds before 07:09:19Z. No other tracked record holds an earlier time: the first ledger event is at 12:00:25Z and the first commit, bbc7420, at 12:01:24Z.",
+   "sources": [
+    {
+     "path": "planning/prompts/2026-11-19T070919Z-start-a4-read-handout-plan-first.md",
+     "sha256": "561f0ecbbb53cce50955e39dc458e832bbbf9e68e79a7cbfc4ae0754b3aa2e70",
+     "lines": "7-9",
+     "statement": "capture note: the message arrived before 2026-11-19T06:57:05Z, the first clock reading taken in the session; the exact receive time was not captured"
+    },
+    {
+     "path": "planning/evidence/m0-ai-tool-inventory-20261119.json",
+     "sha256": "145292998f5131d84a0bc3b4773a7cffd902ef99e000157d1241fa86df46efb4",
+     "lines": "9-10",
+     "statement": "the recorded first use and its basis"
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "subject": "A model that the records say was used and the inventory does not list: the model that writes the page digests of the web fetch tool (fields not_listed and how_subagents_count)",
+   "recorded_value": "not_listed: 'No other AI tool or model was used for Assignment 4 up to this file.' how_subagents_count: the agents that Claude Code starts run on the model in use at the time.",
+   "corrected_value": {
+    "added_entry": {
+     "tool": "the web fetch tool built into Claude Code, the coding agent in the Code tab of the Claude desktop application",
+     "model": "not identified in any record; version unknown",
+     "model_basis": "The records say only that the tool returns a model-written digest of each page. The tool's own description, read in this session on 2026-11-20, says that it converts the page to markdown and answers the agent's prompt against it using a small fast model; it does not name the model, and its description at the time of the M0 research was not recorded.",
+     "first_used_utc": "2026-11-19T07:59:11Z",
+     "first_used_qualifier": "at the latest",
+     "first_use_basis": "m0-verified-facts-20261119.json, recorded at 07:59:11Z, defines partly_verified as read through a summarising fetch or inferred from source code. Of its 25 partly_verified facts, 23 cite pages that are not code files (documentation, pricing, forum and blog pages; the other 2 cite Python files), so by the record's own definition those 23 were read through the summarising fetch.",
+     "last_recorded_use_utc": "2026-11-19T19:58:46Z",
+     "last_recorded_use_basis": "m0-design-gate-20261119.json (recorded at 19:58:46Z) is the last record that states use of the fetch tool. m0-pr67-review-and-merge-20261120.json cites pages of docs.github.com without naming the tool that read them.",
+     "commits": [],
+     "used_for": "Digests of the public web pages read by the four research agents of m0-verified-facts-20261119.json and by the six design-gate neighbour searches of m0-design-gate-20261119.json (four on Claude Fable 5.2, two on Claude Opus 5.5). The agents worked from the digests, not from the raw pages; no code and no record text was written by this tool directly."
+    },
+    "not_listed": "Tools that are not AI tools (gitleaks, ruff, mypy, uv, Git, poppler pdftotext) are named in the instructions and the ledger, not here. Up to this file, the AI tools and models used for Assignment 4 are the two entries of the M0 inventory, with the first use of the first entry corrected by C1, and the added entry of C2.",
+    "how_subagents_count": "The agents that Claude Code starts (workflow agents, reviewers, researchers) run on the model in use at the time. A tool built into Claude Code that calls a model of its own, such as the web fetch tool, is listed with that model, named where known."
+   },
+   "reason": "The records state that a model wrote the page digests the research agents read, and the tool describes that model as a small fast model, separate from the agent's model. The inventory names only the agent models and counts only agents, so its sentence 'No other AI tool or model was used' is not supported by the records. The M0 probe for T-LOG-09 matched only the names 'Claude Code' and 'Claude <family> <version>', so an unnamed model could not register there.",
+   "sources": [
+    {
+     "path": "planning/evidence/m0-design-gate-20261119.json",
+     "sha256": "38301dd0104576b5ac8d698c94919f3f80964f8881f75586d16b0dd494134cd3",
+     "lines": "6, 12-16, 216, 219, 442, 675, 1115, 1353",
+     "statement": "method line 6: pages were read through a fetch tool that returns a model-written digest of each page, not its raw text; lines 12-16 name only Claude Fable 5.2 and Claude Opus 5.5; the limits of five of the six researchers repeat it (planning 216 and 219, approvals 442, retrieval 675, A2A 1115, domain 1353)"
+    },
+    {
+     "path": "planning/evidence/m0-design-gate-20261119.md",
+     "sha256": "fb5765ceda9c71df1257119908d3361ccd811e6152ced92a554ec0451088c868",
+     "lines": "10",
+     "statement": "the same method sentence"
+    },
+    {
+     "path": "planning/evidence/m0-verified-facts-20261119.json",
+     "sha256": "cb7847cf896f5804c3309432ef160f948d7add0534b8d6899b58629fd4e49cfc",
+     "lines": "4; for example status lines 498, 554, 694, 799, 820, 827 and 1198",
+     "statement": "method: partly_verified means read through a summarising fetch or inferred from source code; 23 of the 25 partly_verified facts cite pages that are not code files, among them the listed facts, which cite pricing pages, a free-tier page and a forum thread"
+    },
+    {
+     "path": "planning/evidence/m0-design-gate-review-20261120.json",
+     "sha256": "910b580e2c537eae08a4b6729477953ece0f964ff2fc39f1ee266c74771f5e89",
+     "lines": "234",
+     "statement": "the independent reviewer quotes the method sentence about the fetch tool and states that it could check no URL (no network)"
+    },
+    {
+     "path": "planning/evidence/m0-ai-tool-inventory-20261119.json",
+     "sha256": "145292998f5131d84a0bc3b4773a7cffd902ef99e000157d1241fa86df46efb4",
+     "lines": "33-34",
+     "statement": "the not_listed and how_subagents_count fields this correction replaces"
+    }
+   ]
+  }
+ ],
+ "open_questions": [
+  "The identity and version of the digest model can come only from the tool's documentation or the application's settings, read by the owner; no repository record holds it. Until then the entry names no model.",
+  "The design-gate researchers cite 'a search summary' at lines 444, 451, 897 and 900 of m0-design-gate-20261119.json. No record says what produced it. The web search tool describes its output as result blocks with titles and URLs. If a model wrote those summaries, they belong to an entry of their own.",
+  "m0-pr67-review-and-merge-20261120.json cites docs.github.com pages without naming the tool that read them. If the fetch tool read them, its use continued into the work unit of 2026-11-20.",
+  "The release version of Claude Code is not recorded in any file."
+ ],
+ "names_seen_not_used": [
+  {
+   "name": "Claude Opus 4.8",
+   "where": "planning/prompts/2026-11-20T010307Z-keep-scope-every-day-and-process-log-template.md, line 33",
+   "why_no_entry": "It stands inside the printed attribution example of the quoted process-log template; it was not used."
+  },
+  {
+   "name": "gpt-5.6-sol",
+   "where": "planning/evidence/m0-design-gate-review-20261120.json, line 224",
+   "why_no_entry": "The reviewer names it as the model of the Assignment 1 application, from that README; it was not used for Assignment 4."
+  },
+  {
+   "name": "other model and product names (for example ChatGPT, Codex, Gemini, Llama, Claude Haiku 5.5)",
+   "where": "m0-verified-facts-20261119.json, ADR 0006, m0-concept-panel-20261119.json, m0-package-review-20261119.json, m0-test-plan-review-20261119.json, m0-design-gate-20261119.json",
+   "why_no_entry": "Candidate model routes of the application or products compared in research; no record says they were used to build Assignment 4 and no commit trailer names them."
+  }
+ ],
+ "checked_and_unchanged": [
+  "Commit trailers of the 15 commits on origin/main..a4/m0-planning that touch assignment4/ at ea8100e: Claude Fable 5.2 on bbc7420, 2b36921 and f8b4f63; Claude Opus 5.5 on the 12 later commits. Commit 5463021 on a4/ci-workflow-and-root-pointers carries Claude Opus 5.5. Both models are in the M0 inventory, with first commits that match.",
+  "Prompt records: ten files. The only AI tool they name is Claude Code with its model command (2026-11-19T180308Z, the switch to Claude Opus 5.5); translations from Chinese were made by the coordinating agent.",
+  "Review records: m0-package-review-20261119.json (language-model agents, recorded at 11:59:46Z, in the Claude Fable 5.2 period), m0-test-plan-review-20261119.json (a first attempt on Claude Fable 5.2 that returned nothing, then authors on Claude Opus 5.5), m0-design-gate-review-20261120.json (Claude Opus 5.5, no network), m0-assignment3-design-facts-20261119.json (Claude Opus 5.5), m0-pr67-review-and-merge-20261120.json and m0-pr68-review-and-ci-20261120.json (workflows of Claude Opus 5.5 agents). All are covered by the two existing entries.",
+  "Last use of Claude Fable 5.2 (18:02:18Z) and the model switch match the prompt record 2026-11-19T180308Z and the models field of the design-gate record."
+ ]
+}

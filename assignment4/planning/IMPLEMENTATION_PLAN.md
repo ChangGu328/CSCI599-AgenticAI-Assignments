@@ -797,13 +797,14 @@ Decisions (each has a decision record with the risks). State on 2026-11-20
 was known; what each of them still needs from the owner is listed there. ADR
 0018 accepted ADR 0001 and ADR 0016, ADR 0019 records the due time, and in ADR
 0020 the owner narrowed no scope because of the due date, which the agent
-reads as keeping the application (option A). Every decision that this table
-marks as needed before the M0 exit is taken. The column "Needed before" keeps
+reads as keeping the application (option A). ADR 0023 and ADR 0024 answer the
+late rule and the question of newer course documents. Every decision that
+this table marks as needed before the M0 exit is taken. The column "Needed before" keeps
 the milestone by which each decision had to be made.
 
 | Decision | Record | Needed before |
 | --- | --- | --- |
-| Due date, time, time zone, late rule, any new course document | ADR 0011 | First answer; M0 exit |
+| Due date, time, time zone, late rule, any new course document | ADR 0011; answered by ADR 0019, 0023 and 0024 | First answer; M0 exit |
 | Accept or change the application | ADR 0003 | M0 exit |
 | Accept the claim list, the claim rule and the cut order | ADR 0004 | M0 exit |
 | Accept the architecture and the single PostgreSQL store | ADR 0005, 0007 | M0 exit |

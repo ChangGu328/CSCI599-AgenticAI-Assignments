@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-package-review-dispositions-20261120.json",
+      "sha256": "85cfe942b01549b768cb381cb9bf5ee7ee74630aeb967c3e5aa32f962e40d347"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "42bd36237a88b57b9a4757684804609f52a0a0dc"
+  },
+  "id": "20261120T092431141766Z-change-c6e12e926d",
+  "kind": "change",
+  "previous": [
+    "20261120T092431048793Z-note-68f2a04570"
+  ],
+  "recorded_at_utc": "2026-11-20T09:24:31.141766Z",
+  "schema": "a4-ledger/1",
+  "seal": "5a3f47929e86522ec8cd4576776fd2b570f0e806b1b93a3448e27c4693118f52",
+  "summary": "Dispositions of the 32 items the package review carried to the completion of M0: 26 resolved, 1 carried forward (ENGI-2, checks at M3 and M6), 5 not adopted with reasons"
+}

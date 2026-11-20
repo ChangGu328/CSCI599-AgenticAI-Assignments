@@ -1,8 +1,8 @@
 # Submission Checklist
 
 Status: written 2026-11-19 in M0, before anything is built. Section 1 holds
-the answers recorded so far: rows 1.1, 1.3 and 1.4 are answered, except the
-late rule and any new course document of row 1.1, and row 1.2 is open.
+the answers recorded so far: rows 1.1, 1.3 and 1.4 are answered, and row 1.2
+is open.
 Nothing in Sections 2 to 8 is done. The list follows decision record 0016
 (what the submission archive contains), which the owner adopted (decision
 record 0018). The due time is 2026-12-10 23:59 PT (decision record 0019): the
@@ -18,7 +18,7 @@ who does each one.
 
 | # | Fact | Why it is needed | Serves |
 | --- | --- | --- | --- |
-| 1.1 | Due date, time and time zone from the course calendar, the late rule, and any course document published after the handout | Given on 2026-11-20 (UTC): Dec 10, 2026 11:59 PM PT (decision record 0019). The late rule and any new course document were not stated; the due time is treated as hard | SUB-04 |
+| 1.1 | Due date, time and time zone from the course calendar, the late rule, and any course document published after the handout | Given on 2026-11-20 (UTC): Dec 10, 2026 11:59 PM PT (decision record 0019); no late submission and no grace period (decision record 0023); no course document is newer than the handout (decision record 0024) | SUB-04 |
 | 1.2 | What the upload page accepts: the number of files, the size limit, the accepted types, whether a comment field exists | Decides whether the video is a file or a link and whether the slides, the report and the process log can be attached next to the archive | SUB-03, VID-03 |
 | 1.3 | The "Academic Integrity template" that the handout names for the process log | Found 2026-11-20 (UTC): the owner quoted the template of the earlier assignments, five numbered sections (template record `planning/evidence/m0-academic-integrity-template-20261120.json`, ADR 0021); its headings are the heading test of the log | LOG-05 |
 | 1.4 | The submission is individual | A team changes who writes which log and what is shared (decision record 0013) | LOG-02, LOG-04 |

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-third-party-names-review-20261120.md",
+      "sha256": "d1ecd7908c697bf68dfac9ce93694f06c9d4b56e9931f6272dab54d4fbd9d23d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "42bd36237a88b57b9a4757684804609f52a0a0dc"
+  },
+  "id": "20261120T081725467391Z-note-b0c7b87e37",
+  "kind": "note",
+  "previous": [
+    "20261120T081725370221Z-note-b54e6375fa"
+  ],
+  "recorded_at_utc": "2026-11-20T08:17:25.467391Z",
+  "schema": "a4-ledger/1",
+  "seal": "2ad86e49fda170b5ccf97312640e950d585fb274e615ff882683c09ec7552847",
+  "summary": "Third-party names review: 48 citation hits of 29 names, masked; a recommended reading of the personal-data rule awaits the owner's decision"
+}

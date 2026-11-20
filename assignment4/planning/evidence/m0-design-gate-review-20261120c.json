@@ -1,0 +1,138 @@
+{
+  "schema": "a4-review-verdict/1",
+  "check": "T-OBJ-01",
+  "reviewer": "independent model agent (Claude Opus 5.5), ADR 0012",
+  "recorded_at_utc": "2026-11-20T09:21:35Z",
+  "source_commit": "42bd36237a88b57b9a4757684804609f52a0a0dc",
+  "pass_condition": "5 of 5 features list a sample URL and a structural difference, ADR 0005's four samples included; the axes table spans A1 to A3, names the lesson for each value shared with A3, and gives per T-OBJ-03 measure the A3 value and a planned A4 value at least as high; verdicts: tutorial-follow no (5 of 5), A3 continuation no.",
+  "packet": [
+    {
+      "path": "Assignment_4_Description.pdf (course handout, outside the repository; text extracted with pdftotext -layout)",
+      "sha256": "193df9fd4ce3f9132c7169af63f93d978237d52f09c8d3e457bd976254612108",
+      "part": "whole handout, 13 pages"
+    },
+    {
+      "path": "assignment4/planning/evidence/m0-design-gate-20261119.md (commit 42bd362)",
+      "sha256": "fb5765ceda9c71df1257119908d3361ccd811e6152ced92a554ec0451088c868",
+      "part": "whole file"
+    },
+    {
+      "path": "assignment4/planning/evidence/m0-design-gate-20261119.json (commit 42bd362)",
+      "sha256": "38301dd0104576b5ac8d698c94919f3f80964f8881f75586d16b0dd494134cd3",
+      "part": "topics, skeptic, dispositions, summary"
+    },
+    {
+      "path": "assignment4/planning/evidence/m0-design-gate-addendum-20261120.md (commit 42bd362)",
+      "sha256": "1bbf5434300bc24692cf65e591e7de7a5e1852a34882d2e994ba477bb7c53995",
+      "part": "whole file (first M0 addendum)"
+    },
+    {
+      "path": "scratchpad wave3/axes-revise-1/m0-design-gate-axes-addendum-20261120.md (unrecorded draft, the axes addendum judged here)",
+      "sha256": "5b8ce0486849c0a64a1c1b7b2f9c01adeab33d4a3d2e8ed192a09504a52f9b4a",
+      "part": "whole file; hash taken before and after the review, unchanged"
+    },
+    {
+      "path": "assignment4/planning/evidence/m0-assignment3-design-facts-20261119.json (commit 42bd362)",
+      "sha256": "e7162bce1562060b9330aae9aaa3b8fd545f7551e0eae2c964ce41c52e6b024c",
+      "part": "facts E3-01 to E3-79 and complexity_measures"
+    },
+    {
+      "path": "assignment4/planning/IMPLEMENTATION_PLAN.md (commit 42bd362)",
+      "sha256": "b746931aa168d0a87f2c25a2b6416a5800e2bfcb00426402092a041198fafb62",
+      "part": "Section 7 only (lines 502 to 574)"
+    },
+    {
+      "path": "assignment4/planning/decisions/0003-application-accounts-payable-exception-desk.md (commit 42bd362)",
+      "sha256": "6c4db4c45514fa96642fc1f1ee121945c451222b039c582e3fc4604eaaf8664b",
+      "part": "whole file"
+    },
+    {
+      "path": "assignment4/planning/decisions/0004-claimed-advanced-features-and-the-claim-rule.md (commit 42bd362)",
+      "sha256": "7a0e265254ea366ef7a88b4c38bb6805d6b742f597d582b7544ca5825b610a03",
+      "part": "whole file"
+    },
+    {
+      "path": "assignment4/planning/decisions/0005-architecture-services-frameworks-and-boundaries.md (commit 42bd362)",
+      "sha256": "473551dad818adc7eeca323912e5d457b994438c463824d18a752fd01dda8be8",
+      "part": "whole file"
+    },
+    {
+      "path": "assignment1/README.md (git show 42bd362)",
+      "sha256": "99f45f9e0fe81c10a5d57e687f9ad45de042d34a8bf8baaefacf571efe87b2b1",
+      "part": "whole file"
+    },
+    {
+      "path": "assignment2/README.md (git show 42bd362)",
+      "sha256": "e6ecba5c087da728b853483fa8bf664b202f9d6cf255f1ddfa9b40e5c03e0837",
+      "part": "whole file, searched"
+    },
+    {
+      "path": "assignment3/README.md (git show 42bd362)",
+      "sha256": "29c442cf5e90e37de9968895ce2862b06c453bb141d90a5e47f5e1dffc08fc90",
+      "part": "sections cited by facts E3R-01 to E3R-20, plus searches"
+    },
+    {
+      "path": "assignment4/planning/TEST_PLAN.md (commit 42bd362)",
+      "sha256": "0948e3e6d0c4f8812c6afba3488949aded94a0a22873a41c83125723fe2a4a5b",
+      "part": "check definition, read first: header, rules, rows T-OBJ-01 and T-OBJ-03 (the four measures)"
+    },
+    {
+      "path": "assignment4/planning/decisions/0012-review-intensity.md (commit 42bd362)",
+      "sha256": "4a47fdcfeb650d3d5e871d12202d7d3f02cdb49d4cf3502589098ed88b4d18ed",
+      "part": "check definition, read first"
+    }
+  ],
+  "withheld": [
+    "assignment4/planning/evidence/m0-concept-panel-20261119.json (the concept panel): not opened",
+    "everything under the scratchpad fix68/ directory (pre-merge review findings and shared rules): not opened",
+    "everything under the scratchpad wave3/ directory other than the axes addendum, including axes-revise-1/earlier, earlier-tree, src and tools, which were seen only as directory names: not opened",
+    "every earlier review or verdict of T-OBJ-01: assignment4/planning/evidence/m0-design-gate-review-20261120.json and any file named m0-design-gate-review-* (also the untracked m0-design-gate-review-20261120b.json of the working tree): not opened",
+    "drafting notes: none opened",
+    "Repository files were read from an archive export of commit 42bd362 and with git show; nothing in the repository checkout was edited, committed or pushed."
+  ],
+  "clauses": [
+    {
+      "clause": "5 of 5 features list a sample URL and a structural difference",
+      "passes": true,
+      "evidence": "Record JSON, topics planning, approvals, retrieval, memory and a2a, which are the five features of ADR 0004's claim list (four firm, A2A gated): each lists 9 neighbours, and a script found all 45 with an https URL, fetched true and a non-empty structural_differences list. Nearest per feature, with its count of listed differences: planning, LangGraph Plan-and-Execute tutorial (https://github.com/langchain-ai/langgraph/blob/23961cff61a42b52525f3b20b4094d8d2fba1744/docs/docs/tutorials/plan-and-execute/plan-and-execute.ipynb), 7 (typed closed-vocabulary steps, code postconditions against the ledger, replan only after a failed check, one typed ledger operation per step instead of a ReAct sub-agent, a verify-case node, stored plan versions, a revision budget that escalates); approvals, LangGraph Accounts Payable Workflow with HITL Approval (https://invoicedataextraction.com/blog/langgraph-ap-workflow-hitl-approval), 7 (payment only in gate, commit-first order, decision of record as a row, packet rendered from the ledger, no automatic route, signed-in approver, a different upstream graph); retrieval, Build a custom RAG agent with LangGraph (https://docs.langchain.com/oss/python/langgraph/agentic-rag), 6; memory, agents-from-scratch (https://github.com/langchain-ai/agents-from-scratch), 7; A2A, purchasing-concierge codelab (https://codelabs.developers.google.com/intro-a2a-purchasing-concierge), 8. The Markdown record shows the same neighbour tables with URLs and the design moves that keep a structural distance for each feature."
+    },
+    {
+      "clause": "ADR 0005's four samples included",
+      "passes": true,
+      "evidence": "ADR 0005 (paragraph on design rules) names 'the LangGraph plan-and-execute and retrieval notebooks, the A2A purchasing-concierge codelab and expense sample'. All four are neighbours in the record JSON with a URL and listed differences: the plan-and-execute notebook is planning neighbour 1 (very close, 7 differences); the retrieval notebooks are retrieval neighbour 3, the Self-RAG, CRAG and Adaptive RAG notebooks at https://github.com/langchain-ai/langgraph/tree/main/examples/rag (close, 5), with the agentic RAG tutorial as neighbour 1 (close, 6); the purchasing-concierge codelab is A2A neighbour 1 (very close, 8); the expense sample is A2A neighbour 5, https://github.com/a2aproject/a2a-samples/tree/main/samples/python/agents/adk_expense_reimbursement (close, 4), and domain neighbour 7 (related, 5). The first addendum's Section 1 maps the four; the axes addendum's Section 7 item 10 restates the expense row, and its restatement matches those 4 and 5 listed differences."
+    },
+    {
+      "clause": "the axes table spans A1 to A3",
+      "passes": true,
+      "evidence": "Axes addendum Section 3 replaces the record's table for this check: 19 axes with the same names and the same verdicts as the record's table (14 differ, 5 do not; compared by script), with columns for Assignments 1, 2 and 3 and the A4 plan. None of the 57 earlier cells is empty or contains 'not recorded' (a script confirmed the record's table had 14, 7 and 4 cells starting 'Not recorded' for A1, A2 and A3, as the addendum says). The cells cite E1-01 to E1-12 and E2-01 to E2-11 (read from the A1 and A2 READMEs), E3-01 to E3-79 (facts file) and E3R-01 to E3R-20 (A3 README). I found all 20 E3R facts in assignment3/README.md (for example E3R-02: /health with buildId, bootId and ten dependency entries, degraded with cloud_fallback failing, HTTP 503 for chat without a server key; E3R-11: run-now body at most 1024 bytes, Origin refused, 10 s per request, 16 KiB on loopback; E3R-12: 95 s total deadline, never above 100 s, enforced by a watchdog) and spot-checked E1 and E2 in the A1 and A2 READMEs (A1: InMemorySaver lost on scale to zero, restart or after 30 idle minutes, credentials by --set-env-vars rather than Secret Manager, four-case suites; A2: 711 PEPs in Chroma, Firestore TTL of 30 days, 1 to 3 instances with a startup probe, an uptime check requiring ok, 120 turns per hour per client and a USD 5.00 cap per instance); all matched."
+    },
+    {
+      "clause": "names the lesson for each value shared with A3",
+      "passes": true,
+      "evidence": "Section 3's last column gives the shared-value identifiers of each axis, and Section 4 names, for each of S-01 to S-50, the A3 and A4 sides, the lesson the reuse carries and what A4 changes. A script found 50 rows with sequential identifiers, no empty lesson or change cell, every identifier listed in the axes table under an axis that matches its Section 4 axis, and 36 identifiers under axes that differ, as Section 7 item 5 states. The five axes that do not differ carry lessons: Cloud Run S-12; human approval S-25 to S-28; long-term memory S-29 to S-31; scheduled work S-32, which corrects the first addendum's lesson because a vendor reply that a tick brings back is read by the reader model; development process S-33 to S-35, S-46 and S-47. The A3 side of every row cites the facts file or the A3 README, and I found each cited statement there (for example S-25, E3-03: SHA-256 of recipients, subject and body, good for one send; S-29, E3-25: taint gate on the memory tool; S-37, E3R-10: recipient allowlist checked at filing and again at send). Completeness probe: each of the 23 A3 measures listed in E3-46 maps to an S row or has no A4 counterpart in the packet (privacy routing, the Hermes security baseline, the send-path static scan; the non-root user is N-01, which the A4 side of the packet does not state). The two values the addendum marks as shared with A2 only, a trace shown in the interface and schema checks on every tool call, have no match in the A3 README ('trace' and 'schema' occur 0 times) or in the facts file. I found no value shared with A3 that lacks a lesson."
+    },
+    {
+      "clause": "gives per T-OBJ-03 measure the A3 value and a planned A4 value at least as high",
+      "passes": true,
+      "evidence": "First addendum Section 2, read with axes addendum Section 8. Deployed services with their own identity: A3 1, one Cloud Run instance running seven processes in one container (E3-69 to E3-71), against A4 3, desk, gate and counterparty, each with its own service account. Agents with their own model loop: A3 1, the Hermes gateway and its model, the routing proxy having none (E3-72, E3-74), against A4 2 with A2A and 1 if A2A is cut, which equals A3 (ADR 0005 table: desk and counterparty run a model; ADR 0004 fallback: a plain authenticated service). Guardrail layers with a removal test: A3 3 (facts file, complexity_measures) against A4 10. Distinct tasks in the result of record: A3 123, 26 grader tasks plus 97 sealed (E3-76, E3-78), against A4 150, 120 sealed tasks plus 30 sealed two-session sequences (plan Section 7: '120 plus 30 distinct tasks against Assignment 3's 123'). The A3 values equal those of T-OBJ-03 (1, 1, 3, 123) and each planned A4 value is at least as high. The refreshed axes table holds the same values in its cells (rows Number of services, Multi-agent shape, Safety mechanism, Evaluation method). Section 8 notes that the facts file names measure 1 'services in the deployed topology' with the value of seven processes, so the definition has to stand next to the figures wherever they are compared."
+    },
+    {
+      "clause": "verdicts: tutorial-follow no (5 of 5)",
+      "passes": true,
+      "evidence": "My verdicts, on the plan as the record, ADR 0003 to 0005, plan Section 7 and the two addenda state it (nothing is built). Planning: no. Its loop outline is the plan-and-execute tutorial with a verifier, but the planned structure is not: typed closed-vocabulary steps run by a deterministic dispatcher, postconditions checked in code against the ledger, a replan only from a recorded mismatch, a verify-case gate before decide, versioned plans, a re-check after a vendor wait, and a parked case instead of a forced answer. HITL: no. interrupt() and Command(resume=...) are the canonical calls the handout names; the effect is committed by gate, which runs no model, together with the decision and an outbox row in one transaction before desk resumes; the decision of record is a row under a guarded update; the packet is rendered from ledger rows and bound to a hash; the requester is refused; no route pays without a controller's click. RAG: no. The decide, fetch, evaluate loop is what the handout prescribes; evidence needs and the gap list are computed by code, a need counts as covered only through a code verifier of span, version hash, validity on the invoice date and supersession, and second rounds follow registry pointers. Memory: no. The record kinds and the two-session proof are standard; trusted rows are inserted only by gate in the decision transaction with a reference to the decision or ledger event, desk inserts unverified claims only, the change is part of the packet hash, supersession is deterministic, and recall gives the planner typed references from an own relational schema. A2A: no, narrowly. Protocol surface and topology are the samples' own; the send is a typed plan step with the vendor chosen by code, input-required is answered by code from ledger facts, the message id is written before the send with recovery by GetTask and no second send, tokens are per vendor and bound to its tasks, inbound frames are read into closed types, personas are adversarial and scored on ledger state, and no A2A party can pay. Result: tutorial-follow no for 5 of 5 features; the application as a whole (domain topic) is not a sample's shape either. The record's skeptic reached the same verdict only narrowly; these verdicts hold only if the build keeps the named mechanisms, which the comparisons and identifier scans at the M3 to M8 exits and in M12 check."
+    },
+    {
+      "clause": "A3 continuation no",
+      "passes": true,
+      "evidence": "My verdict: no. The handout caps an extension, rebadge or continuation of the A3 personal assistant and lets architectural lessons (memory shape, safety patterns, deployment discipline) carry forward. On the refreshed table A4 differs from A3 on 14 of 19 axes: an accounts-payable exception desk for a company with a clerk, a controller and an auditor instead of a personal assistant for one owner; LangGraph and a2a-sdk instead of Hermes; three Cloud Run services with database grants instead of one instance with seven processes in one container; Cloud SQL instead of a container disk snapshotted to a bucket; server-rendered pages and A2A instead of Telegram, mail and a chat page; typed ledger operations instead of mail, calendar and web tools; and planning, retrieval and A2A, none of which A3 had. None of A3's six claimed features is claimed and A3's hybrid routing is not claimed (ADR 0003, ADR 0004). The 50 shared values are carried as lessons, each with what changes (axes addendum Section 4); the closest overlap, the approval pattern (S-02, S-25 to S-28), keeps A3's no-model, content-bound approval but places it in a separate service whose database commits the decision, the payment and an outbox row in one transaction, for a different action and a different approver. The record states that no code is carried (ADR 0002, as the record cites it)."
+    }
+  ],
+  "passes": true,
+  "problems": [
+    "Non-blocking, process. The axes addendum judged here is an unrecorded draft (scratchpad wave3/axes-revise-1/m0-design-gate-axes-addendum-20261120.md, SHA-256 5b8ce0486849c0a64a1c1b7b2f9c01adeab33d4a3d2e8ed192a09504a52f9b4a). Its lines 3 to 7 say that the coordinating agent replaces that draft line when it records the file, and lines 25 to 27 say that it is not yet reviewed. This verdict covers that content only; a recorded copy that differs in more than those draft and review-status lines is not covered and needs a new review.",
+    "Non-blocking, later check. The T-OBJ-20 row at commit 42bd362 counts the shared values 'S-01 to S-35 (35 of 35)' of planning/evidence/m0-design-gate-axes-addendum-20261120.md, while this addendum numbers them S-01 to S-50; the addendum says so itself (Section 8). That row has to follow before M12 under the test plan's rules for changing a row. It is not part of T-OBJ-01.",
+    "Non-blocking, accuracy. First addendum Section 1, row 'A2A purchasing-concierge codelab', column 'Structural difference stated in the record', says 'write-before-send with message-id deduplication'. The record states that the message id is written in the same transaction as the intent to send and that recovery is by GetTask with no second send, but it states no deduplication (a search for 'dedup' in the record finds only an unrelated memory neighbour). The axes addendum's Section 7 item 10 corrects only the expense-sample row of that table. Clause 2 still passes on the record's own entries for the codelab (8 listed differences).",
+    "Non-blocking, presentation. The per-measure comparison of T-OBJ-03 exists as a table only in the first addendum's Section 2. The refreshed axes table gives each A3 value and a planned A4 value only inside its cells and states neither the totals 123 and 150 nor the value 1 if A2A is cut. I judged the clause on the record with both addenda, which the T-OBJ-01 method gives the reviewer; Section 8 of the axes addendum points to the first addendum for this clause.",
+    "Non-blocking, scope of evidence. A4-side statements of the axes addendum cite plan sections other than 7, ADR 0006 to ADR 0027, AGENTS.md and facts E-01 to E-22, all outside the T-OBJ-01 packet, and the lesson examples of S-16, S-35 and S-47 rest on E-15, E-08 (owner notes, not re-verified) and E-07. I checked these only for consistency with the record, the first addendum and plan Section 7, as the addendum's Section 9 asks, and found no contradiction; their own accuracy is not verified here."
+  ]
+}

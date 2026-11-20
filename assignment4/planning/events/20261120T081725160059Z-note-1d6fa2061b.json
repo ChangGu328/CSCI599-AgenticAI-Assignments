@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-ai-tool-inventory-addendum-20261120.json",
+      "sha256": "17789fa988e0ffc7685825d4b88c344ef243b0ced7013398d16bff0b629c8215"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "42bd36237a88b57b9a4757684804609f52a0a0dc"
+  },
+  "id": "20261120T081725160059Z-note-1d6fa2061b",
+  "kind": "note",
+  "previous": [
+    "20261120T081354033511Z-decision-bf6a09c65d"
+  ],
+  "recorded_at_utc": "2026-11-20T08:17:25.160059Z",
+  "schema": "a4-ledger/1",
+  "seal": "ebc9de7c48a4297b0aceba27d5f70b53b48b0076d4d66b2afa87b3a0e0e00434",
+  "summary": "AI-tool inventory addendum: the first use of Fable 5.2 corrected from its prompt record, and the unnamed model that writes the fetch tool's page digests added (finding ai-inventory-gaps)"
+}

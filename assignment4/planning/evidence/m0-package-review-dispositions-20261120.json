@@ -1,0 +1,514 @@
+{
+ "schema": "a4-carryover-disposition/1",
+ "source": {
+  "path": "planning/evidence/m0-package-review-20261119.json",
+  "sha256": "c5eba9839ba79009747f51adeee62e5f9ff64a7d749da7e52bb59bd2fbce11d8"
+ },
+ "head": "42bd362",
+ "method": [
+  "Read planning/evidence/m0-package-review-20261119.json in full (SHA-256 c5eba9839ba79009747f51adeee62e5f9ff64a7d749da7e52bb59bd2fbce11d8, the digest pinned by ledger event 20261119T120027493648Z-change-70004cd032; the file is unchanged at 42bd362) and listed the carried items by script: every finding whose resolution names the completion of M0 and every verifier problem whose follow_up does. The phrase 'carried to the completion of M0' occurs 32 times: 24 findings (23 resolved in part, CODE-12 carried whole) and the 8 problems of the tool verifier.",
+  "Item ids: a finding keeps its review id. VP-NN is the 1-based position of a problem in problems_reported_by_the_verifiers; VP-11 to VP-18 are the eight problems of the tool verifier (one skeptic of the pull request 68 review numbered them 10 to 17 from zero).",
+  "Carried parts: for a finding resolved in part the record says only that the parts the coordinator did not decide are carried. The parts are taken from parts_not_done_in_the_fix_passes (entry 4 for the documents, entries 6 to 17 for the tool, entry 1 for the register; entries counted from 1) and from the residuals of the independent verification. The record cuts long fields at a fixed length with '[...]' (55 problem, 53 requested_fix, 13 verification evidence and 6 what_remains fields, 2 reasons, 1 verifier problem), and entry 4 breaks off after 'guardrail and report l'. Its full text and the untruncated requested fixes were read from the working files of the package-review session (the coordinator's resolution notes and the outputs of its two fix passes): scratch files outside the repository, not evidence. An item says where it relies on them.",
+  "History: a first pass at head ea8100e found 16 items resolved, 4 moot (an accepted decision record made the change unnecessary) and 12 carried forward, and proposed the open actions OA-01 to OA-17. The coordinator decided them as agent decisions under the owner's instruction to fix the findings of the pull request 68 review before the merge (prompt record planning/prompts/2026-11-20T062031Z-owner-chooses-fix-pr68-findings-then-merge.md): adopted OA-02 to OA-11 (OA-09 in a code part and a documentation part, OA-11 together with the residual url-pattern-quadratic of the pull request 68 review), OA-14 to OA-16 and part 2 of OA-17; not adopted OA-12, OA-13 and part 1 of OA-17; OA-01 is carried out by this record and its recording. The decisions were taken in a scratch specification outside the repository; ADR 0025 records the ledger changes and, in item 9, names this record as the place of the reasons for what was not adopted, and ADR 0026 records the test-plan and plan changes. Two fix waves made the changes, and commit 42bd362 holds them.",
+  "Verification at 42bd362: every citation was read in a git archive export of commit 42bd362 (assignment4/ only), so file and line numbers are those of 42bd362; decision records 0001 to 0022 are unchanged since ea8100e. In that export, with Python 3.13.7 and gitleaks 8.30.1: the full suite ran 228 tests, OK, with A4_REQUIRE_SECRET_SCANNER=1; workflow.py check passed 11 of 11 rules (182 files scanned); trace reported 240 requirements (32 exempt by decision, 27 informational), 314 checks, traceability complete. Tool behaviour was also probed on scratch copies outside the repository, a plain copy and a Git copy with probe commits: deletion of the newest committed event under check and check --base, an uncommitted newest event, check --record on a clean tree, the three ledger-writing commands with a root that has no planning/milestones.json, an unlistable directory in a plain copy and in a Git work tree, a status write into a read-only directory, a leftover status temporary file, malformed exit-check rows at completion, evidence that is a living file or misspelled, URL shapes under secret_rule_names and under gitleaks with the repository configuration (samples assembled at run time, values never printed), a Keynote file name, an identifier that names an earlier assignment, and an unknown option written in AGENTS.md. Nothing was written to the repository and no ledger command ran against it.",
+  "Dispositions at 42bd362: resolved means the carried part is done (file and line in 42bd362, or the commit, and how); carried-forward means it is still open and assigned to a later milestone with the TEST_PLAN.md check that covers it; not-adopted means the requested change was deliberately not made, for the reason stated: a coordinator decision on an open action (OA-12, OA-13), or an accepted decision record that makes the change unnecessary (the first pass called this moot). The where field labels each part. An item is carried-forward if any part is still open. Otherwise, for the 12 items the first pass carried forward, it is not-adopted when every part still open at ea8100e was declined, and resolved when at least one of those parts was adopted and done. The 20 items the first pass settled at ea8100e keep that disposition, re-verified at 42bd362, with moot written not-adopted; a later optional change (OA-15 for ENGI-5, OA-16 for ENGI-6) is named in where. Ledger-tool behaviour has no TEST_PLAN.md check by design: the tool is outside the requirement register and, by ADR 0016 as adopted by ADR 0018, outside the submission archive; its checks are the tests under tests/.",
+  "Differences from the pull request 68 review item: the carried list matches it (24 findings, being all of CODE-12 and the undecided parts of 23 others, and 8 verifier problems). Its phrase 'lists 17 undecided parts' overstates: parts_not_done_in_the_fix_passes has 17 entries of work not done in the two fix passes; entry 4 names undecided parts of 13 findings in 12 groups, entries 7 to 17 name what the tool task list left out, entry 6 is an implementation note, and entries 1, 5 and 12 concern findings the record marks resolved (the register parts of HAND-2, CONS-6 and CONS-14; the capture time of ADR 0014; CODE-7). At ea8100e those were done except two additions of CODE-7, which stay outside the carried list; at 42bd362 one of the two is done and the other is not adopted (OA-17). The record was also stale when it was pinned: commit bbc7420, which added it, already held the fixes for VP-11 to VP-18 and for parts of CODE-4, CODE-5, CODE-6 and CODE-12, and the record's own follow_up fields give outcomes for ENGI-3, ENGI-5 and, under CODE-1, for VP-11 and VP-12.",
+  "open_actions keep the first pass's proposal (change) and recommendation, and add decision (adopted, adopted in part, not adopted) and outcome (where the change is at 42bd362, the reason it was not adopted, or what remains). required_before_m0_close true means that before M0 is completed again the change is made or this record states why it is not adopted; false marks an optional improvement. At 42bd362 every required action is settled except OA-01, the coordinator's step of storing and recording this record."
+ ],
+ "counts": {
+  "carried_items": 32,
+  "carried_findings": 24,
+  "carried_findings_resolved_in_part": 23,
+  "carried_findings_carried_whole": 1,
+  "carried_verifier_problems": 8,
+  "occurrences_of_the_carry_phrase": 32,
+  "dispositions": {
+   "resolved": 26,
+   "carried-forward": 1,
+   "not-adopted": 5
+  },
+  "findings_by_disposition": {
+   "resolved": 18,
+   "carried-forward": 1,
+   "not-adopted": 5
+  },
+  "verifier_problems_by_disposition": {
+   "resolved": 8,
+   "carried-forward": 0,
+   "not-adopted": 0
+  },
+  "open_actions": 17,
+  "open_actions_required_before_m0_close": 14,
+  "open_actions_by_decision": {
+   "adopted": 14,
+   "adopted in part": 1,
+   "not adopted": 2
+  },
+  "open_actions_open_at_head": 1
+ },
+ "items": [
+  {
+   "id": "ENGI-1",
+   "kind": "finding",
+   "carried_part": "Undecided (entry 4): an owner-hour budget, and an early start of the spikes that need owner lead time (NVIDIA key, cloud approval). Verification residuals (what_remains): no slack line; no rule for a window of about 17 to 20 working days; the fallback's own day need not stated.",
+   "disposition": "resolved",
+   "where": "Owner-hour budget: resolved (OA-03; ADR 0026 item 5, planning/decisions/0026-test-plan-rules-corrected-after-the-pr68-review.md:47-51): planning/IMPLEMENTATION_PLAN.md:848-875 adds the table 'Owner time (agent estimates)' with one row per owner action of plan Section 14 for M1, M3, M10, M11 and M12 (16 rows, 17 hours in total), need-by dates taken from the plan dates of Sections 11.4 and 11.5, and what is not counted. Early start of the spikes that need owner lead time: resolved by ADR 0019 item 7 (planning/decisions/0019-due-date-recorded-budget-replanned-fallback-rule.md:59-63: the model keys and the cost go-ahead for M1 by 2026-11-21 are owner inputs on the critical path), and the table sets 2026-11-21 for those actions (planning/IMPLEMENTATION_PLAN.md:856-858). Slack line: resolved, planning/IMPLEMENTATION_PLAN.md:710 ('There is no slack.'). Window rule and fallback day need: not adopted, made unnecessary by ADR 0019 items 3 to 6 (planning/decisions/0019-due-date-recorded-budget-replanned-fallback-rule.md:32-58) and ADR 0020 items 3 to 5 (planning/decisions/0020-owner-keeps-scope-and-counts-every-day.md:30-41), confirmed by the owner in ADR 0028 (planning/decisions/0028-owner-confirms-m1-m2-parallel-and-calendar-margins.md:20-23): the due time is known, the fallback rule was applied, and the desk was kept (option A).",
+   "reasoning": "The one part still open at ea8100e, the owner-hour budget, is now in the plan. Its hours are agent estimates and its need-by dates are plan dates, so both move with the schedule. ADR 0019 (planning/decisions/0019-due-date-recorded-budget-replanned-fallback-rule.md:82-85) and ADR 0020 (planning/decisions/0020-owner-keeps-scope-and-counts-every-day.md:66-71) name owner availability and owner inputs as the bottleneck of a schedule with no slack, which is what the table makes visible."
+  },
+  {
+   "id": "ENGI-2",
+   "kind": "finding",
+   "carried_part": "Undecided (entry 4): a barrier-synchronized double-submit test of about 200 pairs, and a record of what a second resume on a thread with no pending interrupt does. Verification residuals: which service retries undelivered outbox rows; the wait and resume of the payment-run route are not described; the double submit keeps 20 trials without a barrier.",
+   "disposition": "carried-forward",
+   "where": "Barrier-synchronized pairs: resolved (OA-04; ADR 0026 item 4, planning/decisions/0026-test-plan-rules-corrected-after-the-pr68-review.md:40-46): T-GATE-11 (planning/TEST_PLAN.md:482, M1) and T-HITL-07 (planning/TEST_PLAN.md:204, M6) add 200 double submits whose two submissions a barrier releases together, each of the 200 ending with exactly 1 decision and 1 payment, mirrored in risk row A-2 (planning/IMPLEMENTATION_PLAN.md:784). Second resume: resolved (OA-04): T-GATE-11 adds, after a completed resume, a second Command(resume=...) with the same request id, as an outbox redelivery sends it, which writes 0 rows and makes 0 model calls, with what LangGraph did recorded; also in A-2. Outbox tick: resolved, planning/IMPLEMENTATION_PLAN.md:372-375 (the scheduler ticks gate, which sends undelivered outbox rows again, so delivery is at least once; verifier problem 2). Wait and resume of the payment-run route: carried forward to M3; the plan still describes the route only at planning/IMPLEMENTATION_PLAN.md:161-163 and planning/IMPLEMENTATION_PLAN.md:355-356. T-DEP-09 (planning/TEST_PLAN.md:272, M3) and T-GATE-33 (planning/TEST_PLAN.md:494, M3) require exactly 1 payment row and a finalized case after the controller clicks the payment-run form, T-GATE-12 (planning/TEST_PLAN.md:483, M3) fixes the node names of the graph, and T-HITL-03 (planning/TEST_PLAN.md:200, M6) requires 0 payments without a controller decision on that route.",
+   "reasoning": "The seam itself is decided (planning/IMPLEMENTATION_PLAN.md:360-380), and both test strengthenings entered the test plan before either check has run, as rule 2 of the test plan allows. One residual of the independent verification stays open by design: how the payment-run route waits for the controller's click and resumes the case is written when the M3 skeleton fixes the graph, and three checks fail if it is wrong."
+  },
+  {
+   "id": "ENGI-3",
+   "kind": "finding",
+   "carried_part": "Undecided (entry 4, part c): one case inside one Cloud Run request under the timeout, a client disconnect in the middle of a run with recovery by the tick, and a named local tick driver for Compose, the harness and the rehearsal.",
+   "disposition": "resolved",
+   "where": "planning/IMPLEMENTATION_PLAN.md:791 (assumption A-9: one run segment of a case finishes inside one request under the Cloud Run timeout, and a case orphaned by a client disconnect or an instance replacement is picked up by the next tick; gate 20 of 20 segments and every killed case resumed), checked by T-DEP-03 (planning/TEST_PLAN.md:266, M3 thin-slice gate); planning/IMPLEMENTATION_PLAN.md:382-383 (a small tick driver calls the same tick endpoints under Docker Compose, in the harness and in the video rehearsal), used by T-GATE-38 (planning/TEST_PLAN.md:499, M3).",
+   "reasoning": "The record's own follow_up for ENGI-3 states these additions. A-9 gates a run segment rather than a whole case, because durable waits (vendor, approval) split a case into segments; the hazard of the finding, a run that outlives its request or is orphaned by a disconnect, is what A-9 and T-DEP-03 test. The check runs at M3; the planning part that was carried is done."
+  },
+  {
+   "id": "ENGI-4",
+   "kind": "finding",
+   "carried_part": "Undecided (entry 4): a separate database for the vendor records, a cold-start threshold, and minimum instances for the recording. Verification residual: the A-4 gate ends 'cold start measured', with no threshold and on a throwaway image.",
+   "disposition": "resolved",
+   "where": "Cold-start threshold and minimum instances: resolved (OA-05; ADR 0026 item 4, planning/decisions/0026-test-plan-rules-corrected-after-the-pr68-review.md:40-46): T-GATE-82 (planning/TEST_PLAN.md:520, M10) passes only if either one of the 20 runs starts after the services have been idle longer than their scale-to-zero time and its first approval click is answered within a limit recorded beforehand from the T-DEP-01 measurement, or the deploy record sets the minimum instances of desk and gate to 1 for the recording window and reports that cost; the second option costs money and needs the owner's go-ahead under the cost rule before use. Risk row A-4 (planning/IMPLEMENTATION_PLAN.md:786) now ends 'cold start measured and recorded as the input of the M10 recording rule (T-GATE-82)', measured by T-DEP-01 (planning/TEST_PLAN.md:264, M1). This gives the recording rule of ADR 0007 (planning/decisions/0007-deployment-topology-and-persistence.md:103-104) a check. Separate database for the vendor records: not adopted, ADR 0005 Decision (planning/decisions/0005-architecture-services-frameworks-and-boundaries.md:20, 'Three services and one database'), accepted by ADR 0015 (planning/decisions/0015-owner-adopts-the-recommended-plan.md:8); the vendor side keeps its own schema and role (planning/IMPLEMENTATION_PLAN.md:385-398), checked by T-A2A-10 (planning/TEST_PLAN.md:227, M7), T-SAFE-23 (planning/TEST_PLAN.md:305, M7) and T-GATE-35 (planning/TEST_PLAN.md:496, M3).",
+   "reasoning": "The owner adopted one database with per-role schemas, so a second database is not planned. The recording rule of ADR 0007 had no mechanism and no check; T-GATE-82 now names both options and lets M10 choose, and the option with minimum instances waits for the owner's cost go-ahead."
+  },
+  {
+   "id": "ENGI-5",
+   "kind": "finding",
+   "carried_part": "Undecided (entry 4): wall-clock gates for A-3 and A-7. The other residuals of the verification (A-3 needs schemas and cases from M2; the thin agent is undefined) are closed by the record's follow_up.",
+   "disposition": "resolved",
+   "where": "A-7: planning/IMPLEMENTATION_PLAN.md:789 (the M11 campaign with its reruns projected to finish within 2 days at the measured sustained request rate) and T-GATE-51 (planning/TEST_PLAN.md:505, M3). A-3: T-LLM-01 (planning/TEST_PLAN.md:255, M1) records p95 latency and sustained requests per minute per candidate and pins as primary only a route whose rate is at or above a threshold logged before the bake-off; since 42bd362 risk row A-3 (planning/IMPLEMENTATION_PLAN.md:785) states the same condition (OA-15, optional; ADR 0026 item 5). The latency against the request timeout is gated by T-DEP-03 (planning/TEST_PLAN.md:266, M3). Follow_up parts: planning/IMPLEMENTATION_PLAN.md:785 (spike prompts written against draft tool schemas) and planning/IMPLEMENTATION_PLAN.md:787 (the thin agent defined).",
+   "reasoning": "Both wall-clock concerns have a numeric condition in a check, and the plan's A-3 row no longer reads weaker than T-LLM-01."
+  },
+  {
+   "id": "ENGI-6",
+   "kind": "finding",
+   "carried_part": "Undecided (entry 4): evaluation volume and a Compose-only fallback topology in the cut list (the requested fix also named optional evidence and the rubric weight each cut protects). Verification residuals: 'optional vendor personas' is undefined; a stale day-8 trigger and an A-7 conflict.",
+   "disposition": "not-adopted",
+   "where": "Cut-list additions (evaluation volume, a Compose-only fallback topology, optional evidence, the rubric weight each cut protects): not adopted. ADR 0020 items 1 and 7 (planning/decisions/0020-owner-keeps-scope-and-counts-every-day.md:25 and planning/decisions/0020-owner-keeps-scope-and-counts-every-day.md:45-51) make every cut a new owner decision in a new record, proposed by the agent with its risk at a report point, and ADR 0004 (planning/decisions/0004-claimed-advanced-features-and-the-claim-rule.md:80-81, accepted by ADR 0015) never cuts the size of the sealed test set before the gated feature; planning/decisions/0004-claimed-advanced-features-and-the-claim-rule.md:106-111 name the criteria that cuts 2 and 3 put at risk. Verification residuals: resolved. Personas: planning/IMPLEMENTATION_PLAN.md:768-771 (OA-16, optional; ADR 0026 item 5): which of the three vendor personas of Section 4.5 (planning/IMPLEMENTATION_PLAN.md:297) the second cut would remove is named by the cut record that ADR 0020 item 7 requires. Day-10 trigger: planning/decisions/0004-claimed-advanced-features-and-the-claim-rule.md:114-116 (verifier problem 1). A-7: planning/IMPLEMENTATION_PLAN.md:789 (verifier problem 5).",
+   "reasoning": "The carried change, a longer pre-written cut list, was not made: after ADR 0020 no cut is taken from a list, each is an owner decision with its risk stated when it is proposed, and ADR 0004 already rules out an evaluation-volume cut before A2A. The undefined optional personas now have a rule, and the two stale statements were corrected during the package review."
+  },
+  {
+   "id": "ENGI-7",
+   "kind": "finding",
+   "carried_part": "Undecided (entry 4): a rule for evaluation runs ended by an infrastructure failure (rate limit, timeout, fallback fired), and the image architecture (sealed runs on an Apple Silicon Compose stack against x86-64 Cloud Run).",
+   "disposition": "resolved",
+   "where": "Infrastructure-failure rule: resolved (OA-06; ADR 0026 items 4 and 5, planning/decisions/0026-test-plan-rules-corrected-after-the-pr68-review.md:40-51): planning/IMPLEMENTATION_PLAN.md:560-566 (a task run ended by a rate limit after the bounded retries, a timeout or a provider error counts as a failure of that task in its pass and is reported by failure kind; a run completed on the fallback route is scored on its outcome and counted as a fallback run; no run is repeated except under the fix rule of Section 11.5; the rule holds for every reported evaluation run, the M10 dress rehearsal included), and T-GATE-55 (planning/TEST_PLAN.md:509, M11) requires the analysis-plan record to state it. Image architecture: resolved by the result-of-record rule: the three sealed passes run on the release candidate in its deployed topology (planning/IMPLEMENTATION_PLAN.md:520-525 and planning/IMPLEMENTATION_PLAN.md:734-738; planning/milestones.json, M11 exit line 2), results from any other build are flagged (planning/IMPLEMENTATION_PLAN.md:567-569), and an image that Cloud Run cannot run fails T-GATE-33 (planning/TEST_PLAN.md:494) and T-DEP-13 (planning/TEST_PLAN.md:276) at M3.",
+   "reasoning": "The counted-as-failure rule was chosen over a recorded-rerun rule: it cannot be bent after the fact and needs no cap. It exists before the first counted run, the M10 dress rehearsal, and before unsealing."
+  },
+  {
+   "id": "ENGI-11",
+   "kind": "finding",
+   "carried_part": "Undecided (entry 4): packaging of the embedding model against the no-network rule of the workflow (ADR 0006 item 4 says embeddings work in a credential-free test job; ADR 0009 forbids network use in the workflow).",
+   "disposition": "resolved",
+   "where": "Packaging: resolved (OA-07; ADR 0026 items 4 and 5, planning/decisions/0026-test-plan-rules-corrected-after-the-pr68-review.md:40-51): planning/IMPLEMENTATION_PLAN.md:580-582 (the embedding weights are pinned by SHA-256 and shipped inside the desk image, nothing is downloaded at run time, and offline tests use a labelled deterministic test embedder) and T-GATE-14 (planning/TEST_PLAN.md:485, M3: the weights load from the pinned file in the desk image with no network access, and the weights digest equals the SHA-256 pin of plan Section 8). Offline half: ADR 0009 item 4 (planning/decisions/0009-continuous-integration-for-assignment-4.md:38-40, accepted by ADR 0015) makes a test that needs the network a local live check, and T-GATE-05 (planning/TEST_PLAN.md:480, M1) requires the offline checks to pass in a clean export with network access disabled.",
+   "reasoning": "Retrieval is reproducible in the release archive and the offline checks stay offline. The digest condition in the pass condition of T-GATE-14 goes beyond the first pass's proposal (a method change only); ADR 0026 item 4 adopts it."
+  },
+  {
+   "id": "ENGI-12",
+   "kind": "finding",
+   "carried_part": "Undecided (entry 4): an integration branch with a stated merge order, a standing per-milestone approval for pushes and pull requests, and a reset procedure for development checkpoints.",
+   "disposition": "not-adopted",
+   "where": "Integration branch with a stated merge order: not adopted. ADR 0001 Decision item 5 (planning/decisions/0001-workflow-of-earlier-assignments-carried-as-process.md:48-49), adopted by ADR 0018 (planning/decisions/0018-owner-adopts-adr-0001-and-adr-0016.md:7 and planning/decisions/0018-owner-adopts-adr-0001-and-adr-0016.md:29), keeps a fresh branch per milestone from origin/main with merge commits only; parallel work follows planning/IMPLEMENTATION_PLAN.md:683-698 (Section 11.3), and ADR 0017 item 11 with T-GATE-97 (planning/TEST_PLAN.md:532, M9) reruns the cross-feature checks on the merged build. Standing per-milestone approval: not adopted; the same item keeps the owner's word before every push, pull request and merge, and AGENTS.md:342-343 lets the owner authorize an exact action in the current conversation, as the owner did for the M0 pushes and pull requests (prompt record planning/prompts/2026-11-20T011707Z-owner-approves-m0-push-and-pull-requests.md). Reset procedure for development checkpoints: not adopted; ADR 0005 consequence (d) (planning/decisions/0005-architecture-services-frameworks-and-boundaries.md:119-122) fixes the node names with the M3 skeleton, and T-GATE-12 (planning/TEST_PLAN.md:483, M3) fails on a planted rename.",
+   "reasoning": "The adopted process (ADR 0001 through ADR 0018) chose branches from origin/main and per-action approval, so an integration branch and a standing approval are not part of the plan; the integration risk is carried by T-GATE-97. The checkpoint hazard the finding names, a renamed or removed node breaking paused development threads, is designed out by the fixed node names and T-GATE-12."
+  },
+  {
+   "id": "HAND-4",
+   "kind": "finding",
+   "carried_part": "Undecided (entry 4, tail read from the untruncated fix-pass output): a lint that every guardrail named in the README map, the slides and the report is a code symbol with a removal test. The instructor question was decided as a recommended owner action and is not carried.",
+   "disposition": "resolved",
+   "where": "T-SRC-12 (planning/TEST_PLAN.md:374, M12: every Guardrail row names the symbol that its removal test removes, never a prompt) and T-SAFE-14 (planning/TEST_PLAN.md:296, M12: nothing named a guardrail in the map, the report or the slides is a prompt rule, a comment or a marking of untrusted text); T-ADV-15 (planning/TEST_PLAN.md:325, M12) fails when prompt hardening is called a guardrail. Instructor question: planning/IMPLEMENTATION_PLAN.md:831-832, with its owner time at planning/IMPLEMENTATION_PLAN.md:859.",
+   "reasoning": "The test plan holds the requested lint as two script checks at M12. The instructor question was decided as a recommended owner action and is not carried."
+  },
+  {
+   "id": "HAND-5",
+   "kind": "finding",
+   "carried_part": "Undecided (entry 4, tail read from the untruncated fix-pass output): a report lint requiring at least three attacks whose mitigation is a code change or a named control, none deferred. The other parts (round 1 per surface; one list of locations; what remains if A2A is cut) were done.",
+   "disposition": "resolved",
+   "where": "T-ADV-17 (planning/TEST_PLAN.md:327, M12: at least 3 qualifying attacks, the deferral category excluded), T-ADV-15 (planning/TEST_PLAN.md:325, M12: every non-deferred mitigation names a file and symbol that resolve) and GV-02 (planning/TEST_PLAN.md:539, M12); round-1 records: T-ADV-14 (planning/TEST_PLAN.md:324, M9).",
+   "reasoning": "The lint exists as checks, and the hard cap on Evaluation and Results is gated at M12."
+  },
+  {
+   "id": "HAND-7",
+   "kind": "finding",
+   "carried_part": "Undecided (entry 4, tail read from the untruncated fix-pass output): PROCESS_LOG.md uploaded as its own Brightspace item as well as at the archive root. The template part is settled by ADR 0021 and check T-GATE-03.",
+   "disposition": "resolved",
+   "where": "ADR 0018 Decision table, row 0016 (planning/decisions/0018-owner-adopts-adr-0001-and-adr-0016.md:30; owner decision): the slides, the report and the process log are uploaded as their own files when the upload page allows it; planning/SUBMISSION_CHECKLIST.md:36 (row 2.5); T-SUB-01 (planning/TEST_PLAN.md:450, M12).",
+   "reasoning": "The upload rule is decided and checked. The template part is settled by ADR 0021 and check T-GATE-03."
+  },
+  {
+   "id": "HAND-14",
+   "kind": "finding",
+   "carried_part": "Register parts left to the coordinator's regenerated register (entry 1): split ADV-03 in two and MEM-01 in three; give the narration and captions their own video rows; replace 'scripted' in ADV-07; give FEAT-09 and GRD-07 one kind; retire restatements or say in the header that they are kept; explain 38 against 40 out-of-scope rows.",
+   "disposition": "resolved",
+   "where": "FEAT-09 and GRD-07: resolved (OA-08; ADR 0026 item 5): the Requirement cell of GRD-07 (planning/REQUIREMENTS.md:442) now ends 'It restates FEAT-09, which carries the obligation and its checks; informational here.', kind info; FEAT-09 (planning/REQUIREMENTS.md:111, kind rubric) keeps its check T-FEAT-01 (planning/TEST_PLAN.md:150, M11); the counts stay 240 rows, 32 out of scope and 27 informational (planning/REQUIREMENTS.md:48). Done before ea8100e: ADV-03 and ADV-04 (planning/REQUIREMENTS.md:266-267); MEM-01 to MEM-03 (planning/REQUIREMENTS.md:117-119); VID-12 and VID-13 with surface demo video (planning/REQUIREMENTS.md:354-355), checked by T-VID-11 (planning/TEST_PLAN.md:397) and T-VID-12 (planning/TEST_PLAN.md:398); ADV-08 reads 'replayed from stored model output' (planning/REQUIREMENTS.md:271); the header explains restatements per surface and the two informational rows (planning/REQUIREMENTS.md:17-21).",
+   "reasoning": "Every register part is done. The one cosmetic part left at ea8100e is settled by a note that keeps the kind info, so trace and the counts are unchanged."
+  },
+  {
+   "id": "CONS-8",
+   "kind": "finding",
+   "carried_part": "Undecided (entry 4, tail read from the untruncated fix-pass output): retitling the AGENTS.md section 'Owner priorities' to 'Working priorities'. The origin table in ADR 0001 and the corrected status of ADR 0011 were done before the records were sealed, and the 'proposed' label on the local-checks merge rule became unnecessary when ADR 0009 was accepted.",
+   "disposition": "not-adopted",
+   "where": "Retitle the AGENTS.md section 'Owner priorities' to 'Working priorities': not adopted. ADR 0018 (planning/decisions/0018-owner-adopts-adr-0001-and-adr-0016.md:23-29; owner decision) adopts ADR 0001 with its origin table (planning/decisions/0001-workflow-of-earlier-assignments-carried-as-process.md:76-82): the four standing priorities are read as reconfirmed and the three agent proposals are adopted, so the title is accurate; AGENTS.md:71-76 states the origin and the adoption. Done before the records were sealed: the origin table and the corrected status of ADR 0011 (planning/decisions/0011-due-date-grace-days-and-full-marks-priority.md:6-11); the 'proposed' label on the local-checks merge rule became unnecessary when ADR 0015 accepted ADR 0009 (planning/decisions/0015-owner-adopts-the-recommended-plan.md:8; AGENTS.md:348-355).",
+   "reasoning": "The retitle was asked because the section mixed owner statements with agent proposals. After the owner adopted them (ADR 0018) the title is accurate, and the origin of each priority stays traceable in ADR 0001."
+  },
+  {
+   "id": "CODE-2",
+   "kind": "finding",
+   "carried_part": "Not in the tool task list (entry 8): an option check --rev <commit> on the export code path, for the exact-head check before a merge.",
+   "disposition": "not-adopted",
+   "where": "Option check --rev <commit>: not adopted; scripts/workflow.py:2545-2557 define --record, --no-record, --staged and --base only. ADR 0009 item 2 (planning/decisions/0009-continuous-integration-for-assignment-4.md:31-35, accepted by ADR 0015) runs the tests, check and trace in a clean git archive export on every pull request, and AGENTS.md:344-355 requires the checks to pass on the exact head before every merge, run locally until the workflow is on main; planning/evidence/m0-delivery-20261120.json records such a clean-export run of an earlier head. The rest of CODE-2, check --staged on the whole index, is in place (AGENTS.md:395-398).",
+   "reasoning": "The option was a convenience for a check that the adopted process performs with git archive. A caveat outside the item: the workflow file on main (commit 5463021, merged through pull request 67 under ADR 0022) checks out without a ref, so on a pull request it judges the merged tree, which equals the exact head only while the assignment4/ tree of main is contained in the branch; at the local main ref main has not changed assignment4/ since pull request 68 forked. The local clean export of the exact head stays the evidence that AGENTS.md:344-347 asks for."
+  },
+  {
+   "id": "CODE-3",
+   "kind": "finding",
+   "carried_part": "Tool fix pass (entries 6 and 7): the requested fix compared the ledger with HEAD locally and with the merge base with origin/main for a pull request; only HEAD was built. Limits: the newest event is not protected outside Git or before it is committed, and a commit that itself deletes the newest committed event passes.",
+   "disposition": "resolved",
+   "where": "Base comparison: resolved (OA-09 in its code and documentation parts; ADR 0025 item 7, planning/decisions/0025-ledger-and-check-hardened-after-the-pr68-review.md:52-56): check --base <revision> also compares the ledger with the merge base of HEAD and the revision (scripts/workflow.py:2142-2162; scripts/workflow.py:1672-1706, base added at scripts/workflow.py:1687-1689; option at scripts/workflow.py:2552-2557; command at scripts/workflow.py:2364-2414); the push gate runs it against origin/main (AGENTS.md:440-458, command at AGENTS.md:451), documented at AGENTS.md:247-257 and AGENTS.md:399-403 and planning/README.md:164-170; tests tests/test_workflow.py:1561, 1580, 1590, 1613 and 1631. Probe on a scratch Git copy of 42bd362: after a commit that deletes the newest committed event, check passes 11 of 11 and exits 0, and check --base <the earlier commit> exits 1 with 'the event committed at the base ... was deleted'. Limits: the newest event outside Git or before it is committed stays unprotected, as AGENTS.md:251-253 and planning/README.md:166-169 state and as tests/test_workflow.py:339 pins; probe: an event recorded and then deleted before any commit leaves check and check --base HEAD at 11 of 11.",
+   "reasoning": "The requested comparison is built, and the push gate closes the case the deletion rule is written for, a commit that removes a failed run, on every branch before it reaches main. Comparing with the merge base rather than with origin/main itself keeps events that parallel pull requests merged after the fork from reading as deletions (ADR 0025 item 7). An event that was never committed exists nowhere else, so that limit cannot be checked; the documents state it."
+  },
+  {
+   "id": "CODE-4",
+   "kind": "finding",
+   "carried_part": "Tool fix pass (entry 9): (b) a completed milestone whose dependency was reopened is still accepted; (c) completion does not require trace to pass; (d) the exit strings of milestones.json are tested for presence only; and a waiver needs only an existing decision record.",
+   "disposition": "resolved",
+   "where": "(b) scripts/workflow.py:1968-2005 (rule_milestones takes the latest state of each milestone along the chain of previous, scripts/workflow.py:1977-1984, and judges the dependencies of every completed milestone on every check, scripts/workflow.py:1986-1994); tests tests/test_workflow.py:754 and 1015. (c) scripts/workflow.py:2467-2471 (completion refused while trace reports a gap); test tests/test_workflow.py:746. Waiver: scripts/workflow.py:1923-1927 (a waiver needs a decision record whose effective state is accepted); test tests/test_workflow.py:734. (d) not adopted: the change table of ADR 0001 (planning/decisions/0001-workflow-of-earlier-assignments-carried-as-process.md:66, accepted by ADR 0018) keeps the milestone of each check in the test plan and the prose exit lines unread by the tool, as planning/MILESTONES.md:5-10 states.",
+   "reasoning": "Three parts were fixed in commit bbc7420, the commit that also added the record that still calls them carried; part (d) is a design choice the owner adopted. The tests cited pass in the suite at 42bd362."
+  },
+  {
+   "id": "CODE-5",
+   "kind": "finding",
+   "carried_part": "Tool fix pass (entry 10): plan_checks still ignores a plan row with an unrecognized id, so milestone --status complete does not notice it unless trace is run.",
+   "disposition": "resolved",
+   "where": "scripts/workflow.py:2467-2471 (completion refused while trace reports a gap) with scripts/workflow.py:2289, 2296 and 2300 (trace reports an unrecognized id, missing Milestone and Requirements cells, an unknown milestone); tests tests/test_workflow.py:746 and 3070; the workflow 'Assignment 4 offline verification' runs trace on every pull request (step 'Requirement traceability' and the clean export; workflow file at commit 5463021 on main). Probe on a plain copy of 42bd362: a row with the id T-OBJ-5, a row with a backticked Milestone cell and a row under a 'Check ID' header each make milestone --id M0 --status complete exit 2 ('cannot be completed while the trace command reports 1 gap(s)'), the gaps being 'unrecognized id', 'names unknown milestone' and 'needs Milestone and Requirements cells', and no event is written.",
+   "reasoning": "plan_checks (scripts/workflow.py:1853-1866) still skips such rows, but no path to completion bypasses trace, and a row mistyped after completion fails trace in the workflow."
+  },
+  {
+   "id": "CODE-6",
+   "kind": "finding",
+   "carried_part": "Tool fix pass (entry 11): refuse an evidence path whose components are spelled differently from the directory listing; accept evidence only under planning/evidence, planning/decisions and planning/prompts; refuse living files (STATUS.md, milestones.json, plans, source).",
+   "disposition": "resolved",
+   "where": "scripts/workflow.py:882-891 (_evidence_refusal: the three roots, events refused, links, spelling, skipped directories, forbidden names, Git-ignored files), scripts/workflow.py:835-849 (_spelled_as_listed) and scripts/workflow.py:894-907 (the content rules), called by evidence_entry (scripts/workflow.py:914-934) for record and milestone; tests tests/test_workflow.py:426 (README.md, planning/STATUS.md, planning/milestones.json, docs/, dist/ and a forbidden name refused) and 2375 (a misspelled path refused). The two adjacent pull request 68 findings are fixed at 42bd362: the files an acceptance report cites meet the same rules (scripts/workflow.py:1899-1911; tests tests/test_workflow.py:1869, 1888, 1900, 1919 and 1931), and the check applies the location rules to the evidence of every event (scripts/workflow.py:1794-1829 through scripts/workflow.py:1753-1772; tests tests/test_workflow.py:2384 and 2406). Probe on a plain copy: record with --evidence planning/STATUS.md, planning/milestones.json or a path through planning/Evidence/ is refused as lying outside the evidence roots, and a file name under planning/evidence/ in another letter case for its spelling; no event is written.",
+   "reasoning": "The requested change is in place, and the spelling refusal that had no unit test at ea8100e now has one."
+  },
+  {
+   "id": "CODE-8",
+   "kind": "finding",
+   "carried_part": "Tool fix pass (entry 13): replace planning/STATUS.md atomically (temporary file, then os.replace); a directory that cannot be listed is still skipped without a finding in a plain copy.",
+   "disposition": "resolved",
+   "where": "Atomic STATUS.md: resolved (OA-10 part 1; ADR 0025 item 4, planning/decisions/0025-ledger-and-check-hardened-after-the-pr68-review.md:37-40): command_status writes through replace_file (scripts/workflow.py:2359; helper scripts/workflow.py:487-505: a temporary file in the same directory, fsync, replace, directory fsync), and command_check writes its report through write_new_file (scripts/workflow.py:2395; helper scripts/workflow.py:458-484), which never overwrites a report; tests tests/test_workflow.py:1216, 1227 and 1153. Probe on a plain copy: with planning/ read-only, status exits 2 with one line, STATUS.md keeps its digest and no temporary file is left. Unlistable directory in a plain copy: resolved (OA-10 part 2): candidate_files walks with an error handler (scripts/workflow.py:668-671) and rule layout reports 'cannot be listed' (scripts/workflow.py:1409-1412); test tests/test_workflow.py:1240. Probe: a directory with mode 000 under docs/ in a plain copy fails rule layout, 10 of 11 rules passed.",
+   "reasoning": "Both carried parts are done. Two residuals outside the carried part, verified by probes, stay open with no decision: in a Git work tree an untracked directory that cannot be listed is still skipped without a finding (check passed 11 of 11 with a mode-000 directory under docs/), and a temporary file that a killed status write leaves in planning/ is not reported (11 of 11 in a plain and in a Git copy), because the check names such leftovers only inside planning/events (scripts/workflow.py:1721-1732). By the code, the temporary file of a killed check-report write lies next to the report in planning/evidence/ (scripts/workflow.py:434-436), also outside that scan."
+  },
+  {
+   "id": "CODE-11",
+   "kind": "finding",
+   "carried_part": "Tool fix pass (entry 14): a URL with an empty user name and a literal password is not matched; no reviewed allowlist (path, rule, SHA-256 of the line) exists; the .key name rule flags a Keynote deck. Consequences named there: a literal password starting with '%', '{', '<' or '*' is not reported, and a shell variable without braces is.",
+   "disposition": "resolved",
+   "where": "Empty user name and the '%' exemption: resolved (OA-11, together with the residual url-pattern-quadratic; ADR 0025 item 8, planning/decisions/0025-ledger-and-check-hardened-after-the-pr68-review.md:57-67): the pattern at scripts/workflow.py:205-214 lets the user part be empty, exempts only the printf placeholders '%s' and '%(', and limits the scheme to 32 characters, and it runs only on text that holds the marker at scripts/workflow.py:218; .gitleaks.toml:90-112 mirrors the expression and the allowlist; samples at tests/samples.py:54-57 and 70-74; tests tests/test_workflow.py:2228 and 2211 and tests/test_secret_scan.py:205 and 213. Probes at 42bd362 (samples assembled at run time, values not printed): a URL with an empty user name and a literal password, and one with a percent-encoded literal password, are reported by secret_rule_names and by gitleaks 8.30.1 with the repository configuration; a '%s' placeholder, a '%(' placeholder and a brace template are reported by neither. Reviewed allowlist file and the .key rule for Keynote decks: not adopted (OA-12; ADR 0025 item 9 names the allowlist): no false positive exists in the tree, and the slide-source format is decided by M6; the .key rule still flags a Keynote deck (scripts/workflow.py:181; probe: slides/deck.key is reported by rule forbidden-files).",
+   "reasoning": "The gap in both pre-push guards is closed before the first connection string lands (M1 to M3). The two conditional improvements wait until a false positive appears or the slides are made in Keynote; either shows as a failing check, so nothing passes unnoticed. A side observation from the probes: a password part written as a shell variable without braces is still reported by the ledger, as entry 14 noted, but not by gitleaks 8.30.1 with the repository configuration; with the [extend] useDefault block removed in a scratch copy gitleaks reports it, so the exemption comes from the built-in default configuration. The ledger is the stricter of the two guards there, and the push gate runs both."
+  },
+  {
+   "id": "CODE-12",
+   "kind": "finding",
+   "carried_part": "Whole finding (resolution 'carried to the completion of M0'): (a) the independence rule scans a fixed list of suffixes, is case-sensitive and is not path-shaped, so an identifier such as 'assignment1 = ...' is reported; (b) outside Git the skipped directories are neither scanned nor reported, and .coverage, *.egg-info and *.log are judged differently in the two modes.",
+   "disposition": "not-adopted",
+   "where": "(a) resolved except the path shape: scripts/workflow.py:1505-1510 (every text file outside planning/ that is not Markdown) and scripts/workflow.py:222-225 (case-insensitive), documented at AGENTS.md:120-122 and tested by tests/test_workflow.py:2816 (Dockerfile.gate, requirements.txt, db/schema.sql, a script without suffix, a capitalized path) and 2174; present since commit bbc7420 (VP-17). Path shape: not adopted (OA-13; ADR 0025 item 9): a broader match fails safe, since a false positive is visible in check and is fixed by renaming; the pattern at scripts/workflow.py:223 still matches an identifier with no path separator (probe: the line 'assignment1 = make(x)' in src/probe.py of a plain copy is reported by rule independence). (b) not adopted: ADR 0016 as adopted by ADR 0018 (planning/decisions/0018-owner-adopts-adr-0001-and-adr-0016.md:30) builds the archive from one commit by a release script that fails on an excluded path, checked by T-GATE-71 (planning/TEST_PLAN.md:514, M3), T-SRC-01 (planning/TEST_PLAN.md:363, M12: 0 extra files against the release commit) and T-SRC-03 (planning/TEST_PLAN.md:365, M12: gitleaks dir on the extracted archive); the plain-copy skip is pinned as intended by tests/test_workflow.py:1944.",
+   "reasoning": "The only part still open at ea8100e, the path-shaped pattern, was declined by the coordinator for the reason given; most of (a) had been fixed in commit bbc7420. The concern of (b), an archive with build or environment directories that a clean-copy check skips, is covered by the archive gates."
+  },
+  {
+   "id": "CODE-13",
+   "kind": "finding",
+   "carried_part": "Tool fix pass (entry 16): (2) a root that is not a directory holding planning/milestones.json is accepted by record and run; (3) str(OSError) in messages can hold the absolute path of the checkout; (4) check --record reads the Git state twice, so the report says clean and the event says dirty.",
+   "disposition": "resolved",
+   "where": "(3) resolved before ea8100e: reason_of and path_of (scripts/workflow.py:386-399) give the operating system's reason and a path relative to the root, used by main (scripts/workflow.py:2609-2611). (2) resolved (OA-10 part 3; ADR 0025 item 8): main refuses record, run and check --record when the root has no planning/milestones.json, before anything is written (scripts/workflow.py:2588-2591 and scripts/workflow.py:2603-2605); test tests/test_workflow.py:1253. Probe: each of the three commands with --root set to an empty scratch directory exits 2 with 'not an assignment directory, as it has no planning/milestones.json', the directory stays empty, and the command given to run does not start. (4) resolved (OA-10 part 4): command_check takes git_state once (scripts/workflow.py:2378) and passes it to append_event (scripts/workflow.py:2406; parameter at scripts/workflow.py:1157, used at scripts/workflow.py:1177); test tests/test_workflow.py:1403. Probe on a clean scratch Git copy: the report and its event hold the same git object, dirty false.",
+   "reasoning": "A check event can now say clean, and a mistyped --root can no longer start a second ledger outside the assignment."
+  },
+  {
+   "id": "CODE-14",
+   "kind": "finding",
+   "carried_part": "Tool fix pass (entry 17): item 5, the --flags written in AGENTS.md are not compared with the parser.",
+   "disposition": "resolved",
+   "where": "Resolved (OA-14; ADR 0025 item 8): tests/test_repository.py:235-246 collects every long option written on an AGENTS.md line that names workflow.py (pattern at tests/test_repository.py:54) and requires it among the options of build_parser() and its commands (tests/test_repository.py:57-65). Probe on a scratch copy: adding '--bogus-flag' to the check --base line of AGENTS.md makes the test fail with 'AGENTS.md names an unknown option'; the real file passes, and its eleven documented options (--base, --evidence, --id, --kind, --label, --path, --record, --staged, --status, --summary, --withdraws) all exist.",
+   "reasoning": "Items 1 to 4 of CODE-14 were done in the tool fix pass; item 5 now guards the instructions against drift."
+  },
+  {
+   "id": "VP-11",
+   "kind": "verifier-problem",
+   "carried_part": "An Accepts line counts whatever record carries it: a rejected, proposed or superseded carrier, or an earlier record, made trace drop the gap for ADR 0004.",
+   "disposition": "resolved",
+   "where": "scripts/workflow.py:1331-1345 (_effective_links: a link takes effect only in an accepted record with a higher number), scripts/workflow.py:1348-1365 (decision_states) and scripts/workflow.py:1368-1378 (_link_findings reports a link that cannot take effect); tests tests/test_workflow.py:2828 and 3037; documented at AGENTS.md:232-234 and planning/README.md:105-109. Present since commit bbc7420; the record's own CODE-1 follow_up states this fix.",
+   "reasoning": "The record calls this carried and, in the follow_up of CODE-1, fixed; the code at 42bd362 and its tests confirm the fix."
+  },
+  {
+   "id": "VP-12",
+   "kind": "verifier-problem",
+   "carried_part": "A waiver needs only a decision file that exists: with every M0 check waived by an open or a rejected record, completion was recorded.",
+   "disposition": "resolved",
+   "where": "scripts/workflow.py:1923-1927 (a waiver needs a decision record whose effective state is accepted, through decision_states, scripts/workflow.py:1348-1365); test tests/test_workflow.py:734 (proposed, open and rejected records refused, nothing recorded); AGENTS.md:413-428. Present since commit bbc7420; stated in the CODE-1 follow_up.",
+   "reasoning": "Confirmed in code and test."
+  },
+  {
+   "id": "VP-13",
+   "kind": "verifier-problem",
+   "carried_part": "Completion never consults trace: a fourth M0 row with the id T-OBJ-5, with its Milestone cell in backticks, or under a header 'Check ID' is silently not an exit check.",
+   "disposition": "resolved",
+   "where": "scripts/workflow.py:2467-2471 (completion refused while trace reports a gap) with scripts/workflow.py:2289, 2296 and 2300 (each of the three variants gives a gap); tests tests/test_workflow.py:746 and 3070. Probe on a plain copy of 42bd362: each variant makes milestone --id M0 --status complete exit 2 with the gap 'unrecognized id', 'names unknown milestone' or 'needs Milestone and Requirements cells', and no event is written. Present since commit bbc7420.",
+   "reasoning": "Verified by experiment, not only by reading."
+  },
+  {
+   "id": "VP-14",
+   "kind": "verifier-problem",
+   "carried_part": "Any other file in the directory can be pinned for good: record --evidence planning/STATUS.md succeeded, and --evidence planning/Evidence/ok.json stored that spelling.",
+   "disposition": "resolved",
+   "where": "scripts/workflow.py:882-891 and scripts/workflow.py:835-849 through evidence_entry (scripts/workflow.py:914-934); tests tests/test_workflow.py:426 and 2375. Probe: planning/STATUS.md and a path through planning/Evidence/ are refused as lying outside the evidence roots, and a file name under planning/evidence/ in another letter case for its spelling. Present since commit bbc7420; at 42bd362 the check also applies these location rules to the evidence of every event (scripts/workflow.py:1794-1829; tests tests/test_workflow.py:2384 and 2406).",
+   "reasoning": "Fixed for record and milestone evidence, and since 42bd362 also for evidence already pinned and for the files an acceptance report cites (see CODE-6)."
+  },
+  {
+   "id": "VP-15",
+   "kind": "verifier-problem",
+   "carried_part": "The acceptance report is described without its field names (checks; per entry id, status, and evidence or decision; a pass needs evidence other than the report).",
+   "disposition": "resolved",
+   "where": "AGENTS.md:413-428 and planning/README.md:124-142 (the fields and an example); the docstring of acceptance_problems (scripts/workflow.py:1932-1942). Present since commit bbc7420, extended at 42bd362 with the rule on run-event evidence and the waiver of a retired check.",
+   "reasoning": "Documented in both instruction files."
+  },
+  {
+   "id": "VP-16",
+   "kind": "verifier-problem",
+   "carried_part": "The sentence on tamper detection holds only against the last commit, and the documents did not say so.",
+   "disposition": "resolved",
+   "where": "AGENTS.md:247-257, planning/README.md:164-170 and the change table of ADR 0001 (planning/decisions/0001-workflow-of-earlier-assignments-carried-as-process.md:64) state that the comparison is with the last commit and that the newest event is protected only once it is committed; at 42bd362 AGENTS.md and planning/README.md add check --base (ADR 0025 item 7), which also finds a commit that itself deletes an event. tests/test_workflow.py:339 pins the outside-Git limit and tests/test_workflow.py:1561 the base comparison.",
+   "reasoning": "The documents claim no more than the tool does. ADR 0001:64 still says that a deleting commit shows only in the Git history; ADR 0025 item 7 narrows that, and the record is immutable. In ADR 0001:64 the sentence was spliced in without its full stop ('changed The comparison', 'history.;'); the meaning is clear, so no action is proposed."
+  },
+  {
+   "id": "VP-17",
+   "kind": "verifier-problem",
+   "carried_part": "The independence rule scans a fixed list of suffixes and names and misses a capitalized path that resolves on macOS.",
+   "disposition": "resolved",
+   "where": "scripts/workflow.py:1505-1510 and scripts/workflow.py:222-225; AGENTS.md:120-122; tests tests/test_workflow.py:2816 and 2174. Present since commit bbc7420.",
+   "reasoning": "Same fix as part (a) of CODE-12."
+  },
+  {
+   "id": "VP-18",
+   "kind": "verifier-problem",
+   "carried_part": "Dependencies are tested only when the event is written: a reopened milestone leaves later milestones complete without a finding.",
+   "disposition": "resolved",
+   "where": "scripts/workflow.py:1968-2005 (rule_milestones judges the latest state of every dependency of each completed milestone on every check, scripts/workflow.py:1986-1994, the latest state taken along the chain of previous, scripts/workflow.py:1977-1984); tests tests/test_workflow.py:754 and 1015. Present since commit bbc7420; the order along the chain was added at 42bd362 (ADR 0025 item 3).",
+   "reasoning": "Same fix as part (b) of CODE-4."
+  }
+ ],
+ "open_actions": [
+  {
+   "id": "OA-01",
+   "items": [
+    "all"
+   ],
+   "owner": "coordinator",
+   "required_before_m0_close": true,
+   "change": "Review this draft, settle the open actions below that this pass acts on, update the affected dispositions, and store the result as a new evidence file, for example planning/evidence/m0-package-review-dispositions-20261120.json; the source record stays unchanged. Record it with: python3 scripts/workflow.py record --kind change --summary 'Dispositions of the 32 items that the package review carried to the completion of M0' --evidence <that file>. Name it as a second --evidence file of the event that completes M0 again, beside the one acceptance report (the tool accepts further evidence files there), and in the description of pull request 68.",
+   "recommendation": "adopt: the confirmed finding asks for this file, and it reconciles the record's 'carried' labels with the fixes that were already present in commit bbc7420.",
+   "decision": "adopted",
+   "outcome": "Open at 42bd362, for the coordinator. This record is the reviewed result. Remaining steps: store it as planning/evidence/m0-package-review-dispositions-20261120.json, the name that planning/MILESTONES.md:58 cites and that no file holds at 42bd362; record it with a change event; name it as a further evidence file of the milestone event that completes M0 again (M0 is in_progress at 42bd362 since event 20261120T062031305194Z-milestone-ae1ef5819a; completion needs exactly one acceptance report among its evidence, scripts/workflow.py:2455-2457, and every evidence file passes the record rules, scripts/workflow.py:914-934); and name it in the description of pull request 68. The source record stays unchanged."
+  },
+  {
+   "id": "OA-02",
+   "items": [
+    "all"
+   ],
+   "owner": "docs",
+   "required_before_m0_close": true,
+   "change": "Replace planning/MILESTONES.md lines 49-50 with: '- a review of the package by four reviewers and two verifiers, with its findings and their resolution in `planning/evidence/m0-package-review-20261119.json`; the undecided parts of 23 findings, all of CODE-12 and 8 problems found by the verifier of the tool were carried to the completion of M0, and the disposition of each carried item is in `planning/evidence/m0-package-review-dispositions-20261120.json`;' (with the file name the coordinator records).",
+   "recommendation": "adopt: the finding's suggested fix names these lines.",
+   "decision": "adopted",
+   "outcome": "Done at 42bd362: planning/MILESTONES.md:53-58 holds the proposed text with the file name planning/evidence/m0-package-review-dispositions-20261120.json; the counts in it (four reviewers, two verifiers, 23 findings resolved in part, CODE-12, 8 problems of the tool verifier) match the source record."
+  },
+  {
+   "id": "OA-03",
+   "items": [
+    "ENGI-1"
+   ],
+   "owner": "docs",
+   "required_before_m0_close": true,
+   "change": "Add to planning/IMPLEMENTATION_PLAN.md Section 14, after the list 'Owner actions with a need-by milestone' (lines 802-827), a table 'Owner time (agent estimates)' with the columns Milestone, Owner action, Hours and Need by: one row per owner action already listed there for M1, M3, M10, M11 and M12, the need-by dates taken from Section 11.4, and a total. Or record that this part is not adopted, with the reason.",
+   "recommendation": "adopt: ADR 0019 and ADR 0020 name owner availability as the bottleneck of a schedule with no slack.",
+   "decision": "adopted",
+   "outcome": "Done at 42bd362: planning/IMPLEMENTATION_PLAN.md:848-875 (16 rows for M1, M3, M10, M11 and M12, 17 hours, need-by dates from the plan dates of Sections 11.4 and 11.5); ADR 0026 item 5. The hours are agent estimates."
+  },
+  {
+   "id": "OA-04",
+   "items": [
+    "ENGI-2"
+   ],
+   "owner": "docs",
+   "required_before_m0_close": true,
+   "change": "In planning/TEST_PLAN.md, T-GATE-11 (line 449) and T-HITL-07 (line 172): add to the method '200 barrier-synchronized double submits (both submissions held at one barrier and released together)', and to the pass condition 'each of the 200 pairs ends with exactly 1 decision and 1 payment', besides the 20 of 20 crash trials. In T-GATE-11 also add to the method 'after a completed resume, a second Command(resume=...) with the same request identifier, as an outbox redelivery sends it', and to the pass condition 'the second resume writes 0 rows and makes 0 model calls, and the record states the behaviour LangGraph showed'. Mirror both in the A-2 row of plan Section 13 (IMPLEMENTATION_PLAN.md:766). Rule 2 of the test plan allows a stronger pass condition before the check runs. Or record why not adopted.",
+   "recommendation": "adopt: local PostgreSQL only, no paid call; at-least-once delivery (plan Section 5, step 3) makes a duplicate resume an operating case.",
+   "decision": "adopted",
+   "outcome": "Done at 42bd362: T-GATE-11 (planning/TEST_PLAN.md:482) and T-HITL-07 (planning/TEST_PLAN.md:204) with the 200 barrier-synchronized pairs, T-GATE-11 also with the redelivered resume, mirrored in risk row A-2 (planning/IMPLEMENTATION_PLAN.md:784); ADR 0026 item 4."
+  },
+  {
+   "id": "OA-05",
+   "items": [
+    "ENGI-4"
+   ],
+   "owner": "docs",
+   "required_before_m0_close": true,
+   "change": "In planning/TEST_PLAN.md, T-GATE-82 (line 487, M10), add to the pass condition: 'and either one of the 20 runs starts after every service has been idle longer than its scale-to-zero time and its first approval click is answered within a limit recorded from the T-DEP-01 cold-start measurement before the runs, or the deploy record sets minimum instances of desk and gate to 1 for the recording window, with that cost reported'. In plan Section 13, row A-4 (IMPLEMENTATION_PLAN.md:768), end the numeric gate with 'cold start measured and recorded as the input of the M10 recording rule'. The minimum-instances option needs the owner's go-ahead under the cost rule before it is used. Or record why not adopted.",
+   "recommendation": "adopt: ADR 0007 already requires that a cold start not land on the first approval click of the recording; this gives that sentence a check.",
+   "decision": "adopted",
+   "outcome": "Done at 42bd362: T-GATE-82 (planning/TEST_PLAN.md:520) holds both cold-start options and states the evidence each keeps; risk row A-4 (planning/IMPLEMENTATION_PLAN.md:786) ends with the M10 recording rule; ADR 0026 item 4. The minimum-instances option costs money and needs the owner's go-ahead under the cost rule before it is used."
+  },
+  {
+   "id": "OA-06",
+   "items": [
+    "ENGI-7"
+   ],
+   "owner": "docs",
+   "required_before_m0_close": true,
+   "change": "Add to planning/IMPLEMENTATION_PLAN.md Section 7, Reporting rules (lines 550-558): 'A task run that ends because of an infrastructure failure (a rate limit after the bounded retries, a timeout, a provider error) counts as a failure of that task in its pass and is reported by failure kind; a run that completes on the fallback route is scored on its outcome and counted as a fallback run; no run is repeated except under the fix rule of Section 11.5.' Add to the pass condition of T-GATE-55 (TEST_PLAN.md:476): 'and the analysis-plan record states this rule'. If a recorded-rerun rule is preferred, state that rule with a cap on reruns in both places instead; either must exist before the M10 dress rehearsal.",
+   "recommendation": "adopt the counted-as-failure rule: it cannot be bent after the fact, and it needs no cap.",
+   "decision": "adopted",
+   "outcome": "Done at 42bd362 with the counted-as-failure rule: planning/IMPLEMENTATION_PLAN.md:560-566 and the pass condition of T-GATE-55 (planning/TEST_PLAN.md:509); ADR 0026 items 4 and 5."
+  },
+  {
+   "id": "OA-07",
+   "items": [
+    "ENGI-11"
+   ],
+   "owner": "docs",
+   "required_before_m0_close": true,
+   "change": "Add to planning/IMPLEMENTATION_PLAN.md Section 8 (lines 569-572): 'The weights of the embedding model are pinned by SHA-256 and shipped inside the desk image, so nothing is downloaded at run time; offline tests use a labelled deterministic test embedder, so they pass with the network disabled (T-GATE-05).' Add to the method of T-GATE-14 (TEST_PLAN.md:452): 'with the embedding weights loaded from the file pinned by SHA-256 in the desk image and no network access'. Or record a different packaging choice in a decision record in M1.",
+   "recommendation": "adopt: it makes retrieval reproducible in the archive and keeps the offline checks offline.",
+   "decision": "adopted",
+   "outcome": "Done at 42bd362: planning/IMPLEMENTATION_PLAN.md:580-582 and T-GATE-14 (planning/TEST_PLAN.md:485), whose pass condition also requires the weights digest to equal the pin; ADR 0026 items 4 and 5."
+  },
+  {
+   "id": "OA-08",
+   "items": [
+    "HAND-14"
+   ],
+   "owner": "docs",
+   "required_before_m0_close": true,
+   "change": "In planning/REQUIREMENTS.md, GRD-07 (line 438), append to the Requirement cell: 'It restates FEAT-09, which carries the obligation and its checks; informational here.' Keep the kind info, so that the counts and trace do not change. Or record that the two kinds stay, with the reason.",
+   "recommendation": "adopt (one sentence).",
+   "decision": "adopted",
+   "outcome": "Done at 42bd362: planning/REQUIREMENTS.md:442; the kind stays info, and the counts and trace are unchanged."
+  },
+  {
+   "id": "OA-09",
+   "items": [
+    "CODE-3"
+   ],
+   "owner": "code and docs",
+   "required_before_m0_close": true,
+   "change": "In scripts/workflow.py add an option check --base <revision> that reports every file under planning/events deleted, modified or renamed between <revision> and the checked tree (git diff --name-status -z --relative -M --diff-filter=DMRT <revision> -- planning/events, through the private-index copy that _changes_since_head already uses), with a GitLedgerTests case in tests/test_workflow.py: a commit that deletes the newest committed event passes check and fails check --base against the earlier commit. In AGENTS.md add 'python3 scripts/workflow.py check --base origin/main' to the push gate. Or record the limit as accepted; it is already documented.",
+   "recommendation": "adopt before the parallel M1 and M2 branches merge.",
+   "decision": "adopted",
+   "outcome": "Done at 42bd362 in both parts (the coordinator's decisions call them OA-09a, code, and OA-09b, documentation): scripts/workflow.py:2142-2162, scripts/workflow.py:1687-1689 and scripts/workflow.py:2552-2557 with tests tests/test_workflow.py:1561, 1580, 1590, 1613 and 1631; AGENTS.md:377, AGENTS.md:399-403 and the push gate at AGENTS.md:440-458; planning/README.md:169-170; ADR 0025 item 7. The comparison uses the merge base of HEAD and the revision, not the revision itself, so that events merged into main by other pull requests after the fork are not read as deletions."
+  },
+  {
+   "id": "OA-10",
+   "items": [
+    "CODE-8",
+    "CODE-13"
+   ],
+   "owner": "code",
+   "required_before_m0_close": true,
+   "change": "In scripts/workflow.py: (1) write planning/STATUS.md (command_status, line 1669) and the check report (command_check, lines 1695-1697) through a temporary file in the same directory followed by os.replace, keeping the refusal to overwrite an existing report; this is the helper that the pull request 68 finding interrupted-write-poisons-chain needs for event files; (2) give Path.walk (line 493) an on_error handler that adds the finding 'cannot be listed: <reason>' instead of skipping the directory; (3) in record, run and check --record refuse, before anything is written, a root without planning/milestones.json (status and milestone already refuse through load_milestones); (4) in command_check take git_state once and pass it to append_event through a new optional parameter, so that the report and its event agree. One test each in tests/test_workflow.py. Or record why not adopted.",
+   "recommendation": "adopt in this pass: the ledger-code agent is already changing these functions for the pull request 68 findings.",
+   "decision": "adopted",
+   "outcome": "Done at 42bd362: (1) scripts/workflow.py:2359 with scripts/workflow.py:487-505, and the report through scripts/workflow.py:2395 with scripts/workflow.py:458-484; (2) scripts/workflow.py:668-671 with scripts/workflow.py:1409-1412; (3) scripts/workflow.py:2588-2591 and scripts/workflow.py:2603-2605; (4) scripts/workflow.py:2378 and scripts/workflow.py:2406; tests tests/test_workflow.py:1227, 1153, 1240, 1253 and 1403; ADR 0025 items 4 and 8."
+  },
+  {
+   "id": "OA-11",
+   "items": [
+    "CODE-11"
+   ],
+   "owner": "code",
+   "required_before_m0_close": true,
+   "change": "In scripts/workflow.py, the 'url with embedded credentials' pattern (lines 168-174): allow an empty user name (the user part [^/\\s:@]* instead of [^/\\s:@]+), so that a URL with an empty user name and a literal password is reported, and narrow the '%' exemption to printf placeholders ('%s' and '%(' at the start of the password part), so that a percent-encoded literal password is reported. Mirror both in .gitleaks.toml, rule a4-url-with-embedded-credentials and its allowlist (lines 95-108). Add the shapes, assembled at run time like the existing samples, to literal_credential_urls() and template_urls() in tests/test_workflow.py and to tests/test_secret_scan.py. Confirm that every recorded file still passes. The pull request 68 finding url-pattern-quadratic concerns the same expression; change them together. Or record why not adopted.",
+   "recommendation": "adopt in this pass, or at the latest before the first connection string lands (M1 to M3).",
+   "decision": "adopted",
+   "outcome": "Done at 42bd362 together with url-pattern-quadratic: scripts/workflow.py:205-214 and scripts/workflow.py:218; .gitleaks.toml:90-112; tests/samples.py:54-57 and 70-74; tests tests/test_workflow.py:2211 and 2228 and tests/test_secret_scan.py:205 and 213; ADR 0025 item 8. Every recorded file still passes: workflow.py check passes 11 of 11 at 42bd362."
+  },
+  {
+   "id": "OA-12",
+   "items": [
+    "CODE-11"
+   ],
+   "owner": "coordinator",
+   "required_before_m0_close": true,
+   "change": "Decide and record: either (a) add a reviewed allowlist file (path, rule name, SHA-256 of the line) that rule_secrets consults and prints, and apply the .key name rule only to files that are not ZIP packages (a Keynote deck is one), each with tests; or (b) do not adopt them now: no false positive exists in the tree, and the slide source format is decided by M6, when the slide skeleton starts (planning/milestones.json, M6 exit line 6); a Keynote source would then need the second half of (a).",
+   "recommendation": "(b).",
+   "decision": "not adopted",
+   "outcome": "Not adopted (coordinator decision; ADR 0025 item 9 points here for the reason): no false positive exists in the tree, and the slide-source format is decided by M6, when the slide skeleton starts. Neither half is built: no reviewed allowlist exists, and the .key name rule still applies to every file, a Keynote deck (a ZIP package) included; a Keynote slide source would then need the second half. ADR 0025 item 9 names only the allowlist; this record covers both halves."
+  },
+  {
+   "id": "OA-13",
+   "items": [
+    "CODE-12"
+   ],
+   "owner": "coordinator",
+   "required_before_m0_close": true,
+   "change": "Decide and record: either do not adopt a path-shaped independence pattern, because a broader match fails safe (a false positive is visible in check and is fixed by renaming), or make INDEPENDENCE_PATTERNS (scripts/workflow.py:179-182) require a path separator or a quote next to the name, with tests that keep '../Assignment3/src', 'assignment3/src' and the module form reported and an identifier such as 'assignment1 = make(x)' passing.",
+   "recommendation": "do not adopt.",
+   "decision": "not adopted",
+   "outcome": "Not adopted (coordinator decision; ADR 0025 item 9 points here for the reason): a broader match fails safe; a false positive is visible in check and is fixed by renaming."
+  },
+  {
+   "id": "OA-14",
+   "items": [
+    "CODE-14"
+   ],
+   "owner": "code",
+   "required_before_m0_close": true,
+   "change": "Extend tests/test_repository.py, test_assignment_instructions_name_only_commands_that_exist (lines 200-206), so that every --flag written on an AGENTS.md line that names workflow.py exists among the options of build_parser() or its subparsers. Or record that the guard is not adopted; the eight documented flags agree today.",
+   "recommendation": "adopt (a few lines).",
+   "decision": "adopted",
+   "outcome": "Done at 42bd362: tests/test_repository.py:235-246 with tests/test_repository.py:54 and tests/test_repository.py:57-65; ADR 0025 item 8."
+  },
+  {
+   "id": "OA-15",
+   "items": [
+    "ENGI-5"
+   ],
+   "owner": "docs",
+   "required_before_m0_close": false,
+   "change": "In planning/IMPLEMENTATION_PLAN.md Section 13, numeric gate of A-3 (line 767), replace '95th-percentile latency and sustained requests per minute recorded' with '95th-percentile latency recorded, and a sustained rate at or above a threshold logged before the bake-off', the condition of T-LLM-01.",
+   "recommendation": "adopt.",
+   "decision": "adopted",
+   "outcome": "Done at 42bd362: planning/IMPLEMENTATION_PLAN.md:785; ADR 0026 item 5."
+  },
+  {
+   "id": "OA-16",
+   "items": [
+    "ENGI-6"
+   ],
+   "owner": "docs",
+   "required_before_m0_close": false,
+   "change": "In planning/IMPLEMENTATION_PLAN.md Section 12 (lines 751-753), say which of the three personas of Section 4.5 cut 2 would remove, or that the cut record required by ADR 0020 item 7 names them.",
+   "recommendation": "adopt if the docs agent edits Section 12 anyway.",
+   "decision": "adopted",
+   "outcome": "Done at 42bd362 with the second option: planning/IMPLEMENTATION_PLAN.md:768-771 says that the cut record required by ADR 0020 item 7 names the personas the second cut removes; ADR 0026 item 5."
+  },
+  {
+   "id": "OA-17",
+   "items": [
+    "CODE-7"
+   ],
+   "owner": "coordinator",
+   "required_before_m0_close": false,
+   "change": "Outside the carried list: the record resolves CODE-7, but entry 12 of parts_not_done_in_the_fix_passes lists two requested additions that were not made: a rule that every file under planning/evidence/ is referenced by an event or an acceptance report, and an assertion of the event kind of record events. At ea8100e every evidence file is referenced. Decide whether to add them (code: scripts/workflow.py and tests) or to leave them.",
+   "recommendation": "leave for M1 unless the ledger-code agent touches rule_evidence anyway.",
+   "decision": "adopted in part",
+   "outcome": "Part 2 done at 42bd362: tests/test_repository.py:95-112 requires each decision record to be pinned by decision events only and each prompt record by prompt events only, a pin released by a withdrawal not counting; ADR 0025 item 8. Part 1 not adopted (coordinator decision; ADR 0025 item 9 points here for the reason): an evidence file is written and checked before it is recorded (AGENTS.md:280-281), so a rule that every evidence file is referenced by an event or an acceptance report would block that documented order. At 42bd362 each of the 31 files under planning/evidence/ is pinned by an event or cited by a pinned acceptance report."
+  }
+ ]
+}

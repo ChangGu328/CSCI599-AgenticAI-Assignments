@@ -193,6 +193,12 @@ is an obligation with the milestone that must deliver it.
   other real personal data in any file. Fixtures and demo data are synthetic.
   The web addresses of this repository, its pull requests and its workflow
   runs hold the owner's account name, so no file records them.
+  A citation is not personal data in this sense (ADR 0029): the public URL of
+  a cited third-party work, and the name of its author or publisher where the
+  citation or an attribution needs it, may appear in records, comments, the
+  README and the slides. Cite by title, publisher and URL; never record a
+  person's contact details, a profile page or anything about a person beyond
+  the citation.
 - Slides, video narration, README and reports use a direct register. The rubric
   names marketing prose, "we leveraged" and "we utilized" as faults.
 

@@ -42,7 +42,7 @@ record's status cell names the later record and the part it changes.
 | [0008](decisions/0008-safety-subsystem-and-evaluation-method.md) | Safety subsystem and evaluation method | accepted by ADR 0015; ADR 0017 items 7a, 7h and 13 refine its baseline, its evaluation controller and ablations, and its result of record |
 | [0009](decisions/0009-continuous-integration-for-assignment-4.md) | Continuous integration for Assignment 4 | accepted by ADR 0015 |
 | [0010](decisions/0010-attribution-separator-and-ascii-rule.md) | Attribution separator and the ASCII rule | accepted by ADR 0015; ADR 0021 item 4 adds a second kind of exempt line, the attribution entry in `PROCESS_LOG.md` |
-| [0011](decisions/0011-due-date-grace-days-and-full-marks-priority.md) | Due date, grace days and the full-marks priority | accepted by ADR 0015; ADR 0019 records the due time; ADR 0020 item 4 (agent reading) counts the margins of its item 4 in calendar days |
+| [0011](decisions/0011-due-date-grace-days-and-full-marks-priority.md) | Due date, grace days and the full-marks priority | accepted by ADR 0015; ADR 0019 records the due time, ADR 0023 the late rule (no late submission, no grace period) and ADR 0024 that no course document is newer than the handout; ADR 0020 item 4 counts the margins of its item 4 in calendar days, which the owner confirmed (ADR 0028) |
 | [0012](decisions/0012-review-intensity.md) | Review intensity | accepted by ADR 0015 |
 | [0013](decisions/0013-individual-submission-and-process-log-authorship.md) | Individual submission and process-log authorship | accepted by ADR 0015; individual submission adopted by a general approval; ADR 0021 gives the log the template's format and its length rule |
 | [0014](decisions/0014-identity-and-authentication-on-every-edge.md) | Identity and authentication on every edge | accepted by ADR 0015; ADR 0017 item 10 refines it (deployed passwords are owner-set secrets) |
@@ -50,7 +50,7 @@ record's status cell names the later record and the part it changes.
 | [0016](decisions/0016-submission-archive-contents.md) | What the submission archive contains | accepted by ADR 0018 |
 | [0017](decisions/0017-design-gate-refinements-before-code.md) | Design-gate refinements before application code | accepted; agent decision under the general approval of ADR 0015 |
 | [0018](decisions/0018-owner-adopts-adr-0001-and-adr-0016.md) | The owner adopts ADR 0001 and ADR 0016 | accepted; owner decision |
-| [0019](decisions/0019-due-date-recorded-budget-replanned-fallback-rule.md) | Due date recorded, day budget replanned, fallback rule applies | accepted; ADR 0020 settles the choice it left open (option A, in the agent's reading of the owner's reply), and ADR 0020 item 5 replaces the dates of its item 2 (release candidate by 2026-12-04, freeze by 2026-12-06), which the owner confirmed (ADR 0028) |
+| [0019](decisions/0019-due-date-recorded-budget-replanned-fallback-rule.md) | Due date recorded, day budget replanned, fallback rule applies | accepted; ADR 0020 settles the choice it left open (option A, in the agent's reading of the owner's reply), and ADR 0020 item 5 replaces the dates of its item 2 (release candidate by 2026-12-04, freeze by 2026-12-06), which the owner confirmed (ADR 0028); ADR 0023 states the late rule that its item 1 left unstated |
 | [0020](decisions/0020-owner-keeps-scope-and-counts-every-day.md) | The owner keeps the scope and counts every day as working time | accepted; items 1 and 2 are the owner's decision; items 3 to 7 (option A, calendar days, M1 and M2 in parallel, report points) are the agent's reading; the owner confirmed M1 and M2 in parallel and the calendar-day margins (ADR 0028) |
 | [0021](decisions/0021-process-log-follows-the-earlier-template.md) | The process log follows the template of the earlier assignments | accepted; owner decision with agent decisions on length and format; ADR 0027 corrects the length estimate of its item 2 and replaces the grouping of the attribution by package with one entry per top-level code directory |
 | [0022](decisions/0022-pull-request-67-merged-as-owner-exception.md) | Pull request 67 is merged as an owner-approved exception | accepted; owner decision with the agent's merge procedure |
@@ -60,6 +60,7 @@ record's status cell names the later record and the part it changes.
 | [0026](decisions/0026-test-plan-rules-corrected-after-the-pr68-review.md) | Test-plan rules corrected after the pull request 68 review | accepted; agent decision under the owner's instruction to fix the findings |
 | [0027](decisions/0027-process-log-budget-and-attribution-unit.md) | Process-log budget and attribution unit | accepted; agent decision under the delegation of ADR 0021 |
 | [0028](decisions/0028-owner-confirms-m1-m2-parallel-and-calendar-margins.md) | The owner confirms M1 and M2 in parallel and the calendar-day margins | accepted; owner decision |
+| [0029](decisions/0029-public-citations-are-not-personal-data.md) | Public citations are not personal data under the repository rule | accepted; owner decision |
 
 ## Routine commands
 
