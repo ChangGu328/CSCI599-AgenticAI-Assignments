@@ -10,8 +10,10 @@ The owner adopted ADR 0001 and ADR 0016 (ADR 0018) and gave the due time:
 narrows no scope and counts every day, weekends included, as working time;
 that the application stays (option A of ADR 0019) is the agent's reading of
 that reply (ADR 0020). The owner confirmed that M1 and M2 run in parallel and
-that the margins are counted in calendar days (ADR 0028). The owner accepted storyboard version 2, and M0 was
-marked complete on 2026-11-20.
+that the margins are counted in calendar days (ADR 0028). The owner accepted
+storyboard version 2, and M0 was marked complete on 2026-11-20, reopened the
+same day after the pre-merge review of pull request 68, and completed again
+with its second acceptance report.
 A statement about a library, a protocol or a cloud service is an assumption
 until the spike named in Section 13 has verified it by running code.
 

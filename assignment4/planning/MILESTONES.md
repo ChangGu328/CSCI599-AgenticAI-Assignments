@@ -110,24 +110,40 @@ Done in this work unit (evidence in the ledger):
   which settles all ten exit checks of M0 with evidence.
 
 M0 was marked complete on 2026-11-20 (event
-`20261120T011056420945Z-milestone-bd5f1d3b46`).
+`20261120T011056420945Z-milestone-bd5f1d3b46`), reopened the same day
+(event `20261120T062031305194Z-milestone-ae1ef5819a`) after the pre-merge
+review of pull request 68 found check T-GATE-01 passed without the owner's
+late rule, the package-review carry-overs without a disposition and defects
+in the ledger tool, and completed again (event
+`20261120T135557298805Z-milestone-f51ea1249e`) with the second acceptance
+report `planning/evidence/m0-acceptance-report-20261120b.json`. The fix
+round between the two completions:
 
-Delivery of M0, in this order:
+- the owner's choice to fix before the merge, the late rule (ADR 0023), no
+  course document newer than the handout (ADR 0024), the confirmation of M1
+  and M2 in parallel and of the calendar-day margins (ADR 0028) and the
+  reading of citations (ADR 0029);
+- the ledger tool hardened and its bugs fixed (ADR 0025, ADR 0030), and the
+  test-plan rules and the process-log budget settled (ADR 0026, ADR 0027);
+- the axes addendum and its passing independent review (T-OBJ-01), the
+  dispositions of the carried items, the corrections of earlier records and
+  the verification of every fix by independent skeptics
+  (`planning/evidence/m0-record-corrections-20261120.md`,
+  `planning/evidence/m0-fix-round-verification-20261120.json`,
+  `planning/evidence/m0-final-fix-check-20261120.json`).
+
+Delivery of M0:
 
 1. The owner approved the push of `a4/m0-planning` and of the root branch and
    a pull request for each, the root pull request first (prompt record of
-   2026-11-20T01:17:07Z). Each merge needs the owner's word.
-2. The root pull request changes the root `AGENTS.md`, so it also triggers
-   the Assignment 1 workflow. According to the owner's project notes that
-   workflow fails on known false positives of its history scan (ADR 0009);
-   merging the root pull request then needs the owner's exception, as for
-   Assignments 2 and 3.
-3. The Assignment 4 workflow runs on a pull request only once it is on main.
-   Its first run on the Assignment 4 pull request therefore needs the root
-   merge and then a new commit on that pull request or its reopening. Until
-   then the offline checks run locally on the exact head and the result is
-   stated in the pull request (ADR 0009).
-4. M1 and M2 start from `origin/main` after the merge.
+   2026-11-20T01:17:07Z).
+2. The root pull request 67 was merged as an owner-approved exception to the
+   failing Assignment 1 workflow (ADR 0022), as merge commit `c222bf5`; the
+   Assignment 4 workflow then passed on its first run on pull request 68.
+3. The owner pre-approved the push and the merge of M0 (prompt record of
+   2026-11-20T08:49:01Z). Pull request 68 merges with a merge commit after the
+   Assignment 4 workflow passes on its exact head.
+4. M1 and M2 start from `origin/main` after that merge.
 
 ## M1: Risk spikes with numeric gates
 

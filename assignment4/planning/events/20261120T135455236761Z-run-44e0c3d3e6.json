@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": false,
+    "revision": "6212d019c4b4e5c18255f15d698958370a204ae8"
+  },
+  "id": "20261120T135455236761Z-run-44e0c3d3e6",
+  "kind": "run",
+  "previous": [
+    "20261120T135411150725Z-note-1c18f9a4a1"
+  ],
+  "recorded_at_utc": "2026-11-20T13:54:55.236761Z",
+  "run": {
+    "duration_seconds": 0.067,
+    "exit_code": 0,
+    "label": "M0 exit check T-GATE-02: workflow.py trace"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "51713b9543dff37a838dd3d46948e0611ba45950a1ccc25a61493517099e9c11",
+  "summary": "Run 'M0 exit check T-GATE-02: workflow.py trace' exited with status 0"
+}

@@ -6,8 +6,9 @@ an evaluation subsystem and five deliverables.
 
 ## Stage
 
-Planning (M0) is complete as of 2026-11-20; the risk spikes (M1) and the test
-world with its gold labels and oracles (M2) come next. This directory holds
+Planning (M0) is complete as of 2026-11-20, after a fix round that the
+pre-merge review of its pull request called for; the risk spikes (M1) and the
+test world with its gold labels and oracles (M2) come next. This directory holds
 the planning package and the development ledger. No application code exists
 yet, so this README has no setup, run or deployment instructions and no
 Capability-to-Code Map; they are written with the application and are

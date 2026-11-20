@@ -1,0 +1,582 @@
+{
+ "schema": "a4-m0-checks/1",
+ "version": 4,
+ "runs_rule_9": [
+  {
+   "event": "20261120T135528633907Z-run-c1d9f8e4ae",
+   "label": "M0 exit check T-GATE-02: workflow.py trace",
+   "exit_status": 0,
+   "revision": "6212d019c4b4e5c18255f15d698958370a204ae8",
+   "dirty": true,
+   "porcelain_before_the_run": [
+    "?? assignment4/planning/events/20261120T135455236761Z-run-44e0c3d3e6.json",
+    "?? assignment4/planning/events/20261120T135455404938Z-run-8c20feb80f.json",
+    "?? assignment4/planning/events/20261120T135456016476Z-run-6d75c14d3d.json"
+   ],
+   "command": [
+    "python3",
+    "scripts/workflow.py",
+    "trace"
+   ],
+   "environment": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "workflow_run_exit_code": 0,
+   "last_lines": [
+    "requirements: 240 (32 exempt by decision, 27 informational)",
+    "checks: 314",
+    "traceability: complete",
+    "recorded planning/events/20261120T135528633907Z-run-c1d9f8e4ae.json"
+   ],
+   "exit_code": 0
+  },
+  {
+   "event": "20261120T135528802362Z-run-5e02647a95",
+   "label": "M0 exit check T-GATE-02: the two planning-file tests",
+   "exit_status": 0,
+   "revision": "6212d019c4b4e5c18255f15d698958370a204ae8",
+   "dirty": true,
+   "porcelain_before_the_run": [
+    "?? assignment4/planning/events/20261120T135455236761Z-run-44e0c3d3e6.json",
+    "?? assignment4/planning/events/20261120T135455404938Z-run-8c20feb80f.json",
+    "?? assignment4/planning/events/20261120T135456016476Z-run-6d75c14d3d.json",
+    "?? assignment4/planning/events/20261120T135528633907Z-run-c1d9f8e4ae.json"
+   ],
+   "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "tests.test_repository.RepositoryTests.test_check_rows_are_unique_and_well_formed_and_the_stated_counts_match",
+    "tests.test_repository.RepositoryTests.test_the_submission_checklist_names_only_requirements_that_are_in_scope"
+   ],
+   "environment": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "workflow_run_exit_code": 0,
+   "last_lines": [
+    "recorded planning/events/20261120T135528802362Z-run-5e02647a95.json",
+    "..",
+    "----------------------------------------------------------------------",
+    "Ran 2 tests in 0.012s",
+    "",
+    "OK"
+   ],
+   "exit_code": 0
+  },
+  {
+   "event": "20261120T135529449594Z-run-da508ebac2",
+   "label": "M0 exit check T-GATE-04: secret-scan tests with the pinned scanner required",
+   "exit_status": 0,
+   "revision": "6212d019c4b4e5c18255f15d698958370a204ae8",
+   "dirty": true,
+   "porcelain_before_the_run": [
+    "?? assignment4/planning/events/20261120T135455236761Z-run-44e0c3d3e6.json",
+    "?? assignment4/planning/events/20261120T135455404938Z-run-8c20feb80f.json",
+    "?? assignment4/planning/events/20261120T135456016476Z-run-6d75c14d3d.json",
+    "?? assignment4/planning/events/20261120T135528633907Z-run-c1d9f8e4ae.json",
+    "?? assignment4/planning/events/20261120T135528802362Z-run-5e02647a95.json"
+   ],
+   "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "-v",
+    "tests.test_secret_scan"
+   ],
+   "environment": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "A4_REQUIRE_SECRET_SCANNER": "1"
+   },
+   "workflow_run_exit_code": 0,
+   "last_lines": [
+    "test_the_scans_of_git_content_skip_a_file_that_git_treats_as_binary (tests.test_secret_scan.ScannerTests.test_the_scans_of_git_content_skip_a_file_that_git_treats_as_binary) ... ok",
+    "",
+    "----------------------------------------------------------------------",
+    "Ran 17 tests in 0.492s",
+    "",
+    "OK"
+   ],
+   "exit_code": 0
+  }
+ ],
+ "recorded_at_utc": "2026-11-20T13:55:29Z",
+ "git": {
+  "revision": "6212d019c4b4e5c18255f15d698958370a204ae8",
+  "assignment_dirty": true
+ },
+ "script_sha256": "fa51eac06c38b075ba057e0b0068da213b386d4cbacf153491c38ec0fac99665",
+ "inputs": [
+  {
+   "path": "planning/evidence/m0-design-gate-20261119.json",
+   "sha256": "38301dd0104576b5ac8d698c94919f3f80964f8881f75586d16b0dd494134cd3"
+  },
+  {
+   "path": "planning/evidence/m0-ai-tool-inventory-20261119.json",
+   "sha256": "145292998f5131d84a0bc3b4773a7cffd902ef99e000157d1241fa86df46efb4"
+  },
+  {
+   "path": "planning/evidence/m0-ai-tool-inventory-addendum-20261120.json",
+   "sha256": "17789fa988e0ffc7685825d4b88c344ef243b0ced7013398d16bff0b629c8215"
+  },
+  {
+   "path": "planning/evidence/m0-day-budget-20261120.json",
+   "sha256": "e1c78c24a7d9316119bfc895f4659703f35bc6e0e11fa497b1577914e2827da7"
+  },
+  {
+   "path": "planning/TEST_PLAN.md",
+   "sha256": "e9e0b60561897bf549f15fdaa0eb67c5abbb2d83a9a6e4f07d03c22f7b3b233e"
+  },
+  {
+   "path": ".gitleaks.toml",
+   "sha256": "2619c245cf3d26141e5f5e9d89ab72038ce7c19806394727601765fbbbce4ac9"
+  },
+  {
+   "path": "planning/decisions/0019-due-date-recorded-budget-replanned-fallback-rule.md",
+   "sha256": "41483b820d334ec28c5c7b2c68b50eb8bf9f2af29632f94b3bfb8f71f5afa626"
+  },
+  {
+   "path": "planning/decisions/0023-no-late-submission-no-grace-period.md",
+   "sha256": "763d507cda2abf793ca61c65af1b45a496c2d8cc5577ff610270ecf213e611a8"
+  },
+  {
+   "path": "planning/decisions/0024-no-course-document-newer-than-the-handout.md",
+   "sha256": "1f2df07d26f3a4e90a9336574dc93cf2f4d0e09817f18659b705b55de6e52072"
+  }
+ ],
+ "results": {
+  "T-GATE-80": {
+   "storyboard": "version 2 in planning/evidence/m0-design-gate-20261119.json",
+   "feature_segments": {
+    "Multi-step planning with self-correction": [
+     3
+    ],
+    "Human-in-the-loop approval workflows": [
+     6,
+     8
+    ],
+    "Agentic RAG with iterative retrieval": [
+     5
+    ],
+    "Long-term memory with cross-session persistence": [
+     9,
+     10
+    ],
+    "Multi-agent collaboration via A2A protocol": [
+     4
+    ]
+   },
+   "end_to_end_segments": [
+    11
+   ],
+   "guardrail_segments_other_than_the_approval": [
+    1,
+    7
+   ],
+   "deployed_services_segments": [
+    1
+   ],
+   "revision_change_segments": [
+    9,
+    10
+   ],
+   "budgets": [
+    {
+     "beat": 1,
+     "words": 81,
+     "needs_at_130_wpm": 38,
+     "budget_seconds": 46
+    },
+    {
+     "beat": 2,
+     "words": 64,
+     "needs_at_130_wpm": 30,
+     "budget_seconds": 43
+    },
+    {
+     "beat": 3,
+     "words": 82,
+     "needs_at_130_wpm": 38,
+     "budget_seconds": 43
+    },
+    {
+     "beat": 4,
+     "words": 100,
+     "needs_at_130_wpm": 47,
+     "budget_seconds": 54
+    },
+    {
+     "beat": 5,
+     "words": 111,
+     "needs_at_130_wpm": 52,
+     "budget_seconds": 59
+    },
+    {
+     "beat": 6,
+     "words": 82,
+     "needs_at_130_wpm": 38,
+     "budget_seconds": 43
+    },
+    {
+     "beat": 7,
+     "words": 99,
+     "needs_at_130_wpm": 46,
+     "budget_seconds": 53
+    },
+    {
+     "beat": 8,
+     "words": 96,
+     "needs_at_130_wpm": 45,
+     "budget_seconds": 60
+    },
+    {
+     "beat": 9,
+     "words": 62,
+     "needs_at_130_wpm": 29,
+     "budget_seconds": 43
+    },
+    {
+     "beat": 10,
+     "words": 98,
+     "needs_at_130_wpm": 46,
+     "budget_seconds": 59
+    },
+    {
+     "beat": 11,
+     "words": 39,
+     "needs_at_130_wpm": 18,
+     "budget_seconds": 23
+    }
+   ],
+   "budget_total_seconds": 526,
+   "passed": true
+  },
+  "T-VID-15": {
+   "opening_segment": 1,
+   "feature_segments_after_it": true,
+   "opening_shows": {
+    "desk": true,
+    "gate": true,
+    "counterparty": true,
+    "grants file": true,
+    "desk_rw": true,
+    "insert into payments": true,
+    "SQLSTATE 42501": true
+   },
+   "feature_segments_with_both_parts": {
+    "Multi-step planning with self-correction": [
+     3
+    ],
+    "Human-in-the-loop approval workflows": [
+     6,
+     8
+    ],
+    "Agentic RAG with iterative retrieval": [
+     5
+    ],
+    "Long-term memory with cross-session persistence": [
+     10
+    ],
+    "Multi-agent collaboration via A2A protocol": [
+     4
+    ]
+   },
+   "passed": true
+  },
+  "T-LOG-09": {
+   "inventory": "planning/evidence/m0-ai-tool-inventory-20261119.json",
+   "inventory_addendum": "planning/evidence/m0-ai-tool-inventory-addendum-20261120.json",
+   "pinned_by": [
+    {
+     "event": "20261119T205546319342Z-change-d9403aed09.json",
+     "recorded_at_utc": "2026-11-19T20:55:46.319342Z"
+    }
+   ],
+   "addendum_pinned_by": [
+    {
+     "event": "20261120T081725160059Z-note-1d6fa2061b.json",
+     "recorded_at_utc": "2026-11-20T08:17:25.160059Z"
+    }
+   ],
+   "precedes_any_m0_completion_event": true,
+   "addendum_note": "The addendum was pinned after the first M0 completion and before this run; M0 was reopened, and the completion that follows this run comes after it.",
+   "development_tools_named": {
+    "Claude Code": [
+     "planning/evidence/m0-process-log-budget-analysis-20261120.md",
+     "planning/prompts/2026-11-19T180308Z-switch-agent-model-and-try-again.md"
+    ],
+    "Claude Fable 5.2": [
+     "commit trailer",
+     "planning/evidence/m0-design-gate-20261119.json",
+     "planning/evidence/m0-design-gate-20261119.md",
+     "planning/evidence/m0-pr68-review-and-ci-20261120.json",
+     "planning/evidence/m0-process-log-budget-analysis-20261120.md",
+     "planning/evidence/m0-test-plan-review-20261119.json"
+    ],
+    "Claude Opus 5.5": [
+     "commit trailer",
+     "planning/evidence/m0-design-gate-20261119.json",
+     "planning/evidence/m0-design-gate-20261119.md",
+     "planning/evidence/m0-design-gate-review-20261120.json",
+     "planning/evidence/m0-design-gate-review-20261120b.json",
+     "planning/evidence/m0-design-gate-review-20261120c.json",
+     "planning/evidence/m0-pr67-review-and-merge-20261120.json",
+     "planning/evidence/m0-pr68-review-and-ci-20261120.json",
+     "planning/evidence/m0-process-log-budget-analysis-20261120.md",
+     "planning/evidence/m0-test-plan-review-20261119.json",
+     "planning/evidence/m0-third-party-names-review-20261120.md",
+     "planning/prompts/2026-11-19T180308Z-switch-agent-model-and-try-again.md"
+    ]
+   },
+   "commit_trailers": [
+    "Claude Fable 5.2",
+    "Claude Opus 5.5"
+   ],
+   "missing_from_inventory": [],
+   "other_ai_names_seen": {
+    "ChatGPT": [
+     "planning/evidence/m0-design-gate-20261119.json",
+     "planning/evidence/m0-design-gate-20261119.md",
+     "planning/evidence/m0-package-review-20261119.json"
+    ],
+    "Gemini": [
+     "planning/evidence/m0-design-gate-20261119.json",
+     "planning/evidence/m0-design-gate-20261119.md",
+     "planning/evidence/m0-design-gate-review-20261120.json",
+     "planning/evidence/m0-package-review-20261119.json",
+     "planning/evidence/m0-pr68-review-and-ci-20261120.json",
+     "planning/evidence/m0-test-plan-review-20261119.json"
+    ],
+    "LlamaAgents": [
+     "planning/evidence/m0-design-gate-20261119.json"
+    ],
+    "LlamaCloud": [
+     "planning/evidence/m0-design-gate-20261119.json",
+     "planning/evidence/m0-design-gate-20261119.md"
+    ],
+    "LlamaExtract": [
+     "planning/evidence/m0-design-gate-20261119.json"
+    ],
+    "LlamaIndex": [
+     "planning/evidence/m0-design-gate-20261119.json",
+     "planning/evidence/m0-design-gate-20261119.md"
+    ]
+   },
+   "rule_for_other_names": "Names of other AI products in these records are candidate model routes of the application (ADR 0006) or tools discussed in reviews, not tools used to write Assignment 4; no commit trailer names them.",
+   "rule_for_quotations": "In Markdown records, text inside double quotation marks is a quotation and is not scanned; JSON records are scanned whole.",
+   "entries_have_first_use_and_basis": true,
+   "passed": true
+  },
+  "T-GATE-02": {
+   "files": {
+    "TEST_PLAN.md": true,
+    "SUBMISSION_CHECKLIST.md": true
+   },
+   "trace": {
+    "event": "20261120T135528633907Z-run-c1d9f8e4ae",
+    "label": "M0 exit check T-GATE-02: workflow.py trace",
+    "exit_status": 0,
+    "revision": "6212d019c4b4e5c18255f15d698958370a204ae8",
+    "dirty": true,
+    "porcelain_before_the_run": [
+     "?? assignment4/planning/events/20261120T135455236761Z-run-44e0c3d3e6.json",
+     "?? assignment4/planning/events/20261120T135455404938Z-run-8c20feb80f.json",
+     "?? assignment4/planning/events/20261120T135456016476Z-run-6d75c14d3d.json"
+    ],
+    "command": [
+     "python3",
+     "scripts/workflow.py",
+     "trace"
+    ],
+    "environment": {
+     "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "workflow_run_exit_code": 0,
+    "last_lines": [
+     "requirements: 240 (32 exempt by decision, 27 informational)",
+     "checks: 314",
+     "traceability: complete",
+     "recorded planning/events/20261120T135528633907Z-run-c1d9f8e4ae.json"
+    ],
+    "exit_code": 0
+   },
+   "planning_file_tests": {
+    "event": "20261120T135528802362Z-run-5e02647a95",
+    "label": "M0 exit check T-GATE-02: the two planning-file tests",
+    "exit_status": 0,
+    "revision": "6212d019c4b4e5c18255f15d698958370a204ae8",
+    "dirty": true,
+    "porcelain_before_the_run": [
+     "?? assignment4/planning/events/20261120T135455236761Z-run-44e0c3d3e6.json",
+     "?? assignment4/planning/events/20261120T135455404938Z-run-8c20feb80f.json",
+     "?? assignment4/planning/events/20261120T135456016476Z-run-6d75c14d3d.json",
+     "?? assignment4/planning/events/20261120T135528633907Z-run-c1d9f8e4ae.json"
+    ],
+    "command": [
+     "python3",
+     "-m",
+     "unittest",
+     "tests.test_repository.RepositoryTests.test_check_rows_are_unique_and_well_formed_and_the_stated_counts_match",
+     "tests.test_repository.RepositoryTests.test_the_submission_checklist_names_only_requirements_that_are_in_scope"
+    ],
+    "environment": {
+     "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "workflow_run_exit_code": 0,
+    "last_lines": [
+     "recorded planning/events/20261120T135528802362Z-run-5e02647a95.json",
+     "..",
+     "----------------------------------------------------------------------",
+     "Ran 2 tests in 0.012s",
+     "",
+     "OK"
+    ],
+    "exit_code": 0
+   },
+   "passed": true
+  },
+  "T-GATE-04": {
+   "pinned_version": "8.30.1",
+   "installed_version": "8.30.1",
+   "secret_scan_tests": {
+    "event": "20261120T135529449594Z-run-da508ebac2",
+    "label": "M0 exit check T-GATE-04: secret-scan tests with the pinned scanner required",
+    "exit_status": 0,
+    "revision": "6212d019c4b4e5c18255f15d698958370a204ae8",
+    "dirty": true,
+    "porcelain_before_the_run": [
+     "?? assignment4/planning/events/20261120T135455236761Z-run-44e0c3d3e6.json",
+     "?? assignment4/planning/events/20261120T135455404938Z-run-8c20feb80f.json",
+     "?? assignment4/planning/events/20261120T135456016476Z-run-6d75c14d3d.json",
+     "?? assignment4/planning/events/20261120T135528633907Z-run-c1d9f8e4ae.json",
+     "?? assignment4/planning/events/20261120T135528802362Z-run-5e02647a95.json"
+    ],
+    "command": [
+     "python3",
+     "-m",
+     "unittest",
+     "-v",
+     "tests.test_secret_scan"
+    ],
+    "environment": {
+     "PYTHONDONTWRITEBYTECODE": "1",
+     "A4_REQUIRE_SECRET_SCANNER": "1"
+    },
+    "workflow_run_exit_code": 0,
+    "last_lines": [
+     "test_the_scans_of_git_content_skip_a_file_that_git_treats_as_binary (tests.test_secret_scan.ScannerTests.test_the_scans_of_git_content_skip_a_file_that_git_treats_as_binary) ... ok",
+     "",
+     "----------------------------------------------------------------------",
+     "Ran 17 tests in 0.492s",
+     "",
+     "OK"
+    ],
+    "exit_code": 0
+   },
+   "require_variable": "A4_REQUIRE_SECRET_SCANNER=1",
+   "passed": true
+  },
+  "T-GATE-01": {
+   "decision_states": {
+    "0001": "accepted",
+    "0002": "accepted",
+    "0003": "accepted",
+    "0004": "accepted",
+    "0005": "accepted",
+    "0007": "accepted",
+    "0008": "accepted",
+    "0011": "accepted",
+    "0013": "accepted",
+    "0014": "accepted",
+    "0016": "accepted"
+   },
+   "still_proposed_or_open": [],
+   "owner_answers_of_plan_section_14_row_1": {
+    "0019": {
+     "record": "0019-due-date-recorded-budget-replanned-fallback-rule.md",
+     "state": "accepted",
+     "states_the_answer": true,
+     "prompt_record": "2026-11-20T000803Z-due-date-and-advance-m0-acceptance.md",
+     "prompt_record_exists": true
+    },
+    "0023": {
+     "record": "0023-no-late-submission-no-grace-period.md",
+     "state": "accepted",
+     "states_the_answer": true,
+     "prompt_record": "2026-11-20T063413Z-owner-states-no-late-submission-no-grace.md",
+     "prompt_record_exists": true
+    },
+    "0024": {
+     "record": "0024-no-course-document-newer-than-the-handout.md",
+     "state": "accepted",
+     "states_the_answer": true,
+     "prompt_record": "2026-11-20T063755Z-owner-states-no-newer-course-document.md",
+     "prompt_record_exists": true
+    }
+   },
+   "working_days_left": 15,
+   "fallback_choice_records": [
+    "0020-owner-keeps-scope-and-counts-every-day.md"
+   ],
+   "passed": true,
+   "waits_on": []
+  },
+  "T-GATE-93": {
+   "budget_record": "planning/evidence/m0-day-budget-20261120.json",
+   "has": [
+    "cut_trigger_dates_for_option_A",
+    "due_time",
+    "options",
+    "plan_11_5_dates",
+    "remaining"
+   ],
+   "working_days_left": 15,
+   "fallback_choice_records": [
+    "0020-owner-keeps-scope-and-counts-every-day.md"
+   ],
+   "passed": true,
+   "waits_on": []
+  },
+  "T-GATE-03": {
+   "template_records": [
+    {
+     "file": "m0-academic-integrity-template-20261120.json",
+     "valid": true
+    }
+   ],
+   "source_records": [
+    {
+     "file": "m0-academic-integrity-template-source-20261120.json",
+     "template_sha256": "ad20f6704357f037f9fa5f55e9af47729388abea58058adbb40d2ca0bfccb1e6",
+     "reproduces_the_digest": true
+    }
+   ],
+   "passed": true,
+   "waits_on": []
+  },
+  "T-GATE-94": {
+   "storyboard_review_records": [
+    {
+     "record": "2026-11-20T010929Z-owner-accepts-storyboard-version-2.md",
+     "names_the_record_digest": true,
+     "names_version_2": true,
+     "verdict_accept": true,
+     "recorded_after_the_storyboard_event": true
+    }
+   ],
+   "design_gate_sha256": "38301dd0104576b5ac8d698c94919f3f80964f8881f75586d16b0dd494134cd3",
+   "passed": true,
+   "waits_on": []
+  }
+ },
+ "summary": {
+  "T-GATE-80": true,
+  "T-VID-15": true,
+  "T-LOG-09": true,
+  "T-GATE-02": true,
+  "T-GATE-04": true,
+  "T-GATE-01": true,
+  "T-GATE-93": true,
+  "T-GATE-03": true,
+  "T-GATE-94": true
+ }
+}
