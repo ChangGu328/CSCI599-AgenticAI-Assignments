@@ -14,11 +14,13 @@ needed for its normal commands.
   and five deliverables (source with README, demo video, technical
   presentation, evaluation report, process log). It is 35% of the course grade.
 - Current stage: M0, planning. No application code exists. The owner adopted
-  decisions 0002 to 0014 as a group (ADR 0015); the due date is still missing,
-  ADR 0001 and ADR 0016 still await the owner, and no cloud resource, paid
-  call, push, pull request or merge is authorized by that adoption. ADR 0017
-  refines the design after the design gate. Every document labels a proposal
-  as a proposal.
+  decisions 0002 to 0014 as a group (ADR 0015) and ADR 0001 and ADR 0016
+  (ADR 0018). The due time is 2026-12-10 23:59 PT, 2026-12-11T07:59Z (ADR
+  0019); fewer than 17 working days remain, so the owner's choice of
+  application under the fallback rule is open (ADR 0019). No cloud resource,
+  paid call, push, pull request or merge is authorized by these adoptions.
+  ADR 0017 refines the design after the design gate. Every document labels a
+  proposal as a proposal.
 - The application (ADR 0003, accepted by ADR 0015): an accounts-payable
   exception desk. An agent service investigates invoice exceptions and cannot
   pay; a second service that runs no model holds the approval forms and the
@@ -59,8 +61,10 @@ audit the requirement register again.
 
 ## Owner priorities
 
-The origin of each priority (start request, standing instruction to be
-reconfirmed, or agent proposal) is in the table in ADR 0001.
+The origin of each priority (start request, standing instruction, or agent
+proposal) is in the table in ADR 0001, which the owner adopted (ADR 0018);
+the standing instructions it marked as to be reconfirmed are read as
+reconfirmed by that adoption.
 
 1. Full marks come first. The due date is recorded and never justifies narrowing
    scope, weakening a check or dropping a deliverable. Report unfinished checks
@@ -95,7 +99,8 @@ point is "not carrying prior code forward".
   or deliverable document from an earlier assignment is copied or adapted into
   this directory. Exception (ADR 0002): this file and `planning/README.md`
   restate the repository's standing process rules and share section order and
-  some sentences with the Assignment 3 instruction file.
+  some sentences with the Assignment 3 instruction file. Neither is part of
+  the submission archive (ADR 0016, accepted by ADR 0018).
 - Lessons carry over, code does not. A lesson is restated in this assignment's
   own records.
 - The application is not a personal assistant and does not reuse the earlier

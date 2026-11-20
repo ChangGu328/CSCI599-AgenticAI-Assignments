@@ -64,25 +64,24 @@ Done in this work unit (evidence in the ledger):
 - the design-gate record `planning/evidence/m0-design-gate-20261119.md`
   (neighbours, the skeptic's case, the axes against the earlier assignments,
   two storyboard versions with their checks) and the refinements it led to
-  (ADR 0017).
+  (ADR 0017);
+- the owner's adoption of ADR 0001 and ADR 0016 (ADR 0018);
+- the due time, 2026-12-10 23:59 PT, and the replanned day budget with the
+  options the fallback rule calls for (ADR 0019).
 
 Still open before M0 can be marked complete, in this order:
 
-1. The due date, time and time zone from the course calendar (ADR 0011). The
-   owner adopted the application before giving the date (ADR 0015). The day
-   budget is replanned when the date is known; if fewer than about 17 working
-   days remain, the agent recommends the fallback application and the owner
-   decides.
-2. The owner's answers to ADR 0001 (the proposed process changes) and ADR 0016
-   (what the submission archive contains). The other decisions that plan
-   Section 14 marks as needed before the M0 exit were adopted by ADR 0015.
-3. The "Academic Integrity template" the handout refers to, located by the
+1. The owner's choice of application under the fallback rule (ADR 0019:
+   options A, B and C) and the approval of running M1 and M2 in parallel,
+   which every option needs and which changes `milestones.json`.
+2. The "Academic Integrity template" the handout refers to, located by the
    owner (ADR 0013).
-4. The owner's review of the paper storyboard (plan Section 14).
-5. The acceptance report of M0, which settles each M0 row of the test plan
+3. The owner's review of the paper storyboard (plan Section 14).
+4. The acceptance report of M0, which settles each M0 row of the test plan
    with evidence or a waiver by an accepted decision record.
-6. The push of `a4/m0-planning` and of the root branch, and their pull
-   requests, each on the owner's word.
+5. The push of `a4/m0-planning` and of the root branch, and their pull
+   requests, each on the owner's word; M1 and M2 start from `origin/main`
+   after the merge.
 
 ## M1: Risk spikes with numeric gates
 

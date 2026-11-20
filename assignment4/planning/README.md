@@ -13,7 +13,7 @@ prompt written in another language is translated before it is recorded here.
 | `milestones.json` | Machine-readable milestone definitions with prose exit lines; holds no status | Owner-approved plan changes only |
 | `REQUIREMENTS.md` | Every gradable clause of the handout with a requirement ID | Reviewed edit; `workflow.py trace` |
 | `TEST_PLAN.md` | Every check, its method, its pass condition, its milestone and the requirements it covers; the exit checks of each milestone | Reviewed edit; `workflow.py trace` and the tests |
-| `SUBMISSION_CHECKLIST.md` | What is uploaded, in which form, the archive contents (ADR 0016, proposed) and the last steps in order | Reviewed documentation edit |
+| `SUBMISSION_CHECKLIST.md` | What is uploaded, in which form, the archive contents (ADR 0016, accepted by ADR 0018) and the last steps in order | Reviewed documentation edit |
 | `STATUS.md` | Generated milestone summary | `workflow.py status` |
 | `decisions/` | Numbered decision records | Agent capture; a change is a new record |
 | `prompts/` | Material owner prompts as labeled English translations | Agent capture |
@@ -30,7 +30,7 @@ or replaced only by a later record (see Record formats).
 
 | ADR | Decision | Status |
 | --- | --- | --- |
-| [0001](decisions/0001-workflow-of-earlier-assignments-carried-as-process.md) | The workflow of Assignments 1 to 3 is carried over as a process | proposed; the instruction is the owner's, the list of changes awaits the owner |
+| [0001](decisions/0001-workflow-of-earlier-assignments-carried-as-process.md) | The workflow of Assignments 1 to 3 is carried over as a process | accepted by ADR 0018 |
 | [0002](decisions/0002-no-file-from-earlier-assignments.md) | No application file from an earlier assignment enters Assignment 4 | accepted by ADR 0015 |
 | [0003](decisions/0003-application-accounts-payable-exception-desk.md) | Application: an accounts-payable exception desk | accepted by ADR 0015 |
 | [0004](decisions/0004-claimed-advanced-features-and-the-claim-rule.md) | Claimed advanced features, the claim rule and the cut order | accepted by ADR 0015 |
@@ -45,8 +45,10 @@ or replaced only by a later record (see Record formats).
 | [0013](decisions/0013-individual-submission-and-process-log-authorship.md) | Individual submission and process-log authorship | accepted by ADR 0015; individual submission adopted by a general approval |
 | [0014](decisions/0014-identity-and-authentication-on-every-edge.md) | Identity and authentication on every edge | accepted by ADR 0015 |
 | [0015](decisions/0015-owner-adopts-the-recommended-plan.md) | The owner adopts the recommended plan (accepts ADR 0002 to 0014) | accepted; owner decision |
-| [0016](decisions/0016-submission-archive-contents.md) | What the submission archive contains | proposed |
+| [0016](decisions/0016-submission-archive-contents.md) | What the submission archive contains | accepted by ADR 0018 |
 | [0017](decisions/0017-design-gate-refinements-before-code.md) | Design-gate refinements before application code | accepted; agent decision under the general approval of ADR 0015 |
+| [0018](decisions/0018-owner-adopts-adr-0001-and-adr-0016.md) | The owner adopts ADR 0001 and ADR 0016 | accepted; owner decision |
+| [0019](decisions/0019-due-date-recorded-budget-replanned-fallback-rule.md) | Due date recorded, day budget replanned, fallback rule applies | accepted for the date and the dates; the choice of application is open |
 
 ## Routine commands
 

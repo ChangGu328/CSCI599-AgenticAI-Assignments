@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0019-due-date-recorded-budget-replanned-fallback-rule.md",
+      "sha256": "41483b820d334ec28c5c7b2c68b50eb8bf9f2af29632f94b3bfb8f71f5afa626"
+    },
+    {
+      "path": "planning/evidence/m0-day-budget-20261120.json",
+      "sha256": "e1c78c24a7d9316119bfc895f4659703f35bc6e0e11fa497b1577914e2827da7"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "2ce8ca31580ca63fabe384df133da7e2208c847d"
+  },
+  "id": "20261120T000804215088Z-decision-651512d941",
+  "kind": "decision",
+  "previous": [
+    "20261120T000804113015Z-prompt-e93f528180"
+  ],
+  "recorded_at_utc": "2026-11-20T00:08:04.215088Z",
+  "schema": "a4-ledger/1",
+  "seal": "b862389c34b8b385bd644ca85f7f42300603a7c47ee6152624b88673df1ecdbe",
+  "summary": "ADR 0019 recorded: due date and plan 11.5 dates recorded; 15 Mon-Fri working days remain, so the fallback rule applies; options A, B, C put to the owner"
+}

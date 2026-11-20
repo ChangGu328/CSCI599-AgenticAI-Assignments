@@ -16,9 +16,10 @@ that stops being true.
   and whether each pass condition can be decided from evidence; the
   coordinating agent decided each finding. The record of that review is
   `evidence/m0-test-plan-review-20261119.json`.
-- The rows rest on decision records 0002 to 0014, which record 0015 accepted.
-  A row that depends on record 0016, which is still a proposal, names it in
-  its plan reference and changes with the owner's answer.
+- The rows rest on decision records 0002 to 0016, which records 0015 and 0018
+  accepted, and on ADR 0017. If the owner's choice under the fallback rule of
+  ADR 0019 changes the application or the claim list, the affected rows change
+  or are waived by the record of that choice.
 
 ## How to read a row
 

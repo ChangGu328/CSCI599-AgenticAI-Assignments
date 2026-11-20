@@ -12,8 +12,9 @@ deployment instructions and no Capability-to-Code Map; they are written with
 the application and are requirements `SRC-*` in the register.
 
 The owner accepted the application design on 2026-11-19 (decision record
-0015). The plan and the decisions that are still open are in
-`planning/IMPLEMENTATION_PLAN.md` and `planning/decisions/`.
+0015). Due: 2026-12-10 23:59 PT (decision record 0019). The plan and the
+decisions that are still open are in `planning/IMPLEMENTATION_PLAN.md` and
+`planning/decisions/`.
 
 The application: an accounts-payable exception desk. An agent investigates
 supplier-invoice exceptions with a verified plan and cited contract clauses

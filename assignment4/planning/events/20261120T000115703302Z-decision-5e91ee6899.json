@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0018-owner-adopts-adr-0001-and-adr-0016.md",
+      "sha256": "8c6857550bdf0f918623d1a2e2c568034632d862b2a6227d971450b927cc646d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "2ce8ca31580ca63fabe384df133da7e2208c847d"
+  },
+  "id": "20261120T000115703302Z-decision-5e91ee6899",
+  "kind": "decision",
+  "previous": [
+    "20261120T000115596961Z-prompt-7aecf8a2e6"
+  ],
+  "recorded_at_utc": "2026-11-20T00:01:15.703302Z",
+  "schema": "a4-ledger/1",
+  "seal": "b52e875ba92f837f32c4c6879a13a6ab12de56aa3930381fa9f7f16db9a4898e",
+  "summary": "ADR 0018 recorded with status accepted: the owner adopts ADR 0001 (process and origin of priorities) and ADR 0016 (lean submission archive)"
+}

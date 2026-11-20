@@ -5,7 +5,9 @@ package. Nothing in this plan is built. The owner adopted the application, the
 feature list, the store, the model route, the deployment and the identity
 scheme as a group on 2026-11-19 (ADR 0015 accepts ADR 0002 to 0014). The
 design gate refined Sections 4 to 7, 10, 11.2 and 13 the same day (ADR 0017).
-Still open: the due date, ADR 0001 and ADR 0016.
+The owner adopted ADR 0001 and ADR 0016 (ADR 0018) and gave the due time:
+2026-12-10 23:59 PT (ADR 0019). Still open: the owner's choice of application
+under the fallback rule, with the compression it needs (ADR 0019).
 A statement about a library, a protocol or a cloud service is an assumption
 until the spike named in Section 13 has verified it by running code.
 
@@ -674,8 +676,12 @@ test-plan header rule 7).
 
 ### 11.4 Day budget
 
-Agent estimates, to be replanned when the due time T is known (ADR 0011). The
-unit is the working day unless a row says otherwise.
+Agent estimates. The unit is the working day unless a row says otherwise.
+Replanned on 2026-11-19 against T = 2026-12-10 23:59 PT (ADR 0019, budget
+record `planning/evidence/m0-day-budget-20261120.json`): 15 Monday-to-Friday
+working days and 21 calendar days remain, and the budget below does not fit
+even when every calendar day is worked. The options, each with M1 and M2 in
+parallel, and their dates are in ADR 0019; the owner chooses.
 
 | Milestone | Budget | Ends on budget day |
 | --- | --- | --- |
@@ -716,7 +722,9 @@ judge chose: four features, two services) and the owner decides.
   fresh seed, and the report states both results.
 - Relative to T: the release candidate is cut at least 6 working days before
   T; the freeze is at least 4 before; the video is recorded at least 2 before;
-  the upload is at T minus 1 day.
+  the upload is at T minus 1 day. For T = 2026-12-10 23:59 PT (ADR 0019): the
+  release candidate by 2026-12-02, the freeze by 2026-12-04, the video by
+  2026-12-08, the upload by 2026-12-09 23:59 PT.
 
 ## 12. Scope cuts made before starting, and the cut order
 
@@ -755,10 +763,11 @@ corpus and a minimal agent, so they form the thin-slice gate at the end of M3.
 
 Decisions (each has a decision record with the risks). State on 2026-11-19:
 ADR 0015 accepted records 0002 to 0014 as a group, before the due date was
-known; what each of them still needs from the owner is listed there. Still
-open: the due date facts (ADR 0011, the first answer needed), ADR 0001 and
-ADR 0016. The column "Needed before" keeps the milestone by which each
-decision had to be made.
+known; what each of them still needs from the owner is listed there. ADR 0018
+accepted ADR 0001 and ADR 0016, and ADR 0019 records the due time. Still open:
+the owner's choice of application under the fallback rule (ADR 0019). The
+column "Needed before" keeps the milestone by which each decision had to be
+made.
 
 | Decision | Record | Needed before |
 | --- | --- | --- |

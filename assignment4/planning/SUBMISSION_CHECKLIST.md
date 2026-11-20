@@ -2,8 +2,9 @@
 
 Status: written 2026-11-19 in M0, before anything is built. Nothing on this
 list is done. The list follows decision record 0016 (what the submission
-archive contains), which is a proposal; Sections 2, 3 and 6 change with the
-owner's answer to it. The due date is not known yet (decision record 0011).
+archive contains), which the owner adopted (decision record 0018). The due
+time is 2026-12-10 23:59 PT (decision record 0019): the upload is planned by
+2026-12-09 23:59 PT.
 
 Each item names the rows of `REQUIREMENTS.md` it serves. The checks that prove
 an item are the rows of `TEST_PLAN.md` that cite those requirement rows;
@@ -15,7 +16,7 @@ who does each one.
 
 | # | Fact | Why it is needed | Serves |
 | --- | --- | --- | --- |
-| 1.1 | Due date, time and time zone from the course calendar, the late rule, and any course document published after the handout | Every date in the plan is relative to the due time; the upload is planned one day before it | SUB-04 |
+| 1.1 | Due date, time and time zone from the course calendar, the late rule, and any course document published after the handout | Given on 2026-11-19: Dec 10, 2026 11:59 PM PT (decision record 0019). The late rule and any new course document were not stated; the due time is treated as hard | SUB-04 |
 | 1.2 | What the upload page accepts: the number of files, the size limit, the accepted types, whether a comment field exists | Decides whether the video is a file or a link and whether the slides, the report and the process log can be attached next to the archive | SUB-03, VID-03 |
 | 1.3 | The "Academic Integrity template" that the handout names for the process log | Its headings become the heading test of the log; if it cannot be found, that is recorded and the handout's five item names are used | LOG-05 |
 | 1.4 | The submission is individual | A team changes who writes which log and what is shared (decision record 0013) | LOG-02, LOG-04 |
@@ -38,7 +39,7 @@ if that is impossible, the accessible hosted link of row 2.2.
 
 ## 3. What the source archive holds
 
-Proposed in decision record 0016.
+Decided in decision record 0016, which the owner adopted (decision record 0018).
 
 Inside the archive:
 
@@ -110,7 +111,7 @@ last day.
    submissions is stored (decision record 0002).
 6. The manifest and the digest of the archive are recorded in the ledger.
 
-## 7. Upload, by the owner, one day before the due time
+## 7. Upload, by the owner, one day before the due time (by 2026-12-09 23:59 PT)
 
 1. Upload each item of Section 2.
 2. The comment field stays empty unless a grader credential is needed; none is
