@@ -1,0 +1,86 @@
+{
+ "schema": "a4-delivery/1",
+ "milestone": "M0",
+ "recorded_at_utc": "2026-11-20T01:24:32Z",
+ "authority": "planning/prompts/2026-11-20T011707Z-owner-approves-m0-push-and-pull-requests.md",
+ "note": "Pull requests are named by number and by their path on the origin repository; no account name is recorded.",
+ "start": {
+  "ref": "origin/main",
+  "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+ },
+ "branches": [
+  {
+   "name": "a4/ci-workflow-and-root-pointers",
+   "head": "54630217cd64153183d9f880362722cd5ca70b80",
+   "commits_after_start": 1,
+   "pushed_by_explicit_refspec": true,
+   "pull_request": {
+    "number": 67,
+    "path": "pull/67",
+    "base": "main",
+    "title": "ci(a4): add the Assignment 4 offline workflow and update the root pointers"
+   },
+   "local_checks_on_head": [
+    "the workflow file validates against the GitHub workflow schema (check-jsonschema 0.39.0, vendor.github-workflows) and is ASCII",
+    "gitleaks 8.30.1 with the Assignment 4 configuration on origin/main..head: no leaks"
+   ]
+  },
+  {
+   "name": "a4/m0-planning",
+   "head": "1463d809d937a2eda3830308b18538fb7b45fb5a",
+   "commits_after_start": 10,
+   "pushed_by_explicit_refspec": true,
+   "pull_request": {
+    "number": 68,
+    "path": "pull/68",
+    "base": "main",
+    "title": "A4 M0: planning package and development ledger, M0 complete"
+   },
+   "local_checks_on_head": [
+    "145 tests with A4_REQUIRE_SECRET_SCANNER=1: OK",
+    "ruff 0.17.6 check and format check, mypy 2.4.1: pass",
+    "workflow.py check 11 of 11 and check --staged 11 of 11; trace complete",
+    "the same tests, check and trace, and gitleaks dir, in a clean git archive export of the head: pass",
+    "gitleaks 8.30.1 on the staged content and on the Assignment 4 history of all refs: no leaks",
+    "scan of every tracked file under assignment4/ for account names, email addresses and user paths: one hit, the product name of a mail client in a quoted design description"
+   ]
+  }
+ ],
+ "ci_observed": {
+  "pull_request_67": {
+   "workflow": "Assignment 1 verification",
+   "trigger": "the change touches the root AGENTS.md",
+   "runs": [
+    {
+     "event": "push",
+     "run_id": 44653019026,
+     "head": "54630217cd64153183d9f880362722cd5ca70b80",
+     "conclusion": "failure"
+    },
+    {
+     "event": "pull_request",
+     "run_id": 44653047515,
+     "head": "54630217cd64153183d9f880362722cd5ca70b80",
+     "conclusion": "failure"
+    }
+   ],
+   "failing_step": "Scan repository history without exposing matched values",
+   "reported_by_the_run": "936 commits scanned; leaks found: 247 (values redacted by the workflow)",
+   "local_comparison_with_the_assignment1_configuration": {
+    "scanner": "gitleaks 8.30.1, config assignment1/.gitleaks.toml, values redacted",
+    "origin/main..54630217 (the root commit)": 0,
+    "origin/main..1463d809 (the Assignment 4 commits)": 0,
+    "origin/main (its whole history)": 247
+   },
+   "reading": "Every finding of the run is already in the history of main; neither branch adds one. These are the known false positives that decision record 0009 names. Merging pull request 67 needs the owner's word and the owner's exception, as for the root pull requests of Assignments 2 and 3."
+  },
+  "pull_request_68": {
+   "checks": 0,
+   "reading": "The Assignment 4 workflow is not on main yet, so no check ran. It runs at the next event on the pull request after pull request 67 merges: a new commit or a reopening."
+  }
+ },
+ "not_done": [
+  "the merge of pull request 67: needs the owner's word and exception",
+  "the merge of pull request 68: needs the owner's word after the Assignment 4 workflow passes on its exact head"
+ ]
+}
