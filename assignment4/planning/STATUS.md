@@ -6,7 +6,7 @@ not evidence: the evidence is linked from the status event.
 
 | ID | Milestone | Status | Status event |
 | --- | --- | --- | --- |
-| M0 | Planning package and owner decisions | in_progress | 20261120T003225254737Z-milestone-aeec9c1205 |
+| M0 | Planning package and owner decisions | in_progress | 20261120T010636305091Z-milestone-bc95478c51 |
 | M1 | Risk spikes with numeric gates | pending | none |
 | M2 | World, generator, gold labels and oracles | pending | none |
 | M3 | Walking skeleton, harness and thin-slice gate | pending | none |

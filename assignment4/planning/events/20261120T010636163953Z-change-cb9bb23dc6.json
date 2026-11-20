@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-acceptance-checks-20261120b.json",
+      "sha256": "b56b4e5b87a4a5b2c45ffbc1d5f032db5cdf6ca441542eded0270bee86b7be93"
+    },
+    {
+      "path": "planning/evidence/m0-acceptance-checks-20261120b.py.txt",
+      "sha256": "a64d903e64790e35a5c190888c14b3ff157aaf00da601fae720e5938ab0a5459"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "e00fe30bd7979971472ca5d871a563c42c89a3e3"
+  },
+  "id": "20261120T010636163953Z-change-cb9bb23dc6",
+  "kind": "change",
+  "previous": [
+    "20261120T010636082552Z-run-a53f6c5b30"
+  ],
+  "recorded_at_utc": "2026-11-20T01:06:36.163953Z",
+  "schema": "a4-ledger/1",
+  "seal": "586fbd8c4886db9bc93c45f4235b8263cc0b0c09ce9a8ed77bb3aa0815e6b082",
+  "summary": "M0 exit checks rerun on commit e00fe30: 9 of 10 pass (T-OBJ-01 by the independent review); T-GATE-94 waits on the owner's storyboard review"
+}

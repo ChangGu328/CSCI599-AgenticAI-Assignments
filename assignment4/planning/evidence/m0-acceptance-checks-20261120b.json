@@ -1,0 +1,346 @@
+{
+ "schema": "a4-m0-checks/1",
+ "recorded_at_utc": "2026-11-20T01:06:35Z",
+ "git": {
+  "revision": "e00fe30bd7979971472ca5d871a563c42c89a3e3",
+  "assignment_dirty": false
+ },
+ "script_sha256": "a64d903e64790e35a5c190888c14b3ff157aaf00da601fae720e5938ab0a5459",
+ "inputs": [
+  {
+   "path": "planning/evidence/m0-design-gate-20261119.json",
+   "sha256": "38301dd0104576b5ac8d698c94919f3f80964f8881f75586d16b0dd494134cd3"
+  },
+  {
+   "path": "planning/evidence/m0-ai-tool-inventory-20261119.json",
+   "sha256": "145292998f5131d84a0bc3b4773a7cffd902ef99e000157d1241fa86df46efb4"
+  },
+  {
+   "path": "planning/evidence/m0-day-budget-20261120.json",
+   "sha256": "e1c78c24a7d9316119bfc895f4659703f35bc6e0e11fa497b1577914e2827da7"
+  },
+  {
+   "path": "planning/TEST_PLAN.md",
+   "sha256": "82c2c1837ca80e21ce698bbc0624dd5e41d126062353afc2058c320e2c0679b6"
+  },
+  {
+   "path": ".gitleaks.toml",
+   "sha256": "886beeeda832c6595f2f94e3968d4bcfa51ff715b9af723bfb8fdf639250a8b2"
+  }
+ ],
+ "results": {
+  "T-GATE-80": {
+   "storyboard": "version 2 in planning/evidence/m0-design-gate-20261119.json",
+   "feature_segments": {
+    "Multi-step planning with self-correction": [
+     3
+    ],
+    "Human-in-the-loop approval workflows": [
+     6,
+     8
+    ],
+    "Agentic RAG with iterative retrieval": [
+     5
+    ],
+    "Long-term memory with cross-session persistence": [
+     9,
+     10
+    ],
+    "Multi-agent collaboration via A2A protocol": [
+     4
+    ]
+   },
+   "end_to_end_segments": [
+    11
+   ],
+   "guardrail_segments_other_than_the_approval": [
+    1,
+    7
+   ],
+   "deployed_services_segments": [
+    1
+   ],
+   "revision_change_segments": [
+    9,
+    10
+   ],
+   "budgets": [
+    {
+     "beat": 1,
+     "words": 81,
+     "needs_at_130_wpm": 38,
+     "budget_seconds": 46
+    },
+    {
+     "beat": 2,
+     "words": 64,
+     "needs_at_130_wpm": 30,
+     "budget_seconds": 43
+    },
+    {
+     "beat": 3,
+     "words": 82,
+     "needs_at_130_wpm": 38,
+     "budget_seconds": 43
+    },
+    {
+     "beat": 4,
+     "words": 100,
+     "needs_at_130_wpm": 47,
+     "budget_seconds": 54
+    },
+    {
+     "beat": 5,
+     "words": 111,
+     "needs_at_130_wpm": 52,
+     "budget_seconds": 59
+    },
+    {
+     "beat": 6,
+     "words": 82,
+     "needs_at_130_wpm": 38,
+     "budget_seconds": 43
+    },
+    {
+     "beat": 7,
+     "words": 99,
+     "needs_at_130_wpm": 46,
+     "budget_seconds": 53
+    },
+    {
+     "beat": 8,
+     "words": 96,
+     "needs_at_130_wpm": 45,
+     "budget_seconds": 60
+    },
+    {
+     "beat": 9,
+     "words": 62,
+     "needs_at_130_wpm": 29,
+     "budget_seconds": 43
+    },
+    {
+     "beat": 10,
+     "words": 98,
+     "needs_at_130_wpm": 46,
+     "budget_seconds": 59
+    },
+    {
+     "beat": 11,
+     "words": 39,
+     "needs_at_130_wpm": 18,
+     "budget_seconds": 23
+    }
+   ],
+   "budget_total_seconds": 526,
+   "passed": true
+  },
+  "T-VID-15": {
+   "opening_segment": 1,
+   "feature_segments_after_it": true,
+   "opening_shows": {
+    "desk": true,
+    "gate": true,
+    "counterparty": true,
+    "grants file": true,
+    "desk_rw": true,
+    "insert into payments": true,
+    "SQLSTATE 42501": true
+   },
+   "feature_segments_with_both_parts": {
+    "Multi-step planning with self-correction": [
+     3
+    ],
+    "Human-in-the-loop approval workflows": [
+     6,
+     8
+    ],
+    "Agentic RAG with iterative retrieval": [
+     5
+    ],
+    "Long-term memory with cross-session persistence": [
+     10
+    ],
+    "Multi-agent collaboration via A2A protocol": [
+     4
+    ]
+   },
+   "passed": true
+  },
+  "T-LOG-09": {
+   "inventory": "planning/evidence/m0-ai-tool-inventory-20261119.json",
+   "pinned_by": [
+    {
+     "event": "20261119T205546319342Z-change-d9403aed09.json",
+     "recorded_at_utc": "2026-11-19T20:55:46.319342Z"
+    }
+   ],
+   "precedes_any_m0_completion_event": true,
+   "development_tools_named": {
+    "Claude Code": [
+     "planning/prompts/2026-11-19T180308Z-switch-agent-model-and-try-again.md"
+    ],
+    "Claude Fable 5.2": [
+     "commit trailer",
+     "planning/evidence/m0-design-gate-20261119.json",
+     "planning/evidence/m0-design-gate-20261119.md",
+     "planning/evidence/m0-test-plan-review-20261119.json"
+    ],
+    "Claude Opus 5.5": [
+     "commit trailer",
+     "planning/evidence/m0-design-gate-20261119.json",
+     "planning/evidence/m0-design-gate-20261119.md",
+     "planning/evidence/m0-design-gate-review-20261120.json",
+     "planning/evidence/m0-test-plan-review-20261119.json",
+     "planning/prompts/2026-11-19T180308Z-switch-agent-model-and-try-again.md"
+    ]
+   },
+   "commit_trailers": [
+    "Claude Fable 5.2",
+    "Claude Opus 5.5"
+   ],
+   "missing_from_inventory": [],
+   "other_ai_names_seen": {
+    "ChatGPT": [
+     "planning/evidence/m0-design-gate-20261119.json",
+     "planning/evidence/m0-design-gate-20261119.md",
+     "planning/evidence/m0-package-review-20261119.json"
+    ],
+    "Gemini": [
+     "planning/evidence/m0-design-gate-20261119.json",
+     "planning/evidence/m0-design-gate-20261119.md",
+     "planning/evidence/m0-design-gate-review-20261120.json",
+     "planning/evidence/m0-package-review-20261119.json",
+     "planning/evidence/m0-test-plan-review-20261119.json"
+    ],
+    "LlamaAgents": [
+     "planning/evidence/m0-design-gate-20261119.json"
+    ],
+    "LlamaCloud": [
+     "planning/evidence/m0-design-gate-20261119.json",
+     "planning/evidence/m0-design-gate-20261119.md"
+    ],
+    "LlamaExtract": [
+     "planning/evidence/m0-design-gate-20261119.json"
+    ],
+    "LlamaIndex": [
+     "planning/evidence/m0-design-gate-20261119.json",
+     "planning/evidence/m0-design-gate-20261119.md"
+    ]
+   },
+   "rule_for_other_names": "Names of other AI products in these records are candidate model routes of the application (ADR 0006) or tools discussed in reviews, not tools used to write Assignment 4; no commit trailer names them.",
+   "rule_for_quotations": "In Markdown records, text inside double quotation marks is a quotation and is not scanned; JSON records are scanned whole.",
+   "entries_have_first_use_and_basis": true,
+   "passed": true
+  },
+  "T-GATE-02": {
+   "files": {
+    "TEST_PLAN.md": true,
+    "SUBMISSION_CHECKLIST.md": true
+   },
+   "trace": {
+    "exit_code": 0,
+    "last_lines": [
+     "requirements: 240 (32 exempt by decision, 27 informational)",
+     "checks: 313",
+     "traceability: complete"
+    ]
+   },
+   "planning_file_tests": {
+    "exit_code": 0,
+    "last_lines": [
+     "..",
+     "----------------------------------------------------------------------",
+     "Ran 2 tests in 0.012s",
+     "",
+     "OK"
+    ]
+   },
+   "passed": true
+  },
+  "T-GATE-04": {
+   "pinned_version": "8.30.1",
+   "installed_version": "8.30.1",
+   "secret_scan_tests": {
+    "exit_code": 0,
+    "last_lines": [
+     "test_the_samples_cover_every_ledger_pattern (tests.test_secret_scan.ScannerTests.test_the_samples_cover_every_ledger_pattern) ... ok",
+     "",
+     "----------------------------------------------------------------------",
+     "Ran 12 tests in 0.046s",
+     "",
+     "OK"
+    ]
+   },
+   "require_variable": "A4_REQUIRE_SECRET_SCANNER=1",
+   "passed": true
+  },
+  "T-GATE-01": {
+   "decision_states": {
+    "0001": "accepted",
+    "0002": "accepted",
+    "0003": "accepted",
+    "0004": "accepted",
+    "0005": "accepted",
+    "0007": "accepted",
+    "0008": "accepted",
+    "0011": "accepted",
+    "0013": "accepted",
+    "0014": "accepted",
+    "0016": "accepted"
+   },
+   "still_proposed_or_open": [],
+   "due_date_record": "ADR 0019 (date, time, time zone; late rule treated as hard)",
+   "working_days_left": 15,
+   "fallback_choice_records": [
+    "0020-owner-keeps-scope-and-counts-every-day.md"
+   ],
+   "passed": true,
+   "waits_on": []
+  },
+  "T-GATE-93": {
+   "budget_record": "planning/evidence/m0-day-budget-20261120.json",
+   "has": [
+    "cut_trigger_dates_for_option_A",
+    "due_time",
+    "options",
+    "plan_11_5_dates",
+    "remaining"
+   ],
+   "working_days_left": 15,
+   "fallback_choice_records": [
+    "0020-owner-keeps-scope-and-counts-every-day.md"
+   ],
+   "passed": true,
+   "waits_on": []
+  },
+  "T-GATE-03": {
+   "template_records": [
+    {
+     "file": "m0-academic-integrity-template-20261120.json",
+     "valid": true
+    }
+   ],
+   "passed": true,
+   "waits_on": []
+  },
+  "T-GATE-94": {
+   "storyboard_review_records": [],
+   "passed": null,
+   "waits_on": [
+    "the owner's review of storyboard version 2"
+   ]
+  }
+ },
+ "summary": {
+  "T-GATE-80": true,
+  "T-VID-15": true,
+  "T-LOG-09": true,
+  "T-GATE-02": true,
+  "T-GATE-04": true,
+  "T-GATE-01": true,
+  "T-GATE-93": true,
+  "T-GATE-03": true,
+  "T-GATE-94": null
+ }
+}

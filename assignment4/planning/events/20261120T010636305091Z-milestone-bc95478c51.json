@@ -1,0 +1,30 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-acceptance-checks-20261120b.json",
+      "sha256": "b56b4e5b87a4a5b2c45ffbc1d5f032db5cdf6ca441542eded0270bee86b7be93"
+    },
+    {
+      "path": "planning/evidence/m0-design-gate-review-20261120.json",
+      "sha256": "910b580e2c537eae08a4b6729477953ece0f964ff2fc39f1ee266c74771f5e89"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "e00fe30bd7979971472ca5d871a563c42c89a3e3"
+  },
+  "id": "20261120T010636305091Z-milestone-bc95478c51",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M0",
+    "status": "in_progress"
+  },
+  "previous": [
+    "20261120T010636163953Z-change-cb9bb23dc6"
+  ],
+  "recorded_at_utc": "2026-11-20T01:06:36.305091Z",
+  "schema": "a4-ledger/1",
+  "seal": "fcf2a9a4bcea97c9da4927beaae27dbdb9166a0d66e380380114dd98de69d743",
+  "summary": "M0 in progress: 9 of 10 exit checks pass with evidence; T-GATE-94 waits on the owner's review of storyboard version 2"
+}
