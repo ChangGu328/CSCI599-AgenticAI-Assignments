@@ -6,9 +6,11 @@ name: Assignment 4 offline verification
 # secret scanner. It proves nothing about a deployed service: live checks run
 # locally in their milestones and store evidence (assignment4/AGENTS.md).
 #
-# Each suite runs once. Until the Assignment 4 lock file exists (milestone M1)
-# the linter and the type checker are pinned here by version; from then on the
-# job uses the locked environment.
+# The linter, the format check and the type check run once; the unit tests,
+# the repository check and the trace run twice, in the checkout and in a clean
+# export. The linter and the type checker are pinned here by version. When the
+# Assignment 4 lock file exists (milestone M1), this file changes to use the
+# locked environment, which is a root change of its own.
 #
 # A change to this file alone does not start a run. Use workflow_dispatch on the
 # branch, or the next pull request that changes assignment4/.
@@ -103,14 +105,26 @@ jobs:
         run: python3 scripts/workflow.py trace
 
       - name: Secret scan of the Assignment 4 history
+        # --full-history follows every parent of a merge, so a merged branch that added a file under
+        # assignment4/ and removed it again is still scanned. The Git settings below are pinned as the
+        # assignment's push gate pins them: with color.ui or color.diff set to always the scan reads
+        # nothing, and with log.showRoot false it skips the first commit (assignment4/AGENTS.md).
+        env:
+          GIT_CONFIG_COUNT: "3"
+          GIT_CONFIG_KEY_0: color.ui
+          GIT_CONFIG_VALUE_0: never
+          GIT_CONFIG_KEY_1: color.diff
+          GIT_CONFIG_VALUE_1: never
+          GIT_CONFIG_KEY_2: log.showRoot
+          GIT_CONFIG_VALUE_2: "true"
         run: |
           gitleaks git --config .gitleaks.toml --no-banner --redact=100 --ignore-gitleaks-allow \
-            --exit-code 1 --log-opts="--all -- assignment4" ..
+            --exit-code 1 --log-opts="--all --full-history -- assignment4" ..
 
       - name: Tests, repository check and secret scan in a clean export
         run: |
           # The export holds only what Git tracks under assignment4/ at this commit, as a
-          # plain directory without a repository around it: the shape of a submission.
+          # plain directory without a repository around it, as a copy of the directory alone would be.
           export_dir="$RUNNER_TEMP/a4-export"
           mkdir -p "$export_dir"
           git -C "$GITHUB_WORKSPACE" archive --format=tar HEAD assignment4 | tar -x -C "$export_dir"
