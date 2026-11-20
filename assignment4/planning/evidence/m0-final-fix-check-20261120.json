@@ -1,0 +1,82 @@
+{
+ "schema": "a4-final-fix-check/1",
+ "milestone": "M0",
+ "recorded_at_utc": "2026-11-20T13:54:10Z",
+ "checked_commit": "0c0f347",
+ "method": "Two independent model agents (Claude Opus 5.5) checked the coordinator's last fixes at 0c0f347 on copies only: one the code and tests, one the documentation claims, with gitleaks 8.30.1, Git 2.54.0, 2.47.3 and 2.51.2, and Python 3.12, 3.13 and 3.14.",
+ "findings_and_dispositions": [
+  {
+   "lens": "code",
+   "severity": "major",
+   "finding": "In the real layout (the assignment inside a larger repository) Git names a directory it cannot open relative to the repository top, so the finding named assignment4/docs/private, and a directory also found otherwise was named twice; the check still failed closed.",
+   "disposition": "fixed: the repository prefix is removed, a directory whose own entry cannot be examined is named by its parent (cannot be searched), otherwise the directory itself (cannot be listed), and a directory already named or inside one is named once; a nested-layout test asserts one finding"
+  },
+  {
+   "lens": "code",
+   "severity": "minor",
+   "finding": "A directory name holding a line feed, U+0085, U+2028 or U+2029 broke the parsing of Git's warning, so such an untracked directory passed in Git.",
+   "disposition": "fixed: the warning is split at line feeds only, and when Git warned about more directories than were parsed the assignment itself is named; a test uses U+2028"
+  },
+  {
+   "lens": "code",
+   "severity": "minor",
+   "finding": "The Git path named a different directory and reason than the walk outside Git.",
+   "disposition": "fixed by the same mapping; kept: in Git the message for a directory that cannot be listed still says that no rule can read the files inside it, although tracked files inside are read"
+  },
+  {
+   "lens": "code",
+   "severity": "minor",
+   "finding": "A .gitleaksignore hidden by an ignore rule, or one at the repository root, silenced the push gate's scans while the forbidden-files rule passed.",
+   "disposition": "fixed: the check looks on disk at the root of the assignment and of the repository, whatever the ignore rules say; two tests"
+  },
+  {
+   "lens": "code",
+   "severity": "minor",
+   "finding": "The merge test accepted any non-zero exit status, so a missing identity would fail later with a misleading message.",
+   "disposition": "fixed: exit status 1 and a MERGE_HEAD are asserted"
+  },
+  {
+   "lens": "documentation",
+   "severity": "major",
+   "finding": "The scanner configuration claimed a test for every listed shape; three newly listed limitations had none.",
+   "disposition": "fixed: the sentence now names what the tests cover and says that the other limitations are described without a test each"
+  },
+  {
+   "lens": "documentation",
+   "severity": "major",
+   "finding": "With color.ui or color.diff set to always, the push gate's scans of Git content read nothing; with log.showRoot false the history scan skips the first commit; no limitation said so.",
+   "disposition": "fixed: the push gate in AGENTS.md pins color.ui, color.diff and log.showRoot through GIT_CONFIG_COUNT for both gitleaks git commands, and the scoped guarantee says so; the documented gate was run as written and passed"
+  },
+  {
+   "lens": "documentation",
+   "severity": "major",
+   "finding": "The .gitleaksignore sentence overstated where the file works and implied coverage the check lacked.",
+   "disposition": "fixed: the text says where the scanner reads the file, and the check now covers both places"
+  },
+  {
+   "lens": "documentation",
+   "severity": "minor",
+   "finding": "A summary sentence wrongly said that the history scan misses the plain-copy marker shapes.",
+   "disposition": "fixed: the sentence is limited to the allowlist, binary and merge shapes, and the plain-copy shapes are described as affecting only gitleaks dir"
+  },
+  {
+   "lens": "documentation",
+   "severity": "minor",
+   "finding": "The list of plain-copy markers was incomplete.",
+   "disposition": "fixed: reworded as examples, archive names included"
+  },
+  {
+   "lens": "documentation",
+   "severity": "minor",
+   "finding": "Several sentences said that the scanner drops more than it does (all lock files and vendored files, any dist-info name, %0b %0e %0f in one case only, any character in Database.refactorlog).",
+   "disposition": "fixed: each sentence now states the exact set"
+  },
+  {
+   "lens": "documentation",
+   "severity": "minor",
+   "finding": "Python 3.14 reads the suffix of a name such as ..png differently from 3.12 and 3.13, so the binary rule differed between interpreters.",
+   "disposition": "fixed: the tool spells out the suffix rule (name_suffix); a test runs on every interpreter"
+  }
+ ],
+ "result_after_the_fixes": "270 tests with the secret scanner required pass on Python 3.12.12, 3.13.7 and 3.14.7; ruff 0.17.6 and mypy 2.4.1 pass; check 11 of 11 and trace complete; the documented push gate passes. ADR 0030 counts 265 tests; the five tests above came after it."
+}

@@ -360,7 +360,9 @@ class ScannerTests(unittest.TestCase):
             # The identity matters: a runner has none, and git merge asks for one before it merges.
             identity = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid"]
             merge = ["git", "-C", str(repository), *identity, "merge", "--quiet", "side"]
-            self.assertNotEqual(subprocess.run(merge, env=environment, capture_output=True, check=False).returncode, 0)
+            # Exit status 1 and a MERGE_HEAD mean a conflict, not a refusal for want of an identity.
+            self.assertEqual(subprocess.run(merge, env=environment, capture_output=True, check=False).returncode, 1)
+            self.assertTrue((repository / ".git" / "MERGE_HEAD").is_file())
             # The conflict is resolved with a line that neither parent holds; later commits remove both values.
             commit("merged.txt", f"value = {sample}\n", "merge")
             commit("merged.txt", "resolved\n", "remove from the merge")

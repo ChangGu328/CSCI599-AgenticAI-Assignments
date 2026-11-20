@@ -391,8 +391,19 @@ def forbidden_labels(name: str) -> list[str]:
     return [label for label, pattern in FORBIDDEN_NAMES if pattern.match(name)]
 
 
+def name_suffix(relative: str) -> str:
+    """The suffix of a path's last name: from its last dot, unless that dot starts or ends the name.
+
+    This is how Python 3.12 and 3.13 read PurePath.suffix; Python 3.14 reads a
+    name such as "..png" differently, so the tool spells the rule out (ADR 0030).
+    """
+    name = PurePosixPath(relative).name
+    index = name.rfind(".")
+    return name[index:] if 0 < index < len(name) - 1 else ""
+
+
 def is_binary(relative: str) -> bool:
-    return PurePosixPath(relative).suffix.lower() in BINARY_SUFFIXES
+    return name_suffix(relative).lower() in BINARY_SUFFIXES
 
 
 def plain(text: str) -> str:
@@ -855,13 +866,40 @@ def _git_candidates(root: Path, listing: str) -> tuple[list[str], list[str], lis
 GIT_UNOPENED_DIRECTORY = re.compile(r"warning: could not open directory '(?P<path>.+?)/?': (?P<reason>.+)")
 
 
-def _unopened_directories(stderr: bytes) -> list[tuple[str, str]]:
-    """The directories that a `git ls-files` query warned it could not open, each with Git's reason."""
+def _unopened_directories(root: Path, stderr: bytes) -> list[tuple[str, str]]:
+    """The directories that a `git ls-files` query warned it could not open, each with what went wrong.
+
+    Git names each directory relative to the top of the work tree, so the path
+    of the assignment inside the repository is removed. A directory whose own
+    entry cannot be examined is named by its parent, which cannot be searched;
+    otherwise the directory itself cannot be listed. When Git warned about more
+    directories than the lines show, for example because a name holds a line
+    feed, the assignment itself is named, so the check still fails (ADR 0030).
+    """
+    text = stderr.decode("utf-8", errors="surrogateescape")
+    prefix = (_git(root, "rev-parse", "--show-prefix") or "").strip()
     found: list[tuple[str, str]] = []
-    for line in stderr.decode("utf-8", errors="surrogateescape").splitlines():
+    parsed = 0
+    for line in text.split("\n"):
         match = GIT_UNOPENED_DIRECTORY.fullmatch(line.strip())
-        if match:
-            found.append((match.group("path").rstrip("/") or ".", f"cannot be searched: {match.group('reason')}"))
+        if not match:
+            continue
+        parsed += 1
+        path = match.group("path").rstrip("/")
+        if prefix and path.startswith(prefix):
+            path = path[len(prefix) :]
+        relative = path.strip("/") or "."
+        try:
+            os.lstat(root / relative)
+        except OSError as error:
+            if error.errno in MISSING_PATH:
+                continue
+            parent = PurePosixPath(relative).parent.as_posix()
+            found.append((parent if parent not in ("", ".") else ".", f"cannot be searched: {reason_of(error)}"))
+            continue
+        found.append((relative, f"cannot be listed: {match.group('reason')}"))
+    if text.count("could not open directory '") > parsed:
+        found.append((".", "cannot be listed: Git could not open a directory whose name the check cannot read"))
     return found
 
 
@@ -888,11 +926,13 @@ def candidate_files(root: Path, in_git: bool) -> tuple[list[str], list[str], lis
                 root, completed.stdout.decode("utf-8", errors="surrogateescape")
             )
             # An untracked directory that Git cannot open is only a warning, and nothing inside it is listed.
+            # A directory already named, or one inside it, is named once.
             known = {path for path, _why in unsearchable}
-            for unopened, why in _unopened_directories(completed.stderr):
-                if unopened not in known:
-                    known.add(unopened)
-                    unsearchable.append((unopened, why))
+            for unopened, why in _unopened_directories(root, completed.stderr):
+                if any(unopened == path or unopened.startswith(path.rstrip("/") + "/") for path in known):
+                    continue
+                known.add(unopened)
+                unsearchable.append((unopened, why))
             return found_in_git, nested, unsearchable
     found: list[str] = []
     unlisted: dict[str, str] = {}
@@ -1978,6 +2018,32 @@ def rule_layout(tree: Tree) -> list[Finding]:
     return [*missing, *unlisted]
 
 
+def _scanner_ignore_findings(tree: Tree) -> list[Finding]:
+    """A .gitleaksignore file that the scans would read, found on disk whatever the ignore rules say.
+
+    The push gate runs the scanner from the assignment directory on the
+    repository, so a file at either root silences what it lists; one that Git
+    lists is already a forbidden name (ADR 0030).
+    """
+    findings: list[Finding] = []
+    listed = {PurePosixPath(relative).as_posix().lower() for relative in tree.files}
+    places: list[tuple[Path, str]] = [(tree.root, "")]
+    if tree.repository is not None:
+        top = (_git(tree.root, "rev-parse", "--show-toplevel") or "").strip()
+        if top and Path(top).resolve() != tree.root.resolve():
+            places.append((Path(top), "../" * len(tree.root.resolve().relative_to(Path(top).resolve()).parts)))
+    for directory, prefix in places:
+        try:
+            names = sorted(entry.name for entry in directory.iterdir())
+        except OSError:
+            continue
+        for name in names:
+            if name.lower() == ".gitleaksignore" and (prefix or name.lower() not in listed):
+                message = "a scanner ignore file must not exist: it silences findings of the push gate's scans"
+                findings.append(Finding("forbidden-files", prefix + name, message))
+    return findings
+
+
 def rule_forbidden_files(tree: Tree) -> list[Finding]:
     findings: list[Finding] = []
     for relative in tree.files:
@@ -1988,6 +2054,7 @@ def rule_forbidden_files(tree: Tree) -> list[Finding]:
     for relative in tree.nested:
         message = "a nested repository or a submodule is not allowed: no rule can read the files inside it"
         findings.append(Finding("forbidden-files", relative, message))
+    findings.extend(_scanner_ignore_findings(tree))
     if tree.repository is not None:
         listing = _git(tree.repository, "ls-files", "-z", "--cached", "--ignored", "--exclude-standard", "--", ".")
         for relative in sorted(name for name in (listing or "").split("\0") if name):
@@ -1998,7 +2065,7 @@ def rule_forbidden_files(tree: Tree) -> list[Finding]:
 def rule_json(tree: Tree) -> list[Finding]:
     """Every .json file is a document that each conforming reader reads the same way."""
     findings: list[Finding] = []
-    documents = [relative for relative in tree.files if PurePosixPath(relative).suffix.lower() == ".json"]
+    documents = [relative for relative in tree.files if name_suffix(relative).lower() == ".json"]
     for relative, data in _contents(tree, "json", documents, findings):
         try:
             strict_json(data.decode("utf-8"))

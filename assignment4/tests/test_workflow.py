@@ -1740,20 +1740,31 @@ class GitTreeTests(GitCase):
         self.assertEqual(self.check_output()[0], 0)
 
     def test_an_untracked_directory_that_git_cannot_open_is_a_finding(self) -> None:
-        # git ls-files only warns about such a directory and lists nothing inside it (ADR 0030).
-        private = self.write("docs/private/sub/settings.txt", "plain\n").parent.parent
+        assert_untracked_unopened_directories_are_named_once(self)
+
+    def test_an_untracked_directory_whose_name_holds_a_line_separator_is_a_finding(self) -> None:
+        # str.splitlines would break Git's warning at U+2028; the tool splits at line feeds only (ADR 0030).
+        private = self.root / "docs" / ("a" + chr(0x2028) + "b")
+        private.mkdir(parents=True)
+        (private / "settings.txt").write_text("plain\n", encoding="ascii")
+        private.chmod(0o000)
         self.addCleanup(private.chmod, 0o755)
-        for mode, named in ((0o444, "docs/private/sub"), (0o000, "docs/private")):
-            with self.subTest(f"mode {mode:03o}"):
-                private.chmod(mode)
-                with contextlib.suppress(OSError):
-                    (private / "sub").lstat()
-                    self.skipTest("this user can search a directory that has no search permission")
-                code, out, err = run_cli(self.root, "check")
-                self.assertEqual((code, err), (1, ""), out)
-                self.assertIn(f"FAIL  layout\n      {named}: cannot be searched: Permission denied", out)
-                private.chmod(0o755)
-        self.assertEqual(self.check_output()[0], 0)
+        with contextlib.suppress(OSError):
+            (private / "settings.txt").lstat()
+            self.skipTest("this user can search a directory that has no search permission")
+        code, out, err = run_cli(self.root, "check")
+        self.assertEqual((code, err), (1, ""), out)
+        self.assertIn("cannot be listed: Permission denied", out)
+
+    def test_a_scanner_ignore_file_that_an_ignore_rule_hides_is_still_reported(self) -> None:
+        self.write(".gitleaksignore", "fingerprint\n")
+        exclude = self.repository / ".git" / "info" / "exclude"
+        exclude.parent.mkdir(parents=True, exist_ok=True)
+        exclude.write_text(".gitleaksignore\n", encoding="ascii")
+        self.assertNotIn(".gitleaksignore", self.git("ls-files", "--others", "--exclude-standard"))
+        code, out = self.check_output()
+        self.assertEqual(code, 1, out)
+        self.assertIn(".gitleaksignore: a scanner ignore file must not exist", out)
 
     def test_the_assignment_ignores_a_temporary_file_and_the_check_still_names_it(self) -> None:
         self.write(".gitignore", (ASSIGNMENT_ROOT / ".gitignore").read_text(encoding="ascii"))
@@ -2255,11 +2266,45 @@ class StagedContentTests(GitCase):
             self.git("add", "-A")
 
 
+def assert_untracked_unopened_directories_are_named_once(case: GitCase) -> None:
+    """git ls-files only warns about an untracked directory it cannot open and lists nothing inside it.
+
+    The finding names the directory relative to the assignment, once, whether
+    the assignment is the repository or a directory inside it (ADR 0030).
+    """
+    private = case.write("docs/private/sub/settings.txt", "plain\n").parent.parent
+    case.addCleanup(private.chmod, 0o755)
+    for mode, finding in (
+        (0o444, "docs/private: cannot be searched: Permission denied"),
+        (0o000, "docs/private: cannot be listed: Permission denied"),
+    ):
+        with case.subTest(f"mode {mode:03o}"):
+            private.chmod(mode)
+            with contextlib.suppress(OSError):
+                (private / "sub").lstat()
+                case.skipTest("this user can search a directory that has no search permission")
+            code, out, err = run_cli(case.root, "check")
+            case.assertEqual((code, err), (1, ""), out)
+            case.assertIn(f"FAIL  layout\n      {finding}", out)
+            case.assertEqual(out.count("docs/private"), 1, out)
+            private.chmod(0o755)
+    case.assertEqual(case.check_output()[0], 0)
+
+
 class NestedAssignmentTests(GitCase):
     """The assignment directory is a subdirectory of the repository, as in a semester repository."""
 
     def repository_directory(self) -> Path:
         return self.base
+
+    def test_an_untracked_directory_that_git_cannot_open_is_named_relative_to_the_assignment(self) -> None:
+        assert_untracked_unopened_directories_are_named_once(self)
+
+    def test_a_scanner_ignore_file_at_the_top_of_the_repository_is_reported(self) -> None:
+        (self.base / ".gitleaksignore").write_text("fingerprint\n", encoding="ascii")
+        code, out = self.check_output()
+        self.assertEqual(code, 1, out)
+        self.assertIn("../.gitleaksignore: a scanner ignore file must not exist", out)
 
     def test_the_staged_check_reads_the_index_of_the_assignment_directory_only(self) -> None:
         sample = credential_samples()["tavily api key"]
@@ -2582,6 +2627,22 @@ class HygieneTests(TreeCase):
         self.assertEqual(code, 1)
         for number in range(1, len(literal_credential_urls()) + 1):
             self.assertIn(f"compose.yaml: line {number} matches the pattern: url with embedded credentials", out)
+
+    def test_the_suffix_of_a_name_is_read_the_same_way_on_every_interpreter(self) -> None:
+        cases = {
+            "a.png": ".png",
+            "..png": ".png",
+            ".png": "",
+            "a.": "",
+            "a.b.PDF": ".PDF",
+            "docs/..woff2": ".woff2",
+            "..": "",
+        }
+        for name, suffix in cases.items():
+            with self.subTest(name):
+                self.assertEqual(workflow.name_suffix(name), suffix)
+        self.assertTrue(workflow.is_binary("assets/..png"))
+        self.assertFalse(workflow.is_binary("assets/.png"))
 
     def test_forbidden_file_names_are_reported_with_their_reason(self) -> None:
         names = {

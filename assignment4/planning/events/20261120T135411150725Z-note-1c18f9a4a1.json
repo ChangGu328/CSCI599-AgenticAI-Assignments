@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-final-fix-check-20261120.json",
+      "sha256": "8c86b942b987b2ceab289ce12ac0176f65db3db53bb0894cb9b85b43ca25f915"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "0c0f347625da5be6749fa012f9b24bb00ceb703e"
+  },
+  "id": "20261120T135411150725Z-note-1c18f9a4a1",
+  "kind": "note",
+  "previous": [
+    "20261120T131827451324Z-decision-c095dea086"
+  ],
+  "recorded_at_utc": "2026-11-20T13:54:11.150725Z",
+  "schema": "a4-ledger/1",
+  "seal": "5c7a318ed2edefb39b25511dc078b55bd6ff33dc26346195e3a19eb766bc55d8",
+  "summary": "Final check of the last ledger fixes: two skeptics found three major and nine minor points in code and documentation; each is fixed or kept with its reason, and the suite passes 270 tests on Python 3.12, 3.13 and 3.14"
+}

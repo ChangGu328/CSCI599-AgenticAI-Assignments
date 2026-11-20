@@ -502,8 +502,9 @@ uvx mypy@2.4.1
   `null` (in any letter case) or holds a stopword, such as the letters a to z
   in a row; in the URL rule, a password such as `$` and letters, a single or
   repeated letter, or a printf verb with a flag; and every finding in a lock
-  file, an `.svg` file, a vendored or library file, or a file named only by
-  an image, font or document suffix, such as `.png`. The scanner's scans of
+  file that `.gitleaks.toml` names (not `uv.lock`), an `.svg` file, a
+  vendored or library file under the paths that `.gitleaks.toml` names, or a
+  file named only by an image, font or document suffix, such as `.png`. The scanner's scans of
   Git content also skip a file that Git treats as binary, such as a text file
   that holds a NUL byte, and the history scan reads no line that only a merge
   commit adds, such as a conflict resolution. The check reports all of these
@@ -515,11 +516,17 @@ uvx mypy@2.4.1
 
   ```sh
   test "$(gitleaks version)" = "8.30.1" \
-    && gitleaks git --config .gitleaks.toml --no-banner --redact=100 --ignore-gitleaks-allow --exit-code 1 --pre-commit --staged .. \
-    && gitleaks git --config .gitleaks.toml --no-banner --redact=100 --ignore-gitleaks-allow --exit-code 1 --log-opts="--all --full-history -- assignment4" .. \
+    && env GIT_CONFIG_COUNT=3 GIT_CONFIG_KEY_0=color.ui GIT_CONFIG_VALUE_0=never GIT_CONFIG_KEY_1=color.diff GIT_CONFIG_VALUE_1=never GIT_CONFIG_KEY_2=log.showRoot GIT_CONFIG_VALUE_2=true \
+      gitleaks git --config .gitleaks.toml --no-banner --redact=100 --ignore-gitleaks-allow --exit-code 1 --pre-commit --staged .. \
+    && env GIT_CONFIG_COUNT=3 GIT_CONFIG_KEY_0=color.ui GIT_CONFIG_VALUE_0=never GIT_CONFIG_KEY_1=color.diff GIT_CONFIG_VALUE_1=never GIT_CONFIG_KEY_2=log.showRoot GIT_CONFIG_VALUE_2=true \
+      gitleaks git --config .gitleaks.toml --no-banner --redact=100 --ignore-gitleaks-allow --exit-code 1 --log-opts="--all --full-history -- assignment4" .. \
     && python3 scripts/workflow.py check --base origin/main
   ```
 
+  The `env` settings neutralize Git settings that change how Git shows a
+  change: with `color.ui` or `color.diff` set to `always` the scans of Git
+  content read nothing, and with `log.showRoot` false the history scan skips
+  the first commit (ADR 0030).
   `--full-history` makes the history scan follow every parent of a merge, so
   a merged branch that added a file under this directory and removed it again
   is still scanned. `check --base origin/main` fails when the branch deleted,
@@ -546,7 +553,9 @@ uvx mypy@2.4.1
   so, is allowed), a private
   key or SSH key file, an OAuth or sign-in state file, an OAuth client file, a
   service-account file, or a scanner ignore file (`.gitleaksignore`), which
-  would silence findings of the push gate's scans (ADR 0030). It also fails on a symbolic link and on a tracked
+  would silence findings of the push gate's scans; the check also looks for
+  one on disk at the root of the assignment and of the repository, whatever
+  the ignore rules say (ADR 0030). It also fails on a symbolic link and on a tracked
   file that an ignore rule excludes. A nested repository or a submodule inside
   the assignment is a forbidden-files finding: no rule can read its files.
   That includes a directory that replaced a tracked file and holds a `.git`

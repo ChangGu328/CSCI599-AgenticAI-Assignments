@@ -16,8 +16,11 @@
 # the staged content and of the history, unless a known limitation below
 # applies. In text that is not ASCII, which the ledger's ascii rule reports
 # anyway, the two expression languages read digits and word boundaries
-# differently. The list below holds the limitations known so far and may be
-# incomplete; the staged check before every commit stays the guard.
+# differently. The push gate pins the Git settings that change how Git shows a
+# change (color.ui, color.diff, log.showRoot; see AGENTS.md); with others, the
+# scans of Git content may read less. The list below holds the limitations
+# known so far and may be incomplete; the staged check before every commit
+# stays the guard.
 #
 # Known limitation (ADR 0030). useDefault = true also brings in the scanner's
 # built-in global allowlist, part of the default configuration embedded in
@@ -30,8 +33,8 @@
 #   followed only by letters and underscores ($ecretPass, $REDIS_PASSWORD) or
 #   only by digits ($1); that is a printf verb with one flag: "%", then "+",
 #   "-", "#" or "0", then one of the letters b, c, d, e, f, g, o, p, q, s, t,
-#   u, v or x (%-d, %+v, %#x, %0d), apart from %0b, %0e and %0f, which the
-#   scanner still finds as a percent-encoded byte; that is one letter, alone or
+#   u, v or x (%-d, %+v, %#x, %0d), apart from %0b, %0e and %0f in either
+#   letter case, which the scanner still finds as a percent-encoded byte; that is one letter, alone or
 #   repeated (s, aaaa); or that is dots only.
 # - In every rule, each finding in a file whose path holds "gitleaks.toml",
 #   "verification-metadata.xml" or "Database.refactorlog"; whose name ends in
@@ -52,11 +55,12 @@
 #   module (vendor/github.com, vendor/golang.org/x, vendor/google.golang.org,
 #   vendor/gopkg.in, vendor/istio.io, vendor/k8s.io, vendor/sigs.k8s.io),
 #   env/lib, venv/lib or virtualenv/lib (or lib64), lib/pythonN.N (or lib64),
-#   python/N.N/lib (or lib64), or a NAME-VERSION.dist-info directory. A path
-#   that is exactly one of these directories is dropped too, not only a path
-#   under it (venv/lib, node_modules, tool-2.0.dist-info); the expression for
-#   Database.refactorlog takes any character in place of its dot
-#   (Database-refactorlog); and a file named only by an image, font or document
+#   python/N.N/lib (or lib64), or a directory named NAME-VERSION.dist-info,
+#   NAME of letters, digits, underscores and dots and VERSION of digits and
+#   dots. A path that is exactly one of these directories is dropped too, not
+#   only a path under it (venv/lib, node_modules, tool-2.0.dist-info); the
+#   expression for Database.refactorlog takes any character but a line feed in
+#   place of its dot (Database-refactorlog); and a file named only by an image, font or document
 #   suffix of the default configuration (.png, .gif, .jpg, .jpeg, .pdf, .docx,
 #   .xlsx, .ttf, .woff, .woff2 and the suffixes above) has no suffix of its
 #   own, so the ledger reads it as text while the scanner drops it.
@@ -66,20 +70,29 @@
 # suffix marks it as a binary deliverable; and the history scan reads no line
 # that only a merge commit adds, such as a conflict resolution, as Git shows
 # no change for a merge commit by default. They also skip a change that Git
-# shows as binary because an earlier version of the file held a NUL byte. The
-# scan of a plain copy (gitleaks dir) skips a text file that starts with the
-# marker of a binary format: MZ, %PDF, %!, FWS, CWS, BZh, MSCF, !<arch>,
-# {\rtf, or PK followed by the bytes 3 and 4. A .gitleaksignore file would
-# silence the findings it lists in every scan; the ledger's forbidden-files
-# rule refuses that name in any letter case.
+# shows as binary because an earlier version of the file held a NUL byte.
 # The ledger's check reports each of these in every file it reads, in the
-# working tree and, with --staged, in the index; the history scan does not, so
-# such a value that one commit added and a later commit removed can pass the
-# push gate: the staged check before every commit is what catches it.
-# tests/test_secret_scan.py keeps a sample of every shape and path listed
-# here, assembled at run time, and asserts that the ledger reports each and
-# that the pinned scanner does not. No second history scanner is added. A new
-# pin needs this list checked again.
+# working tree and, with --staged, in the index. For the allowlist, binary and
+# merge shapes above the history scan does not, so such a value that one
+# commit added and a later commit removed can pass the push gate: the staged
+# check before every commit is what catches it.
+# The scan of a plain copy (gitleaks dir) also skips a text file whose content
+# or name marks it as binary or as an archive, for example one that starts with
+# MZ, %PDF, %!, FWS, CWS, BZh, MSCF, !<arch>, {\rtf, SQLite or PK followed by
+# the bytes 3 and 4, or one whose name ends in .7z, .bz2, .rar, .tar, .xz or
+# .zst. The scans of Git content read those files; only the plain-copy scan
+# skips them, while the ledger's check reads them.
+# A .gitleaksignore file in the directory a scan runs from or in its source,
+# which for the push gate means the assignment directory and the repository
+# root, silences the findings it lists. The ledger's forbidden-files rule
+# reports such a file in any letter case in both places, also when an ignore
+# rule hides it from Git.
+# tests/test_secret_scan.py keeps a sample of every allowlist shape and path
+# listed above, assembled at run time, and asserts that the ledger reports
+# each and that the pinned scanner does not; it also tests a file that Git
+# treats as binary and a line that only a merge commit adds. The other
+# limitations are described here without a test each. No second history
+# scanner is added. A new pin needs this list checked again.
 
 title = "CSCI 599 Assignment 4"
 
