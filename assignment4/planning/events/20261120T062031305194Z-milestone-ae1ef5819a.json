@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-pr68-review-and-ci-20261120.json",
+      "sha256": "98666e5cb22996b3b012d2bba9be2f0e673d3541dbba19926e68b445789a49be"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "4a8a3e59eda29606f481aaa93465ec59afff177c"
+  },
+  "id": "20261120T062031305194Z-milestone-ae1ef5819a",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M0",
+    "status": "in_progress"
+  },
+  "previous": [
+    "20261120T062031174885Z-prompt-0b548230f1"
+  ],
+  "recorded_at_utc": "2026-11-20T06:20:31.305194Z",
+  "schema": "a4-ledger/1",
+  "seal": "317171e71cadbe810bbeb9c3cda7ad1c29e35310994e6a965ec59a2ba782737c",
+  "summary": "M0 reopened: the pre-merge review of pull request 68 found check T-GATE-01 passed without the owner's late rule, the package-review carry-overs without a disposition, and ledger defects; corrections follow, and a new acceptance report will settle M0 again"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T062031Z-owner-chooses-fix-pr68-findings-then-merge.md",
+      "sha256": "674f60d658e1be3e32b9cbf18c6faee678fda784c7e41ad84627c8389ae7ddfe"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "4a8a3e59eda29606f481aaa93465ec59afff177c"
+  },
+  "id": "20261120T062031174885Z-prompt-0b548230f1",
+  "kind": "prompt",
+  "previous": [
+    "20261120T061401533926Z-note-6435bfd11c"
+  ],
+  "recorded_at_utc": "2026-11-20T06:20:31.174885Z",
+  "schema": "a4-ledger/1",
+  "seal": "447b487c8ea73bd6ae8055a4ec7b264184eced4463f9c2a00879f3a7a46a07ca",
+  "summary": "The owner chose to fix the confirmed findings of the pull request 68 review before the merge; the push and the merge stay on the owner's word"
+}
