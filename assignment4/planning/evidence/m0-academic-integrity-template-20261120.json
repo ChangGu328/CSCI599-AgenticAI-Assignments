@@ -1,0 +1,30 @@
+{
+ "schema": "a4-template-record/1",
+ "recorded_at_utc": "2026-11-20T01:03:07Z",
+ "check": "T-GATE-03",
+ "found": true,
+ "template_sha256": "ad20f6704357f037f9fa5f55e9af47729388abea58058adbb40d2ca0bfccb1e6",
+ "normalization": "SHA-256 of the UTF-8 text inside the owner's quotation marks, transcribed by the agent, with every run of white space collapsed to one space and the ends stripped",
+ "source": "the owner's message in the current conversation (prompt record 2026-11-20T010307Z-keep-scope-every-day-and-process-log-template.md), quoting the process-log template of the earlier assignments' handouts; the quoted text carries a page number, 17",
+ "headings": [
+  "1. AI tools used",
+  "2. Development narrative",
+  "3. AI-generated code attribution",
+  "4. Verification narrative",
+  "5. What you learned"
+ ],
+ "item_requirements": {
+  "1. AI tools used": "List every LLM used during development, with its version where known.",
+  "2. Development narrative": "A chronological account of how the assignment was built, 200 to 300 words: what worked, what did not, where the work got stuck and how it got unstuck; specific prompts that produced material output are quoted.",
+  "3. AI-generated code attribution": "Each substantial function, class or module whose first draft AI generated is noted in the printed form '<path> <long dash> <what was generated> by <model and version>, <what changed>'; one-line completions need no entry.",
+  "4. Verification narrative": "How the AI-generated code was tested beyond running it: tests, manual tracing, comparison with reference documentation.",
+  "5. What you learned": "Two to three sentences on what the AI tools could not do and the student had to work out."
+ },
+ "length_rules": {
+  "template": "development narrative 200 to 300 words",
+  "assignment_4_handout": "the whole PROCESS_LOG.md 200 to 300 words per team member, covering the five items",
+  "reconciliation": "ADR 0021: a narrative of at least 200 words in a file of at most 300 words"
+ },
+ "full_text_kept": false,
+ "note": "The template is course material: the repository keeps its headings, a paraphrase and the digest. The agent's transcription used for the digest stayed in the session scratch directory."
+}

@@ -18,7 +18,7 @@ who does each one.
 | --- | --- | --- | --- |
 | 1.1 | Due date, time and time zone from the course calendar, the late rule, and any course document published after the handout | Given on 2026-11-19: Dec 10, 2026 11:59 PM PT (decision record 0019). The late rule and any new course document were not stated; the due time is treated as hard | SUB-04 |
 | 1.2 | What the upload page accepts: the number of files, the size limit, the accepted types, whether a comment field exists | Decides whether the video is a file or a link and whether the slides, the report and the process log can be attached next to the archive | SUB-03, VID-03 |
-| 1.3 | The "Academic Integrity template" that the handout names for the process log | Its headings become the heading test of the log; if it cannot be found, that is recorded and the handout's five item names are used | LOG-05 |
+| 1.3 | The "Academic Integrity template" that the handout names for the process log | Found 2026-11-20: the owner quoted the template of the earlier assignments, five numbered sections (template record `planning/evidence/m0-academic-integrity-template-20261120.json`, ADR 0021); its headings are the heading test of the log | LOG-05 |
 | 1.4 | The submission is individual | A team changes who writes which log and what is shared (decision record 0013) | LOG-02, LOG-04 |
 
 ## 2. What is uploaded

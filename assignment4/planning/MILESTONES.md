@@ -15,8 +15,8 @@ complete`).
 | --- | --- | --- | --- | --- |
 | M0 | Planning package and owner decisions | all | - | `a4/m0-planning` |
 | M1 | Risk spikes with numeric gates | TI 40 | M0 | `a4/m1-risk-spikes` |
-| M2 | World, generator, gold labels and oracles | ER 15 | M1 | `a4/m2-world-and-oracles` |
-| M3 | Walking skeleton, harness and thin-slice gate | TI 40, ER 15 | M2 | `a4/m3-walking-skeleton` |
+| M2 | World, generator, gold labels and oracles | ER 15 | M0 | `a4/m2-world-and-oracles` |
+| M3 | Walking skeleton, harness and thin-slice gate | TI 40, ER 15 | M1, M2 | `a4/m3-walking-skeleton` |
 | M4 | Multi-step planning with self-correction | TI 40 | M3 | `a4/m4-planning` |
 | M5 | Agentic RAG with iterative retrieval | TI 40 | M3 | `a4/m5-retrieval` |
 | M6 | Human-in-the-loop approval workflows | TI 40 | M3 | `a4/m6-approvals` |
@@ -27,7 +27,8 @@ complete`).
 | M11 | Sealed evaluation, attack round 2 and freeze | ER 15, SE 10 | M10 | `a4/m11-sealed-evaluation` |
 | M12 | Deliverables, final audit, archive and submission | PD 15, all caps | M11 | `a4/m12-deliverables` |
 
-M4, M5, M6 and M7 run in parallel after M3 on the terms of plan Section 11.3.
+M1 and M2 run in parallel after M0 (ADR 0020). M4, M5, M6 and M7 run in
+parallel after M3 on the terms of plan Section 11.3.
 M7 is the gated feature and the first cut (ADR 0004). M9 depends on it: either
 M7 passes its exit checks, or a decision record removes the feature from the
 claim list and M7 is closed with its checks waived by that record, which is
@@ -67,19 +68,21 @@ Done in this work unit (evidence in the ledger):
   (ADR 0017);
 - the owner's adoption of ADR 0001 and ADR 0016 (ADR 0018);
 - the due time, 2026-12-10 23:59 PT, and the replanned day budget with the
-  options the fallback rule calls for (ADR 0019).
+  options the fallback rule calls for (ADR 0019);
+- the owner's choice: the application and its scope stay, every day counts as
+  working time, and M1 and M2 run in parallel (ADR 0020);
+- the Academic Integrity template, quoted by the owner and identified by digest,
+  with the rules of the process log (ADR 0021);
+- the scripted M0 exit checks and the independent design-gate review
+  (`planning/evidence/m0-acceptance-checks-*`,
+  `planning/evidence/m0-design-gate-review-20261120.json`).
 
 Still open before M0 can be marked complete, in this order:
 
-1. The owner's choice of application under the fallback rule (ADR 0019:
-   options A, B and C) and the approval of running M1 and M2 in parallel,
-   which every option needs and which changes `milestones.json`.
-2. The "Academic Integrity template" the handout refers to, located by the
-   owner (ADR 0013).
-3. The owner's review of the paper storyboard (plan Section 14).
-4. The acceptance report of M0, which settles each M0 row of the test plan
-   with evidence or a waiver by an accepted decision record.
-5. The push of `a4/m0-planning` and of the root branch, and their pull
+1. The owner's review of the paper storyboard, version 2 (check T-GATE-94).
+2. The acceptance report of M0, which settles each M0 row of the test plan
+   with evidence.
+3. The push of `a4/m0-planning` and of the root branch, and their pull
    requests, each on the owner's word; M1 and M2 start from `origin/main`
    after the merge.
 

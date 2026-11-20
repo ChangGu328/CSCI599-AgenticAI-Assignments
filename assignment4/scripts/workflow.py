@@ -109,6 +109,13 @@ ATTRIBUTION_DASH = chr(0x2014)
 ATTRIBUTION_LINE = re.compile(
     r"(?<![0-9A-Za-z])Adapted from https?://[!-~]+ " + ATTRIBUTION_DASH + r" [!-~][ -~]*$", re.ASCII
 )
+# In PROCESS_LOG.md only (ADR 0021): an attribution entry of the process-log template,
+# "<path> <long dash> <description>", optionally a list item and the path in backticks.
+# The path holds a slash or a dot, so that ordinary prose does not match.
+PROCESS_LOG_NAME = "PROCESS_LOG.md"
+LOG_ATTRIBUTION_LINE = re.compile(
+    r"^(?:[-*] |\d+\. )?`?(?=[A-Za-z0-9_.-]*[./])[A-Za-z0-9_./-]+`? " + ATTRIBUTION_DASH + r" [!-~][ -~]*$", re.ASCII
+)
 
 # Directories that never hold reviewed content. They are skipped when the
 # assignment is not inside a Git work tree; inside one, the ignore rules decide.
@@ -967,26 +974,29 @@ def rule_json(tree: Tree) -> list[Finding]:
     return findings
 
 
-def is_attribution_line(raw: bytes) -> bool:
+def is_attribution_line(raw: bytes, process_log: bool = False) -> bool:
     """True for a line whose only character outside ASCII is the long dash of an attribution comment.
 
     The line must read "Adapted from <http or https URL> <long dash> <rationale>"
-    from the word Adapted to its end, whatever comment marker stands before it.
+    from the word Adapted to its end, whatever comment marker stands before it. In
+    the process log it may also be an entry "<path> <long dash> <description>".
     """
     try:
         line = raw.decode("utf-8").removesuffix("\r")
     except UnicodeDecodeError:
         return False
     outside = [character for character in line if not character.isascii()]
-    return outside == [ATTRIBUTION_DASH] and ATTRIBUTION_LINE.search(line) is not None
+    if outside != [ATTRIBUTION_DASH]:
+        return False
+    return ATTRIBUTION_LINE.search(line) is not None or (process_log and LOG_ATTRIBUTION_LINE.match(line) is not None)
 
 
-def first_non_ascii_line(data: bytes) -> int | None:
+def first_non_ascii_line(data: bytes, process_log: bool = False) -> int | None:
     """The number of the first line that holds a byte outside ASCII and is not an attribution line."""
     if data.isascii():
         return None
     for number, raw in enumerate(data.split(b"\n"), start=1):
-        if not raw.isascii() and not is_attribution_line(raw):
+        if not raw.isascii() and not is_attribution_line(raw, process_log):
             return number
     return None
 
@@ -1002,7 +1012,7 @@ def rule_ascii(tree: Tree) -> list[Finding]:
     ]
     texts = [relative for relative in tree.files if not is_binary(relative)]
     for relative, data in _contents(tree, "ascii", texts, findings):
-        line = first_non_ascii_line(data)
+        line = first_non_ascii_line(data, PurePosixPath(relative).name == PROCESS_LOG_NAME)
         if line is not None:
             findings.append(Finding("ascii", relative, f"non-ASCII byte on line {line}"))
     return findings

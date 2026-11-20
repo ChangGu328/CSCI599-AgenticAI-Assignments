@@ -16,9 +16,11 @@ needed for its normal commands.
 - Current stage: M0, planning. No application code exists. The owner adopted
   decisions 0002 to 0014 as a group (ADR 0015) and ADR 0001 and ADR 0016
   (ADR 0018). The due time is 2026-12-10 23:59 PT, 2026-12-11T07:59Z (ADR
-  0019); fewer than 17 working days remain, so the owner's choice of
-  application under the fallback rule is open (ADR 0019). No cloud resource,
-  paid call, push, pull request or merge is authorized by these adoptions.
+  0019). The owner keeps the application and its scope, and counts every
+  day, weekends and rest days included, as working time (ADR 0020). The
+  process log follows the template of the earlier assignments (ADR 0021).
+  No cloud resource, paid call, push, pull request or merge is authorized by
+  these decisions.
   ADR 0017 refines the design after the design gate. Every document labels a
   proposal as a proposal.
 - The application (ADR 0003, accepted by ADR 0015): an accounts-payable
@@ -153,9 +155,11 @@ is an obligation with the milestone that must deliver it.
   a grep character class. In Python source that needs a non-ASCII character at
   run time, build it with `chr()`; a formatter can rewrite escapes into literal
   characters. Binary deliverables (slides, PDF, video, images) are exempt.
-  One kind of line is exempt (ADR 0010): an attribution comment in the
-  handout's printed format, whose long dash is the only character outside
-  ASCII (see Academic integrity).
+  Two kinds of line are exempt: an attribution comment in the handout's
+  printed format, whose long dash is the only character outside ASCII (ADR
+  0010, see Academic integrity), and, in `PROCESS_LOG.md` only, an
+  attribution entry of the process-log template, `<path> <long dash>
+  <description>` (ADR 0021).
 - Never copy a Chinese prompt into the repository. Record a labeled faithful
   English translation and keep the agent's interpretation apart from the
   owner's words.

@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0021-process-log-follows-the-earlier-template.md",
+      "sha256": "007f1981eb276e6c0ab926331e18023cfe1b19823c88135e5bd6cb2c3304aa73"
+    },
+    {
+      "path": "planning/evidence/m0-academic-integrity-template-20261120.json",
+      "sha256": "1419e3991baf47b754f07836e941565d2121989e493d5fb87b693b01d3106cfa"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "41a96d2246da61f13c8542f9304d4c6a9c94e63b"
+  },
+  "id": "20261120T010308487468Z-decision-042881ecfe",
+  "kind": "decision",
+  "previous": [
+    "20261120T010308373697Z-decision-8b26c20ba8"
+  ],
+  "recorded_at_utc": "2026-11-20T01:03:08.487468Z",
+  "schema": "a4-ledger/1",
+  "seal": "ce1a21b9f180395d12e905a6abb704093335de564d0916a1570ddf4fd41ff86e",
+  "summary": "ADR 0021 recorded: the process log follows the earlier template; narrative at least 200 words in a log of at most 300; template long dash with an ASCII exemption in PROCESS_LOG.md"
+}

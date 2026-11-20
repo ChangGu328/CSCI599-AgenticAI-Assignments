@@ -1,0 +1,130 @@
+{
+ "schema": "a4-day-budget/1",
+ "recorded_at_utc": "2026-11-20T01:03:07Z",
+ "replaces_the_counting_of": "planning/evidence/m0-day-budget-20261120.json (Monday-to-Friday counting)",
+ "counting": "calendar days: the owner counts weekends and other rest days as working time (ADR 0020)",
+ "due_time": {
+  "pacific": "2026-12-10T23:59:00-08:00 (PST)",
+  "utc": "2026-12-11T07:59:00Z"
+ },
+ "remaining_calendar_days_to_T": 21,
+ "fallback_rule": "21 days remain, above the threshold of 17; the owner keeps the application and its scope (ADR 0020)",
+ "margins_of_adr_0011_item_4_in_calendar_days": {
+  "release_candidate_cut_by": "2026-12-04 (6 days before T)",
+  "freeze_by": "2026-12-06 (4 days before T)",
+  "video_recorded_by": "2026-12-08 (2 days before T)",
+  "upload_by": "2026-12-09T23:59 PT (1 day before T)"
+ },
+ "plan_of_record": {
+  "option": "A of ADR 0019",
+  "milestones": [
+   {
+    "milestone": "M0",
+    "duration_days": 1,
+    "starts_after": [
+     "start"
+    ],
+    "ends": "2026-11-20",
+    "end_offset_days": 1.0
+   },
+   {
+    "milestone": "M1",
+    "duration_days": 2,
+    "starts_after": [
+     "M0"
+    ],
+    "ends": "2026-11-22",
+    "end_offset_days": 3.0
+   },
+   {
+    "milestone": "M2",
+    "duration_days": 2.5,
+    "starts_after": [
+     "M0"
+    ],
+    "ends": "2026-11-23 midday",
+    "end_offset_days": 3.5
+   },
+   {
+    "milestone": "M3",
+    "duration_days": 3,
+    "starts_after": [
+     "M1",
+     "M2"
+    ],
+    "ends": "2026-11-26 midday",
+    "end_offset_days": 6.5
+   },
+   {
+    "milestone": "M4-M8",
+    "duration_days": 5,
+    "starts_after": [
+     "M3"
+    ],
+    "ends": "2026-12-01 midday",
+    "end_offset_days": 11.5
+   },
+   {
+    "milestone": "M9",
+    "duration_days": 2,
+    "starts_after": [
+     "M4-M8"
+    ],
+    "ends": "2026-12-03 midday",
+    "end_offset_days": 13.5
+   },
+   {
+    "milestone": "M10",
+    "duration_days": 1.5,
+    "starts_after": [
+     "M9"
+    ],
+    "ends": "2026-12-04",
+    "end_offset_days": 15.0
+   },
+   {
+    "milestone": "M11",
+    "duration_days": 2,
+    "starts_after": [
+     "M10"
+    ],
+    "ends": "2026-12-06",
+    "end_offset_days": 17.0
+   },
+   {
+    "milestone": "M12",
+    "duration_days": 3,
+    "starts_after": [
+     "M11"
+    ],
+    "ends": "2026-12-09",
+    "end_offset_days": 20.0
+   }
+  ],
+  "release_candidate": "2026-12-04",
+  "upload_ready": "2026-12-09"
+ },
+ "meets_the_margins": "yes, each with no slack: release candidate 2026-12-04, freeze with the end of M11 on 2026-12-06, video within M12 by 2026-12-08, deliverables ready 2026-12-09",
+ "adr_0004_triggers": [
+  {
+   "trigger": "end of M1: spike A-1 has not passed its gate on Cloud Run",
+   "date": "2026-11-22",
+   "kind": "technical gate: the agent writes the cut record, the owner decides"
+  },
+  {
+   "trigger": "M3 not complete",
+   "date": "2026-11-28 midday",
+   "kind": "report point: the date by itself cuts nothing (ADR 0020)"
+  },
+  {
+   "trigger": "the M7 exit checks have not passed",
+   "date": "2026-12-01 midday",
+   "kind": "report point"
+  },
+  {
+   "trigger": "the release candidate cannot be cut",
+   "date": "2026-12-04",
+   "kind": "report point"
+  }
+ ]
+}

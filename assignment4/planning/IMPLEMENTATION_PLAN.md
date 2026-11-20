@@ -6,8 +6,8 @@ feature list, the store, the model route, the deployment and the identity
 scheme as a group on 2026-11-19 (ADR 0015 accepts ADR 0002 to 0014). The
 design gate refined Sections 4 to 7, 10, 11.2 and 13 the same day (ADR 0017).
 The owner adopted ADR 0001 and ADR 0016 (ADR 0018) and gave the due time:
-2026-12-10 23:59 PT (ADR 0019). Still open: the owner's choice of application
-under the fallback rule, with the compression it needs (ADR 0019).
+2026-12-10 23:59 PT (ADR 0019). The owner kept the application and its scope
+and counts every day, weekends included, as working time (ADR 0020).
 A statement about a library, a protocol or a cloud service is an assumption
 until the spike named in Section 13 has verified it by running code.
 
@@ -599,7 +599,7 @@ owner cites it.
 | Demo video | One MP4, target 8:00 to 9:30 measured on the realistic timing of the rehearsals, not on the narration formula; model waits are cut on camera and each cut is labelled with its measured length; a case needed later in the video is started before its beat; the redeploy of the memory beat redeploys all three services and forces new revisions with an explicit suffix; the opening shows the claimed feature names in the handout's words; the rehearsal gate counts full storyboard runs (case 1 from upload to its final state, the other cases to their approval requests), 19 of 20 headless runs, which is stricter than a per-beat count (ADR 0017, item 7g); recorded on the frozen build with its build identifier on screen; storyboard with a time budget per segment that includes the narration; captions name each feature in the handout's words; the guardrail shown is not the approval click. The end-to-end run is served by the deployed services, with the revision names and service addresses on screen. The video opens on the boundaries with a live refusal of a payment insert by the role of desk, and each feature beat pairs its familiar moment with the moment no public sample has (ADR 0017). The narration or the captions of each beat state the mechanism shown; a narration transcript is kept and scanned for the register like the slides. If the upload page refuses the file, a hosted link that plays signed out is the fallback, published only with the owner's decision | M0, design gate: a paper storyboard timed with narration. M10: 19 of 20 full storyboard runs pass on the release candidate (ADR 0017, item 7g), three full timed runs fit 9 minutes 30 seconds including narration time, and single take or segments is decided and recorded. M12, after recording: a timestamp table for the final MP4 (end-to-end run, each claimed feature's trigger named in the handout's words, the guardrail engaging with the function the map cites, the deployed services, the revision change), confirmed from frames at those times by a reviewer who has only the handout and the file; legibility at upload resolution; an audio track or captions present; claim rule 4 of ADR 0004 run against the final captions; media check for container, codec and duration. The owner records and narrates |
 | Technical presentation | At least 12 content slides, each topic titled with the handout's wording, an explicit "what does not work" slide, diagrams that let a reader rebuild the architecture, the topology justification drawn as boundaries and grants (the topology slide is the one slide titled Deployment topology of ADR 0007, item 4: it carries the justification table of the README section), a prior-art table (for each feature the nearest public sample and the structural difference) and a "Relation to Assignment 3" table (ADR 0017, item 7) | Slide count and topic check; register word scan; a cold reader rebuilds the architecture from the slides; a reviewer reads the slide text and the speaker notes for the register and checks each of the five topics at specification level (named components, interfaces, mechanisms, measured numbers) against a checklist |
 | Evaluation report | Markdown source and a PDF; headings Methodology and Interpretation; results with sample size, date, build and model identifiers; at least six attacks, each with payload, location, outcome, response, full trace and what was done about it; failure modes from failed runs; cost analysis; the interpretation reads each result against the baseline and the ablations; the methodology says why an off-the-shelf observability tool alone would not give these numbers (ADR 0008) | Report lint: every required field present; tables regenerated from result files; numbers equal across report, slides and README |
-| `PROCESS_LOG.md` | At the archive root; headings from the Academic Integrity template, or the handout's five item names if the template cannot be found; 200 to 300 words by both counting rules; owner writes or approves the narrative. The ledger records each AI tool and model when it is first used, so the tool list is built from records; each feature milestone records its model-written modules with the comparison of ADR 0017, and the log names them by package | Word-count and heading test; a test that every attribution line in the source also appears in the log; owner review |
+| `PROCESS_LOG.md` | At the archive root; the template of the earlier assignments that the owner quoted (ADR 0021): five numbered sections, 1. AI tools used, 2. Development narrative, 3. AI-generated code attribution, 4. Verification narrative, 5. What you learned; a development narrative of at least 200 words in a file of at most 300 words, both by the two counting rules of ADR 0013; attribution entries in the template's form with its long dash, grouped by package; the owner writes or approves the narrative. The ledger records each AI tool and model when it is first used, so the tool list is built from records; each feature milestone records its model-written modules with the comparison of ADR 0017, and the log names them by package | Word-count, section and heading test against the template record of M0; a test that every attribution line in the source also appears in the log; owner review |
 
 Always submittable: from the end of M6 a current README with the map, a short
 report, a slide skeleton and a storyboard are kept up to date at every merge,
@@ -631,8 +631,8 @@ Detail and exit criteria are in `MILESTONES.md`.
 | --- | --- | --- |
 | M0 | Planning package and owner decisions | - |
 | M1 | Risk spikes with numeric gates | M0 |
-| M2 | World, generator, gold labels and oracles | M1 |
-| M3 | Walking skeleton, harness and thin-slice gate | M2 |
+| M2 | World, generator, gold labels and oracles | M0 |
+| M3 | Walking skeleton, harness and thin-slice gate | M1, M2 |
 | M4 | Multi-step planning with self-correction | M3 |
 | M5 | Agentic RAG with iterative retrieval | M3 |
 | M6 | Human-in-the-loop approval workflows | M3 |
@@ -673,7 +673,9 @@ with the state schema and the trace event schema. Each feature lives in its own
 package: a subgraph, its tools, one SQL file per schema and one interface
 partial. The grants file is generated from the per-schema files. A branch
 makes at most one lock file change, and that change is merged first. On these
-terms M4, M5, M6 and M7 run in parallel after M3; M8 follows M6. The M3 state
+terms M4, M5, M6 and M7 run in parallel after M3; M8 follows M6. M1 and M2 run
+in parallel after M0 (ADR 0020): the M2 schema and grants are written before
+spike A-4 confirms the role setup and change if it fails. The M3 state
 schema defines the types the parallel branches share (the step-kind union,
 plan versions, mismatch records). A check of M4 to M8 that needs another
 feature's machinery runs against the M3 stub nodes with labelled test doubles,
@@ -682,12 +684,15 @@ test-plan header rule 7).
 
 ### 11.4 Day budget
 
-Agent estimates. The unit is the working day unless a row says otherwise.
-Replanned on 2026-11-19 against T = 2026-12-10 23:59 PT (ADR 0019, budget
-record `planning/evidence/m0-day-budget-20261120.json`): 15 Monday-to-Friday
-working days and 21 calendar days remain, and the budget below does not fit
-even when every calendar day is worked. The options, each with M1 and M2 in
-parallel, and their dates are in ADR 0019; the owner chooses.
+Agent estimates. The unit is the calendar day: the owner counts weekends and
+rest days as working time (ADR 0020). Against T = 2026-12-10 23:59 PT, 21
+days remain. The budget below, run in its original order, would end after T;
+the plan of record runs M1 and M2 in parallel (option A of ADR 0019, chosen
+in ADR 0020) and ends each milestone on these dates: M0 2026-11-20, M1
+2026-11-22, M2 2026-11-23 midday, M3 2026-11-26 midday, M4 to M8 2026-12-01
+midday, M9 2026-12-03 midday, M10 (release candidate) 2026-12-04, M11
+(freeze) 2026-12-06, M12 2026-12-09 (budget record
+`planning/evidence/m0-day-budget-calendar-20261120.json`). There is no slack.
 
 | Milestone | Budget | Ends on budget day |
 | --- | --- | --- |
@@ -728,9 +733,9 @@ judge chose: four features, two services) and the owner decides.
   fresh seed, and the report states both results.
 - Relative to T: the release candidate is cut at least 6 working days before
   T; the freeze is at least 4 before; the video is recorded at least 2 before;
-  the upload is at T minus 1 day. For T = 2026-12-10 23:59 PT (ADR 0019): the
-  release candidate by 2026-12-02, the freeze by 2026-12-04, the video by
-  2026-12-08, the upload by 2026-12-09 23:59 PT.
+  the upload is at T minus 1 day. Working days are calendar days (ADR 0020):
+  for T = 2026-12-10 23:59 PT the release candidate by 2026-12-04, the freeze
+  by 2026-12-06, the video by 2026-12-08, the upload by 2026-12-09 23:59 PT.
 
 ## 12. Scope cuts made before starting, and the cut order
 
@@ -770,10 +775,10 @@ corpus and a minimal agent, so they form the thin-slice gate at the end of M3.
 Decisions (each has a decision record with the risks). State on 2026-11-19:
 ADR 0015 accepted records 0002 to 0014 as a group, before the due date was
 known; what each of them still needs from the owner is listed there. ADR 0018
-accepted ADR 0001 and ADR 0016, and ADR 0019 records the due time. Still open:
-the owner's choice of application under the fallback rule (ADR 0019). The
-column "Needed before" keeps the milestone by which each decision had to be
-made.
+accepted ADR 0001 and ADR 0016, ADR 0019 records the due time, and in ADR 0020
+the owner kept the application and its scope. Every decision that this table
+marks as needed before the M0 exit is taken. The column "Needed before" keeps
+the milestone by which each decision had to be made.
 
 | Decision | Record | Needed before |
 | --- | --- | --- |

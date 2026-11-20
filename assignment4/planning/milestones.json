@@ -32,7 +32,7 @@
       "id": "M2",
       "title": "World, generator, gold labels and oracles",
       "depends_on": [
-        "M1"
+        "M0"
       ],
       "exit": [
         "The seeded generator builds the synthetic company and the twelve exception classes with gold labels known by construction",
@@ -46,6 +46,7 @@
       "id": "M3",
       "title": "Walking skeleton, harness and thin-slice gate",
       "depends_on": [
+        "M1",
         "M2"
       ],
       "exit": [
