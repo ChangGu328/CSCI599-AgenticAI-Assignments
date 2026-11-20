@@ -8,27 +8,78 @@
 # name and the same expression. The test also feeds one synthetic sample per
 # pattern to both scanners.
 #
-# The scanner's built-in rules stay enabled. The rules below add the shapes
-# that the ledger guards, so that a scan of the history before a push finds at
-# least what the ledger's own check finds in the working tree, apart from the
-# known limitation below.
+# The scanner's built-in rules stay enabled. The rules below give the scanner
+# each of the ledger's patterns, under the same name and with the same
+# expression; the URL rule writes its lookahead as an allowlist (see there).
+# What that guarantees is scoped: in ASCII text that a commit carries, a match
+# that the ledger's check reports is also reported by the push gate's scans of
+# the staged content and of the history, unless a known limitation below
+# applies. In text that is not ASCII, which the ledger's ascii rule reports
+# anyway, the two expression languages read digits and word boundaries
+# differently. The list below holds the limitations known so far and may be
+# incomplete; the staged check before every commit stays the guard.
 #
 # Known limitation (ADR 0030). useDefault = true also brings in the scanner's
-# built-in global allowlist, which drops some findings that the ledger reports.
-# For the URL rule, a password part made of "$" and letters, underscores or
-# digits ($ecret, $REDIS_PASSWORD, $1); a printf verb with a flag (%-d); a
-# single letter or dot; one letter repeated (aa); one that starts with "true",
-# holds "false" or ends with "null" in any letter case; or one that holds the
-# letters a to z in a row. For every rule, each finding in a file that the
-# ledger reads as text although its path ends in an image, font, office or
-# binary suffix (.svg, .bmp, .tiff, .otf, .doc, .xls, .bin and more), names a
-# lock file (package-lock.json, yarn.lock, pnpm-lock.yaml, poetry.lock,
-# Pipfile.lock and more), go.mod, go.sum or vendor/modules.txt, or holds
-# "gitleaks.toml". The ledger's check still reports these in the working tree
-# and, with --staged, in the index; the history scan may not, so such a value
-# that one commit added and a later commit removed can pass the push gate.
-# tests/test_secret_scan.py keeps samples of these shapes and paths and asserts
-# that the ledger reports them. No second history scanner is added.
+# built-in global allowlist, part of the default configuration embedded in
+# 8.30.1, which drops each finding below although the ledger reports it. Its
+# expressions match in any letter case, apart from the one for gitleaks.toml.
+# - In every rule, a matched value that holds "false" or ends with "null", or
+#   that holds a stopword: the letters a to z in a row, or the identifier
+#   014df517-39d1-4453-b7b3-9930c563627c.
+# - In the URL rule, a password part that starts with "true"; that is "$"
+#   followed only by letters and underscores ($ecretPass, $REDIS_PASSWORD) or
+#   only by digits ($1); that is a printf verb with one flag: "%", then "+",
+#   "-", "#" or "0", then one of the letters b, c, d, e, f, g, o, p, q, s, t,
+#   u, v or x (%-d, %+v, %#x, %0d), apart from %0b, %0e and %0f, which the
+#   scanner still finds as a percent-encoded byte; that is one letter, alone or
+#   repeated (s, aaaa); or that is dots only.
+# - In every rule, each finding in a file whose path holds "gitleaks.toml",
+#   "verification-metadata.xml" or "Database.refactorlog"; whose name ends in
+#   .bmp, .svg, .tif or .tiff (images), .eot or .otf (fonts), .doc, .xls, .bin,
+#   .socket, .vsidx, .v2, .suo, .wsuo, .pdb, .exe, .gltf or .gem, or in "."
+#   followed by one character and "dll" (.xdll), all of which the ledger reads
+#   as text; whose name ends in go.mod, go.sum, go.work or go.work.sum, so
+#   algo.sum too; that is a lock file (deno.lock, npm-shrinkwrap.json,
+#   package-lock.json, pnpm-lock.yaml, yarn.lock, Pipfile.lock, poetry.lock,
+#   gradle.lockfile), a build wrapper (gradlew, gradlew.bat, mvnw, mvnw.cmd,
+#   .mvn/wrapper/MavenWrapperDownloader.java), vendor/modules.txt,
+#   javascript.json, or a file named .git, which only a plain copy can hold;
+#   that is a JavaScript library file, whose name starts with angular,
+#   bootstrap, jquery, jqueryui, plotly or swaggerui (a hyphen before "ui"
+#   allowed), goes on with letters, digits, dots and hyphens only, and ends in
+#   .js or .js.map (bootstrap.js, jquery-setup.js); or that lies under
+#   node_modules, bower_components, vendor/bundle, vendor/ruby, a vendored Go
+#   module (vendor/github.com, vendor/golang.org/x, vendor/google.golang.org,
+#   vendor/gopkg.in, vendor/istio.io, vendor/k8s.io, vendor/sigs.k8s.io),
+#   env/lib, venv/lib or virtualenv/lib (or lib64), lib/pythonN.N (or lib64),
+#   python/N.N/lib (or lib64), or a NAME-VERSION.dist-info directory. A path
+#   that is exactly one of these directories is dropped too, not only a path
+#   under it (venv/lib, node_modules, tool-2.0.dist-info); the expression for
+#   Database.refactorlog takes any character in place of its dot
+#   (Database-refactorlog); and a file named only by an image, font or document
+#   suffix of the default configuration (.png, .gif, .jpg, .jpeg, .pdf, .docx,
+#   .xlsx, .ttf, .woff, .woff2 and the suffixes above) has no suffix of its
+#   own, so the ledger reads it as text while the scanner drops it.
+# The scans of the staged content and of the history also read each change as
+# Git shows it. So they skip the content of a file that Git treats as binary,
+# such as a text file that holds a NUL byte, which the ledger reads unless its
+# suffix marks it as a binary deliverable; and the history scan reads no line
+# that only a merge commit adds, such as a conflict resolution, as Git shows
+# no change for a merge commit by default. They also skip a change that Git
+# shows as binary because an earlier version of the file held a NUL byte. The
+# scan of a plain copy (gitleaks dir) skips a text file that starts with the
+# marker of a binary format: MZ, %PDF, %!, FWS, CWS, BZh, MSCF, !<arch>,
+# {\rtf, or PK followed by the bytes 3 and 4. A .gitleaksignore file would
+# silence the findings it lists in every scan; the ledger's forbidden-files
+# rule refuses that name in any letter case.
+# The ledger's check reports each of these in every file it reads, in the
+# working tree and, with --staged, in the index; the history scan does not, so
+# such a value that one commit added and a later commit removed can pass the
+# push gate: the staged check before every commit is what catches it.
+# tests/test_secret_scan.py keeps a sample of every shape and path listed
+# here, assembled at run time, and asserts that the ledger reports each and
+# that the pinned scanner does not. No second history scanner is added. A new
+# pin needs this list checked again.
 
 title = "CSCI 599 Assignment 4"
 
@@ -110,9 +161,10 @@ regex = '''-----BEGIN [A-Z ]*PRIVATE KEY-----'''
 # password part is captured as the secret and the same exceptions are written
 # as an allowlist on it: a password part that starts with "{", "<", "*", "${"
 # or a printf placeholder, "%s" or "%(", that is one printf verb ("%" and one
-# letter) or a Windows variable (%NAME%, letters and underscores), which the
-# built-in allowlist drops as well, or that is the word PASSWORD or REDACTED in
-# any letter case. A percent-encoded literal password is reported. The user
+# letter) or a Windows variable (%NAME%, letters and underscores), or that is
+# the word PASSWORD or REDACTED in any letter case. The built-in allowlist
+# drops only some of the one-letter verbs, so these entries, not it, make the
+# two scanners agree. A percent-encoded literal password is reported. The user
 # name may be empty, and the scheme has at most 32 characters.
 [[rules]]
 id = "a4-url-with-embedded-credentials"

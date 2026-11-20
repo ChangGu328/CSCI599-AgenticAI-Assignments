@@ -42,6 +42,7 @@ import os
 import re
 import secrets
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -103,6 +104,10 @@ LEFTOVER_EVENT = "a temporary file that an interrupted write left behind; it hol
 LEFTOVER_FILE = "a temporary file that an interrupted write left behind: delete it"
 # Errors of a hard link that mean the file system has none; the write then renames.
 NO_HARD_LINKS = frozenset({errno.EPERM, errno.ENOTSUP, errno.EOPNOTSUPP, errno.ENOSYS})
+# Errors of an examination of a path that mean that nothing is there: no such entry, or a
+# component on the way that is not a directory. Any other error, such as the PermissionError
+# of a directory that cannot be searched, is reported, never skipped.
+MISSING_PATH = frozenset({errno.ENOENT, errno.ENOTDIR})
 UNREADABLE_EVENT = (
     "an interrupted write can leave such a file, and it never counts as a ledger tip: restore it from "
     "the last commit if the commit holds its event, otherwise delete it, as no event names it"
@@ -195,6 +200,8 @@ FORBIDDEN_NAMES = (
     ("oauth or sign-in state", re.compile(r"^(auth|token|tokens|credentials)\.json$", re.IGNORECASE)),
     ("oauth client file", re.compile(r"^client_secret.*\.json$", re.IGNORECASE)),
     ("service account file", re.compile(r"^service[-_]?account.*\.json$", re.IGNORECASE)),
+    # A .gitleaksignore file would silence findings of the push gate's scans (ADR 0030).
+    ("scanner ignore file", re.compile(r"^\.gitleaksignore$", re.IGNORECASE)),
 )
 
 # A guard, not a complete scanner. The history is scanned separately with a
@@ -218,9 +225,10 @@ SECRET_PATTERNS = (
     # skipped when it starts with "{", "<", "*", "${" or a printf placeholder,
     # "%s" or "%(", when it is one printf verb ("%" and one letter, such as %v)
     # or a Windows variable (%NAME%, letters and underscores), or when it is the
-    # word PASSWORD or REDACTED in any case. The pinned scanner's built-in
-    # allowlist drops those last two shapes too, so both agree on templates. A
-    # percent-encoded literal password is reported. The user name may be empty.
+    # word PASSWORD or REDACTED in any case. .gitleaks.toml writes each of these
+    # exceptions as an allowlist entry of the scanner's rule, so both agree on
+    # templates. A percent-encoded literal password is reported. The user name
+    # may be empty.
     # The scheme has at most 32 characters: unbounded, it took time that grows
     # with the square of the length of a run of letters and dots before "://".
     (
@@ -397,6 +405,21 @@ def shown(text: str) -> str:
     return text if text.isascii() and text.isprintable() else ascii(text)
 
 
+def storable(text: str) -> str:
+    """The text with each byte that is not UTF-8 written as a backslash escape, such as \\xff.
+
+    A Git name that is not valid UTF-8, such as a branch name, reaches the tool
+    with each such byte as an unpaired surrogate (see _git), which strict JSON
+    refuses. Git refuses a backslash in a reference name, so the escape cannot
+    be read as part of the name. Any other unpaired surrogate is written as its
+    own escape, such as \\ud800.
+    """
+    try:
+        return text.encode("utf-8", "surrogateescape").decode("utf-8", "backslashreplace")
+    except UnicodeEncodeError:
+        return text.encode("utf-8", "backslashreplace").decode("utf-8")
+
+
 def emit(text: str, error: bool = False, end: str = "\n") -> None:
     """Print to standard output, or to standard error, in plain ASCII."""
     print(plain(text), end=end, file=sys.stderr if error else sys.stdout)
@@ -496,6 +519,20 @@ def strict_json(text: str) -> Any:
     if _holds_unpaired_surrogate(value):
         raise StrictJsonError("a string or a key holds an unpaired surrogate")
     return value
+
+
+def json_document(value: dict[str, Any], what: str) -> bytes:
+    """The bytes the tool writes for an event or a check report: indented JSON with sorted keys, in ASCII.
+
+    Refused before anything is written when the check's strict JSON rule would
+    refuse the document, so the tool never writes a file that its own check fails.
+    """
+    text = json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
+    try:
+        strict_json(text)
+    except StrictJsonError as error:
+        raise LedgerError(f"the {what} would not be valid JSON ({error}), so it was not written") from error
+    return text.encode("ascii")
 
 
 def _temporary_for(target: Path) -> Path:
@@ -632,16 +669,27 @@ def split_ids(cell: str) -> list[str]:
 
 
 def _run_git(
-    root: Path, *arguments: str, index: Path | None = None, data: bytes | None = None
+    root: Path,
+    *arguments: str,
+    index: Path | None = None,
+    data: bytes | None = None,
+    untranslated: bool = False,
 ) -> subprocess.CompletedProcess[bytes] | None:
     """A finished Git query, or None when Git cannot be run.
 
     Every query is read-only for the repository. --no-optional-locks keeps a
     status query from refreshing the index file as a side effect; a query that
     refreshes it regardless is pointed at a private copy through index. data is
-    the query's standard input.
+    the query's standard input. untranslated runs Git in the C locale, for a
+    query whose warnings are read (ADR 0030).
     """
-    environment = {**os.environ, "GIT_INDEX_FILE": str(index)} if index else None
+    environment: dict[str, str] | None = None
+    if index or untranslated:
+        environment = dict(os.environ)
+        if index:
+            environment["GIT_INDEX_FILE"] = str(index)
+        if untranslated:
+            environment.update({"LC_ALL": "C", "LANGUAGE": ""})
     try:
         return subprocess.run(
             ["git", "--no-optional-locks", "-C", str(root), *arguments],
@@ -693,26 +741,48 @@ def git_ignored(root: Path, paths: Collection[str]) -> set[str]:
 
 
 def git_state(root: Path) -> dict[str, Any]:
-    """Branch, revision and dirty flag of the assignment directory; nulls outside Git."""
+    """Branch, revision and dirty flag of the assignment directory; nulls outside Git.
+
+    A branch name that is not valid UTF-8 is stored with each such byte written
+    as a backslash escape (see storable), so that the event or the check report
+    that holds it passes the check's strict JSON rule.
+    """
     if not in_git_work_tree(root):
         return {"branch": None, "revision": None, "dirty": None}
     branch = _git(root, "rev-parse", "--abbrev-ref", "HEAD")
     revision = _git(root, "rev-parse", "HEAD")
     status = _git(root, "status", "--porcelain", "--", ".")
     return {
-        "branch": branch.strip() if branch else None,
+        "branch": storable(branch.strip()) if branch else None,
         "revision": revision.strip() if revision else None,
         "dirty": bool(status.strip()) if status is not None else None,
     }
 
 
-def _is_candidate(path: Path) -> bool:
-    """True for a regular file and for a symbolic link, whatever the link points at.
+def _entry_mode(path: Path) -> int | None:
+    """The mode of the entry at path itself, a symbolic link not followed; None when nothing is there.
 
-    An OSError means that a directory on the way to the path cannot be searched:
-    its names can be listed, but the entries behind them cannot be examined.
+    Only a missing path (ENOENT or ENOTDIR) gives None. Every other error is
+    raised, such as the PermissionError of a directory on the way that cannot
+    be searched: its names can be listed, but the entries behind them cannot be
+    examined. os.lstat raises that error on every supported Python, whereas
+    Path.is_file() and Path.is_symlink() answer False for it from 3.14 on.
     """
-    return path.is_symlink() or path.is_file()
+    try:
+        return os.lstat(path).st_mode
+    except OSError as error:
+        if error.errno in MISSING_PATH:
+            return None
+        raise
+
+
+def _is_candidate(path: Path) -> bool:
+    """True for a regular file and for a symbolic link, whatever the link points at; False when nothing is there.
+
+    An OSError means that the entry cannot be examined, as _entry_mode says.
+    """
+    mode = _entry_mode(path)
+    return mode is not None and (stat.S_ISLNK(mode) or stat.S_ISREG(mode))
 
 
 def _unsearchable(root: Path, relative: str) -> str:
@@ -720,7 +790,7 @@ def _unsearchable(root: Path, relative: str) -> str:
     parts = PurePosixPath(relative).parts
     for depth in range(len(parts)):
         try:
-            root.joinpath(*parts[: depth + 1]).lstat()
+            os.lstat(root.joinpath(*parts[: depth + 1]))
         except OSError:
             return "/".join(parts[:depth]) or "."
     return "/".join(parts[:-1]) or "."
@@ -746,8 +816,13 @@ def _git_candidates(root: Path, listing: str) -> tuple[list[str], list[str], lis
 
     Git lists a nested repository that it does not track as its directory with
     a final slash, and a submodule as its gitlink. A tracked file whose working
-    copy became a directory is neither: Git lists the files inside it one by
-    one, so they are judged like any other file.
+    copy became a directory is listed by its tracked name. When that directory
+    is a plain one, Git lists the files inside it one by one, so they are judged
+    like any other file; when it holds a .git entry, a directory or a file at
+    its top, it is a nested repository, and Git lists none of its files. An
+    entry that cannot be examined names the directory that cannot be searched;
+    only a missing path, such as a tracked file deleted from the working tree,
+    is skipped.
     """
     files: set[str] = set()
     directories: set[str] = set()
@@ -755,16 +830,39 @@ def _git_candidates(root: Path, listing: str) -> tuple[list[str], list[str], lis
     entries = [name for name in listing.split("\0") if name]
     whole = {name.rstrip("/") for name in entries if name.endswith("/")}
     for name in sorted({name.rstrip("/") for name in entries}):
-        path = root / name
         try:
-            if _is_candidate(path):
-                files.add(name)
-            elif path.is_dir():
-                directories.add(name)
+            mode = _entry_mode(root / name)
         except OSError as error:
             unsearchable.setdefault(_unsearchable(root, name), f"cannot be searched: {reason_of(error)}")
-    nested = (directories & whole) | _gitlinks(root, directories - whole)
+            continue
+        if mode is not None and (stat.S_ISLNK(mode) or stat.S_ISREG(mode)):
+            files.add(name)
+        elif mode is not None and stat.S_ISDIR(mode):
+            directories.add(name)
+    replaced = directories - whole
+    links = _gitlinks(root, replaced)
+    nested = (directories & whole) | links
+    for name in sorted(replaced - links):
+        try:
+            if _entry_mode(root / name / ".git") is not None:
+                nested.add(name)
+        except OSError as error:
+            unsearchable.setdefault(name, f"cannot be searched: {reason_of(error)}")
     return sorted(files), sorted(nested), sorted(unsearchable.items())
+
+
+# git ls-files only warns about an untracked directory that it cannot open and lists nothing inside it.
+GIT_UNOPENED_DIRECTORY = re.compile(r"warning: could not open directory '(?P<path>.+?)/?': (?P<reason>.+)")
+
+
+def _unopened_directories(stderr: bytes) -> list[tuple[str, str]]:
+    """The directories that a `git ls-files` query warned it could not open, each with Git's reason."""
+    found: list[tuple[str, str]] = []
+    for line in stderr.decode("utf-8", errors="surrogateescape").splitlines():
+        match = GIT_UNOPENED_DIRECTORY.fullmatch(line.strip())
+        if match:
+            found.append((match.group("path").rstrip("/") or ".", f"cannot be searched: {match.group('reason')}"))
+    return found
 
 
 def candidate_files(root: Path, in_git: bool) -> tuple[list[str], list[str], list[tuple[str, str]]]:
@@ -777,13 +875,25 @@ def candidate_files(root: Path, in_git: bool) -> tuple[list[str], list[str], lis
     Outside Git: every file except those under SKIP_DIRECTORIES. A directory
     that cannot be listed, or whose entries cannot be examined because it
     cannot be searched, comes third instead of being skipped in silence or
-    ending the check. Symbolic links are listed too, dangling ones and links to
+    ending the check; only an entry that is gone by the time it is examined
+    is skipped. Symbolic links are listed too, dangling ones and links to
     directories included, so that the rule against links sees every one of them.
     """
     if in_git:
-        listing = _git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ".")
-        if listing is not None:
-            return _git_candidates(root, listing)
+        completed = _run_git(
+            root, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ".", untranslated=True
+        )
+        if completed is not None and completed.returncode == 0:
+            found_in_git, nested, unsearchable = _git_candidates(
+                root, completed.stdout.decode("utf-8", errors="surrogateescape")
+            )
+            # An untracked directory that Git cannot open is only a warning, and nothing inside it is listed.
+            known = {path for path, _why in unsearchable}
+            for unopened, why in _unopened_directories(completed.stderr):
+                if unopened not in known:
+                    known.add(unopened)
+                    unsearchable.append((unopened, why))
+            return found_in_git, nested, unsearchable
     found: list[str] = []
     unlisted: dict[str, str] = {}
 
@@ -792,6 +902,13 @@ def candidate_files(root: Path, in_git: bool) -> tuple[list[str], list[str], lis
 
     for directory, subdirectories, names in root.walk(on_error=cannot_list):
         subdirectories[:] = [name for name in subdirectories if name not in SKIP_DIRECTORIES]
+        problem: str | None = None
+        # The subdirectories are examined too, so that a directory that holds nothing else is also found.
+        for name in subdirectories:
+            try:
+                _entry_mode(directory / name)
+            except OSError as error:
+                problem = problem or f"cannot be searched: {reason_of(error)}"
         for name in names:
             path = directory / name
             if name == ".DS_Store" or path.suffix == ".pyc":
@@ -799,12 +916,14 @@ def candidate_files(root: Path, in_git: bool) -> tuple[list[str], list[str], lis
             try:
                 candidate = _is_candidate(path)
             except OSError as error:
-                # Its names were listed, but its entries cannot be examined; nor can its subdirectories.
-                unlisted.setdefault(directory.relative_to(root).as_posix(), f"cannot be searched: {reason_of(error)}")
-                subdirectories.clear()
+                problem = problem or f"cannot be searched: {reason_of(error)}"
                 continue
             if candidate:
                 found.append(path.relative_to(root).as_posix())
+        if problem is not None:
+            # Its names were listed, but its entries cannot be examined; nor can its subdirectories.
+            unlisted.setdefault(directory.relative_to(root).as_posix(), problem)
+            subdirectories.clear()
     return sorted(found), [], sorted(unlisted.items())
 
 
@@ -1452,10 +1571,15 @@ def citation_withdrawal_detail(root: Path, report_raw: str, raw: str) -> dict[st
     digest an event pinned for it and cites the path in a passed check; unless
     every event that pins it is a completion that a later event of its
     milestone replaced, or had its pin of the report withdrawn; and when that
-    citation is withdrawn already.
+    citation is withdrawn already. The path is matched in normalized form, so
+    a report may spell it with "./", "//", "/./" or a final slash, and the
+    withdrawal stores the report's own spelling, which is the citation that
+    the check compares. When the report cites the file in several spellings,
+    each is a citation of its own, and the first that is not yet withdrawn is
+    taken.
     """
     report = _relative_option("--cited-by", "the path of the acceptance report, as the events store it", report_raw)
-    relative = _relative_option("--path", "the path that the report cites, as the report stores it", raw)
+    relative = _relative_option("--path", "a relative path inside the assignment that the report cites", raw)
     if not is_acceptance_report(root, report):
         raise LedgerError(
             f"{shown(report)} is not an acceptance report: a JSON file under planning/evidence/ with schema "
@@ -1473,7 +1597,7 @@ def citation_withdrawal_detail(root: Path, report_raw: str, raw: str) -> dict[st
     ):
         raise LedgerError(f"{shown(report)} matches no digest that an event pinned for it, so no citation is pinned")
     citations = _report_citations(root, report)
-    cited = [item for item in citations if item["path"] == relative]
+    cited = [item for item in citations if PurePosixPath(item["path"]).as_posix() == relative]
     if not cited:
         listed = ", ".join(shown(item["path"]) for item in citations) or "no file"
         raise LedgerError(f"{shown(report)} does not cite {shown(relative)} in a passed check; it cites {listed}")
@@ -1490,11 +1614,12 @@ def citation_withdrawal_detail(root: Path, report_raw: str, raw: str) -> dict[st
             f"{shown(report)} is also pinned by {holder}, which is not a milestone completion, so its citations stay "
             f"pinned: withdraw that pin first (--withdraws {holder} --path {shown(report)})"
         )
-    covered = releases.citations.get((report, relative, cited[0]["sha256"]), {})
-    if all(identifier in covered for identifier in holders):
-        earlier = covered[holders[0]]
-        raise LedgerError(f"the citation of {shown(relative)} in {shown(report)} was already withdrawn by {earlier}")
-    return {"report": report, "path": relative, "sha256": cited[0]["sha256"]}
+    for item in cited:
+        covered = releases.citations.get((report, item["path"], item["sha256"]), {})
+        if not all(identifier in covered for identifier in holders):
+            return {"report": report, "path": item["path"], "sha256": item["sha256"]}
+    earlier = releases.citations[(report, cited[0]["path"], cited[0]["sha256"])][holders[0]]
+    raise LedgerError(f"the citation of {shown(relative)} in {shown(report)} was already withdrawn by {earlier}")
 
 
 def chain_order(
@@ -1626,11 +1751,12 @@ def append_event(
     seal = compute_seal({**event, "id": ""})
     event["id"] = f"{stamp}-{kind}-{seal[:10]}"
     event["seal"] = compute_seal(event)
+    data = json_document(event, "event")
     directory = events_directory(root)
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / f"{stamp}-{kind}-{seal[:10]}.json"
     try:
-        write_new_file(target, (json.dumps(event, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("ascii"))
+        write_new_file(target, data)
     except FileExistsError as error:
         raise LedgerError(f"an identical event already exists: {target.name}") from error
     except OSError as error:
@@ -2116,8 +2242,8 @@ def _ledger_change_list(listing: str) -> list[tuple[str, str, str]]:
 def _committed_event(repository: Path, revision: str, path: str) -> bool:
     """False when the file at path in the revision holds no readable event: no JSON object in ASCII.
 
-    A blob that Git cannot give counts as an event, so that its deletion is
-    still reported.
+    A blob that Git cannot give counts as an event, so that its deletion or
+    rename is still reported.
     """
     completed = _run_git(repository, "cat-file", "blob", f"{revision}:./{path}")
     if completed is None or completed.returncode != 0:
@@ -2139,8 +2265,9 @@ def _committed_event_findings(tree: Tree) -> list[Finding]:
     deletes the newest event is found too. A file is named once, by the first
     comparison that finds it. The removal of a committed file that holds no
     readable event, such as one that an interrupted write left empty, is no
-    deletion of an event and is not reported. Outside Git, and before the first
-    commit, there is nothing to compare with.
+    deletion of an event and is not reported, also when Git pairs it with a
+    file added in the same change and reports a rename. Outside Git, and before
+    the first commit, there is nothing to compare with.
     """
     repository = tree.repository
     if repository is None or _git(repository, "rev-parse", "--verify", "--quiet", "HEAD^{commit}") is None:
@@ -2157,7 +2284,9 @@ def _committed_event_findings(tree: Tree) -> list[Finding]:
             findings.append(Finding("ledger", "planning/events", f"the ledger cannot be compared with {commit}"))
             continue
         for status, path, renamed in _ledger_change_list(listing):
-            if path in named or (status == "D" and not _committed_event(repository, revision, path)):
+            # A rename is a removal of path paired with an added file, so its source is judged like a deletion.
+            removed = status == "D" or status.startswith("R")
+            if path in named or (removed and not _committed_event(repository, revision, path)):
                 continue
             named.add(path)
             if status.startswith("R"):
@@ -2195,13 +2324,15 @@ def _stray_findings(root: Path) -> list[Finding]:
 
 
 def _leftover_findings(root: Path) -> list[Finding]:
-    """Every temporary file of an interrupted write anywhere in the assignment outside the ledger directory.
+    """Every temporary file of an interrupted write in the directories of the assignment that the walk searches.
 
     The status page and the check reports are written the way events are, so an
     interruption can leave such a file next to them too. The walk reads the
     directories themselves, so a leftover that the ignore rules hide from Git
-    is still named; only the directories that never hold reviewed content are
-    skipped. _stray_findings names those of the ledger directory.
+    is still named. It does not search the skipped directories, those in
+    SKIP_DIRECTORIES that never hold reviewed content, so a file there is not
+    named. The leftovers of the ledger directory are left to _stray_findings,
+    which names them with their own remedy.
     """
     events = events_directory(root)
     found: list[str] = []
@@ -2638,12 +2769,19 @@ def resolve_base(root: Path, revision: str) -> str:
 
     Events that reached the revision after the checked work forked from it are
     not in the checked tree, and their absence is not a deletion; every event of
-    the commit where the two meet must still be there, unchanged.
+    the commit where the two meet must still be there, unchanged. A revision
+    that is not valid UTF-8 is refused: a check report could not store it in
+    strict JSON, and the commit itself can always be named by its id.
     """
     if not in_git_work_tree(root):
         raise LedgerError("--base needs a Git work tree")
     if not revision or revision.startswith("-"):
         raise LedgerError(f"--base names no commit: {shown(revision)}")
+    if _holds_unpaired_surrogate(revision):
+        raise LedgerError(
+            f"--base is not valid UTF-8, so a check report could not store it: {shown(revision)}; name the commit "
+            "by its id instead"
+        )
     commit = _git(root, "rev-parse", "--verify", "--quiet", f"{revision}^{{commit}}")
     if commit is None:
         raise LedgerError(f"--base names no commit of this repository: {shown(revision)}")
@@ -2882,11 +3020,11 @@ def command_check(root: Path, arguments: argparse.Namespace) -> int:
         }
         if base is not None:
             report["base"] = {"revision": arguments.base, "commit": base}
+        data = json_document(report, "check report")
         directory = root / "planning" / "evidence"
         directory.mkdir(parents=True, exist_ok=True)
         target = directory / f"check-{moment.strftime(STAMP_FORMAT)}.json"
         relative = target.relative_to(root).as_posix()
-        data = (json.dumps(report, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("ascii")
         try:
             write_new_file(target, data)
         except FileExistsError as error:
@@ -3080,7 +3218,7 @@ def build_parser() -> argparse.ArgumentParser:
     record.add_argument(
         "--path",
         metavar="PATH",
-        help="with --kind withdrawal: the path that the event pins, or that the report cites, as stored there",
+        help="with --kind withdrawal: the path that the event pins, or that the report cites, in any spelling of it",
     )
     record.set_defaults(handler=command_record)
 

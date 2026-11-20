@@ -61,6 +61,7 @@ record's status cell names the later record and the part it changes.
 | [0027](decisions/0027-process-log-budget-and-attribution-unit.md) | Process-log budget and attribution unit | accepted; agent decision under the delegation of ADR 0021 |
 | [0028](decisions/0028-owner-confirms-m1-m2-parallel-and-calendar-margins.md) | The owner confirms M1 and M2 in parallel and the calendar-day margins | accepted; owner decision |
 | [0029](decisions/0029-public-citations-are-not-personal-data.md) | Public citations are not personal data under the repository rule | accepted; owner decision |
+| [0030](decisions/0030-ledger-fixes-from-the-bug-hunt-of-the-fix-round.md) | Ledger fixes from the bug hunt of the fix round | accepted; agent decision under the owner's instruction to fix the findings |
 
 ## Routine commands
 
@@ -178,9 +179,11 @@ requirement and check tables.
   no later than a tip, recording is refused, and the refusal names the tip,
   which may be the side that is ahead. The check warns about every event
   stamped later than its own clock. An empty or unreadable event file is never
-  a tip, and a `.partial` file that an interrupted write left anywhere in the
-  assignment holds nothing; the check names each and says how to recover, and
-  removing one is no deletion of an event, also once it was committed.
+  a tip, and a `.partial` file that an interrupted write left holds nothing.
+  The check names each in every directory that it searches (it does not
+  search the skipped directories) and says how to recover; removing one is no
+  deletion of an event, also once it was committed, and also when Git reports
+  the removal as a rename (ADR 0030).
 - Digest lists are lists of objects with `path` and `sha256` fields.
 - Drafts stay outside the repository until they are final. Stage named paths
   only.

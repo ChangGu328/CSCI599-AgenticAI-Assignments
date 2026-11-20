@@ -17,6 +17,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -165,6 +166,44 @@ def listed_in_lower_case(directory: str) -> Iterator[None]:
             yield child.with_name(child.name.lower()) if self.name == directory else child
 
     with mock.patch.object(Path, "iterdir", listing):
+        yield
+
+
+@contextlib.contextmanager
+def entries_that_cannot_be_examined(directory: Path, error: int = errno.EACCES) -> Iterator[None]:
+    """Make every entry of the directory fail to be examined with this error, as without search permission.
+
+    The pathlib predicates answer False for such an error instead of raising, as
+    they do from Python 3.14 on, so a test under this context holds on every
+    interpreter and for every user, also one who can search any directory.
+    """
+    real_lstat, real_stat = os.lstat, os.stat
+
+    def failing(real: Any) -> Any:
+        def examine(path: Any, *arguments: Any, **options: Any) -> os.stat_result:
+            named = isinstance(path, str | bytes | os.PathLike) and options.get("dir_fd") is None
+            if named and Path(os.fsdecode(path)).parent == directory:
+                raise OSError(error, os.strerror(error), os.fsdecode(path))
+            result: os.stat_result = real(path, *arguments, **options)
+            return result
+
+        return examine
+
+    def quiet(predicate: Any) -> Any:
+        def answer(self: Path, *arguments: Any, **options: Any) -> bool:
+            try:
+                return bool(predicate(self, *arguments, **options))
+            except OSError:
+                return False
+
+        return answer
+
+    predicates = {name: quiet(getattr(Path, name)) for name in ("exists", "is_dir", "is_file", "is_symlink")}
+    with (
+        mock.patch.object(os, "lstat", failing(real_lstat)),
+        mock.patch.object(os, "stat", failing(real_stat)),
+        mock.patch.multiple(Path, **predicates),
+    ):
         yield
 
 
@@ -741,14 +780,17 @@ class LedgerGuardTests(TreeCase):
         self.assertIn(f"planning/events/{leftover.name}: {remedy}\n", out)
         self.assertNotIn("does not follow", out)
 
-    def test_a_temporary_file_left_anywhere_in_the_assignment_is_named_with_its_remedy(self) -> None:
-        # The status page and the check reports are written the way events are; any such file is named.
+    def test_a_temporary_file_left_in_a_searched_directory_is_named_with_its_remedy(self) -> None:
+        # The status page and the check reports are written the way events are. Such a file is named in every
+        # directory that the check searches; the skipped directories, which never hold reviewed content, are not.
         leftovers = [
             "planning/.STATUS.md.0a1b2c3d4e5f.partial",
             "planning/evidence/.check-20261119T070000000000Z.json.0a1b2c3d4e5f.partial",
             "docs/notes.md.partial",
         ]
-        for relative in leftovers:
+        skipped = ["build/.report.json.0a1b2c3d4e5f.partial", "node_modules/pkg/notes.md.partial"]
+        self.assertTrue({"build", "node_modules"} <= workflow.SKIP_DIRECTORIES)
+        for relative in [*leftovers, *skipped]:
             self.write(relative, "# Milestone status\n")
         code, out = self.check_output()
         self.assertEqual(code, 1)
@@ -757,9 +799,25 @@ class LedgerGuardTests(TreeCase):
         self.assertIn(
             "FAIL  ledger\n" + "".join(f"      {relative}: {remedy}\n" for relative in sorted(leftovers)), out
         )
+        for relative in skipped:
+            self.assertNotIn(relative, out)
         for relative in leftovers:
             (self.root / relative).unlink()
         self.assertEqual(self.check_output()[0], 0)
+
+    def test_an_event_or_a_check_report_that_strict_json_refuses_is_never_written(self) -> None:
+        refusal = "would not be valid JSON (a string or a key holds an unpaired surrogate), so it was not written"
+        with self.assertRaisesRegex(workflow.LedgerError, rf"^the event {re.escape(refusal)}$"):
+            workflow.append_event(self.root, "note", "Carries a lone surrogate", extra={"detail": "x" + chr(0xDCFF)})
+        self.assertEqual(event_files(self.root), [])
+        # A Git state that holds an unpaired surrogate, as storable() keeps git_state() from giving.
+        state = {"branch": "work" + chr(0xDCFF), "revision": None, "dirty": None}
+        with mock.patch.object(workflow, "git_state", return_value=state):
+            code, _out, err = run_cli(self.root, "check", "--record")
+        self.assertEqual((code, err), (2, f"error: the check report {refusal}\n"))
+        self.assertEqual(list((self.root / "planning" / "evidence").iterdir()), [])
+        self.assertEqual(event_files(self.root), [])
+        self.assertEqual(list(self.root.rglob(f"*{workflow.PARTIAL_SUFFIX}")), [])
 
 
 class MilestoneTests(TreeCase):
@@ -1329,6 +1387,52 @@ class RobustnessTests(TreeCase):
         self.assertNotIn("docs/private/", out)
         self.assertIn(f"{len(workflow.RULES) - 1} of {len(workflow.RULES)} rules passed", out)
 
+    def test_a_directory_that_holds_only_a_subdirectory_and_cannot_be_searched_is_named_itself(self) -> None:
+        hidden = self.root / "docs" / "private"
+        self.write("docs/private/sub/settings.txt", f"value = {credential_samples()['tavily api key']}\n")
+        hidden.chmod(0o444)
+        self.addCleanup(hidden.chmod, 0o755)
+        with contextlib.suppress(OSError):
+            (hidden / "sub").lstat()
+            self.skipTest("this user can search a directory that has no search permission")
+        code, out, err = run_cli(self.root, "check")
+        self.assertEqual((code, err), (1, ""), out)
+        finding = "docs/private: cannot be searched: Permission denied; no rule can read the files inside it"
+        self.assertIn(f"FAIL  layout\n      {finding}\n", out)
+        self.assertNotIn("docs/private/", out)
+
+    def test_a_directory_that_cannot_be_searched_is_found_on_every_interpreter(self) -> None:
+        # From Python 3.14 on, Path.is_file() and Path.is_symlink() answer False where they raised before;
+        # the check examines each entry with os.lstat, which raises on every interpreter.
+        hidden = self.write("docs/private/settings.txt", f"value = {credential_samples()['tavily api key']}\n").parent
+        self.write("docs/private/sub/more.txt", "plain\n")
+        with entries_that_cannot_be_examined(hidden):
+            self.assertFalse((hidden / "settings.txt").is_file())
+            code, out, err = run_cli(self.root, "check")
+        self.assertEqual((code, err), (1, ""), out)
+        finding = "docs/private: cannot be searched: Permission denied; no rule can read the files inside it"
+        self.assertIn(f"FAIL  layout\n      {finding}\n", out)
+        self.assertNotIn("docs/private/", out)
+        self.assertIn(f"{len(workflow.RULES) - 1} of {len(workflow.RULES)} rules passed", out)
+
+    def test_only_a_missing_entry_is_skipped_and_every_other_error_names_its_directory(self) -> None:
+        hidden = self.write("docs/private/settings.txt", "plain\n").parent
+        for error in (errno.ENOENT, errno.ENOTDIR, errno.EACCES, errno.ELOOP, errno.EIO):
+            with self.subTest(errno.errorcode[error]), entries_that_cannot_be_examined(hidden, error):
+                code, out, err = run_cli(self.root, "check")
+                if error in workflow.MISSING_PATH:
+                    self.assertFalse(workflow._is_candidate(hidden / "settings.txt"))
+                    self.assertEqual((code, err), (0, ""), out)
+                    continue
+                with self.assertRaises(OSError) as raised:
+                    workflow._is_candidate(hidden / "settings.txt")
+                self.assertEqual(raised.exception.errno, error)
+                finding = (
+                    f"docs/private: cannot be searched: {os.strerror(error)}; no rule can read the files inside it"
+                )
+                self.assertEqual((code, err), (1, ""), out)
+                self.assertIn(f"FAIL  layout\n      {finding}\n", out)
+
     def test_a_directory_without_milestones_is_refused_before_anything_is_written(self) -> None:
         elsewhere = self.base / "elsewhere"
         elsewhere.mkdir()
@@ -1536,6 +1640,87 @@ class GitTreeTests(GitCase):
         self.assertIn("FAIL  ascii\n      docs/guide/part.md: non-ASCII byte on line 1\n", out)
         self.assertIn(f"{len(workflow.RULES) - 1} of {len(workflow.RULES)} rules passed", out)
 
+    def test_a_nested_repository_that_replaced_a_tracked_file_is_reported(self) -> None:
+        # Git lists only the tracked name: it never lists the files of a repository, so no rule could read them.
+        self.write("docs/guide", "one page\n")
+        self.commit_all()
+        guide = self.root / "docs" / "guide"
+        identity = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid"]
+        variants = {
+            "with a commit": [["init", "--quiet"], ["add", "-A"], ["commit", "--quiet", "-m", "inner"]],
+            "without a commit": [["init", "--quiet"]],
+            "with a .git file": [["init", "--quiet", f"--separate-git-dir={self.base / 'separate.git'}"]],
+        }
+        finding = "docs/guide: a nested repository or a submodule is not allowed: no rule can read the files inside it"
+        for label, commands in variants.items():
+            with self.subTest(label):
+                if guide.is_dir():
+                    shutil.rmtree(guide)
+                else:
+                    guide.unlink()
+                guide.mkdir()
+                sample = credential_samples()["tavily api key"]
+                (guide / "settings.txt").write_text(f"value = {sample}\n", encoding="ascii")
+                for arguments in commands:
+                    subprocess.run(["git", "-C", str(guide), *identity, *arguments], check=True, capture_output=True)
+                listing = self.git("ls-files", "-z", "--cached", "--others", "--exclude-standard")
+                self.assertIn("docs/guide\0", listing)
+                self.assertNotIn("docs/guide/", listing)
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                self.assertIn(f"FAIL  forbidden-files\n      {finding}\n", out)
+                self.assertIn(f"{len(workflow.RULES) - 1} of {len(workflow.RULES)} rules passed", out)
+
+    def test_a_directory_that_replaced_a_tracked_file_and_cannot_be_searched_is_a_finding(self) -> None:
+        self.write("docs/guide", "one page\n")
+        self.commit_all()
+        (self.root / "docs" / "guide").unlink()
+        guide = self.write("docs/guide/settings.txt", f"value = {credential_samples()['tavily api key']}\n").parent
+        finding = "docs/guide: cannot be searched: Permission denied; no rule can read the files inside it"
+        with self.subTest("mode 000"):
+            guide.chmod(0)
+            self.addCleanup(guide.chmod, 0o755)
+            try:
+                with contextlib.suppress(OSError):
+                    (guide / "settings.txt").lstat()
+                    self.skipTest("this user can search a directory that has no search permission")
+                code, out, err = run_cli(self.root, "check")
+                self.assertEqual((code, err), (1, ""), out)
+                self.assertIn(f"FAIL  layout\n      {finding}\n", out)
+                self.assertIn(f"{len(workflow.RULES) - 1} of {len(workflow.RULES)} rules passed", out)
+            finally:
+                guide.chmod(0o755)
+        with self.subTest("on every interpreter"), entries_that_cannot_be_examined(guide):
+            code, out, err = run_cli(self.root, "check")
+            self.assertEqual((code, err), (1, ""), out)
+            self.assertIn(f"FAIL  layout\n      {finding}\n", out)
+            self.assertNotIn("nested repository", out)
+
+    def test_a_tracked_file_whose_directory_cannot_be_searched_is_found_on_every_interpreter(self) -> None:
+        hidden = self.write("docs/private/settings.txt", "plain\n").parent
+        self.commit_all()
+        with entries_that_cannot_be_examined(hidden):
+            code, out, err = run_cli(self.root, "check")
+        self.assertEqual((code, err), (1, ""), out)
+        finding = "docs/private: cannot be searched: Permission denied; no rule can read the files inside it"
+        self.assertIn(f"FAIL  layout\n      {finding}\n", out)
+        self.assertIn(f"{len(workflow.RULES) - 1} of {len(workflow.RULES)} rules passed", out)
+
+    def test_a_tracked_file_that_is_gone_from_the_working_tree_is_skipped_without_a_finding(self) -> None:
+        # ENOENT: the file was deleted. ENOTDIR: the directory that held it is now a file.
+        self.write("docs/deleted.md", "text\n")
+        self.write("docs/guide/part.md", "text\n")
+        self.commit_all()
+        (self.root / "docs" / "deleted.md").unlink()
+        shutil.rmtree(self.root / "docs" / "guide")
+        self.write("docs/guide", "now a file\n")
+        listing = self.git("ls-files", "-z", "--cached", "--others", "--exclude-standard")
+        self.assertIn("docs/deleted.md\0", listing)
+        self.assertIn("docs/guide/part.md\0", listing)
+        code, out, err = run_cli(self.root, "check")
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertNotIn("cannot be", out)
+
     def test_a_tracked_file_in_a_directory_that_cannot_be_searched_is_a_finding(self) -> None:
         hidden = self.write("docs/private/settings.txt", "plain\n").parent
         self.commit_all()
@@ -1552,6 +1737,22 @@ class GitTreeTests(GitCase):
                 self.assertIn(f"FAIL  layout\n      {finding}\n", out)
                 self.assertIn(f"{len(workflow.RULES) - 1} of {len(workflow.RULES)} rules passed", out)
                 hidden.chmod(0o755)
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_an_untracked_directory_that_git_cannot_open_is_a_finding(self) -> None:
+        # git ls-files only warns about such a directory and lists nothing inside it (ADR 0030).
+        private = self.write("docs/private/sub/settings.txt", "plain\n").parent.parent
+        self.addCleanup(private.chmod, 0o755)
+        for mode, named in ((0o444, "docs/private/sub"), (0o000, "docs/private")):
+            with self.subTest(f"mode {mode:03o}"):
+                private.chmod(mode)
+                with contextlib.suppress(OSError):
+                    (private / "sub").lstat()
+                    self.skipTest("this user can search a directory that has no search permission")
+                code, out, err = run_cli(self.root, "check")
+                self.assertEqual((code, err), (1, ""), out)
+                self.assertIn(f"FAIL  layout\n      {named}: cannot be searched: Permission denied", out)
+                private.chmod(0o755)
         self.assertEqual(self.check_output()[0], 0)
 
     def test_the_assignment_ignores_a_temporary_file_and_the_check_still_names_it(self) -> None:
@@ -1674,6 +1875,57 @@ class GitLedgerTests(GitCase):
         self.assertEqual(code, 1)
         self.assertIn(f"FAIL  ledger\n      planning/events/{first.name}: the committed event was deleted\n", out)
 
+    def staged_pairing(self) -> list[str]:
+        """The status, the source and the destination of the one staged change of the ledger that Git reports."""
+        return self.git("diff", "--cached", "--name-status", "-M", "HEAD", "--", "planning/events").split()
+
+    def test_removing_a_committed_file_that_holds_no_event_is_no_deletion_when_git_pairs_it_as_a_rename(self) -> None:
+        leftover = "planning/events/20261119T070000000000Z-note-0123456789.json"
+        first = self.record("First")
+        # An empty committed file is removed while an empty placeholder is added: Git pairs the two exactly.
+        self.write(leftover, "")
+        self.commit_all()
+        base = self.git("rev-parse", "HEAD").strip()
+        (self.root / leftover).unlink()
+        self.write("planning/events/.gitkeep", "")
+        self.git("add", "-A")
+        self.assertEqual(self.staged_pairing(), ["R100", leftover, "planning/events/.gitkeep"])
+        code, out = self.staged_output()
+        self.assertEqual(code, 0, out)
+        self.commit_all()
+        code, out, err = run_cli(self.root, "check", "--base", base)
+        self.assertEqual((code, err), (0, ""), out)
+        # The remedy for a truncated event file: delete it and record the event again. Git pairs the two by content.
+        second = self.record("Second, recorded again after its file was cut short")
+        text = second.read_text(encoding="ascii")
+        second.unlink()
+        self.write(leftover, "\n".join(text.splitlines()[:-2]) + "\n")
+        self.commit_all()
+        base = self.git("rev-parse", "HEAD").strip()
+        (self.root / leftover).unlink()
+        second.write_text(text, encoding="ascii")
+        self.git("add", "-A")
+        status, source, destination = self.staged_pairing()
+        self.assertEqual((status[:1], source, destination), ("R", leftover, f"planning/events/{second.name}"))
+        code, out = self.staged_output()
+        self.assertEqual(code, 0, out)
+        self.commit_all()
+        code, out, err = run_cli(self.root, "check", "--base", base)
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertNotIn("was renamed", out)
+        # A committed event that Git pairs as a rename is still reported, by the staged check and against a base.
+        base = self.git("rev-parse", "HEAD").strip()
+        moved = "planning/events/20200101T000000000000Z-note-0123456789.json"
+        self.git("mv", f"planning/events/{first.name}", moved)
+        code, out = self.staged_output()
+        self.assertEqual(code, 1)
+        self.assertIn(f"planning/events/{first.name}: the committed event was renamed to {moved}\n", out)
+        self.commit_all()
+        code, out, _err = run_cli(self.root, "check", "--base", base)
+        self.assertEqual(code, 1)
+        subject = f"the event committed at the base {base[:12]}"
+        self.assertIn(f"planning/events/{first.name}: {subject} was renamed to {moved}\n", out)
+
     def test_each_check_compares_its_own_tree_with_the_last_commit(self) -> None:
         path = self.record("First")
         self.commit_all()
@@ -1787,6 +2039,59 @@ class GitLedgerTests(GitCase):
         self.assertTrue(event["summary"].endswith(f"; ledger also compared with {base[:12]}"), event["summary"])
         report = json.loads((self.root / event["evidence"][0]["path"]).read_text(encoding="ascii"))
         self.assertEqual(report["base"], {"revision": "HEAD", "commit": base})
+
+
+class NonUtf8NameTests(GitCase):
+    """A Git name that is not valid UTF-8 never puts text that the strict JSON rule refuses into the ledger."""
+
+    BRANCH = b"work\xff"
+
+    def check_out_branch(self) -> None:
+        """Commit the tree and switch to a new branch named BRANCH; skip where Git cannot hold that name."""
+        self.commit_all()
+        command = [b"git", b"-C", os.fsencode(self.repository), b"checkout", b"--quiet", b"-b", self.BRANCH]
+        if subprocess.run(command, capture_output=True, check=False).returncode != 0:
+            # A volume that needs UTF-8 file names cannot hold the branch as a file; a packed ref holds it as data.
+            head = self.git("rev-parse", "HEAD").strip().encode("ascii")
+            packed = b"# pack-refs with: peeled fully-peeled sorted \n" + head + b" refs/heads/" + self.BRANCH + b"\n"
+            (self.repository / ".git" / "packed-refs").write_bytes(packed)
+            (self.repository / ".git" / "HEAD").write_bytes(b"ref: refs/heads/" + self.BRANCH + b"\n")
+        command = [b"git", b"-C", os.fsencode(self.repository), b"rev-parse", b"--abbrev-ref", b"HEAD"]
+        if subprocess.run(command, capture_output=True, check=False).stdout.strip() != self.BRANCH:
+            self.skipTest("this Git cannot hold a branch name that is not valid UTF-8")
+
+    def test_a_branch_name_that_is_not_utf8_is_stored_with_a_backslash_escape(self) -> None:
+        self.check_out_branch()
+        event = self.record("On a branch whose name holds a byte that is not UTF-8")
+        self.assertEqual(load_event(event)["git"]["branch"], "work\\xff")
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+        code, out, err = run_cli(self.root, "check", "--record")
+        self.assertEqual((code, err), (0, ""), out)
+        (recorded,) = [path for path in event_files(self.root) if "-check-" in path.name]
+        report = json.loads((self.root / load_event(recorded)["evidence"][0]["path"]).read_text(encoding="ascii"))
+        self.assertEqual(report["git"], load_event(recorded)["git"])
+        self.assertEqual(report["git"]["branch"], "work\\xff")
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+
+    def test_a_base_that_is_not_utf8_is_refused_before_anything_is_written(self) -> None:
+        # The revision names the existing branch, as the command line passes the byte 0xff: it is refused all the same.
+        self.check_out_branch()
+        revision = os.fsdecode(self.BRANCH)
+        self.assertEqual(revision, "work" + chr(0xDCFF))
+        before = snapshot(self.repository)
+        refusal = (
+            "error: --base is not valid UTF-8, so a check report could not store it: 'work\\udcff'; name the commit "
+            "by its id instead\n"
+        )
+        for flags in ((), ("--record",)):
+            with self.subTest(flags):
+                self.assertEqual(run_cli(self.root, "check", "--base", revision, *flags), (2, "", refusal))
+        self.assertEqual(snapshot(self.repository), before)
+        # Valid UTF-8 outside ASCII is no reason to refuse; this one names no commit.
+        code, out, err = run_cli(self.root, "check", "--base", "caf" + chr(0xE9))
+        self.assertEqual((code, out, err), (2, "", "error: --base names no commit of this repository: 'caf\\xe9'\n"))
 
 
 class StagedContentTests(GitCase):
@@ -2310,6 +2615,9 @@ class HygieneTests(TreeCase):
             ".ENV.example": "environment file",
             ".envrc.example": "environment file",
             ".env.example.local": "environment file",
+            # A scanner ignore file would silence the push gate's scans, in any letter case.
+            ".gitleaksignore": "scanner ignore file",
+            ".GitleaksIgnore": "scanner ignore file",
         }
         self.assertEqual(set(names.values()), {label for label, _pattern in workflow.FORBIDDEN_NAMES})
         for name, label in names.items():
@@ -3015,7 +3323,7 @@ class WithdrawalTests(TreeCase):
                 f"../{report}",
                 run,
             ),
-            f"--path needs the path that the report cites, as the report stores it: /{run}": (report, f"/{run}"),
+            f"--path needs a relative path inside the assignment that the report cites: /{run}": (report, f"/{run}"),
             f"{report} is pinned by {completion.stem}, which completes M0": (report, run),
         }
         for expected, (cited_by, path) in cases.items():
@@ -3047,6 +3355,67 @@ class WithdrawalTests(TreeCase):
         expected = f"error: {report} matches no digest that an event pinned for it, so no citation is pinned\n"
         self.assertEqual(err, expected)
         (self.root / report).write_bytes(original)
+
+    def complete_m0_citing(self, *spellings: str) -> Path:
+        """Complete M0 with a report whose two checks cite RUN, written as {}, in these spellings; return the event."""
+        report, run = MilestoneTests.REPORT, MilestoneTests.RUN
+        self.write("planning/REQUIREMENTS.md", MilestoneTests.REGISTER)
+        self.write("planning/TEST_PLAN.md", MilestoneTests.PLAN)
+        digest = digest_entry(self.write(run, "{}\n"), self.root)["sha256"]
+        checks = [
+            {"id": identifier, "status": "pass", "evidence": [{"path": spelling, "sha256": digest}]}
+            for identifier, spelling in zip(("T-OBJ-01", "T-OBJ-02"), spellings, strict=True)
+        ]
+        self.write(
+            report, json.dumps({"schema": workflow.ACCEPTANCE_SCHEMA, "milestone": "M0", "checks": checks}) + "\n"
+        )
+        return self.milestone_event("complete", report)
+
+    def test_a_citation_spelled_in_another_form_is_withdrawn_as_the_report_spells_it(self) -> None:
+        report, run = MilestoneTests.REPORT, MilestoneTests.RUN
+        spellings = (f"./{run}", run.replace("/", "//", 1), run.replace("/", "/./", 1), f"{run}/")
+        for number, spelling in enumerate(spellings):
+            with self.subTest(spelling):
+                self.root = make_tree(self.base / f"spelling-{number}")
+                completion = self.complete_m0_citing(spelling, spelling)
+                self.milestone_event("in_progress")
+                self.write(run, '{"value": "must not stay"}\n')
+                changed = f"the acceptance report {report} cites a file that changed after it was recorded: {spelling}"
+                self.assertIn(f"planning/events/{completion.name}: {changed}\n", self.check_output()[1])
+                # --path in normalized form finds the citation; the withdrawal keeps the report's own spelling.
+                withdrawal = self.citation_withdrawn(report, run)
+                cited = json.loads((self.root / report).read_text(encoding="ascii"))["checks"][0]["evidence"][0]
+                self.assertEqual(cited["path"], spelling)
+                self.assertEqual(load_event(withdrawal)["withdraws"], {"report": report, **cited})
+                code, out = self.check_output()
+                self.assertEqual(code, 0, out)
+                # The report's own spelling finds the same citation, which is withdrawn already.
+                err = self.refused("--kind", "withdrawal", "--cited-by", report, "--path", spelling, "--summary", "x")
+                self.assertEqual(
+                    err, f"error: the citation of {run} in {report} was already withdrawn by {withdrawal.stem}\n"
+                )
+
+    def test_a_file_cited_in_two_spellings_is_two_citations_and_each_is_withdrawn_once(self) -> None:
+        report, run = MilestoneTests.REPORT, MilestoneTests.RUN
+        completion = self.complete_m0_citing(f"./{run}", run)
+        self.milestone_event("in_progress")
+        self.write(run, '{"value": "must not stay"}\n')
+        changed = f"the acceptance report {report} cites a file that changed after it was recorded"
+        out = self.check_output()[1]
+        for spelling in (f"./{run}", run):
+            self.assertIn(f"planning/events/{completion.name}: {changed}: {spelling}\n", out)
+        first = self.citation_withdrawn(report, run)
+        self.assertEqual(load_event(first)["withdraws"]["path"], f"./{run}")
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn(f"planning/events/{completion.name}: {changed}: {run}\n", out)
+        self.assertNotIn(f"{changed}: ./{run}", out)
+        second = self.citation_withdrawn(report, f"./{run}")
+        self.assertEqual(load_event(second)["withdraws"]["path"], run)
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+        err = self.refused("--kind", "withdrawal", "--cited-by", report, "--path", run, "--summary", "x")
+        self.assertEqual(err, f"error: the citation of {run} in {report} was already withdrawn by {first.stem}\n")
 
     def test_a_report_pinned_again_after_a_citation_withdrawal_holds_that_citation_again(self) -> None:
         report, run = MilestoneTests.REPORT, MilestoneTests.RUN
@@ -3628,6 +3997,19 @@ class ParsingTests(unittest.TestCase):
         self.assertIsNone(parser.parse_args(["check"]).base)
         self.assertIn("withdrawal", workflow.RECORD_KINDS)
         self.assertIn("withdrawal", workflow.EVENT_KINDS)
+
+    def test_text_that_is_not_utf8_is_stored_with_a_backslash_escape_that_strict_json_accepts(self) -> None:
+        cases = {
+            "work" + chr(0xDCFF): "work\\xff",  # the byte 0xff, as Git output decodes it
+            "a" + chr(0xDCC3) + "(": "a\\xc3(",  # a byte that starts a sequence, then a plain character
+            "a" + chr(0xD800): "a\\ud800",  # half of a pair that no byte stands for
+            "caf" + chr(0xE9): "caf" + chr(0xE9),
+            "main": "main",
+        }
+        for text, expected in cases.items():
+            with self.subTest(ascii(text)):
+                self.assertEqual(workflow.storable(text), expected)
+                self.assertEqual(workflow.strict_json(json.dumps({"branch": expected})), {"branch": expected})
 
     def test_table_rows_skip_separators_and_keep_escaped_pipes(self) -> None:
         text = "| ID | Text |\n| :--- | ---: |\n| A-01 | one \\| two |\nnot a row\n"

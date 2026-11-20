@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-fix-round-verification-20261120.json",
+      "sha256": "3266adfd13e8445daaaeace212f12b9b090cdd5e2b599201d23a8304091f06e5"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "22b4bdcca72d4de81fbe3cbf8f17df633a69c878"
+  },
+  "id": "20261120T131827355152Z-note-0272d6c9d4",
+  "kind": "note",
+  "previous": [
+    "20261120T092717435600Z-note-28577528df"
+  ],
+  "recorded_at_utc": "2026-11-20T13:18:27.355152Z",
+  "schema": "a4-ledger/1",
+  "seal": "b5e132188ab03dd67ceb9460049387d2fef544dc13a945ee0c562391662fbb1f",
+  "summary": "Verification of the fix round: the wave-3 check of every fix, the bug hunt of the changed tool with its votes, waves 4 and 5 with their votes and a run on Python 3.12, 3.13 and 3.14, and the coordinator's last fixes"
+}

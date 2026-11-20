@@ -2,10 +2,13 @@
 
 Standard library only. The first class needs no scanner: it reads
 .gitleaks.toml and compares its rules with SECRET_PATTERNS in
-scripts/workflow.py. The second class runs the scanner on synthetic samples in
-a temporary directory. It is skipped when the scanner is missing or is not the
-pinned version, unless A4_REQUIRE_SECRET_SCANNER is 1: then either case fails.
-Nothing here scans the repository itself or uses the network.
+scripts/workflow.py, and asserts that the ledger reports every shape and path
+of the scanner's known limitation. The second class runs the scanner on
+synthetic samples in a temporary directory, and on a throwaway Git repository
+for the push gate's scans of Git content. It is skipped when the scanner is
+missing or is not the pinned version, unless A4_REQUIRE_SECRET_SCANNER is 1:
+then either case fails. Nothing here scans the repository itself or uses the
+network.
 """
 
 from __future__ import annotations
@@ -28,8 +31,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import workflow  # noqa: E402
 from samples import (  # noqa: E402
+    STOPWORD_ID,
+    binary_looking_text,
     credential_samples,
     literal_credential_urls,
+    scanner_gap_keys,
     scanner_gap_paths,
     scanner_gap_urls,
     template_urls,
@@ -140,12 +146,15 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(set(allowlist), {"description", "regexTarget", "regexes"})
         self.assertEqual(set(rule), {"id", "description", "regex", "secretGroup", "allowlists"})
 
-    def test_the_ledger_reports_every_shape_and_path_that_the_scanner_may_drop(self) -> None:
-        # The scanner's built-in allowlist drops these (a known limitation, ADR 0030); the ledger must not.
+    def test_the_ledger_reports_every_shape_and_path_that_the_scanner_drops(self) -> None:
+        # The known limitation in .gitleaks.toml (ADR 0030) lists these; the ledger must report each of them.
         for line in scanner_gap_urls():
             with self.subTest(line):
                 self.assertNotIn(line, template_urls())
                 self.assertEqual(workflow.secret_rule_names(f"- {line}"), [URL_PATTERN])
+        for name, key in scanner_gap_keys():
+            with self.subTest(name=name, key=key):
+                self.assertEqual(workflow.secret_rule_names(f"value = {key}"), [name])
         sample = credential_samples()["tavily api key"]
         with tempfile.TemporaryDirectory() as scratch:
             root = Path(scratch)
@@ -159,11 +168,27 @@ class ConfigurationTests(unittest.TestCase):
                         [(item.path, item.message) for item in findings],
                         [(relative, "line 1 matches the pattern: tavily api key")],
                     )
+            with self.subTest("a text file that Git treats as binary"):
+                (root / "binary-looking.txt").write_bytes(binary_looking_text(sample))
+                findings = workflow.rule_secrets(workflow.Tree(root, ("binary-looking.txt",)))
+                self.assertEqual(
+                    [(item.path, item.message) for item in findings],
+                    [("binary-looking.txt", "line 2 matches the pattern: tavily api key")],
+                )
 
     def test_the_known_limitation_is_written_down_where_the_push_gate_is(self) -> None:
-        self.assertIn("# Known limitation (ADR 0030).", CONFIGURATION.read_text(encoding="ascii"))
+        configuration = " ".join(CONFIGURATION.read_text(encoding="ascii").replace("#", " ").split())
+        self.assertIn("Known limitation (ADR 0030).", configuration)
         instructions = " ".join((ASSIGNMENT_ROOT / "AGENTS.md").read_text(encoding="ascii").split())
         self.assertIn("built-in allowlist drops some findings that the ledger reports", instructions)
+        # Both state the shapes that every rule loses, the stopwords and what the scans of Git content skip.
+        for text in (configuration, instructions):
+            with self.subTest(text[:40]):
+                self.assertIn("in every rule", text.lower())
+                self.assertIn("a to z in a row", text)
+                self.assertIn("a file that Git treats as binary", text)
+                self.assertIn("the history scan reads no line that only a merge commit adds", text)
+        self.assertIn(f"identifier {STOPWORD_ID}", configuration)
 
 
 class ScannerTests(unittest.TestCase):
@@ -177,6 +202,8 @@ class ScannerTests(unittest.TestCase):
     exit_with_samples: ClassVar[int]
     exit_when_clean: ClassVar[int]
     clean_findings: ClassVar[list[dict[str, Any]]]
+    exit_for_gaps: ClassVar[int]
+    gap_findings: ClassVar[list[dict[str, Any]]]
 
     @classmethod
     def unavailable(cls, reason: str) -> NoReturn:
@@ -193,6 +220,16 @@ class ScannerTests(unittest.TestCase):
         environment = {name: value for name, value in os.environ.items() if not name.startswith("GITLEAKS_")}
         completed = subprocess.run(command, cwd=base, env=environment, capture_output=True, timeout=120, check=False)
         return completed.returncode, report.read_text(encoding="utf-8")
+
+    @classmethod
+    def scan_git(cls, repository: Path, environment: dict[str, str], *options: str) -> set[str]:
+        """The files in which a scan of Git content, as the push gate runs it, finds anything."""
+        report = repository.parent / "git-report.json"
+        command = [cls.binary, "git", "--config", str(CONFIGURATION), "--no-banner", "--redact=100"]
+        command += ["--ignore-gitleaks-allow", "--report-format", "json", "--report-path", str(report)]
+        command += ["--exit-code", "1", *options, str(repository)]
+        subprocess.run(command, cwd=repository, env=environment, capture_output=True, timeout=120, check=False)
+        return {Path(item["File"]).name for item in json.loads(report.read_text(encoding="utf-8"))}
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -224,6 +261,19 @@ class ScannerTests(unittest.TestCase):
             cls.findings.setdefault(Path(finding["File"]).name, []).append(finding)
         cls.exit_when_clean, clean_report = cls.scan(base, "clean")
         cls.clean_findings = json.loads(clean_report)
+        # Every shape and path that the known limitation of .gitleaks.toml lists, which the ledger reports.
+        gaps = base / "gaps"
+        gaps.mkdir()
+        (gaps / "gap-urls.txt").write_text("".join(f"- {line}\n" for line in scanner_gap_urls()), encoding="ascii")
+        keys = "".join(f"value = {key}\n" for _name, key in scanner_gap_keys())
+        (gaps / "gap-keys.txt").write_text(keys, encoding="ascii")
+        sample = credential_samples()["tavily api key"]
+        for relative in scanner_gap_paths():
+            path = gaps / "paths" / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"value = {sample}\n", encoding="ascii")
+        cls.exit_for_gaps, gap_report = cls.scan(base, "gaps")
+        cls.gap_findings = json.loads(gap_report)
 
     def test_the_samples_cover_every_ledger_pattern(self) -> None:
         self.assertEqual(set(self.sample_files), {name for name, _pattern in workflow.SECRET_PATTERNS})
@@ -254,6 +304,70 @@ class ScannerTests(unittest.TestCase):
     def test_the_exit_status_separates_a_finding_from_a_clean_scan(self) -> None:
         self.assertEqual(self.exit_with_samples, 1)
         self.assertEqual(self.exit_when_clean, 0)
+
+    def test_the_scanner_drops_every_shape_and_path_that_the_known_limitation_lists(self) -> None:
+        # The ledger reports each of them (ConfigurationTests); the pinned scanner reports none, so the list is true.
+        self.assertEqual([(item["RuleID"], item["File"], item["StartLine"]) for item in self.gap_findings], [])
+        self.assertEqual(self.exit_for_gaps, 0)
+
+    def throwaway_repository(self, scratch: str) -> tuple[Path, dict[str, str]]:
+        """A new Git repository in scratch and an environment that keeps this machine's Git settings out."""
+        if shutil.which("git") is None:
+            self.skipTest("git is not installed")
+        repository = Path(scratch).resolve() / "repository"
+        repository.mkdir()
+        environment = {name: value for name, value in os.environ.items() if not name.startswith(("GIT_", "GITLEAKS_"))}
+        environment |= {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+        environment["GIT_CEILING_DIRECTORIES"] = str(repository.parent)
+        self.git(repository, environment, "init", "--quiet")
+        return repository, environment
+
+    @staticmethod
+    def git(repository: Path, environment: dict[str, str], *arguments: str) -> None:
+        identity = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid"]
+        command = ["git", "-C", str(repository), *identity, *arguments]
+        subprocess.run(command, env=environment, check=True, capture_output=True, timeout=60)
+
+    def test_the_scans_of_git_content_skip_a_file_that_git_treats_as_binary(self) -> None:
+        sample = credential_samples()["tavily api key"]
+        with tempfile.TemporaryDirectory() as scratch:
+            repository, environment = self.throwaway_repository(scratch)
+            (repository / "binary-looking.txt").write_bytes(binary_looking_text(sample))
+            (repository / "plain.txt").write_text(f"first line\nvalue = {sample}\n", encoding="ascii")
+            self.git(repository, environment, "add", "-A")
+            staged = self.scan_git(repository, environment, "--pre-commit", "--staged")
+            self.git(repository, environment, "commit", "--quiet", "-m", "samples")
+            history = self.scan_git(repository, environment, "--log-opts=--all --full-history")
+        # The ledger reports both files (ConfigurationTests); the push gate's scans read only the plain one.
+        self.assertEqual(staged, {"plain.txt"})
+        self.assertEqual(history, {"plain.txt"})
+
+    def test_the_history_scan_reads_no_line_that_only_a_merge_commit_adds(self) -> None:
+        sample = credential_samples()["tavily api key"]
+        with tempfile.TemporaryDirectory() as scratch:
+            repository, environment = self.throwaway_repository(scratch)
+
+            def commit(name: str, text: str, message: str) -> None:
+                (repository / name).write_text(text, encoding="ascii")
+                self.git(repository, environment, "add", "-A")
+                self.git(repository, environment, "commit", "--quiet", "-m", message)
+
+            commit("merged.txt", "first line\n", "base")
+            self.git(repository, environment, "checkout", "--quiet", "-b", "side")
+            commit("merged.txt", "line from the side branch\n", "side")
+            self.git(repository, environment, "checkout", "--quiet", "-")
+            commit("merged.txt", "line from the first branch\n", "first")
+            # The identity matters: a runner has none, and git merge asks for one before it merges.
+            identity = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid"]
+            merge = ["git", "-C", str(repository), *identity, "merge", "--quiet", "side"]
+            self.assertNotEqual(subprocess.run(merge, env=environment, capture_output=True, check=False).returncode, 0)
+            # The conflict is resolved with a line that neither parent holds; later commits remove both values.
+            commit("merged.txt", f"value = {sample}\n", "merge")
+            commit("merged.txt", "resolved\n", "remove from the merge")
+            commit("plain.txt", f"value = {sample}\n", "add")
+            commit("plain.txt", "removed\n", "remove")
+            history = self.scan_git(repository, environment, "--log-opts=--all --full-history")
+        self.assertEqual(history, {"plain.txt"})
 
     def test_the_report_never_holds_a_matched_value(self) -> None:
         for name, sample in credential_samples().items():

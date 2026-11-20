@@ -246,7 +246,7 @@ class RepositoryTests(unittest.TestCase):
         self.assertLessEqual(written, parser_options(workflow.build_parser()), "AGENTS.md names an unknown option")
 
     def test_git_ignores_the_temporary_file_of_an_interrupted_write(self) -> None:
-        # A broad add must not commit one; the check names it wherever it lies (tests/test_workflow.py).
+        # A broad add must not commit one; the check names it in every directory it searches (tests/test_workflow.py).
         rules = (self.root / ".gitignore").read_text(encoding="ascii").splitlines()
         self.assertIn(f"*{workflow.PARTIAL_SUFFIX}", rules)
 

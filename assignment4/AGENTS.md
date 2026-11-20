@@ -277,17 +277,22 @@ reminders, in every work unit, including corrections received mid-task.
 - An event, the status page and a check report are each written to a
   temporary file, synced, and then given their name, so an interrupted write
   never leaves part of one under its name. The check names what an
-  interruption can leave. A file whose name ends in `.partial`, anywhere in
-  the assignment, such as `.<event name>.<random>.partial`, holds nothing
-  that counts: delete it; `.gitignore` keeps it out of every commit. An event
-  file that is empty or holds no JSON object never counts as a ledger tip:
+  interruption can leave. A file whose name ends in `.partial`, such as
+  `.<event name>.<random>.partial`, holds nothing that counts: delete it;
+  `.gitignore` keeps it out of every commit. The check names such a file in
+  every directory that it searches; it does not search the skipped
+  directories, which never hold reviewed content (`SKIP_DIRECTORIES` in
+  `scripts/workflow.py`, such as `build/` and `.venv/`), so a file there is
+  not named (ADR 0030). An event file that is empty or holds no JSON object
+  never counts as a ledger tip:
   restore it from the last commit if that commit holds its event; otherwise,
   when no event names it, delete it and record the event again; when an event
   names it, restore its content from the last commit or a backup, or ask the
   owner. Removing such a file is not a deletion of an event, also once it was
   committed: neither the check nor `check --base` reports the removal of a
-  committed `.partial` file or of a committed file that holds no event
-  (ADR 0030).
+  committed `.partial` file or of a committed file that holds no event, also
+  when Git pairs the removal with a file added in the same change and reports
+  a rename (ADR 0030).
 - `planning/evidence/` holds immutable English reports and snapshots. Once an
   event references a file, `workflow.py check` verifies its hash on every run.
   New results go into a new file. Evidence must not be an ignored file, a file
@@ -331,9 +336,12 @@ reminders, in every work unit, including corrections received mid-task.
   report while any pin of the report holds it. A withdrawal of one citation
   releases it:
   `workflow.py record --kind withdrawal --cited-by <report> --path <path> --summary <reason>`.
-  It stores the report, the cited path and the cited digest. `record` refuses
-  it unless the report still matches a digest that an event pinned for it and
-  cites that path in a passed check, and unless every event that pins the
+  It stores the report, the cited path as the report spells it and the cited
+  digest; the path is matched in normalized form, so a `./`, `//`, `/./` or
+  final slash in the report or in `--path` does not matter (ADR 0030).
+  `record` refuses it unless the report still matches a digest that an event
+  pinned for it and cites that path in a passed check, and unless every event
+  that pins the
   report is a replaced completion or had its pin of the report withdrawn; it
   also refuses a citation that was already withdrawn. The check then skips
   that citation for the pins that the withdrawal covered; a pin of the report
@@ -360,6 +368,11 @@ reminders, in every work unit, including corrections received mid-task.
 - The ledger stores timing, exit status, Git revision, a dirty flag and file
   hashes. It never stores command arguments, environment variables, standard
   output or standard error. Never pass a secret as an argument or a summary.
+  The tool never writes an event or a check report that the check's json rule
+  would refuse: it refuses such a write with the reason, and it stores a
+  branch name that is not valid UTF-8 with each such byte written as a
+  backslash escape, such as `\xff`, so that recording on that branch still
+  works (ADR 0030).
 - Record observable model behavior, not hidden reasoning. Large or sensitive raw
   output stays outside the submission and is summarized in a sanitized report.
 - A test double is labeled as one and is never presented as live evidence.
@@ -438,7 +451,9 @@ uvx mypy@2.4.1
   event file under `planning/events/` of the commit where HEAD and the
   revision meet that the checked tree lacks, changed or renamed; events that
   reached the revision after that commit are not required. It needs a Git
-  work tree. The push gate below runs it against `origin/main`.
+  work tree, and it refuses a revision that is not valid UTF-8, which a check
+  report could not store: name the commit by its id instead (ADR 0030). The
+  push gate below runs it against `origin/main`.
 - `trace` is the plan-completeness gate. It fails until every applicable
   requirement has a check, every check has a milestone and every exemption
   cites an accepted decision record. It also lists each retired check, a
@@ -482,14 +497,21 @@ uvx mypy@2.4.1
   `.gitleaks.toml`; it names the pinned version and mirrors the ledger's
   patterns, and `tests/test_secret_scan.py` keeps the two in step. A known
   limitation (ADR 0030): the scanner's built-in allowlist drops some findings
-  that the ledger reports, such as a URL password made of `$` and letters, a
-  single letter, one letter repeated or a printf verb with a flag, and every
-  finding in a lock file, an `.svg` file and the other paths that
-  `.gitleaks.toml` lists. The check reports them in the working tree and,
-  with `--staged`, in the index, but the history scan may not, so a value of
-  such a shape that one commit added and a later commit removed can pass the
-  gate; the staged check before every commit is what catches it. From this
-  directory, inside the Git checkout, after `git fetch`:
+  that the ledger reports, and `.gitleaks.toml` lists the shapes and paths
+  known so far, a list that may be incomplete. Among them: in every rule, a value that holds `false`, ends with
+  `null` (in any letter case) or holds a stopword, such as the letters a to z
+  in a row; in the URL rule, a password such as `$` and letters, a single or
+  repeated letter, or a printf verb with a flag; and every finding in a lock
+  file, an `.svg` file, a vendored or library file, or a file named only by
+  an image, font or document suffix, such as `.png`. The scanner's scans of
+  Git content also skip a file that Git treats as binary, such as a text file
+  that holds a NUL byte, and the history scan reads no line that only a merge
+  commit adds, such as a conflict resolution. The check reports all of these
+  in the working tree and, with `--staged`, in the index, but the history
+  scan does not, so a value of such a shape that one commit added and a later
+  commit removed can pass the gate; the staged check before every commit is
+  what catches it. From this directory, inside the Git checkout, after
+  `git fetch`:
 
   ```sh
   test "$(gitleaks version)" = "8.30.1" \
@@ -522,10 +544,13 @@ uvx mypy@2.4.1
   never be tracked or shipped, in any letter case: an environment file
   (`.env`, `.envrc` and their variants; only `.env.example`, spelled exactly
   so, is allowed), a private
-  key or SSH key file, an OAuth or sign-in state file, an OAuth client file or
-  a service-account file. It also fails on a symbolic link and on a tracked
+  key or SSH key file, an OAuth or sign-in state file, an OAuth client file, a
+  service-account file, or a scanner ignore file (`.gitleaksignore`), which
+  would silence findings of the push gate's scans (ADR 0030). It also fails on a symbolic link and on a tracked
   file that an ignore rule excludes. A nested repository or a submodule inside
   the assignment is a forbidden-files finding: no rule can read its files.
+  That includes a directory that replaced a tracked file and holds a `.git`
+  entry; a plain directory that replaced one is read file by file (ADR 0030).
 - Never commit, print, log or paste a real key, token, password, OAuth file,
   share link or URL with embedded credentials. Keep them out of Git, images,
   build contexts, logs, traces, evaluation output, evidence, screenshots,
