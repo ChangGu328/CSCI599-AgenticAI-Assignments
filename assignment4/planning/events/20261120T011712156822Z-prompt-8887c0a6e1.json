@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T011707Z-owner-approves-m0-push-and-pull-requests.md",
+      "sha256": "7174e24358dd03cf9f3f11e4980a87120b35c288aa2093ef1201df669fe6ccb8"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "8d5a1cfe84df5351f8d488b69d653cf282859471"
+  },
+  "id": "20261120T011712156822Z-prompt-8887c0a6e1",
+  "kind": "prompt",
+  "previous": [
+    "20261120T011056420945Z-milestone-bd5f1d3b46"
+  ],
+  "recorded_at_utc": "2026-11-20T01:17:12.156822Z",
+  "schema": "a4-ledger/1",
+  "seal": "b1f01c2c8f8598c6dbe682785e63b465e19d9c14fe110337f8687c1c3b6c3791",
+  "summary": "The owner approved the push of the M0 branches and their pull requests, the root pull request first; merges are not granted"
+}

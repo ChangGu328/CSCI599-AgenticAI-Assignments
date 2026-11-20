@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-record-corrections-20261120.md",
+      "sha256": "0cb8c3a370deafcf98f419c5cb78f30fdd84f50403588d9745d7173549f5acd7"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "83654b3b26815ff4c506b5588c62eca42887b849"
+  },
+  "id": "20261120T092717435600Z-note-28577528df",
+  "kind": "note",
+  "previous": [
+    "20261120T092431141766Z-change-c6e12e926d"
+  ],
+  "recorded_at_utc": "2026-11-20T09:27:17.435600Z",
+  "schema": "a4-ledger/1",
+  "seal": "bed8cff96b8b66afdbd8aa05e2481a9c0042fdfe47e2af3c29b86f73b8b3a230",
+  "summary": "Corrections to earlier M0 records: thirteen statements in immutable records that the fix round found wrong or incomplete, each with the record that corrects it"
+}

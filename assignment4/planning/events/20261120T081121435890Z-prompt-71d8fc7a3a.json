@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T081015Z-owner-confirms-m1-m2-parallel-and-calendar-margins.md",
+      "sha256": "5005665f013ddc09a2148d6d7920278a8dc2db752b09fd5be78b0d9ecd01954d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "ea8100ef9a6c3f964996afc9894b21f87d3a52cb"
+  },
+  "id": "20261120T081121435890Z-prompt-71d8fc7a3a",
+  "kind": "prompt",
+  "previous": [
+    "20261120T063805500801Z-decision-ba17755365"
+  ],
+  "recorded_at_utc": "2026-11-20T08:11:21.435890Z",
+  "schema": "a4-ledger/1",
+  "seal": "f3579f93cc49029be09e1f52aefdcf492db1ad6d0883d6a6ab414d3c6b016971",
+  "summary": "The owner confirmed that M1 and M2 run in parallel and that the margins of ADR 0011 item 4 are counted in calendar days (release candidate 2026-12-04, freeze 2026-12-06, video 2026-12-08, upload 2026-12-09)"
+}

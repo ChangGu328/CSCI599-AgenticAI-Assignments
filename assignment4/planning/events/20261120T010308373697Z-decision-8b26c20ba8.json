@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0020-owner-keeps-scope-and-counts-every-day.md",
+      "sha256": "9678d4d214ee62bd0b8f1aabe46fdc574131cf3a70f84d153198e39b48516b51"
+    },
+    {
+      "path": "planning/evidence/m0-day-budget-calendar-20261120.json",
+      "sha256": "c33b3cef3cb1dd5a3b7a7475f4dabfabc0acbe2c6e3ce2d90e1ac02e1396c0d7"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "41a96d2246da61f13c8542f9304d4c6a9c94e63b"
+  },
+  "id": "20261120T010308373697Z-decision-8b26c20ba8",
+  "kind": "decision",
+  "previous": [
+    "20261120T010308263500Z-prompt-55adedf19b"
+  ],
+  "recorded_at_utc": "2026-11-20T01:03:08.373697Z",
+  "schema": "a4-ledger/1",
+  "seal": "1eed45e7b98dafd3397ccd0ccacd7a5e6f0d3fbecec531e553525bc677e6e7fd",
+  "summary": "ADR 0020 recorded: owner keeps the scope (option A of ADR 0019, A2A gated); calendar-day counting; margins Dec 4, 6, 8, 9; M1 and M2 in parallel; date triggers become report points"
+}

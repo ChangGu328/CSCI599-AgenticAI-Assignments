@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-test-plan-review-20261119.json",
+      "sha256": "74c15a5605971f7578dd785a51b2501490a63c45164611d19cadd74bac4d43e1"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "f8b4f63670fdd635bad832036f63ef0fefe1169f"
+  },
+  "id": "20261119T205546404978Z-change-31bfc1b076",
+  "kind": "change",
+  "previous": [
+    "20261119T205546319342Z-change-d9403aed09"
+  ],
+  "recorded_at_utc": "2026-11-19T20:55:46.404978Z",
+  "schema": "a4-ledger/1",
+  "seal": "679e91f21f61dcb3baefa6cbeaab2198e25808cf4936efead95c1a807c5c5126",
+  "summary": "Test plan written and reviewed: 311 checks cover all 181 applicable requirements; 175 review findings decided (115 accepted, 42 merged, 17 in part, 1 rejected); trace complete"
+}

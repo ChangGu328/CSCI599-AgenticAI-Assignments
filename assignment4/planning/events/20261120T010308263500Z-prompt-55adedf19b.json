@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T010307Z-keep-scope-every-day-and-process-log-template.md",
+      "sha256": "f1b37ba05caf77b849c6cb8507e7b13d72eacf6ad5f82d97c8e26e65236d835d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "41a96d2246da61f13c8542f9304d4c6a9c94e63b"
+  },
+  "id": "20261120T010308263500Z-prompt-55adedf19b",
+  "kind": "prompt",
+  "previous": [
+    "20261120T003225254737Z-milestone-aeec9c1205"
+  ],
+  "recorded_at_utc": "2026-11-20T01:03:08.263500Z",
+  "schema": "a4-ledger/1",
+  "seal": "156b3a435e36b3e00b5141e44892867380e6e5418355e1d2f94642d64ba302c1",
+  "summary": "Owner: no scope cut because of the due date; weekends and rest days count as working time; advance the M0 delivery; the process log follows the earlier template"
+}

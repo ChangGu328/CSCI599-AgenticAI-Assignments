@@ -1,0 +1,209 @@
+# Planning and Traceability
+
+This directory keeps the Assignment 4 plan, its decision history and its
+development records inside the assignment. All text is English and ASCII. A
+prompt written in another language is translated before it is recorded here.
+
+## Files and ownership
+
+| Path | Purpose | Updated by |
+| --- | --- | --- |
+| `IMPLEMENTATION_PLAN.md` | Application, architecture, features, safety, evaluation, deployment, deliverables, risks, owner prerequisites | Reviewed documentation edit |
+| `MILESTONES.md` | Milestones, their order and their exit criteria | Reviewed documentation edit |
+| `milestones.json` | Machine-readable milestone definitions with prose exit lines; holds no status | Owner-approved plan changes only |
+| `REQUIREMENTS.md` | Every gradable clause of the handout with a requirement ID | Reviewed edit; `workflow.py trace` |
+| `TEST_PLAN.md` | Every check, its method, its pass condition, its milestone and the requirements it covers; the exit checks of each milestone | Reviewed edit; `workflow.py trace` and the tests |
+| `SUBMISSION_CHECKLIST.md` | What is uploaded, in which form, the archive contents (ADR 0016, accepted by ADR 0018) and the last steps in order | Reviewed documentation edit |
+| `STATUS.md` | Generated milestone summary | `workflow.py status` |
+| `decisions/` | Numbered decision records | Agent capture; a change is a new record |
+| `prompts/` | Material owner prompts as labeled English translations | Agent capture |
+| `events/` | Append-only ledger of sealed JSON events | `workflow.py` only |
+| `evidence/` | Immutable reports and snapshots | `workflow.py check --record` and reviewed reports |
+
+Generated status is not evidence. A test result proves that test at that
+revision and nothing later.
+
+## Decision index
+
+The status column is a summary; the decision file governs. A record is accepted
+or replaced only by a later record (see Record formats). Where a later record
+changes a part of an earlier one without a `- Supersedes:` line, the earlier
+record's status cell names the later record and the part it changes.
+
+| ADR | Decision | Status |
+| --- | --- | --- |
+| [0001](decisions/0001-workflow-of-earlier-assignments-carried-as-process.md) | The workflow of Assignments 1 to 3 is carried over as a process | accepted by ADR 0018 |
+| [0002](decisions/0002-no-file-from-earlier-assignments.md) | No application file from an earlier assignment enters Assignment 4 | accepted by ADR 0015 |
+| [0003](decisions/0003-application-accounts-payable-exception-desk.md) | Application: an accounts-payable exception desk | accepted by ADR 0015 |
+| [0004](decisions/0004-claimed-advanced-features-and-the-claim-rule.md) | Claimed advanced features, the claim rule and the cut order | accepted by ADR 0015; ADR 0017 item 4f withdraws its memory reason (pending approvals survive restart and redeploy) and item 7g tightens the M10 rehearsal gate of claim rule 3; ADR 0020 items 4 and 7 (agent reading) count its triggers in calendar days and make the date triggers report points |
+| [0005](decisions/0005-architecture-services-frameworks-and-boundaries.md) | Architecture: services, frameworks and trust boundaries | accepted by ADR 0015; spike items are assumptions until M1; ADR 0017 item 2 corrects step 1 of its approval seam (the request row is written before the interrupt node) and item 4 refines its grants |
+| [0006](decisions/0006-model-access-and-the-course-priority-order.md) | Model access and the course priority order | accepted by ADR 0015; the primary model is chosen by the M1 bake-off |
+| [0007](decisions/0007-deployment-topology-and-persistence.md) | Deployment topology and persistence | accepted by ADR 0015 |
+| [0008](decisions/0008-safety-subsystem-and-evaluation-method.md) | Safety subsystem and evaluation method | accepted by ADR 0015; ADR 0017 items 7a, 7h and 13 refine its baseline, its evaluation controller and ablations, and its result of record |
+| [0009](decisions/0009-continuous-integration-for-assignment-4.md) | Continuous integration for Assignment 4 | accepted by ADR 0015 |
+| [0010](decisions/0010-attribution-separator-and-ascii-rule.md) | Attribution separator and the ASCII rule | accepted by ADR 0015; ADR 0021 item 4 adds a second kind of exempt line, the attribution entry in `PROCESS_LOG.md` |
+| [0011](decisions/0011-due-date-grace-days-and-full-marks-priority.md) | Due date, grace days and the full-marks priority | accepted by ADR 0015; ADR 0019 records the due time, ADR 0023 the late rule (no late submission, no grace period) and ADR 0024 that no course document is newer than the handout; ADR 0020 item 4 counts the margins of its item 4 in calendar days, which the owner confirmed (ADR 0028) |
+| [0012](decisions/0012-review-intensity.md) | Review intensity | accepted by ADR 0015 |
+| [0013](decisions/0013-individual-submission-and-process-log-authorship.md) | Individual submission and process-log authorship | accepted by ADR 0015; individual submission adopted by a general approval; ADR 0021 gives the log the template's format and its length rule |
+| [0014](decisions/0014-identity-and-authentication-on-every-edge.md) | Identity and authentication on every edge | accepted by ADR 0015; ADR 0017 item 10 refines it (deployed passwords are owner-set secrets) |
+| [0015](decisions/0015-owner-adopts-the-recommended-plan.md) | The owner adopts the recommended plan (accepts ADR 0002 to 0014) | accepted; owner decision |
+| [0016](decisions/0016-submission-archive-contents.md) | What the submission archive contains | accepted by ADR 0018 |
+| [0017](decisions/0017-design-gate-refinements-before-code.md) | Design-gate refinements before application code | accepted; agent decision under the general approval of ADR 0015 |
+| [0018](decisions/0018-owner-adopts-adr-0001-and-adr-0016.md) | The owner adopts ADR 0001 and ADR 0016 | accepted; owner decision |
+| [0019](decisions/0019-due-date-recorded-budget-replanned-fallback-rule.md) | Due date recorded, day budget replanned, fallback rule applies | accepted; ADR 0020 settles the choice it left open (option A, in the agent's reading of the owner's reply), and ADR 0020 item 5 replaces the dates of its item 2 (release candidate by 2026-12-04, freeze by 2026-12-06), which the owner confirmed (ADR 0028); ADR 0023 states the late rule that its item 1 left unstated |
+| [0020](decisions/0020-owner-keeps-scope-and-counts-every-day.md) | The owner keeps the scope and counts every day as working time | accepted; items 1 and 2 are the owner's decision; items 3 to 7 (option A, calendar days, M1 and M2 in parallel, report points) are the agent's reading; the owner confirmed M1 and M2 in parallel and the calendar-day margins (ADR 0028) |
+| [0021](decisions/0021-process-log-follows-the-earlier-template.md) | The process log follows the template of the earlier assignments | accepted; owner decision with agent decisions on length and format; ADR 0027 corrects the length estimate of its item 2 and replaces the grouping of the attribution by package with one entry per top-level code directory |
+| [0022](decisions/0022-pull-request-67-merged-as-owner-exception.md) | Pull request 67 is merged as an owner-approved exception | accepted; owner decision with the agent's merge procedure |
+| [0023](decisions/0023-no-late-submission-no-grace-period.md) | Assignment 4 accepts no late submission and has no grace period | accepted; owner statement of a course rule |
+| [0024](decisions/0024-no-course-document-newer-than-the-handout.md) | No course document is newer than the handout | accepted; owner statement of a fact about the course |
+| [0025](decisions/0025-ledger-and-check-hardened-after-the-pr68-review.md) | The ledger and the check are hardened after the pull request 68 review | accepted; agent decision under the owner's instruction to fix the findings |
+| [0026](decisions/0026-test-plan-rules-corrected-after-the-pr68-review.md) | Test-plan rules corrected after the pull request 68 review | accepted; agent decision under the owner's instruction to fix the findings |
+| [0027](decisions/0027-process-log-budget-and-attribution-unit.md) | Process-log budget and attribution unit | accepted; agent decision under the delegation of ADR 0021 |
+| [0028](decisions/0028-owner-confirms-m1-m2-parallel-and-calendar-margins.md) | The owner confirms M1 and M2 in parallel and the calendar-day margins | accepted; owner decision |
+| [0029](decisions/0029-public-citations-are-not-personal-data.md) | Public citations are not personal data under the repository rule | accepted; owner decision |
+| [0030](decisions/0030-ledger-fixes-from-the-bug-hunt-of-the-fix-round.md) | Ledger fixes from the bug hunt of the fix round | accepted; agent decision under the owner's instruction to fix the findings |
+
+## Routine commands
+
+Run from the assignment directory, with Python 3.12 or later:
+
+```sh
+python3 scripts/workflow.py status
+python3 scripts/workflow.py check
+python3 scripts/workflow.py check --staged
+python3 scripts/workflow.py trace
+python3 -m unittest discover -s tests -p "test_*.py"
+python3 scripts/workflow.py record --kind decision --summary "Describe the decision in English" --evidence planning/decisions/<file>.md
+```
+
+- Run `status` before `check`; the check fails when `STATUS.md` is missing or
+  stale.
+- The linter, the formatter and the type checker run at the versions that the
+  continuous-integration workflow pins; their commands are in `AGENTS.md`.
+- `check` writes nothing. `check --record` stores its report under `evidence/`
+  and appends a ledger event.
+- `check --staged` exports the whole index of the assignment directory to a
+  temporary directory and runs every rule on it, so it answers what the next
+  commit will contain.
+- `trace` reports requirement coverage. It fails until the test plan covers
+  every applicable requirement and every decision that takes a row out of scope
+  is accepted. A check whose every cited requirement is out of scope by an
+  accepted decision is retired, and `trace` lists it with that decision
+  instead of reporting a gap (`TEST_PLAN.md`, rule 6).
+- Valid milestone states are `pending`, `in_progress`, `complete` and `blocked`.
+  `complete` needs an acceptance report under `evidence/` that settles every
+  exit check of the milestone.
+
+## Record formats
+
+- Prompt record: `prompts/YYYY-MM-DDTHHMMSSZ-kebab-case.md` with the header
+  lines `- Captured at (UTC):`, `- Source:`, `- Capture mode:`, `- Milestone:`
+  and the sections `## Translated request` and `## Agent interpretation`.
+- Decision record: `decisions/NNNN-kebab-case.md`, first line
+  `# ADR NNNN: Title`, header lines `- Captured at (UTC):`, `- Status:`,
+  `- Milestone:`, `- Source:`, sections `## Context`, `## Decision`,
+  `## Alternatives`, `## Consequences`, and the phrases `Grading risk` and
+  `Technical risk` in the consequences.
+- The `- Status:` line starts with one of: proposed, open, accepted,
+  superseded, rejected. A recorded file is never edited to change it. A later
+  record accepts an earlier one with a header line `- Accepts: ADR NNNN`
+  (several numbers allowed, comma separated) and replaces one with
+  `- Supersedes: ADR NNNN`. Such a line takes effect only in a record whose own Status is accepted and that has a higher number than the record it names; a drafted proposal accepts nothing.
+- Requirement row: a table whose header starts with `ID` and has an `Applies`
+  column. IDs look like `OBJ-01`. A row for something that was not chosen says
+  `not selected (ADR NNNN)` or `not applicable (ADR NNNN)`. The cited record
+  must exist, and `trace` reports a gap while it is not accepted. A row is
+  never deleted: when an accepted record removes a feature from the claim
+  list, the rows of that feature change to `not selected (ADR NNNN)`.
+- Check row: a table whose header starts with `ID` and has `Milestone` and
+  `Requirements` columns. IDs look like `T-OBJ-01`; a check written from the
+  grader's seat looks like `GV-01`. A row is never deleted. A check whose every
+  cited requirement is out of scope by an accepted record is retired and keeps
+  its citations; a check that also cites a requirement in scope stays an
+  ordinary check and loses only its citations of the rows taken out of scope.
+  The count lines of `REQUIREMENTS.md` and `TEST_PLAN.md` change in the same
+  edit as the register rows (`TEST_PLAN.md`, rule 6).
+- Acceptance report: a JSON file under `evidence/` with the fields `schema`,
+  `milestone` and `checks`, one entry per exit check of the milestone. A passed
+  entry cites evidence files under `planning/evidence/` other than the report
+  itself; a ledger event is cited through such a file (`TEST_PLAN.md`, rule 9).
+  A waived entry names a decision record whose effective status is accepted;
+  in a report written after a cut, a retired check is waived with the record
+  that took its requirements out of scope. Example:
+
+  ```json
+  {
+    "schema": "a4-acceptance/1",
+    "milestone": "M0",
+    "checks": [
+      {"id": "T-OBJ-01", "status": "pass",
+       "evidence": [{"path": "planning/evidence/run.json", "sha256": "<digest>"}]},
+      {"id": "T-OBJ-02", "status": "waived", "decision": "ADR 0015"}
+    ]
+  }
+  ```
+
+`workflow.py check` verifies the prompt and decision formats and that every
+decision is linked from the index above. `workflow.py trace` verifies the
+requirement and check tables.
+
+## Evidence rules
+
+- Record what happened, and keep plan, attempt, failure, correction and verified
+  outcome apart.
+- A file that a ledger event references is hashed and must stay unchanged. Put a
+  new result in a new file. A plan or a status page is not evidence; snapshot it
+  first when an event needs it.
+- Only a withdrawal event (`record --kind withdrawal`) releases a pin, or one
+  citation of an acceptance report that only replaced milestone completions
+  pin, for a file that breaks a content rule or holds data that must not stay,
+  never to change what a record says. The latest completion of a milestone
+  keeps its pins and the citations of its report until a reopen or a newer
+  completion of that milestone replaces it. The earlier event stays, the check
+  stops comparing that one pin or citation, and the corrected file is recorded
+  again (ADR 0025, ADR 0030; `AGENTS.md`, Event ledger and evidence).
+- Evidence must not be an ignored file, a file under a skipped directory, a
+  symbolic link, a forbidden file name in any letter case, or a file the check
+  would fail; `workflow.py` refuses it before pinning it, and the check applies
+  the location rules to the evidence of every event. A decision or prompt
+  record is pinned only by an event of its own kind, and an acceptance report
+  is refused, whichever event pins it, while a file it cites would be refused.
+- Each event stores `previous`, the ids of the ledger tips when it was written.
+  The check detects an edited or renamed event, a missing predecessor, and
+  inside Git any committed event that was deleted or changed. The comparison
+  is with the last commit: the newest event is protected only once it is
+  committed, and a commit that itself carries a deletion does not show in the
+  plain check. `check --base origin/main`, part of the push gate, also
+  compares the ledger with the commit where the branch meets `origin/main`.
+- Every event is stamped later than the tips it names; while the clock reads
+  no later than a tip, recording is refused, and the refusal names the tip,
+  which may be the side that is ahead. The check warns about every event
+  stamped later than its own clock. An empty or unreadable event file is never
+  a tip, and a `.partial` file that an interrupted write left holds nothing.
+  The check names each in every directory that it searches (it does not
+  search the skipped directories) and says how to recover; removing one is no
+  deletion of an event, also once it was committed, and also when Git reports
+  the removal as a rename (ADR 0030).
+- Digest lists are lists of objects with `path` and `sha256` fields.
+- Drafts stay outside the repository until they are final. Stage named paths
+  only.
+- Never give the ledger a secret, a credential, personal chat history or a raw
+  authentication response. Its secret patterns are a guard, not a complete
+  scanner. Review every report before committing it.
+- Record observable model behavior, not hidden reasoning.
+
+## Source inputs
+
+The two instructor files are identified in
+`evidence/a4-source-inputs-20261119.json`. They stay outside the repository.
+
+## Release linkage
+
+```text
+Rubric clause -> requirement -> implementation -> check run -> Git commit
+              -> evaluation and attack evidence -> video and slides
+              -> submission archive checksum
+```
+
+Continuous-integration logs expire, so the evidence a release depends on is kept
+inside the assignment.

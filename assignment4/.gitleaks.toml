@@ -1,0 +1,199 @@
+# Secret-scanner configuration for CSCI 599 Assignment 4.
+#
+# gitleaks-version: 8.30.1
+#
+# The version above is the pin. tests/test_secret_scan.py reads it, refuses a
+# scan by any other version, and keeps this file and SECRET_PATTERNS in
+# scripts/workflow.py in step: one rule here per pattern there, with the same
+# name and the same expression. The test also feeds one synthetic sample per
+# pattern to both scanners.
+#
+# The scanner's built-in rules stay enabled. The rules below give the scanner
+# each of the ledger's patterns, under the same name and with the same
+# expression; the URL rule writes its lookahead as an allowlist (see there).
+# What that guarantees is scoped: in ASCII text that a commit carries, a match
+# that the ledger's check reports is also reported by the push gate's scans of
+# the staged content and of the history, unless a known limitation below
+# applies. In text that is not ASCII, which the ledger's ascii rule reports
+# anyway, the two expression languages read digits and word boundaries
+# differently. The push gate pins the Git settings that change how Git shows a
+# change (color.ui, color.diff, log.showRoot; see AGENTS.md); with others, the
+# scans of Git content may read less. The list below holds the limitations
+# known so far and may be incomplete; the staged check before every commit
+# stays the guard.
+#
+# Known limitation (ADR 0030). useDefault = true also brings in the scanner's
+# built-in global allowlist, part of the default configuration embedded in
+# 8.30.1, which drops each finding below although the ledger reports it. Its
+# expressions match in any letter case, apart from the one for gitleaks.toml.
+# - In every rule, a matched value that holds "false" or ends with "null", or
+#   that holds a stopword: the letters a to z in a row, or the identifier
+#   014df517-39d1-4453-b7b3-9930c563627c.
+# - In the URL rule, a password part that starts with "true"; that is "$"
+#   followed only by letters and underscores ($ecretPass, $REDIS_PASSWORD) or
+#   only by digits ($1); that is a printf verb with one flag: "%", then "+",
+#   "-", "#" or "0", then one of the letters b, c, d, e, f, g, o, p, q, s, t,
+#   u, v or x (%-d, %+v, %#x, %0d), apart from %0b, %0e and %0f in either
+#   letter case, which the scanner still finds as a percent-encoded byte; that is one letter, alone or
+#   repeated (s, aaaa); or that is dots only.
+# - In every rule, each finding in a file whose path holds "gitleaks.toml",
+#   "verification-metadata.xml" or "Database.refactorlog"; whose name ends in
+#   .bmp, .svg, .tif or .tiff (images), .eot or .otf (fonts), .doc, .xls, .bin,
+#   .socket, .vsidx, .v2, .suo, .wsuo, .pdb, .exe, .gltf or .gem, or in "."
+#   followed by one character and "dll" (.xdll), all of which the ledger reads
+#   as text; whose name ends in go.mod, go.sum, go.work or go.work.sum, so
+#   algo.sum too; that is a lock file (deno.lock, npm-shrinkwrap.json,
+#   package-lock.json, pnpm-lock.yaml, yarn.lock, Pipfile.lock, poetry.lock,
+#   gradle.lockfile), a build wrapper (gradlew, gradlew.bat, mvnw, mvnw.cmd,
+#   .mvn/wrapper/MavenWrapperDownloader.java), vendor/modules.txt,
+#   javascript.json, or a file named .git, which only a plain copy can hold;
+#   that is a JavaScript library file, whose name starts with angular,
+#   bootstrap, jquery, jqueryui, plotly or swaggerui (a hyphen before "ui"
+#   allowed), goes on with letters, digits, dots and hyphens only, and ends in
+#   .js or .js.map (bootstrap.js, jquery-setup.js); or that lies under
+#   node_modules, bower_components, vendor/bundle, vendor/ruby, a vendored Go
+#   module (vendor/github.com, vendor/golang.org/x, vendor/google.golang.org,
+#   vendor/gopkg.in, vendor/istio.io, vendor/k8s.io, vendor/sigs.k8s.io),
+#   env/lib, venv/lib or virtualenv/lib (or lib64), lib/pythonN.N (or lib64),
+#   python/N.N/lib (or lib64), or a directory named NAME-VERSION.dist-info,
+#   NAME of letters, digits, underscores and dots and VERSION of digits and
+#   dots. A path that is exactly one of these directories is dropped too, not
+#   only a path under it (venv/lib, node_modules, tool-2.0.dist-info); the
+#   expression for Database.refactorlog takes any character but a line feed in
+#   place of its dot (Database-refactorlog); and a file named only by an image, font or document
+#   suffix of the default configuration (.png, .gif, .jpg, .jpeg, .pdf, .docx,
+#   .xlsx, .ttf, .woff, .woff2 and the suffixes above) has no suffix of its
+#   own, so the ledger reads it as text while the scanner drops it.
+# The scans of the staged content and of the history also read each change as
+# Git shows it. So they skip the content of a file that Git treats as binary,
+# such as a text file that holds a NUL byte, which the ledger reads unless its
+# suffix marks it as a binary deliverable; and the history scan reads no line
+# that only a merge commit adds, such as a conflict resolution, as Git shows
+# no change for a merge commit by default. They also skip a change that Git
+# shows as binary because an earlier version of the file held a NUL byte.
+# The ledger's check reports each of these in every file it reads, in the
+# working tree and, with --staged, in the index. For the allowlist, binary and
+# merge shapes above the history scan does not, so such a value that one
+# commit added and a later commit removed can pass the push gate: the staged
+# check before every commit is what catches it.
+# The scan of a plain copy (gitleaks dir) also skips a text file whose content
+# or name marks it as binary or as an archive, for example one that starts with
+# MZ, %PDF, %!, FWS, CWS, BZh, MSCF, !<arch>, {\rtf, SQLite or PK followed by
+# the bytes 3 and 4, or one whose name ends in .7z, .bz2, .rar, .tar, .xz or
+# .zst. The scans of Git content read those files; only the plain-copy scan
+# skips them, while the ledger's check reads them.
+# A .gitleaksignore file in the directory a scan runs from or in its source,
+# which for the push gate means the assignment directory and the repository
+# root, silences the findings it lists. The ledger's forbidden-files rule
+# reports such a file in any letter case in both places, also when an ignore
+# rule hides it from Git.
+# tests/test_secret_scan.py keeps a sample of every allowlist shape and path
+# listed above, assembled at run time, and asserts that the ledger reports
+# each and that the pinned scanner does not; it also tests a file that Git
+# treats as binary and a line that only a merge commit adds. The other
+# limitations are described here without a test each. No second history
+# scanner is added. A new pin needs this list checked again.
+
+title = "CSCI 599 Assignment 4"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "a4-openai-or-anthropic-style-key"
+description = "openai-or-anthropic-style key"
+regex = '''\bsk-(?:proj-|svcacct-|ant-)?[A-Za-z0-9_-]{20,}'''
+
+[[rules]]
+id = "a4-google-api-key"
+description = "google api key"
+regex = '''\bAIza[0-9A-Za-z_-]{35}\b'''
+
+[[rules]]
+id = "a4-nvidia-api-key"
+description = "nvidia api key"
+regex = '''\bnvapi-[A-Za-z0-9_-]{20,}'''
+
+[[rules]]
+id = "a4-tavily-api-key"
+description = "tavily api key"
+regex = '''\btvly-[A-Za-z0-9_-]{16,}'''
+
+[[rules]]
+id = "a4-langsmith-api-key"
+description = "langsmith api key"
+regex = '''\blsv2_(?:pt|sk)_[A-Za-z0-9_]{20,}'''
+
+[[rules]]
+id = "a4-github-token"
+description = "github token"
+regex = '''\b(?:gh[oprsu]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})'''
+
+[[rules]]
+id = "a4-hugging-face-token"
+description = "hugging face token"
+regex = '''\bhf_[A-Za-z0-9]{30,}\b'''
+
+[[rules]]
+id = "a4-slack-token"
+description = "slack token"
+regex = '''\bxox[abprs]-[A-Za-z0-9-]{10,}'''
+
+[[rules]]
+id = "a4-telegram-bot-token"
+description = "telegram bot token"
+regex = '''\b\d{8,10}:[A-Za-z0-9_-]{35}\b'''
+
+[[rules]]
+id = "a4-google-oauth-client-secret"
+description = "google oauth client secret"
+regex = '''\bGOCSPX-[A-Za-z0-9_-]{20,}'''
+
+[[rules]]
+id = "a4-google-refresh-token"
+description = "google refresh token"
+regex = '''\b1//[0-9A-Za-z_-]{30,}'''
+
+[[rules]]
+id = "a4-aws-access-key-id"
+description = "aws access key id"
+regex = '''\bAKIA[0-9A-Z]{16}\b'''
+
+[[rules]]
+id = "a4-tailscale-key"
+description = "tailscale key"
+regex = '''\btskey-[A-Za-z0-9-]{20,}'''
+
+[[rules]]
+id = "a4-private-key-block"
+description = "private key block"
+regex = '''-----BEGIN [A-Z ]*PRIVATE KEY-----'''
+
+# The ledger writes this pattern with a lookahead that skips a template or a
+# masked value. The scanner's expression language has no lookahead, so the
+# password part is captured as the secret and the same exceptions are written
+# as an allowlist on it: a password part that starts with "{", "<", "*", "${"
+# or a printf placeholder, "%s" or "%(", that is one printf verb ("%" and one
+# letter) or a Windows variable (%NAME%, letters and underscores), or that is
+# the word PASSWORD or REDACTED in any letter case. The built-in allowlist
+# drops only some of the one-letter verbs, so these entries, not it, make the
+# two scanners agree. A percent-encoded literal password is reported. The user
+# name may be empty, and the scheme has at most 32 characters.
+[[rules]]
+id = "a4-url-with-embedded-credentials"
+description = "url with embedded credentials"
+regex = '''\b[a-z][a-z0-9+.-]{0,31}://[^/\s:@]*:([^/\s:@]+)@'''
+secretGroup = 1
+
+    [[rules.allowlists]]
+    description = "a template or a masked value is not a credential"
+    regexTarget = "secret"
+    regexes = [
+        '''^[{<*]''',
+        '''^%s''',
+        '''^%\(''',
+        '''^\$\{''',
+        '''^%[A-Za-z]$''',
+        '''^%[A-Za-z_]+%$''',
+        '''(?i)^(?:password|redacted)$''',
+    ]

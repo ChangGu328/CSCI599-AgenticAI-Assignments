@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-design-gate-20261119.json",
+      "sha256": "38301dd0104576b5ac8d698c94919f3f80964f8881f75586d16b0dd494134cd3"
+    },
+    {
+      "path": "planning/evidence/m0-design-gate-20261119.md",
+      "sha256": "fb5765ceda9c71df1257119908d3361ccd811e6152ced92a554ec0451088c868"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "f8b4f63670fdd635bad832036f63ef0fefe1169f"
+  },
+  "id": "20261119T205546133349Z-change-a0bd18b115",
+  "kind": "change",
+  "previous": [
+    "20261119T205546041730Z-decision-59b56c8ef4"
+  ],
+  "recorded_at_utc": "2026-11-19T20:55:46.133349Z",
+  "schema": "a4-ledger/1",
+  "seal": "9eea42d406e20d8eafb0ce82730402842ef688ef9f0f34561134b810f3b4fb5b",
+  "summary": "Design-gate record: 54 public neighbours over five features and the domain, the skeptic's case, axes against Assignments 1 to 3, two storyboard versions with independent checks, dispositions"
+}

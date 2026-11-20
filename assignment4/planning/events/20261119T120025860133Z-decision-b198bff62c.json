@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0006-model-access-and-the-course-priority-order.md",
+      "sha256": "ebd744d8e7243d802cabf47e00efdf41cd27938341eb658b713c984054cc4e6b"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120025860133Z-decision-b198bff62c",
+  "kind": "decision",
+  "previous": [
+    "20261119T120025754700Z-decision-7bb673109a"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:25.860133Z",
+  "schema": "a4-ledger/1",
+  "seal": "2286ca8ad0d58ae55064aa7aea44ce16d6b37dd2e8b65cd577b2dd0794b1b259",
+  "summary": "ADR 0006 recorded with status proposed: Model Access and the Course Priority Order"
+}

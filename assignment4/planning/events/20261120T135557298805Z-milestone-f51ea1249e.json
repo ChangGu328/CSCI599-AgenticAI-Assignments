@@ -1,0 +1,30 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-acceptance-report-20261120b.json",
+      "sha256": "a1469b3a90ff269e576fedf7bfbf30525617e32bcd68fff04cc9d5917eb53e06"
+    },
+    {
+      "path": "planning/evidence/m0-package-review-dispositions-20261120.json",
+      "sha256": "85cfe942b01549b768cb381cb9bf5ee7ee74630aeb967c3e5aa32f962e40d347"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "6212d019c4b4e5c18255f15d698958370a204ae8"
+  },
+  "id": "20261120T135557298805Z-milestone-f51ea1249e",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M0",
+    "status": "complete"
+  },
+  "previous": [
+    "20261120T135546944653Z-change-7db41fb7a8"
+  ],
+  "recorded_at_utc": "2026-11-20T13:55:57.298805Z",
+  "schema": "a4-ledger/1",
+  "seal": "b89b836a6ed067c4591b19e0764ed1df1c8f83c6e4d86ed46ce5289fd604b808",
+  "summary": "M0 complete again after its reopen: all 10 exit checks pass with evidence (second acceptance report), the findings of the pre-merge review are fixed and verified, and the owner's answers are recorded (ADR 0023, 0024, 0028, 0029)"
+}

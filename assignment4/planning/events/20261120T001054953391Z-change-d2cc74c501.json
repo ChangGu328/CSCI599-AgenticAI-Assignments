@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-design-gate-addendum-20261120.md",
+      "sha256": "1bbf5434300bc24692cf65e591e7de7a5e1852a34882d2e994ba477bb7c53995"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "2ce8ca31580ca63fabe384df133da7e2208c847d"
+  },
+  "id": "20261120T001054953391Z-change-d2cc74c501",
+  "kind": "change",
+  "previous": [
+    "20261120T000804215088Z-decision-651512d941"
+  ],
+  "recorded_at_utc": "2026-11-20T00:10:54.953391Z",
+  "schema": "a4-ledger/1",
+  "seal": "cb519d25611cb74146bb7fff6ed51fc6766aab86a5b93f9fa0f3b3b50048f079",
+  "summary": "Design-gate addendum for T-OBJ-01: where the four samples of ADR 0005 appear, the complexity measures against Assignment 3, the lesson behind each shared axis"
+}

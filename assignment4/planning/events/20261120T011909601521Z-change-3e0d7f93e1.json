@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-acceptance-report-20261120.json",
+      "sha256": "daaeeb5f069336591e163ca68082f794a9ed151ba81ef7e88026872943de5ecd"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "8d5a1cfe84df5351f8d488b69d653cf282859471"
+  },
+  "id": "20261120T011909601521Z-change-3e0d7f93e1",
+  "kind": "change",
+  "previous": [
+    "20261120T011712156822Z-prompt-8887c0a6e1"
+  ],
+  "recorded_at_utc": "2026-11-20T01:19:09.601521Z",
+  "schema": "a4-ledger/1",
+  "seal": "63cdfa19c277fd56b23be8fbe65bd9d5bc6e2b266410f6e705103f275d285273",
+  "summary": "Documents updated for the completion of M0: MILESTONES.md states the completion and the delivery steps, AGENTS.md and README.md the stage, the plan its status"
+}

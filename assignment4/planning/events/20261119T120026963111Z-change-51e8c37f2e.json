@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-requirement-sources-20261119.json",
+      "sha256": "c16cc154e6168a3531917adbaf0cabfc70ef224620fabd050c5e2cc79b3ac177"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120026963111Z-change-51e8c37f2e",
+  "kind": "change",
+  "previous": [
+    "20261119T120026872739Z-change-8087c89c81"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:26.963111Z",
+  "schema": "a4-ledger/1",
+  "seal": "ecf5d532b68757a60f7de5bd31d3bbfb0494fde4cb66d197fbfeb2358ba68e32",
+  "summary": "Requirement register built from 484 extracted handout clauses: 240 rows, every obligation clause covered, every anchor quote verbatim"
+}

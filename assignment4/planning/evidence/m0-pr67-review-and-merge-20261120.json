@@ -1,0 +1,557 @@
+{
+ "schema": "a4-premerge-review/1",
+ "milestone": "M0",
+ "recorded_at_utc": "2026-11-20T06:03:48Z",
+ "authority": [
+  "planning/prompts/2026-11-20T050452Z-owner-allows-pr67-exception-merge-and-pr68-ci-push.md",
+  "planning/decisions/0022-pull-request-67-merged-as-owner-exception.md"
+ ],
+ "note": "Pull requests are named by number; local paths and account names are masked as <scratch>, <home>, <owner> and <user>.",
+ "pull_request": {
+  "number": 67,
+  "path": "pull/67",
+  "head": "54630217cd64153183d9f880362722cd5ca70b80",
+  "base_before_merge": "db84a471d93a370a2f3bfa54290d03181946f316"
+ },
+ "stop_rule": "A finding that would make the workflow fail on pull request 68 stops the merge and goes back to the owner (ADR 0022).",
+ "independent_review": {
+  "method": "A workflow of 40 model agents (Claude Opus 5.5): four review lenses on the change (GitHub Actions semantics, pinned tools, CI fidelity, pointer text), then for each finding two independent skeptics, three for a blocking one, who try to refute it. A finding is confirmed when more skeptics uphold it than refute it, contested on a tie, refuted otherwise. Read-only toward the repository; all runs in scratch copies.",
+  "outcome": "No blocking finding. Confirmed: 1 major, 3 minor. Contested: 6 minor. Refuted: 8 minor. Left unverified by the cap of six per lens: 1 minor. The confirmed major finding is that the history scan lacks --full-history.",
+  "reviews": [
+   {
+    "lens": "actions-semantics",
+    "verified": [
+     "Pinned actions, checked with read-only gh api GET calls. actions/checkout commit 11d5960a326750d5838078e36cf38b85af677262 exists (2026-07-16, 'backport fixes to releases-v4 (#2524)'). The tags API shows v4.4.0 and the moving v4 tag on it. `gh release view v4.4.0 -R actions/checkout`: published 2026-07-20, not a draft or prerelease. Its one breaking change, allow-unsafe-pr-checkout, applies only to fork PRs under pull_request_target or workflow_run. actions/setup-python commit a26af69be951a213d495a4c3e4e4022e16d87065 carries the tags v5.6.0 and v5; release v5.6.0 is not a draft. Both actions declare node20. The A3 run 44467009564 shows the annotation 'forced to run on Node.js 24' and still succeeds, so expect the same warning here; it does not block.",
+     "Trigger and path-filter semantics. Sources: docs.github.com workflow-syntax ('Git diff comparisons': three-dot diff for pull requests, two-dot for pushes, 3,000-file limit) and events-that-trigger-workflows (GITHUB_SHA is the last merge commit; no run when the PR has a merge conflict). `git diff --name-only origin/main...a4/m0-planning` lists 152 files, all under assignment4/. `git merge-tree --write-tree 5463021 99c1b7c` exits 0, so there is no conflict. Disclosure: this command wrote only unreferenced objects into the checkout's object store and changed no ref, index or work tree. `gh pr view 68`: OPEN, MERGEABLE, not a draft. Conclusion: pushing a4/m0-planning after PR 67 merges is a synchronize event. Its new refs/pull/68/merge contains the workflow file and matches assignment4/**, so exactly one A4 run starts. A1 and A3 do not run on PR 68. Closing and reopening the PR would also trigger a run.",
+     "PR 67 changes only .github/workflows/assignment4-offline.yml, AGENTS.md and README.md. So the A4 workflow runs neither on the PR nor on its push to main. A1 does run, because AGENTS.md changed (gh pr view 67 shows two A1 failures). A later PR that touches only the A4 workflow file starts no workflow at all: A1 filters assignment1/**, .gitignore, AGENTS.md and its own file; A3 filters assignment3/**. Such a fix therefore needs no A1 exception, but it also gets no automatic run. workflow_dispatch on its branch is possible once the file is on main (docs: 'This event will only trigger a workflow run if the workflow file exists on the default branch').",
+     "Push run on main after PR 68. The docs say both the branches and the paths filter must be satisfied. The two-dot diff from the simulated main after PR 67 to the simulated main after PR 68 contains the assignment4 files, so the run starts; no root file changes, so A1 does not run. workflow_dispatch on main between the two merges: `git ls-tree -r origin/main assignment4` shows only assignment4/README.md. The working directory therefore exists, and step 4's sed fails on the missing .gitleaks.toml. That is a loud failure, as the PR 67 commit message says.",
+     "Concurrency. github.ref is refs/pull/68/merge for the PR run (docs variables page) and refs/heads/main for push and dispatch on main. The prefix assignment4-offline- does not collide with any other workflow: A3 uses assignment3-offline- and A1 has no concurrency block. cancel-in-progress cancels only an older run of the same ref; for example, a dispatch on main cancels an in-flight push run for main.",
+     "Permissions and security. The docs say every permission not listed is set to none. contents: read is enough to check out refs/pull/N/merge on this private repo: the A3 PR run 44467009564 succeeded with the same block. No run: script contains a ${{ }} expression, so there is no injection path. The workflow uses no secrets, and persist-credentials is false.",
+     "defaults.run and shell flags. The docs limit defaults.run to run steps. In the runner source, ScriptHandler.cs applies JobDefaults['run'] only in the script handler and only for top-level steps. For shell 'bash', ScriptHandlerHelpers.cs uses '--noprofile --norc -e -o pipefail {0}'. The A3 PR log confirms this: steps with explicit bash show 'shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}', the others 'bash -e {0}'. The working directory is joined to GITHUB_WORKSPACE; the checkout and setup-python steps are not affected.",
+     "Checkout layout. Sources: checkout v4.4.0 src/ref-helper.ts (getRefSpecForAllHistory, getCheckoutInfo), confirmed by the A3 PR log lines 'fetch ... +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/* +<sha>:refs/remotes/pull/66/merge', 'git checkout --progress --force refs/remotes/pull/66/merge' and 'HEAD is now at 115b18f Merge 4bba54b... into 6de3c7c...'. A PR run therefore has refs/remotes/origin/* (GitHub has 3 branches and 0 tags) plus refs/remotes/pull/68/merge, with a detached HEAD at the merge commit. Push and dispatch runs check out -B main at GITHUB_SHA. So `git archive HEAD` exports the merged tree. In the simulation, that tree's assignment4/ is identical to 99c1b7c.",
+     "Local emulation in <scratch> A scratch remote holds GitHub's three branches, a simulated PR 67 merge and a simulated refs/pull/68/merge; the checkout uses the same refspecs as above. The driver scripts/run_ci.py runs each run: block with `bash --noprofile --norc -eo pipefail` in assignment4, with the job env, RUNNER_TEMP, GITHUB_WORKSPACE and GITHUB_PATH set, and adds GITHUB_PATH entries to PATH only for later steps. In step 4 the download is replaced by the local Homebrew gitleaks 8.30.1; the checksum was checked separately. Steps 4, 5 and 9-13 pass in PR mode and in push mode. Results: 145 tests OK; check 11 of 11 rules on 152 files; trace complete; the history scan reports '13 commits scanned', which equals `git log --all -- assignment4` (12 A4 commits plus 76e1ea0); the export's tests, check, trace and gitleaks dir pass. Negative control: a synthetic token on a side branch makes the history step exit 1, with redacted output.",
+     "gitleaks release binary. `gh api releases/tags/v8.30.1`: the asset gitleaks_8.30.1_linux_x64.tar.gz has digest sha256:551f6fc8...70eb, equal to GITLEAKS_SHA256. .goreleaser.yml sets the version with -X=github.com/zricethezav/gitleaks/v8/version.Version={{.Version}}, the tag without the v prefix (the same template names the asset). cmd/version.go prints version.Version, so `gitleaks version` prints 8.30.1 and step 5 passes. sources/git.go builds `git -C .. log -p -U0 --all -- assignment4`, so the pathspec is resolved from the repository root. There is no .gitleaksignore in the root or in assignment4. cmd/root.go reads only GITLEAKS_CONFIG and GITLEAKS_CONFIG_TOML, and --config takes precedence, so the GITLEAKS_VERSION and GITLEAKS_SHA256 job variables have no effect on gitleaks. The release build uses the gore2regex tag (go-re2); the local Homebrew build uses Go regexp. The go-re2 README documents a difference only for invalid UTF-8 input.",
+     "The other job variable names also have no effect on the tools that run. The uv environment-variable reference lists no UV_VERSION. ruff's args.rs reads only RUFF_OUTPUT_FORMAT, RUFF_OUTPUT_FILE, RUFF_NO_CACHE and RUFF_CACHE_DIR. mypy reads MYPY_CACHE_DIR, MYPY_NUM_WORKERS, MYPY_FORCE_TERMINAL_WIDTH and MYPY_FORCE_COLOR.",
+     "Packages, from the PyPI JSON API. uv 0.12.18, ruff 0.17.6 (uploaded 2026-11-19 15:55Z) and mypy 2.4.1 exist, are not yanked and have manylinux x86_64 wheels. mypy's unpinned dependencies resolve on cp313: librt 0.17.0 has a cp313 wheel, uploaded on 2026-11-19, and ast-serialize 0.13.1 has a cp39-abi3 wheel. uv is packaged with maturin bindings=bin from crates/uv, which contains src/bin/uvx.rs, so `pip install uv` puts uvx on the setup-python PATH.",
+     "Runner image, from actions/runner-images Ubuntu2404-Readme (image 20261111.370.1): Git 2.56.1, curl 8.5.0, tar 1.35 and coreutils 9.4 (which provides sha256sum). Python 3.13.18 is in the tool cache, so setup-python downloads nothing. The system python3 is 3.12.3.",
+     "GITHUB_PATH and RUNNER_TEMP. The workflow-commands docs say a GITHUB_PATH entry is prepended for subsequent steps only; the first step that uses gitleaks comes after the install step. The variables docs say RUNNER_TEMP is emptied at the start and end of each job, so a4-secret-scanner and a4-export persist across steps.",
+     "Linux portability, assessed without a Linux run because the Docker daemon is not running. A wrapper around os.stat, os.lstat, open, os.listdir and os.scandir flags any access whose case differs from the stored name; it caught a deliberate mismatch in a sanity test, then found 0 mismatches in the tests, check and trace, temporary trees included. Runs with TZ=UTC and TZ=Pacific/Kiritimati pass. The tests isolate Git (GIT_CONFIG_GLOBAL=/dev/null, identity passed with -c), so the runner's missing user.name does not matter. .ruff_cache and .mypy_cache are ignored by Git and leave check at 152 files. The code has no sys.platform branches, so mypy's warn_unreachable gives the same result on Linux. The suite also passes on Python 3.12.12.",
+     "Timeout. The A4 suite takes 6 to 9 seconds locally. The step timings of A3 run 44467009564 show that its 26 minutes came from its own slow tests and a Docker build. 20 minutes is ample.",
+     "Not run: ruff and mypy, because running them would download and execute binaries; the owner reports them passing at these versions. Also not done: no run on a real Linux runner.",
+     "Outside this lens: the root README keeps the existing Assignment 3 row 'In progress: planning (M0); due 2026-11-17', which is plainly stale. PR 67 changes only the row next to it."
+    ],
+    "findings": [
+     {
+      "id": "history-scan-prunes-merged-side-branches",
+      "severity": "major",
+      "file": ".github/workflows/assignment4-offline.yml",
+      "line": 108,
+      "claim": "The history scan passes --log-opts=\"--all -- assignment4\" without --full-history. git's default history simplification therefore follows only the TREESAME parent of a merge. A merged branch whose net change to assignment4/ is zero is pruned, and once its ref is deleted, the commits that added and then removed content there are never scanned. The step still passes.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       },
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Use --log-opts=\"--all --full-history -- assignment4\". Make the same change in the push-gate command in assignment4/AGENTS.md (PR 68, around line 345) so the local gate and CI stay identical. assignment3-offline.yml has the same pattern."
+     },
+     {
+      "id": "history-scan-fails-open-on-git-errors",
+      "severity": "minor",
+      "file": ".github/workflows/assignment4-offline.yml",
+      "line": 107,
+      "claim": "`gitleaks git` exits 0 with 'no leaks found' when its git log call fails or when the pathspec matches no commit. The step does not check that anything was scanned.",
+      "status": "refuted",
+      "votes": [
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Before the scan, add `test \"$(git -C .. rev-list --count --all -- assignment4)\" -gt 0`. Under bash -e this fails the step if git cannot read the history or if the pathspec matches nothing."
+     },
+     {
+      "id": "header-comment-each-suite-runs-once",
+      "severity": "minor",
+      "file": ".github/workflows/assignment4-offline.yml",
+      "line": 9,
+      "claim": "The header comment says 'Each suite runs once', but the unit tests, the repository check and the trace each run twice: once in the checkout and once in the clean export.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Reword it, for example: 'Each suite runs once in the checkout; the tests, the check and the trace run again in a clean export.'"
+     },
+     {
+      "id": "ci-python-not-documented-floor",
+      "severity": "minor",
+      "file": ".github/workflows/assignment4-offline.yml",
+      "line": 62,
+      "claim": "CI runs everything on Python 3.13, while assignment4/README.md promises 'Python 3.12 or later' and pyproject targets 3.12. CI never runs the documented minimum.",
+      "status": "refuted",
+      "votes": [
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Set python-version to \"3.12\", the documented minimum; local runs already cover 3.13. Alternatively, state 3.13 as the minimum in the README."
+     }
+    ],
+    "unverified": []
+   },
+   {
+    "lens": "supply-chain-pins",
+    "verified": [
+     "Verdict for this lens: every pin in the workflow is real. Each matches .gitleaks.toml, the push gate in assignment4/AGENTS.md and the tests, and each installs on ubuntu-24.04 with Python 3.13. No blocking or major finding; four minor ones follow.",
+     "gitleaks asset and URL. `gh release view v8.30.1 --repo gitleaks/gitleaks --json assets` lists gitleaks_8.30.1_linux_x64.tar.gz: size 8230402, API digest sha256:551f6fc8...70eb, release published and not a prerelease. The URL the step builds is https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz. `curl --head --location` on it returns 302, then 200 with content-length 8230402.",
+     "Official checksums file. gitleaks_8.30.1_checksums.txt (999 bytes) hashes to 061476c2...2fae, which equals the API digest of that asset. It holds exactly one line naming linux_x64: `551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks_8.30.1_linux_x64.tar.gz` (grep -cxF gives 1). This equals workflow line 44 and the pins in the Assignment 1 and Assignment 3 workflows.",
+     "Top-level member `gitleaks`, from release tooling, nothing executed. .goreleaser.yml at tag v8.30.1 (commit 83d9cd68) sets `builds.binary: gitleaks` and sets neither `files` nor `wrap_in_directory`. The goreleaser archives docs say wrap_in_directory defaults to false, binaries are archived at the root with README and LICENSE, and binaries get mode 0755. The release asset names match the config's name_template (x64, x32, armv6, armv7).",
+     "Same archive on ubuntu-24.04 in this repo. Assignment 1 run 38186101982 (2026-10-11, success, image ubuntu-24.04 20261004.327.1) used the same URL, the same SHA-256 and the same `tar -xzf ... gitleaks`. It logged `gitleaks.tar.gz: OK`, '113 commits scanned' and 'no leaks found'. Assignment 3 run 44470428413 (2026-11-19) did the same on ubuntu-26.04. Note: ubuntu-latest runs here have been on ubuntu-26.04 since at least 2026-10-25, so Assignment 3 runs are not evidence for 24.04; the Assignment 1 run is.",
+     "`gitleaks version` prints exactly 8.30.1. In the v8.30.1 source: go.mod module is github.com/zricethezav/gitleaks/v8; goreleaser ldflags are `-X=github.com/zricethezav/gitleaks/v8/version.Version={{.Version}}`; cmd/version.go calls fmt.Println(version.Version). The goreleaser templates doc says the v prefix is stripped from .Version, and the asset names rendered from the same {{ .Version }} read 8.30.1. The banner goes to stderr, and only from initConfig, which `version` does not call. So `test \"$(gitleaks version)\" = \"$GITLEAKS_VERSION\"` (line 85) holds. tests/test_secret_scan.py also strips a leading v.",
+     "Scanner flags and environment, from the gitleaks v8.30.1 source tarball read through the API. The subcommands git, dir and version exist. The flags exist: --config, --exit-code, --no-banner, --redact (uint, NoOptDefVal 100), --ignore-gitleaks-allow, --log-opts, --report-format and --report-path. gitleaks reads only the GITLEAKS_CONFIG and GITLEAKS_CONFIG_TOML environment variables (no viper AutomaticEnv), so the job's GITLEAKS_VERSION and GITLEAKS_SHA256 have no effect on it. crates/uv-static/src/env_vars.rs at uv tag 0.12.18 has no UV_VERSION. workflow.py and the tests read no RUFF_, MYPY_, UV_ or GITLEAKS_ variable; the scanner test removes GITLEAKS_* before running the scanner.",
+     ".gitleaks.toml pin on a4/m0-planning, at 99c1b7c and at the pushed 1463d80. Exactly one line matches: line 3 is `# gitleaks-version: 8.30.1\\n`. The file has zero CR bytes and no BOM; `git ls-files --eol` shows i/lf w/lf; no tree (origin/main, 5463021 or either head) has a .gitattributes. `sed -n 's/^# gitleaks-version: //p'` prints one line, `8.30.1`.",
+     "Simulated refs/pull/68/merge in a scratch clone: merges of 1463d80 and of 99c1b7c into 5463021 are both clean. The blobs of assignment4/.gitleaks.toml and pyproject.toml are identical to the branch's. I ran the step's guard script (lines 70-74) with bash -eo pipefail: it passes on the merged tree. It fails closed on a trailing space, CRLF, a duplicate line, another version and a missing file.",
+     "uv 0.12.18 on the PyPI JSON API: not yanked, requires_python >=3.8. Wheel uv-0.12.18-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl, sha256 fbe04898...62b0. The wheel's zip central directory, read by HTTP range request, lists uv-0.12.18.data/scripts/uv and uv-0.12.18.data/scripts/uvx (mode 0755), so pip puts uvx next to python3 on the setup-python PATH. Assignment 1 run 38186101982 (ubuntu-24.04, CPython 3.13.15) installed this exact wheel: 'Successfully installed uv-0.12.18'.",
+     "ruff 0.17.6 on PyPI: not yanked, requires_python >=3.7, wheel ruff-0.17.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl, uploaded 2026-11-19T15:55:52Z. It is the latest ruff on PyPI.",
+     "mypy 2.4.1 on PyPI: not yanked, requires_python >=3.10, has mypy-2.4.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl and mypy-2.4.1-py3-none-any.whl; it is the latest mypy. Its current dependencies have usable wheels for CPython 3.13 on x86_64 Linux: librt 0.17.0 (cp313 manylinux), ast-serialize 0.13.1 (cp39-abi3 manylinux); pathspec 1.1.1, typing_extensions 4.16.0 and mypy_extensions 1.2.0 are pure. The local uv 0.12.18 has already resolved these (they are in its cache).",
+     "uvx mypy configuration. A clean git archive export of a4/m0-planning (both heads) holds assignment4/pyproject.toml with [tool.mypy]: python_version 3.12, strict = true, files = [scripts, tests], mypy_path = scripts, warn_unreachable = true. No mypy.ini, .mypy.ini or setup.cfg exists in assignment4/ or at the root. config_file.rst at mypy tag v2.4.1 gives the discovery order and says `files` lists the paths to check when none are given on the command line. mypy/defaults.py sets the minimum target to 3.10, so 3.12 is valid.",
+     "mypy run on copies. I ran `uvx --offline <email> --verbose` from the uv cache, with nothing downloaded, in the scratch export and in the scratch merge clone. It reported Config File assignment4/pyproject.toml and 5 sources: scripts/workflow.py, tests/samples.py, tests/test_repository.py, tests/test_secret_scan.py and tests/test_workflow.py. Result: 'Success: no issues found in 5 source files'. So the step type-checks every Python file under scripts/ and tests/ in strict mode, targeting Python 3.12.",
+     "Python 3.13 on ubuntu-24.04. In actions/setup-python, a26af69b is tag v5.6.0, which is also tag v5; in actions/checkout, 11d5960a is tag v4.4.0, also tag v4. The runner-images README lists ubuntu-24.04 as a GA label (22.04 is also still listed). Ubuntu2404-Readme.md (image 20261111.370.1) caches Python 3.11.18, 3.12.16, 3.13.18, 3.14.10 and 3.15.2. actions/python-versions versions-manifest.json lists 3.13.18 stable for linux-24.04-x64. Assignment 1 run 38186101982 with this action SHA on ubuntu-24.04 set up CPython 3.13.15.",
+     "Workflow YAML parsed with PyYAML: every pin is a string ('8.30.1', the 64-hex SHA-256, '0.17.6', '2.4.1', '0.12.18'; python-version '3.13'). The file is ASCII and LF with no tabs.",
+     "Read-only toward the repository: all work ran under the scratch directory <scratch> Afterwards `git status --porcelain` in the checkout is empty and HEAD is still 99c1b7c on a4/m0-planning. gh was used only for GET requests and run log reads."
+    ],
+    "findings": [
+     {
+      "id": "agents-md-says-linters-unpinned",
+      "severity": "minor",
+      "file": "assignment4/AGENTS.md",
+      "line": 330,
+      "claim": "assignment4/AGENTS.md tells agents to run the linter, formatter and type checker through unpinned uvx, while the workflow pins ruff 0.17.6 and mypy 2.4.1. Local checks done as documented will use different versions from CI as soon as a newer ruff or mypy is released.",
+      "status": "contested",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "In PR 68, which touches only assignment4/ and needs no root pull request: change the commands to `uvx <email> check .`, `uvx <email> format --check .` and `uvx <email>`. Replace 'unpinned' with 'pinned to the versions the workflow uses until the lock file exists in M1'."
+     },
+     {
+      "id": "type-check-dependencies-float",
+      "severity": "minor",
+      "file": ".github/workflows/assignment4-offline.yml",
+      "line": 94,
+      "claim": "Only gitleaks is pinned by checksum. uv, ruff and mypy are pinned by version only, with no hashes, and mypy's dependencies are not pinned at all. Each run resolves the newest librt, ast-serialize, pathspec, typing_extensions and mypy_extensions, including releases from the same day, so the type-check toolchain is not reproducible from one run to the next.",
+      "status": "refuted",
+      "votes": [
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Leave PR 67 at its locked head (ADR 0022). At the planned M1 root change, or if the owner reopens PR 67, freeze resolution: for example, add `UV_EXCLUDE_NEWER: \"2026-11-20T00:00:00Z\"` to the job env (uv 0.12.18 reads it, and it postdates ruff 0.17.6, mypy 2.4.1 and librt 0.17.0). Also install uv from a requirements file with `--require-hashes` and the PyPI sha256 fbe0489871e74ebfb70379a32526c62b9fb615acf13576b9f19bc09a142f62b0. Or move to the M1 lock file."
+     },
+     {
+      "id": "node20-actions-forced-to-node24",
+      "severity": "minor",
+      "file": ".github/workflows/assignment4-offline.yml",
+      "line": 54,
+      "claim": "The pinned actions/checkout v4.4.0 and actions/setup-python v5.6.0 declare `using: node20`. The runner forces them onto Node 24 and adds a deprecation warning annotation to every run; the runs still succeed.",
+      "status": "refuted",
+      "votes": [
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "No change for PR 67. Mention the warning when recording the PR 68 run. A later root change could move to node24 releases."
+     },
+     {
+      "id": "comment-implies-automatic-lock-switch",
+      "severity": "minor",
+      "file": ".github/workflows/assignment4-offline.yml",
+      "line": 9,
+      "claim": "The header comment says that after M1 'the job uses the locked environment'. Nothing in the job detects a lock file, so after M1 it keeps running uvx <email> and <email> until this root file is edited.",
+      "status": "contested",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Do not move PR 67's locked head for a comment. Write the workflow-only root change explicitly into the M1 plan, and reword the comment when that change is made."
+     }
+    ],
+    "unverified": []
+   },
+   {
+    "lens": "ci-fidelity",
+    "verified": [
+     "Replayed every run step of assignment4-offline.yml (5463021) in order on a simulated refs/pull/68/merge: a clone on a case-sensitive APFS volume, origin/main merged with PR 67, then a4/m0-planning 99c1b7c merged in, at a detached HEAD. The environment was built with env -i: TZ=UTC, LANG/LC_ALL=C.UTF-8, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, CI/GITHUB_ACTIONS=true, the job's env (including A4_REQUIRE_SECRET_SCANNER=1, GITLEAKS_VERSION, GITLEAKS_SHA256) and TMPDIR on the case-sensitive volume. Every step exited 0: scanner pin, version, ruff check, ruff format --check, mypy, 145 tests with 0 skipped, check 11 of 11 rules over 152 files, trace complete, history scan of 13 commits with no leaks, and the clean export (145 tests, 11 of 11, trace, gitleaks dir). Script: <scratch> logs: <scratch>",
+     "Linux type checking: uvx --offline <email> --platform linux --no-incremental reported no issues in 5 source files.",
+     "Python patch drift: setup-python's versions-manifest.json lists 3.13.18 as the latest 3.13, while the local interpreter is 3.13.7. Tests, check, trace and the export variant also pass under the uv-managed CPython 3.13.15, Homebrew 3.14.7 and uv-managed 3.12.12 (145 tests each). Script: <scratch>",
+     "Push-to-main shape (branch main checked out at the merge commit): check 11 of 11, trace complete. Each test module alone also passes (7 + 12 + 126 = 145), so there is no hidden coupling between modules. unittest sorts discovery the same way on both platforms.",
+     "Case sensitivity: all 130 path references (event evidence paths, acceptance-report evidence paths, the decision index in planning/README.md, local Markdown links) match `git ls-tree -r --name-only a4/m0-planning assignment4` exactly (script .../tools/case_refs.py; 1463d80 checked too). No tracked names collide when case is ignored. All 152 index entries are spelled on disk exactly as in the index, although core.ignorecase=true locally. Literal paths in workflow.py and the tests (REQUIRED_PATHS, planning/REQUIREMENTS.md, TEST_PLAN.md, SUBMISSION_CHECKLIST.md, .gitleaks.toml) exist with exact case. Every extension is lower case, and pathlib globs are case-sensitive on both platforms.",
+     "Detached merge HEAD: check and trace never read the branch name or git status. git_state is used only by record and check --record. _committed_event_findings uses HEAD^{commit} plus a private index copy, and works at a merge commit. The assignment4 tree of the simulated merge equals the branch head's (36b43a0b...); only the three root files differ.",
+     "Export without .git: in_git_work_tree is false and the walk-based listing gives the same 152 files. RUNNER_TEMP (<home>/work/_temp) lies outside the workspace repository. git archive is unaffected because no .gitattributes exists (no export-ignore).",
+     "Environment variables: the code reads only A4_REQUIRE_SECRET_SCANNER (exact value \"1\"). test_secret_scan.py filters out GITLEAKS_* for its own scans. TreeCase deletes GIT_* and sets GIT_CONFIG_GLOBAL/SYSTEM=/dev/null, GIT_CONFIG_NOSYSTEM, GIT_CEILING_DIRECTORIES and XDG_CONFIG_HOME. GitCase passes -c user.name/user.email, so the runner needs no Git identity. Nothing reads HOME, TMPDIR, CI or GITHUB_ACTIONS.",
+     "The gitleaks binary ignores the job's GITLEAKS_VERSION and GITLEAKS_SHA256: cmd/root.go at v8.30.1 reads only GITLEAKS_CONFIG and GITLEAKS_CONFIG_TOML, and --config takes precedence over both.",
+     "Version string: gitleaks' .goreleaser.yml sets ldflags -X=.../version.Version={{.Version}} (the tag without its v) and cmd/version.go prints version.Version, so the release binary prints 8.30.1 and the 'Confirm the scanner version' step matches.",
+     "The checksum pin 551f6fc8...70eb equals the linux_x64 line of the official gitleaks_8.30.1_checksums.txt (fetched with gh release download; the binary itself was not downloaded). The URL and hash are identical to A3's workflow.",
+     "Scanner-skip semantics, run on the case-sensitive volume: with gitleaks absent and the variable unset, the scanner class is skipped (139 ran, skipped=1). With A4_REQUIRE_SECRET_SCANNER=1 the run errors with exit 1, so the job cannot skip it silently. The other skip paths (lock() when running as root, no symlink support, a file system that cannot store a non-ASCII name, Git missing) cannot trigger on a non-root ubuntu-24.04 runner, and 0 skips were observed.",
+     "Time: utc_now() is used only by append_event and check --record. No check rule or test compares anything with the current date, forge_event uses a fixed year 2099, and the replay under TZ=UTC passes. So a later re-run cannot fail because of the date.",
+     "Locale and encoding: every file read and write is explicit (ascii, utf-8 or bytes). The only text=True call is `gitleaks version`, whose output is ASCII. Output goes through plain(). Every printed ordering comes from sorted() or from sorted Git output; nothing depends on set iteration order. The OS messages the tests assert ('Permission denied', 'Is a directory') are the same strings in glibc and macOS.",
+     "File modes, symlinks, line endings: all 152 entries are mode 100644 and workflow.py is always run through python3. There are no symlinks, no CRLF and no .gitattributes. Every file in the A4 tree, and every diff in its history, is pure ASCII.",
+     "Network: the tests import no network modules, and their subprocesses are only git, gitleaks and sys.executable.",
+     "History-scan inputs: the remote has 3 heads (main, a4/ci-workflow-and-root-pointers, a4/m0-planning) and no tags, all present locally, so CI's `--all -- assignment4` scans a subset of what the local scan covered. Correction to the task statement: main already contains assignment4/README.md, a placeholder added in 76e1ea0. That doesn't affect the PR 68 run.",
+     "Ignore rules: CI has fewer ignore sources than the local machine (no global excludes file), so the rule for tracked-but-ignored files can only find less there. The replay ran with no user Git config and passed. The ruff and mypy caches are ignored by assignment4/.gitignore and were already present when check reported 152 files. No .gitleaksignore is tracked anywhere.",
+     "YAML: it parses (Ruby YAML.safe_load) into 13 steps, and GITLEAKS_SHA256 parses as a string. GitHub created no workflow-file-error run for 5463021; the only runs on that commit are Assignment 1's.",
+     "Tool availability: on PyPI, ruff 0.17.6 has a manylinux x86_64 wheel (uploaded 2026-11-19T15:55Z), mypy 2.4.1 has a cp313 manylinux wheel, and uv 0.12.18 has a manylinux wheel. The uv wheel ships uvx (pyproject [tool.maturin] bindings=\"bin\"; crates/uv/src/bin/uvx.rs exists at tag 0.12.18). librt 0.17.0 has a cp313 manylinux wheel and ast-serialize 0.13.1 a cp39-abi3 wheel, so nothing compiles on the runner.",
+     "Known-good infrastructure: the A3 workflow passed on 2026-11-19 (runs 44470428413 on push to main and 44467009564 on the pull request) with the same checkout and setup-python SHAs, uv 0.12.18 and the same gitleaks tarball. Its only annotation is a warning that the Node 20 actions are forced to run on Node 24.",
+     "Steps not replayable on macOS (checkout, setup-python, pip install uv, curl/sha256sum/tar) are covered by A3's identical steps succeeding. The deliberate Linux gaps remain the runner's Git version (the code needs at least 2.31 for --path-format; Ubuntu 24.04 ships 2.43) and the gitleaks release build (finding 1)."
+    ],
+    "findings": [
+     {
+      "id": "local-scanner-build-differs-from-ci",
+      "severity": "minor",
+      "file": ".github/workflows/assignment4-offline.yml",
+      "line": 85,
+      "claim": "The job runs the gitleaks release build, compiled with the gore2regex tag (RE2 through wasilibs/go-re2). The local runs cited as evidence used the Homebrew 8.30.1 build, which uses Go's regexp. Both version gates accept both builds: this step's `test \"$(gitleaks version)\" = ...` and the check in assignment4/tests/test_secret_scan.py lines 150-157. So a local pass is not evidence for the engine CI runs.",
+      "status": "refuted",
+      "votes": [
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "For evidence runs, use the same checksum-verified release tarball locally, or state in assignment4/AGENTS.md that the Homebrew build uses a different regex engine and record where the scanner build came from in evidence."
+     },
+     {
+      "id": "local-tool-commands-unpinned",
+      "severity": "minor",
+      "file": "assignment4/AGENTS.md",
+      "line": 301,
+      "claim": "assignment4/AGENTS.md (branch a4/m0-planning) lists `uvx ruff check .`, `uvx ruff format --check .` and `uvx mypy` (lines 301-303) and calls them \"unpinned until the lock file exists in M1\" (lines 328-331). The job pins ruff 0.17.6 and mypy 2.4.1 (workflow lines 45-46 and 87-94). Once either tool releases a new version, a local pass following AGENTS.md no longer predicts the CI result.",
+      "status": "refuted",
+      "votes": [
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Until the M1 lock file exists, give the local commands the workflow's pins (`uvx <email> check .`, `uvx <email> format --check .`, `uvx <email>`), or say that the authoritative pins are in .github/workflows/assignment4-offline.yml."
+     },
+     {
+      "id": "mypy-dependencies-resolve-per-run",
+      "severity": "minor",
+      "file": ".github/workflows/assignment4-offline.yml",
+      "line": 94,
+      "claim": "`uvx \"mypy@${MYPY_VERSION}\"` pins only mypy. Its dependencies are resolved fresh on every run: librt>=0.16.0 with no upper bound, ast-serialize<1.0.0,>=0.12.1, pathspec>=1.0.0, mypy_extensions and typing_extensions. So a re-run of an unchanged commit can type-check in a different environment from the one verified, despite the comment on lines 9-11 that the tools are 'pinned here by version'.",
+      "status": "refuted",
+      "votes": [
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Until the M1 lock file takes over, constrain the type checker's environment, for example with `uvx --exclude-newer <date> \"mypy@${MYPY_VERSION}\"` or with --with pins for librt and ast-serialize, or reword the comment to say that only the top-level tools are pinned."
+     },
+     {
+      "id": "dispatch-advice-unusable",
+      "severity": "minor",
+      "file": ".github/workflows/assignment4-offline.yml",
+      "line": 13,
+      "claim": "The comment on lines 13-14 advises 'Use workflow_dispatch on the branch' to test a change to this file. Dispatch needs the file on the default branch and runs the file from the selected ref. Before PR 67 merges there is nothing to dispatch. After it merges, a4/ci-workflow-and-root-pointers holds only the placeholder assignment4/README.md, and a4/m0-planning carries no copy of this workflow file.",
+      "status": "contested",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Reword it, for example: 'A change to this file alone does not start a run. Once assignment4/ is on main, use workflow_dispatch on a branch cut from main that carries the change, or the next pull request that changes assignment4/.'"
+     }
+    ],
+    "unverified": []
+   },
+   {
+    "lens": "pointer-text",
+    "verified": [
+     "Read the commit and the full files at the PR head: git show 5463021; git show 5463021:AGENTS.md; git show 5463021:README.md; git show 5463021:.github/workflows/assignment4-offline.yml. The commit touches only AGENTS.md (line 19), README.md (line 10 and lines 54-66) and the new workflow file.",
+     "Read on a4/m0-planning: assignment4/AGENTS.md, assignment4/README.md, assignment4/planning/README.md, MILESTONES.md, and decisions 0009, 0015, 0016, 0018, 0022. Root line 19 matches assignment4/AGENTS.md lines 171-173 (root change needs owner approval, its own branch and PR) and lines 268-279 (merge after checks pass on the exact head; ADR 0009 adopted by ADR 0015). The 'By owner decision' wording is backed by ADR 0015 ('Accepts: ... 0009'; the agent's reading is 'approval of that root change on its own branch'). It has the same structure as the existing Assignment 3 line.",
+     "Simulated both merges in a scratch clone (git clone --no-hardlinks into <scratch> origin/main, then a --no-ff merge of 5463021, then a --no-ff merge of a4/m0-planning (99c1b7c). There were no conflicts. PR 68 has 152 files at 99c1b7c (146 at the pushed head 1463d80), all under assignment4/, so GitHub's 300-file path-filter limit does not apply.",
+     "Ran the four README commands from assignment4/ as written, both in the merged clone and in a git-archive export outside Git: status exits 0 and leaves STATUS.md unchanged; check reports 11 of 11 rules passed with 152 files; trace reports 'traceability: complete' and exits 0; unittest runs 145 tests, OK. A second round without PYTHONDONTWRITEBYTECODE also passes, because __pycache__ is ignored by assignment4/.gitignore.",
+     "Ran every workflow step locally on the merged tree with HEAD detached (as on the runner). The pin line read by sed is '8.30.1'; gitleaks version prints 8.30.1; uvx --offline <email> check and format --check both pass; uvx --offline <email> reports no issues in 5 files; unittest with A4_REQUIRE_SECRET_SCANNER=1 runs 145 tests, OK; check and trace pass; gitleaks git --log-opts=\"--all -- assignment4\" .. finds no leaks in 13 commits; the git-archive export step (tests, check, trace, gitleaks dir) passes.",
+     "Confirmed that the official gitleaks release binary prints a bare version string: gh api GET of the gitleaks .goreleaser.yml at v8.30.1 shows ldflags -X version.Version={{.Version}}, and cmd/version.go prints version.Version. So test \"$(gitleaks version)\" = 8.30.1 holds on the runner.",
+     "The pinned checksum 551f6fc8...470eb matches the published gitleaks_8.30.1_checksums.txt entry for linux_x64. The action SHAs are identical to the ones the Assignment 3 workflow uses and passes with. check-jsonschema 0.39.0 (run offline from cache) with vendor.github-workflows reports 'ok -- validation done'.",
+     "Triggers, from the workflow's on: block: pull_request with paths assignment4/**, push to main with paths assignment4/**, and workflow_dispatch. The README statement ('every pull request that changes assignment4/') and the commit-message statement (PRs, pushes to main, by hand) are both true. There are no secrets references (grep for secrets./token finds nothing); permissions are contents: read and persist-credentials is false.",
+     "The 'exact PR head' rule is achievable for PR 68. gh pr view 68: head 1463d80, MERGEABLE/CLEAN, no checks yet. After PR 67 merges, pushing 99c1b7c fires a pull_request synchronize event; refs/pull/68/merge will contain the workflow from main, and the check attaches to the head SHA. The push diff 1463d80..99c1b7c and the three-dot PR diff from db84a47 touch only assignment4/, so neither the Assignment 1 workflow (paths assignment1/**, root .gitignore, root AGENTS.md, its own file) nor the Assignment 3 workflow (assignment3/**) fires. A workflow_dispatch on a4/m0-planning is impossible because that ref does not contain the workflow file; the push or a reopen is the only route, as the PR 67 body says.",
+     "Effect on other assignments' workflows. PR 67 triggers only the Assignment 1 workflow (two failures, at runs 44653019026 and 44653047515, per gh pr view 67), as ADR 0022 records. gh run list shows the Assignment 1 workflow red on main since the A2 (2026-10-25) and A3 (2026-11-11) root PRs, so the merge adds one more red run on main and nothing new. The Assignment 3 workflow is not triggered, and its concurrency group is different. No code in assignment1-3 reads root AGENTS.md, README.md or .github/ (git grep). After both merges, git ls-files -ci --exclude-standard is empty, so the Assignment 1 'Reject tracked files that bypass ignore rules' step is unaffected. gitleaks with the Assignment 1 and Assignment 3 configs finds no leaks in origin/main..5463021 or origin/main..a4/m0-planning.",
+     "Precedent for root-only PRs: the Assignment 3 workflow has 2 workflow_dispatch runs (a3/ci-image-skill-tap, a3/ci-time-limit), both successful. So once the file is on main, the 'passes on the exact PR head' rule can be met for root-only Assignment 4 PRs by a dispatch on the branch, as the workflow comment says. The root pointers do not mention this, but the Assignment 3 line has the same gap; not reported as a finding.",
+     "Personal data: the added lines contain no email addresses, account names or user paths (grep for @, <home> account and mail patterns; the only '@' hits are action pins and uvx tool@version). The only account name is the pre-existing remote-URL line. The added text and the commit message are ASCII (Python bytes.isascii). git diff --check is clean.",
+     "Commit message claims checked one by one: ADR 0009 adopted through ADR 0015 (true); triggers (true); no secret, no model provider or cloud service (true; network use is PyPI and GitHub only); pinned lint, format and type versions (true; ruff 0.17.6, mypy 2.4.1 and uv 0.12.18 exist on PyPI); secret-scanner tests required (true; the job env sets A4_REQUIRE_SECRET_SCANNER, which tests/test_secret_scan.py reads); refuses another scanner version (true; the job also fails when no version is named); pointers no longer say 'requirements unknown' (true); does not run on this change (true for the A4 workflow); a manual run needs assignment4/ on main (true). The one false claim is 'Each suite runs once' (finding commit-msg-each-suite-runs-once).",
+     "Interim state, not reported as a finding: between the two merges, root AGENTS.md line 19 and README lines 54-56 name assignment4/AGENTS.md and assignment4/planning/README.md, which do not exist on origin/main (git ls-tree origin/main has no assignment4/). The workflow comment's ADR 0009 path is missing too. This ordering is accepted in ADR 0022. If the first PR 68 run fails, the window lasts until a root fix merges.",
+     "Pre-existing and out of PR 67's approved scope: the Assignment 3 table row ('In progress: planning (M0); due 2026-11-17') is stale; assignment3/planning/STATUS.md on main shows M0-M10 complete. ADR 0009 item 6 approves only the Assignment 4 pointers.",
+     "The user's checkout was left untouched: git status is clean, HEAD is still 99c1b7c on a4/m0-planning. All runs happened in the scratch clone and exports."
+    ],
+    "findings": [
+     {
+      "id": "dont-merge-main-into-pr68-branch",
+      "severity": "minor",
+      "file": ".github/workflows/assignment1-foundation.yml",
+      "line": 8,
+      "claim": "Once PR 67 merges, updating a4/m0-planning with main before the push (a local merge of origin/main, or GitHub's Update branch) puts root AGENTS.md into the push diff. The Assignment 1 workflow would then run on PR 68's new head and fail, so that head would not have all checks passing.",
+      "status": "refuted",
+      "votes": [
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Push 99c1b7c as it is, without merging or rebasing on main. There is no conflict, and the pull_request run already tests the merge with main. If main does get merged in, push one more assignment4-only commit so that the head the merge is judged on carries only the Assignment 4 run."
+     },
+     {
+      "id": "readme-a4-status-stale",
+      "severity": "minor",
+      "file": "README.md",
+      "line": 10,
+      "claim": "The Assignment 4 status 'In progress: planning (M0)' becomes false once PR 68 merges, because PR 68 records M0 as complete. Unlike the Assignment 3 row, it also omits the due date.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Do not move the locked head for this: a new commit voids ADR 0022's head lock and re-runs the failing Assignment 1 workflow. Correct the row in the next root PR, for example 'In progress: M1 and M2; due 2026-12-10'."
+     },
+     {
+      "id": "agents-unpinned-vs-ci-pins",
+      "severity": "minor",
+      "file": "assignment4/AGENTS.md",
+      "line": 329,
+      "claim": "The assignment's own instructions say the linter, formatter and type checker run through uvx unpinned until M1, while the workflow from PR 67 pins ruff 0.17.6 and mypy 2.4.1. Local and CI results can therefore come from different tool versions.",
+      "status": "contested",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Cheap and assignment4-only: before pushing a4/m0-planning, or at the latest in M1, change the commands to 'uvx <email> check .', 'uvx <email> format --check .' and 'uvx <email>', or state that CI pins these versions."
+     },
+     {
+      "id": "lockfile-switch-comment-unplanned",
+      "severity": "minor",
+      "file": ".github/workflows/assignment4-offline.yml",
+      "line": 10,
+      "claim": "The header comment says that once the M1 lock file exists 'the job uses the locked environment'. Nothing in the workflow switches on a lock file, and the M1 plan has no root pull request to change it.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Reword the comment in the next root PR as a plan ('M1 changes this file, in its own root PR, to use the locked environment'). Add that root PR to the M1 plan now (an assignment4-only edit)."
+     },
+     {
+      "id": "export-comment-contradicts-adr-0016",
+      "severity": "minor",
+      "file": ".github/workflows/assignment4-offline.yml",
+      "line": 113,
+      "claim": "The clean-export step calls the export 'the shape of a submission'. Under ADR 0016 (accepted by ADR 0018), the submission archive excludes AGENTS.md, planning/, scripts/workflow.py and its tests, which are exactly what this export contains and runs.",
+      "status": "contested",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "In the next root PR, reword to 'the shape of the directory copied alone (the independence rule); the submission archive is built separately (ADR 0016)'."
+     },
+     {
+      "id": "commit-msg-each-suite-runs-once",
+      "severity": "minor",
+      "file": ".github/workflows/assignment4-offline.yml",
+      "line": 9,
+      "claim": "The commit message, and the workflow header, say 'Each suite runs once', but the same paragraph and the steps run the unit tests, the repository check and the trace twice: once in the checkout and once in the export.",
+      "status": "contested",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "The commit message cannot change without a new head, so leave it. In the next root PR, reword the comment: 'Lint, format and type check run once; the tests, check and trace run in the checkout and again in a clean export.'"
+     }
+    ],
+    "unverified": [
+     {
+      "id": "python-version-unstated-in-pointer",
+      "severity": "minor",
+      "file": "README.md",
+      "claim": "The four Assignment 4 commands need Python 3.12 or later. Neither the root README section nor the two files it says to start with (assignment4/AGENTS.md, assignment4/planning/README.md) state this; only assignment4/README.md does."
+     }
+    ]
+   }
+  ]
+ },
+ "local_run_of_the_workflow_steps": {
+  "checkout": "a scratch clone: main db84a47 merged with 5463021 (an emulated merge of pull request 67), then 99c1b7c merged in (an emulated refs/pull/68/merge, merge commit with two parents), at a detached HEAD",
+  "interpreter": "CPython 3.13.15",
+  "shell": "bash --noprofile --norc -eo pipefail with the job env, CI=true, RUNNER_TEMP, GITHUB_WORKSPACE, GITHUB_PATH, working directory assignment4",
+  "actions_not_run": "Check out the repository with its history; Set up Python (emulated by the prepared clone and interpreter)",
+  "steps": [
+   {
+    "name": "Install the pinned package runner",
+    "mode": "substituted",
+    "result": "pass",
+    "substitution": "on macOS: the PyPI JSON API lists a manylinux x86_64 wheel of uv 0.12.18, and the local uv is 0.12.18"
+   },
+   {
+    "name": "Install the checksum-pinned secret scanner",
+    "mode": "substituted",
+    "result": "pass",
+    "substitution": "on macOS: the version guard ran as written; the release asset URL answered 302; the local gitleaks 8.30.1 was linked into the tool directory instead of the Linux download"
+   },
+   {
+    "name": "Confirm the scanner version",
+    "mode": "verbatim",
+    "result": "pass"
+   },
+   {
+    "name": "Lint",
+    "mode": "verbatim",
+    "result": "pass"
+   },
+   {
+    "name": "Format check",
+    "mode": "verbatim",
+    "result": "pass"
+   },
+   {
+    "name": "Type check",
+    "mode": "verbatim",
+    "result": "pass"
+   },
+   {
+    "name": "Unit tests",
+    "mode": "verbatim",
+    "result": "pass"
+   },
+   {
+    "name": "Repository check",
+    "mode": "verbatim",
+    "result": "pass"
+   },
+   {
+    "name": "Requirement traceability",
+    "mode": "verbatim",
+    "result": "pass"
+   },
+   {
+    "name": "Secret scan of the Assignment 4 history",
+    "mode": "verbatim",
+    "result": "pass"
+   },
+   {
+    "name": "Tests, repository check and secret scan in a clean export",
+    "mode": "verbatim",
+    "result": "pass"
+   }
+  ]
+ },
+ "merge": {
+  "method": "gh pr merge 67 --merge --match-head-commit 54630217cd64153183d9f880362722cd5ca70b80 (a merge commit)",
+  "merged_at_utc": "2026-11-20T06:02:32Z",
+  "merge_commit": "c222bf563a6aa2d361643e02fa523599bb4f9e8e",
+  "merge_parents": [
+   "db84a471d93a370a2f3bfa54290d03181946f316",
+   "54630217cd64153183d9f880362722cd5ca70b80"
+  ],
+  "tree_of_main_equals_tree_of_reviewed_head": true,
+  "local_main": "fast-forwarded to c222bf563a6aa2d361643e02fa523599bb4f9e8e"
+ },
+ "follow_up_not_done": [
+  "Add --full-history to the history scan of the workflow and to the push-gate command of assignment4/AGENTS.md, and correct the three confirmed comment and status texts: a root change that needs the owner's approval. It touches only the workflow file and README.md, which do not trigger the Assignment 1 workflow, so it needs no exception; a workflow_dispatch run on its branch checks it once assignment4/ is on main.",
+  "The merge of pull request 68 needs the owner's word after the Assignment 4 workflow passes on its exact head."
+ ]
+}

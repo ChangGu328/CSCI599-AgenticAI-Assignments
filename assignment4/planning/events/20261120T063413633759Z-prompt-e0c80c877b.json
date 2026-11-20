@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T063413Z-owner-states-no-late-submission-no-grace.md",
+      "sha256": "494f90f6e0cb2cb2c8c570418250363f388ef132e9e7c7a46ee87fec8eb3f90d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "ea8100ef9a6c3f964996afc9894b21f87d3a52cb"
+  },
+  "id": "20261120T063413633759Z-prompt-e0c80c877b",
+  "kind": "prompt",
+  "previous": [
+    "20261120T062549442700Z-note-f767b966c6"
+  ],
+  "recorded_at_utc": "2026-11-20T06:34:13.633759Z",
+  "schema": "a4-ledger/1",
+  "seal": "ed3c63f664bc8b1bc8d5f0e3a4200e23bf3359c42a081bf7df8d6c27488af8ad",
+  "summary": "The owner stated the late rule: Assignment 4 accepts no late submission and has no grace period; whether any course document is newer than the handout is still unanswered"
+}

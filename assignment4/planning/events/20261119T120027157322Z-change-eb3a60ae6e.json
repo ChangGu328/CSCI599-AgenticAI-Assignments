@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-cloud-sql-facts-20261119.json",
+      "sha256": "7a0fa33ef453326a9cfc6ae0eb2caffca090c80aceb1a3eac66c1fb2fc459c75"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120027157322Z-change-eb3a60ae6e",
+  "kind": "change",
+  "previous": [
+    "20261119T120027059364Z-change-9dc21ec770"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:27.157322Z",
+  "schema": "a4-ledger/1",
+  "seal": "9343102cc555135471f5602bfee256d935c5c0c6ce8c8187d9c0945535533d00",
+  "summary": "Cloud SQL for PostgreSQL facts and list prices read from primary sources: 44 facts"
+}

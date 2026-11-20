@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-19T170635Z-adopt-the-recommended-plan.md",
+      "sha256": "fee56f1dfffbc544eca9009aa1181bc7cb272c4b42f0c40ab968cc0c443da401"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "bbc7420c63f1cb654a35d1562516462eeaa5429a"
+  },
+  "id": "20261119T170810125279Z-prompt-a82ae2fc5e",
+  "kind": "prompt",
+  "previous": [
+    "20261119T120040069372Z-check-548f54a694"
+  ],
+  "recorded_at_utc": "2026-11-19T17:08:10.125279Z",
+  "schema": "a4-ledger/1",
+  "seal": "e8ede68fd8bfa535dc457ac9cb3de7e4386c2cc2776fb6c483e9802e0c26f000",
+  "summary": "Owner reply 'Adopt it' to the question whether to adopt the recommended plan (decisions 0002 to 0014)"
+}

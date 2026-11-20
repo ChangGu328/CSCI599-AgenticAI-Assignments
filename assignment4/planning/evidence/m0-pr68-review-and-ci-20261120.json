@@ -1,0 +1,641 @@
+{
+ "schema": "a4-premerge-review/1",
+ "milestone": "M0",
+ "recorded_at_utc": "2026-11-20T06:13:49Z",
+ "note": "Pull requests are named by number; local paths and account names are masked as <scratch>, <home>, <owner> and <user>. A finding's severity is the reviewer's; the votes give each skeptic's verdict and severity.",
+ "pull_request": {
+  "number": 68,
+  "path": "pull/68",
+  "reviewed_head": "99c1b7c",
+  "pushed_head_at_ci": "c2bb55bf6d6f9b132e1f8e55f9695e9d56f11b3f"
+ },
+ "independent_review": {
+  "method": "A workflow of 40 model agents (Claude Opus 5.5): four review lenses on assignment4/ at 99c1b7c (code correctness of workflow.py and its tests, consistency of the planning package, evidence integrity and repository hygiene, coverage of the handout from the grader's seat), then for each finding one skeptic for a minor, two for a major and three for a blocking one, who try to refute it. A finding is confirmed when more skeptics uphold it than refute it, contested on a tie, refuted otherwise. Read-only toward the repository; all runs in scratch copies. The commit c2bb55b that followed adds only planning records.",
+  "outcome": "Confirmed: 3 reported blocking, 7 reported major, 6 reported minor. Contested: 3 reported major. Refuted: 1 reported minor. Left unverified by the cap of five per lens: 1 major, 23 minor. Confirmed findings reported as blocking, with the severities the upholding skeptics gave: pinned-evidence-skips-content-rules (skeptics: blocking, blocking, major); acceptance-evidence-skips-refusal-rules (skeptics: major, major, major); t-gate-01-late-rule-and-new-documents-unanswered (skeptics: major, major, major).",
+  "reviews": [
+   {
+    "lens": "code-correctness",
+    "verified": [
+     "Exported a4/m0-planning (99c1b7c) with git archive into <scratchpad>/review-pr68/code-correctness/export. All 145 tests pass there with A4_REQUIRE_SECRET_SCANNER=1, gitleaks 8.30.1 and Python 3.13.7. `workflow.py check` passes 11 of 11 rules on 152 files. `trace` reports 240 requirements, 313 checks and complete coverage.",
+     "Read all of scripts/workflow.py (1864 lines) and tests/test_workflow.py, test_repository.py, test_secret_scan.py and samples.py, plus AGENTS.md, planning/README.md, ADR 0010, ADR 0021 and the academic-integrity template record.",
+     "Handout Section 7, extracted with pdftotext into scratch: the attribution format is '# Adapted from <source URL> <dash> <one-line rationale>', and the dash is U+2014, which matches ATTRIBUTION_LINE. CRLF lines, a second dash, other dashes, bad UTF-8 and the process-log entry shapes are handled as ADR 0010 and ADR 0021 describe. The only gap found is the base-name scope (finding process-log-exemption-by-basename).",
+     "CI workflow on origin/a4/ci-workflow-and-root-pointers, read with git show: it runs on ubuntu-24.04 with Python 3.13, a case-sensitive file system, and runs check both in the work tree and in a git-archive export.",
+     "Path traversal in --evidence (probe p16): '../outside/y.json', an absolute path outside the directory, 'planning/evidence/../../README.md' and a link inside planning/evidence that points outside are all refused. 'planning//evidence/./x.json' and 'planning/evidence/nope/../x.json' are pinned as planning/evidence/x.json.",
+     "Malformed input (probe p18): a looping link as --evidence or as STATUS.md, a NUL byte and a 5000-character name in event evidence paths, JSON nested 100000 levels deep and non-UTF-8 JSON all produce findings or one-line errors, never a traceback.",
+     "Concurrency (probe p17): eight record processes started together all exit 0 and the ledger passes check. Forks and their join are covered by the existing test of branches that grew apart.",
+     "Real ledger: 75 events, linear, and stamps increase along every predecessor link. The 10 files that the M0 acceptance report cites pass _evidence_refusal in a throwaway Git copy, and each is also pinned directly by an event, so M0 is not affected by the acceptance-report findings.",
+     "Probe p11: the ledger guards that no test covers do work today. A wrong schema, an absolute or '..' evidence path, evidence that is not a list, a run event without an exit code, a stray file and a changed kind are each reported.",
+     "Mutation probe p10: nine guards were disabled one at a time in copies of the export, and the full 145-test suite passed against each copy (finding integrity-guards-untested).",
+     "Probes p1 to p15 reproduce each finding below. They live in <scratchpad>/review-pr68/code-correctness/probes and touch only trees under <scratchpad>/review-pr68/code-correctness/trees.",
+     "Grep of the export for account names, home-directory paths and university mail domains found nothing."
+    ],
+    "findings": [
+     {
+      "id": "pinned-evidence-skips-content-rules",
+      "severity": "blocking",
+      "file": "assignment4/scripts/workflow.py",
+      "line": 664,
+      "claim": "record and milestone pin evidence, decision records and prompt records included, after checking only the path. The content is never checked. A pinned file that breaks the ascii, json, secrets or records rule can never pass check again: fixing it breaks the pinned digest, and deleting it is reported as missing.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "blocking"
+       },
+       {
+        "upheld": true,
+        "severity_if_real": "blocking"
+       },
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       }
+      ],
+      "suggested_fix": "Before pinning, run the content rules on each evidence file: ASCII with the two attribution exemptions; json.loads for .json files; the secret patterns for text files; _decision_problems for planning/decisions/NNNN-*.md; and the prompt checks (fields, sections, Captured at matching the name) for planning/prompts/*.md. Refuse with the finding, and add a test for each refusal."
+     },
+     {
+      "id": "acceptance-evidence-skips-refusal-rules",
+      "severity": "blocking",
+      "file": "assignment4/scripts/workflow.py",
+      "line": 1280,
+      "claim": "For a passed check, the files an acceptance report cites are checked only for entry shape, a location under planning/evidence and the digest. They skip the refusal rules that `record --evidence` applies: spelling as listed, skipped directory, forbidden name, Git-ignored and symbolic link. So `milestone --status complete` accepts evidence that the repository's evidence rules forbid.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       },
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       },
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       }
+      ],
+      "suggested_fix": "In _pass_evidence_problem, refuse a symbolic link and apply _evidence_refusal(root, PurePosixPath(path)) to each cited file, keeping the planning/evidence restriction. Add tests for the ignored, misspelled, skipped-directory and link cases."
+     },
+     {
+      "id": "ledger-order-ignores-chain",
+      "severity": "major",
+      "file": "assignment4/scripts/workflow.py",
+      "line": 789,
+      "claim": "The latest state of a milestone comes from file-name order, which is wall-clock order. Nothing checks that an event's stamp is later than the stamps of the predecessors it names. An event written by a clock running behind is accepted, and its state is ignored.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       },
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       }
+      ],
+      "suggested_fix": "In append_event, refuse (or advance) a stamp that is not later than every tip's stamp. Have the ledger rule report an event whose stamp is not later than each of its predecessors'. Better still, derive the latest milestone state from chain order rather than from names."
+     },
+     {
+      "id": "interrupted-write-poisons-chain",
+      "severity": "major",
+      "file": "assignment4/scripts/workflow.py",
+      "line": 739,
+      "claim": "An event file is written in place (open 'x', then write) rather than through a temporary file, and ledger_tips counts an unreadable file as a tip. A write that fails after the open leaves an empty event file that the next event names as its predecessor. After that, the check fails whether the empty file is kept or deleted.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       },
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       }
+      ],
+      "suggested_fix": "Write to a temporary name that the *.json glob does not match, flush and fsync, then os.link it to the final name (which fails if the name exists) and unlink the temporary file. Also exclude unparsable files from ledger_tips, or refuse to append while the ledger holds one."
+     },
+     {
+      "id": "check-skips-evidence-location",
+      "severity": "major",
+      "file": "assignment4/scripts/workflow.py",
+      "line": 1093,
+      "claim": "check validates only the shape of an event's evidence entries, never the documented rule on where evidence may live. A correctly sealed event that pins README.md, planning/STATUS.md, planning/TEST_PLAN.md or another event passes. rule_evidence also hashes absolute and '..' paths outside the assignment directory.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       },
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       }
+      ],
+      "suggested_fix": "Apply the location rules of _evidence_refusal (evidence roots, not an event, no skipped directory, no forbidden name) inside _body_problems. In rule_evidence and rule_milestones, skip entries that fail is_digest_entry."
+     }
+    ],
+    "unverified": [
+     {
+      "id": "integrity-guards-untested",
+      "severity": "major",
+      "file": "assignment4/tests/test_workflow.py",
+      "claim": "Nine ledger and evidence guards can each be switched off without any of the 145 tests failing, so a later edit to workflow.py can remove one silently. The evidence-refusal test at this line, for example, leaves out the spelling refusal."
+     },
+     {
+      "id": "superseded-report-evidence-unpinned",
+      "severity": "minor",
+      "file": "assignment4/scripts/workflow.py",
+      "claim": "A file cited only by an acceptance report is re-hashed only while that report belongs to the latest complete event of its milestone. After a reopen, or after a newer report, the file can be rewritten without any finding."
+     },
+     {
+      "id": "staged-export-case-collisions",
+      "severity": "minor",
+      "file": "assignment4/scripts/workflow.py",
+      "claim": "export_index writes index entries into a temporary directory on the host file system. On a case-insensitive volume (the macOS default), entries that differ only in letter case overwrite each other, and a staged link can redirect a later entry's write outside the export."
+     },
+     {
+      "id": "url-pattern-quadratic",
+      "severity": "minor",
+      "file": "assignment4/scripts/workflow.py",
+      "claim": "The 'url with embedded credentials' pattern takes time quadratic in the length of a run of [a-z0-9+.-] characters that holds many word boundaries."
+     },
+     {
+      "id": "crlf-checkout-breaks-digests",
+      "severity": "minor",
+      "file": "assignment4/scripts/workflow.py",
+      "claim": "Pinned digests and the status comparison are byte-exact, and the assignment has no .gitattributes. A clone with core.autocrlf=true, the Git for Windows default, therefore fails the check."
+     },
+     {
+      "id": "anchored-patterns-accept-line-feed",
+      "severity": "minor",
+      "file": "assignment4/scripts/workflow.py",
+      "claim": "MILESTONE_ID, HEX_64 (line 64) and WAIVER_DECISION (line 189) are ^...$ patterns used with match(), and $ also matches just before a trailing line feed."
+     },
+     {
+      "id": "process-log-exemption-by-basename",
+      "severity": "minor",
+      "file": "assignment4/scripts/workflow.py",
+      "claim": "The process-log exemption applies to any file named PROCESS_LOG.md at any depth, not only to the deliverable that ADR 0021 names."
+     },
+     {
+      "id": "forbidden-names-case-sensitive",
+      "severity": "minor",
+      "file": "assignment4/scripts/workflow.py",
+      "claim": "The forbidden-name patterns are case-sensitive, and none of them covers .envrc."
+     },
+     {
+      "id": "nested-repository-unscanned",
+      "severity": "minor",
+      "file": "assignment4/scripts/workflow.py",
+      "claim": "Inside a Git work tree, the files of a nested repository are never listed, so no rule judges them."
+     },
+     {
+      "id": "json-rule-lenient",
+      "severity": "minor",
+      "file": "assignment4/scripts/workflow.py",
+      "claim": "The json rule calls json.loads with its defaults, which accept NaN, Infinity and repeated keys."
+     },
+     {
+      "id": "refusal-side-effects",
+      "severity": "minor",
+      "file": "assignment4/scripts/workflow.py",
+      "claim": "Three refusal paths leave misleading output or stray files. `milestone --status complete` prints the settled line before the summary is validated. The same report named twice counts as two reports. `check --record` leaves its report behind, and prints its absolute path, when the event cannot be written."
+     }
+    ]
+   },
+   {
+    "lens": "doc-consistency",
+    "verified": [
+     "Exported a4/m0-planning at 99c1b7c with git archive into the session scratchpad (review-pr68/doc-consistency/). Every run, test and simulation used copies. Nothing ran inside the checkout, and only read-only git commands touched the repository.",
+     "Register counts: I parsed REQUIREMENTS.md with escaped pipes handled. It has 240 rows. 34 rows carry not selected/not applicable, and 2 of those (CU-02, CU-04) are info, which leaves 32 exempt. There are 27 info rows. The kind, rubric and area counts all equal the header. `workflow.py trace` in a copy prints 'requirements: 240 (32 exempt by decision, 27 informational)', 'checks: 313', 'traceability: complete'.",
+     "Test plan: I parsed 313 check rows. The by-milestone and by-method counts equal TEST_PLAN.md:83-85. 181 of 181 applicable rows are covered, and M0 has exactly 10 checks. m0-acceptance-report-20261120.json settles those 10, all as pass.",
+     "Tests: ran `A4_REQUIRE_SECRET_SCANNER=1 python3 -m unittest discover -s tests -p \"test_*.py\"` in a copy outside Git with gitleaks 8.30.1: 'Ran 145 tests ... OK'. In the same copy, `status`, `check` and `trace` passed (11 of 11 rules, 152 files). The documented `gitleaks dir` command reports no leaks.",
+     "Commands: ran `workflow.py <cmd> --help` for all six subcommands. Every command and flag that AGENTS.md, README.md and planning/README.md document exists: check --record/--staged, record --kind prompt|decision|change|note --summary --evidence, milestone --id --status pending|in_progress|complete|blocked --summary --evidence, run --label -- cmd. The tool refuses --record combined with --staged, and no document says the two combine.",
+     "Decision states via workflow.decision_states: all 22 records are effectively accepted (0015 accepts 0002-0014, 0018 accepts 0001 and 0016). No record has a Supersedes line. Every index row links its record.",
+     "Dates: the due time 2026-12-10 23:59 PST = 2026-12-11T07:59Z agrees across ADR 0019, AGENTS.md, README.md, the checklist and m0-day-budget-calendar-20261120.json. Recomputed from 2026-11-20: 15 Monday-to-Friday days and 21 calendar days remain. The calendar margins (release candidate 12-04, freeze 12-06, video 12-08, upload 12-09) and the milestone end dates are identical in ADR 0020 item 5, plan 11.4 and 11.5, and the budget record; I recomputed the end dates from the duration offsets.",
+     "Milestone dependencies are identical in milestones.json, the MILESTONES.md summary and plan 11.1. Spikes A-1 to A-4 and A-8 sit at M1, and A-5, A-6, A-7 and A-9 at M3, consistently across plan Section 13, MILESTONES.md, milestones.json and the Milestone column of TEST_PLAN. The numeric spike gates in TEST_PLAN match plan Section 13.",
+     "Claim list: four firm features plus A2A gated, with computer use and hybrid routing not claimed. This is consistent across AGENTS.md, README.md, ADR 0003/0004, plan Section 4, MILESTONES.md, the Applies column of the register and T-GATE-80/T-VID-15.",
+     "Delivery state: STATUS.md shows M0 complete (event 20261120T011056420945Z, which cites the acceptance report). Read-only git log shows origin/main still at db84a47 and the root branch at 5463021, so pull requests 67 and 68 are unmerged. No document claims a merge. ADR 0022, both prompt records and the commit message all say the merge of pull request 68 is not granted.",
+     "Handout cross-check: 13 pages; weights 40/20/15/15/10; caps 10/20, 7.5/15 and 7.5/15; a 10-point deduction for a missing log; a 5-10 minute video; 10+ slides; a 200-300 word log. These match the statements in AGENTS.md, the plan and the register. The SHA-256 values in a4-source-inputs-20261119.json match both instructor files.",
+     "Simulations in scratch copies. (a) Marking A2A-01..05 `not selected (ADR 0004)`: test_repository FAILED with failures=21. (b) A long-dash attribution entry is accepted in PROCESS_LOG.md, and the same line in NOTES.md fails the ascii rule.",
+     "Personal-data scan of the export (user paths, email shapes, account names): only synthetic values in tests/, no finding."
+    ],
+    "findings": [
+     {
+      "id": "a2a-cut-rules-block-tests",
+      "severity": "major",
+      "file": "assignment4/planning/TEST_PLAN.md",
+      "line": 73,
+      "claim": "The documented procedure for dropping the gated A2A feature cannot be followed. AGENTS.md and ADR 0004 say to mark the A2A register rows `not selected (ADR NNNN)`. TEST_PLAN rule 6 keeps the A2A check rows, waived and never deleted. tests/test_repository.py fails any check that cites an out-of-scope row, and trace fails any check that cites none.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       },
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       }
+      ],
+      "suggested_fix": "Settle the cut procedure now so the three sources agree. One option: a check whose every cited row is exempt by an accepted decision stays in the plan and is skipped by the out-of-scope assertion. Another: allow a recorded decision to retire rows. Either way, add a test that simulates the A2A cut."
+     },
+     {
+      "id": "archive-built-from-frozen-commit",
+      "severity": "major",
+      "file": "assignment4/planning/SUBMISSION_CHECKLIST.md",
+      "line": 101,
+      "claim": "The checklist builds the submission archive from the frozen commit. The plan and the test plan build it from the release commit, the last commit of M12, which adds README.md, PROCESS_LOG.md and docs/ after the freeze.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       },
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       }
+      ],
+      "suggested_fix": "Change step 6.1 to say the archive is built from the release commit, the last commit of M12, which differs from the freeze commit only in README.md, PROCESS_LOG.md and docs/."
+     },
+     {
+      "id": "pr-url-vs-no-account-names",
+      "severity": "major",
+      "file": "assignment4/AGENTS.md",
+      "line": 283,
+      "claim": "AGENTS.md requires the pull-request URL in tracked evidence, but the same file forbids account names in any file. This repository's pull-request URLs contain the owner's personal GitHub account name.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       },
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       }
+      ],
+      "suggested_fix": "Replace 'the pull-request URL' with 'the pull-request number and its path (pull/N), never the full URL', matching the M0 delivery record."
+     },
+     {
+      "id": "ascii-only-line-claim",
+      "severity": "minor",
+      "file": "assignment4/AGENTS.md",
+      "line": 407,
+      "claim": "AGENTS.md says the code attribution comment is the only line on which `workflow.py check` accepts a non-ASCII character. The same file, ADR 0021 and the tool also accept a long-dash attribution entry in PROCESS_LOG.md.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Reword AGENTS.md:407-409 to name both exemptions, or point to the ASCII rule above. Update the comments at workflow.py:104 and :1007."
+     },
+     {
+      "id": "milestones-check-count",
+      "severity": "minor",
+      "file": "assignment4/planning/MILESTONES.md",
+      "line": 56,
+      "claim": "MILESTONES.md says the test plan has 311 checks; TEST_PLAN.md and trace say 313.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Write '311 checks at the review, 313 after T-LOG-10 and T-LOG-11 were added for ADR 0021'."
+     }
+    ],
+    "unverified": [
+     {
+      "id": "stale-decision-status-labels",
+      "severity": "minor",
+      "file": "assignment4/planning/README.md",
+      "claim": "Current-state text gives decision states the records no longer have. The index says ADR 0011's due date is still missing. Ten test-plan rows label ADR 0016 '(proposed)'. README.md refers to decisions that are still open, but all 22 records are effectively accepted."
+     },
+     {
+      "id": "partial-replacements-unmarked",
+      "severity": "minor",
+      "file": "assignment4/planning/decisions/0019-due-date-recorded-budget-replanned-fallback-rule.md",
+      "claim": "Two accepted records give different release-candidate and freeze dates. An accepted record also keeps the approval seam that a later record calls a defect. No record carries a Supersedes line, and the index marks neither change."
+     },
+     {
+      "id": "checklist-gates-weaker-than-test-plan",
+      "severity": "minor",
+      "file": "assignment4/planning/SUBMISSION_CHECKLIST.md",
+      "claim": "The checklist says its pass conditions are those of TEST_PLAN.md, but its last-day gates are weaker. It asks for 10 slides instead of 12 and three attacks instead of six, and its process-log gate omits ADR 0021's narrative minimum and template form."
+     },
+     {
+      "id": "run-event-evidence-not-citable",
+      "severity": "minor",
+      "file": "assignment4/planning/TEST_PLAN.md",
+      "claim": "T-GATE-02, T-GATE-04 and T-GATE-05 name ledger run events as their evidence. An acceptance-report entry can cite only files under planning/evidence/, so that evidence can never settle these checks."
+     },
+     {
+      "id": "checklist-status-and-dates",
+      "severity": "minor",
+      "file": "assignment4/planning/SUBMISSION_CHECKLIST.md",
+      "claim": "The checklist status says nothing on the list is done, yet rows 1.1 and 1.3 record facts the owner has already answered. Row 1.1 also dates the due-date answer 2026-11-19, while its prompt record and the other dates in the package use UTC (2026-11-20)."
+     },
+     {
+      "id": "stale-m0-progress-references",
+      "severity": "minor",
+      "file": "assignment4/planning/IMPLEMENTATION_PLAN.md",
+      "claim": "The plan and the test plan still point at open M0 work after M0 is complete. Section 15 says the remaining M0 work is in MILESTONES.md. Section 14 is dated 2026-11-19 but lists ADR 0018 to 0020, which were recorded on 2026-11-20 UTC. T-GATE-94 cites 'MILESTONES.md M0 open item 4', which no longer exists."
+     }
+    ]
+   },
+   {
+    "lens": "evidence-integrity",
+    "verified": [
+     "Recomputed SHA-256 of all 29 evidence entries in planning/evidence/m0-acceptance-report-20261120.json with Python hashlib on a git-archive export of a4/m0-planning (99c1b7c): 0 mismatches.",
+     "The report's 10 check ids equal the TEST_PLAN.md rows whose Milestone cell is M0 (T-GATE-01, -02, -03, -04, -80, -93, -94, T-LOG-09, T-OBJ-01, T-VID-15). I parsed the tables myself and found 313 check rows.",
+     "Seals of all 75 events, not a sample: I recomputed the seal (canonical JSON, sorted keys, no spaces, 'seal' excluded), the 10-hex prefix (body with id set to empty), the id, the kind and the stamp. I also checked that each file's bytes equal append_event's serialization (indent 2, sorted keys, trailing newline). 0 problems.",
+     "Replayed the 'previous' chain in name order: each event's previous equals the set of tips when it was written. The chain is linear, has one final tip (20261120T050500922386Z-decision-39aa55c56e) and no missing predecessor.",
+     "Recomputed every evidence digest cited by all 75 events: 0 mismatches. Every file under planning/evidence, decisions and prompts is pinned by at least one event of the right kind. git log --diff-filter=DMR over db84a47..a4/m0-planning shows no event, evidence, decision or prompt file modified, deleted or renamed after its commit.",
+     "Each event's git.revision is the latest branch commit before the event's timestamp, for all 12 commits.",
+     "T-GATE-80 and T-VID-15, recomputed independently from storyboard version 2 in m0-design-gate-20261119.json (digest 38301dd0...). Whitespace word counts equal narration_words in all 11 beats. Every realistic_seconds is at least ceil(words*60/130), and the total is 526 s. Beat 1 shows desk, gate and counterparty on Cloud Run, db/grants.sql, and an INSERT INTO erp.payments as desk_rw refused with 42501, before every feature beat. All 5 claimed features have a beat captioned with the handout name and non-empty Familiar and No public sample parts (memory through beat 10). Revision-change beats are 9 and 10, guardrail beats 1 and 7, end-to-end beat 11.",
+     "T-GATE-93 day budget, using Python datetime and zoneinfo. 2026-11-20 to 2026-12-10 is 21 calendar days and 15 Monday-to-Friday days, and T is 2026-12-11T07:59Z. Monday-to-Friday margins give release candidate 12-02, freeze 12-04 and video 12-08; calendar margins give 12-04, 12-06 and 12-08, as plan 11.5 states. The budget file holds milestone end dates for each option, the plan 11.5 dates and the cut-trigger dates. Nuance: the budget is pinned by the same event as ADR 0019 (651512d941), not by a later one.",
+     "T-GATE-94: the prompt record names digest 38301dd0..., which equals the design-gate JSON's hash, and version 2. Its event (2026-11-20T01:09:29Z) follows the storyboard event (2026-11-19T20:55:46Z).",
+     "T-LOG-09: the inventory is pinned by 20261119T205546319342Z, before the M0 complete event. Co-author trailers on origin/main..a4/m0-planning: Claude Fable 5.2 on bbc7420, 2b36921 and f8b4f63, and Claude Opus 5.5 on the other 9 commits, matching the inventory. A scan of every planning record for model names finds only the two inventoried models, plus application-route models in m0-verified-facts and the template's quoted example.",
+     "T-OBJ-01 review verdict JSON: 9 sample URLs and a structural difference for each of the 5 features, all four ADR 0005 samples found, tutorial-follow 'no' for 5 of 5, A3 continuation 'no', passes true. The caveats are in a finding.",
+     "T-GATE-02 and T-GATE-04: the c probe JSON was produced at clean 8d5a1cf. The TEST_PLAN.md and .gitleaks.toml digests it records are unchanged at 99c1b7c. .gitleaks.toml line 3 pins 8.30.1. The probe sets A4_REQUIRE_SECRET_SCANNER=1 at line 256, and the output shows 12 tests OK with no skips.",
+     "The instructor-file digests in a4-source-inputs-20261119.json match shasum -a 256 of both files.",
+     "The T-GATE-03 template headings match the Process Log section of the Assignment 3 handout (pdftotext of the instructor PDF, outside the repository).",
+     "Requirement anchor quotes: all 240 rows' quotes are found in the handout or the sample map once line-break hyphenation and escaped table pipes are normalized.",
+     "MILESTONES.md M0 list: every named evidence file and the event 20261120T011056420945Z-milestone-bd5f1d3b46 exist. These counts match the files: 240 rows, 171 and 44 facts, 12 concepts by 4 judges, 79 A3 facts, 54 neighbours, 175 test-plan findings.",
+     "Prompt records (9): capture mode is verbatim for the 5 English replies (4 button labels and 'Try again') and translated for the 4 Chinese messages. Each record separates the owner's words from the agent's reading. ADR 0015, 0017, 0018, 0020, 0021 and 0022 mark owner decisions apart from agent readings in their Status lines.",
+     "Personal data: regex scan, with masked output, of all 152 tracked files and of the history diffs db84a47..a4/m0-planning, for owner name tokens, emails, home or temp paths, phone numbers, USC identifiers, tailnet hosts and cloud project ids. No data about the owner. Only synthetic emails in the tests and third-party public citations.",
+     "Secrets: gitleaks 8.30.1 'dir' on the export and 'git' over the 12 PR commits on a bare clone in my scratch directory: no leaks.",
+     "Copies: no blob hash and no whitespace-normalized content hash of any assignment4 file equals a file under assignment1-3 on origin/main (git ls-tree -r plus git cat-file). Lines shared with same-named files are imports, TOML section headers and gitleaks [[rules]]. AGENTS.md shares 55 non-blank lines with the A3 file, which is the exception ADR 0002 states.",
+     "On a clean export of 99c1b7c outside Git: 145 tests OK with A4_REQUIRE_SECRET_SCANNER=1 and gitleaks 8.30.1. workflow.py check passes 11 of 11 rules and trace is complete (240 requirements, 313 checks). ruff check, ruff format --check and mypy pass (cached uvx tools)."
+    ],
+    "findings": [
+     {
+      "id": "t-gate-01-late-rule-and-new-documents-unanswered",
+      "severity": "blocking",
+      "file": "assignment4/planning/IMPLEMENTATION_PLAN.md",
+      "line": 781,
+      "claim": "M0 is recorded complete with T-GATE-01 passed, and plan Section 14 says every decision it marks as needed before the M0 exit is taken. But the owner never answered two parts of that table's first row: the late rule, and whether any new course document exists. The probe that passed T-GATE-01 does not check either.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       },
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       },
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       }
+      ],
+      "suggested_fix": "Before the merge, ask the owner the two open questions (the late rule, and whether any further A4 document or announcement exists) and record a prompt and a decision. Make the probe actually read the ADR 0011 follow-up, write a new acceptance report and append a new M0 milestone event. Alternatively, record an owner-accepted decision that keeps the hard default and the owner's answer on new documents. Correct the Section 14 sentence."
+     },
+     {
+      "id": "package-review-carried-items-never-dispositioned",
+      "severity": "major",
+      "file": "assignment4/planning/MILESTONES.md",
+      "line": 49,
+      "claim": "The package review carried 24 findings (all of CODE-12, plus the undecided parts of 23 others) and 8 verifier problems 'to the completion of M0'. M0 was completed with no record of what happened to any of them, yet MILESTONES.md describes the review as 'with its findings and their resolution'.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       },
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       }
+      ],
+      "suggested_fix": "Early in M1 (or before the merge), add an evidence file that gives each carried finding part and verifier problem a disposition: fixed (where), moved to a milestone and check, or rejected with a reason. Correct MILESTONES.md:49-50."
+     },
+     {
+      "id": "t-obj-01-pass-rests-on-stale-axes-table",
+      "severity": "major",
+      "file": "assignment4/planning/evidence/m0-acceptance-report-20261120.json",
+      "line": 6,
+      "claim": "T-OBJ-01 is recorded as a plain pass. Its own reviewer judged the axes table stale and found values shared with Assignment 3 that have no named lesson, and passed the clause 'names the lesson for each value shared with A3' only by calling those values partial overlaps. The fixes were moved to M12 checks.",
+      "status": "contested",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       },
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Record a note on the acceptance, or a new design-gate addendum, that lists these carried defects. Schedule the refreshed axes table early in M1 or M2 rather than only in M12: A1 and A2 facts from the earlier READMEs, A3 from the E3 facts, and a lesson for each shared sub-value."
+     },
+     {
+      "id": "agent-readings-presented-as-owner-choices",
+      "severity": "major",
+      "file": "assignment4/planning/MILESTONES.md",
+      "line": 72,
+      "claim": "Earlier records reserved two items for the owner's explicit approval: running M1 and M2 in parallel (a milestones.json change), and relaxing the ADR 0011 margins. Both were settled by the agent's reading of a reply that mentions neither, and MILESTONES.md then presents them as the owner's choice.",
+      "status": "contested",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       },
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Ask the owner one confirming question covering the parallel M1/M2 start and the calendar-day margins, and record the answer. Until then, describe both in MILESTONES.md as the agent's reading under ADR 0020."
+     },
+     {
+      "id": "storyboard-record-attributes-digest-to-owner",
+      "severity": "minor",
+      "file": "assignment4/planning/prompts/2026-11-20T010929Z-owner-accepts-storyboard-version-2.md",
+      "line": 33,
+      "claim": "The record lists the record path and its SHA-256 under 'Explicit in the owner's reply', but the owner's reply was only the button label 'Accept version 2'. The digest came from the agent's closing message.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "In future records, keep the version and verdict in the owner's section and put the digest under what the agent showed the owner. A later record can restate this one correctly."
+     }
+    ],
+    "unverified": [
+     {
+      "id": "run-event-evidence-method-not-followed",
+      "severity": "minor",
+      "file": "assignment4/planning/TEST_PLAN.md",
+      "claim": "T-GATE-02 and T-GATE-04 name workflow.py run events as their evidence. The acceptance report instead cites a probe JSON whose commands ran through plain subprocess calls at 8d5a1cf. The only run events for these checks are at 027e6fb and e00fe30, marked dirty. An acceptance report cannot cite an event anyway."
+     },
+     {
+      "id": "template-digest-not-reproducible",
+      "severity": "minor",
+      "file": "assignment4/planning/evidence/m0-academic-integrity-template-20261120.json",
+      "claim": "The only digest of the template is a SHA-256 of an agent transcription that was not kept, so no one can recompute it. The instructor file the template comes from is not identified by digest."
+     },
+     {
+      "id": "ai-inventory-gaps",
+      "severity": "minor",
+      "file": "assignment4/planning/evidence/m0-ai-tool-inventory-20261119.json",
+      "claim": "The inventory says no other AI tool or model was used. The design-gate record, however, says research pages were read through a fetch tool that returns model-written digests, and the model behind those digests is not identified. The inventory's first-use time for Fable 5.2 also contradicts the start prompt record."
+     },
+     {
+      "id": "stale-statements",
+      "severity": "minor",
+      "file": "assignment4/planning/README.md",
+      "claim": "Three planning statements contradict later records: the decision index says ADR 0011's due date 'is still missing', MILESTONES.md says the test plan has 311 checks, and TEST_PLAN.md says the coordinating agent decided each review finding."
+     },
+     {
+      "id": "delivery-local-checks-not-recorded",
+      "severity": "minor",
+      "file": "assignment4/planning/evidence/m0-delivery-20261120.json",
+      "claim": "The delivery record lists local checks on head 1463d80 (145 tests, ruff, mypy, check --staged, a clean-export run). The ledger holds no workflow.py run event for the full tests, ruff or mypy after workflow.py and the tests changed in e00fe30."
+     },
+     {
+      "id": "adr-0022-verification-without-evidence",
+      "severity": "minor",
+      "file": "assignment4/planning/decisions/0022-pull-request-67-merged-as-owner-exception.md",
+      "claim": "ADR 0022 cites a comparison against the Assignment 2 baseline (246 known false positives, plus one extra finding in a named Assignment 3 test). No evidence file holds that comparison; m0-delivery records only the 0/0/247 comparison."
+     },
+     {
+      "id": "third-party-account-names-in-citations",
+      "severity": "minor",
+      "file": "assignment4/AGENTS.md",
+      "claim": "AGENTS.md forbids account names in any file. The design-gate evidence cites public GitHub URLs under individual developers' accounts and one author surname, while the record's own method says personal names of authors are left out."
+     }
+    ]
+   },
+   {
+    "lens": "handout-coverage",
+    "verified": [
+     "Handout source: pdftotext -layout on the instructor PDF (13 pages) in my scratch directory; shasum -a 256 of the PDF and of Capability-to-Code-Map.md equals the digests in planning/evidence/a4-source-inputs-20261119.json, so the register was written against this version.",
+     "Register and plan parsed into JSON from git archive of a4/m0-planning (99c1b7c): 240 requirement rows and 313 checks. Recounted: 34 rows out of scope (32 plus the 2 informational rows the header mentions), 27 info, 181 applicable. Every applicable row is cited by at least one check, no check cites an unknown ID, and no out-of-scope row is cited. This matches the header claims of both files.",
+     "Graded element with no requirement row: none found. I split the handout into 334 sentences and matched them against the register's verbatim anchors. The 173 sentences with no anchor are headings, reference facts such as benchmark sizes, or restatements held by other rows: for example p12 'Failure modes and mitigation strategies documented' is held by FAIL-01/03, p13 'Source code contains actual guardrail implementation' by SAFE-12/13, and p9 'A missing process log deducts 10 percentage points' by LOG-03.",
+     "Rubric weights (p10-11; TI 40, OD 20, ER 15, PD 15, SE 10) and the hard caps (A3 continuation 10/20, attacks 7.5/15, slides 7.5/15, 10-point process-log deduction, prompt-only guardrails under the 50% heading) are transcribed correctly in GRD-04, OBJ-12, ADV-10, PRES-01, LOG-03, SAFE-11, in IMPLEMENTATION_PLAN Section 1 and in the AGENTS.md hard-cap table. Per-criterion scoring checks: GV-04 (TI), GV-05 (OD), GV-06 (ER), GV-07 (PD), GV-08 (SE).",
+     "At least three menu features, with exact names (p1-2, p11): FEAT-01/03/04/07 map to T-SRC-11 (F >= 3, exact menu names), T-VID-07 (four name sets equal, verbatim, >= 3), T-VID-01 and GV-04. The five names in ADR 0004 and AGENTS.md match the handout's bullet lead-ins verbatim. The defining clauses of each claimed feature are checked: MEM-01..08 by T-MEM-01/03/14/15 and T-DEP-05..08; PLAN-01..05 by T-PLAN-01..06; HITL-01..04 by T-HITL-01..15; RAG-01..06 by T-RAG-01..10; A2A-01..05 by T-A2A-01/03/05 and T-SRC-17.",
+     "A3 continuation cap (p7-8): OBJ-08/09/12 map to T-OBJ-01 (M0 design gate), T-OBJ-04 (no carried files, git copy detection), T-GATE-74 (similarity comparison with the earlier submissions) and GV-05.",
+     "Three real attacks with traces and mitigations (p6, p8, p12-13): ADV-01..11 map to T-ADV-09..17. T-ADV-17 counts qualifying entries >= 3 and excludes 'known limitation, mitigation deferred', which is stricter than a literal reading. T-ADV-13 requires the full trace inline, T-ADV-16 requires live runs only, and GV-02 is the timed findability check.",
+     "Slide minimum and the five topics (p8-9, p12): PRES-01..09 map to T-PRES-01 (>= 12 content slides; title, agenda and closing slides excluded), T-PRES-02 (the five topic titles verbatim plus a 'What does not work' slide), T-PRES-03, T-PRES-05 and GV-02.",
+     "Prompt-only guardrails do not count (p8, p13): SAFE-11/12/13 map to T-SRC-12 (each Guardrail row's symbol is the removal-test target and is never a prompt), T-SAFE-14, T-SAFE-21 (no model client in guardrail code) and GV-02.",
+     "Process log (p8-10): LOG-02..10 map to T-LOG-01 (200-300 under both counting rules), T-LOG-02 (exact name at the archive root), T-LOG-03/10 (template headings), T-LOG-05/08/11, T-SUB-01 (separate upload) and GV-09. The template is identified by T-GATE-03 and ADR 0021, and its digest is recorded in m0-academic-integrity-template-20261120.json.",
+     "Video (p8-9, p12): VID-01..13 map to T-VID-04 (ffprobe 300.0-600.0 s), T-VID-05 (mp4/h264), T-VID-01/06/08/09/14/16, T-GATE-80/82/83 (rehearsal target 480-570 s) and GV-03. Storyboard v2, which the owner accepted, has 11 beats and an estimated realistic length of 526 s. It covers the end-to-end case, all 5 features, a guardrail other than the approval click (the hidden-text scan), the deployed services, the redeploy and a new session.",
+     "README map and its format (p7-8 and the sample .md): SRC-08..20, MEM-06, HITL-04, A2A-05, SAFE-10, ADV-12, EVAL-19/20 and DEP-27/28 map to T-SRC-10 (one table, the sample's five columns in order), T-SRC-11 (Category labels exactly as in the sample), T-SRC-13/14/17/18 (Notes content as in the sample), T-SRC-15 (map verifier for 'path (Lstart-Lend)' and the symbol inside the range) and T-SRC-16. README setup, run and deployment (SRC-03..06) map to T-SRC-05/06/07/20.",
+     "Deployment (p4-6, p11): the alternative topology is justified in the README and slides by T-DEP-10/11 and T-GATE-73 and shown in the video by T-DEP-12. The adopted Path 1 rules are checked: monitoring T-DEP-04, replacement, restart and redeploy drills T-DEP-05/06/07, and no in-process system of record T-DEP-08. The planning facts file supports ADR 0007's statement that Cloud Run 'instances' is a separate resource type (verified facts topic 5).",
+     "Evaluation and report (p6-7, p9, p12): EVAL-07/09..13/15/16/21/22 map to T-EVAL-01..17. The custom-harness justification is T-EVAL-03/12 and the per-pass spread is T-EVAL-13. REP-01..09 map to T-REP-01..10: T-REP-03 needs n, an ISO date, the build and the model for every result; T-REP-04 gives tokens per session; T-REP-05 gives weekly cost from a billing window of at least 7 days, with Gemini as its own line. FAIL-01..03 map to T-FAIL-01/02, and GV-08 backstops an empty section.",
+     "Submission format (p7, p9): SUB-03/04, SRC-02, VID-03/10, REP-04 and LOG-04 map to T-SUB-01 (ZIP plus MP4 plus separate log, slides PDF and report PDF, downloaded again and opened), T-SUB-02 (due time), T-SRC-04 (reproducible ZIP) and T-VID-10/13 (hosted link only if the MP4 is refused). The attribution format (p10) maps to T-SRC-09 and T-INT-01 (U+2014 form, repeated in the log).",
+     "Process-log budget: I simulated the tightest log that T-LOG-03/10/11 allow (script in my scratch directory, work/logsim/sim.py). Counted the T-LOG-01 way, the five template headings alone are 23 whitespace tokens. With a 200-word narrative, a minimal tool line, 12-token attribution entries, an 8-word verification sentence and two short 'learned' sentences, the log counts 296 tokens with 4 package entries and 392 with 12. Each further entry adds 12.",
+     "git log main..a4/m0-planning -- assignment4: all 12 of 12 commits carry a Claude Co-Authored-By trailer, so under T-LOG-08's definition every module will count as model-written.",
+     "scripts/workflow.py (lines 104-117 and 977-991) does implement the PROCESS_LOG.md long-dash exemption that ADR 0021 describes, but the rule_ascii docstring and AGENTS.md line 407 still describe a single exemption.",
+     "Personal-data scan of the exported files (home paths, email addresses, university identifiers) found only a synthetic example.invalid address in tests/test_workflow.py line 216, which is not personal data."
+    ],
+    "findings": [
+     {
+      "id": "process-log-budget-infeasible",
+      "severity": "major",
+      "file": "assignment4/planning/decisions/0021-process-log-follows-the-earlier-template.md",
+      "line": 32,
+      "claim": "The process-log checks cannot all be met with the planned code layout. Narrative >= 200 words and whole file <= 300 with headings counted (T-LOG-01/T-LOG-10) leave about 75 whitespace tokens for four sections. T-LOG-08 and T-LOG-11 require one full template-form attribution entry for every package that holds model-written code. ADR 0021's own split (about 200-215 plus about 85) is already at or over 300 once headings count.",
+      "status": "contested",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "major"
+       },
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Correct ADR 0021's arithmetic: narrative about 200-205 words, and the other four section bodies at most about 75 whitespace tokens including list marks and dashes. Fix T-LOG-08's granularity now, for example top-level directories (src/desk, src/gate, src/counterparty, evals, tests), or one `src/` entry that names its packages, and say in T-LOG-11 that one entry may name several packages. Run the T-LOG counters on a template draft with the planned package list in M1 or M3. Alternatively, ask the owner whether the Assignment 4 whole-log limit should override the earlier template's narrative floor."
+     },
+     {
+      "id": "a2a-video-shows-desk-as-code-only",
+      "severity": "minor",
+      "file": "assignment4/planning/TEST_PLAN.md",
+      "line": 507,
+      "claim": "A2A-01 requires that both agents are 'seen acting in the video'. The only video check citing it (GV-03) asks only for 'two agents over A2A'. T-VID-01 checks the plan 4.5 beat, which lists frames but no desk-side model action. The accepted storyboard's A2A beat presents the desk side of the exchange purely as code, so every check can pass while a grader sees one LLM agent answering a scripted client.",
+      "status": "refuted",
+      "votes": [
+       {
+        "upheld": false,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "In beat 4, show the desk reader's model call that turns the vendor artifact into closed types, with its model-call count (the M7 frame panel already plans per-step counts), and point back to the beat-3 planner step that opened the contact. Add 'a model call of each agent on the same A2A task id is visible' to GV-03 and to the A2A row of the T-VID-01 timestamp table. Consider captioning the exchange as coordination on the invoice rather than a 'dispute'."
+     },
+     {
+      "id": "claim-scan-conflicts-with-benchmark-paragraphs",
+      "severity": "minor",
+      "file": "assignment4/planning/TEST_PLAN.md",
+      "line": 361,
+      "claim": "Read literally, T-VID-07 fails when any scanned text, the report included, names computer use, browser automation, hybrid cloud-local inference or model routing. Its not-claimed exception attaches only to the transcript clause. T-EVAL-03 and T-EVAL-12 require the report to explain why OSWorld and WebArena do not fit, and the natural reason is the handout's own: they measure computer-use and browser agents.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Apply the exception to both clauses. Exempt sentences that state a feature is not claimed, or that explain why a named benchmark does not fit, and list each exempted sentence in the scan output for review."
+     },
+     {
+      "id": "ascii-exemption-wording-contradiction",
+      "severity": "minor",
+      "file": "assignment4/AGENTS.md",
+      "line": 407,
+      "claim": "AGENTS.md says the adapted-code attribution comment is 'the only line' on which the check accepts a non-ASCII character. That contradicts its own ASCII rule (lines 160-164) and ADR 0021, which also exempt PROCESS_LOG.md template entries that use the long dash. The rule_ascii docstring in workflow.py (line 1007) still says 'One kind of line is exempt'.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Reword line 407 so it names the two exempt line kinds and points to the ASCII rule, and update the rule_ascii docstring."
+     },
+     {
+      "id": "submission-checklist-gate-drift",
+      "severity": "minor",
+      "file": "assignment4/planning/SUBMISSION_CHECKLIST.md",
+      "line": 94,
+      "claim": "The last-day checklist states weaker or outdated gates than the test plan. Row 5.4 says 'At least 10 content slides', against T-PRES-01's 12. Row 5.6 (line 96) still offers 'the template's headings or the five item names' and omits the narrative floor, against T-LOG-10, which since ADR 0021 requires the template headings, a narrative >= 200 and a whole file <= 300.",
+      "status": "confirmed",
+      "votes": [
+       {
+        "upheld": true,
+        "severity_if_real": "minor"
+       }
+      ],
+      "suggested_fix": "Quote the T-PRES-01 and T-LOG-10 thresholds in rows 5.4 and 5.6, and drop the 'or the five item names' alternative now that the template has been found."
+     }
+    ],
+    "unverified": []
+   }
+  ]
+ },
+ "ci": {
+  "workflow": "Assignment 4 offline verification",
+  "run_id": 44685226710,
+  "event": "pull_request",
+  "head": "c2bb55bf6d6f9b132e1f8e55f9695e9d56f11b3f",
+  "started_utc": "2026-11-20T06:04:30Z",
+  "finished_utc": "2026-11-20T06:05:07Z",
+  "conclusion": "success",
+  "steps": "all 14 steps of the job succeeded: checkout, Python, uv, gitleaks with its checksum, version check, lint, format check, type check, unit tests, repository check, traceability, history scan, clean-export run",
+  "note": "The first run of the workflow on GitHub, after pull request 67 put it on main."
+ },
+ "not_done": [
+  "No finding is fixed yet. Fixing needs new commits on a4/m0-planning, and pushing them needs the owner's word.",
+  "The merge of pull request 68 needs the owner's word."
+ ]
+}

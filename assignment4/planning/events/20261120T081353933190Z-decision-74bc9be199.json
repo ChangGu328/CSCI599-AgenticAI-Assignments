@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0027-process-log-budget-and-attribution-unit.md",
+      "sha256": "0e1bafdc99388a97eea97c47000472e5b3ad752020248f6c2f356516a26cc114"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "ea8100ef9a6c3f964996afc9894b21f87d3a52cb"
+  },
+  "id": "20261120T081353933190Z-decision-74bc9be199",
+  "kind": "decision",
+  "previous": [
+    "20261120T081353833561Z-decision-f15c3ecb9e"
+  ],
+  "recorded_at_utc": "2026-11-20T08:13:53.933190Z",
+  "schema": "a4-ledger/1",
+  "seal": "d645d6185237e3d2f6d8f036b4049124c91489ab385d59f34ad4d252bc090a77",
+  "summary": "ADR 0027: process-log budget (headings 23, narrative 200 to 202, other sections at most 77 tokens) and one attribution entry per top-level code directory, tried early by check T-LOG-12 at M3"
+}

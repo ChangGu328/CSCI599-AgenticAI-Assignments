@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-acceptance-checks-20261120.json",
+      "sha256": "01060ad0f12efe2a14da9cae1e25b755b50c1170cfb13a263a34b5c3e45f60d4"
+    },
+    {
+      "path": "planning/evidence/m0-acceptance-checks-20261120.py.txt",
+      "sha256": "383027dcb5c0e3d61965831e00a1370634e7f0eb6a93dcc02574993f7ace9178"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "027e6fb38f142f241c51c558529d659083a61e90"
+  },
+  "id": "20261120T001306709704Z-change-77f6c3847d",
+  "kind": "change",
+  "previous": [
+    "20261120T001306599820Z-run-1599dbb620"
+  ],
+  "recorded_at_utc": "2026-11-20T00:13:06.709704Z",
+  "schema": "a4-ledger/1",
+  "seal": "bc723987acd2b9a0531c87e8ff996e1f5c62dd0d08d5db2da600a9182d45d205",
+  "summary": "M0 exit checks run on commit 027e6fb: T-GATE-80, T-VID-15, T-LOG-09, T-GATE-02, T-GATE-04 pass; T-GATE-01, T-GATE-93, T-GATE-03, T-GATE-94 wait on the owner"
+}

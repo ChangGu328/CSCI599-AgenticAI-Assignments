@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0016-submission-archive-contents.md",
+      "sha256": "b88edca7acc9bdbce4ace3b3d2b3913b79f8546cbad9e9a065ff502d43272989"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "bbc7420c63f1cb654a35d1562516462eeaa5429a"
+  },
+  "id": "20261119T170810386442Z-decision-cafe60365c",
+  "kind": "decision",
+  "previous": [
+    "20261119T170810263291Z-decision-c4c1c7295c"
+  ],
+  "recorded_at_utc": "2026-11-19T17:08:10.386442Z",
+  "schema": "a4-ledger/1",
+  "seal": "63e9f5a5dcd03336f4dff40a744bc83bf400c444488f36152e6b35a8f4eddd53",
+  "summary": "ADR 0016 recorded with status proposed: what the submission archive contains"
+}

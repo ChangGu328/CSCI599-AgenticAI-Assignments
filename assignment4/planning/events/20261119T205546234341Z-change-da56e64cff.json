@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-assignment3-design-facts-20261119.json",
+      "sha256": "e7162bce1562060b9330aae9aaa3b8fd545f7551e0eae2c964ce41c52e6b024c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "f8b4f63670fdd635bad832036f63ef0fefe1169f"
+  },
+  "id": "20261119T205546234341Z-change-da56e64cff",
+  "kind": "change",
+  "previous": [
+    "20261119T205546133349Z-change-a0bd18b115"
+  ],
+  "recorded_at_utc": "2026-11-19T20:55:46.234341Z",
+  "schema": "a4-ledger/1",
+  "seal": "480339394e125494bf5e076534988d498d5a4e3dfcbabb35704927c494c06367",
+  "summary": "Assignment 3 design facts read from its own files by a review agent: approval, memory, interfaces, guardrails, complexity measures (79 facts)"
+}

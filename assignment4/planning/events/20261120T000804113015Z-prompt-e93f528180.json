@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T000803Z-due-date-and-advance-m0-acceptance.md",
+      "sha256": "e53e255736d7443a82fe5c8e0e8816b09b6989d4b68db3946fec39231e24c84f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "2ce8ca31580ca63fabe384df133da7e2208c847d"
+  },
+  "id": "20261120T000804113015Z-prompt-e93f528180",
+  "kind": "prompt",
+  "previous": [
+    "20261120T000115703302Z-decision-5e91ee6899"
+  ],
+  "recorded_at_utc": "2026-11-20T00:08:04.113015Z",
+  "schema": "a4-ledger/1",
+  "seal": "34d46b5665fe5aa4104f1332616143487ed6e89bee1e4fafd986375b56de60fb",
+  "summary": "Owner gives the due date Dec 10, 2026 11:59 PM PT (2026-12-11T07:59Z) and asks to advance the M0 acceptance"
+}

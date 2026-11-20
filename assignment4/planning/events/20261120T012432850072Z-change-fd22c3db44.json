@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-delivery-20261120.json",
+      "sha256": "936de086fb26ae52ea37da6a905520e4c32a418e4811543784ebd366d3566412"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "1463d809d937a2eda3830308b18538fb7b45fb5a"
+  },
+  "id": "20261120T012432850072Z-change-fd22c3db44",
+  "kind": "change",
+  "previous": [
+    "20261120T011910011362Z-check-f4df3e0f42"
+  ],
+  "recorded_at_utc": "2026-11-20T01:24:32.850072Z",
+  "schema": "a4-ledger/1",
+  "seal": "b2dea54b8996719e3494ea2d48adbb81474a258be0b130cfa6e47ba7dad7bc11",
+  "summary": "M0 delivered for review: both branches pushed by explicit refspec and pull requests 67 (root) and 68 (Assignment 4) opened; the Assignment 1 workflow on 67 fails only on the 247 known findings already in main's history; no merge yet"
+}

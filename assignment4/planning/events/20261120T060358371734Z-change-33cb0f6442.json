@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-pr67-review-and-merge-20261120.json",
+      "sha256": "a9a49a58ea4f6e9b35e96f8f075cf92990b41b3ae699b14db7b5882b08e868c3"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "99c1b7cba3f6fa45c0446d7bd26d6e8991f7e8c9"
+  },
+  "id": "20261120T060358371734Z-change-33cb0f6442",
+  "kind": "change",
+  "previous": [
+    "20261120T050500922386Z-decision-39aa55c56e"
+  ],
+  "recorded_at_utc": "2026-11-20T06:03:58.371734Z",
+  "schema": "a4-ledger/1",
+  "seal": "06a8aad598ca19ff9d8a08fa8c6b2ba9f62cdaf4fa0bd438d8e06b5daefc7413",
+  "summary": "Pull request 67 reviewed and merged: no blocking finding from 40 review agents, every workflow step passes on an emulated refs/pull/68/merge, merged at its exact head 5463021 as merge commit c222bf5 (ADR 0022)"
+}

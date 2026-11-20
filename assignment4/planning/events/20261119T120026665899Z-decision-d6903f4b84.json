@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0013-individual-submission-and-process-log-authorship.md",
+      "sha256": "022fa406a0b77486e9ae5fb696a5a9dd863fecb0cb411f38facfbe333f0a291c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120026665899Z-decision-d6903f4b84",
+  "kind": "decision",
+  "previous": [
+    "20261119T120026534764Z-decision-a4216c3f41"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:26.665899Z",
+  "schema": "a4-ledger/1",
+  "seal": "cc2b58f4f0a9bad112405ca7f41bde0a3745445d556a90757038b2873b5b4b5c",
+  "summary": "ADR 0013 recorded with status open: Individual Submission and Process-Log Authorship"
+}

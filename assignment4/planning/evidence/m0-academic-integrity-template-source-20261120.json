@@ -1,0 +1,103 @@
+{
+ "recorded_at_utc": "2026-11-20T08:17:15Z",
+ "recorded_by": "coordinator, after review of the draft of the evidence-addenda agent (fix round of pull request 68)",
+ "schema": "a4-template-source/1",
+ "drafted_at_utc": "2026-11-20T06:47:48Z",
+ "drafted_by": "a model agent (Claude Opus 5.5) of the pull request 68 fix workflow, read-only toward the repository and toward the instructor files; the coordinating agent reviews this draft and sets recorded_at_utc when it records it",
+ "check": "T-GATE-03",
+ "supplements": [
+  {
+   "path": "planning/evidence/m0-academic-integrity-template-20261120.json",
+   "sha256": "1419e3991baf47b754f07836e941565d2121989e493d5fb87b693b01d3106cfa"
+  }
+ ],
+ "purpose": "Identify by SHA-256 the instructor file that holds the process-log template whose five headings and digest the template record keeps, and give a procedure that recomputes that digest from the instructor file, so that anyone with the instructor files can verify both (finding template-digest-not-reproducible of the pull request 68 review). The instructor files stay outside the repository and the submission and are read-only. No template text is copied beyond the five headings; the section and subsection titles and the page number 17 appear only as locators.",
+ "digest_command": "shasum -a 256 <file>",
+ "source": {
+  "name": "Assignment_3_Description.pdf",
+  "role": "The Assignment 3 handout. It holds the process-log template with the five numbered headings of the template record.",
+  "bytes": 203529,
+  "pages": 20,
+  "modified_on_owner_disk": "2026-10-28T19:56:00-07:00",
+  "sha256": "42c8b02d913eacb0d03a8686009b43989ba0f94563fa4ec611cbf1a4bedc74be",
+  "location": "Section 6 'Academic Integrity' (starts at the top of page 17), subsection 'Process Log': heading 1 at the foot of page 17, headings 2 to 5 on page 18, before Section 7. The printed page number of each page equals its PDF page number.",
+  "headings_as_printed": [
+   "1. AI tools used",
+   "2. Development narrative",
+   "3. AI-generated code attribution",
+   "4. Verification narrative",
+   "5. What you learned"
+  ],
+  "comparison_with_the_template_record": "5 of 5 headings equal the headings of m0-academic-integrity-template-20261120.json in text, letter case and order."
+ },
+ "template_digest_reproduction": {
+  "template_sha256": "ad20f6704357f037f9fa5f55e9af47729388abea58058adbb40d2ca0bfccb1e6",
+  "result": "Reproduced from the instructor file alone on 2026-11-20 with poppler pdftotext 26.09.0: the procedure below yields 1121 characters whose SHA-256 equals template_sha256.",
+  "procedure": [
+   "1. Extract pages 17 and 18 with layout: pdftotext -layout -f 17 -l 18 Assignment_3_Description.pdf -",
+   "2. Collapse every run of white space to one space and strip both ends.",
+   "3. Keep the text from '1. AI tools used' up to and including the third period that is followed by a space after the heading '5. What you learned'. The span crosses the page break and keeps the page number 17 printed at the foot of page 17.",
+   "4. Delete the list numbers '2. ', '3. ', '4. ' and '5. ' in front of headings 2 to 5, and insert '2. 3. 4. 5. ' directly after that page number, so that the text reads '17 2. 3. 4. 5. Development narrative' at the page break.",
+   "5. Hash the UTF-8 bytes of the result with SHA-256."
+  ],
+  "why_step_4": "The agent's transcription of the owner's quotation, still present in the session scratch directory outside the repository on 2026-11-20, differs from the pdftotext -layout text of the same span only in the position of those four list numbers, which it has as one run right after the page number; every other character is the same, including the characters outside ASCII (U+2013, U+2014 and U+2019). A copy from a PDF viewer can emit a numbered list that way; how the owner copied the text is not recorded, so that cause is an inference.",
+  "consequence": "The digest in the template record can be checked against the instructor file without the transcription, which therefore need not be kept."
+ },
+ "other_instructor_files_examined": [
+  {
+   "name": "Assignment_1_Description.pdf",
+   "bytes": 149865,
+   "pages": 12,
+   "modified_on_owner_disk": "2026-09-18T02:43:49-07:00",
+   "sha256": "67b5ccc71e4b7d4cff8a6b24de01a43e54146eb76bd952d60f0f07c8b23f2f5a",
+   "finding": "Section 6.1 'Process Log', page 9: a numbered list of four items with the record's headings 1, 2, 4 and 5 and without 'AI-generated code attribution'. An earlier, shorter version of the template; not the source of the five headings."
+  },
+  {
+   "name": "Assignment_2_Description.pdf",
+   "bytes": 178439,
+   "pages": 16,
+   "modified_on_owner_disk": "2026-10-23T14:37:56-07:00",
+   "sha256": "5f36457c2fb2037016f79da7ff7c4103f97d7f8755052f07bc8074095a4bfeca",
+   "finding": "Section 5, page 13: a bulleted list of the same four items, without numbers and without 'AI-generated code attribution'. Not the source of the five headings."
+  },
+  {
+   "name": "Assignment_4_Description.pdf",
+   "sha256": "193df9fd4ce3f9132c7169af63f93d978237d52f09c8d3e457bd976254612108",
+   "finding": "Page 9, Deliverable 5, names the five items in one sentence, in lower case and without numbers. That is the requirement, not the template; the file is already identified in a4-source-inputs-20261119.json."
+  },
+  {
+   "name": "Assignment3_local_Gemma.pdf",
+   "bytes": 254806,
+   "pages": 30,
+   "modified_on_owner_disk": "2026-11-07T00:01:26-08:00",
+   "sha256": "da1cc8c124a05e6277301aec8c1c6915ed4e0686bbe09755a97e16d7b0ad065c",
+   "finding": "None of the five headings."
+  },
+  {
+   "name": "Assignment3_Video_Instructions.pdf",
+   "bytes": 2092341,
+   "pages": 6,
+   "modified_on_owner_disk": "2026-11-06T11:45:54-08:00",
+   "sha256": "921f3b60e5a4d7cbf91c8be07ba57a039271f65cd40a5e258cceff00c283e74c",
+   "finding": "None of the five headings."
+  },
+  {
+   "name": "Assignment_3_Setup_Recommendations.pdf",
+   "bytes": 214006,
+   "pages": 23,
+   "modified_on_owner_disk": "2026-11-02T00:00:48-08:00",
+   "sha256": "5185f9144dd56384e520af1f617594552d238bfdbdcfe562fbfab486740e1d80",
+   "finding": "None of the five headings."
+  },
+  {
+   "name": "Deployment_Reference.pdf",
+   "bytes": 185108,
+   "pages": 23,
+   "modified_on_owner_disk": "2026-10-28T19:56:00-07:00",
+   "sha256": "99d19d5f5ffd9029f552fa7b48d6b5aa722dfdee154f10dd6f3b422f0dd20af3",
+   "finding": "None of the five headings."
+  }
+ ],
+ "reading": "The template record names its source as the process-log template of the earlier assignments' handouts. That holds for the item names, but only the Assignment 3 handout holds all five numbered headings; the Assignment 1 and Assignment 2 handouts hold four-item versions without the attribution item. The headings that T-LOG-03 and T-LOG-10 derive from the M0 template record are those of the Assignment 3 handout identified here. The pull request 68 review placed the template on pages 16 and 17; pdftotext with explicit page ranges and the printed page numbers place it on pages 17 and 18.",
+ "method_note": "Text was extracted with poppler pdftotext 26.09.0 and processed in memory; no extracted text was written to the repository. File digests were computed with shasum -a 256 on the owner's copies."
+}

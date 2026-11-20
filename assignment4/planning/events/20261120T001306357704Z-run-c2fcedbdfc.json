@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": false,
+    "revision": "027e6fb38f142f241c51c558529d659083a61e90"
+  },
+  "id": "20261120T001306357704Z-run-c2fcedbdfc",
+  "kind": "run",
+  "previous": [
+    "20261120T001054953391Z-change-d2cc74c501"
+  ],
+  "recorded_at_utc": "2026-11-20T00:13:06.357704Z",
+  "run": {
+    "duration_seconds": 0.128,
+    "exit_code": 0,
+    "label": "M0 exit check T-GATE-02: trace and the two planning-file tests"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "051e517b7e1307e5fb202cf4ce5bf5229d45c44af9d5460a2894b3dd50aff48e",
+  "summary": "Run 'M0 exit check T-GATE-02: trace and the two planning-file tests' exited with status 0"
+}

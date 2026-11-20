@@ -1,0 +1,124 @@
+{
+  "schema": "a4-earlier-assignment-facts/1",
+  "recorded_at_utc": "2026-11-19T10:23:10Z",
+  "purpose": "The Assignment 4 planning records cite facts about Assignments 1 to 3. This file lists each cited fact with where it came from and how far it was checked, so that no record presents a remembered fact as a verified one.",
+  "status_vocabulary": {
+    "owner_notes": "Taken from the owner's project notes kept by the coding agent between sessions. Not re-verified in this work unit.",
+    "read_by_review_agent": "Read on 2026-11-19 by a read-only review agent in the earlier assignment's own files (README, reports, requirement register, evidence). Not re-verified by a second reader.",
+    "measured_in_this_session": "Computed in this work unit by a command or a script.",
+    "read_in_this_session": "Read by the coordinating agent on 2026-11-19 in the earlier assignment's own instruction file or decision records. Not re-verified by a second reader."
+  },
+  "facts": [
+    {
+      "id": "E-01",
+      "fact": "Assignment 1 was graded 81.25 of 100. One deduction (6.25) was for a dependency failure that stopped start-up; the other (12.5) was for a capability narrowed below the handout's description. The README had disclosed both design choices.",
+      "status": "owner_notes"
+    },
+    {
+      "id": "E-02",
+      "fact": "Assignments 2 and 3 were each submitted within one grace day after the due time.",
+      "status": "owner_notes"
+    },
+    {
+      "id": "E-03",
+      "fact": "The Assignment 3 handout allowed two grace days across all assignments, with a 30 percent penalty after them.",
+      "status": "read_by_review_agent"
+    },
+    {
+      "id": "E-04",
+      "fact": "The Assignment 3 final rubric audit closed with 270 of 436 requirement rows passed, 49 exceptions and 101 rows waiting on the owner.",
+      "status": "read_by_review_agent"
+    },
+    {
+      "id": "E-05",
+      "fact": "Assignment 3 froze its build for a fixed observation window before deployed acceptance; defects found afterwards were disclosed and not fixed.",
+      "status": "read_by_review_agent"
+    },
+    {
+      "id": "E-06",
+      "fact": "In Assignment 3, checks that waited on an owner account or key were recorded as not run.",
+      "status": "read_by_review_agent"
+    },
+    {
+      "id": "E-07",
+      "fact": "A whitespace word count of the earlier process logs gives 854 words (Assignment 1), 309 (Assignment 2) and 937 (Assignment 3).",
+      "status": "read_by_review_agent"
+    },
+    {
+      "id": "E-08",
+      "fact": "In Assignment 3 every record-only commit moved the pull-request head and cost a workflow run of 9 to 16 minutes; the suite ran three times inside one job; tests that depended on timing or on the network failed intermittently on the runner.",
+      "status": "owner_notes"
+    },
+    {
+      "id": "E-09",
+      "fact": "Root-level pull requests for Assignments 2 and 3 triggered the Assignment 1 workflow, which failed on known false positives of its history scan; they were merged as recorded owner exceptions.",
+      "status": "owner_notes"
+    },
+    {
+      "id": "E-10",
+      "fact": "In Assignment 2 a paid evaluation was rerun after prompts had changed, hours before the upload.",
+      "status": "owner_notes"
+    },
+    {
+      "id": "E-11",
+      "fact": "Earlier assignments used keys for the OpenAI Platform, Anthropic, Gemini and Tavily, and a ChatGPT sign-in. No NVIDIA key was ever configured.",
+      "status": "read_by_review_agent"
+    },
+    {
+      "id": "E-12",
+      "fact": "Assignment 1 was a chat agent with MCP tools; Assignment 2 a retrieval-augmented question-answering system with a supervisor and worker agents, a read-only SQL tool and a Firestore checkpointer; Assignment 3 a personal assistant on the Hermes platform with hybrid local and cloud routing, memory, scheduled jobs and an approval before sending mail. None used the A2A protocol, planning with verification and revision, or browser automation.",
+      "status": "read_by_review_agent"
+    },
+    {
+      "id": "E-13",
+      "fact": "The Assignment 4 instruction file shares 14 of 17 section headings and 38 lines with the Assignment 3 instruction file (counted by the consistency reviewer after trimming white space), and the Assignment 4 planning README shares 6 of 7 headings and 19 lines with the Assignment 3 planning README (counted by a verifier).",
+      "status": "measured_in_this_session"
+    },
+    {
+      "id": "E-14",
+      "fact": "During Assignment 3 the owner asked to keep only essential checks and to give priority to progress; during Assignment 2 the owner asked for the full process regardless of the date.",
+      "status": "owner_notes"
+    },
+    {
+      "id": "E-15",
+      "fact": "The cost section of the Assignment 3 performance report rested partly on assumptions and list prices; Assignment 1 confirmed one bill.",
+      "status": "read_by_review_agent"
+    },
+    {
+      "id": "E-16",
+      "fact": "For Assignment 3 the owner decided that attribution lines use an ASCII hyphen, with no substitution note.",
+      "status": "read_in_this_session"
+    },
+    {
+      "id": "E-17",
+      "fact": "In Assignment 3 the year, the time of day and the time zone of the due date were first recorded as agent assumptions, and later records settled them.",
+      "status": "read_in_this_session"
+    },
+    {
+      "id": "E-18",
+      "fact": "During Assignment 2 the owner rejected planning around grace days.",
+      "status": "owner_notes"
+    },
+    {
+      "id": "E-19",
+      "fact": "Each earlier assignment carried the development ledger script, its tests and the planning templates forward from the one before, with changes.",
+      "status": "read_in_this_session"
+    },
+    {
+      "id": "E-20",
+      "fact": "The earlier workflow consisted of a planning package, requirement traceability, numbered decision records and prompt records, an append-only event ledger with immutable evidence, a branch per milestone, and an independent acceptance pass.",
+      "status": "read_in_this_session"
+    },
+    {
+      "id": "E-21",
+      "fact": "Assignment 3 ran on the Hermes agent platform, deployed as a Cloud Run instance.",
+      "status": "read_in_this_session"
+    },
+    {
+      "id": "E-22",
+      "fact": "No earlier assignment used Cloud SQL or pgvector: Assignment 2 kept state in Firestore and a Chroma index, Assignment 3 in a Cloud Storage bucket.",
+      "status": "read_by_review_agent"
+    }
+  ],
+  "limits": "The earlier assignments' files stay outside this directory and are not part of the Assignment 4 submission. A fact with status owner_notes should be reconfirmed with the owner before a record depends on it."
+}

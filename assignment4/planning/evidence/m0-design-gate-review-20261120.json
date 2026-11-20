@@ -1,0 +1,291 @@
+{
+ "schema": "a4-review/1",
+ "recorded_at_utc": "2026-11-20T00:32:14Z",
+ "check": "T-OBJ-01",
+ "reviewer": "an independent model agent (Claude Opus 5.5) that wrote none of the design-gate record",
+ "given": [
+  "the handout",
+  "planning/evidence/m0-design-gate-20261119.md and .json",
+  "planning/evidence/m0-design-gate-addendum-20261120.md",
+  "planning/evidence/m0-assignment3-design-facts-20261119.json",
+  "planning/IMPLEMENTATION_PLAN.md Section 7 (other sections only to resolve references)",
+  "ADR 0003, 0004, 0005",
+  "the READMEs of Assignments 1, 2 and 3"
+ ],
+ "withheld": [
+  "planning/evidence/m0-concept-panel-20261119.json",
+  "every other planning file",
+  "workflow transcripts and scratch notes"
+ ],
+ "revision_reviewed": "027e6fb",
+ "verdict": {
+  "features": [
+   {
+    "feature": "Multi-step planning with self-correction",
+    "sample_urls": [
+     "https://github.com/langchain-ai/langgraph/blob/23961cff61a42b52525f3b20b4094d8d2fba1744/docs/docs/tutorials/plan-and-execute/plan-and-execute.ipynb",
+     "https://fareedkhan-dev.github.io/all-agentic-architectures/architectures/06_pev/",
+     "https://arxiv.org/abs/2305.16653",
+     "https://docs.crewai.com/en/concepts/planning",
+     "https://github.com/langchain-ai/langgraph/blob/23961cff61a42b52525f3b20b4094d8d2fba1744/docs/docs/tutorials/code_assistant/langgraph_code_assistant.ipynb",
+     "https://github.com/langchain-ai/langgraph/blob/23961cff61a42b52525f3b20b4094d8d2fba1744/docs/docs/tutorials/llm-compiler/LLMCompiler.ipynb",
+     "https://microsoft.github.io/autogen/stable/user-guide/agentchat-user-guide/magentic-one.html",
+     "https://developers.llamaindex.ai/python/examples/workflow/planning_workflow/",
+     "https://adk.dev/agents/workflow-agents/loop-agents/"
+    ],
+    "structural_difference_listed": true,
+    "note": "The record lists 9 neighbours, each with a URL and its own structural differences (JSON topics[planning].neighbours[].structural_differences). Nearest is the LangGraph plan-and-execute notebook (very close). Against it the record states differences in data and control flow, not wording. The notebook's steps are free-text strings, each run by a ReAct sub-agent; here they are typed closed-vocabulary steps. The notebook runs an LLM replanner after every step; here code checks postconditions and the replan runs only after a failed check, with an expected/observed record. The notebook has no final verification; here a separate verify-case node sits before decide. The notebook overwrites its plan; here plans are stored as versions with diffs. The notebook has no budget beyond recursion_limit; here an exhausted budget escalates. AdaPlanner and the PEV templates are named as prior art for the self-correction loop."
+   },
+   {
+    "feature": "Human-in-the-loop approval workflows",
+    "sample_urls": [
+     "https://invoicedataextraction.com/blog/langgraph-ap-workflow-hitl-approval",
+     "https://docs.langchain.com/oss/python/langgraph/interrupts",
+     "https://hackernoon.com/human-approval-is-a-protocol-not-a-button",
+     "https://github.com/langchain-ai/agents-from-scratch",
+     "https://docs.langchain.com/oss/python/langchain/human-in-the-loop",
+     "https://openai.github.io/openai-agents-python/human_in_the_loop/",
+     "https://adk.dev/tools-custom/confirmation/",
+     "https://docs.temporal.io/ai-cookbook/human-in-the-loop-python",
+     "https://docs.crewai.com/en/learn/human-in-the-loop"
+    ],
+    "structural_difference_listed": true,
+    "note": "The record lists 9 neighbours with URLs and differences. Nearest are the LangGraph accounts-payable HITL tutorial and the LangGraph Interrupts docs (both very close). The differences are in system shape and order of events. The effect is committed by a second, model-free service before the resume. The decision of record is a guarded relational row, not the resume payload. The packet is rendered from the ledger and bound to a hash. No edge leads to payment automatically. Enforcement is by database roles. The record does not say that a model-free approver bound to a content hash already existed in Assignment 3's broker (E3-01 to E3-05); only the addendum names that as a lesson."
+   },
+   {
+    "feature": "Agentic RAG with iterative retrieval",
+    "sample_urls": [
+     "https://docs.langchain.com/oss/python/langgraph/agentic-rag",
+     "https://github.com/google-gemini/gemini-fullstack-langgraph-quickstart",
+     "https://github.com/langchain-ai/langgraph/tree/main/examples/rag",
+     "https://www.c-sharpcorner.com/article/citation-grounding-for-compliance-heavy-industries-using-langgraph/",
+     "https://python.useinstructor.com/examples/exact_citations",
+     "https://developers.openai.com/cookbook/examples/partners/temporal_agents_with_knowledge_graphs/temporal_agents",
+     "https://neo4j.com/blog/developer/agentic-graphrag-for-commercial-contracts/",
+     "https://developers.llamaindex.ai/python/examples/query_engine/sub_question_query_engine/",
+     "https://codelabs.developers.google.com/codelabs/build-and-deploy-a-langchain-app-on-cloud-run"
+    ],
+    "structural_difference_listed": true,
+    "note": "The record lists 9 neighbours with URLs and differences. Nearest are the official LangGraph agentic RAG tutorial, the Self-RAG/CRAG/Adaptive RAG notebooks and the Gemini research quickstart. State: typed case state and evidence needs, against a message list. Grading: coverage of each need, against one binary relevance bit. Between rounds: structural registry actions, against rewriting the question. Exit: an explicit stop, a round budget and a logged gap decision. Citations: a fail-closed code verifier checks span, version hash, in-force date and supersession, against unchecked citation markers or a yes/no grounding call. Data: a versioned contract corpus with a registry. The record admits that the handout prescribes the loop skeleton."
+   },
+   {
+    "feature": "Long-term memory with cross-session persistence",
+    "sample_urls": [
+     "https://github.com/langchain-ai/agents-from-scratch",
+     "https://dev.to/koushik744/ledgermind-5f6e",
+     "https://docs.langchain.com/oss/python/langgraph/add-memory",
+     "https://www.deeplearning.ai/short-courses/long-term-agentic-memory-with-langgraph/",
+     "https://www.getzep.com/blog/defending-agent-memory-poisoning/",
+     "https://langchain-ai.github.io/langmem/",
+     "https://adk.dev/sessions/memory/",
+     "https://developers.openai.com/cookbook/examples/agents_sdk/context_personalization",
+     "https://docs.mem0.ai/core-concepts/memory-operations/add"
+    ],
+    "structural_difference_listed": true,
+    "note": "The record lists 9 neighbours with URLs and differences, and names more in prose. Nearest are agents-from-scratch, the LangGraph memory docs and Store, and LedgerMind. Write authority: only a recorded approval or a ledger event, with code writing the row, against a model, a tool or a keyword. Record shape: typed rows with provenance, a trust level and supersession, against a free-text profile or key-value JSON. Counterparty claims sit in a separate unverified table that the planner cannot read. The project has its own relational schema with role grants. Recall puts fact ids into typed plan steps instead of pasting prose into a prompt. ADR 0005 named no memory sample; the record adds them."
+   },
+   {
+    "feature": "Multi-agent collaboration via A2A protocol",
+    "sample_urls": [
+     "https://codelabs.developers.google.com/intro-a2a-purchasing-concierge",
+     "https://github.com/a2aproject/a2a-samples/tree/main/samples/python/agents/langgraph",
+     "https://github.com/a2aproject/a2a-samples/tree/main/samples/python/agents/a2a_mcp",
+     "https://github.com/a2aproject/a2a-samples/tree/main/samples/python/hosts/multiagent",
+     "https://github.com/a2aproject/a2a-samples/tree/main/samples/python/agents/adk_expense_reimbursement",
+     "https://github.com/a2aproject/a2a-samples/tree/main/samples/python/agents/multitenancy",
+     "https://github.com/a2aproject/a2a-samples/tree/main/samples/python/agents/adk_cloud_run",
+     "https://github.com/a2aproject/a2a-samples/tree/main/samples/python/agents/headless_agent_auth",
+     "https://adk.dev/a2a/quickstart-exposing/"
+    ],
+    "structural_difference_listed": true,
+    "note": "The record lists 9 neighbours with URLs and differences. Nearest are the purchasing-concierge codelab and the a2a-samples LangGraph currency agent (both very close). The record says plainly that the protocol surface and the two-organization topology are the samples' own, so the differences lie in the application layer. The send is a typed plan step with the vendor chosen by code, with no LLM send_task tool and no roster in a prompt. input-required is answered by code from the ledger, not by a human or an LLM. Remote ids are persisted on the client and recovered by GetTask. Per-vendor tokens are bound to owner-scoped tasks. Vendors include adversarial personas, and inbound frames and the Agent Card are read into closed types. No A2A party can pay."
+   }
+  ],
+  "adr_0005_samples": [
+   {
+    "sample": "LangGraph plan-and-execute notebook",
+    "found": true,
+    "where": "Record, Multi-step planning: 'LangGraph Plan-and-Execute tutorial' (very close), https://github.com/langchain-ai/langgraph/blob/23961cff61a42b52525f3b20b4094d8d2fba1744/docs/docs/tutorials/plan-and-execute/plan-and-execute.ipynb, with 7 structural differences in the JSON. Also addendum Section 1, row 1."
+   },
+   {
+    "sample": "LangGraph retrieval notebooks",
+    "found": true,
+    "where": "Record, Agentic RAG: 'LangGraph Self-RAG, Corrective RAG (CRAG) and Adaptive RAG example notebooks' (close), https://github.com/langchain-ai/langgraph/tree/main/examples/rag, with 5 structural differences, plus the agentic RAG tutorial at https://docs.langchain.com/oss/python/langgraph/agentic-rag (6 differences). Also addendum Section 1, row 2. The notebooks URL is not pinned to a commit."
+   },
+   {
+    "sample": "A2A purchasing-concierge codelab",
+    "found": true,
+    "where": "Record, A2A (very close, 8 differences) and application domain (related, 6 differences): https://codelabs.developers.google.com/intro-a2a-purchasing-concierge. Also addendum Section 1, row 3."
+   },
+   {
+    "sample": "A2A expense sample",
+    "found": true,
+    "where": "Record, A2A (close, 4 differences) and application domain (related, 5 differences): https://github.com/a2aproject/a2a-samples/tree/main/samples/python/agents/adk_expense_reimbursement. Also addendum Section 1, row 4."
+   }
+  ],
+  "axes_table": {
+   "spans_assignments_1_to_3": true,
+   "shared_values": [
+    {
+     "axis": "Cloud provider and compute product (Google Cloud Run)",
+     "lesson_named": true,
+     "where": "Addendum Section 3, row 1: 'Deployment discipline ...'. The record's source cell also calls it the permitted 'deployment discipline'. The citation E3-69 does not support the lesson's content, and its uptime-check part comes from A2, not A3."
+    },
+    {
+     "axis": "Human approval before a consequential action",
+     "lesson_named": true,
+     "where": "Addendum Section 3, row 2: 'Keep the effect away from the model and bind the approval to the content (E3-01 to E3-06)', plus what changes. The record's source cell calls it a 'safety pattern'."
+    },
+    {
+     "axis": "Long-term memory",
+     "lesson_named": true,
+     "where": "Addendum Section 3, row 3: 'Memory must survive a redeploy and untrusted text must not become memory (E3-15, E3-25, E3-26)'. The record's source cell calls it 'memory shape'."
+    },
+    {
+     "axis": "Scheduled or background work",
+     "lesson_named": true,
+     "where": "Addendum Section 3, row 4: 'Scheduled work runs without a model reading untrusted input (E3-55, E3-73)'. Nothing shows the A4 tick keeps this lesson."
+    },
+    {
+     "axis": "Development process, tooling and process documents",
+     "lesson_named": true,
+     "where": "Addendum Section 3, row 5: requirement traceability, decision records and an append-only ledger. The tooling was written new (ADR 0002), and the process files are kept out of the archive (ADR 0016/0018, outside the packet)."
+    }
+   ],
+   "note": "The table (record md 'Axes against Assignments 1 to 3'; JSON skeptic.axes_versus_earlier_assignments) has 19 axes with columns for A1, A2, A3 and the A4 plan, so it spans A1 to A3. It marks five axes as not different from A3, and addendum Section 3 names the lesson and what changes for each, so the criterion holds. Weaknesses that do not fail the criterion: (a) The A3 column comes only from m0-earlier-assignment-facts-20261119.json, which is outside the packet, and was never refreshed from the E3 facts. Many A3 cells read 'not recorded' for things E3-01 to E3-79 record: approval mechanism and surface, memory writer, user channel, tools, guardrails and evaluation. With those facts every 'different' verdict still holds. (b) Refreshed with the E3 facts, two axes contain values A4 shares with A3 and have no named lesson. Safety mechanism: redaction (E3-51), a bearer-key ingress check (E3-52), rate limits (E3-38) and text cleaning (E3-46). Evaluation method: a sealed, hash-checked held-out suite (E3-78). I judged these partial overlaps inside axes whose overall values differ, not shared axis values. (c) The A1 and A2 columns are mostly 'Not recorded' although the A1 and A2 READMEs state the facts. Both used LangGraph StateGraph and ordinary Cloud Run services, which A4 shares; A2 also had Secret Manager, an uptime check, rate limits and sealed held-out suites. (d) The Cloud Run lesson cites E3-69 for content that E3-69 does not state."
+  },
+  "complexity_measures": [
+   {
+    "measure": "Deployed services with their own identity",
+    "assignment_3_value": "1: one Cloud Run instance running 7 long-running processes in one container (E3-69, E3-70, E3-71). The facts file states it as '7 long-running processes in 1 container on 1 Cloud Run instance'.",
+    "assignment_4_planned": "3: desk, gate and counterparty, each a Cloud Run service with its own service account and database role. Plan Section 5: three services and the roles desk_rw, gate_rw, vendor_rw. Section 9: 'three Cloud Run services' and 'Each service account reads only its own secrets'.",
+    "planned_at_least_assignment_3": true,
+    "note": "Verified against E3-69 to E3-71 and plan Sections 5 and 9. ADR 0005 agrees; ADR 0014 is outside the packet. The facts file names this measure 'services in the deployed topology' and counts processes, while the addendum counts identities. By processes (7) or components (10), A3 would exceed A4's 3. The unit is defensible, since the seven A3 processes shared one container and one identity, but nothing records why it was chosen. ADR 0017 item 8c, which defines the measures, is outside the packet."
+   },
+   {
+    "measure": "Agents with their own model loop",
+    "assignment_3_value": "1: the Hermes gateway and its model (E3-72). The routing proxy has no model loop (E3-74). The facts file marks the count 'inferred'.",
+    "assignment_4_planned": "2 with A2A (desk, and the vendor agents of counterparty); 1 if A2A is cut. Sources: plan Section 4.5 ('two separately deployed processes with an Agent Card each', 'the persona's model writes the content of its answers'), Section 5, and the ADR 0004 fallback ('a plain authenticated service').",
+    "planned_at_least_assignment_3": true,
+    "note": "Verified. If A2A is cut, A4 equals A3 (1 = 1) with no margin. The addendum leaves out the facts file's 'inferred' caveat."
+   },
+   {
+    "measure": "Guardrail layers with a test that fails when the guard is removed",
+    "assignment_3_value": "3 (facts file complexity_measures): the security-baseline mutation table, plus two one-time mutation runs on the run-now endpoint and the router admin gate.",
+    "assignment_4_planned": "10. Plan Section 6: 'Each guardrail is a module with a removal test'. The table lists payment boundary, closed-type allowlist, tool policy, redaction, ingress, upload validation, monotonic safety rule, retrieval authority, outbound filter and memory writes.",
+    "planned_at_least_assignment_3": true,
+    "note": "Verified against plan Section 6; ADR 0008 is outside the packet. Every removal test is planned to be complete only in M9. If A2A is cut, the outbound filter keeps a surface only through the plain vendor service, and the count still stays well above 3."
+   },
+   {
+    "measure": "Distinct tasks in the evaluation result of record",
+    "assignment_3_value": "123: 26 grader tasks (E3-76) and a sealed held-out suite of 97 (E3-78). The A3 README confirms the 26 grader tasks and a sealed suite.",
+    "assignment_4_planned": "150: 120 sealed test tasks (10 per class) and 30 sealed two-session sequences, three passes each. Plan Section 7: 'the task count of the complexity floor (120 plus 30 distinct tasks against Assignment 3's 123, ADR 0017, items 8c and 13)'.",
+    "planned_at_least_assignment_3": true,
+    "note": "Verified against plan Section 7. The development set (120) and the 30 development sequences are not counted, which is conservative."
+   }
+  ],
+  "tutorial_follow": [
+   {
+    "feature": "Multi-step planning with self-correction",
+    "verdict": "no",
+    "reason": "Plan 4.1 keeps the plan-and-execute loop but changes its data and control flow, and each change has an exit check. The plan is a discriminated union over six named action kinds with ledger-id arguments, not a list of strings. A deterministic dispatcher runs the steps, and a successful ledger step makes no model call. Postconditions come from a closed predicate catalogue evaluated in code, and no model judges a step. The replan node runs only on a recorded mismatch (step, predicate, expected, observed, source) and returns a numbered revision with completed steps frozen. Decide is reachable only through a verify node whose invariants are independent of the postconditions. Completed steps are checked again after a vendor wait, and an exhausted budget parks the case with no decision. Exit checks cover each property: the structural edge test, no model call, no replan without a mismatch, decide only through verify, budget parking, the world-change mismatch, and plan diversity of at least 8 distinct first-plan sequences with none above 25 percent, plus a no-replan ablation. The predicate catalogue and the invariants are not yet enumerated, but the mechanism is concrete enough to build and check."
+   },
+   {
+    "feature": "Human-in-the-loop approval workflows",
+    "verdict": "no",
+    "reason": "The interrupt()/Command(resume=...) loop is the pattern the handout itself calls canonical. Plan 4.2 and Section 5 move the effect out of the graph into gate, a separately deployed service that runs no model. In one transaction gate makes a guarded pending-to-decided update, inserts the decision, inserts the payment under a unique key, and inserts the outbox row. desk_rw is denied the payment insert. The resume carries only the request id, and the next node routes on the decision row. The request row is written insert-if-absent in its own node. The packet is rendered from the ledger and bound to a hash, the ceiling is recomputed, and the requester is refused. There is no auto-pay route. Concrete exit checks cover these: permission denied, a forged resume pays nothing, a crash or double submit gives exactly one payment, the payload holds only the id and the hash, and a lower amount above the ceiling is refused. This does not follow a framework example. Its core, a model-free approver bound to a content hash, is Assignment 3's broker pattern (E3-01 to E3-05), carried as a permitted safety lesson and made durable, transactional and enforced by grants."
+   },
+   {
+    "feature": "Agentic RAG with iterative retrieval",
+    "verdict": "no",
+    "reason": "The decide-fetch-evaluate-refetch skeleton is what the handout prescribes and what the LangGraph agentic RAG tutorial shows. Plan 4.3 changes what is evaluated and by whom. Code computes typed evidence needs from the exception codes and invoice facts, and code computes the gap list. A need counts as covered only through a fail-closed code verifier: the span is verbatim in the stored chunk, the hash matches the manifest, the clause is in force on the invoice date, and nothing supersedes it. No relevance grader exists. Second rounds follow typed registry pointers, not rewritten queries. Actions are a closed type, one per round, with a round budget and one stored row per round. The knowledge base has its own schema, and the registry stays at document level. Exit checks: the stub-model gap and stop test, a registry pointer on every multi-hop second round, the one-character mutation, no unregistered citation, and the one-shot ablation. The remaining risk is the opposite one: code may be seen as deciding too much."
+   },
+   {
+    "feature": "Long-term memory with cross-session persistence",
+    "verdict": "no",
+    "reason": "The outline (three record kinds, recall before planning, a two-session proof, writes after a human decision) is standard. Plan 4.4 changes the write path and the data shape. Trusted rows are inserted only by gate, inside the controller's decision transaction, with a non-null reference to the decision or ledger event. desk_rw can only read the trusted tables and insert unverified claims. The proposed memory change is inside the packet hash. Supersession is deterministic, and a claim never supersedes a fact. Precedents are filtered by structured keys and handed to the planner as typed references, re-checked against the registry. Preferences are typed settings or values computed from decisions. The project uses its own relational schema, not the framework Store. Exit checks: grant denial, constraint refusal, refusal on a hash mismatch, the 'pre-approved' injection, a Compose down-and-up plus a new revision, and the no-memory ablation. No neighbour has this model-free, grant-enforced write path."
+   },
+   {
+    "feature": "Multi-agent collaboration via A2A protocol",
+    "verdict": "no",
+    "reason": "The record states plainly that the protocol surface (Agent Card, SendMessage, input-required, artifact, GetTask, cancel, database task store) and the two-organization topology match the official samples. Plan 4.5 changes the application layer around the protocol. The send is a typed plan step, and code picks the vendor against an allowlist, with no model send tool and no roster in a prompt. Code answers input-required from ledger facts with no model call. Message and context ids are written in the intent transaction before the send. A restart recovers by GetTask with no second send, and a resend reuses the message id. Vendor tokens are bound to the call-context user, so the SDK's owner scoping keeps vendors apart. The migration role creates the task-store table. Persona tools read only the bound vendor's records, and inbound frames and the Agent Card are read into closed types. Each property has an exit check: wire capture, restart recovery, the same message id, cross-vendor refusal, no DDL right, and no model tool that can send. The remaining risk is presentation: the storyboard leaves most of these moments out of the video."
+   }
+  ],
+  "assignment_3_continuation": {
+   "verdict": "no",
+   "reason": "Read literally, the application is new. It is a company's accounts-payable exception desk for a clerk, a controller and an auditor, with adversarial vendor agents, not a personal assistant for one owner. It is built on LangGraph and the a2a-sdk, not Hermes. It has three services with per-role database grants and one Cloud SQL ledger, not one Cloud Run instance with seven processes and Cloud Storage snapshots. Its interfaces are a case queue, phone-width approval forms and A2A, not Telegram and a web chat. Its tools are typed ledger operations, not mail, calendar, search and weather. Three of its five features (planning, RAG, A2A) have no counterpart in A3, and A3's headline hybrid routing is not claimed. Plan Section 3 and ADR 0003 exclude A3's platform, channels and code. What carries over is what the handout allows ('memory shape, safety patterns, deployment discipline'): a model-free approver bound to a content hash (A3's broker, E3-01 to E3-05), memory that survives a redeploy, Cloud Run discipline and scheduled work. Addendum Section 3 names each of these with what changes. The cap would not apply. The originality argument must still credit the A3 broker pattern rather than present it as new against the tutorials (see problems)."
+  },
+  "passes": true,
+  "problems": [
+   "[medium] m0-design-gate-20261119.md, 'Axes against Assignments 1 to 3' (and JSON skeptic.axes_versus_earlier_assignments). The A3 column comes 'only from m0-earlier-assignment-facts-20261119.json', which is not in the reviewer packet. It was never refreshed from m0-assignment3-design-facts-20261119.json, recorded 31 minutes earlier (19:27:33Z against 19:58:46Z). A3 cells still read 'not recorded' for facts that E3-01 to E3-79 record: 'Mechanism, surface, approver identity and what carried out the action afterwards: not recorded'; 'The user-facing channel and the approval surface: not recorded'; 'Other guardrails: not recorded'; Evaluation method 'Not recorded'; tools; memory writer; scheduled-job purpose. The A3 README's first paragraph also names Telegram and a public web chat page. The addendum adds lessons but leaves the table unchanged. The 'different' verdicts still hold on the E3 facts, but the table is stale evidence.",
+   "[medium] m0-design-gate-addendum-20261120.md Section 3 ('The axes table of the record marks five axes ...'). No lesson is named for values A4 shares with A3 inside two axes marked different. Safety mechanism: secret redaction (E3-51) against plan Section 6 'Redaction'; a bearer-key ingress check (E3-52) and an endpoint rate limit (E3-38) against the 'Ingress' layer; text cleaning (E3-46) against zero-width removal in 'Upload validation'. Evaluation method: a sealed suite whose hash was checked before each run (E3-78) against 'sealed test 120' (plan Section 7). I treated these as partial overlaps, so criterion 3 still holds. A 'Relation to Assignment 3' table built from the record would leave them out.",
+   "[medium] m0-design-gate-20261119.md, 'The case a skeptical grader could make', continuation row 1, 'What defeats it': 'The A4 agent has no money action at all: the controller's click, in a service that runs no model, is what commits the payment.' The HITL 'Nearest' paragraph likewise rests originality on 'a service with no model that owns both the decision and the effect ... bound by a hash'. A3 already had these properties: 'The model never sends' (E3-01); the approval runs 'with no model in the loop' (E3-04); a separate broker process owns pending requests, approval records and the send (E3-05); the approval is bound to a SHA-256 of the content (E3-03). The A3 README section 'Send-approval controls' confirms this. Addendum Section 3 row 2 names it as a lesson, but the record's distinction is false against the facts. The HITL originality argument must rest on what changed: a durable decision row committed with the payment and outbox in one transaction, database grants, a separately deployed service, a web form, four outcomes, a recomputed ceiling, and a requester who cannot approve. The slides' HITL prior-art row should credit A3's broker.",
+   "[low-medium] Addendum Section 3, row 'Cloud provider and compute product'. The lesson 'a revision identified by build, health endpoints, logging and an uptime check (E3-69)' cites E3-69, which says only 'one Google Cloud Run instance (not a service), csci599-a3 in us-west2, with 1 vCPU and 2 GiB'. The A3 README supports a buildId on /health and Cloud Logging but mentions no uptime check. The uptime check on /health is in the A2 README (step 8). The lesson is mis-cited and partly credited to the wrong assignment.",
+   "[low-medium] Record axes table, A1 and A2 columns: mostly 'Not recorded'. The 'Runtime platform and framework' cell says 'The frameworks of A1 and A2 are not recorded, so whether A2 also used LangGraph is unknown'. The A1 README says 'Agent: a LangGraph StateGraph', with an InMemorySaver checkpointer, OpenAI gpt-5.6-sol and a Cloud Run service. The A2 README says 'built as a LangGraph multi-agent system', with three-provider routing and fallback, Firestore, Secret Manager, rate limits, a cost cap, an uptime check, RAGAS and sealed held-out suites. So A4 shares its framework and compute product (ordinary Cloud Run services) with A1 and A2, and 'three ordinary Cloud Run services, not the instances resource' is a difference from A3 only. Not a cap issue, but the comparison with A1 and A2 is thin and partly wrong by omission.",
+   "[medium] Addendum Section 2, row 1 ('Deployed services with their own identity | 1'). The facts file's measure is 'services in the deployed topology', with the value '7 long-running processes in 1 container on 1 Cloud Run instance' and 10 components in its basis. The addendum is transparent about the seven processes, and one identity is defensible. But by process or component count, A3 (7 or 10) exceeds A4's planned 3, and nothing records why identity is the unit. ADR 0017 item 8c, which defines the measures, is outside the packet.",
+   "[low-medium] Addendum Section 2: 'The count of claimed features is not compared'. The facts file lists 'claimed advanced features: 6' (floor 4) as a complexity measure. A4 claims 5 (floor 3), or 4 if A2A is cut (ADR 0004). A3 also had more external integrations: Gmail, Calendar, Tavily, Open-Meteo, Telegram, and Ollama over Tailscale. A grader reading 'equal to or greater than Assignment 3' may count these. They are not addendum measures, so criterion 4 still holds.",
+   "[low] Addendum Section 2, row 2. A3 = 1 is shown without the facts file's caveat (confidence 'inferred'; 'No record states this count directly'). If A2A is cut, A4 equals A3 (1 = 1) with no margin.",
+   "[medium] Addendum Section 2: values are 'planned, under the option the owner chooses in ADR 0019', and 'If the owner chooses option C ..., the fallback application, these values are planned again'. ADR 0003 names the fallback (incident responder C03, 'weaker originality: ... a graph close to framework tutorials') and recommends it 'if fewer than about 17 working days remain'. With the due time of 2026-12-10 23:59 PT, 15 weekdays remain from 2026-11-20. The record and addendum cover only the accounts-payable desk. A T-OBJ-01 pass here does not cover option C, which would need its own design gate.",
+   "[medium] Record, storyboard version 2, 'Left out to fit the time'. It drops most of the distinctive moments the skeptic said the video needs. A2A: 'GetTask recovery after a restart with no second send, ..., refusal of an unknown or unauthenticated peer, one vendor's token failing on another vendor's task, the stubborn and hostile personas'. The record itself warns that 'card fetch, input-required, answer, artifact' on its own 'is tutorial step 7'. HITL: no beat shows the forged resume that pays nothing, and the requester refusal is left out. Planning: budget parking and the world-change mismatch are left out. RAG: the one-character rejection is left out. Memory: the 'pre-approved' refusal is left out. The design is not a tutorial-follow, but graders grade from the video, and beat 4 (A2A) is close to the codelab sequence plus 'model calls 0'.",
+   "[medium] IMPLEMENTATION_PLAN.md Section 4.3: 'code stops the loop when the list is empty or the round budget is spent'. The ADR 0017 exit check says 'with the model replaced by a test double that only assigns sections to needs, the gap list and the stop decision are correct'. This proves distance from the tutorial, but a literal grader may set it against the handout's 'the agent ... decides whether to fetch again'. This is a Technical Implementation risk, not tutorial-follow. The plan should state and show where the model chooses to fetch again or stop.",
+   "[low-medium] IMPLEMENTATION_PLAN.md Section 4.5: 'Each persona's input-required condition is a rule in counterparty code' and 'the desk answers input-required by code from ledger facts'. Storyboard beat 4 says 'Desk answers by code ..., with no model call'. Only the vendor's answer content comes from a model. A strict grader may question whether 'two or more agents ... coordinate on a shared task'. The beat should show the desk planner choosing the dispute and the vendor model working from its own records.",
+   "[low] Addendum Section 1, purchasing-concierge row. The column 'Structural difference stated in the record' includes 'write-before-send with message-id deduplication'. The record states write-before-send and recovery by GetTask with no resend, but not deduplication, which appears only in plan Section 4.5. The expense-sample row ('commit in one transaction ... bound to a packet hash') uses HITL-topic differences that the record does not state against that sample.",
+   "[low] Addendum Section 3, row 'Scheduled or background work'. The lesson is 'Scheduled work runs without a model reading untrusted input (E3-55, E3-73)', but the A4 tick 'advances open vendor tasks', after which the case reads the vendor's reply through the tool-less reader, which is a model. Plan Section 5 and ADR 0005 item 6 ('A scheduler request ticks open vendor tasks') do not say whether that call runs in the tick request, so nothing shows the lesson is kept.",
+   "[low] Record, Method: 'Pages were read through a fetch tool that returns a model-written digest of each page, not its raw text'. The researchers' limits add 'Purchasing concierge: the seller-agent source files in the starter repo were not opened' and 'In the adk_expense_reimbursement code I read, the client-side handling of the filled form was not shown'. Claims about the samples (protocol versions, create_table defaults, cancel support) are therefore second-hand. The Method's 'Queries named only public technique names' is contradicted by the A2A limit 'Two search queries used domain words (invoice dispute, accounts payable ...)'. I could check no URL (no network).",
+   "[low] Record, retrieval neighbour 'LangGraph Self-RAG, Corrective RAG (CRAG) and Adaptive RAG example notebooks'. The URL https://github.com/langchain-ai/langgraph/tree/main/examples/rag is not pinned, although the record calls these notebooks 'archived'. The plan-and-execute link is pinned at commit 23961cf; this one may stop resolving.",
+   "[low] ADR 0004, claim table: 'pending approvals survive restart and redeploy' is still given as a reason for memory, which the record's disposition (item 4f) and plan Section 4.4 drop. ADR 0005 seam step 1 ('writes an approval request row with the packet hash, then calls interrupt()') is the version that ADR 0017 item 2a and plan Section 5 correct. Both records are immutable, so a reader of the decision records alone sees the superseded design.",
+   "[low] IMPLEMENTATION_PLAN.md Section 10, demo-video row. The Plan column says 'the rehearsal gate counts full storyboard runs ..., 19 of 20 headless runs'. The Gate column ('M10: each beat passes 19 of 20 headless runs') and ADR 0004 rule 3 still count per beat. The record's checker flagged this; it is only half fixed.",
+   "[low] Record axes row 'Planning with verification and revision' gives A3 as 'Not used (E-12)'. E3-43 records Hermes' 'todo' toolset left on in A3. That is not planning with verification, but the cell overstates what the facts show.",
+   "[low] The JSON record cites E-numbered facts but never names their file. The md names m0-earlier-assignment-facts-20261119.json, which is outside the packet, so those sources could not be checked here. The A3 cells that state facts (Hermes, Cloud Run instance, Cloud Storage bucket, approval before mail, memory, scheduled jobs, hybrid routing) agree with the E3 file and the A3 README."
+  ],
+  "files_read": [
+   "<handout copy>/Assignment_4_Description.layout.txt",
+   "assignment4/planning/evidence/m0-design-gate-20261119.md",
+   "assignment4/planning/evidence/m0-design-gate-20261119.json",
+   "assignment4/planning/evidence/m0-design-gate-addendum-20261120.md",
+   "assignment4/planning/evidence/m0-assignment3-design-facts-20261119.json",
+   "assignment4/planning/IMPLEMENTATION_PLAN.md (Section 7; Sections 3, 4.1-4.5, 5, 6, 8, 9 and 10, because the record and the addendum cite them)",
+   "assignment4/planning/decisions/0003-application-accounts-payable-exception-desk.md",
+   "assignment4/planning/decisions/0004-claimed-advanced-features-and-the-claim-rule.md",
+   "assignment4/planning/decisions/0005-architecture-services-frameworks-and-boundaries.md",
+   "assignment1/README.md",
+   "assignment2/README.md",
+   "assignment3/README.md (lines 1-110, 437-486 and 2348-2572, plus targeted searches)"
+  ],
+  "summary": "T-OBJ-01 passes. (1) For each of the 5 features the record lists 9 public neighbours, each with a URL and stated differences in system shape, data or control flow. (2) All four ADR 0005 samples are there with URLs and differences: the plan-and-execute notebook pinned at commit 23961cf, the examples/rag notebooks with the agentic RAG tutorial, the purchasing-concierge codelab and adk_expense_reimbursement. (3) The axes table covers A1, A2 and A3 over 19 axes. It marks 5 axes as shared with A3, and addendum Section 3 names a lesson for each. (4) The four addendum measures check out against the facts file and plan Sections 5, 6, 7 and 9: services 1 vs 3, agents 1 vs 2 (1 if A2A is cut), guardrail layers with removal tests 3 vs 10, distinct tasks 123 vs 150. (5) No feature is a tutorial-follow: each standard loop is changed by concrete mechanisms with exit checks. The application is not an extension, rebadge or continuation of A3. Main problems (20 listed): (a) the axes table's A3 column predates the E3 facts and was never refreshed. (b) Read with those facts, the Safety and Evaluation axes share some values with A3 and have no named lesson. (c) The record's HITL originality claim and the skeptic's continuation defence rest on properties A3 already had (the model never sends, a model-free approver, SHA-256-bound approval). Only the addendum credits this. (d) Measure 1 counts identities where the facts file counts 7 processes. (e) The whole result assumes ADR 0019 does not choose the fallback application; about 15 weekdays remain, under ADR 0003's 17-day threshold. (f) The storyboard drops most of the distinctive A2A and HITL moments. Limits: I used no network, so no URL was checked. ADRs 0002, 0008, 0014, 0016 to 0019 and the E-numbered facts file are outside the packet. While I read files in those directories, the harness attached the AGENTS.md files of assignments 1 to 4 as context; I did not open them and none of my findings rests on them. Nothing was written or changed."
+ },
+ "coordinator_dispositions": [
+  {
+   "problems": "Retrieval: plan Section 4.3 said code stops the loop when the gap list is empty, against the handout's 'the agent ... decides whether to fetch again'",
+   "disposition": "fixed now: plan Section 4.3 gives the stop decision to the model from the gap list code computes; code enforces only the round budget, and a stop with an uncovered need parks the case; T-RAG-01 and T-RAG-07 changed with it (ADR 0017 item 3b already gave the model the next action)"
+  },
+  {
+   "problems": "A2A: a strict grader may ask whether two agents coordinate when the desk answers input-required by code",
+   "disposition": "fixed now: plan Section 4.5 states that both agents act with their own model on the shared task; T-A2A-01 already requires a counterparty model call, a desk planner call and a desk reader call per task"
+  },
+  {
+   "problems": "Plan Section 10, demo-video row: the gate column still counted per beat while the plan column counts full runs",
+   "disposition": "fixed now: the gate column counts 19 of 20 full storyboard runs (ADR 0017 item 7g)"
+  },
+  {
+   "problems": "The axes table of the record predates the Assignment 3 facts and reads 'not recorded' where facts exist; Assignments 1 and 2 used LangGraph according to their READMEs; the safety and evaluation axes share some values with Assignment 3 without a named lesson",
+   "disposition": "carried to the 'Relation to Assignment 3' table of the README and slides (ADR 0017 item 7c, checks T-OBJ-20 and T-OBJ-21): that table is built from the facts files and the earlier READMEs, names a lesson for every shared value, and states that LangGraph was also used in Assignments 1 and 2; the immutable record is not edited"
+  },
+  {
+   "problems": "The record's HITL originality paragraph and the skeptic's defence rest on properties Assignment 3 already had (a model-free approver bound to a content hash)",
+   "disposition": "already decided: ADR 0017 item 8a and the addendum present the gate as the Assignment 3 lesson generalized; deliverables follow item 8a, not the record's paragraph"
+  },
+  {
+   "problems": "Measure 1 counts service identities where the facts file counts seven processes; claimed features and external integrations are not compared; measure 2 is inferred for Assignment 3 and equal if A2A is cut",
+   "disposition": "kept as decided in ADR 0017 item 8c, with the reviewer's point recorded: the README states the counting basis of each measure when it reports the complexity floor (check T-OBJ-03)"
+  },
+  {
+   "problems": "The result assumes the owner does not choose option C of ADR 0019",
+   "disposition": "acknowledged: if the owner chooses C, T-OBJ-01 is run again on a new design-gate record for the fallback"
+  },
+  {
+   "problems": "Storyboard version 2 leaves out most distinctive A2A and memory moments; the addendum's purchasing-concierge row cites deduplication that only plan Section 4.5 states; minor citation and pinning points",
+   "disposition": "carried to the storyboard revisions from M6 on and the M10 rehearsal (checks T-VID-14, T-GATE-82); the evidence files stay as recorded"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "2b36921400df74a1ae7eeaee45f85f291f2cba2d"
+  },
+  "id": "20261119T172508144730Z-change-db976e5e70",
+  "kind": "change",
+  "previous": [
+    "20261119T172508041555Z-run-e6e4677762"
+  ],
+  "recorded_at_utc": "2026-11-19T17:25:08.144730Z",
+  "schema": "a4-ledger/1",
+  "seal": "e22f8f37497ecc7a5e40a63cd3c304aa50c01346801900812044ab2106e23cf0",
+  "summary": "ASCII rule exempts one attribution line (ADR 0010, option A); gitleaks 8.30.1 configuration mirrors the 15 ledger patterns and a test feeds one synthetic sample per pattern to both"
+}

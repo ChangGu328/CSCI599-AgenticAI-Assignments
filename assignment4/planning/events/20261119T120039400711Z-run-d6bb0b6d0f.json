@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120039400711Z-run-d6bb0b6d0f",
+  "kind": "run",
+  "previous": [
+    "20261119T120039197647Z-run-d34fc56595"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:39.400711Z",
+  "run": {
+    "duration_seconds": 0.127,
+    "exit_code": 0,
+    "label": "ruff lint"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "ca323687611b585edbf6cc67791efa25b9ebb2deb32e651a52b8550b21367229",
+  "summary": "Run 'ruff lint' exited with status 0"
+}

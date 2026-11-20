@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-a1-scan-baseline-comparison-20261120.json",
+      "sha256": "bd19b92b2d459b8bf38593c35ca64c5958ec1253673bf58bdc259332bf5b04b7"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "ea8100ef9a6c3f964996afc9894b21f87d3a52cb"
+  },
+  "id": "20261120T062549442700Z-note-f767b966c6",
+  "kind": "note",
+  "previous": [
+    "20261120T062031305194Z-milestone-ae1ef5819a"
+  ],
+  "recorded_at_utc": "2026-11-20T06:25:49.442700Z",
+  "schema": "a4-ledger/1",
+  "seal": "259a3094afdc5af6a3c505bc1291b9e61adc5db297ea904789b11eba64bfe004",
+  "summary": "The Assignment 1 scan comparison that ADR 0022 cites, rerun with values redacted: 247 findings in the history of main, none from pull request 67 or Assignment 4, one beyond the reviewed Assignment 2 baseline (an Assignment 3 digest-prefix fixture, a false positive)"
+}

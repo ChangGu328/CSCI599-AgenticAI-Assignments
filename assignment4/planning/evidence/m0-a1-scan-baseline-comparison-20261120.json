@@ -1,0 +1,64 @@
+{
+ "schema": "a4-scan-comparison/1",
+ "milestone": "M0",
+ "recorded_at_utc": "2026-11-20T06:25:37Z",
+ "purpose": "The verification that ADR 0022 cites: the 247 findings of the Assignment 1 history scan predate pull request 67 and are false positives.",
+ "scanner": {
+  "name": "gitleaks",
+  "version": "8.30.1",
+  "redaction": "--redact=100; no matched value is stored here"
+ },
+ "configuration": {
+  "path": "assignment1/.gitleaks.toml",
+  "sha256": "5e6db14d5dfdebda8ef3df35a22643547d793b50ae357fcfa292b04124617b0f"
+ },
+ "baseline": {
+  "path": "assignment2/security/gitleaks-a1-config-baseline-20261027.json",
+  "sha256": "8839a3a6a4110059d91369cf0993558481b89cdc26dd3ce03a10dbf50045ae71",
+  "known_false_positives": 246
+ },
+ "refs": {
+  "origin/main": "c222bf563a6aa2d361643e02fa523599bb4f9e8e",
+  "a4/m0-planning": "ea8100ef9a6c3f964996afc9894b21f87d3a52cb"
+ },
+ "runs": [
+  {
+   "scope": "the history of origin/main (--log-opts=origin/main)",
+   "findings": 247
+  },
+  {
+   "scope": "the root commit of pull request 67 alone (db84a47..5463021)",
+   "findings": 0
+  },
+  {
+   "scope": "the Assignment 4 commits (origin/main..a4/m0-planning)",
+   "findings": 0
+  },
+  {
+   "scope": "all refs (--log-opts=--all)",
+   "findings": 247
+  },
+  {
+   "scope": "all refs against the baseline (--baseline-path)",
+   "findings": 1
+  }
+ ],
+ "findings_of_main_by_rule": {
+  "generic-api-key": 247
+ },
+ "findings_of_main_by_top_directory": {
+  "assignment2": 246,
+  "assignment3": 1
+ },
+ "finding_beyond_the_baseline": {
+  "rule": "generic-api-key",
+  "file": "assignment3/tests/test_m9_window_script.py",
+  "line": 919,
+  "commit": "dca11424b639136dc52f9a9156a4da3e1be0d7ab",
+  "commit_date": "2026-11-16",
+  "on_main": true,
+  "what_matched": "the value of the key event_key_sha12 in a synthetic alert record of an offline test: 12 lowercase hexadecimal digits, a digest prefix by its key name and use",
+  "judgement": "false positive"
+ },
+ "conclusion": "Neither pull request 67 nor the Assignment 4 branch adds a finding. The 247 findings of the run are the 246 of the reviewed baseline plus one false positive added to main on 2026-11-16 by an Assignment 3 test."
+}

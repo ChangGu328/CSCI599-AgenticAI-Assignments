@@ -1,0 +1,30 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-acceptance-checks-20261120.json",
+      "sha256": "01060ad0f12efe2a14da9cae1e25b755b50c1170cfb13a263a34b5c3e45f60d4"
+    },
+    {
+      "path": "planning/evidence/m0-design-gate-review-20261120.json",
+      "sha256": "910b580e2c537eae08a4b6729477953ece0f964ff2fc39f1ee266c74771f5e89"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "027e6fb38f142f241c51c558529d659083a61e90"
+  },
+  "id": "20261120T003225254737Z-milestone-aeec9c1205",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M0",
+    "status": "in_progress"
+  },
+  "previous": [
+    "20261120T003214248068Z-change-51764d40b3"
+  ],
+  "recorded_at_utc": "2026-11-20T00:32:25.254737Z",
+  "schema": "a4-ledger/1",
+  "seal": "aea2cfdea826fe2253dff9e0de9569bd5d654f35e70127197df34e731759df95",
+  "summary": "M0 in progress: 6 of 10 exit checks pass with evidence; T-GATE-01 and T-GATE-93 wait on the owner's choice of application (ADR 0019), T-GATE-03 on the template, T-GATE-94 on the storyboard review"
+}

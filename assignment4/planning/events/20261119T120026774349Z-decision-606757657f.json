@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0014-identity-and-authentication-on-every-edge.md",
+      "sha256": "ade4d147c62457d2ce371cbb9269784566af03f0c3d943b85fe6fcc9d8fb7fb9"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120026774349Z-decision-606757657f",
+  "kind": "decision",
+  "previous": [
+    "20261119T120026665899Z-decision-d6903f4b84"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:26.774349Z",
+  "schema": "a4-ledger/1",
+  "seal": "08c68ddfe41957eb64abb51228ac097d8c7a864c055b7329d4f38bd48ad6c67b",
+  "summary": "ADR 0014 recorded with status proposed: Identity and Authentication on Every Edge"
+}

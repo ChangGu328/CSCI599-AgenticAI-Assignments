@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "027e6fb38f142f241c51c558529d659083a61e90"
+  },
+  "id": "20261120T001306599820Z-run-1599dbb620",
+  "kind": "run",
+  "previous": [
+    "20261120T001306357704Z-run-c2fcedbdfc"
+  ],
+  "recorded_at_utc": "2026-11-20T00:13:06.599820Z",
+  "run": {
+    "duration_seconds": 0.149,
+    "exit_code": 0,
+    "label": "M0 exit check T-GATE-04: secret-scan tests with the pinned scanner required"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "96ca13552dd70d896c7e0b2b95b20a80c4d3843cafdf86aeec271551b97e6046",
+  "summary": "Run 'M0 exit check T-GATE-04: secret-scan tests with the pinned scanner required' exited with status 0"
+}

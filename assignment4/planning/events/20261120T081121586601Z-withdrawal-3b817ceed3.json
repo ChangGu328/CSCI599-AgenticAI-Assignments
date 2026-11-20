@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "ea8100ef9a6c3f964996afc9894b21f87d3a52cb"
+  },
+  "id": "20261120T081121586601Z-withdrawal-3b817ceed3",
+  "kind": "withdrawal",
+  "previous": [
+    "20261120T081121435890Z-prompt-71d8fc7a3a"
+  ],
+  "recorded_at_utc": "2026-11-20T08:11:21.586601Z",
+  "schema": "a4-ledger/1",
+  "seal": "59810e03821f5b34ecbaa8a13decf9705f9227864f0412d9454e842889ebe431",
+  "summary": "Pinned before the content rules applied at pinning time: the record lacks the Technical risk line that the records rule requires; the line is added and the record is recorded again",
+  "withdraws": {
+    "event": "20261120T063435529727Z-decision-315a5c504d",
+    "path": "planning/decisions/0023-no-late-submission-no-grace-period.md",
+    "sha256": "1de5cdc15a3f75e93cb3688151f0273a1697954a06e1a114ac1199e2d665939d"
+  }
+}

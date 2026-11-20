@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0012-review-intensity.md",
+      "sha256": "4a47fdcfeb650d3d5e871d12202d7d3f02cdb49d4cf3502589098ed88b4d18ed"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120026534764Z-decision-a4216c3f41",
+  "kind": "decision",
+  "previous": [
+    "20261119T120026431845Z-decision-3d93b95132"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:26.534764Z",
+  "schema": "a4-ledger/1",
+  "seal": "8773c1e39df14c13c45b3938533b3385d8fee5ab4cbbf4f8f88b60b455b77ff7",
+  "summary": "ADR 0012 recorded with status open: Review Intensity"
+}

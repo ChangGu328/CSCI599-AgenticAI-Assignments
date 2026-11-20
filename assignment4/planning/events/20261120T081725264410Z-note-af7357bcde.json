@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-academic-integrity-template-source-20261120.json",
+      "sha256": "8008adf60ea65be60544bec2b3a9077e3477d2c223ffa0477209a8f43245fd4f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "42bd36237a88b57b9a4757684804609f52a0a0dc"
+  },
+  "id": "20261120T081725264410Z-note-af7357bcde",
+  "kind": "note",
+  "previous": [
+    "20261120T081725160059Z-note-1d6fa2061b"
+  ],
+  "recorded_at_utc": "2026-11-20T08:17:25.264410Z",
+  "schema": "a4-ledger/1",
+  "seal": "de4dba35d9cc3cd5125d1f22ae752e5af2a8cfdd5a8484869c661b1439d7e5d2",
+  "summary": "Template source record: the process-log template is identified in an instructor file by its SHA-256 and pages, with a procedure that rebuilds the recorded template digest from that file (finding template-digest-not-reproducible)"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0004-claimed-advanced-features-and-the-claim-rule.md",
+      "sha256": "7a0e265254ea366ef7a88b4c38bb6805d6b742f597d582b7544ca5825b610a03"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120025648512Z-decision-3829f4097b",
+  "kind": "decision",
+  "previous": [
+    "20261119T120025550278Z-decision-43551cfa74"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:25.648512Z",
+  "schema": "a4-ledger/1",
+  "seal": "a80279ddcf4d2e31653204fbd2b480c8a9540eaf3ece94834287494e775fc337",
+  "summary": "ADR 0004 recorded with status proposed: Claimed Advanced Features, the Claim Rule and the Cut Order"
+}

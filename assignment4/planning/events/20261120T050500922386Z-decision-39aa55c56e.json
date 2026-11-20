@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0022-pull-request-67-merged-as-owner-exception.md",
+      "sha256": "647ea19f19f5faa3cd64cc7e41c231631211bd295ed7124afaa4bf554cdda7ab"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "37e554781d70f4318d31ce5a4f93b017b0583c6c"
+  },
+  "id": "20261120T050500922386Z-decision-39aa55c56e",
+  "kind": "decision",
+  "previous": [
+    "20261120T050500794447Z-prompt-c97c84b9d2"
+  ],
+  "recorded_at_utc": "2026-11-20T05:05:00.922386Z",
+  "schema": "a4-ledger/1",
+  "seal": "3dead284f1a03e5b0de7759f885e4f60dd196b1f1d37a7eb85f2fb7ef02248d5",
+  "summary": "ADR 0022: pull request 67 is merged as an owner-approved exception, locked to head 5463021, after a review and a local run of the workflow's steps; all 247 Assignment 1 scan findings predate it"
+}

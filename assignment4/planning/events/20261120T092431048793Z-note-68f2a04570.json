@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-design-gate-review-20261120c.json",
+      "sha256": "531ccec0ab7c2a68fe50f3265181f3433079f325e2ad1dd9d1f9be966833ce1a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "42bd36237a88b57b9a4757684804609f52a0a0dc"
+  },
+  "id": "20261120T092431048793Z-note-68f2a04570",
+  "kind": "note",
+  "previous": [
+    "20261120T092430950376Z-note-b8784ddd5f"
+  ],
+  "recorded_at_utc": "2026-11-20T09:24:31.048793Z",
+  "schema": "a4-ledger/1",
+  "seal": "4e753b76c9e54735ca3758cc8439a587855cabc23746ecf25ebc3cd08977f1a1",
+  "summary": "Independent re-review of T-OBJ-01 with the revised axes addendum: every clause of the pass condition passes"
+}

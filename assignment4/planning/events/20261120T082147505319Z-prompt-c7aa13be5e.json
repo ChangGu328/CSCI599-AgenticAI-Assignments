@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T082141Z-owner-allows-public-citations.md",
+      "sha256": "fb97b36456172c3edd8c702b38d14651473944912277e6855168a13dcbcca389"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "42bd36237a88b57b9a4757684804609f52a0a0dc"
+  },
+  "id": "20261120T082147505319Z-prompt-c7aa13be5e",
+  "kind": "prompt",
+  "previous": [
+    "20261120T081725564807Z-note-e1a570630b"
+  ],
+  "recorded_at_utc": "2026-11-20T08:21:47.505319Z",
+  "schema": "a4-ledger/1",
+  "seal": "26bb8b7815672ff712265c189c688cdb6a495005ebbdcd1120960872ab5ee745",
+  "summary": "The owner allowed public citations: the URLs of cited works and the names of their authors are not personal data under the repository rule; nothing is removed from the records"
+}

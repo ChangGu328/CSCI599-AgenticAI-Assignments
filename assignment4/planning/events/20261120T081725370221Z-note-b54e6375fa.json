@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-process-log-budget-analysis-20261120.md",
+      "sha256": "8302fdd85bdeb207af96af93a3e94f30440fa24eb633a248c11b9e07ca0d17a2"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "42bd36237a88b57b9a4757684804609f52a0a0dc"
+  },
+  "id": "20261120T081725370221Z-note-b54e6375fa",
+  "kind": "note",
+  "previous": [
+    "20261120T081725264410Z-note-af7357bcde"
+  ],
+  "recorded_at_utc": "2026-11-20T08:17:25.370221Z",
+  "schema": "a4-ledger/1",
+  "seal": "1b786b132a81cd8b76a119e9ff359ee7253ca0ac23420bdea7d3ea4f5132932f",
+  "summary": "Process-log budget analysis: counted as the checks count, the four sections beside the narrative get at most 77 tokens; the basis of ADR 0027"
+}

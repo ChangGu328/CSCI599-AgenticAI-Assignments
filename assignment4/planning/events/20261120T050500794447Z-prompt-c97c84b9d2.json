@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T050452Z-owner-allows-pr67-exception-merge-and-pr68-ci-push.md",
+      "sha256": "1e3859d2e8c784590ea3d2106ffde231365b831f532027bb34bd96568d4d2461"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "37e554781d70f4318d31ce5a4f93b017b0583c6c"
+  },
+  "id": "20261120T050500794447Z-prompt-c97c84b9d2",
+  "kind": "prompt",
+  "previous": [
+    "20261120T012432850072Z-change-fd22c3db44"
+  ],
+  "recorded_at_utc": "2026-11-20T05:05:00.794447Z",
+  "schema": "a4-ledger/1",
+  "seal": "59201c48628213541369d26cfec1d920fd468b408d6ce6e26fd050c81f583e63",
+  "summary": "The owner allowed the exception merge of pull request 67 and the push of a4/m0-planning that starts the Assignment 4 workflow on pull request 68; the merge of 68 is not granted"
+}

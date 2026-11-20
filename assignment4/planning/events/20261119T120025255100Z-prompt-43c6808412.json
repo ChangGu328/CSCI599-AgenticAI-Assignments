@@ -1,0 +1,20 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-19T070919Z-start-a4-read-handout-plan-first.md",
+      "sha256": "561f0ecbbb53cce50955e39dc458e832bbbf9e68e79a7cbfc4ae0754b3aa2e70"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120025255100Z-prompt-43c6808412",
+  "kind": "prompt",
+  "previous": [],
+  "recorded_at_utc": "2026-11-19T12:00:25.255100Z",
+  "schema": "a4-ledger/1",
+  "seal": "56141961a46373fb4b0624695f194177522cdcb7d318a396476ba1cebb2308e5",
+  "summary": "Owner request that starts Assignment 4: read the handout, follow the earlier workflow, full marks, quality and traceability, plan first"
+}

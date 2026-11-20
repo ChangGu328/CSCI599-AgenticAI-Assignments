@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "f8b4f63670fdd635bad832036f63ef0fefe1169f"
+  },
+  "id": "20261119T205600323606Z-run-f2587bc136",
+  "kind": "run",
+  "previous": [
+    "20261119T205600200168Z-run-a4b8656a0e"
+  ],
+  "recorded_at_utc": "2026-11-19T20:56:00.323606Z",
+  "run": {
+    "duration_seconds": 0.047,
+    "exit_code": 0,
+    "label": "requirement trace"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "cc4ea4389b3a4e3e42bc7df64a72efd3670b063fb90f6676bc0e16b5276263d1",
+  "summary": "Run 'requirement trace' exited with status 0"
+}

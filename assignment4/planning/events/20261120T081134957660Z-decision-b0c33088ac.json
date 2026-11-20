@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0023-no-late-submission-no-grace-period.md",
+      "sha256": "763d507cda2abf793ca61c65af1b45a496c2d8cc5577ff610270ecf213e611a8"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "ea8100ef9a6c3f964996afc9894b21f87d3a52cb"
+  },
+  "id": "20261120T081134957660Z-decision-b0c33088ac",
+  "kind": "decision",
+  "previous": [
+    "20261120T081121586601Z-withdrawal-3b817ceed3"
+  ],
+  "recorded_at_utc": "2026-11-20T08:11:34.957660Z",
+  "schema": "a4-ledger/1",
+  "seal": "0f78bf42f1483fef9376dc53caaedac0a9b837e573f98da042c11839bd9432e9",
+  "summary": "ADR 0023 recorded again after its pin was withdrawn: the only change is the added Technical risk line that the records rule requires; the decision is unchanged"
+}

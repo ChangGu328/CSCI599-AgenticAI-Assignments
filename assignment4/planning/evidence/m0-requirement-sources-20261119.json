@@ -1,0 +1,2638 @@
+{
+ "extracted_clauses": 484,
+ "extracted_clauses_that_state_an_obligation": 358,
+ "obligation_clauses_not_covered_by_a_row": [],
+ "register_rows": 240,
+ "rows": [
+  {
+   "extracted_clause_indexes": [
+    0,
+    15,
+    16,
+    24
+   ],
+   "id": "OBJ-01",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "id": "OBJ-02",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    5,
+    11,
+    27,
+    276,
+    405,
+    441
+   ],
+   "id": "OBJ-03",
+   "pages": [
+    1,
+    7,
+    11,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    6
+   ],
+   "id": "OBJ-04",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    7,
+    13
+   ],
+   "id": "OBJ-05",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    8
+   ],
+   "id": "OBJ-06",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    9,
+    25
+   ],
+   "id": "OBJ-07",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    10,
+    26,
+    174,
+    277,
+    407,
+    442
+   ],
+   "id": "OBJ-08",
+   "pages": [
+    1,
+    5,
+    7,
+    11,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    12,
+    14,
+    28,
+    29
+   ],
+   "id": "OBJ-09",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    21,
+    22,
+    400,
+    446,
+    447,
+    449
+   ],
+   "id": "OBJ-10",
+   "pages": [
+    1,
+    10,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    23
+   ],
+   "id": "OBJ-11",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    278,
+    279
+   ],
+   "id": "OBJ-12",
+   "pages": [
+    7,
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    406,
+    443
+   ],
+   "id": "OBJ-13",
+   "pages": [
+    11,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    444,
+    445
+   ],
+   "id": "OBJ-14",
+   "pages": [
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    20,
+    30,
+    402,
+    424,
+    448
+   ],
+   "id": "FEAT-01",
+   "pages": [
+    1,
+    11,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    24
+   ],
+   "id": "FEAT-02",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    31,
+    403,
+    425
+   ],
+   "id": "FEAT-03",
+   "pages": [
+    1,
+    11
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    32,
+    323,
+    428,
+    465
+   ],
+   "id": "FEAT-04",
+   "pages": [
+    1,
+    9,
+    11,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    73,
+    74,
+    426
+   ],
+   "id": "FEAT-05",
+   "pages": [
+    2,
+    11
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    75
+   ],
+   "id": "FEAT-06",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    324
+   ],
+   "id": "FEAT-07",
+   "pages": [
+    9,
+    11
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    431
+   ],
+   "id": "FEAT-08",
+   "pages": [
+    11
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    440
+   ],
+   "id": "FEAT-09",
+   "pages": [
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    33,
+    34,
+    35,
+    36
+   ],
+   "id": "MEM-01",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    33,
+    34,
+    35,
+    36
+   ],
+   "id": "MEM-02",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    33,
+    34,
+    35,
+    36
+   ],
+   "id": "MEM-03",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    37
+   ],
+   "id": "MEM-04",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    38
+   ],
+   "id": "MEM-05",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    303
+   ],
+   "id": "MEM-06",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    433
+   ],
+   "id": "MEM-07",
+   "pages": [
+    11
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    435
+   ],
+   "id": "MEM-08",
+   "pages": [
+    11
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    39
+   ],
+   "id": "PLAN-01",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    40
+   ],
+   "id": "PLAN-02",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    41,
+    44
+   ],
+   "id": "PLAN-03",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    42,
+    45
+   ],
+   "id": "PLAN-04",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    43
+   ],
+   "id": "PLAN-05",
+   "pages": [
+    1
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    46,
+    47
+   ],
+   "id": "HITL-01",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    48,
+    49
+   ],
+   "id": "HITL-02",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    50,
+    51
+   ],
+   "id": "HITL-03",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    305
+   ],
+   "id": "HITL-04",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    52,
+    53
+   ],
+   "id": "CU-01",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    54
+   ],
+   "id": "CU-02",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    55,
+    56,
+    57
+   ],
+   "id": "CU-03",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    58
+   ],
+   "id": "CU-04",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    59,
+    60,
+    61
+   ],
+   "id": "A2A-01",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    62,
+    432
+   ],
+   "id": "A2A-02",
+   "pages": [
+    2,
+    11
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    63
+   ],
+   "id": "A2A-03",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    64
+   ],
+   "id": "A2A-04",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    304
+   ],
+   "id": "A2A-05",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    65
+   ],
+   "id": "RAG-01",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    66
+   ],
+   "id": "RAG-02",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    67
+   ],
+   "id": "RAG-03",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    68
+   ],
+   "id": "RAG-04",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    69
+   ],
+   "id": "RAG-05",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    70
+   ],
+   "id": "RAG-06",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    71
+   ],
+   "id": "HYB-01",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    72
+   ],
+   "id": "HYB-02",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    94,
+    95
+   ],
+   "id": "HYB-03",
+   "pages": [
+    3
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    76,
+    77,
+    79,
+    94,
+    95
+   ],
+   "id": "LLM-01",
+   "pages": [
+    2,
+    3
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    80,
+    82,
+    91
+   ],
+   "id": "LLM-02",
+   "pages": [
+    2,
+    3
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    81,
+    85,
+    86,
+    87,
+    88,
+    90,
+    93
+   ],
+   "id": "LLM-03",
+   "pages": [
+    2,
+    3
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    83,
+    84
+   ],
+   "id": "LLM-04",
+   "pages": [
+    2
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    89
+   ],
+   "id": "LLM-05",
+   "pages": [
+    3
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    92
+   ],
+   "id": "LLM-06",
+   "pages": [
+    3
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    78,
+    97,
+    431
+   ],
+   "id": "FW-01",
+   "pages": [
+    2,
+    3,
+    11
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    96
+   ],
+   "id": "FW-02",
+   "pages": [
+    3
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    98,
+    260,
+    387,
+    388
+   ],
+   "id": "FW-03",
+   "pages": [
+    3,
+    7,
+    10
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    99,
+    101
+   ],
+   "id": "MCP-01",
+   "pages": [
+    3
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    100
+   ],
+   "id": "MCP-02",
+   "pages": [
+    3
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    140,
+    141,
+    188
+   ],
+   "id": "DEP-01",
+   "pages": [
+    4,
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    142,
+    189,
+    434
+   ],
+   "id": "DEP-02",
+   "pages": [
+    4,
+    6,
+    11
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    143,
+    144
+   ],
+   "id": "DEP-03",
+   "pages": [
+    4
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    145
+   ],
+   "id": "DEP-04",
+   "pages": [
+    4
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    146,
+    147,
+    148
+   ],
+   "id": "DEP-05",
+   "pages": [
+    4
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    146,
+    147,
+    148
+   ],
+   "id": "DEP-06",
+   "pages": [
+    4
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    146,
+    147,
+    148
+   ],
+   "id": "DEP-07",
+   "pages": [
+    4
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    149
+   ],
+   "id": "DEP-08",
+   "pages": [
+    4
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    150,
+    151,
+    152,
+    153,
+    435
+   ],
+   "id": "DEP-09",
+   "pages": [
+    5,
+    11
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    154,
+    162,
+    166,
+    172,
+    174,
+    177
+   ],
+   "id": "DEP-10",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    155,
+    156,
+    157,
+    158
+   ],
+   "id": "DEP-11",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    159,
+    161
+   ],
+   "id": "DEP-12",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    160
+   ],
+   "id": "DEP-13",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    163,
+    164,
+    165
+   ],
+   "id": "DEP-14",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    167,
+    168,
+    169
+   ],
+   "id": "DEP-15",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    170
+   ],
+   "id": "DEP-16",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    171
+   ],
+   "id": "DEP-17",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    173
+   ],
+   "id": "DEP-18",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    175
+   ],
+   "id": "DEP-19",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    176
+   ],
+   "id": "DEP-20",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    178,
+    179
+   ],
+   "id": "DEP-21",
+   "pages": [
+    5,
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    180
+   ],
+   "id": "DEP-22",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    181
+   ],
+   "id": "DEP-23",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    182
+   ],
+   "id": "DEP-24",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    183
+   ],
+   "id": "DEP-25",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    190
+   ],
+   "id": "DEP-26",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    270,
+    271,
+    309
+   ],
+   "id": "DEP-27",
+   "pages": [
+    7,
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    272,
+    316,
+    439
+   ],
+   "id": "DEP-28",
+   "pages": [
+    7,
+    8,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    137,
+    138,
+    139,
+    209
+   ],
+   "id": "SAFE-01",
+   "pages": [
+    4,
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    176
+   ],
+   "id": "SAFE-02",
+   "pages": [
+    5
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    194
+   ],
+   "id": "SAFE-03",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    196
+   ],
+   "id": "SAFE-04",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    197,
+    198,
+    199,
+    200,
+    201,
+    416,
+    472
+   ],
+   "id": "SAFE-05",
+   "pages": [
+    6,
+    11,
+    13
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    202,
+    203
+   ],
+   "id": "SAFE-06",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    204
+   ],
+   "id": "SAFE-07",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    205,
+    206,
+    207
+   ],
+   "id": "SAFE-08",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    208
+   ],
+   "id": "SAFE-09",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    266,
+    267,
+    306,
+    312,
+    437
+   ],
+   "id": "SAFE-10",
+   "pages": [
+    7,
+    8,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    289
+   ],
+   "id": "SAFE-11",
+   "pages": [
+    7,
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    287,
+    476
+   ],
+   "id": "SAFE-12",
+   "pages": [
+    8,
+    13
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    288,
+    477
+   ],
+   "id": "SAFE-13",
+   "pages": [
+    8,
+    13
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    210,
+    453
+   ],
+   "id": "ADV-01",
+   "pages": [
+    6,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    211,
+    349,
+    411,
+    417,
+    454,
+    473
+   ],
+   "id": "ADV-02",
+   "pages": [
+    6,
+    9,
+    11,
+    12,
+    13
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    212,
+    213,
+    350
+   ],
+   "id": "ADV-03",
+   "pages": [
+    6,
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    212,
+    213,
+    350
+   ],
+   "id": "ADV-04",
+   "pages": [
+    6,
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    214,
+    351
+   ],
+   "id": "ADV-05",
+   "pages": [
+    6,
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    215
+   ],
+   "id": "ADV-06",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    216,
+    217,
+    352
+   ],
+   "id": "ADV-07",
+   "pages": [
+    6,
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    218,
+    219
+   ],
+   "id": "ADV-08",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    220
+   ],
+   "id": "ADV-09",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    280
+   ],
+   "id": "ADV-10",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    281,
+    282,
+    283
+   ],
+   "id": "ADV-11",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    307,
+    313,
+    314,
+    317
+   ],
+   "id": "ADV-12",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    4,
+    195
+   ],
+   "id": "EVAL-01",
+   "pages": [
+    1,
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    58,
+    102,
+    104,
+    109,
+    110,
+    112,
+    114,
+    117,
+    118,
+    119,
+    121
+   ],
+   "id": "EVAL-02",
+   "pages": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    103,
+    124,
+    127
+   ],
+   "id": "EVAL-03",
+   "pages": [
+    3,
+    4
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    105,
+    107,
+    108,
+    111,
+    115,
+    116,
+    120
+   ],
+   "id": "EVAL-04",
+   "pages": [
+    3,
+    4
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    106
+   ],
+   "id": "EVAL-05",
+   "pages": [
+    3
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    113,
+    226
+   ],
+   "id": "EVAL-06",
+   "pages": [
+    3,
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    122,
+    123,
+    132,
+    222,
+    230,
+    237,
+    410,
+    452
+   ],
+   "id": "EVAL-07",
+   "pages": [
+    4,
+    6,
+    7,
+    11,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    125,
+    126,
+    128,
+    129,
+    130,
+    131
+   ],
+   "id": "EVAL-08",
+   "pages": [
+    4
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    133,
+    241
+   ],
+   "id": "EVAL-09",
+   "pages": [
+    4,
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    134,
+    238
+   ],
+   "id": "EVAL-10",
+   "pages": [
+    4,
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    135,
+    239
+   ],
+   "id": "EVAL-11",
+   "pages": [
+    4,
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    136,
+    240
+   ],
+   "id": "EVAL-12",
+   "pages": [
+    4,
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    221,
+    409,
+    421,
+    450
+   ],
+   "id": "EVAL-13",
+   "pages": [
+    6,
+    11,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    223
+   ],
+   "id": "EVAL-14",
+   "pages": [
+    6
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    228
+   ],
+   "id": "EVAL-15",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    229
+   ],
+   "id": "EVAL-16",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    231
+   ],
+   "id": "EVAL-17",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    232,
+    233,
+    234,
+    235,
+    236
+   ],
+   "id": "EVAL-18",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    268,
+    269,
+    308,
+    438
+   ],
+   "id": "EVAL-19",
+   "pages": [
+    7,
+    8,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    315
+   ],
+   "id": "EVAL-20",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    451
+   ],
+   "id": "EVAL-21",
+   "pages": [
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    458
+   ],
+   "id": "EVAL-22",
+   "pages": [
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    242,
+    353,
+    474
+   ],
+   "id": "FAIL-01",
+   "pages": [
+    7,
+    9,
+    13
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    243
+   ],
+   "id": "FAIL-02",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    244,
+    245,
+    354,
+    418,
+    475
+   ],
+   "id": "FAIL-03",
+   "pages": [
+    7,
+    9,
+    11,
+    13
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    246,
+    247,
+    248,
+    249,
+    478
+   ],
+   "id": "FAIL-04",
+   "pages": [
+    7,
+    13
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    250
+   ],
+   "id": "FAIL-05",
+   "pages": [
+    7,
+    13
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    254
+   ],
+   "id": "SRC-01",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    255
+   ],
+   "id": "SRC-02",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    256
+   ],
+   "id": "SRC-03",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    257
+   ],
+   "id": "SRC-04",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    258
+   ],
+   "id": "SRC-05",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    259
+   ],
+   "id": "SRC-06",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    260,
+    261
+   ],
+   "id": "SRC-07",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    262,
+    273,
+    297
+   ],
+   "id": "SRC-08",
+   "pages": [
+    7,
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    263,
+    296
+   ],
+   "id": "SRC-09",
+   "pages": [
+    7,
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    264,
+    265,
+    303,
+    304,
+    305,
+    311,
+    436
+   ],
+   "id": "SRC-10",
+   "pages": [
+    7,
+    8,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    266,
+    267,
+    306,
+    312,
+    437
+   ],
+   "id": "SRC-11",
+   "pages": [
+    7,
+    8,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    268,
+    269,
+    308,
+    315,
+    438
+   ],
+   "id": "SRC-12",
+   "pages": [
+    7,
+    8,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    270,
+    271,
+    272,
+    309,
+    316,
+    439
+   ],
+   "id": "SRC-13",
+   "pages": [
+    7,
+    8,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    274,
+    317
+   ],
+   "id": "SRC-14",
+   "pages": [
+    7,
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    295,
+    298,
+    299
+   ],
+   "id": "SRC-15",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    300
+   ],
+   "id": "SRC-16",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    301
+   ],
+   "id": "SRC-17",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    302
+   ],
+   "id": "SRC-18",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    307,
+    313,
+    314
+   ],
+   "id": "SRC-19",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    310
+   ],
+   "id": "SRC-20",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    32,
+    323,
+    428,
+    465
+   ],
+   "id": "VID-01",
+   "pages": [
+    1,
+    9,
+    11,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    186,
+    187,
+    332,
+    430
+   ],
+   "id": "VID-02",
+   "pages": [
+    6,
+    9,
+    11
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    318,
+    330
+   ],
+   "id": "VID-03",
+   "pages": [
+    8,
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    319,
+    320,
+    329,
+    463
+   ],
+   "id": "VID-04",
+   "pages": [
+    8,
+    9,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    321
+   ],
+   "id": "VID-05",
+   "pages": [
+    8,
+    9,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    322,
+    427,
+    464
+   ],
+   "id": "VID-06",
+   "pages": [
+    8,
+    11,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    324
+   ],
+   "id": "VID-07",
+   "pages": [
+    9,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    325,
+    326,
+    466
+   ],
+   "id": "VID-08",
+   "pages": [
+    9,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    327,
+    328
+   ],
+   "id": "VID-09",
+   "pages": [
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    331
+   ],
+   "id": "VID-10",
+   "pages": [
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    414
+   ],
+   "id": "VID-11",
+   "pages": [
+    11,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    468,
+    469
+   ],
+   "id": "VID-12",
+   "pages": [
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    470,
+    471
+   ],
+   "id": "VID-13",
+   "pages": [
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    284
+   ],
+   "id": "PRES-01",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    285,
+    335,
+    460
+   ],
+   "id": "PRES-02",
+   "pages": [
+    8,
+    9,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    286
+   ],
+   "id": "PRES-03",
+   "pages": [
+    8
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    333,
+    334,
+    459
+   ],
+   "id": "PRES-04",
+   "pages": [
+    9,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    336
+   ],
+   "id": "PRES-05",
+   "pages": [
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    337,
+    338
+   ],
+   "id": "PRES-06",
+   "pages": [
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    339
+   ],
+   "id": "PRES-07",
+   "pages": [
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    340
+   ],
+   "id": "PRES-08",
+   "pages": [
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    341
+   ],
+   "id": "PRES-09",
+   "pages": [
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    342,
+    412,
+    422
+   ],
+   "id": "PRES-10",
+   "pages": [
+    9,
+    11
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    343,
+    461
+   ],
+   "id": "PRES-11",
+   "pages": [
+    9,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    413,
+    467
+   ],
+   "id": "PRES-12",
+   "pages": [
+    11,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    462
+   ],
+   "id": "PRES-13",
+   "pages": [
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    468,
+    469
+   ],
+   "id": "PRES-14",
+   "pages": [
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    470,
+    471
+   ],
+   "id": "PRES-15",
+   "pages": [
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    224,
+    344,
+    346,
+    455
+   ],
+   "id": "REP-01",
+   "pages": [
+    6,
+    9,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    225,
+    347
+   ],
+   "id": "REP-02",
+   "pages": [
+    6,
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    227,
+    348
+   ],
+   "id": "REP-03",
+   "pages": [
+    6,
+    7,
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    345
+   ],
+   "id": "REP-04",
+   "pages": [
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    355,
+    356
+   ],
+   "id": "REP-05",
+   "pages": [
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    357
+   ],
+   "id": "REP-06",
+   "pages": [
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    358
+   ],
+   "id": "REP-07",
+   "pages": [
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    456
+   ],
+   "id": "REP-08",
+   "pages": [
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    457
+   ],
+   "id": "REP-09",
+   "pages": [
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    291,
+    371,
+    375,
+    394,
+    395
+   ],
+   "id": "LOG-01",
+   "pages": [
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    292,
+    293,
+    362,
+    363,
+    396
+   ],
+   "id": "LOG-02",
+   "pages": [
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    294,
+    369
+   ],
+   "id": "LOG-03",
+   "pages": [
+    8,
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    359
+   ],
+   "id": "LOG-04",
+   "pages": [
+    8,
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    360,
+    361
+   ],
+   "id": "LOG-05",
+   "pages": [
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    364
+   ],
+   "id": "LOG-06",
+   "pages": [
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    365
+   ],
+   "id": "LOG-07",
+   "pages": [
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    366,
+    386
+   ],
+   "id": "LOG-08",
+   "pages": [
+    9,
+    10
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    367
+   ],
+   "id": "LOG-09",
+   "pages": [
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    368
+   ],
+   "id": "LOG-10",
+   "pages": [
+    9
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    397
+   ],
+   "id": "LOG-11",
+   "pages": [
+    10
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    17,
+    18,
+    374,
+    392,
+    393
+   ],
+   "id": "SUB-01",
+   "pages": [
+    1,
+    10
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    19,
+    20,
+    372,
+    391,
+    399,
+    448
+   ],
+   "id": "SUB-02",
+   "pages": [
+    1,
+    9,
+    10,
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    251,
+    252
+   ],
+   "id": "SUB-03",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    253
+   ],
+   "id": "SUB-04",
+   "pages": [
+    7
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    290,
+    370,
+    398
+   ],
+   "id": "SUB-05",
+   "pages": [
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    291,
+    371,
+    375,
+    394,
+    395
+   ],
+   "id": "SUB-06",
+   "pages": [
+    8,
+    9,
+    10
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    396,
+    397
+   ],
+   "id": "SUB-07",
+   "pages": [
+    10
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    98,
+    260,
+    387,
+    388
+   ],
+   "id": "INT-01",
+   "pages": [
+    3,
+    7,
+    10
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    261,
+    382,
+    384
+   ],
+   "id": "INT-02",
+   "pages": [
+    7,
+    10
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    373,
+    389,
+    390
+   ],
+   "id": "INT-03",
+   "pages": [
+    9,
+    10
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    376,
+    378
+   ],
+   "id": "INT-04",
+   "pages": [
+    10
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    377
+   ],
+   "id": "INT-05",
+   "pages": [
+    10
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    379,
+    380,
+    381
+   ],
+   "id": "INT-06",
+   "pages": [
+    10
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    383
+   ],
+   "id": "INT-07",
+   "pages": [
+    10
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    385,
+    386
+   ],
+   "id": "INT-08",
+   "pages": [
+    10
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    184,
+    188,
+    190,
+    193,
+    479
+   ],
+   "id": "GRD-01",
+   "pages": [
+    6,
+    13
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    185,
+    191,
+    192,
+    429,
+    480
+   ],
+   "id": "GRD-02",
+   "pages": [
+    6,
+    11,
+    13
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    186,
+    187,
+    332,
+    430,
+    481
+   ],
+   "id": "GRD-03",
+   "pages": [
+    6,
+    9,
+    11,
+    13
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    275,
+    401,
+    404,
+    408,
+    412,
+    415,
+    419
+   ],
+   "id": "GRD-04",
+   "pages": [
+    7,
+    11
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    420,
+    421
+   ],
+   "id": "GRD-05",
+   "pages": [
+    11
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    422,
+    423
+   ],
+   "id": "GRD-06",
+   "pages": [
+    11
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    440
+   ],
+   "id": "GRD-07",
+   "pages": [
+    12
+   ]
+  },
+  {
+   "extracted_clause_indexes": [
+    482,
+    483
+   ],
+   "id": "GRD-08",
+   "pages": [
+    13
+   ]
+  }
+ ],
+ "rows_whose_anchor_quote_was_not_found_verbatim": [],
+ "schema": "a4-requirement-sources/1"
+}

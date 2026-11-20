@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T084901Z-owner-preapproves-m0-push-and-merge.md",
+      "sha256": "3e2bafd6b4553cf3c450fb7dee1007aae23a651107b8f82fa4cfe052ad109def"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "42bd36237a88b57b9a4757684804609f52a0a0dc"
+  },
+  "id": "20261120T084901677313Z-prompt-241c4d6e1c",
+  "kind": "prompt",
+  "previous": [
+    "20261120T082204779606Z-decision-cff0a3e49e"
+  ],
+  "recorded_at_utc": "2026-11-20T08:49:01.677313Z",
+  "schema": "a4-ledger/1",
+  "seal": "c80af2569cf13fcdb80f351e10d88c0e712728813b6fd307d534281c60b15e29",
+  "summary": "The owner asked to advance the M0 acceptance and delivery and pre-approved the push and the merge of M0; the repository's conditions for pushes and merges still apply"
+}

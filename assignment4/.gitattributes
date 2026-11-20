@@ -1,0 +1,7 @@
+# Git attributes for Assignment 4. Self-contained: they do not rely on the semester root.
+
+# The ledger pins evidence, decision records and prompt records by their SHA-256
+# digests, and the check compares the status page byte for byte. A checkout that
+# converts line endings (core.autocrlf, the default of Git for Windows) would
+# change those bytes, so Git never converts anything below planning/.
+planning/** -text

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-design-gate-axes-addendum-20261120.md",
+      "sha256": "5b8ce0486849c0a64a1c1b7b2f9c01adeab33d4a3d2e8ed192a09504a52f9b4a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "42bd36237a88b57b9a4757684804609f52a0a0dc"
+  },
+  "id": "20261120T092430950376Z-note-b8784ddd5f",
+  "kind": "note",
+  "previous": [
+    "20261120T084901677313Z-prompt-241c4d6e1c"
+  ],
+  "recorded_at_utc": "2026-11-20T09:24:30.950376Z",
+  "schema": "a4-ledger/1",
+  "seal": "e513a7f00a5f41d93eb164645739096a8c77d4611e12a472f4019bab11583056",
+  "summary": "Axes addendum to the design-gate record, revised after the failed re-review: the table against Assignments 1 to 3 refreshed and a lesson named for each of the 50 values shared with Assignment 3 (S-01 to S-50); recorded byte-identical to the reviewed content"
+}

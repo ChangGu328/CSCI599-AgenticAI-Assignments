@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-verified-facts-20261119.json",
+      "sha256": "cb7847cf896f5804c3309432ef160f948d7add0534b8d6899b58629fd4e49cfc"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120027059364Z-change-9dc21ec770",
+  "kind": "change",
+  "previous": [
+    "20261119T120026963111Z-change-51e8c37f2e"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:27.059364Z",
+  "schema": "a4-ledger/1",
+  "seal": "d057029982f8494503844e6d030453134ffb753861fd01e18444e0e79e85ee89",
+  "summary": "Facts on the A2A protocol, LangGraph, model access, Cloud Run and evaluation tooling read from primary sources: 171 facts"
+}

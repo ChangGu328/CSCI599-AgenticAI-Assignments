@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "6212d019c4b4e5c18255f15d698958370a204ae8"
+  },
+  "id": "20261120T135455404938Z-run-8c20feb80f",
+  "kind": "run",
+  "previous": [
+    "20261120T135455236761Z-run-44e0c3d3e6"
+  ],
+  "recorded_at_utc": "2026-11-20T13:54:55.404938Z",
+  "run": {
+    "duration_seconds": 0.073,
+    "exit_code": 0,
+    "label": "M0 exit check T-GATE-02: the two planning-file tests"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "eea0618c614965ef981f3b5538b19a276611ea269986e5d1c34ab5f04ffc875a",
+  "summary": "Run 'M0 exit check T-GATE-02: the two planning-file tests' exited with status 0"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0008-safety-subsystem-and-evaluation-method.md",
+      "sha256": "d6d3e1208c8bb759078da9e33e449b11c91f00a07775bb4262ea30959739832f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120026102249Z-decision-96f630917f",
+  "kind": "decision",
+  "previous": [
+    "20261119T120025986015Z-decision-3b39c2b478"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:26.102249Z",
+  "schema": "a4-ledger/1",
+  "seal": "ee1f02b46678e211da90f24dc810807e212d7b7c8001b081427ce402f46b70a8",
+  "summary": "ADR 0008 recorded with status proposed: Safety Subsystem and Evaluation Method"
+}

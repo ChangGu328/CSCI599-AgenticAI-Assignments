@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-acceptance-checks-20261120e.json",
+      "sha256": "e73223bd646cf908dc22d9964ae8c9fd6127527a16738614942cf97b44cd001e"
+    },
+    {
+      "path": "planning/evidence/m0-acceptance-checks-20261120e.py.txt",
+      "sha256": "fa51eac06c38b075ba057e0b0068da213b386d4cbacf153491c38ec0fac99665"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "6212d019c4b4e5c18255f15d698958370a204ae8"
+  },
+  "id": "20261120T135546944653Z-change-7db41fb7a8",
+  "kind": "change",
+  "previous": [
+    "20261120T135529449594Z-run-da508ebac2"
+  ],
+  "recorded_at_utc": "2026-11-20T13:55:46.944653Z",
+  "schema": "a4-ledger/1",
+  "seal": "e68e684db8f4cbd98023e1eb18612fe47cea2c3d01d446a22ae1eb0d334f35b9",
+  "summary": "Second run of the M0 exit checks after the reopen, on commit 6212d01: all nine scripted checks pass, T-GATE-01 on the owner's recorded answers and T-GATE-02 and T-GATE-04 through recorded runs (rule 9); the first attempt failed T-GATE-03 on a script defect and is not evidence"
+}

@@ -1,0 +1,627 @@
+{
+ "schema": "a4-fix-round-verification/1",
+ "milestone": "M0",
+ "recorded_at_utc": "2026-11-20T13:18:05Z",
+ "note": "Sanitized summary of the independent verification of the fix round of pull request 68; local paths and account names are masked. All agents were model agents (Claude Opus 5.5).",
+ "wave3_verification_of_the_fixes_at_42bd362": [
+  {
+   "group": "code",
+   "items": [
+    {
+     "id": "pinned-evidence-skips-content-rules",
+     "fixed": true
+    },
+    {
+     "id": "acceptance-evidence-skips-refusal-rules",
+     "fixed": true
+    },
+    {
+     "id": "ledger-order-ignores-chain",
+     "fixed": true
+    },
+    {
+     "id": "interrupted-write-poisons-chain",
+     "fixed": true
+    },
+    {
+     "id": "check-skips-evidence-location",
+     "fixed": true
+    },
+    {
+     "id": "integrity-guards-untested",
+     "fixed": true
+    },
+    {
+     "id": "superseded-report-evidence-unpinned",
+     "fixed": true
+    },
+    {
+     "id": "staged-export-case-collisions",
+     "fixed": true
+    },
+    {
+     "id": "url-pattern-quadratic",
+     "fixed": true
+    },
+    {
+     "id": "crlf-checkout-breaks-digests",
+     "fixed": true
+    },
+    {
+     "id": "anchored-patterns-accept-line-feed",
+     "fixed": true
+    },
+    {
+     "id": "process-log-exemption-by-basename",
+     "fixed": true
+    },
+    {
+     "id": "forbidden-names-case-sensitive",
+     "fixed": true
+    },
+    {
+     "id": "nested-repository-unscanned",
+     "fixed": true
+    },
+    {
+     "id": "json-rule-lenient",
+     "fixed": true
+    },
+    {
+     "id": "refusal-side-effects",
+     "fixed": true
+    },
+    {
+     "id": "withdrawal-feature",
+     "fixed": true
+    },
+    {
+     "id": "check-base-feature",
+     "fixed": true
+    },
+    {
+     "id": "suite-check-trace-at-42bd362",
+     "fixed": true
+    }
+   ]
+  },
+  {
+   "group": "documents",
+   "items": [
+    {
+     "id": "a2a-cut-rules-block-tests",
+     "fixed": true
+    },
+    {
+     "id": "archive-built-from-frozen-commit",
+     "fixed": true
+    },
+    {
+     "id": "pr-url-vs-no-account-names",
+     "fixed": true
+    },
+    {
+     "id": "ascii-only-line-claim",
+     "fixed": true
+    },
+    {
+     "id": "milestones-check-count",
+     "fixed": true
+    },
+    {
+     "id": "stale-decision-status-labels",
+     "fixed": true
+    },
+    {
+     "id": "partial-replacements-unmarked",
+     "fixed": true
+    },
+    {
+     "id": "checklist-gates-weaker-than-test-plan",
+     "fixed": true
+    },
+    {
+     "id": "run-event-evidence-not-citable",
+     "fixed": true
+    },
+    {
+     "id": "checklist-status-and-dates",
+     "fixed": false
+    },
+    {
+     "id": "stale-m0-progress-references",
+     "fixed": true
+    },
+    {
+     "id": "claim-scan-conflicts-with-benchmark-paragraphs",
+     "fixed": true
+    },
+    {
+     "id": "ascii-exemption-wording-contradiction",
+     "fixed": true
+    },
+    {
+     "id": "submission-checklist-gate-drift",
+     "fixed": true
+    },
+    {
+     "id": "agent-readings-presented-as-owner-choices",
+     "fixed": true
+    },
+    {
+     "id": "stale-statements",
+     "fixed": true
+    },
+    {
+     "id": "run-event-evidence-method-not-followed",
+     "fixed": true
+    },
+    {
+     "id": "history-scan-prunes-merged-side-branches",
+     "fixed": false
+    },
+    {
+     "id": "agents-md-says-linters-unpinned",
+     "fixed": true
+    },
+    {
+     "id": "local-tool-commands-unpinned",
+     "fixed": true
+    },
+    {
+     "id": "agents-unpinned-vs-ci-pins",
+     "fixed": true
+    },
+    {
+     "id": "python-version-unstated-in-pointer",
+     "fixed": true
+    },
+    {
+     "id": "extra-full-suite-run-42bd362",
+     "fixed": true
+    },
+    {
+     "id": "extra-dangling-evidence-references-at-42bd362",
+     "fixed": false
+    }
+   ]
+  }
+ ],
+ "wave3_open_document_items_and_their_resolution": {
+  "checklist-status-and-dates": "resolved in commit 83654b3 (rows 1.1 and the status line state ADR 0023 and ADR 0024)",
+  "extra-dangling-evidence-references-at-42bd362": "resolved in commit 83654b3 (the axes addendum and the dispositions record were recorded)",
+  "history-scan-prunes-merged-side-branches": "the Assignment 4 push gate uses --full-history; the root workflow still does not, a root change that needs the owner's approval"
+ },
+ "wave3_bug_hunt_of_the_changed_tool": [
+  {
+   "id": "completion-pins-dead-end",
+   "severity": "major",
+   "status": "confirmed",
+   "claim": "A file pinned by a milestone completion, or cited by the acceptance report that the completion pins, can never be corrected or removed. withdrawal_detail (lines 1093-1097) and _withdrawal_problem (1032-1033) refuse every completion pin and tell the user to 'reopen the milestone and complete it again with a new acceptance report' (AGENTS.md 299-305 says the same). But rule_evidence (1814-1828) keeps pinning the old report and every file it cites after a reopen and after a new completion (AGENTS.md 427-428). So the remedy releases nothing, and every route ends in a check that fails for good. ADR 0025 rejected 'keep every pin absolute' because 'a pinned credential could never be removed', yet that outcome still holds for all acceptance evidence.",
+   "votes": [
+    {
+     "upheld": true,
+     "severity_if_real": "major"
+    },
+    {
+     "upheld": true,
+     "severity_if_real": "minor"
+    }
+   ]
+  },
+  {
+   "id": "HR-1",
+   "severity": "major",
+   "status": "confirmed",
+   "claim": "The new OA-17 assertion requires each planning/decisions record to be pinned by decision events only, and each planning/prompts record by prompt events only. But `record` (any kind) and `milestone` pin such a record without checking the event kind (append_event -> evidence_entry has no kind test), and `check` never reports it. Once a milestone completion pins a record, the required test suite fails for good, because a completion's pins are never withdrawn.",
+   "votes": [
+    {
+     "upheld": true,
+     "severity_if_real": "major"
+    },
+    {
+     "upheld": true,
+     "severity_if_real": "major"
+    }
+   ]
+  },
+  {
+   "id": "committed-leftover-removal-reported-as-deleted-event",
+   "severity": "minor",
+   "status": "contested",
+   "claim": "_ledger_change_list and _committed_event_findings exempt only LEDGER_EXTRAS. So removing a committed .partial leftover, or a committed empty or unreadable event file, is reported as 'the committed event was deleted'. Yet removal is exactly what the check advises ('it holds no event: delete it', line 1728; UNREADABLE_EVENT, lines 97-100), and AGENTS.md 263-271 says 'Removing such a file is not a deletion of an event'. Once the removal is committed, check --base (the push gate) reports it against the merge base. The branch that removes the file can never pass the gate.",
+   "votes": [
+    {
+     "upheld": true,
+     "severity_if_real": "minor"
+    },
+    {
+     "upheld": false,
+     "severity_if_real": "minor"
+    }
+   ]
+  },
+  {
+   "id": "status-and-report-leftovers-unreported",
+   "severity": "minor",
+   "status": "confirmed",
+   "claim": "The check never names the temporary file left by an interrupted status write or check --record write: planning/.STATUS.md.<random>.partial or planning/evidence/.check-<stamp>.json.<random>.partial. _stray_findings (1721-1732) looks only in planning/events. This contradicts the comment at line 481 ('a leftover is reported by the check') and ADR 0025 decision 4 ('the check names what it can leave and how to recover'), which covers events, the status page and check reports.",
+   "votes": [
+    {
+     "upheld": true,
+     "severity_if_real": "minor"
+    },
+    {
+     "upheld": true,
+     "severity_if_real": "minor"
+    }
+   ]
+  },
+  {
+   "id": "future-stamped-tip-freezes-recording",
+   "severity": "minor",
+   "status": "confirmed",
+   "claim": "A single event written under a clock that runs ahead makes record, run and check --record refuse on every machine with a correct clock until that moment passes (require_clock_after, called at 1181 and 2513). Meanwhile the plain check passes, because no rule compares a stamp with the time of the check (_order_problems, 1558-1564, only compares an event with its predecessors). The refusal also tells a user whose clock is right to 'correct the clock'. The clock refusal is new in this diff.",
+   "votes": [
+    {
+     "upheld": true,
+     "severity_if_real": "minor"
+    },
+    {
+     "upheld": true,
+     "severity_if_real": "minor"
+    }
+   ]
+  },
+  {
+   "id": "HR-2",
+   "severity": "minor",
+   "status": "confirmed",
+   "claim": "The pin-time records check (content_problems) keeps only findings whose path is the file being pinned. The records rule puts the duplicate-number finding on whichever record sorts later. So the refusal depends on name order: a new decision record whose name sorts before an existing record with the same number is pinned. The check then fails on the existing record, which is already pinned.",
+   "votes": [
+    {
+     "upheld": true,
+     "severity_if_real": "minor"
+    },
+    {
+     "upheld": true,
+     "severity_if_real": "minor"
+    }
+   ]
+  },
+  {
+   "id": "HR-3",
+   "severity": "minor",
+   "status": "confirmed",
+   "claim": "rule_evidence now re-hashes the citations of every pinned acceptance report, whichever event pins it (lines 1816-1828). evidence_entry does not check those citations, so `record` (any kind) or `milestone` with a status other than complete pins a report whose citations already fail, and the check fails at once. A withdrawal alone does not clear the finding while the report is unchanged.",
+   "votes": [
+    {
+     "upheld": true,
+     "severity_if_real": "minor"
+    },
+    {
+     "upheld": true,
+     "severity_if_real": "minor"
+    }
+   ]
+  },
+  {
+   "id": "HR-4",
+   "severity": "minor",
+   "status": "confirmed",
+   "claim": "Regression: re.IGNORECASE also makes the .env.example exception case-insensitive. Environment files named .env.Example or .env.EXAMPLE are therefore no longer forbidden, although ea8100e forbade them. This works against the change's stated goal ('in any letter case').",
+   "votes": [
+    {
+     "upheld": true,
+     "severity_if_real": "minor"
+    },
+    {
+     "upheld": true,
+     "severity_if_real": "minor"
+    }
+   ]
+  },
+  {
+   "id": "HR-5",
+   "severity": "minor",
+   "status": "confirmed",
+   "claim": "strict_json, which claims to accept only documents that every conforming reader reads the same way, accepts numbers that overflow to infinity (1e400, -1e400, 1e309) and lone surrogate escapes ('\\ud800'). Python itself reads {\"p95\": 1e400} as inf, the very value the rule refuses as 'not a JSON number'. Such files are pinned and pass the check.",
+   "votes": [
+    {
+     "upheld": true,
+     "severity_if_real": "minor"
+    },
+    {
+     "upheld": true,
+     "severity_if_real": "minor"
+    }
+   ]
+  },
+  {
+   "id": "HR-6",
+   "severity": "minor",
+   "status": "confirmed",
+   "claim": "The URL pattern and its scanner twin do not find the same shapes. .gitleaks.toml (lines 11-13) states that the history scan finds at least what the ledger's check finds. Introduced by this diff: after the % exemption was narrowed, the ledger reports password parts %d, %v, %x and Windows %VAR% templates, which the scanner's built-in global allowlist drops. At ea8100e both skipped them (old allowlist ^[{<%*]). Pre-existing and security-relevant (not introduced here): the scanner drops password parts that are $ followed by letters ($ecret, $Hunter, $hunter_two), one character long, or one repeated letter (aa, aaaa, xxxxxxxx). It also skips whole files named *.svg, poetry.lock, package-lock.json, Pipfile.lock, go.sum and vendor/modules.txt. The ledger reports all of these.",
+   "votes": [
+    {
+     "upheld": true,
+     "severity_if_real": "minor"
+    },
+    {
+     "upheld": true,
+     "severity_if_real": "minor"
+    }
+   ]
+  },
+  {
+   "id": "HR-7",
+   "severity": "minor",
+   "status": "unverified",
+   "claim": "A directory that can be listed but not searched (mode r--) aborts the whole check. _is_candidate calls Path.is_symlink(), which raises PermissionError for EACCES on Python 3.12 and 3.13. The error escapes candidate_files and working_tree, before run_rules can turn it into a finding. This differs from the new unlisted-directory handling: a mode 000 or --x directory becomes a layout finding and the other rules still run."
+  }
+ ],
+ "wave4_fixes_at_83654b3": [
+  {
+   "id": "completion-pins-dead-end",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": true
+    },
+    {
+     "fixed": true
+    }
+   ]
+  },
+  {
+   "id": "HR-1",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": true
+    },
+    {
+     "fixed": true
+    }
+   ]
+  },
+  {
+   "id": "committed-leftover-removal-reported-as-deleted-event",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": true
+    },
+    {
+     "fixed": false
+    }
+   ]
+  },
+  {
+   "id": "status-and-report-leftovers-unreported",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": true
+    },
+    {
+     "fixed": true
+    }
+   ]
+  },
+  {
+   "id": "future-stamped-tip-freezes-recording",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": true
+    },
+    {
+     "fixed": true
+    }
+   ]
+  },
+  {
+   "id": "HR-2",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": true
+    },
+    {
+     "fixed": true
+    }
+   ]
+  },
+  {
+   "id": "HR-3",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": true
+    },
+    {
+     "fixed": true
+    }
+   ]
+  },
+  {
+   "id": "HR-4",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": true
+    },
+    {
+     "fixed": true
+    }
+   ]
+  },
+  {
+   "id": "HR-5",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": true
+    },
+    {
+     "fixed": true
+    }
+   ]
+  },
+  {
+   "id": "HR-6",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": true
+    },
+    {
+     "fixed": false
+    }
+   ]
+  },
+  {
+   "id": "HR-7",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": false
+    },
+    {
+     "fixed": false
+    }
+   ]
+  },
+  {
+   "id": "nested-repository-false-positive-on-type-change",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": true
+    },
+    {
+     "fixed": false
+    }
+   ]
+  }
+ ],
+ "wave4_regression_review": [
+  {
+   "id": "citation-withdrawal-unnormalized-path-loop",
+   "severity": "minor",
+   "claim": "The new citation withdrawal cannot release a citation unless the report spells the cited path in normalized form. citation_withdrawal_detail runs --path through _relative_option, which calls PurePosixPath(raw).as_posix() and so drops './', '//' and '/./'. It then compares that normalized string with the raw item['path'] stored in the report (line 1476) and would store the normalized string. rule_evidence keys a release on the raw cited string. A completion accepts such spellings, because _pass_evidence_problem, _cited_problem and digest_problem judge only PurePosixPath parts or root / path. The documented remedy then goes in a loop: the refusal names the stored spelling, and when that exact spelling is passed back it is normalized and refused again."
+  },
+  {
+   "id": "unsearchable-directory-detection-depends-on-python-3-13",
+   "severity": "minor",
+   "claim": "The HR-7 fix finds a directory that cannot be searched only through an OSError raised by Path.is_symlink() or Path.is_file() in _is_candidate. On Python 3.14 those predicates return False instead of raising. _git_candidates and the plain-copy walk then drop the file without a word: there is no 'cannot be searched' layout finding and the content rules never read the file. The three new tests that the diff adds fail on 3.14, although the suite at the base commit passes on 3.14. The behaviour on 3.14 matches the base, so this is an incomplete fix with version-dependent tests, not a new behavioural regression on the CI interpreter."
+  }
+ ],
+ "wave5_fixes_at_22b4bdc": [
+  {
+   "id": "1-HR-7-portability",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": true
+    },
+    {
+     "fixed": false
+    }
+   ]
+  },
+  {
+   "id": "2-nested-repository-false-negative",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": true
+    },
+    {
+     "fixed": true
+    }
+   ]
+  },
+  {
+   "id": "3-strict-json-for-branch-and-base",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": true
+    },
+    {
+     "fixed": true
+    }
+   ]
+  },
+  {
+   "id": "4-citation-withdrawal-spelling",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": true
+    },
+    {
+     "fixed": true
+    }
+   ]
+  },
+  {
+   "id": "5-HR-6-documentation",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": true
+    },
+    {
+     "fixed": false
+    }
+   ]
+  },
+  {
+   "id": "6-committed-leftover-rename-pairing",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": true
+    },
+    {
+     "fixed": true
+    }
+   ]
+  },
+  {
+   "id": "7-partial-wording",
+   "outcome": "fixed",
+   "skeptic_votes": [
+    {
+     "fixed": false
+    },
+    {
+     "fixed": false
+    }
+   ]
+  }
+ ],
+ "wave5_three_interpreter_run": {
+  "py312": "PASS. Python 3.12.12 ($(uv python find 3.12)), A4_REQUIRE_SECRET_SCANNER=1, PYTHONDONTWRITEBYTECODE=1, gitleaks 8.30.1: 264 tests ran in 18.6s, OK, 0 skipped, exit 0. Log: <scratch>",
+  "py313": "PASS. Python 3.13.7 (python3), same environment: 264 tests ran in 18.8s, OK, 0 skipped, exit 0. Log: <scratch>",
+  "py314": "PASS. Python 3.14.7 (python3.14), same environment: 264 tests ran in 18.7s, OK, 0 skipped, exit 0. For comparison, the 22b4bdc suite on 3.14 fails 3 HR-7 tests (the portability bug); the new code passes them. Log: <scratch>",
+  "ruff": "PASS. uvx ruff@0.17.6 check . printed \"All checks passed!\" (exit 0). uvx ruff@0.17.6 format --check . printed \"64 files already formatted\" (exit 0); the 64 include Markdown files, which ruff 0.17 also formats. I deleted the copied caches before running.",
+  "mypy": "PASS. uvx mypy@2.4.1 printed \"Success: no issues found in 5 source files\" (exit 0, strict mode from pyproject).",
+  "check": "PASS. In the copy, outside Git: python3 scripts/workflow.py check gave 11 of 11 rules passed, 206 files scanned, exit 0. In Git mode, in a scratch clone at 22b4bdc with the diff applied (<scratch> check, check --staged, check --base upstream/main (merge base db84a471) and check --staged --base each passed 11 of 11, exit 0. After a scratch commit, the push-gate scans on that clone (gitleaks staged,",
+  "trace": "PASS. python3 scripts/workflow.py trace printed \"requirements: 240 (32 exempt by decision, 27 informational)\", \"checks: 314\" and \"traceability: complete\", exit 0. The Git-mode clone gives the same result."
+ },
+ "coordinator_fixes_after_wave5": [
+  "the merge in test_the_history_scan_reads_no_line_that_only_a_merge_commit_adds passes an identity, which a CI runner lacks (wave-5 run)",
+  "an untracked directory that git ls-files cannot open is a finding: its warning is read in the C locale (HR-7 skeptic, gap 2)",
+  "a .gitleaksignore file is a forbidden name in any letter case (HR-6 skeptic)",
+  "the known-limitation list in .gitleaks.toml and AGENTS.md adds names that are only an excluded suffix, paths that are exactly an excluded directory, the Database.refactorlog expression, changes shown as binary because of an earlier version, the plain-copy markers and .gitleaksignore, and says that the list may be incomplete; parity samples for the new path shapes (HR-6 skeptic)",
+  "the comment in tests/test_repository.py about where a .partial file is named (partial-wording skeptics)"
+ ],
+ "known_limitations_kept": [
+  "on Python 3.14 an unsearchable directory that holds a required path or pinned evidence is reported as a missing file rather than an unreadable one; the check fails on every interpreter, only the message differs",
+  "a directory that replaced a tracked file and holds a .git entry that Git would not treat as a repository is still reported as a nested repository; it errs on the safe side"
+ ]
+}

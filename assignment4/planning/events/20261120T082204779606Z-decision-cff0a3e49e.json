@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0029-public-citations-are-not-personal-data.md",
+      "sha256": "61c826e96f0b9c5fa912506365235eed8d774a698b1c2f03fbb4e1526451060e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "42bd36237a88b57b9a4757684804609f52a0a0dc"
+  },
+  "id": "20261120T082204779606Z-decision-cff0a3e49e",
+  "kind": "decision",
+  "previous": [
+    "20261120T082147505319Z-prompt-c7aa13be5e"
+  ],
+  "recorded_at_utc": "2026-11-20T08:22:04.779606Z",
+  "schema": "a4-ledger/1",
+  "seal": "88520fff6f04e14994a995da917891637f14627ee6ea392583c571becd048a49",
+  "summary": "ADR 0029: public citations (the URL of a cited work, its author or publisher where needed) are not personal data under the repository rule; contact details and profiles stay forbidden"
+}

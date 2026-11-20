@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0030-ledger-fixes-from-the-bug-hunt-of-the-fix-round.md",
+      "sha256": "43b0d5887035e1708275017f7543f94aafebfbfd59f02d89d93270f7f8145905"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "22b4bdcca72d4de81fbe3cbf8f17df633a69c878"
+  },
+  "id": "20261120T131827451324Z-decision-c095dea086",
+  "kind": "decision",
+  "previous": [
+    "20261120T131827355152Z-note-0272d6c9d4"
+  ],
+  "recorded_at_utc": "2026-11-20T13:18:27.451324Z",
+  "schema": "a4-ledger/1",
+  "seal": "cebce49fb602b6146ca6b5e46ab1887b7c7bc58d8ee2782257d30045fbceb0a6",
+  "summary": "ADR 0030: ledger fixes from the bug hunt of the fix round: replaced completions release their pins, record kinds, leftovers, clocks, names and JSON, directories on every interpreter, scanner parity and its known limits"
+}

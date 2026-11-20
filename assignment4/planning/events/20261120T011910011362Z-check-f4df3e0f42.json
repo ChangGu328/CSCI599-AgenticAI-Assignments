@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/check-20261120T011910011362Z.json",
+      "sha256": "5b916307e325005a18c39e66f2a32db130ff532d7bc3fd8e86ac18690da13d22"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "8d5a1cfe84df5351f8d488b69d653cf282859471"
+  },
+  "id": "20261120T011910011362Z-check-f4df3e0f42",
+  "kind": "check",
+  "previous": [
+    "20261120T011909601521Z-change-3e0d7f93e1"
+  ],
+  "recorded_at_utc": "2026-11-20T01:19:10.011362Z",
+  "schema": "a4-ledger/1",
+  "seal": "c766da6d661d673bee0176cff198c233b4bcc18c76f1c9a7d1d7126949790d29",
+  "summary": "Repository check passed; 144 files scanned"
+}

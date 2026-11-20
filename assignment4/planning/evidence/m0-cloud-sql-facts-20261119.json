@@ -1,0 +1,293 @@
+{
+ "schema": "a4-cloud-sql-facts/1",
+ "recorded_at_utc": "2026-11-19T10:47:50Z",
+ "purpose": "The proposed design keeps all durable state in one Cloud SQL for PostgreSQL instance with pgvector (ADR 0007). When that store was first proposed no price or limit had been read from a primary source. This file holds what a research agent then read.",
+ "method": "Read from official Google Cloud documentation and pricing pages and the package index on 2026-11-19 UTC. Nothing was created, deployed or executed. Prices are list prices for one US region, without taxes, and change. 'unverified' items are assumptions to measure in the M1 spike.",
+ "counts": {
+  "verified": 39,
+  "partly_verified": 3,
+  "unverified": 2
+ },
+ "weekly_cost_estimate": "Basis: list prices for us-central1 (Iowa) read from https://cloud.google.com/sql/pricing on 2026-11-19; 168 hours per week; one zonal instance; taxes excluded; same-region traffic to Cloud Run is free. A) Cheapest configuration creatable with gcloud/console/Terraform - Enterprise edition, db-f1-micro, 10 GiB SSD, public IP, running 24x7: - compute: 0.0105 x 168 = 1.764 - storage: 0.000232877 x 10 GiB x 168 = 0.391 (same as 0.17 per GiB-month) - backups, assume 1 GiB used: 0.000109589 x 1 x 168 = 0.018 - public IPv4 while running: 0 Total: about USD 2.17 per week (about USD 9.45 per 730-hour month). B) db-g1-small, same storage: 0.035 x 168 = 5.88 + 0.391 + 0.018 = about USD 6.29 per week. C) Smallest dedicated core, db-custom-1-3840: (0.0413 + 3.75 x 0.007 = 0.06755) x 168 = 11.348 + 0.391 + 0.018 = about USD 11.76 per week. D) Instance stopped, public IP kept: idle IPv4 0.01 x 168 = 1.68 + storage 0.391 + backups 0.018 = about USD 2.09 per week. That is only about USD 0.08 per week less than a running db-f1-micro. Stopped with no public IP: about USD 0.41 per week. Optional adders if private networking is chosen: Private Service Connect endpoint 0.01 x 168 = 1.68 per week; Serverless VPC Access connector 2 x e2-micro = 2 x 0.008376428 x 168 = 2.81 per week; Direct VPC egress has no VM charge. Cost traps: (1) letting PostgreSQL 16+ default to Enterprise Plus, smallest N2 2 vCPU / 16 GB: (2 x 0.0537 + 16 x 0.0091 = 0.253) x 168 = about USD 42.50 per week; (2) upgrading a free-trial instance unchanged (8 vCPU, 64 GB, 100 GB SSD, 375 GB data cache): (8 x 0.0537 + 64 x 0.0091 = 1.012) x 168 = 170.02 + 3.91 + 13.81 = about USD 187.74 per week. Planning figure: USD 2.17 per week on db-f1-micro during development; USD 6.29 (db-g1-small) to USD 11.76 (dedicated core) per week for any evaluated or demo window. Cloud Run and Secret Manager should stay inside their free tiers at coursework traffic and are not included.",
+ "recommendation": "Use one Cloud SQL for PostgreSQL instance, Enterprise edition, set explicitly. 1. Instance. Create it with every cost-relevant flag spelled out, for example: gcloud sql instances create INSTANCE --database-version=POSTGRES_17 --edition=enterprise --tier=db-f1-micro --region=us-central1 --availability-type=zonal --storage-type=SSD --storage-size=10. PostgreSQL 17 or 18 both work (18 is Cloud SQL's default; pgvector 0.8.5 on both). Put it in the same region as the three Cloud Run services. Confirm afterwards with gcloud sql instances describe that edition is ENTERPRISE. 2. Tier. db-f1-micro (USD 2.17/week) is enough to develop against, but it has 0.6 GiB RAM, 25 connections, a shared core and no SLA. For any window in which the application is evaluated, move to db-g1-small (USD 6.29/week, 50 connections) or, for a dedicated core with 100 connections and SLA coverage, db-custom-1-3840 (USD 11.76/week). Change the tier before that window, not during it, and expect a restart. 3. Connection path. Keep the public IP with no authorized networks and use Cloud Run's built-in Cloud SQL connection (--add-cloudsql-instances, Unix socket /cloudsql/PROJECT:REGION:INSTANCE) with psycopg 3. It needs only roles/cloudsql.client on each service account, works for both sync and async psycopg (so PostgresSaver and AsyncPostgresSaver), adds no dependency and no VPC cost. Check the socket path stays under 108 characters. Consider --connector-enforcement=REQUIRED so only proxy or connector connections are accepted. Private IP is not needed for this project and adds either cost (PSC, VPC connector) or slower scale-from-zero (Direct VPC egress). 4. Roles. Bootstrap once as postgres: CREATE EXTENSION vector; create a migration role and one login role per service with CREATE ROLE in SQL (not through the console, which grants cloudsqlsuperuser); GRANT the migration role to postgres; CREATE SCHEMA ... AUTHORIZATION the migration role. Run all DDL, including the LangGraph checkpointer .setup(), as the migration role from a one-off job, and run ALTER DEFAULT PRIVILEGES while logged in as that role. Grant each service role only USAGE on the schema and the table-level privileges it needs. Store the passwords in Secret Manager (5 secrets fit the free tier). IAM database authentication is a valid alternative that removes the runtime passwords, but automatic IAM auth needs the Python connector (sync psycopg only) or an Auth Proxy sidecar, so it adds moving parts. 5. Pooling and cold start. Per service use a psycopg_pool pool created once in global scope and opened lazily, with min_size=1, max_size=3, timeout=30, max_lifetime=1800, max_idle=300, check=ConnectionPool.check_connection, and connection kwargs autocommit=True, row_factory=dict_row, prepare_threshold=0. Cap Cloud Run max instances (for example 2 per service) so 3 services x 2 instances x 3 connections = 18 stays under the roughly 22 usable connections on db-f1-micro. Enable startup CPU boost. If the Python connector is used anywhere, create one global Connector with refresh_strategy='lazy'. 6. LangGraph. Pin langgraph-checkpoint-postgres (3.2.1 today), never call .setup() from the least-privilege runtime roles, and rerun it as the migration role when the package is upgraded. No pooler sits in the path on this configuration, so prepared statements and pipeline mode behave as on plain PostgreSQL. 7. Alternatives. Do not build on the 30-day Cloud SQL or AlloyDB free trials (time-boxed, no backups, expensive if upgraded). AlloyDB Express could be nearly free for a rarely used app, but it is Pre-GA, has no backups or SLA, is only in us-west1 in the US, resumes in about 20 seconds and its billing terms start in December 2026; treat it as an experiment, not the graded deployment. A PostgreSQL container on a free-tier e2-micro VM is the cheapest option with full role control but moves patching, backups and TLS onto the project. Firestore does not provide PostgreSQL grants or a first-party LangGraph checkpointer. 8. Shutdown. Stopping the instance barely saves money on db-f1-micro with a public IP; when the course is over, export the data and delete the instance. Process note: while researching, one temporary copy of the public Cloud SQL pricing page was saved for parsing at <scratch path> No repository file was created, edited or deleted.",
+ "risks": [
+  "Edition default: on PostgreSQL 16, 17 or 18, omitting --edition (or accepting the console preselection) yields Enterprise Plus, whose smallest machine costs about USD 42.50 per week instead of USD 2.17. Also gcloud defaults --database-version to MYSQL_8_0. Set both flags explicitly and verify after creation.",
+  "db-f1-micro capacity: 0.6 GiB RAM, shared CPU, no SLA and max_connections 25 (about 22 for non-superuser roles). Three services cold-starting at once with default psycopg_pool settings (min_size 4 each, per instance) can exhaust connections or memory. Mitigate with small pools, Cloud Run max-instances caps, or a larger tier during evaluation.",
+  "No scale to zero on the database: Cloud SQL bills continuously and a stopped instance does not start on demand, so all three services fail until someone starts it. Stopping saves almost nothing on db-f1-micro with a public IP (USD 2.09 versus 2.17 per week). Storage only grows and automatic storage increase can raise the bill silently.",
+  "Role pitfalls: users created through the console or gcloud without --database-roles become members of cloudsqlsuperuser, which breaks least privilege. postgres is not a real superuser, so on PostgreSQL 16+ it cannot alter or drop objects owned by other roles without membership. CREATE EXTENSION vector needs cloudsqlsuperuser, so it is a bootstrap step outside the migration role. PostgreSQL 15+ gives ordinary roles no CREATE on schema public.",
+  "LangGraph setup(): it runs DDL, requires autocommit, and creates unqualified tables in whatever schema the search_path resolves to. If a least-privilege service calls it at startup it will probably fail (inferred, not documented; test it). Table ownership stays with whichever role ran it first, and a later package upgrade can add migrations that only that owner can apply.",
+  "Python connector with psycopg: support is three months old (added 2026-08-18, deadlock fix 2026-10-15), is synchronous only, needs Python 3.11+, and creates a temporary directory and Unix socket per connection, so it fails where no writable temp directory exists. The built-in /cloudsql socket avoids all of this but has a 108-character path limit and a 100-connection limit per Cloud Run instance.",
+  "Idle and cold paths: request-based billing throttles CPU between requests, so pooled connections can be dead when the instance wakes; without a checkout check or retry the first request after idle errors. First-connection latency through a connector is unmeasured here. Direct VPC egress, if chosen, slows scaling from zero.",
+  "Automatic IAM database authentication over Cloud Run's built-in socket is not confirmed by any official page; choosing IAM auth means using the Python connector, an Auth Proxy sidecar, or manual token handling.",
+  "Free trials and previews: the Cloud SQL and AlloyDB trials end after 30 days, have no backups, and are deleted after their grace periods; upgrading the Cloud SQL trial instance unchanged costs about USD 188 per week. AlloyDB Express is Pre-GA with no SLA or backups, and its free allowance and billing start date (December 2026) may change.",
+  "Scale-to-zero databases and probes: with AlloyDB Express or the AI Studio developer edition, any periodic health check or uptime probe that touches the database keeps it awake; one always-on compute unit costs about USD 19.32 per week, more than Cloud SQL db-g1-small.",
+  "Exposure: with a public IP, keep authorized networks empty so only IAM-authorised proxy or connector connections work; never add 0.0.0.0/0. Credentials belong in Secret Manager, not in environment files or the repository.",
+  "Price validity: figures are list prices for us-central1 read on 2026-11-19; other US regions differ, taxes are excluded, and default daily backups, a PSC endpoint (USD 1.68/week) or a Serverless VPC Access connector (USD 2.81/week) add to the total. Items marked unverified or partly_verified (reserved connection count on Cloud SQL, setup() under a restricted role, connector latency, IAM auth over the built-in socket) should be tested before they are relied on."
+ ],
+ "facts": [
+  {
+   "topic": "1. Cost - editions and smallest machine",
+   "claim": "Cloud SQL has two editions, Enterprise and Enterprise Plus. Shared-core machine types (db-f1-micro, db-g1-small) exist only in Enterprise edition; Enterprise Plus offers only predefined N2/C4A/C4/C4D machines starting at 2 vCPUs. Shared-core types are excluded from the Cloud SQL SLA and documented as 'low-cost test and development instances only'.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/editions-intro ; https://docs.cloud.google.com/sql/docs/postgres/instance-settings"
+  },
+  {
+   "topic": "1. Cost - default edition trap",
+   "claim": "If no edition is specified with gcloud or the Admin API, PostgreSQL 16, 17 and 18 default to Enterprise Plus (9.6-15 default to Enterprise); the console also preselects Enterprise Plus. A shared-core instance on PostgreSQL 16+ therefore needs an explicit --edition=enterprise plus --tier=db-f1-micro. gcloud's --database-version default is MYSQL_8_0, so the version must also be explicit.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/editions-intro ; https://docs.cloud.google.com/sdk/gcloud/reference/sql/instances/create ; https://docs.cloud.google.com/sql/docs/postgres/create-instance"
+  },
+  {
+   "topic": "1. Cost - shared-core list price",
+   "claim": "List price in us-central1 (Iowa), page fetched 2026-11-19: db-f1-micro (shared vCPU, 0.6 GiB RAM) USD 0.0105/hour = USD 1.764/week; db-g1-small (shared vCPU, 1.7 GiB RAM) USD 0.035/hour = USD 5.88/week (HA variants cost double). Charged per second while the activation policy is ALWAYS; committed use discounts do not apply.",
+   "status": "verified",
+   "source": "https://cloud.google.com/sql/pricing"
+  },
+  {
+   "topic": "1. Cost - smallest dedicated core",
+   "claim": "Enterprise custom machines: 1 vCPU (or an even number), memory 0.9-6.5 GB per vCPU, multiple of 256 MB and at least 3.75 GB, so the smallest dedicated shape is 1 vCPU / 3.75 GB (tier string db-custom-1-3840 by the db-custom-CPU-MB convention). us-central1 list price USD 0.0413 per vCPU-hour + USD 0.007 per GiB-hour = USD 0.06755/hour = USD 11.35/week.",
+   "status": "verified",
+   "source": "https://cloud.google.com/sql/pricing ; https://docs.cloud.google.com/sql/docs/postgres/instance-settings ; https://docs.cloud.google.com/sql/docs/postgres/create-instance"
+  },
+  {
+   "topic": "1. Cost - storage",
+   "claim": "Minimum data disk is 10 GB (also the gcloud default). us-central1: SSD USD 0.000232877 per GiB-hour (= USD 0.17/GiB-month), HDD USD 0.000123288 (= USD 0.09/GiB-month, Enterprise edition only), backups USD 0.000109589 per GiB-hour used (= USD 0.08/GiB-month). 10 GiB SSD = USD 0.39/week. Storage can only be increased in instance settings; daily backups are enabled by default in gcloud.",
+   "status": "verified",
+   "source": "https://cloud.google.com/sql/pricing ; https://docs.cloud.google.com/sql/docs/postgres/admin-api/rest/v1/instances ; https://docs.cloud.google.com/sdk/gcloud/reference/sql/instances/create ; https://docs.cloud.google.com/sql/docs/postgres/instance-settings"
+  },
+  {
+   "topic": "1. Cost - billing while stopped",
+   "claim": "'Stopping an instance suspends instance charges. The instance data is unaffected, and charges for storage and IP addresses continue to apply.' The public IPv4 address is billed USD 0.01/hour while idle (instance off); no IPv4 charge is listed while running. A stopped instance stays stopped until started manually (no auto-resume, so no scale to zero). Result: a stopped db-f1-micro with a public IP costs about USD 2.09/week versus USD 2.17 running.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/start-stop-restart-instance ; https://cloud.google.com/sql/pricing ; https://docs.cloud.google.com/sql/docs/postgres/configure-ip"
+  },
+  {
+   "topic": "1. Cost - free tier and credits",
+   "claim": "Cloud SQL is not in the Google Cloud Always Free tier list. New Google Cloud customers get a USD 300 Welcome credit valid 90 days that can be spent on Cloud SQL. Same-continent traffic from Cloud SQL to other Google products (for example Cloud Run in the same region) is free.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/free/docs/free-cloud-features ; https://cloud.google.com/sql/pricing"
+  },
+  {
+   "topic": "1. Cost - Cloud SQL free trial instance",
+   "claim": "A Cloud SQL free trial instance is free for 30 days, must be created in a new Google Cloud project (one per project, billing enabled), and has a fixed configuration: Enterprise Plus, N2 8 vCPU / 64 GB, 100 GB storage, 375 GB data cache. Backups are not supported. If not upgraded it stops serving after 30 days, data is kept for a 90-day grace period, then it is deleted. Upgrading converts it to a paid instance at list price.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/free-trial-instance"
+  },
+  {
+   "topic": "1. Cost - developer edition (not creatable by gcloud)",
+   "claim": "A 'Cloud SQL for PostgreSQL developer edition' exists (0.5 vCPU, 2 GB RAM, 1 GB storage, PostgreSQL 18, pauses when there are no connections, 50 compute units + 10 GB per month free per billing account, USD 0.10 per compute-unit hour in us-east1), but it 'can be created only when using Google AI Studio' and not from the console, Admin API, gcloud or Terraform; it has no private networking, backups or HA. So the smallest configuration creatable by normal tooling remains Enterprise db-f1-micro.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/ai-assisted-coding-and-cloud-sql"
+  },
+  {
+   "topic": "2. pgvector - support and versions",
+   "claim": "pgvector is a supported Cloud SQL for PostgreSQL extension: 'PostgreSQL versions 13 and later support version 0.8.5, PostgreSQL version 12 supports up to version 0.7.4, and PostgreSQL version 11 supports up to version 0.5.1.' Cloud SQL currently offers PostgreSQL 18 (default, 18.6), 17 (17.11), 16 (16.15), 15 and older.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/extensions ; https://docs.cloud.google.com/sql/docs/postgres/db-versions"
+  },
+  {
+   "topic": "2. pgvector - how to enable",
+   "claim": "Enable it per database on the primary with CREATE EXTENSION vector (the docs say to refer to pgvector as 'vector' in SQL). No instance flag is needed. 'In Cloud SQL, extensions can only be created by users that are part of the cloudsqlsuperuser role' (for example the default postgres user).",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/extensions ; https://docs.cloud.google.com/sql/docs/postgres/work-with-vectors"
+  },
+  {
+   "topic": "2. pgvector - search behaviour",
+   "claim": "pgvector performs exact nearest-neighbour search by default, so a few thousand chunks need no index. HNSW and IVFFlat indexes on type vector support up to 2,000 dimensions (halfvec up to 4,000), which matters for 3072-dimension embeddings.",
+   "status": "verified",
+   "source": "https://raw.githubusercontent.com/pgvector/pgvector/master/README.md"
+  },
+  {
+   "topic": "3. Connections - max_connections defaults",
+   "claim": "Default max_connections by instance memory: tiny (~0.5 GB, db-f1-micro) 25; small (~1.7 GB, db-g1-small) 50; 3.75 to <6 GB 100; 6 to <7.5 GB 200; 7.5 to <15 GB 400. The flag is settable (minimum 14) and changing it requires a restart.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/flags"
+  },
+  {
+   "topic": "3. Connections - reserved slots",
+   "claim": "PostgreSQL reserves superuser_reserved_connections (default 3) out of max_connections, so application roles get fewer than the nominal limit (about 22 of 25 on db-f1-micro). Cloud SQL does not list this flag as configurable and does not document how many slots its own agents use.",
+   "status": "partly_verified",
+   "source": "https://www.postgresql.org/docs/17/runtime-config-connection.html ; https://docs.cloud.google.com/sql/docs/postgres/flags"
+  },
+  {
+   "topic": "3. Connections - built-in Cloud Run connection",
+   "claim": "Cloud Run's built-in Cloud SQL connection (gcloud run deploy --add-cloudsql-instances=INSTANCE_CONNECTION_NAME) exposes a Unix socket at /cloudsql/INSTANCE_CONNECTION_NAME through an embedded Cloud SQL Auth Proxy. Requirements: instance has a public IP, Cloud SQL Admin API enabled, and the Cloud Run service account holds the Cloud SQL Client role. Limits: 100 connections per Cloud Run instance; Linux socket path at most 108 characters; some libraries need the /.s.PGSQL.5432 suffix.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/connect-run ; https://docs.cloud.google.com/sql/docs/postgres/quotas ; https://docs.cloud.google.com/sql/docs/postgres/connect-overview"
+  },
+  {
+   "topic": "3. Connections - IAM role contents",
+   "claim": "Cloud SQL Client = roles/cloudsql.client (cloudsql.instances.connect, cloudsql.instances.get). Cloud SQL Instance User = roles/cloudsql.instanceUser (cloudsql.instances.login, cloudsql.instances.get, cloudsql.instances.executeSql).",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/iam-roles"
+  },
+  {
+   "topic": "3. Connections - Python connector",
+   "claim": "The Cloud SQL Python Connector needs the Cloud SQL Client role and the Cloud SQL Admin API; ip_type is public (default), private or psc; supported PostgreSQL drivers are pg8000, psycopg and asyncpg. psycopg support was added in v1.22.0 (2026-08-18) with a proxy deadlock fix in v1.23.0 (2026-10-15); latest is v1.24.0 (2026-11-11) and requires Python >= 3.11. The 100-connection Cloud Run limit does not apply to connectors.",
+   "status": "verified",
+   "source": "https://raw.githubusercontent.com/GoogleCloudPlatform/cloud-sql-python-connector/main/README.md ; https://raw.githubusercontent.com/GoogleCloudPlatform/cloud-sql-python-connector/main/CHANGELOG.md ; https://pypi.org/pypi/cloud-sql-python-connector/json ; https://docs.cloud.google.com/sql/docs/postgres/quotas"
+  },
+  {
+   "topic": "3. Connections - Auth Proxy",
+   "claim": "The Cloud SQL Auth Proxy (usable as a Cloud Run sidecar) calls the Cloud SQL Admin API to obtain an ephemeral certificate that expires in about an hour, needs outbound TCP 443 and 3307, requires the same Cloud SQL Client role, and 'doesn't provide connection pooling'.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/sql-proxy"
+  },
+  {
+   "topic": "3. Connections - private IP",
+   "claim": "Private IP from Cloud Run uses Direct VPC egress (recommended; no VM charge, but instance autoscaling including start from zero is slower while network interfaces are created) or a Serverless VPC Access connector (default minimum 2 instances, never scales in, billed as VMs). The app then connects by TCP to the private IP on port 5432 'without using the Cloud SQL Auth Proxy'. Private Service Connect is the default private option for new projects and a PSC endpoint is billed USD 0.01/hour.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/connect-run ; https://docs.cloud.google.com/run/docs/configuring/connecting-vpc ; https://docs.cloud.google.com/vpc/docs/serverless-vpc-access ; https://docs.cloud.google.com/sql/docs/postgres/connect-overview ; https://cloud.google.com/vpc/pricing"
+  },
+  {
+   "topic": "3. Connections - public IP with authorized networks",
+   "claim": "A direct connection to the public IP requires authorized networks. Cloud Run egress uses a shared pool of dynamic IP addresses by default, so a stable source address needs all-traffic VPC egress plus Cloud NAT with a reserved static IP. Google recommends a connector instead when the client address is dynamic. No Cloud SQL IAM role is involved and TLS configuration is the user's responsibility.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/connect-overview ; https://docs.cloud.google.com/run/docs/configuring/static-outbound-ip"
+  },
+  {
+   "topic": "3. Connections - IAM database authentication",
+   "claim": "IAM database authentication is available for Cloud SQL for PostgreSQL. Set flag cloudsql.iam_authentication=on; the principal needs cloudsql.instances.login (Cloud SQL Instance User) and additionally Cloud SQL Client when using the Auth Proxy or connectors; add a service account with gcloud sql users create SA_NAME@PROJECT_ID.iam --type=cloud_iam_service_account (the .gserviceaccount.com suffix is omitted). Automatic IAM authentication is supported by the Auth Proxy (--auto-iam-authn) and the Go, Java and Python connectors; tokens are valid for one hour; login quota is 12,000 per minute per instance.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/iam-authentication ; https://docs.cloud.google.com/sql/docs/postgres/add-manage-iam-users ; https://docs.cloud.google.com/sql/docs/postgres/iam-logins"
+  },
+  {
+   "topic": "3. Connections - IAM auth over the built-in socket",
+   "claim": "No official page states that Cloud Run's built-in Cloud SQL socket performs automatic IAM database authentication; the docs list only the Auth Proxy started with --auto-iam-authn and the language connectors. Manual IAM authentication (OAuth access token as the password) is documented for direct or connector connections. Treat automatic IAM auth over the built-in socket as unsupported until tested.",
+   "status": "partly_verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/iam-logins ; https://docs.cloud.google.com/sql/docs/postgres/iam-authentication"
+  },
+  {
+   "topic": "4. Roles - no superuser",
+   "claim": "'In Cloud SQL, customers cannot create or have access to users with superuser attributes.' The default postgres user is a member of cloudsqlsuperuser and has CREATEROLE, CREATEDB and LOGIN but not SUPERUSER or REPLICATION. cloudsqlsuperuser may create extensions, event triggers, replication users, publications and subscriptions.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/users"
+  },
+  {
+   "topic": "4. Roles - how users get cloudsqlsuperuser",
+   "claim": "A built-in user created through the console, gcloud or the API is granted cloudsqlsuperuser automatically unless custom database roles are assigned at creation (gcloud sql users create ... --database-roles=ROLE_1,ROLE_2), in which case it is not. gcloud sql users assign-roles ... --revoke-existing-roles replaces roles. A role created in SQL with CREATE ROLE or CREATE USER gets only the attributes written in the statement.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/create-manage-users ; https://docs.cloud.google.com/sql/docs/postgres/users"
+  },
+  {
+   "topic": "4. Roles - IAM users start with nothing",
+   "claim": "An IAM user or service account added to an instance 'is granted no privileges on any databases, by default' and can only use what is granted to PUBLIC; privileges are added with standard GRANT statements, and database roles can be assigned when the account is added.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/add-manage-iam-users"
+  },
+  {
+   "topic": "4. Roles - PostgreSQL 15/16 semantics that bite without superuser",
+   "claim": "PostgreSQL 15 removed PUBLIC's CREATE privilege on schema public. PostgreSQL 16 restricted CREATEROLE: changing a role or adding members now requires ADMIN OPTION on it (granted automatically for roles one creates; createrole_self_grant controls inheritance), and default privileges can only be changed for inherited roles. Creating a schema owned by another role requires being able to SET ROLE to it. Because postgres on Cloud SQL is not a superuser, it cannot bypass object ownership, so migrations must run as the owning role or a member of it.",
+   "status": "verified",
+   "source": "https://www.postgresql.org/docs/release/15.0/ ; https://www.postgresql.org/docs/release/16.0/ ; https://www.postgresql.org/docs/17/sql-createschema.html ; https://docs.cloud.google.com/sql/docs/postgres/users"
+  },
+  {
+   "topic": "5. Cold start - connector mechanics",
+   "claim": "The Python connector generates an RSA 2048-bit key pair, calls the Admin API connectSettings and generateEphemeralCert endpoints, then opens a TLS 1.3 connection to the instance. Default refresh strategy is background; refresh_strategy='lazy' is documented for Cloud Run and Cloud Functions where CPU is throttled outside requests (LazyRefreshCache is 'the recommended option for serverless environments'), and Google's IAM-auth Python sample uses Connector(refresh_strategy='LAZY').",
+   "status": "verified",
+   "source": "https://raw.githubusercontent.com/GoogleCloudPlatform/cloud-sql-python-connector/main/README.md ; https://raw.githubusercontent.com/GoogleCloudPlatform/cloud-sql-python-connector/main/google/cloud/sql/connector/utils.py ; https://raw.githubusercontent.com/GoogleCloudPlatform/cloud-sql-python-connector/main/google/cloud/sql/connector/client.py ; https://raw.githubusercontent.com/GoogleCloudPlatform/cloud-sql-python-connector/main/google/cloud/sql/connector/lazy.py ; https://docs.cloud.google.com/sql/docs/postgres/iam-logins"
+  },
+  {
+   "topic": "5. Cold start - latency figures",
+   "claim": "No current official figure for connector first-connection latency was found. A working estimate of roughly 0.3 to 2 seconds on a cold 1-vCPU instance (key generation + two API calls + TLS + PostgreSQL login) is an assumption, not a sourced number; a 2019 forum report of 3-7 seconds concerned an older Java library. Measure in the target service.",
+   "status": "unverified",
+   "source": "https://groups.google.com/g/google-cloud-sql-discuss/c/ELFBRFgmzYk/m/NTqBC2vRCQAJ"
+  },
+  {
+   "topic": "5. Cold start - CPU throttling and pools",
+   "claim": "With Cloud Run request-based billing, CPU is throttled when an instance is idle, which pauses pool maintenance threads; on wake-up the pool may hand out connections the server already closed. Google recommends pools that reconnect automatically, or instance-based billing. The built-in connection uses roughly 2 Admin API quota units per Cloud SQL instance per Cloud Run instance.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/connect-run"
+  },
+  {
+   "topic": "5. Cold start - official pool settings",
+   "claim": "Google's sample pool settings for Python SQLAlchemy are pool_size=5, max_overflow=2, pool_timeout=30 seconds and pool_recycle=1800 seconds, with connections always returned through a with block.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/sql/docs/postgres/manage-connections"
+  },
+  {
+   "topic": "5. Cold start - psycopg_pool defaults",
+   "claim": "psycopg_pool defaults are min_size=4, max_size=None (fixed size), timeout=30 s, max_lifetime=1 hour and max_idle=10 minutes. check=ConnectionPool.check_connection (psycopg_pool >= 3.2) validates a connection at checkout. conninfo and kwargs may be callables that are evaluated at every connection attempt. Three services with default pools would open 12 connections with one instance each, half of db-f1-micro's limit.",
+   "status": "verified",
+   "source": "https://www.psycopg.org/psycopg3/docs/api/pool.html"
+  },
+  {
+   "topic": "5. Cold start - Cloud Run guidance",
+   "claim": "Cloud Run recommends startup CPU boost, minimum instances, reuse of objects in global scope and lazy initialisation of rarely used globals to reduce startup latency; pending requests wait up to 3.5 times the average startup time or 10 seconds, whichever is greater.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/run/docs/tips/general"
+  },
+  {
+   "topic": "6. LangGraph - package facts",
+   "claim": "langgraph-checkpoint-postgres latest is 3.2.1 (uploaded 2026-11-14), requires Python >= 3.10 and depends on psycopg >= 3.2.0, psycopg-pool >= 3.2.0, langgraph-checkpoint >= 4.3.0,< 5.0.0 and orjson.",
+   "status": "verified",
+   "source": "https://pypi.org/pypi/langgraph-checkpoint-postgres/json"
+  },
+  {
+   "topic": "6. LangGraph - documented requirements",
+   "claim": "Documented requirements: call .setup() the first time the checkpointer is used; when passing your own connection include autocommit=True and row_factory=dict_row; set LANGGRAPH_STRICT_MSGPACK=true or an explicit allowed_msgpack_modules list. No extension requirement is documented.",
+   "status": "verified",
+   "source": "https://pypi.org/project/langgraph-checkpoint-postgres/ ; https://docs.langchain.com/oss/python/langgraph/add-memory"
+  },
+  {
+   "topic": "6. LangGraph - what setup() actually runs",
+   "claim": "Source code: migrations create checkpoint_migrations, checkpoints, checkpoint_blobs and checkpoint_writes using only TEXT, JSONB, BYTEA and INTEGER columns, three CREATE INDEX CONCURRENTLY statements (which is why autocommit is required) and ALTER TABLE statements. No extension is used. Object names are unqualified, so they land in the first writable schema of the search_path. from_conn_string sets autocommit=True, prepare_threshold=0 and row_factory=dict_row, and libpq pipeline mode is used when available.",
+   "status": "verified",
+   "source": "https://raw.githubusercontent.com/langchain-ai/langgraph/main/libs/checkpoint-postgres/langgraph/checkpoint/postgres/base.py ; https://raw.githubusercontent.com/langchain-ai/langgraph/main/libs/checkpoint-postgres/langgraph/checkpoint/postgres/__init__.py ; https://raw.githubusercontent.com/langchain-ai/langgraph/main/libs/checkpoint-postgres/langgraph/checkpoint/postgres/aio.py"
+  },
+  {
+   "topic": "6. LangGraph - prepared statements and poolers",
+   "claim": "psycopg warns that prepared statements are incompatible with pooling middleware unless it declares support (PgBouncer >= 1.22 with max_prepared_statements > 0 and libpq 17+). On Cloud SQL the Auth Proxy and connectors are byte tunnels, not poolers. Managed Connection Pooling requires an Enterprise Plus instance, is opt-in, defaults max_prepared_statements to 0 and in transaction mode lacks SET, LISTEN, PREPARE and session advisory locks. On a shared-core Enterprise instance no pooler is in the path, so Cloud SQL meets every documented checkpointer requirement.",
+   "status": "verified",
+   "source": "https://www.psycopg.org/psycopg3/docs/advanced/prepare.html ; https://docs.cloud.google.com/sql/docs/postgres/managed-connection-pooling ; https://docs.cloud.google.com/sql/docs/postgres/sql-proxy"
+  },
+  {
+   "topic": "6. LangGraph - privilege caveat for setup()",
+   "claim": "setup() needs a role with CREATE on the target schema and ownership of the checkpoint tables for later ALTER/INDEX migrations. Expectation to test: a least-privilege runtime role that calls setup() fails with a permission error even when the tables already exist, because CREATE TABLE IF NOT EXISTS checks schema CREATE privilege first. This failure mode is inferred from PostgreSQL behaviour, not documented by LangGraph.",
+   "status": "unverified",
+   "source": "https://raw.githubusercontent.com/langchain-ai/langgraph/main/libs/checkpoint-postgres/langgraph/checkpoint/postgres/__init__.py"
+  },
+  {
+   "topic": "6. LangGraph - PostgresStore and the vector extension",
+   "claim": "The optional LangGraph PostgresStore in the same package runs CREATE EXTENSION vector only when pg_extension has no row for 'vector', so pre-creating the extension as postgres lets a role without cloudsqlsuperuser run the store setup. The checkpointer itself never touches extensions.",
+   "status": "verified",
+   "source": "https://raw.githubusercontent.com/langchain-ai/langgraph/main/libs/checkpoint-postgres/langgraph/store/postgres/base.py"
+  },
+  {
+   "topic": "6. LangGraph - Python connector fit",
+   "claim": "The connector's psycopg driver returns a synchronous psycopg.Connection, forwards extra keyword arguments (so autocommit and row_factory can be passed), and for every connection creates a temporary directory holding a Unix socket plus a background forwarding thread; its native async support covers asyncpg only. Inference: AsyncPostgresSaver (psycopg AsyncConnection or AsyncConnectionPool) cannot be fed by the connector directly and is simpler over the built-in /cloudsql socket, an Auth Proxy sidecar or private IP, and the psycopg driver path needs a writable temp directory.",
+   "status": "partly_verified",
+   "source": "https://raw.githubusercontent.com/GoogleCloudPlatform/cloud-sql-python-connector/main/google/cloud/sql/connector/psycopg.py ; https://raw.githubusercontent.com/GoogleCloudPlatform/cloud-sql-python-connector/main/README.md"
+  },
+  {
+   "topic": "7. Alternative - AlloyDB free trial cluster",
+   "claim": "AlloyDB free trial: 30 days, 8 vCPU basic primary, storage up to 1 TB, only for new AlloyDB projects, one per project lifecycle, no backups, HA or SLA; after the trial it stops serving, with a 15-day grace period before deletion. After upgrade the size range is 2-128 vCPUs; list price USD 0.06608 per vCPU-hour + USD 0.0112 per GiB-hour, so 2 vCPU / 16 GB = USD 0.311/hour = about USD 52.31/week, plus storage at USD 0.0004109 per GiB-hour.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/alloydb/docs/free-trial-cluster ; https://cloud.google.com/alloydb/pricing"
+  },
+  {
+   "topic": "7. Alternative - AlloyDB Express (Preview)",
+   "claim": "AlloyDB Express, announced 2026-11-04 and in Preview: scale-to-zero compute (resumes in about 20 seconds), 1 vCPU / 4 GB or 2 vCPU / 8 GB, storage up to 20 GB, PostgreSQL 18 only, pgvector and native PostgreSQL roles included, max_connections fixed at 200, connectivity by public DNS or Private Service Connect with the AlloyDB Auth Proxy and connectors, no backups, no SLA, no Terraform. US region: us-west1 only. Price USD 0.115 per compute-unit hour and USD 0.30 per GiB-month; free tier 50 compute units and 2 GB per month per billing account for the first 12 months; the pricing page says billing starts December 2026.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/alloydb/docs/express-overview ; https://cloud.google.com/alloydb/pricing ; https://cloud.google.com/blog/products/databases/introducing-alloydb-express-for-rapid-testing-and-prototyping"
+  },
+  {
+   "topic": "7. Alternative - PostgreSQL container on a small VM",
+   "claim": "Always Free covers one non-preemptible e2-micro VM per month in us-west1, us-central1 or us-east1 plus 30 GB-months of standard persistent disk. us-central1 list prices: e2-micro USD 0.008376428/hour (USD 1.41/week), e2-small USD 0.016752855/hour (USD 2.81/week); an in-use external IPv4 on a standard VM is USD 0.005/hour. A self-run pgvector image gives a real superuser and full role control, at the cost of owning patching, backups, TLS and firewalling.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/free/docs/free-cloud-features ; https://cloud.google.com/products/compute/pricing/general-purpose ; https://cloud.google.com/vpc/network-pricing"
+  },
+  {
+   "topic": "7. Alternative - Firestore",
+   "claim": "Firestore in Native mode supports K-nearest-neighbour vector search with a flat index and embeddings up to 2048 dimensions; free tier is 1 GiB storage, 50,000 reads, 20,000 writes and 20,000 deletes per day per project. It has no SQL roles or table grants, and the only LangGraph Firestore checkpointer found is a third-party package (langgraph-checkpoint-firestore 0.4.0, individual maintainer).",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/firestore/native/docs/vector-search ; https://docs.cloud.google.com/free/docs/free-cloud-features ; https://pypi.org/pypi/langgraph-checkpoint-firestore/json"
+  },
+  {
+   "topic": "Supporting - Cloud Run and Secret Manager free tier",
+   "claim": "Cloud Run request-based free tier: 2 million requests, 360,000 GB-seconds and 180,000 vCPU-seconds per month. Secret Manager free tier: 6 active secret versions and 10,000 access operations per month. Google recommends Secret Manager for database credentials on Cloud Run.",
+   "status": "verified",
+   "source": "https://docs.cloud.google.com/free/docs/free-cloud-features ; https://docs.cloud.google.com/sql/docs/postgres/connect-run"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120039197647Z-run-d34fc56595",
+  "kind": "run",
+  "previous": [
+    "20261119T120027493648Z-change-70004cd032"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:39.197647Z",
+  "run": {
+    "duration_seconds": 5.608,
+    "exit_code": 0,
+    "label": "ledger tool unit tests"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "c814c3b89a008750b356d9fdb6fde9f6bde523442c87cb3a5b4161c5b0e04e03",
+  "summary": "Run 'ledger tool unit tests' exited with status 0"
+}

@@ -1,0 +1,413 @@
+{
+ "schema": "a4-day-budget/1",
+ "recorded_at_utc": "2026-11-20T00:08:03Z",
+ "due_time": {
+  "as_given": "Dec 10, 2026 11:59 PM PT",
+  "pacific": "2026-12-10T23:59:00-08:00 (PST)",
+  "utc": "2026-12-11T07:59:00Z",
+  "late_rule": "not stated by the owner; treated as hard under ADR 0011, items 2 and 3"
+ },
+ "counted_from": "2026-11-20, the first day after the owner's message (2026-11-19 in Pacific Time)",
+ "remaining": {
+  "monday_to_friday_working_days_to_T": 15,
+  "calendar_days_to_T": 21,
+  "monday_to_friday_working_days_to_the_upload_day": 14,
+  "calendar_days_to_the_upload_day": 20,
+  "note": "2026-11-26 is Thanksgiving Day (a United States federal holiday) and is counted as a working day here."
+ },
+ "plan_11_5_dates": {
+  "release_candidate_cut_by": "2026-12-02 (at least 6 working days before T)",
+  "freeze_by": "2026-12-04 (at least 4 working days before T)",
+  "video_recorded_by": "2026-12-08 (at least 2 working days before T)",
+  "upload_by": "2026-12-09T23:59 PT (T minus 1 day)"
+ },
+ "plan_11_4_budget_against_the_dates": {
+  "budget_days": 22,
+  "budget_days_before_the_release_candidate": 17,
+  "on_monday_to_friday_days": "day 22 would fall on 2026-12-21, after T; day 3 (end of M1) 2026-11-24, day 10 (the M3 trigger) 2026-12-03, day 14 (the M7 exit) 2026-12-09",
+  "on_every_calendar_day_as_written": {
+   "milestones": [
+    {
+     "milestone": "M0",
+     "duration_days": 1,
+     "starts_after": [
+      "start"
+     ],
+     "ends": "2026-11-20",
+     "end_offset_days": 1.0
+    },
+    {
+     "milestone": "M1",
+     "duration_days": 2,
+     "starts_after": [
+      "M0"
+     ],
+     "ends": "2026-11-22",
+     "end_offset_days": 3.0
+    },
+    {
+     "milestone": "M2",
+     "duration_days": 2.5,
+     "starts_after": [
+      "M1"
+     ],
+     "ends": "2026-11-25 midday",
+     "end_offset_days": 5.5
+    },
+    {
+     "milestone": "M3",
+     "duration_days": 3,
+     "starts_after": [
+      "M2"
+     ],
+     "ends": "2026-11-28 midday",
+     "end_offset_days": 8.5
+    },
+    {
+     "milestone": "M4-M8",
+     "duration_days": 5,
+     "starts_after": [
+      "M3"
+     ],
+     "ends": "2026-12-03 midday",
+     "end_offset_days": 13.5
+    },
+    {
+     "milestone": "M9",
+     "duration_days": 2,
+     "starts_after": [
+      "M4-M8"
+     ],
+     "ends": "2026-12-05 midday",
+     "end_offset_days": 15.5
+    },
+    {
+     "milestone": "M10",
+     "duration_days": 1.5,
+     "starts_after": [
+      "M9"
+     ],
+     "ends": "2026-12-06",
+     "end_offset_days": 17.0
+    },
+    {
+     "milestone": "M11",
+     "duration_days": 2,
+     "starts_after": [
+      "M10"
+     ],
+     "ends": "2026-12-08",
+     "end_offset_days": 19.0
+    },
+    {
+     "milestone": "M12",
+     "duration_days": 3,
+     "starts_after": [
+      "M11"
+     ],
+     "ends": "2026-12-11",
+     "end_offset_days": 22.0
+    }
+   ],
+   "release_candidate": "2026-12-06",
+   "upload_ready": "2026-12-11"
+  },
+  "conclusion": "The budget as written does not fit: even with work on every calendar day it ends 2026-12-11, after T, and its release candidate falls on 2026-12-06 instead of 2026-12-02."
+ },
+ "fallback_rule": "Fewer than 17 working days remain (15 Monday to Friday), so the rule of ADR 0003 and ADR 0015 applies: the agent reports this and the owner chooses the application (ADR 0019 holds the advice; the owner's choice will be a new record).",
+ "options": {
+  "A": {
+   "what": "Keep the accounts-payable desk and the five features, A2A gated; run M1 and M2 in parallel (a change of the milestone order, owner approval only); agent work on every calendar day with parallel sessions; A2A decided at dated triggers.",
+   "milestones": [
+    {
+     "milestone": "M0",
+     "duration_days": 1,
+     "starts_after": [
+      "start"
+     ],
+     "ends": "2026-11-20",
+     "end_offset_days": 1.0
+    },
+    {
+     "milestone": "M1",
+     "duration_days": 2,
+     "starts_after": [
+      "M0"
+     ],
+     "ends": "2026-11-22",
+     "end_offset_days": 3.0
+    },
+    {
+     "milestone": "M2",
+     "duration_days": 2.5,
+     "starts_after": [
+      "M0"
+     ],
+     "ends": "2026-11-23 midday",
+     "end_offset_days": 3.5
+    },
+    {
+     "milestone": "M3",
+     "duration_days": 3,
+     "starts_after": [
+      "M1",
+      "M2"
+     ],
+     "ends": "2026-11-26 midday",
+     "end_offset_days": 6.5
+    },
+    {
+     "milestone": "M4-M8",
+     "duration_days": 5,
+     "starts_after": [
+      "M3"
+     ],
+     "ends": "2026-12-01 midday",
+     "end_offset_days": 11.5
+    },
+    {
+     "milestone": "M9",
+     "duration_days": 2,
+     "starts_after": [
+      "M4-M8"
+     ],
+     "ends": "2026-12-03 midday",
+     "end_offset_days": 13.5
+    },
+    {
+     "milestone": "M10",
+     "duration_days": 1.5,
+     "starts_after": [
+      "M9"
+     ],
+     "ends": "2026-12-04",
+     "end_offset_days": 15.0
+    },
+    {
+     "milestone": "M11",
+     "duration_days": 2,
+     "starts_after": [
+      "M10"
+     ],
+     "ends": "2026-12-06",
+     "end_offset_days": 17.0
+    },
+    {
+     "milestone": "M12",
+     "duration_days": 3,
+     "starts_after": [
+      "M11"
+     ],
+     "ends": "2026-12-09",
+     "end_offset_days": 20.0
+    }
+   ],
+   "release_candidate": "2026-12-04",
+   "upload_ready": "2026-12-09"
+  },
+  "B": {
+   "what": "Keep the accounts-payable desk; cut A2A now under ADR 0004 (the first cut), with the same compression.",
+   "milestones": [
+    {
+     "milestone": "M0",
+     "duration_days": 1,
+     "starts_after": [
+      "start"
+     ],
+     "ends": "2026-11-20",
+     "end_offset_days": 1.0
+    },
+    {
+     "milestone": "M1",
+     "duration_days": 2,
+     "starts_after": [
+      "M0"
+     ],
+     "ends": "2026-11-22",
+     "end_offset_days": 3.0
+    },
+    {
+     "milestone": "M2",
+     "duration_days": 2.5,
+     "starts_after": [
+      "M0"
+     ],
+     "ends": "2026-11-23 midday",
+     "end_offset_days": 3.5
+    },
+    {
+     "milestone": "M3",
+     "duration_days": 3,
+     "starts_after": [
+      "M1",
+      "M2"
+     ],
+     "ends": "2026-11-26 midday",
+     "end_offset_days": 6.5
+    },
+    {
+     "milestone": "M4-M8 without A2A",
+     "duration_days": 4,
+     "starts_after": [
+      "M3"
+     ],
+     "ends": "2026-11-30 midday",
+     "end_offset_days": 10.5
+    },
+    {
+     "milestone": "M9",
+     "duration_days": 2,
+     "starts_after": [
+      "M4-M8 without A2A"
+     ],
+     "ends": "2026-12-02 midday",
+     "end_offset_days": 12.5
+    },
+    {
+     "milestone": "M10",
+     "duration_days": 1.5,
+     "starts_after": [
+      "M9"
+     ],
+     "ends": "2026-12-03",
+     "end_offset_days": 14.0
+    },
+    {
+     "milestone": "M11",
+     "duration_days": 2,
+     "starts_after": [
+      "M10"
+     ],
+     "ends": "2026-12-05",
+     "end_offset_days": 16.0
+    },
+    {
+     "milestone": "M12",
+     "duration_days": 3,
+     "starts_after": [
+      "M11"
+     ],
+     "ends": "2026-12-08",
+     "end_offset_days": 19.0
+    }
+   ],
+   "release_candidate": "2026-12-03",
+   "upload_ready": "2026-12-08"
+  },
+  "C": {
+   "what": "Switch to the fallback application C03 (incident responder, four features, two services) with the same compression; its durations are an agent extrapolation, not in the plan, and M0 is partly redone.",
+   "milestones": [
+    {
+     "milestone": "M0 redone for the fallback",
+     "duration_days": 1.5,
+     "starts_after": [
+      "start"
+     ],
+     "ends": "2026-11-21 midday",
+     "end_offset_days": 1.5
+    },
+    {
+     "milestone": "M1",
+     "duration_days": 1.5,
+     "starts_after": [
+      "M0 redone for the fallback"
+     ],
+     "ends": "2026-11-22",
+     "end_offset_days": 3.0
+    },
+    {
+     "milestone": "M2",
+     "duration_days": 2,
+     "starts_after": [
+      "M0 redone for the fallback"
+     ],
+     "ends": "2026-11-23 midday",
+     "end_offset_days": 3.5
+    },
+    {
+     "milestone": "M3",
+     "duration_days": 2.5,
+     "starts_after": [
+      "M1",
+      "M2"
+     ],
+     "ends": "2026-11-25",
+     "end_offset_days": 6.0
+    },
+    {
+     "milestone": "M4-M7",
+     "duration_days": 3.5,
+     "starts_after": [
+      "M3"
+     ],
+     "ends": "2026-11-29 midday",
+     "end_offset_days": 9.5
+    },
+    {
+     "milestone": "M9",
+     "duration_days": 1.5,
+     "starts_after": [
+      "M4-M7"
+     ],
+     "ends": "2026-11-30",
+     "end_offset_days": 11.0
+    },
+    {
+     "milestone": "M10",
+     "duration_days": 1,
+     "starts_after": [
+      "M9"
+     ],
+     "ends": "2026-12-01",
+     "end_offset_days": 12.0
+    },
+    {
+     "milestone": "M11",
+     "duration_days": 2,
+     "starts_after": [
+      "M10"
+     ],
+     "ends": "2026-12-03",
+     "end_offset_days": 14.0
+    },
+    {
+     "milestone": "M12",
+     "duration_days": 3,
+     "starts_after": [
+      "M11"
+     ],
+     "ends": "2026-12-06",
+     "end_offset_days": 17.0
+    }
+   ],
+   "release_candidate": "2026-12-01",
+   "upload_ready": "2026-12-06"
+  }
+ },
+ "cut_trigger_dates_for_option_A": [
+  {
+   "trigger": "ADR 0004 day 3, end of M1: spike A-1 has not passed its gate on Cloud Run",
+   "date": "2026-11-22"
+  },
+  {
+   "trigger": "ADR 0004 day 10: M3 not complete one and a half days after its budgeted end",
+   "date": "2026-11-28 midday"
+  },
+  {
+   "trigger": "ADR 0004 day 14, the M7 exit: its exit checks have not passed",
+   "date": "2026-12-01 midday"
+  },
+  {
+   "trigger": "ADR 0004: the release candidate cannot be cut 6 working days before T",
+   "date": "2026-12-02; option A plans its release candidate on 2026-12-04, so with A2A still in, the owner then chooses between cutting A2A and accepting a release candidate 4 working days before T, before cuts 2 and 3 are put"
+  }
+ ],
+ "owner_inputs_on_the_critical_path": [
+  "the choice of option (A, B or C)",
+  "approval of running M1 and M2 in parallel (milestones.json changes only with the owner's approval)",
+  "push, pull request and merge of the M0 branch and the root workflow branch, so that M1 and M2 can start from origin/main",
+  "an NVIDIA developer key, the billed key to use, and the cost go-ahead for the throwaway cloud resources of M1, by 2026-11-21",
+  "the review of the paper storyboard and the Academic Integrity template, for the M0 exit"
+ ],
+ "basis": "Durations are the agent estimates of plan Section 11.4; option C's are an agent extrapolation. Work days are calendar days unless a field says Monday to Friday."
+}

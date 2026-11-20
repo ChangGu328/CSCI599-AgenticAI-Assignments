@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0001-workflow-of-earlier-assignments-carried-as-process.md",
+      "sha256": "dce7edcf279be246a7fc274b4906f89b987d05c9587c7da41fa14d086b3f9d9a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "db84a471d93a370a2f3bfa54290d03181946f316"
+  },
+  "id": "20261119T120025358866Z-decision-6da201f15e",
+  "kind": "decision",
+  "previous": [
+    "20261119T120025255100Z-prompt-43c6808412"
+  ],
+  "recorded_at_utc": "2026-11-19T12:00:25.358866Z",
+  "schema": "a4-ledger/1",
+  "seal": "742a47056da18fe95444f93e9177f320c89cff835c4c20f4d65bb1540c6e1c31",
+  "summary": "ADR 0001 recorded with status proposed: The Workflow of Assignments 1 to 3 Is Carried Over as a Process"
+}

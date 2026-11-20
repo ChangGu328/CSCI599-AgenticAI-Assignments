@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T000115Z-adopt-adr-0001-and-adr-0016.md",
+      "sha256": "178c7b12a376615e42f570a9a8923545eab7af0e6a08739f254f2e215321da6c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "2ce8ca31580ca63fabe384df133da7e2208c847d"
+  },
+  "id": "20261120T000115596961Z-prompt-7aecf8a2e6",
+  "kind": "prompt",
+  "previous": [
+    "20261119T205600664378Z-check-95f001b171"
+  ],
+  "recorded_at_utc": "2026-11-20T00:01:15.596961Z",
+  "schema": "a4-ledger/1",
+  "seal": "293f054fec949fdb1aa4ebec98650bbba4136461cde9ca7105d5735822f5ea24",
+  "summary": "Owner reply 'Adopt both' to the question whether to adopt ADR 0001 and ADR 0016 as proposed"
+}

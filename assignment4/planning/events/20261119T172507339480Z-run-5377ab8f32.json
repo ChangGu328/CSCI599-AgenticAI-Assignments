@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "2b36921400df74a1ae7eeaee45f85f291f2cba2d"
+  },
+  "id": "20261119T172507339480Z-run-5377ab8f32",
+  "kind": "run",
+  "previous": [
+    "20261119T170810386442Z-decision-cafe60365c"
+  ],
+  "recorded_at_utc": "2026-11-19T17:25:07.339480Z",
+  "run": {
+    "duration_seconds": 7.18,
+    "exit_code": 0,
+    "label": "ledger and secret-scan tests with the pinned scanner required"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "6c391d62c0959210c388b4684a7a49c59241aa4150f9e06bc3e34507fbdc7cff",
+  "summary": "Run 'ledger and secret-scan tests with the pinned scanner required' exited with status 0"
+}
