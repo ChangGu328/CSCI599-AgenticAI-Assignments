@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0025-ledger-and-check-hardened-after-the-pr68-review.md",
+      "sha256": "8651cc66f556156e34ec354ccee1ca3fa5af8dc3b867619a3d8d246f2b0afbeb"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "ea8100ef9a6c3f964996afc9894b21f87d3a52cb"
+  },
+  "id": "20261120T081353699519Z-decision-63f7487d8f",
+  "kind": "decision",
+  "previous": [
+    "20261120T081134957660Z-decision-b0c33088ac"
+  ],
+  "recorded_at_utc": "2026-11-20T08:13:53.699519Z",
+  "schema": "a4-ledger/1",
+  "seal": "39334099b4f513c804df67b34db0b633c877572c65cb8a1b3df9e3eae8d84607",
+  "summary": "ADR 0025: the ledger and the check are hardened after the pull request 68 review: content rules at pinning time, cited evidence judged like recorded evidence, chain order, atomic writes, evidence location, withdrawal of a pinned file, check --base"
+}

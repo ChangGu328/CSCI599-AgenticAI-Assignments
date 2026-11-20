@@ -9,7 +9,11 @@ Every clause of the Assignment 4 handout that a grader can apply, one row per di
   extracted clause that states an obligation is covered by a row and that every anchor quote is verbatim.
   The mapping from rows to extracted clauses is in `evidence/m0-requirement-sources-20261119.json`.
 - The `Applies` column reflects ADR 0004, 0005, 0007, 0008 and 0013, which the owner adopted as a group
-  (ADR 0015). If a later decision supersedes one of them, the affected rows change with that record.
+  (ADR 0015). If a later decision supersedes one of them, the affected rows change with that record. When an
+  accepted decision record ADR NNNN removes a feature from the claim list, each row of that feature gets
+  `not selected (ADR NNNN)` in the same change and stays in the register, and the counts below change with it;
+  a check that cites only rows taken out of scope is retired, not deleted, and a check that also cites a row in
+  scope loses only its citations of the rows taken out of scope (`TEST_PLAN.md`, rule 6).
 - Where the handout states one obligation in several places with different wording, the row takes the
   strictest reading and lists every page.
 - A clause that bears on two surfaces (for example the video and the README map) has a row in each area, so
@@ -30,7 +34,7 @@ Every clause of the Assignment 4 handout that a grader can apply, one row per di
   check).
 - `Applies`: `always`; `claimed feature: <name>`; a condition; or `not selected (ADR NNNN)` and
   `not applicable (ADR NNNN)` for rows that a recorded decision takes out of scope. A row taken out of
-  scope stays in the register.
+  scope stays in the register, and so do the checks that cite it (`TEST_PLAN.md`, rule 6).
 - `Surface`: where a grader sees the requirement satisfied.
 - `Rubric`: TI Technical Implementation (40), OD Originality and Design (20), ER Evaluation and
   Results (15), PD Presentation Clarity and Demo (15), SE Safety, Ethics, or Alignment (10), CAP a cap
@@ -435,5 +439,5 @@ Checks live in `TEST_PLAN.md`: each check names the requirement IDs it covers.
 | GRD-04 | 7, 11 | "the following rubric Hard Caps (50% maximum score) are strictly enforced" | Rubric weights: Technical Implementation 40%, Originality and Design 20%, Evaluation and Results 15%, Presentation Clarity and Demo 15%, Safety, Ethics, or Alignment 10%; total 100%. The Section 6 hard caps (50% maximum score) are strictly enforced. | info | always | none | - |
 | GRD-05 | 11 | "Evaluation and Results measures what the system does, quantitatively." | Evaluation and Results is scored on quantitative measurement of what the system does, on its own grading surface, the evaluation report. It is not the same criterion as Presentation Clarity and Demo; slides and video do not substitute for measured results. | rubric | always | evaluation report | ER |
 | GRD-06 | 11 | "Presentation Clarity and Demo measures how well the system's story is told." | Presentation Clarity and Demo is scored on how well the slides and the demo video tell the system's story: equal weight to Evaluation and Results, different substance, distinct grading surfaces. Measured results do not substitute for it. | rubric | always | slides | PD |
-| GRD-07 | 12 | "they do not receive an automatic zero for the entire criterion" | A submission with fewer than three working advanced features receives partial Technical Implementation credit for verified work, not an automatic zero for the whole criterion. | info | always | none | TI |
+| GRD-07 | 12 | "they do not receive an automatic zero for the entire criterion" | A submission with fewer than three working advanced features receives partial Technical Implementation credit for verified work, not an automatic zero for the whole criterion. It restates FEAT-09, which carries the obligation and its checks; informational here. | info | always | none | TI |
 | GRD-08 | 13 | "A missing or incomplete video affects grading evidence, but does not automatically invalidate source-code work that can be independently verified." | A missing or incomplete demo video removes the runtime evidence for everything it fails to show; only source-code work that can be independently verified is not automatically invalidated. | trap | always | demo video | TI |

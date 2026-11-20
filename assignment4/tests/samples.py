@@ -51,6 +51,10 @@ def template_urls() -> list[str]:
         url("amqp", "guest", "%(password)s", "broker:5672"),
         url("redis", "default", "REDACTED", "cache:6379/0"),
         url("redis", "default", "redacted", "cache:6379/0"),
+        # An empty user name with a template, a placeholder or a mask.
+        url("redis", "", "${REDIS_PASSWORD}", "cache:6379/0"),
+        url("mysql", "", "%s", "%s/%s"),
+        url("redis", "", "***", "cache:6379/0"),
     ]
 
 
@@ -63,4 +67,9 @@ def literal_credential_urls() -> list[str]:
         url("postgresql", "desk", "redacted1", "db/desk"),
         url("redis", "default", "$tr0ng", "cache:6379"),
         url("https", "{user}", "hunter2", "example.com"),
+        # An empty user name, as a password-only connection string writes it.
+        url("redis", "", "hunter2", "cache:6379/0"),
+        # A percent-encoded literal password: only "%s" and "%(" are printf placeholders.
+        url("postgresql", "desk", "%21s3cr3t", "db:5432/desk"),
+        url("amqp", "guest", "%40broker", "broker:5672"),
     ]

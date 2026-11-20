@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0023-no-late-submission-no-grace-period.md",
+      "sha256": "1de5cdc15a3f75e93cb3688151f0273a1697954a06e1a114ac1199e2d665939d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "ea8100ef9a6c3f964996afc9894b21f87d3a52cb"
+  },
+  "id": "20261120T063435529727Z-decision-315a5c504d",
+  "kind": "decision",
+  "previous": [
+    "20261120T063413633759Z-prompt-e0c80c877b"
+  ],
+  "recorded_at_utc": "2026-11-20T06:34:35.529727Z",
+  "schema": "a4-ledger/1",
+  "seal": "9e9b5f59ebfae6c4bef39893d0f7ac475a53cb6f772e3c8e302e9f5925a7c925",
+  "summary": "ADR 0023: Assignment 4 accepts no late submission and has no grace period (owner statement); the due time 2026-12-10 23:59 PT is a hard limit"
+}

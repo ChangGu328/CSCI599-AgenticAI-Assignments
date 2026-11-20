@@ -27,13 +27,17 @@ complete`).
 | M11 | Sealed evaluation, attack round 2 and freeze | ER 15, SE 10 | M10 | `a4/m11-sealed-evaluation` |
 | M12 | Deliverables, final audit, archive and submission | PD 15, all caps | M11 | `a4/m12-deliverables` |
 
-M1 and M2 run in parallel after M0 (ADR 0020). M4, M5, M6 and M7 run in
-parallel after M3 on the terms of plan Section 11.3.
+M1 and M2 run in parallel after M0: first the agent's reading of the
+owner's reply (ADR 0020, item 6; see the M0 list below), then confirmed by
+the owner (ADR 0028). M4, M5, M6 and M7 run in parallel after M3 on the terms of plan
+Section 11.3.
 M7 is the gated feature and the first cut (ADR 0004). M9 depends on it: either
 M7 passes its exit checks, or a decision record removes the feature from the
 claim list and M7 is closed with its checks waived by that record, which is
-not a pass. The day budget, the release candidate and the freeze are defined
-in plan Section 11.
+not a pass. The A2A rows of the register then become `not selected` under
+that record's number, and the checks that cite only those rows are retired,
+not deleted (`TEST_PLAN.md`, rule 6). The day budget, the release candidate
+and the freeze are defined in plan Section 11.
 
 ## M0: Planning package and owner decisions
 
@@ -46,17 +50,23 @@ Done in this work unit (evidence in the ledger):
 - twelve application concepts scored by a four-judge panel of model agents;
 - the proposed plan and decision records 0001 to 0014;
 - the development ledger with its tests;
-- a review of the package by four reviewers, with its findings and their
-  resolution in `planning/evidence/m0-package-review-20261119.json`;
+- a review of the package by four reviewers and two verifiers, with its
+  findings and their resolution in
+  `planning/evidence/m0-package-review-20261119.json`; the undecided parts of
+  23 findings, all of CODE-12 and 8 problems found by the verifier of the tool
+  were carried to the completion of M0, and the disposition of each carried
+  item is in `planning/evidence/m0-package-review-dispositions-20261120.json`;
 - the owner's adoption of decisions 0002 to 0014 (ADR 0015);
 - the exemption of the attribution line from the ASCII rule (ADR 0010) and the
   version-pinned secret-scanner configuration with its test;
 - the workflow file and the two root pointers, committed on their own branch
   `a4/ci-workflow-and-root-pointers` (ADR 0009);
-- the test plan (311 checks): seven authors wrote it, five independent
-  reviewers judged it, three arbiters decided their 175 findings
-  (`planning/evidence/m0-test-plan-review-20261119.json`), and `workflow.py
-  trace` reports no gap;
+- the test plan: seven authors wrote it, five independent reviewers judged it,
+  three arbiters decided their 175 findings
+  (`planning/evidence/m0-test-plan-review-20261119.json`), 311 checks at that
+  review; T-LOG-10 and T-LOG-11 were added afterwards for ADR 0021, which made
+  313, and T-LOG-12 later for ADR 0027, so the plan has 314 checks, and
+  `workflow.py trace` reports no gap;
 - the inventory of AI tools and models
   (`planning/evidence/m0-ai-tool-inventory-20261119.json`) and the facts about
   Assignment 3 that ADR 0017 relies on
@@ -67,12 +77,31 @@ Done in this work unit (evidence in the ledger):
   two storyboard versions with their checks) and the refinements it led to
   (ADR 0017);
 - the owner's adoption of ADR 0001 and ADR 0016 (ADR 0018);
-- the due time, 2026-12-10 23:59 PT, and the replanned day budget with the
-  options the fallback rule calls for (ADR 0019);
-- the owner's choice: the application and its scope stay, every day counts as
-  working time, and M1 and M2 run in parallel (ADR 0020);
-- the Academic Integrity template, quoted by the owner and identified by digest,
-  with the rules of the process log (ADR 0021);
+- the due time, 2026-12-10 23:59 PT, in the owner's words, and the replanned
+  day budget with the options the fallback rule calls for, computed by the
+  agent (ADR 0019);
+- the owner's answer to those options, in the owner's words: the due date by
+  itself narrows no scope, and working time includes weekends and other rest
+  days (ADR 0020, items 1 and 2; prompt record of 2026-11-20T01:03:07Z);
+- the agent's reading of that answer, not the owner's words (ADR 0020, items
+  3 to 7): the application stays with its five features, A2A gated (option A
+  of ADR 0019); every day count of the plan, the margins of ADR 0011 and the
+  triggers of ADR 0004 included, is a calendar day, which moves the release
+  candidate from 2026-12-02 (ADR 0019, item 2) to 2026-12-04 and the freeze
+  from 2026-12-04 to 2026-12-06; M1 and M2 run in parallel, and the change of
+  `milestones.json` this needs was read as approved; the date triggers of
+  ADR 0004 become report points. ADR 0019 reserved the parallel start for
+  the owner's approval (item 7) and kept a relaxing of the ADR 0011 margins
+  as the owner's choice (Alternatives);
+- the owner's confirmation of two of those readings, asked after the
+  pre-merge review of pull request 68 found them presented as the owner's
+  choice: M1 and M2 run in parallel, and the margins are counted in calendar
+  days, with the release candidate by 2026-12-04, the freeze by 2026-12-06,
+  the video by 2026-12-08 and the upload by 2026-12-09 23:59 PT (ADR 0028;
+  prompt record of 2026-11-20T08:10:15Z);
+- the Academic Integrity template, quoted by the owner and identified by
+  digest: that the log follows it is the owner's decision; its length rule
+  and the long dash of its attribution entries are agent decisions (ADR 0021);
 - the scripted M0 exit checks and the independent design-gate review
   (`planning/evidence/m0-acceptance-checks-*`,
   `planning/evidence/m0-design-gate-review-20261120.json`);
@@ -131,7 +160,9 @@ injection per dependency and phase. Also here: the graph skeleton and the two
 schemas that parallel work needs (plan Section 11.3); the cross-cutting safety
 pieces (closed-type allowlist, tool policy, trace redaction); the M3 items of
 plan Section 11.2; the harness, the rules-only baseline through the real
-interface and the meters; the first round-1 attack runs. The milestone ends
+interface and the meters; the first round-1 attack runs; a dry run of the
+process-log counters on a skeleton log with the M3 code directories (check
+T-LOG-12, ADR 0027). The milestone ends
 with the thin-slice gate: A-5, A-6, A-7 and A-9. Owner prerequisite: approval of
 the cloud resources and their weekly cost.
 

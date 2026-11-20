@@ -4,6 +4,8 @@
 .env
 .env.*
 !.env.example
+.envrc
+.envrc.*
 *.pem
 *.p12
 *.pfx

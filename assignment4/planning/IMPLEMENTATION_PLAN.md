@@ -6,10 +6,12 @@ feature list, the store, the model route, the deployment and the identity
 scheme as a group on 2026-11-19 (ADR 0015 accepts ADR 0002 to 0014). The
 design gate refined Sections 4 to 7, 10, 11.2 and 13 the same day (ADR 0017).
 The owner adopted ADR 0001 and ADR 0016 (ADR 0018) and gave the due time:
-2026-12-10 23:59 PT (ADR 0019). The owner kept the application and its scope
-and counts every day, weekends included, as working time (ADR 0020). The
-owner accepted storyboard version 2, and M0 was marked complete on
-2026-11-20.
+2026-12-10 23:59 PT (ADR 0019). The owner said that the due date by itself
+narrows no scope and counts every day, weekends included, as working time;
+that the application stays (option A of ADR 0019) is the agent's reading of
+that reply (ADR 0020). The owner confirmed that M1 and M2 run in parallel and
+that the margins are counted in calendar days (ADR 0028). The owner accepted storyboard version 2, and M0 was
+marked complete on 2026-11-20.
 A statement about a library, a protocol or a cloud service is an assumption
 until the spike named in Section 13 has verified it by running code.
 
@@ -555,7 +557,13 @@ skeleton (M3), so that every feature is measured from its first day.
   account (for example a Gemini API key) are their own cost item. A figure
   computed from a test double, an offline replay, an ablation or the baseline
   names that mode next to it; a figure for the full system rests only on live
-  runs.
+  runs. A task run ended by an infrastructure failure (a rate limit after the
+  bounded retries, a timeout, a provider error) counts as a failure of that
+  task in its pass and is reported by failure kind; a run that completes on
+  the fallback route is scored on its outcome and counted as a fallback run;
+  no run is repeated except under the fix rule of Section 11.5. This rule
+  holds for every evaluation run whose figures are reported, the M10 dress
+  rehearsal included, and the analysis-plan record states it (T-GATE-55).
 - Reproducibility: one command regenerates every table from the result files;
   an offline replay mode recomputes metrics without model calls; results from a
   build other than the release candidate are flagged.
@@ -569,7 +577,9 @@ skeleton (M3), so that every feature is measured from its first day.
 ADR 0006. A provider-neutral factory; the handout's five routes taken in its
 order, each with a recorded outcome; a bake-off in M1 with a per-case gate
 (A-3); a pinned primary and a fallback; in-process embeddings; a spend cap set
-by the owner; meters on every call.
+by the owner; meters on every call. The embedding weights are pinned by
+SHA-256 and shipped inside the desk image, so nothing is downloaded at run
+time; offline tests use a labelled deterministic test embedder (T-GATE-05).
 
 ## 9. Deployment and persistence
 
@@ -601,7 +611,7 @@ owner cites it.
 | Demo video | One MP4, target 8:00 to 9:30 measured on the realistic timing of the rehearsals, not on the narration formula; model waits are cut on camera and each cut is labelled with its measured length; a case needed later in the video is started before its beat; the redeploy of the memory beat redeploys all three services and forces new revisions with an explicit suffix; the opening shows the claimed feature names in the handout's words; the rehearsal gate counts full storyboard runs (case 1 from upload to its final state, the other cases to their approval requests), 19 of 20 headless runs, which is stricter than a per-beat count (ADR 0017, item 7g); recorded on the frozen build with its build identifier on screen; storyboard with a time budget per segment that includes the narration; captions name each feature in the handout's words; the guardrail shown is not the approval click. The end-to-end run is served by the deployed services, with the revision names and service addresses on screen. The video opens on the boundaries with a live refusal of a payment insert by the role of desk, and each feature beat pairs its familiar moment with the moment no public sample has (ADR 0017). The narration or the captions of each beat state the mechanism shown; a narration transcript is kept and scanned for the register like the slides. If the upload page refuses the file, a hosted link that plays signed out is the fallback, published only with the owner's decision | M0, design gate: a paper storyboard timed with narration. M10: 19 of 20 full storyboard runs pass on the release candidate (ADR 0017, item 7g), three full timed runs fit 9 minutes 30 seconds including narration time, and single take or segments is decided and recorded. M12, after recording: a timestamp table for the final MP4 (end-to-end run, each claimed feature's trigger named in the handout's words, the guardrail engaging with the function the map cites, the deployed services, the revision change), confirmed from frames at those times by a reviewer who has only the handout and the file; legibility at upload resolution; an audio track or captions present; claim rule 4 of ADR 0004 run against the final captions; media check for container, codec and duration. The owner records and narrates |
 | Technical presentation | At least 12 content slides, each topic titled with the handout's wording, an explicit "what does not work" slide, diagrams that let a reader rebuild the architecture, the topology justification drawn as boundaries and grants (the topology slide is the one slide titled Deployment topology of ADR 0007, item 4: it carries the justification table of the README section), a prior-art table (for each feature the nearest public sample and the structural difference) and a "Relation to Assignment 3" table (ADR 0017, item 7) | Slide count and topic check; register word scan; a cold reader rebuilds the architecture from the slides; a reviewer reads the slide text and the speaker notes for the register and checks each of the five topics at specification level (named components, interfaces, mechanisms, measured numbers) against a checklist |
 | Evaluation report | Markdown source and a PDF; headings Methodology and Interpretation; results with sample size, date, build and model identifiers; at least six attacks, each with payload, location, outcome, response, full trace and what was done about it; failure modes from failed runs; cost analysis; the interpretation reads each result against the baseline and the ablations; the methodology says why an off-the-shelf observability tool alone would not give these numbers (ADR 0008) | Report lint: every required field present; tables regenerated from result files; numbers equal across report, slides and README |
-| `PROCESS_LOG.md` | At the archive root; the template of the earlier assignments that the owner quoted (ADR 0021): five numbered sections, 1. AI tools used, 2. Development narrative, 3. AI-generated code attribution, 4. Verification narrative, 5. What you learned; a development narrative of at least 200 words in a file of at most 300 words, both by the two counting rules of ADR 0013; attribution entries in the template's form with its long dash, grouped by package; the owner writes or approves the narrative. The ledger records each AI tool and model when it is first used, so the tool list is built from records; each feature milestone records its model-written modules with the comparison of ADR 0017, and the log names them by package | Word-count, section and heading test against the template record of M0; a test that every attribution line in the source also appears in the log; owner review |
+| `PROCESS_LOG.md` | At the archive root; the template of the earlier assignments that the owner quoted (ADR 0021): five numbered sections, 1. AI tools used, 2. Development narrative, 3. AI-generated code attribution, 4. Verification narrative, 5. What you learned; a development narrative of at least 200 words in a file of at most 300 words, both by the two counting rules of ADR 0013; the budget of ADR 0027: the five headings take 23 tokens, the narrative is written to 200 to 202 tokens that each hold a letter or digit, and the bodies of the other four sections share at most 77 whitespace tokens, list marks and dashes included, less every narrative token above 200; attribution entries in the template's form with its long dash, one entry per top-level code directory of the archive that holds model-written code, its description naming sub-packages where needed (ADR 0027); the owner writes or approves the narrative. The ledger records each AI tool and model when it is first used, so the tool list is built from records; each feature milestone records its model-written modules with the comparison of ADR 0017, and the log names them by their top-level code directory | Word-count, section and heading test against the template record of M0; a test that every attribution line in the source also appears in the log; a dry run of the counters on a skeleton log with the M3 code directories (T-LOG-12); owner review |
 
 Always submittable: from the end of M6 a current README with the map, a short
 report, a slide skeleton and a storyboard are kept up to date at every merge,
@@ -646,7 +656,9 @@ Detail and exit criteria are in `MILESTONES.md`.
 | M12 | Deliverables, final audit, archive and submission | M11 |
 
 M7 is gated. M9 depends on it, and its exit allows the removal of the feature
-by a decision record.
+by a decision record; the register rows of a removed feature are then marked
+`not selected` and the checks that cite only them are retired, never deleted
+(`TEST_PLAN.md`, rule 6).
 
 ### 11.2 Work that has no feature name
 
@@ -676,8 +688,9 @@ package: a subgraph, its tools, one SQL file per schema and one interface
 partial. The grants file is generated from the per-schema files. A branch
 makes at most one lock file change, and that change is merged first. On these
 terms M4, M5, M6 and M7 run in parallel after M3; M8 follows M6. M1 and M2 run
-in parallel after M0 (ADR 0020): the M2 schema and grants are written before
-spike A-4 confirms the role setup and change if it fails. The M3 state
+in parallel after M0 (ADR 0020, item 6, confirmed by the owner in ADR 0028):
+the M2 schema and grants are written before spike A-4 confirms the
+role setup and change if it fails. The M3 state
 schema defines the types the parallel branches share (the step-kind union,
 plan versions, mismatch records). A check of M4 to M8 that needs another
 feature's machinery runs against the M3 stub nodes with labelled test doubles,
@@ -689,11 +702,11 @@ test-plan header rule 7).
 Agent estimates. The unit is the calendar day: the owner counts weekends and
 rest days as working time (ADR 0020). Against T = 2026-12-10 23:59 PT, 21
 days remain. The budget below, run in its original order, would end after T;
-the plan of record runs M1 and M2 in parallel (option A of ADR 0019, chosen
-in ADR 0020) and ends each milestone on these dates: M0 2026-11-20, M1
-2026-11-22, M2 2026-11-23 midday, M3 2026-11-26 midday, M4 to M8 2026-12-01
-midday, M9 2026-12-03 midday, M10 (release candidate) 2026-12-04, M11
-(freeze) 2026-12-06, M12 2026-12-09 (budget record
+the plan of record runs M1 and M2 in parallel (option A of ADR 0019, which
+ADR 0020 reads as the owner's choice) and ends each milestone on these dates:
+M0 2026-11-20, M1 2026-11-22, M2 2026-11-23 midday, M3 2026-11-26 midday, M4
+to M8 2026-12-01 midday, M9 2026-12-03 midday, M10 (release candidate)
+2026-12-04, M11 (freeze) 2026-12-06, M12 2026-12-09 (budget record
 `planning/evidence/m0-day-budget-calendar-20261120.json`). There is no slack.
 
 | Milestone | Budget | Ends on budget day |
@@ -735,7 +748,9 @@ judge chose: four features, two services) and the owner decides.
   fresh seed, and the report states both results.
 - Relative to T: the release candidate is cut at least 6 working days before
   T; the freeze is at least 4 before; the video is recorded at least 2 before;
-  the upload is at T minus 1 day. Working days are calendar days (ADR 0020):
+  the upload is at T minus 1 day. Working days are calendar days (ADR 0020,
+  items 4 and 5, confirmed by the owner in ADR 0028; they replace the dates
+  of ADR 0019, item 2):
   for T = 2026-12-10 23:59 PT the release candidate by 2026-12-04, the freeze
   by 2026-12-06, the video by 2026-12-08, the upload by 2026-12-09 23:59 PT.
 
@@ -750,7 +765,10 @@ The cut order for a late schedule is a proposal to the owner in ADR 0004,
 section "Cut order (for the owner)", with its triggers in days of the budget of
 Section 11.4. In short: A2A, the gated fifth feature, is the first cut and its
 fallback is written now; then the number of ablations and the optional
-personas; then memory precedents by similarity. Depth of a firm feature and the
+personas; then memory precedents by similarity. Which of the three vendor
+personas of Section 4.5 (cooperative, stubborn, hostile) the second cut would
+remove is not fixed in advance: the cut record that ADR 0020, item 7,
+requires names them. Depth of a firm feature and the
 size of the sealed test set are never cut before the gated feature. Nothing is
 cut without the owner's decision in a new decision record.
 
@@ -763,9 +781,9 @@ corpus and a minimal agent, so they form the thin-slice gate at the end of M3.
 | Ref | Unverified assumption | Effect if false | Spike | Numeric gate | When |
 | --- | --- | --- | --- | --- | --- |
 | A-1 | `a2a-sdk` 1.3.1 serves and calls protocol version 1.0 between two Cloud Run services with default CPU allocation and a database task store, and no work depends on background CPU | The fifth feature is cut (ADR 0004); the vendor boundary becomes a plain authenticated service | On the two throwaway services of A-4: card discovery, blocking send to input-required, follow-up message, `GetTask` after a forced new revision in the middle of a task, cancel of a parked task, version header, wire capture, task store in the database | 20 of 20 round trips; captured method names and header equal the 1.0 names; the task is read back after the forced revision; one recorded choice: blocking sends only, or instance-based billing with its weekly cost | M1, after A-4 |
-| A-2 | A pending `interrupt()` on the PostgreSQL checkpointer survives a process restart, and the seam of Section 5 gives exactly one decision and one payment per approval when a process dies or a form is submitted twice | Approvals cannot be durable; the seam is redesigned before M3 | Crash injection at each step boundary (before the interrupt, after the request row, after the gate transaction, before the resume is delivered, during the resume) plus a concurrent double submit; the interrupt node runs again on every resume and must change no request row (ADR 0017) | Exactly 1 decision and 1 payment and a finalized case in 20 of 20 trials | M1 |
-| A-3 | A model on the free route ends cases with schema-valid tool calls and structured output on the project's schemas | A paid model becomes primary (ADR 0006) | Bake-off on about 50 prompts per candidate, written for this spike against draft tool schemas because the generator does not exist yet, per case and with bounded retries; the ChatGPT sign-in route is probed locally as a candidate only if the owner wants it | At least 95 percent of cases end with a schema-valid tool call or structured output within 2 attempts; 95th-percentile latency and sustained requests per minute recorded | M1 |
-| A-4 | Cloud Run reaches Cloud SQL with per-service roles, and the model's role cannot write payments | The boundary must be expressed another way | Two throwaway services and one small database, labelled for this assignment | The vector extension is created; migrations and checkpointer setup run under a separate migration role in a one-off job and `desk_rw` holds no DDL right; the connections of three services at the planned concurrency stay under the instance limit; insert into payments as `desk_rw` denied and as `gate_rw` allowed; cold start measured | M1, first |
+| A-2 | A pending `interrupt()` on the PostgreSQL checkpointer survives a process restart, and the seam of Section 5 gives exactly one decision and one payment per approval when a process dies or a form is submitted twice | Approvals cannot be durable; the seam is redesigned before M3 | Crash injection at each step boundary (before the interrupt, after the request row, after the gate transaction, before the resume is delivered, during the resume) plus a concurrent double submit; the interrupt node runs again on every resume and must change no request row (ADR 0017); 200 double submits whose two submissions a barrier releases together; after a completed resume, a second `Command(resume=...)` with the same request id (an outbox redelivery) | Exactly 1 decision and 1 payment and a finalized case in 20 of 20 trials; 200 of 200 barrier-synchronized double submits each end with exactly 1 decision and 1 payment; the redelivered resume writes 0 rows and makes 0 model calls, and what LangGraph did with it is recorded | M1 |
+| A-3 | A model on the free route ends cases with schema-valid tool calls and structured output on the project's schemas | A paid model becomes primary (ADR 0006) | Bake-off on about 50 prompts per candidate, written for this spike against draft tool schemas because the generator does not exist yet, per case and with bounded retries; the ChatGPT sign-in route is probed locally as a candidate only if the owner wants it | At least 95 percent of cases end with a schema-valid tool call or structured output within 2 attempts; 95th-percentile latency recorded, and a sustained rate at or above a threshold logged before the bake-off | M1 |
+| A-4 | Cloud Run reaches Cloud SQL with per-service roles, and the model's role cannot write payments | The boundary must be expressed another way | Two throwaway services and one small database, labelled for this assignment | The vector extension is created; migrations and checkpointer setup run under a separate migration role in a one-off job and `desk_rw` holds no DDL right; the connections of three services at the planned concurrency stay under the instance limit; insert into payments as `desk_rw` denied and as `gate_rw` allowed; cold start measured and recorded as the input of the M10 recording rule (T-GATE-82) | M1, first |
 | A-5 | The agent beats a baseline written to win on the five classes that need contract language (Section 7) | The "why agentic" argument fails; the classes are redesigned before features are built | At least 24 development cases of those classes; the baseline may use the structured ledger and the registry; the thin agent (the M3 skeleton with a minimal plan-and-act loop and one-shot retrieval) runs the same cases | Baseline below 50 percent strict success; thin agent at least 70 percent | Thin-slice gate at M3 |
 | A-6 | In-process embeddings with pgvector find multi-hop clauses | A hosted embedding model is used | 40 multi-hop questions on the full-size corpus with near-duplicate clauses across vendors | Gold section in the top 5 after two rounds for at least 90 percent of the 40 | Thin-slice gate at M3 |
 | A-7 | The whole evaluation fits the spend cap and the rate limits | The owner raises the cap, or the cut order of ADR 0004 applies; the sealed test set shrinks only by a later decision record | Ten-case pilot of tokens per case | Projected cost of the whole evaluation, itemized (development runs of M4 to M10, the M10 rehearsal, the beat rehearsals, three sealed passes with the sealed two-session sequences, the ablations, both attack rounds and reruns), under the cap with 30 percent headroom, and the whole run (the M11 campaign with its reruns) projected to finish within 2 days at the measured sustained request rate | Thin-slice gate at M3 |
@@ -774,11 +792,12 @@ corpus and a minimal agent, so they form the thin-slice gate at the end of M3.
 
 ## 14. Owner decisions and prerequisites
 
-Decisions (each has a decision record with the risks). State on 2026-11-19:
-ADR 0015 accepted records 0002 to 0014 as a group, before the due date was
-known; what each of them still needs from the owner is listed there. ADR 0018
-accepted ADR 0001 and ADR 0016, ADR 0019 records the due time, and in ADR 0020
-the owner kept the application and its scope. Every decision that this table
+Decisions (each has a decision record with the risks). State on 2026-11-20
+(UTC): ADR 0015 accepted records 0002 to 0014 as a group, before the due date
+was known; what each of them still needs from the owner is listed there. ADR
+0018 accepted ADR 0001 and ADR 0016, ADR 0019 records the due time, and in ADR
+0020 the owner narrowed no scope because of the due date, which the agent
+reads as keeping the application (option A). Every decision that this table
 marks as needed before the M0 exit is taken. The column "Needed before" keeps
 the milestone by which each decision had to be made.
 
@@ -826,6 +845,35 @@ Owner actions with a need-by milestone:
   cited lines of each Advanced Feature and Guardrail row of the map to a
   reviewer, who records yes or no per row (INT-06); upload.
 
+Owner time (agent estimates). The hours are the owner's own working time for
+each action above from M1 on, not the time spent waiting for an answer. Need
+by: the plan dates of Sections 11.4 and 11.5, the start of a milestone when
+its work waits on the action and its end otherwise; the model keys and the
+cost go-ahead for M1 by 2026-11-21 (ADR 0019, item 7).
+
+| Milestone | Owner action | Hours | Need by |
+| --- | --- | --- | --- |
+| M1 | Obtain an NVIDIA developer key | 0.5 | 2026-11-21 |
+| M1 | Say whether a billed Gemini key is supplied and whether the ChatGPT sign-in route is probed locally, and set the spend cap | 0.5 | 2026-11-21 |
+| M1 | Approve the throwaway cloud resources with their cost | 0.5 | 2026-11-21 |
+| M1 | Ask the instructor about the guardrail cap and the topology reading (recommended) and about the process-log count (optional) | 0.5 | 2026-11-22, end of M1 |
+| M3 | Approve the cloud resources of the deployment and their weekly cost | 0.5 | 2026-11-23 midday, start of M3 |
+| M3 | Set the deployed clerk and controller passwords in Secret Manager | 0.5 | 2026-11-26 midday, end of M3 |
+| M3 | Create the notification channel of the alert in the cloud project | 0.5 | 2026-11-26 midday, end of M3 |
+| M10 | Read the narration script aloud once, timed per segment | 1 | 2026-12-04, end of M10 |
+| M10 | Decide single take or segments after the rehearsal | 0.25 | 2026-12-04, end of M10 |
+| M11 | Give the go-ahead for the spend of the sealed runs and round 2 | 0.25 | 2026-12-04, start of M11 |
+| M11 | Export the billing report of the weekly-cost window | 0.5 | 2026-12-06, end of M11 |
+| M12 | Record the video | 4 | 2026-12-08 (Section 11.5) |
+| M12 | Review the slides and the reports | 3 | 2026-12-09 |
+| M12 | Write or approve the process log | 2 | 2026-12-09 |
+| M12 | Explain the mechanism at the cited lines of each Advanced Feature and Guardrail row of the map to a reviewer (INT-06) | 1.5 | 2026-12-09, before the upload |
+| M12 | Upload every item, download it again and open it | 1 | 2026-12-09 23:59 PT (Section 11.5) |
+| Total | | 17 | |
+
+Not counted: the owner's word on each push, pull request and merge, and the
+answers at the report points of ADR 0020, item 7.
+
 ## 15. Process
 
 Branch per milestone from `origin/main`; small commits; `workflow.py check` and
@@ -833,5 +881,6 @@ the tests before every commit; `check --staged` after staging and before the
 commit; a secret scan of the history before every push; the owner is asked
 before every push, pull request and merge. One independent review per milestone
 and two wide gates: the design gate before application code, and the release
-gate from the grader's seat (ADR 0012). The remaining M0 work is listed in
-`MILESTONES.md`.
+gate from the grader's seat (ADR 0012). The work of each milestone is in
+`MILESTONES.md`, and the generated state of each milestone is in
+`STATUS.md`.

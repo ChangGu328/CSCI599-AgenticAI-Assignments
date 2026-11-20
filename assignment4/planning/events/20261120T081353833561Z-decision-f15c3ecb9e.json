@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0026-test-plan-rules-corrected-after-the-pr68-review.md",
+      "sha256": "6af7e52779e9b6d9c4f3cd6874d1e5341698d502f92b70369a8d1214b29e7053"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "ea8100ef9a6c3f964996afc9894b21f87d3a52cb"
+  },
+  "id": "20261120T081353833561Z-decision-f15c3ecb9e",
+  "kind": "decision",
+  "previous": [
+    "20261120T081353699519Z-decision-63f7487d8f"
+  ],
+  "recorded_at_utc": "2026-11-20T08:13:53.833561Z",
+  "schema": "a4-ledger/1",
+  "seal": "b8b0758832a625a53da3c5d998f35fef78d7609089b4a3f122d8e73ede92ac70",
+  "summary": "ADR 0026: test-plan rules corrected: the removed-feature procedure, run-event evidence through a planning/evidence file, the T-VID-07 exemption, stronger seam, cold-start and lesson checks, and the carried plan additions"
+}

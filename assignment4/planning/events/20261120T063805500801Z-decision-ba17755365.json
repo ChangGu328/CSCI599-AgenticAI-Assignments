@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0024-no-course-document-newer-than-the-handout.md",
+      "sha256": "1f2df07d26f3a4e90a9336574dc93cf2f4d0e09817f18659b705b55de6e52072"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "ea8100ef9a6c3f964996afc9894b21f87d3a52cb"
+  },
+  "id": "20261120T063805500801Z-decision-ba17755365",
+  "kind": "decision",
+  "previous": [
+    "20261120T063805409701Z-prompt-8d54d13fd9"
+  ],
+  "recorded_at_utc": "2026-11-20T06:38:05.500801Z",
+  "schema": "a4-ledger/1",
+  "seal": "4ae0b64568229d03148186208724c4985341b7d7602b0f623ea0b54d9823c791",
+  "summary": "ADR 0024: no course document is newer than the handout (owner statement); with ADR 0019 and ADR 0023 the first row of plan Section 14 is answered"
+}

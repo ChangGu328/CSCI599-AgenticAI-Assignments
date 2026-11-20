@@ -90,19 +90,23 @@ regex = '''-----BEGIN [A-Z ]*PRIVATE KEY-----'''
 # The ledger writes this pattern with a lookahead that skips a template or a
 # masked value. The scanner's expression language has no lookahead, so the
 # password part is captured as the secret and the same exceptions are written
-# as an allowlist on it: a password part that starts with "{", "<", "%", "*"
-# or "${", or that is the word PASSWORD or REDACTED in any letter case.
+# as an allowlist on it: a password part that starts with "{", "<", "*", "${"
+# or a printf placeholder, "%s" or "%(", or that is the word PASSWORD or
+# REDACTED in any letter case. A percent-encoded literal password is reported.
+# The user name may be empty, and the scheme has at most 32 characters.
 [[rules]]
 id = "a4-url-with-embedded-credentials"
 description = "url with embedded credentials"
-regex = '''\b[a-z][a-z0-9+.-]*://[^/\s:@]+:([^/\s:@]+)@'''
+regex = '''\b[a-z][a-z0-9+.-]{0,31}://[^/\s:@]*:([^/\s:@]+)@'''
 secretGroup = 1
 
     [[rules.allowlists]]
     description = "a template or a masked value is not a credential"
     regexTarget = "secret"
     regexes = [
-        '''^[{<%*]''',
+        '''^[{<*]''',
+        '''^%s''',
+        '''^%\(''',
         '''^\$\{''',
         '''(?i)^(?:password|redacted)$''',
     ]

@@ -7,32 +7,44 @@ of the assignment directory (for example an extracted submission archive).
 Commands:
   status     regenerate planning/STATUS.md from milestones.json and the ledger
   check      repository hygiene and ledger integrity; read-only unless --record;
-             --staged judges the Git index, which is what the next commit holds
+             --staged judges the Git index, which is what the next commit holds;
+             --base REVISION also compares the ledger with the commit where HEAD
+             and REVISION meet
   trace      requirement -> check -> milestone coverage; read-only
-  record     append a prompt, decision, change or note event
+  record     append a prompt, decision, change, note or withdrawal event
   milestone  append a milestone status event
   run        run a command and append its label, exit status and duration
 
 The ledger never stores command arguments, environment variables, standard
 output or standard error. Summaries are refused when they are not ASCII or when
-they look like a credential. Every event names the ledger tips it was written
-after, so a deleted event leaves a missing predecessor behind.
+they look like a credential, and a file is refused as evidence when the check
+would fail it: once pinned, it could be neither fixed nor removed. Every event
+names the ledger tips it was written after and is stamped later than them, so a
+deleted event leaves a missing predecessor behind and the order of the chain
+never depends on the clock alone. A withdrawal event releases one pin of an
+earlier event for a stated reason, so that a pinned file that breaks a content
+rule or holds data that must not stay can be corrected or removed; the earlier
+event stays, and the corrected file is recorded again.
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime as dt
+import errno
 import hashlib
+import heapq
 import json
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path, PurePath, PurePosixPath
 from typing import IO, Any, TypeGuard
@@ -44,6 +56,8 @@ ACCEPTANCE_SCHEMA = "a4-acceptance/1"
 # Only records and reports can be evidence. A plan, a status page or a source file
 # keeps changing and must never be pinned by a digest.
 EVIDENCE_ROOTS = (("planning", "evidence"), ("planning", "decisions"), ("planning", "prompts"))
+OUTSIDE_EVIDENCE_ROOTS = "evidence must lie under planning/evidence, planning/decisions or planning/prompts"
+IGNORED_EVIDENCE = "evidence is ignored by Git, so a commit would not carry it"
 COMPLETE_NEEDS_REPORT = (
     "a completed milestone needs exactly one acceptance report under planning/evidence/ "
     f"(a JSON file with schema {ACCEPTANCE_SCHEMA}) among its evidence"
@@ -51,19 +65,39 @@ COMPLETE_NEEDS_REPORT = (
 ACCEPTANCE_SHAPE = f"the acceptance report is not a JSON object with schema {ACCEPTANCE_SCHEMA} and a list of checks"
 
 COMMANDS = ("status", "check", "trace", "record", "milestone", "run")
-RECORD_KINDS = ("prompt", "decision", "change", "note")
+# A withdrawal releases one pin of an earlier event; it pins no evidence of its own.
+WITHDRAWAL = "withdrawal"
+RECORD_KINDS = ("prompt", "decision", "change", "note", WITHDRAWAL)
 EVENT_KINDS = (*RECORD_KINDS, "check", "milestone", "run")
 MILESTONE_STATES = ("pending", "in_progress", "complete", "blocked")
+WITHDRAWAL_SHAPE = (
+    "a withdrawal event needs the event id, the path and the SHA-256 digest of the one pin it withdraws, "
+    "and no evidence of its own"
+)
 
 SUMMARY_LIMIT = 300
 # The widest exit status a platform reports; a run label must leave room for it.
 WIDEST_EXIT_STATUS = -(2**31)
 STAMP_FORMAT = "%Y%m%dT%H%M%S%fZ"
+# The stamp at the start of an event id: fixed width, so text order is time order.
+STAMP_LENGTH = len("20261119T070000000000Z")
+# The id patterns are applied with fullmatch: "$" alone also matches before a final line feed.
 EVENT_NAME = re.compile(r"^(\d{8}T\d{12}Z)-([a-z]+)-([0-9a-f]{10})\.json$", re.ASCII)
 EVENT_ID = re.compile(r"\d{8}T\d{12}Z-[a-z]+-[0-9a-f]{10}", re.ASCII)
 HEX_64 = re.compile(r"^[0-9a-f]{64}$")
+# A full Git object id: SHA-1 or SHA-256.
+HEX_COMMIT = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", re.ASCII)
 # Files that may sit in the ledger directory without being events.
 LEDGER_EXTRAS = frozenset({".gitkeep", ".DS_Store"})
+# The ending of the temporary file an event is written to before it gets its name.
+# It does not end in .json, so the ledger never reads a half-written event.
+PARTIAL_SUFFIX = ".partial"
+# Errors of a hard link that mean the file system has none; the write then renames.
+NO_HARD_LINKS = frozenset({errno.EPERM, errno.ENOTSUP, errno.EOPNOTSUPP, errno.ENOSYS})
+UNREADABLE_EVENT = (
+    "an interrupted write can leave such a file, and it never counts as a ledger tip: restore it from "
+    "the last commit if it was committed, otherwise delete it, as no event names it"
+)
 
 # A document that json.loads refuses: malformed, not decodable, or nested too deeply.
 JSON_ERRORS = (ValueError, RecursionError)
@@ -101,17 +135,18 @@ BINARY_SUFFIXES = frozenset(
     }
 )
 
-# The one line that may hold a character outside ASCII (ADR 0010): an attribution
-# comment written as the handout prints it, "Adapted from <URL> <long dash>
-# <rationale>", with U+2014 between the source URL and the rationale. The dash
-# is built at run time so that this file stays ASCII.
+# Two kinds of line may hold a character outside ASCII, the long dash U+2014 and
+# nothing else. The first, in any text file (ADR 0010): an attribution comment
+# written as the handout prints it, "Adapted from <URL> <long dash> <rationale>".
+# The dash is built at run time so that this file stays ASCII.
 ATTRIBUTION_DASH = chr(0x2014)
 ATTRIBUTION_LINE = re.compile(
     r"(?<![0-9A-Za-z])Adapted from https?://[!-~]+ " + ATTRIBUTION_DASH + r" [!-~][ -~]*$", re.ASCII
 )
-# In PROCESS_LOG.md only (ADR 0021): an attribution entry of the process-log template,
-# "<path> <long dash> <description>", optionally a list item and the path in backticks.
-# The path holds a slash or a dot, so that ordinary prose does not match.
+# The second, only in the deliverable PROCESS_LOG.md at the root of the assignment
+# (ADR 0021): an attribution entry of the process-log template, "<path> <long
+# dash> <description>", optionally a list item and the path in backticks. The
+# path holds a slash or a dot, so that ordinary prose does not match.
 PROCESS_LOG_NAME = "PROCESS_LOG.md"
 LOG_ATTRIBUTION_LINE = re.compile(
     r"^(?:[-*] |\d+\. )?`?(?=[A-Za-z0-9_.-]*[./])[A-Za-z0-9_./-]+`? " + ATTRIBUTION_DASH + r" [!-~][ -~]*$", re.ASCII
@@ -138,14 +173,16 @@ SKIP_DIRECTORIES = frozenset(
     }
 )
 
-# File names that must never be tracked or shipped.
+# File names that must never be tracked or shipped, in any letter case: a copy
+# made outside Git keeps a name that an ignore rule would have matched only in
+# its own case. A direnv file (.envrc) exports values like an environment file.
 FORBIDDEN_NAMES = (
-    ("environment file", re.compile(r"^\.env(?!\.example$)(\..+)?$")),
-    ("private key file", re.compile(r".*\.(pem|p12|pfx|key)$")),
-    ("ssh private key", re.compile(r"^id_(rsa|dsa|ecdsa|ed25519)$")),
-    ("oauth or sign-in state", re.compile(r"^(auth|token|tokens|credentials)\.json$")),
-    ("oauth client file", re.compile(r"^client_secret.*\.json$")),
-    ("service account file", re.compile(r"^service[-_]?account.*\.json$")),
+    ("environment file", re.compile(r"^\.env(?:rc(?:\..+)?|(?!\.example$)(?:\..+)?)$", re.IGNORECASE)),
+    ("private key file", re.compile(r".*\.(pem|p12|pfx|key)$", re.IGNORECASE)),
+    ("ssh private key", re.compile(r"^id_(rsa|dsa|ecdsa|ed25519)$", re.IGNORECASE)),
+    ("oauth or sign-in state", re.compile(r"^(auth|token|tokens|credentials)\.json$", re.IGNORECASE)),
+    ("oauth client file", re.compile(r"^client_secret.*\.json$", re.IGNORECASE)),
+    ("service account file", re.compile(r"^service[-_]?account.*\.json$", re.IGNORECASE)),
 )
 
 # A guard, not a complete scanner. The history is scanned separately with a
@@ -166,13 +203,19 @@ SECRET_PATTERNS = (
     ("tailscale key", re.compile(r"\btskey-[A-Za-z0-9-]{20,}")),
     ("private key block", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     # A template or a masked value is not a credential: the password part is
-    # skipped when it starts with "{", "${", "<", "%" or "*", or when it is the
-    # word PASSWORD or REDACTED in any case.
+    # skipped when it starts with "{", "<", "*", "${" or a printf placeholder,
+    # "%s" or "%(", or when it is the word PASSWORD or REDACTED in any case. A
+    # percent-encoded literal password is reported. The user name may be empty.
+    # The scheme has at most 32 characters: unbounded, it took time that grows
+    # with the square of the length of a run of letters and dots before "://".
     (
         "url with embedded credentials",
-        re.compile(r"\b[a-z][a-z0-9+.-]*://[^/\s:@]+:(?![{<%*]|\$\{|(?i:password|redacted)@)[^/\s:@]+@"),
+        re.compile(r"\b[a-z][a-z0-9+.-]{0,31}://[^/\s:@]*:(?![{<*]|%s|%\(|\$\{|(?i:password|redacted)@)[^/\s:@]+@"),
     ),
 )
+# Text that a pattern can only match when it holds this marker. Without the marker
+# the search is skipped, which gives the same answer sooner.
+PATTERN_MARKERS = {"url with embedded credentials": "://"}
 
 # Code and configuration must not reach into earlier assignments. Prose in
 # Markdown may mention them; executable and configuration files may not.
@@ -189,6 +232,8 @@ ADR_CITATION = re.compile(r"\bADR (\d{4})\b", re.ASCII)
 WAIVER_DECISION = re.compile(r"^ADR (\d{4})$", re.ASCII)
 
 ADR_NAME = re.compile(r"^(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$", re.ASCII)
+# The one records finding about a decision record that a change elsewhere fixes.
+NOT_INDEXED = "not linked from the decision index in planning/README.md"
 ADR_FIELDS = ("- Captured at (UTC):", "- Status:", "- Milestone:", "- Source:")
 ADR_SECTIONS = ("## Context", "## Decision", "## Alternatives", "## Consequences")
 ADR_RISKS = ("Grading risk", "Technical risk")
@@ -252,13 +297,21 @@ class Tree:
     root is the directory that holds them and files lists the candidates below
     it. repository is the assignment directory when the files belong to a Git
     work tree, otherwise None. staged is True when root is an export of the
-    index of that repository instead of its working tree.
+    index of that repository instead of its working tree. nested lists the
+    directories that Git reports as one entry, a nested repository or a
+    submodule, whose files no rule can read. unlisted names each directory of a
+    plain copy that could not be listed, with the reason; no rule can read the
+    files inside it either. base is the commit that `check --base` compares the
+    ledger with, besides the last commit.
     """
 
     root: Path
     files: tuple[str, ...]
     repository: Path | None = None
     staged: bool = False
+    nested: tuple[str, ...] = ()
+    unlisted: tuple[tuple[str, str], ...] = ()
+    base: str | None = None
 
 
 @dataclass(frozen=True)
@@ -303,7 +356,7 @@ def compute_seal(event: dict[str, Any]) -> str:
 
 def secret_rule_names(text: str) -> list[str]:
     """Names of the secret patterns that match the text. Never returns the match."""
-    return [name for name, pattern in SECRET_PATTERNS if pattern.search(text)]
+    return [name for name, pattern in SECRET_PATTERNS if PATTERN_MARKERS.get(name, "") in text and pattern.search(text)]
 
 
 def forbidden_labels(name: str) -> list[str]:
@@ -355,12 +408,109 @@ def read_json_object(path: Path) -> dict[str, Any] | None:
     return value if isinstance(value, dict) else None
 
 
+class StrictJsonError(ValueError):
+    """A document that json.loads accepts but a strict JSON reader refuses or reads differently."""
+
+
+def _refuse_constant(_name: str) -> Any:
+    raise StrictJsonError("NaN and Infinity are not JSON numbers")
+
+
+def _object_without_repeats(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    if len({key for key, _value in pairs}) != len(pairs):
+        raise StrictJsonError("an object repeats a key")
+    return dict(pairs)
+
+
+def strict_json(text: str) -> Any:
+    """The value of a JSON document that every conforming reader reads the same way.
+
+    json.loads also accepts NaN, Infinity and -Infinity, which are not JSON, and
+    keeps the last of two equal keys, where other readers keep the first or refuse.
+    """
+    return json.loads(text, parse_constant=_refuse_constant, object_pairs_hook=_object_without_repeats)
+
+
+def _temporary_for(target: Path) -> Path:
+    """A fresh name next to target for the temporary file of a write; it never ends in .json."""
+    return target.with_name(f".{target.name}.{secrets.token_hex(6)}{PARTIAL_SUFFIX}")
+
+
+def _write_synced(path: Path, data: bytes) -> None:
+    """Create path, which must not exist yet, holding data flushed and synced to the disk."""
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+    with os.fdopen(os.open(path, flags, 0o666), "wb") as handle:
+        handle.write(data)
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
+def _sync_directory(directory: Path) -> None:
+    """Make a name that was just created or replaced in directory durable, where the file system allows it."""
+    with contextlib.suppress(OSError):
+        descriptor = os.open(directory, os.O_RDONLY)
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+
+
+def write_new_file(target: Path, data: bytes) -> None:
+    """Create target with data; FileExistsError when the name exists, which is never overwritten.
+
+    The data is written to a temporary file in the same directory, flushed and
+    synced, and then linked to its name, so the name never holds partial content:
+    an interrupted write leaves at most the temporary file, whose name ends in
+    PARTIAL_SUFFIX. Where the file system has no hard links, the temporary file
+    is renamed instead, after a check that the name is free.
+    """
+    temporary = _temporary_for(target)
+    try:
+        _write_synced(temporary, data)
+        try:
+            os.link(temporary, target)
+        except FileExistsError:
+            raise
+        except OSError as error:
+            if error.errno not in NO_HARD_LINKS:
+                raise
+            if target.exists(follow_symlinks=False):
+                raise FileExistsError(errno.EEXIST, os.strerror(errno.EEXIST), str(target)) from error
+            temporary.rename(target)
+    finally:
+        # Once the name exists, nothing may fail the write; a leftover is reported by the check.
+        with contextlib.suppress(OSError):
+            temporary.unlink()
+    _sync_directory(target.parent)
+
+
+def replace_file(target: Path, data: bytes) -> None:
+    """Give target the content data in one step, so that a reader finds the old content or the new, never a part.
+
+    The data is written to a temporary file in the same directory, synced and
+    renamed over target. A failure leaves target as it was and no temporary file
+    behind, and its error names target, not the temporary file.
+    """
+    temporary = _temporary_for(target)
+    try:
+        _write_synced(temporary, data)
+        temporary.replace(target)
+    except OSError as error:
+        if error.errno is None:
+            raise
+        raise OSError(error.errno, error.strerror, str(target)) from error
+    finally:
+        with contextlib.suppress(OSError):
+            temporary.unlink()
+    _sync_directory(target.parent)
+
+
 def is_digest_entry(entry: object) -> TypeGuard[dict[str, str]]:
     """True for an object that holds exactly a relative path that stays inside and a SHA-256 digest."""
     if not isinstance(entry, dict) or set(entry) != {"path", "sha256"}:
         return False
     path, digest = entry["path"], entry["sha256"]
-    if not isinstance(path, str) or not isinstance(digest, str) or not HEX_64.match(digest):
+    if not isinstance(path, str) or not isinstance(digest, str) or not HEX_64.fullmatch(digest):
         return False
     return not PurePosixPath(path).is_absolute() and ".." not in PurePosixPath(path).parts
 
@@ -414,17 +564,21 @@ def split_ids(cell: str) -> list[str]:
 # --------------------------------------------------------------------------
 
 
-def _run_git(root: Path, *arguments: str, index: Path | None = None) -> subprocess.CompletedProcess[bytes] | None:
+def _run_git(
+    root: Path, *arguments: str, index: Path | None = None, data: bytes | None = None
+) -> subprocess.CompletedProcess[bytes] | None:
     """A finished Git query, or None when Git cannot be run.
 
     Every query is read-only for the repository. --no-optional-locks keeps a
     status query from refreshing the index file as a side effect; a query that
-    refreshes it regardless is pointed at a private copy through index.
+    refreshes it regardless is pointed at a private copy through index. data is
+    the query's standard input.
     """
     environment = {**os.environ, "GIT_INDEX_FILE": str(index)} if index else None
     try:
         return subprocess.run(
             ["git", "--no-optional-locks", "-C", str(root), *arguments],
+            input=data,
             capture_output=True,
             check=False,
             timeout=60,
@@ -457,6 +611,20 @@ def git_ignores(root: Path, relative: str) -> bool:
     return completed is not None and completed.returncode == 0
 
 
+def git_ignored(root: Path, paths: Collection[str]) -> set[str]:
+    """The paths that an ignore rule of the work tree matches, tracked or not, asked in one query.
+
+    Empty outside a Git work tree, where no ignore rule applies.
+    """
+    if not paths or not in_git_work_tree(root):
+        return set()
+    query = "".join(f"{path}\0" for path in sorted(paths)).encode("utf-8", errors="surrogateescape")
+    completed = _run_git(root, "check-ignore", "--no-index", "-z", "--stdin", data=query)
+    if completed is None or completed.returncode not in (0, 1):
+        return {path for path in paths if git_ignores(root, path)}  # a Git that cannot read a list
+    return {name for name in completed.stdout.decode("utf-8", errors="surrogateescape").split("\0") if name}
+
+
 def git_state(root: Path) -> dict[str, Any]:
     """Branch, revision and dirty flag of the assignment directory; nulls outside Git."""
     if not in_git_work_tree(root):
@@ -476,33 +644,45 @@ def _is_candidate(path: Path) -> bool:
     return path.is_symlink() or path.is_file()
 
 
-def candidate_files(root: Path, in_git: bool) -> list[str]:
-    """Reviewed files as POSIX paths relative to the assignment directory.
+def candidate_files(root: Path, in_git: bool) -> tuple[list[str], list[str], list[tuple[str, str]]]:
+    """Reviewed files as POSIX paths relative to the assignment directory, the directories Git lists
+    whole, and the directories that cannot be listed, each with the reason.
 
-    Inside Git: tracked files plus untracked files that are not ignored.
-    Outside Git: every file except those under SKIP_DIRECTORIES.
+    Inside Git: tracked files plus untracked files that are not ignored. Git
+    lists a nested repository or a submodule as one entry for its directory;
+    those directories come second, because no rule can read the files inside.
+    Outside Git: every file except those under SKIP_DIRECTORIES; a directory
+    that cannot be listed comes third instead of being skipped in silence.
     Symbolic links are listed too, dangling ones and links to directories
     included, so that the rule against links sees every one of them.
     """
     if in_git:
         listing = _git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ".")
         if listing is not None:
-            listed = {name for name in listing.split("\0") if name}
-            return sorted(name for name in listed if _is_candidate(root / name))
+            listed = {name.rstrip("/") for name in listing.split("\0") if name}
+            files = {name for name in listed if _is_candidate(root / name)}
+            return sorted(files), sorted(name for name in listed - files if (root / name).is_dir()), []
     found: list[str] = []
-    for directory, subdirectories, names in root.walk():
+    unlisted: list[tuple[str, str]] = []
+
+    def cannot_list(error: OSError) -> None:
+        unlisted.append((path_of(root, error) or ".", reason_of(error)))
+
+    for directory, subdirectories, names in root.walk(on_error=cannot_list):
         subdirectories[:] = [name for name in subdirectories if name not in SKIP_DIRECTORIES]
         for name in names:
             path = directory / name
             if name != ".DS_Store" and path.suffix != ".pyc" and _is_candidate(path):
                 found.append(path.relative_to(root).as_posix())
-    return sorted(found)
+    return sorted(found), [], sorted(unlisted)
 
 
-def working_tree(root: Path) -> Tree:
-    """The assignment directory as it is on disk."""
+def working_tree(root: Path, base: str | None = None) -> Tree:
+    """The assignment directory as it is on disk; base is the commit that `check --base` names, if any."""
     in_git = in_git_work_tree(root)
-    return Tree(root, tuple(candidate_files(root, in_git)), repository=root if in_git else None)
+    files, nested, unlisted = candidate_files(root, in_git)
+    repository = root if in_git else None
+    return Tree(root, tuple(files), repository, nested=tuple(nested), unlisted=tuple(unlisted), base=base)
 
 
 def index_entries(root: Path) -> list[IndexEntry]:
@@ -562,9 +742,9 @@ class BlobReader:
         return stdout.read(size + 1)[:size]  # one line feed follows every object
 
     def copy(self, object_id: str, destination: Path) -> None:
-        """Write a blob into a file block by block, so that a large deliverable is never held in memory."""
+        """Write a blob into a new file block by block, so that a large deliverable is never held in memory."""
         stdout, remaining = self._request(object_id)
-        with destination.open("wb") as handle:
+        with destination.open("xb") as handle:
             while remaining:
                 block = stdout.read(min(remaining, 1 << 20))
                 if not block:
@@ -574,16 +754,47 @@ class BlobReader:
         stdout.read(1)  # one line feed follows every object
 
 
+def export_conflict(entries: Sequence[IndexEntry]) -> str | None:
+    """Why the staged paths cannot all be written apart on every file system, or None.
+
+    The export goes to the local file system, which may ignore letter case:
+    there, two paths that differ only in case would overwrite each other, and a
+    staged link whose path matches a staged directory would lead the files of
+    that directory out of the export. Either is refused on every system, so the
+    verdict does not depend on where the check runs.
+    """
+    spelled: dict[str, str] = {}
+    for entry in entries:
+        parts = PurePosixPath(entry.path).parts
+        for depth in range(1, len(parts) + 1):
+            prefix = "/".join(parts[:depth])
+            earlier = spelled.setdefault(prefix.casefold(), prefix)
+            if earlier != prefix:
+                return f"the index holds paths that differ only in letter case: {shown(earlier)} and {shown(prefix)}"
+    files = {entry.path.casefold(): entry.path for entry in entries}
+    for entry in entries:
+        parts = PurePosixPath(entry.path).parts
+        for depth in range(1, len(parts)):
+            above = files.get("/".join(parts[:depth]).casefold())
+            if above is not None:
+                return f"the index holds {shown(above)} both as a file and as a directory"
+    return None
+
+
 def export_index(root: Path, target: Path) -> list[str]:
     """Write the index of the assignment directory into target and return the exported paths.
 
     The export is what the next commit will hold for this directory: every
     staged file with its staged bytes and every staged symbolic link as a link.
-    Nothing is written into the repository.
+    Files are written before links and never over an existing file, so nothing
+    is written outside target. Nothing is written into the repository.
     """
     entries = index_entries(root)
+    conflict = export_conflict(entries)
+    if conflict:
+        raise LedgerError(f"{conflict}, which --staged cannot export faithfully")
     with BlobReader(root) as blobs:
-        for entry in entries:
+        for entry in sorted(entries, key=lambda item: item.mode == LINK_MODE):
             destination = target / entry.path
             destination.parent.mkdir(parents=True, exist_ok=True)
             if entry.mode == LINK_MODE:
@@ -593,9 +804,9 @@ def export_index(root: Path, target: Path) -> list[str]:
     return sorted(entry.path for entry in entries)
 
 
-def staged_tree(root: Path, target: Path) -> Tree:
+def staged_tree(root: Path, target: Path, base: str | None = None) -> Tree:
     """The index of the assignment directory, exported into target, as the tree a check judges."""
-    return Tree(target, tuple(export_index(root, target)), repository=root, staged=True)
+    return Tree(target, tuple(export_index(root, target)), repository=root, staged=True, base=base)
 
 
 # --------------------------------------------------------------------------
@@ -638,16 +849,25 @@ def _spelled_as_listed(root: Path, relative: PurePath) -> bool:
     return True
 
 
-def _evidence_refusal(root: Path, relative: PurePath) -> str | None:
-    """Why a file inside the assignment directory cannot be evidence, or None when it can.
-
-    Evidence is pinned by its digest for good, so a file that a commit would not
-    carry, or that must never be committed, is refused before it is recorded.
-    """
+def _root_refusal(relative: PurePath) -> str | None:
+    """Why a path cannot be evidence by where it lies, judged from the path alone."""
     if relative.parts[:2] == ("planning", "events"):
         return "an event cannot be evidence for another event"
     if relative.parts[:2] not in EVIDENCE_ROOTS or len(relative.parts) < 3:
-        return "evidence must lie under planning/evidence, planning/decisions or planning/prompts"
+        return OUTSIDE_EVIDENCE_ROOTS
+    return None
+
+
+def _link_refusal(root: Path, relative: PurePath) -> str | None:
+    """A refusal when the path, or a directory on the way to it, is a symbolic link."""
+    for depth in range(1, len(relative.parts) + 1):
+        if root.joinpath(*relative.parts[:depth]).is_symlink():
+            return "evidence is a symbolic link or lies under one"
+    return None
+
+
+def _name_refusal(root: Path, relative: PurePath) -> str | None:
+    """Why an existing file cannot be evidence by how its path is spelled or named."""
     if not _spelled_as_listed(root, relative):
         return "evidence path is not spelled as the directory lists it"
     skipped = [part for part in relative.parts[:-1] if part in SKIP_DIRECTORIES]
@@ -656,13 +876,47 @@ def _evidence_refusal(root: Path, relative: PurePath) -> str | None:
     labels = forbidden_labels(relative.name)
     if labels:
         return f"evidence has a forbidden file name ({labels[0]})"
-    if in_git_work_tree(root) and git_ignores(root, relative.as_posix()):
-        return "evidence is ignored by Git, so a commit would not carry it"
     return None
 
 
+def _evidence_refusal(root: Path, relative: PurePath) -> str | None:
+    """Why an existing file inside the assignment directory cannot be evidence, or None when it can.
+
+    Evidence is pinned by its digest for good, so a file that a commit would not
+    carry, or that must never be committed, is refused before it is recorded.
+    """
+    refusal = _root_refusal(relative) or _link_refusal(root, relative) or _name_refusal(root, relative)
+    if refusal is None and in_git_work_tree(root) and git_ignores(root, relative.as_posix()):
+        return IGNORED_EVIDENCE
+    return refusal
+
+
+def content_problems(root: Path, relative: str) -> list[tuple[str, str]]:
+    """What the content rules of the check report about one file, as (rule, message) pairs.
+
+    The rules are the check's own: ascii (with its two exempt kinds of line),
+    secrets, json and, for a decision or prompt record, records. A record's link
+    from the decision index is left out: a change to planning/README.md fixes it.
+    """
+    tree = Tree(root, (relative,))
+    findings = [*rule_ascii(tree), *rule_secrets(tree), *rule_json(tree)]
+    path = PurePosixPath(relative)
+    records = (("planning", "decisions"), ("planning", "prompts"))
+    if path.parts[:2] in records and len(path.parts) == 3 and path.suffix == ".md":
+        findings += [item for item in rule_records(tree) if item.path == relative and item.message != NOT_INDEXED]
+    return [(item.rule, item.message) for item in findings]
+
+
+def _content_phrase(problems: Sequence[tuple[str, str]]) -> str:
+    return "; ".join(f"{rule}: {message}" for rule, message in problems)
+
+
 def evidence_entry(root: Path, raw: str) -> dict[str, str]:
-    """A path and SHA-256 pair for a file inside the assignment directory that may be evidence."""
+    """A path and SHA-256 pair for a file inside the assignment directory that may be evidence.
+
+    A file is refused when the check would fail it: fixed after it is pinned, it
+    no longer matches its digest, and removed, it is missing.
+    """
     candidate = Path(raw)
     resolved = (candidate if candidate.is_absolute() else root / candidate).resolve()
     try:
@@ -674,7 +928,18 @@ def evidence_entry(root: Path, raw: str) -> dict[str, str]:
     refusal = _evidence_refusal(root, relative)
     if refusal:
         raise LedgerError(f"{refusal}: {raw}")
+    problems = content_problems(root, relative.as_posix())
+    if problems:
+        raise LedgerError(f"evidence would fail the check ({_content_phrase(problems)}); fix it first: {raw}")
     return {"path": relative.as_posix(), "sha256": sha256_file(resolved)}
+
+
+def _unique_entries(entries: Iterable[dict[str, str]]) -> list[dict[str, str]]:
+    """Evidence entries with each path once, in the order first given."""
+    unique: dict[str, dict[str, str]] = {}
+    for entry in entries:
+        unique.setdefault(entry["path"], entry)
+    return list(unique.values())
 
 
 def load_events(root: Path) -> list[tuple[str, dict[str, Any] | None]]:
@@ -697,12 +962,189 @@ def ledger_tips(root: Path) -> list[str]:
     """Sorted ids of the events that no other event names as a predecessor.
 
     A new event names all of them, so two branches that grew apart are joined
-    by the first event written after their merge.
+    by the first event written after their merge. A file that holds no readable
+    event, such as one an interrupted write left empty, is never a tip: an event
+    that named it would keep the damage in the chain for good.
     """
-    events = load_events(root)
+    return _tips(load_events(root))
+
+
+def _tips(events: Sequence[tuple[str, dict[str, Any] | None]]) -> list[str]:
+    """Sorted ids of the readable events that no event names as a predecessor."""
     named = {identifier for _name, event in events for identifier in _predecessors(event)}
-    present = {name.removesuffix(".json") for name, _event in events if EVENT_NAME.match(name)}
+    present = {name.removesuffix(".json") for name, event in events if event is not None and EVENT_NAME.fullmatch(name)}
     return sorted(present - named)
+
+
+def _readable(events: Sequence[tuple[str, dict[str, Any] | None]]) -> dict[str, dict[str, Any]]:
+    """Every event that could be read, by the id that its file name carries."""
+    return {name.removesuffix(".json"): event for name, event in events if event is not None}
+
+
+def _ancestors(events: dict[str, dict[str, Any]], start: Iterable[str]) -> set[str]:
+    """The ids in start and every id that they reach through the previous fields of the events."""
+    reached: set[str] = set()
+    waiting = list(start)
+    while waiting:
+        identifier = waiting.pop()
+        if identifier not in reached:
+            reached.add(identifier)
+            waiting.extend(_predecessors(events.get(identifier)))
+    return reached
+
+
+def _pins_of(event: dict[str, Any]) -> list[dict[str, str]]:
+    """The evidence entries of an event that are a relative path with a digest."""
+    evidence = event.get("evidence")
+    return [entry for entry in evidence if is_digest_entry(entry)] if isinstance(evidence, list) else []
+
+
+def _completes_milestone(event: dict[str, Any]) -> bool:
+    detail = event.get("milestone")
+    return event.get("kind") == "milestone" and isinstance(detail, dict) and detail.get("status") == "complete"
+
+
+def _is_withdrawal_detail(detail: object) -> TypeGuard[dict[str, str]]:
+    """True for the withdraws field of a withdrawal event: exactly an event id, a relative path and a digest."""
+    if not isinstance(detail, dict) or set(detail) != {"event", "path", "sha256"}:
+        return False
+    identifier = detail["event"]
+    if not isinstance(identifier, str) or not EVENT_ID.fullmatch(identifier):
+        return False
+    return is_digest_entry({"path": detail["path"], "sha256": detail["sha256"]})
+
+
+def _withdrawal_problem(
+    events: dict[str, dict[str, Any]], withdrawal: dict[str, Any], detail: dict[str, str]
+) -> str | None:
+    """Why a withdrawal releases no pin, as a phrase that follows the withdrawal's location, or None."""
+    identifier, path, digest = detail["event"], detail["path"], detail["sha256"]
+    target = events.get(identifier)
+    if target is None:
+        return f"withdraws a pin of {identifier}, which is not an event in the ledger"
+    if identifier not in _ancestors(events, _predecessors(withdrawal)):
+        return f"withdraws a pin of {identifier}, which is not earlier in its chain"
+    pinned = [entry["sha256"] for entry in _pins_of(target) if entry["path"] == path]
+    if not pinned:
+        return f"withdraws {shown(path)} from {identifier}, which does not pin it"
+    if digest not in pinned:
+        return f"withdraws {shown(path)} from {identifier} with a digest other than the one {identifier} pinned"
+    if _completes_milestone(target):
+        return f"withdraws a pin of {identifier}, which completes a milestone; such a pin is never withdrawn"
+    return None
+
+
+def _withdrawals(
+    events: Sequence[tuple[str, dict[str, Any] | None]],
+) -> tuple[dict[tuple[str, str, str], str], list[Finding]]:
+    """The pins that withdrawal events release, and a finding for each withdrawal that releases none.
+
+    A released pin is keyed by (event id, path, digest) and maps to the earliest
+    withdrawal along the chain that releases it. A withdrawal releases a pin
+    only when the event it names lies earlier in its own chain, pinned exactly
+    that path with exactly that digest and does not complete a milestone. A
+    withdrawal whose withdraws field is malformed is left to the ledger rule.
+    """
+    readable = _readable(events)
+    released: dict[tuple[str, str, str], str] = {}
+    findings: list[Finding] = []
+    for name, event in chain_order(events):
+        detail = event.get("withdraws") if event is not None and event.get("kind") == WITHDRAWAL else None
+        if event is None or not _is_withdrawal_detail(detail):
+            continue
+        problem = _withdrawal_problem(readable, event, detail)
+        if problem:
+            findings.append(Finding("evidence", f"planning/events/{name}", problem))
+        else:
+            released.setdefault((detail["event"], detail["path"], detail["sha256"]), name.removesuffix(".json"))
+    return released, findings
+
+
+def withdrawn_pins(root: Path) -> set[tuple[str, str, str]]:
+    """The pins that withdrawal events release, each as (event id, path, SHA-256 digest)."""
+    return set(_withdrawals(load_events(root))[0])
+
+
+def withdrawal_detail(root: Path, identifier: str, raw: str) -> dict[str, str]:
+    """The withdraws field of a new withdrawal event: one pin of an earlier event and the digest it pinned.
+
+    Refused when the ledger holds no such event earlier in the chain, when the
+    event does not pin the path, when it completes a milestone (reopen the
+    milestone and complete it again with a new report instead), or when a
+    withdrawal has released that pin already.
+    """
+    if not EVENT_ID.fullmatch(identifier):
+        raise LedgerError(f"--withdraws needs an event id, <stamp>-<kind>-<seal prefix>: {shown(identifier)}")
+    path = PurePosixPath(raw)
+    if not raw.strip() or path.is_absolute() or ".." in path.parts:
+        raise LedgerError(f"--path needs the path that the event pins, as the event stores it: {shown(raw)}")
+    relative = path.as_posix()
+    events = load_events(root)
+    readable = _readable(events)
+    target = readable.get(identifier)
+    if target is None:
+        raise LedgerError(f"the ledger holds no event {identifier}")
+    if identifier not in _ancestors(readable, _tips(events)):
+        raise LedgerError(f"the event {identifier} is not earlier in the chain than a new event would be")
+    pinned = [entry for entry in _pins_of(target) if entry["path"] == relative]
+    if not pinned:
+        listed = ", ".join(shown(entry["path"]) for entry in _pins_of(target)) or "no file"
+        raise LedgerError(f"the event {identifier} does not pin {shown(relative)}; it pins {listed}")
+    if _completes_milestone(target):
+        raise LedgerError(
+            f"the event {identifier} completes a milestone, and its pins are never withdrawn: reopen the milestone "
+            "and complete it again with a new acceptance report"
+        )
+    released, _findings = _withdrawals(events)
+    earlier = released.get((identifier, relative, pinned[0]["sha256"]))
+    if earlier:
+        raise LedgerError(f"the pin of {shown(relative)} in {identifier} was already withdrawn by {earlier}")
+    return {"event": identifier, "path": relative, "sha256": pinned[0]["sha256"]}
+
+
+def chain_order(
+    events: Sequence[tuple[str, dict[str, Any] | None]],
+) -> list[tuple[str, dict[str, Any] | None]]:
+    """The events with each one after every present predecessor it names, otherwise in name order.
+
+    Name order is clock order, which a clock that ran behind breaks; the order in
+    which the events name each other cannot change without breaking a seal. In
+    a ledger whose stamps grow along the chain, both orders are the same. Events
+    that only damaged files can join into a cycle keep their name order, last.
+    """
+    position = {name.removesuffix(".json"): index for index, (name, _event) in enumerate(events)}
+    waiting = [0] * len(events)
+    followers: dict[int, list[int]] = {}
+    for index, (_name, event) in enumerate(events):
+        for before in {position.get(identifier) for identifier in _predecessors(event)} - {None, index}:
+            if before is not None:
+                waiting[index] += 1
+                followers.setdefault(before, []).append(index)
+    ready = [index for index, count in enumerate(waiting) if count == 0]
+    heapq.heapify(ready)
+    order: list[int] = []
+    while ready:
+        index = heapq.heappop(ready)
+        order.append(index)
+        for after in followers.get(index, []):
+            waiting[after] -= 1
+            if waiting[after] == 0:
+                heapq.heappush(ready, after)
+    placed = set(order)
+    order.extend(index for index in range(len(events)) if index not in placed)
+    return [events[index] for index in order]
+
+
+def require_clock_after(tips: Sequence[str], moment: dt.datetime) -> None:
+    """Refuse a moment that is not later than the stamp of every ledger tip it would follow."""
+    stamp = moment.strftime(STAMP_FORMAT)
+    later = [tip for tip in tips if tip[:STAMP_LENGTH] >= stamp]
+    if later:
+        raise LedgerError(
+            f"the clock reads {moment.strftime('%Y-%m-%dT%H:%M:%S.%fZ')}, which is not later than the ledger "
+            f"tip {later[-1]}; an event must be stamped after the events it follows: correct the clock, or "
+            "wait until it passes that time, and record again"
+        )
 
 
 def append_event(
@@ -712,23 +1154,36 @@ def append_event(
     evidence: Sequence[str] = (),
     extra: dict[str, Any] | None = None,
     now: dt.datetime | None = None,
+    git: dict[str, Any] | None = None,
 ) -> Path:
-    """Write one sealed event file and return its path. Existing files are never touched."""
+    """Write one sealed event file and return its path. Existing files are never touched.
+
+    The event is stamped later than every event it names; a clock that reads an
+    earlier time is refused, because the event would contradict the chain. git
+    is the Git state to store when the caller has already taken it, so that a
+    report and the event that pins it agree.
+    """
     if kind not in EVENT_KINDS:
         raise LedgerError(f"unknown event kind: {kind}")
+    if kind == WITHDRAWAL and (evidence or not _is_withdrawal_detail((extra or {}).get("withdraws"))):
+        raise ValueError("a withdrawal event carries a withdraws field and no evidence")
     moment = now or utc_now()
+    stamp = moment.strftime(STAMP_FORMAT)
     event: dict[str, Any] = {
         "schema": LEDGER_SCHEMA,
         "kind": kind,
         "recorded_at_utc": moment.strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
         "summary": validate_summary(summary),
-        "git": git_state(root),
-        "evidence": [evidence_entry(root, item) for item in evidence],
+        "git": git if git is not None else git_state(root),
+        "evidence": _unique_entries(evidence_entry(root, item) for item in evidence),
         "previous": ledger_tips(root),
     }
+    require_clock_after(event["previous"], moment)
     if extra:
+        clash = sorted(set(extra) & {*event, "id", "seal"})
+        if clash:
+            raise ValueError(f"extra fields may not replace the fields every event carries: {clash}")
         event.update(extra)
-    stamp = moment.strftime(STAMP_FORMAT)
     seal = compute_seal({**event, "id": ""})
     event["id"] = f"{stamp}-{kind}-{seal[:10]}"
     event["seal"] = compute_seal(event)
@@ -736,10 +1191,13 @@ def append_event(
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / f"{stamp}-{kind}-{seal[:10]}.json"
     try:
-        with target.open("x", encoding="ascii") as handle:
-            handle.write(json.dumps(event, indent=2, sort_keys=True, ensure_ascii=True) + "\n")
+        write_new_file(target, (json.dumps(event, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("ascii"))
     except FileExistsError as error:
         raise LedgerError(f"an identical event already exists: {target.name}") from error
+    except OSError as error:
+        raise LedgerError(
+            f"the event could not be written ({reason_of(error)}); the ledger is unchanged, so record it again"
+        ) from error
     return target
 
 
@@ -762,7 +1220,7 @@ def load_milestones(root: Path) -> list[Milestone]:
         if not isinstance(entry, dict):
             raise LedgerError("a milestone entry is not an object")
         identifier, title, depends = entry.get("id"), entry.get("title"), entry.get("depends_on", [])
-        if not isinstance(identifier, str) or not MILESTONE_ID.match(identifier):
+        if not isinstance(identifier, str) or not MILESTONE_ID.fullmatch(identifier):
             raise LedgerError(f"invalid milestone id: {identifier!r}")
         if not isinstance(title, str) or not title.strip():
             raise LedgerError(f"milestone {identifier} has no title")
@@ -787,9 +1245,9 @@ def load_milestones(root: Path) -> list[Milestone]:
 
 
 def milestone_status(root: Path) -> dict[str, tuple[str, str]]:
-    """Latest recorded state and its event id for every milestone that has one."""
+    """Latest recorded state and its event id for every milestone that has one, latest along the chain."""
     latest: dict[str, tuple[str, str]] = {}
-    for _name, event in load_events(root):
+    for _name, event in chain_order(load_events(root)):
         if not event or event.get("kind") != "milestone":
             continue
         detail = event.get("milestone")
@@ -858,7 +1316,7 @@ def _decision_records(root: Path) -> dict[str, tuple[str, dict[str, set[str]], s
     """Every decision record by number: its own Status word, its link lines and its file name."""
     records: dict[str, tuple[str, dict[str, set[str]], str]] = {}
     for path in _markdown_files(root / "planning" / "decisions"):
-        match = ADR_NAME.match(path.name)
+        match = ADR_NAME.fullmatch(path.name)
         if not match:
             continue
         try:
@@ -942,11 +1400,17 @@ def _contents(tree: Tree, rule: str, files: Iterable[str], findings: list[Findin
 
 
 def rule_layout(tree: Tree) -> list[Finding]:
-    return [
+    """Every required file exists, and every directory of a plain copy could be listed."""
+    missing = [
         Finding("layout", relative, "required file is missing")
         for relative in REQUIRED_PATHS
         if not (tree.root / relative).is_file()
     ]
+    unlisted = [
+        Finding("layout", relative, f"cannot be listed: {reason}; no rule can read the files inside it")
+        for relative, reason in tree.unlisted
+    ]
+    return [*missing, *unlisted]
 
 
 def rule_forbidden_files(tree: Tree) -> list[Finding]:
@@ -956,6 +1420,9 @@ def rule_forbidden_files(tree: Tree) -> list[Finding]:
             findings.append(Finding("forbidden-files", relative, f"{label} must not be tracked or shipped"))
         if (tree.root / relative).is_symlink():
             findings.append(Finding("forbidden-files", relative, "symbolic links are not allowed"))
+    for relative in tree.nested:
+        message = "a nested repository or a submodule is not allowed: no rule can read the files inside it"
+        findings.append(Finding("forbidden-files", relative, message))
     if tree.repository is not None:
         listing = _git(tree.repository, "ls-files", "-z", "--cached", "--ignored", "--exclude-standard", "--", ".")
         for relative in sorted(name for name in (listing or "").split("\0") if name):
@@ -964,11 +1431,14 @@ def rule_forbidden_files(tree: Tree) -> list[Finding]:
 
 
 def rule_json(tree: Tree) -> list[Finding]:
+    """Every .json file is a document that each conforming reader reads the same way."""
     findings: list[Finding] = []
     documents = [relative for relative in tree.files if PurePosixPath(relative).suffix.lower() == ".json"]
     for relative, data in _contents(tree, "json", documents, findings):
         try:
-            json.loads(data.decode("utf-8"))
+            strict_json(data.decode("utf-8"))
+        except StrictJsonError as error:
+            findings.append(Finding("json", relative, f"not valid JSON: {error}"))
         except JSON_ERRORS as error:
             findings.append(Finding("json", relative, f"not valid JSON: {type(error).__name__}"))
     return findings
@@ -1004,15 +1474,18 @@ def first_non_ascii_line(data: bytes, process_log: bool = False) -> int | None:
 def rule_ascii(tree: Tree) -> list[Finding]:
     """Paths are ASCII for every file; content is ASCII for every file that is not binary.
 
-    One kind of line is exempt (ADR 0010): an attribution comment in the format
-    the handout prints, whose long dash is the only character outside ASCII.
+    Two kinds of line are exempt, and in both the long dash U+2014 is the only
+    character outside ASCII: in any text file, an attribution comment in the
+    format the handout prints (ADR 0010), and, in the deliverable PROCESS_LOG.md
+    at the root of the assignment only, an attribution entry of the process-log
+    template, "<path> <long dash> <description>" (ADR 0021).
     """
     findings = [
         Finding("ascii", relative, "the path is not ASCII") for relative in tree.files if not relative.isascii()
     ]
     texts = [relative for relative in tree.files if not is_binary(relative)]
     for relative, data in _contents(tree, "ascii", texts, findings):
-        line = first_non_ascii_line(data, PurePosixPath(relative).name == PROCESS_LOG_NAME)
+        line = first_non_ascii_line(data, relative == PROCESS_LOG_NAME)
         if line is not None:
             findings.append(Finding("ascii", relative, f"non-ASCII byte on line {line}"))
     return findings
@@ -1082,6 +1555,15 @@ def _is_predecessor_list(previous: object) -> bool:
     return previous == sorted(set(previous))
 
 
+def _order_problems(event: dict[str, Any], stamp: str) -> list[str]:
+    """Predecessors whose stamp is not earlier than the event's own: a clock ran behind when it was written."""
+    return [
+        f"the event is not stamped later than its predecessor {identifier}; a clock ran behind when it was written"
+        for identifier in _predecessors(event)
+        if identifier[:STAMP_LENGTH] >= stamp
+    ]
+
+
 def _body_problems(event: dict[str, Any]) -> list[str]:
     """Problems of the fields that every event carries: summary, evidence and previous."""
     problems: list[str] = []
@@ -1105,7 +1587,10 @@ def _body_problems(event: dict[str, Any]) -> list[str]:
 
 
 def _detail_problems(event: dict[str, Any], kind: str) -> list[str]:
-    """Problems of the fields that only a milestone event or a run event carries."""
+    """Problems of the fields that only a milestone, run or withdrawal event carries."""
+    if kind == WITHDRAWAL:
+        valid = _is_withdrawal_detail(event.get("withdraws")) and event.get("evidence") == []
+        return [] if valid else [WITHDRAWAL_SHAPE]
     if kind == "milestone":
         detail = event.get("milestone")
         valid = (
@@ -1125,8 +1610,8 @@ def _detail_problems(event: dict[str, Any], kind: str) -> list[str]:
 
 
 def _event_findings(name: str, event: dict[str, Any] | None) -> list[str]:
-    """Problems of one event file, without looking at the evidence or the predecessors it names."""
-    match = EVENT_NAME.match(name)
+    """Problems of one event file, without looking at the evidence or whether its predecessors exist."""
+    match = EVENT_NAME.fullmatch(name)
     if not match:
         return ["the file name does not follow <stamp>-<kind>-<seal prefix>.json"]
     if event is None:
@@ -1135,19 +1620,33 @@ def _event_findings(name: str, event: dict[str, Any] | None) -> list[str]:
     return [
         *_identity_problems(event, name, stamp, kind, prefix),
         *_body_problems(event),
+        *_order_problems(event, stamp),
         *_detail_problems(event, kind),
     ]
 
 
-def _changes_since_head(repository: Path, staged: bool) -> str | None:
-    """Status and path of every ledger file that differs from the last commit, separated by NUL.
+def _unreadable_event_problem(path: Path, followers: Sequence[str]) -> str:
+    """Why an event file holds no event, with what to do about it."""
+    try:
+        data = path.read_bytes()
+    except OSError as error:
+        state = f"the file cannot be read ({reason_of(error)})"
+    else:
+        state = "the file is empty" if not data.strip() else "the file is not a JSON object in ASCII"
+    if followers:
+        return f"{state}, and {followers[0]} names it as a predecessor: restore it from the last commit or a backup"
+    return f"{state}; {UNREADABLE_EVENT}"
+
+
+def _ledger_changes(repository: Path, staged: bool, revision: str) -> str | None:
+    """Status and path of every ledger file that differs from a commit, separated by NUL.
 
     The index is compared when staged, otherwise the working tree. For the
     working tree Git refreshes its index file when a file was merely touched,
     and with that switched off it reports the touched file as modified. So Git
     is given a private copy of the index, and the repository stays as it was.
     """
-    query = ("--name-status", "-z", "--relative", "-M", "--diff-filter=DMRT", "HEAD", "--", "planning/events")
+    query = ("--name-status", "-z", "--relative", "-M", "--diff-filter=DMRT", revision, "--", "planning/events")
     if staged:
         return _git(repository, "diff", "--cached", *query)
     located = _git(repository, "rev-parse", "--path-format=absolute", "--git-path", "index")
@@ -1158,29 +1657,51 @@ def _changes_since_head(repository: Path, staged: bool) -> str | None:
         return _git(repository, "diff", *query, index=private)
 
 
+def _ledger_change_list(listing: str) -> list[tuple[str, str, str]]:
+    """(status, path, new path) of every change in a name-status listing; placeholder files are left out."""
+    changes: list[tuple[str, str, str]] = []
+    fields = iter(listing.split("\0"))
+    for status in fields:
+        path = next(fields, "")
+        renamed = next(fields, "") if status.startswith("R") else ""
+        if path and PurePosixPath(path).name not in LEDGER_EXTRAS:
+            changes.append((status, path, renamed))
+    return changes
+
+
 def _committed_event_findings(tree: Tree) -> list[Finding]:
-    """Committed ledger files that were deleted, modified or renamed since the last commit.
+    """Committed ledger files that were deleted, modified or renamed since the last commit, or since the base.
 
     The chain of predecessors cannot show that a tip was removed, and a seal
     does not cover the bytes around the JSON object. Git can show both: the
-    working tree, or the index when staged, is compared with HEAD. Outside Git,
-    and before the first commit, there is nothing to compare with.
+    working tree, or the index when staged, is compared with HEAD, and with the
+    base commit when `check --base` names one, so that a commit that itself
+    deletes the newest event is found too. A file is named once, by the first
+    comparison that finds it. Outside Git, and before the first commit, there is
+    nothing to compare with.
     """
     repository = tree.repository
     if repository is None or _git(repository, "rev-parse", "--verify", "--quiet", "HEAD^{commit}") is None:
         return []
-    listing = _changes_since_head(repository, tree.staged)
-    if listing is None:
-        return [Finding("ledger", "planning/events", "the ledger cannot be compared with the last commit")]
+    comparisons = [("HEAD", "the committed event", "the last commit")]
+    if tree.base is not None:
+        short = tree.base[:12]
+        comparisons.append((tree.base, f"the event committed at the base {short}", f"the base {short}"))
     findings: list[Finding] = []
-    fields = iter(listing.split("\0"))
-    for status in fields:
-        path = next(fields, "")
-        if status.startswith("R"):
-            message = f"the committed event was renamed to {shown(next(fields, ''))}"
-        else:
-            message = "the committed event was deleted" if status == "D" else "the committed event was modified"
-        if path and PurePosixPath(path).name not in LEDGER_EXTRAS:
+    named: set[str] = set()
+    for revision, subject, commit in comparisons:
+        listing = _ledger_changes(repository, tree.staged, revision)
+        if listing is None:
+            findings.append(Finding("ledger", "planning/events", f"the ledger cannot be compared with {commit}"))
+            continue
+        for status, path, renamed in _ledger_change_list(listing):
+            if path in named:
+                continue
+            named.add(path)
+            if status.startswith("R"):
+                message = f"{subject} was renamed to {shown(renamed)}"
+            else:
+                message = f"{subject} was deleted" if status == "D" else f"{subject} was modified"
             findings.append(Finding("ledger", path, message))
     return findings
 
@@ -1203,34 +1724,109 @@ def _stray_findings(root: Path) -> list[Finding]:
     findings: list[Finding] = []
     for path in sorted(directory.iterdir()) if directory.is_dir() else []:
         if not path.name.endswith(".json") and path.name not in LEDGER_EXTRAS:
-            kind = "directory" if path.is_dir() else "file"
-            findings.append(Finding("ledger", f"planning/events/{path.name}", f"unexpected {kind} in the ledger"))
+            if path.name.endswith(PARTIAL_SUFFIX) and path.is_file():
+                message = "a temporary file that an interrupted write left behind; it holds no event: delete it"
+            else:
+                message = f"unexpected {'directory' if path.is_dir() else 'file'} in the ledger"
+            findings.append(Finding("ledger", f"planning/events/{path.name}", message))
     return findings
 
 
 def rule_ledger(tree: Tree) -> list[Finding]:
     events = load_events(tree.root)
-    sealed = [
-        Finding("ledger", f"planning/events/{name}", problem)
-        for name, event in events
-        for problem in _event_findings(name, event)
-    ]
+    followers: dict[str, list[str]] = {}
+    for name, event in events:
+        for identifier in _predecessors(event):
+            followers.setdefault(identifier, []).append(name.removesuffix(".json"))
+    sealed: list[Finding] = []
+    for name, event in events:
+        location = f"planning/events/{name}"
+        if event is None and EVENT_NAME.fullmatch(name):
+            path = events_directory(tree.root) / name
+            problem = _unreadable_event_problem(path, followers.get(name.removesuffix(".json"), []))
+            sealed.append(Finding("ledger", location, problem))
+        else:
+            sealed.extend(Finding("ledger", location, problem) for problem in _event_findings(name, event))
     return [*sealed, *_chain_findings(events), *_stray_findings(tree.root), *_committed_event_findings(tree)]
 
 
+def _pinned_problem(root: Path, relative: str, digest: str, ignored: Collection[str]) -> tuple[bool, str] | None:
+    """Why a file that an event or an acceptance report pins is not valid evidence now, or None.
+
+    The answer is (True, refusal) when the path breaks a rule on where evidence
+    lies, the rules that refuse a file before it is recorded, and (False,
+    phrase) when the file is missing or differs from its digest; the phrase
+    follows the word "file". A missing file is reported as missing, not as
+    misspelled. ignored holds the paths that Git ignores.
+    """
+    path = PurePosixPath(relative)
+    refusal = _root_refusal(path) or _link_refusal(root, path)
+    if refusal:
+        return True, refusal
+    if not (root / relative).is_file():
+        return False, "is missing"
+    refusal = _name_refusal(root, path) or (IGNORED_EVIDENCE if relative in ignored else None)
+    if refusal:
+        return True, refusal
+    problem = digest_problem(root, relative, digest)
+    return (False, problem) if problem else None
+
+
+def _git_ignored_in(tree: Tree, paths: Collection[str]) -> set[str]:
+    """The paths that Git ignores in the working tree; none in an export of the index."""
+    return git_ignored(tree.root, paths) if tree.repository is not None and not tree.staged else set()
+
+
+def _report_citations(root: Path, report: str) -> list[dict[str, str]]:
+    """The evidence entries that the passed checks of an acceptance report cite, each path once."""
+    document = read_json_object(root / report) or {}
+    checks = document.get("checks")
+    cited = [
+        item
+        for entry in (checks if isinstance(checks, list) else [])
+        if isinstance(entry, dict) and entry.get("status") == "pass" and isinstance(entry.get("evidence"), list)
+        for item in entry["evidence"]
+        if is_digest_entry(item)
+    ]
+    return _unique_entries(cited)
+
+
 def rule_evidence(tree: Tree) -> list[Finding]:
+    """Every pinned file is still valid evidence, as are the files that a pinned acceptance report cites.
+
+    An entry that is not a relative path inside the assignment is left to the
+    ledger rule and never read. A report's citations are pinned through it,
+    whether or not it still settles the latest state of its milestone. A pin
+    that a withdrawal event releases is no longer compared with its digest, so
+    its file may be corrected or removed; the rules on where evidence lies still
+    apply to it, and a withdrawal never releases what an acceptance report cites.
+    """
+    root = tree.root
+    events = load_events(root)
+    pinned = [(name, entry) for name, event in events if event for entry in _pins_of(event)]
+    released, withdrawal_findings = _withdrawals(events)
+    ignored = _git_ignored_in(tree, {entry["path"] for _name, entry in pinned})
     findings: list[Finding] = []
-    for name, event in load_events(tree.root):
-        if not event or not isinstance(event.get("evidence"), list):
+    reports: dict[str, str] = {}
+    for name, entry in pinned:
+        relative, location = entry["path"], f"planning/events/{name}"
+        problem = _pinned_problem(root, relative, entry["sha256"], ignored)
+        if problem is None:
+            if is_acceptance_report(root, relative):
+                reports.setdefault(relative, location)
             continue
-        for entry in event["evidence"]:
-            if not isinstance(entry, dict) or not isinstance(entry.get("path"), str):
-                continue
-            problem = digest_problem(tree.root, entry["path"], entry.get("sha256"))
-            if problem:
-                message = f"referenced file {problem}: {entry['path']}"
-                findings.append(Finding("evidence", f"planning/events/{name}", message))
-    return findings
+        refused, phrase = problem
+        if not refused and (name.removesuffix(".json"), relative, entry["sha256"]) in released:
+            continue
+        message = f"{phrase}: {relative}" if refused else f"referenced file {phrase}: {relative}"
+        findings.append(Finding("evidence", location, message))
+    for report, location in reports.items():
+        for item in _report_citations(root, report):
+            changed = digest_problem(root, item["path"], item["sha256"])
+            if changed:
+                message = f"the acceptance report {report} cites a file that {changed}: {item['path']}"
+                findings.append(Finding("evidence", location, message))
+    return [*findings, *withdrawal_findings]
 
 
 def _id_rows(
@@ -1248,7 +1844,7 @@ def _id_rows(
         for cells in table:
             if cells[0].lower() == "id":
                 header = cells
-            elif pattern.match(cells[0]):
+            elif pattern.fullmatch(cells[0]):
                 yield header, cells, True
             elif header and all(_column(header, name) is not None for name in columns):
                 yield header, cells, False
@@ -1277,43 +1873,72 @@ def is_acceptance_report(root: Path, relative: str) -> bool:
     return report is not None and report.get("schema") == ACCEPTANCE_SCHEMA
 
 
-def _pass_evidence_problem(root: Path, report: str, item: object) -> str | None:
-    """Why one evidence entry of a passed check does not hold, as a phrase that follows the check id."""
+@dataclass
+class _Citations:
+    """What an acceptance check needs to judge the files a report cites: Git's ignore answers and earlier verdicts."""
+
+    ignored: set[str]
+    verdicts: dict[tuple[str, str], str | None]
+
+
+def _cited_problem(root: Path, relative: str, digest: str, citations: _Citations) -> str | None:
+    """Why a cited file is not valid evidence, as a phrase that follows "cites", or None."""
+    key = (relative, digest)
+    if key not in citations.verdicts:
+        problem = _pinned_problem(root, relative, digest, citations.ignored)
+        if problem:
+            refused, phrase = problem
+            verdict: str | None = f"a file that cannot be evidence ({phrase})" if refused else f"evidence that {phrase}"
+        else:
+            found = content_problems(root, relative)
+            verdict = f"evidence that would fail the check ({_content_phrase(found)})" if found else None
+        citations.verdicts[key] = verdict
+    return citations.verdicts[key]
+
+
+def _pass_evidence_problem(root: Path, report: str, item: object, citations: _Citations) -> str | None:
+    """Why one evidence entry of a passed check does not hold, as a phrase that follows the check id.
+
+    A cited file meets every rule that `record --evidence` applies, where it
+    lies, how it is named and what it holds, and still matches its digest.
+    """
     if not is_digest_entry(item):
         return "has an evidence entry that is not an object with path and sha256"
     path = PurePosixPath(item["path"])
     if path.parts[:2] != ("planning", "evidence") or len(path.parts) < 3 or path == PurePosixPath(report):
         return f"cites evidence that is not a file under planning/evidence/ other than the report: {item['path']}"
-    problem = digest_problem(root, item["path"], item["sha256"])
-    return f"cites evidence that {problem}: {item['path']}" if problem else None
+    problem = _cited_problem(root, item["path"], item["sha256"], citations)
+    return f"cites {problem}: {item['path']}" if problem else None
 
 
-def _settlement_problems(root: Path, report: str, entry: dict[str, Any]) -> list[str]:
+def _settlement_problems(root: Path, report: str, entry: dict[str, Any], citations: _Citations) -> list[str]:
     """Why one check entry of an acceptance report is neither a pass with evidence nor a waiver by decision."""
     identifier, status = entry["id"], entry.get("status")
     if status == "pass":
         evidence = entry.get("evidence")
         if not isinstance(evidence, list) or not evidence:
             return [f"check {identifier} passes without evidence"]
-        problems = [_pass_evidence_problem(root, report, item) for item in evidence]
+        problems = [_pass_evidence_problem(root, report, item, citations) for item in evidence]
         return [f"check {identifier} {problem}" for problem in problems if problem]
     if status == "waived":
-        match = WAIVER_DECISION.match(str(entry.get("decision", "")))
+        match = WAIVER_DECISION.fullmatch(str(entry.get("decision", "")))
         if not match or decision_states(root).get(match.group(1)) != "accepted":
             return [f"check {identifier} is waived without an accepted decision record (decision: ADR NNNN)"]
         return []
     return [f"check {identifier} has status {status!r}; use pass or waived"]
 
 
-def acceptance_problems(root: Path, milestone: str, relative: str) -> list[str]:
+def acceptance_problems(root: Path, milestone: str, relative: str, ask_git: bool = True) -> list[str]:
     """Why an acceptance report does not settle every exit check of the milestone.
 
     A report names its schema and milestone and lists one entry per exit check:
     {"id", "status": "pass", "evidence": [{"path", "sha256"}, ...]} with files
     under planning/evidence/ other than the report itself, or
     {"id", "status": "waived", "decision": "ADR NNNN"}. The evidence of a passed
-    check is hashed again on each call, so a file that changed after the report
-    was written reopens the milestone.
+    check is judged again on each call by the rules that refuse evidence when
+    it is recorded and hashed again, so a file that changed after the report
+    was written reopens the milestone. ask_git is False for an export of the
+    index, which no ignore rule of the work tree describes.
     """
     report = read_json_object(root / relative)
     if report is None or report.get("schema") != ACCEPTANCE_SCHEMA or not isinstance(report.get("checks"), list):
@@ -1324,6 +1949,8 @@ def acceptance_problems(root: Path, milestone: str, relative: str) -> list[str]:
     expected = plan_checks(root).get(milestone, set())
     if not expected:
         problems.append(f"the test plan defines no check for {milestone}")
+    cited = {item["path"] for item in _report_citations(root, relative)}
+    citations = _Citations(git_ignored(root, cited) if ask_git else set(), {})
     seen: set[str] = set()
     for entry in report["checks"]:
         if not isinstance(entry, dict) or not isinstance(entry.get("id"), str):
@@ -1332,7 +1959,7 @@ def acceptance_problems(root: Path, milestone: str, relative: str) -> list[str]:
         if entry["id"] in seen:
             problems.append(f"check {entry['id']} is listed more than once")
         seen.add(entry["id"])
-        problems.extend(_settlement_problems(root, relative, entry))
+        problems.extend(_settlement_problems(root, relative, entry, citations))
     problems.extend(f"exit check {item} is missing from the acceptance report" for item in sorted(expected - seen))
     problems.extend(f"check {item} is not an exit check of {milestone}" for item in sorted(seen - expected))
     return problems
@@ -1347,7 +1974,7 @@ def rule_milestones(tree: Tree) -> list[Finding]:
     known = set(definitions)
     findings: list[Finding] = []
     latest: dict[str, tuple[str, dict[str, Any]]] = {}
-    for name, event in load_events(root):
+    for name, event in chain_order(load_events(root)):
         if not event or event.get("kind") != "milestone" or not isinstance(event.get("milestone"), dict):
             continue
         identifier = event["milestone"].get("id")
@@ -1355,7 +1982,7 @@ def rule_milestones(tree: Tree) -> list[Finding]:
             findings.append(Finding("milestones", f"planning/events/{name}", f"unknown milestone: {identifier}"))
         else:
             latest[identifier] = (name, event)
-    # Only the latest state of a milestone is judged: a later event supersedes an earlier one.
+    # Only the latest state of a milestone is judged: a later event along the chain supersedes an earlier one.
     for identifier, (name, event) in sorted(latest.items()):
         if event["milestone"].get("status") != "complete":
             continue
@@ -1367,12 +1994,13 @@ def rule_milestones(tree: Tree) -> list[Finding]:
                 findings.append(Finding("milestones", location, message))
         evidence = event.get("evidence")
         entries = evidence if isinstance(evidence, list) else []
-        paths = [str(entry.get("path", "")) for entry in entries if isinstance(entry, dict)]
+        paths = sorted({entry["path"] for entry in entries if is_digest_entry(entry)})
         reports = [path for path in paths if is_acceptance_report(root, path)]
         if len(reports) != 1:
             findings.append(Finding("milestones", location, COMPLETE_NEEDS_REPORT))
             continue
-        for problem in acceptance_problems(root, identifier, reports[0]):
+        ask_git = tree.repository is not None and not tree.staged
+        for problem in acceptance_problems(root, identifier, reports[0], ask_git=ask_git):
             findings.append(Finding("milestones", location, f"{identifier} is marked complete but {problem}"))
     return findings
 
@@ -1423,7 +2051,7 @@ def _decision_findings(root: Path) -> list[Finding]:
     seen_numbers: dict[str, str] = {}
     for path in _markdown_files(root / "planning" / "decisions"):
         location = f"planning/decisions/{path.name}"
-        match = ADR_NAME.match(path.name)
+        match = ADR_NAME.fullmatch(path.name)
         if not match:
             findings.append(Finding("records", location, "decision files are named NNNN-kebab-case.md"))
             continue
@@ -1437,7 +2065,7 @@ def _decision_findings(root: Path) -> list[Finding]:
             continue
         findings.extend(Finding("records", location, problem) for problem in _decision_problems(number, text))
         if f"decisions/{path.name}" not in index:
-            findings.append(Finding("records", location, "not linked from the decision index in planning/README.md"))
+            findings.append(Finding("records", location, NOT_INDEXED))
     return findings
 
 
@@ -1445,7 +2073,7 @@ def _prompt_findings(root: Path) -> list[Finding]:
     findings: list[Finding] = []
     for path in _markdown_files(root / "planning" / "prompts"):
         location = f"planning/prompts/{path.name}"
-        if not PROMPT_NAME.match(path.name):
+        if not PROMPT_NAME.fullmatch(path.name):
             findings.append(Finding("records", location, "prompt records are named <UTC date>T<HHMMSS>Z-kebab-case.md"))
             continue
         text = _record_text(root, location, findings)
@@ -1498,17 +2126,40 @@ def run_rules(tree: Tree) -> list[dict[str, Any]]:
     return results
 
 
-def check_working_tree(root: Path) -> tuple[list[dict[str, Any]], int]:
+def check_working_tree(root: Path, base: str | None = None) -> tuple[list[dict[str, Any]], int]:
     """Every rule on the working tree: the results and the number of files scanned."""
-    tree = working_tree(root)
+    tree = working_tree(root, base)
     return run_rules(tree), len(tree.files)
 
 
-def check_index(root: Path) -> tuple[list[dict[str, Any]], int]:
+def check_index(root: Path, base: str | None = None) -> tuple[list[dict[str, Any]], int]:
     """Every rule on an export of the Git index, which is what the next commit will contain."""
     with tempfile.TemporaryDirectory() as scratch:
-        tree = staged_tree(root, Path(scratch))
+        tree = staged_tree(root, Path(scratch), base)
         return run_rules(tree), len(tree.files)
+
+
+def resolve_base(root: Path, revision: str) -> str:
+    """The commit that `check --base` compares the ledger with: the merge base of HEAD and the revision.
+
+    Events that reached the revision after the checked work forked from it are
+    not in the checked tree, and their absence is not a deletion; every event of
+    the commit where the two meet must still be there, unchanged.
+    """
+    if not in_git_work_tree(root):
+        raise LedgerError("--base needs a Git work tree")
+    if not revision or revision.startswith("-"):
+        raise LedgerError(f"--base names no commit: {shown(revision)}")
+    commit = _git(root, "rev-parse", "--verify", "--quiet", f"{revision}^{{commit}}")
+    if commit is None:
+        raise LedgerError(f"--base names no commit of this repository: {shown(revision)}")
+    head = _git(root, "rev-parse", "--verify", "--quiet", "HEAD^{commit}")
+    if head is None:
+        raise LedgerError("--base needs a commit at HEAD to compare with")
+    meeting = _git(root, "merge-base", commit.strip(), head.strip())
+    if meeting is None or not HEX_COMMIT.fullmatch(meeting.strip()):
+        raise LedgerError(f"HEAD and {shown(revision)} have no commit in common, so --base has nothing to compare")
+    return meeting.strip()
 
 
 # --------------------------------------------------------------------------
@@ -1518,13 +2169,19 @@ def check_index(root: Path) -> tuple[list[dict[str, Any]], int]:
 
 @dataclass(frozen=True)
 class TraceReport:
-    """Coverage counts. Exempt rows were not chosen; informational rows state no obligation."""
+    """Coverage counts. Exempt rows were not chosen; informational rows state no obligation.
+
+    retired names each check whose every cited requirement is out of scope by an
+    accepted decision record, with those decisions. A retired check stays in
+    the plan; the acceptance report of its milestone settles it as waived.
+    """
 
     requirements: int
     exempt: int
     informational: int
     checks: int
     problems: tuple[str, ...]
+    retired: tuple[tuple[str, tuple[str, ...]], ...] = ()
 
     @property
     def passed(self) -> bool:
@@ -1547,14 +2204,19 @@ def _exemption_decisions(applies: str) -> list[str]:
     return sorted(set(ADR_CITATION.findall(applies)))
 
 
-def _requirement_rows(text: str, problems: list[str]) -> tuple[dict[str, str], dict[str, list[str]]]:
-    """State of every requirement row, and the exempt rows that cite each decision number.
+def _requirement_rows(
+    text: str, problems: list[str]
+) -> tuple[dict[str, str], dict[str, list[str]], dict[str, list[str]]]:
+    """State of every requirement row, the exempt rows that cite each decision, and each row's out-of-scope decisions.
 
     A state is "required", "exempt" (taken out of scope by a decision) or "info"
-    (the row states no obligation). Gaps found on the way are added to problems.
+    (the row states no obligation). The third map holds every row whose Applies
+    cell starts with "not ", informational rows included, with the decision
+    numbers it cites. Gaps found on the way are added to problems.
     """
     states: dict[str, str] = {}
     cited: dict[str, list[str]] = {}
+    out_of_scope: dict[str, list[str]] = {}
     for header, cells, recognized in _id_rows(text, REQUIREMENT_ID, ("applies",)):
         identifier = cells[0]
         if not recognized:
@@ -1563,6 +2225,8 @@ def _requirement_rows(text: str, problems: list[str]) -> tuple[dict[str, str], d
         if identifier in states:
             problems.append(f"requirement {identifier} is defined more than once")
         applies_at, kind_at = _column(header, "applies"), _column(header, "kind")
+        if applies_at is not None and applies_at < len(cells) and cells[applies_at].lower().startswith("not "):
+            out_of_scope[identifier] = _exemption_decisions(cells[applies_at])
         if applies_at is None or applies_at >= len(cells):
             problems.append(f"requirement {identifier} has no Applies cell")
             states[identifier] = "required"
@@ -1577,7 +2241,7 @@ def _requirement_rows(text: str, problems: list[str]) -> tuple[dict[str, str], d
                 cited.setdefault(number, []).append(identifier)
         else:
             states[identifier] = "required"
-    return states, cited
+    return states, cited, out_of_scope
 
 
 def _exemption_gaps(root: Path, cited: dict[str, list[str]]) -> list[str]:
@@ -1594,12 +2258,31 @@ def _exemption_gaps(root: Path, cited: dict[str, list[str]]) -> list[str]:
     return gaps
 
 
+def _retiring_decisions(cited: Sequence[str], out_of_scope: dict[str, list[str]], accepted: set[str]) -> list[str]:
+    """The decisions that retire a check citing these requirements; empty when the check is not retired.
+
+    A check is retired when every requirement it cites is out of scope by a
+    decision record, and every such record is accepted.
+    """
+    groups = [out_of_scope.get(requirement, []) for requirement in cited]
+    numbers = sorted({number for group in groups for number in group})
+    if not cited or not all(groups) or not set(numbers) <= accepted:
+        return []
+    return numbers
+
+
 def _plan_rows(
-    text: str, required: dict[str, str], milestones: set[str], problems: list[str]
-) -> tuple[set[str], set[str]]:
-    """Check ids of the test plan and the requirement ids they cover; gaps are added to problems."""
+    text: str,
+    required: dict[str, str],
+    milestones: set[str],
+    problems: list[str],
+    out_of_scope: dict[str, list[str]],
+    accepted: set[str],
+) -> tuple[set[str], set[str], list[tuple[str, tuple[str, ...]]]]:
+    """Check ids of the test plan, the requirement ids they cover and the retired checks; gaps go to problems."""
     checks: set[str] = set()
     covered: set[str] = set()
+    retired: list[tuple[str, tuple[str, ...]]] = []
     for header, cells, recognized in _id_rows(text, CHECK_ID, ("milestone", "requirements")):
         identifier = cells[0]
         if not recognized:
@@ -1624,17 +2307,21 @@ def _plan_rows(
             if requirement not in required:
                 problems.append(f"check {identifier} cites unknown requirement {requirement}")
             covered.add(requirement)
-    return checks, covered
+        decisions = _retiring_decisions(cited, out_of_scope, accepted)
+        if decisions:
+            retired.append((identifier, tuple(decisions)))
+    return checks, covered, sorted(retired)
 
 
 def trace(root: Path) -> TraceReport:
-    """Coverage of requirements by checks and of checks by milestones."""
+    """Coverage of requirements by checks and of checks by milestones, and the checks a decision retired."""
     requirements_path = root / "planning" / "REQUIREMENTS.md"
     plan_path = root / "planning" / "TEST_PLAN.md"
     if not requirements_path.is_file():
         return TraceReport(0, 0, 0, 0, ("planning/REQUIREMENTS.md is missing",))
     problems: list[str] = []
-    required, cited = _requirement_rows(requirements_path.read_bytes().decode("utf-8", errors="replace"), problems)
+    register = requirements_path.read_bytes().decode("utf-8", errors="replace")
+    required, cited, out_of_scope = _requirement_rows(register, problems)
     if not required:
         problems.append("planning/REQUIREMENTS.md defines no requirement rows")
     problems.extend(_exemption_gaps(root, cited))
@@ -1646,17 +2333,20 @@ def trace(root: Path) -> TraceReport:
         problems.append(str(error))
 
     checks: set[str] = set()
+    retired: list[tuple[str, tuple[str, ...]]] = []
     if not plan_path.is_file():
         problems.append("planning/TEST_PLAN.md is missing; no requirement has a check yet")
     else:
         plan_text = plan_path.read_bytes().decode("utf-8", errors="replace")
-        checks, covered = _plan_rows(plan_text, required, milestones, problems)
+        accepted = {number for number, state in decision_states(root).items() if state == "accepted"}
+        checks, covered, retired = _plan_rows(plan_text, required, milestones, problems, out_of_scope, accepted)
         for identifier, state in sorted(required.items()):
             if state == "required" and identifier not in covered:
                 problems.append(f"requirement {identifier} has no check")
 
     states = list(required.values())
-    return TraceReport(len(required), states.count("exempt"), states.count("info"), len(checks), tuple(problems))
+    counts = (len(required), states.count("exempt"), states.count("info"), len(checks))
+    return TraceReport(*counts, tuple(problems), tuple(retired))
 
 
 # --------------------------------------------------------------------------
@@ -1666,13 +2356,16 @@ def trace(root: Path) -> TraceReport:
 
 def command_status(root: Path, _arguments: argparse.Namespace) -> int:
     content = render_status(root)
-    (root / "planning" / "STATUS.md").write_bytes(content.encode("ascii"))
+    replace_file(root / "planning" / "STATUS.md", content.encode("ascii"))
     emit(content, end="")
     return 0
 
 
 def command_check(root: Path, arguments: argparse.Namespace) -> int:
-    results, scanned = check_index(root) if arguments.staged else check_working_tree(root)
+    base = resolve_base(root, arguments.base) if arguments.base is not None else None
+    if base is not None:
+        emit(f"base: the ledger is also compared with {base}, where HEAD and {shown(arguments.base)} meet")
+    results, scanned = check_index(root, base) if arguments.staged else check_working_tree(root, base)
     failed = [item for item in results if not item["passed"]]
     for item in results:
         emit(f"{'PASS' if item['passed'] else 'FAIL'}  {item['rule']}")
@@ -1682,23 +2375,41 @@ def command_check(root: Path, arguments: argparse.Namespace) -> int:
     emit(f"{len(results) - len(failed)} of {len(results)} rules passed; {scanned} {scope} scanned")
     if arguments.record:
         moment = utc_now()
-        report = {
+        state = git_state(root)  # taken once, so that the report and its event agree
+        report: dict[str, Any] = {
             "schema": REPORT_SCHEMA,
             "generated_at_utc": moment.strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
-            "git": git_state(root),
+            "git": state,
             "files_scanned": scanned,
             "passed": not failed,
             "rules": results,
         }
+        if base is not None:
+            report["base"] = {"revision": arguments.base, "commit": base}
         directory = root / "planning" / "evidence"
         directory.mkdir(parents=True, exist_ok=True)
         target = directory / f"check-{moment.strftime(STAMP_FORMAT)}.json"
-        with target.open("x", encoding="ascii") as handle:
-            handle.write(json.dumps(report, indent=2, sort_keys=True, ensure_ascii=True) + "\n")
+        relative = target.relative_to(root).as_posix()
+        data = (json.dumps(report, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("ascii")
+        try:
+            write_new_file(target, data)
+        except FileExistsError as error:
+            raise LedgerError(f"a check report named {relative} exists already and is never overwritten") from error
+        except OSError as error:
+            reason = reason_of(error)
+            raise LedgerError(f"the check report could not be written ({reason}); nothing was recorded") from error
         outcome = "passed" if not failed else f"failed {len(failed)} of {len(results)} rules"
-        event = append_event(
-            root, "check", f"Repository check {outcome}; {scanned} files scanned", [str(target)], now=moment
-        )
+        summary = f"Repository check {outcome}; {scanned} files scanned"
+        if base is not None:
+            summary += f"; ledger also compared with {base[:12]}"
+        try:
+            event = append_event(root, "check", summary, [relative], now=moment, git=state)
+        except (LedgerError, OSError) as error:
+            # A report that no event pins is not evidence; it is not left behind to be committed.
+            with contextlib.suppress(OSError):
+                target.unlink()
+            reason = str(error) if isinstance(error, LedgerError) else reason_of(error)
+            raise LedgerError(f"{reason}; the check report was not kept") from error
         emit(f"recorded {event.relative_to(root).as_posix()}")
     return 1 if failed else 0
 
@@ -1709,7 +2420,10 @@ def command_trace(root: Path, _arguments: argparse.Namespace) -> int:
         f"requirements: {report.requirements} "
         f"({report.exempt} exempt by decision, {report.informational} informational)"
     )
-    emit(f"checks: {report.checks}")
+    emit(f"checks: {report.checks}" + (f" ({len(report.retired)} retired by decision)" if report.retired else ""))
+    for identifier, decisions in report.retired:
+        named = ", ".join(f"ADR {number}" for number in decisions)
+        emit(f"RETIRED {identifier}: every requirement it cites is out of scope by {named}; settle it as waived")
     for problem in report.problems:
         emit(f"GAP   {problem}")
     emit("traceability: complete" if report.passed else f"traceability: {len(report.problems)} gaps")
@@ -1717,14 +2431,28 @@ def command_trace(root: Path, _arguments: argparse.Namespace) -> int:
 
 
 def command_record(root: Path, arguments: argparse.Namespace) -> int:
-    event = append_event(root, arguments.kind, arguments.summary, arguments.evidence)
+    if arguments.kind == WITHDRAWAL:
+        if arguments.withdraws is None or arguments.path is None:
+            raise LedgerError("--kind withdrawal needs --withdraws <event id> and --path <pinned path>")
+        if arguments.evidence:
+            raise LedgerError("a withdrawal pins no evidence; record the corrected file in a new event after it")
+        summary = validate_summary(arguments.summary)  # refused before the ledger is read
+        detail = withdrawal_detail(root, arguments.withdraws, arguments.path)
+        event = append_event(root, WITHDRAWAL, summary, extra={"withdraws": detail})
+    else:
+        if arguments.withdraws is not None or arguments.path is not None:
+            raise LedgerError("--withdraws and --path belong to --kind withdrawal only")
+        event = append_event(root, arguments.kind, arguments.summary, arguments.evidence)
     emit(f"recorded {event.relative_to(root).as_posix()}")
     return 0
 
 
-def _require_settled(root: Path, milestone: Milestone, evidence: Sequence[dict[str, str]]) -> None:
-    """Refuse to complete a milestone unless its dependencies and its acceptance report allow it."""
-    reports = [item["path"] for item in evidence if is_acceptance_report(root, item["path"])]
+def _require_settled(root: Path, milestone: Milestone, evidence: Sequence[dict[str, str]]) -> str:
+    """Refuse to complete a milestone unless its dependencies and its acceptance report allow it.
+
+    Returns the line that states what was settled, to be printed once the event is written.
+    """
+    reports = sorted({item["path"] for item in evidence if is_acceptance_report(root, item["path"])})
     if len(reports) != 1:
         raise LedgerError(COMPLETE_NEEDS_REPORT)
     states = milestone_status(root)
@@ -1743,23 +2471,25 @@ def _require_settled(root: Path, milestone: Milestone, evidence: Sequence[dict[s
         )
     settled = (read_json_object(root / reports[0]) or {}).get("checks", [])
     waived = sum(1 for item in settled if item.get("status") == "waived")
-    emit(f"{milestone.id}: {len(settled)} exit checks settled; {waived} waived by decision")
+    return f"{milestone.id}: {len(settled)} exit checks settled; {waived} waived by decision"
 
 
 def command_milestone(root: Path, arguments: argparse.Namespace) -> int:
     definitions = {item.id: item for item in load_milestones(root)}
     if arguments.id not in definitions:
         raise LedgerError(f"unknown milestone: {arguments.id}")
-    entries = [evidence_entry(root, item) for item in arguments.evidence]
-    if arguments.status == "complete":
-        _require_settled(root, definitions[arguments.id], entries)
+    summary = validate_summary(arguments.summary)  # refused before anything is judged or printed
+    entries = _unique_entries(evidence_entry(root, item) for item in arguments.evidence)
+    settled = _require_settled(root, definitions[arguments.id], entries) if arguments.status == "complete" else None
     event = append_event(
         root,
         "milestone",
-        arguments.summary,
-        arguments.evidence,
+        summary,
+        [entry["path"] for entry in entries],
         extra={"milestone": {"id": arguments.id, "status": arguments.status}},
     )
+    if settled:
+        emit(settled)
     emit(f"recorded {event.relative_to(root).as_posix()}")
     return 0
 
@@ -1780,6 +2510,7 @@ def command_run(root: Path, arguments: argparse.Namespace) -> int:
         validate_summary(_run_summary(label, WIDEST_EXIT_STATUS))
     except LedgerError as error:
         raise LedgerError(f"the label does not fit the recorded summary: {error}") from error
+    require_clock_after(ledger_tips(root), utc_now())  # for the same reason
     started = time.monotonic()
     try:
         exit_code = subprocess.run(command, cwd=root, check=False).returncode
@@ -1818,14 +2549,26 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="run every rule on the Git index instead of the working tree: what the next commit will contain",
     )
+    check.add_argument(
+        "--base",
+        metavar="REVISION",
+        help="also report every event of the commit where HEAD and REVISION meet that the checked tree lacks, "
+        "changed or renamed",
+    )
     check.set_defaults(handler=command_check)
 
     commands.add_parser("trace", help="requirement, check and milestone coverage").set_defaults(handler=command_trace)
 
-    record = commands.add_parser("record", help="append a prompt, decision, change or note event")
+    record = commands.add_parser("record", help="append a prompt, decision, change, note or withdrawal event")
     record.add_argument("--kind", required=True, choices=RECORD_KINDS)
     record.add_argument("--summary", required=True)
     record.add_argument("--evidence", action="append", default=[], help="file to hash and link; repeatable")
+    record.add_argument(
+        "--withdraws", metavar="EVENT", help="with --kind withdrawal: the id of the event whose pin is released"
+    )
+    record.add_argument(
+        "--path", metavar="PATH", help="with --kind withdrawal: the path that event pins, as the event stores it"
+    )
     record.set_defaults(handler=command_record)
 
     milestone = commands.add_parser("milestone", help="append a milestone status event")
@@ -1842,6 +2585,12 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _appends_events(arguments: argparse.Namespace) -> bool:
+    """True for a command that appends to the ledger without reading planning/milestones.json first."""
+    name = arguments.command_name
+    return name in ("record", "run") or (name == "check" and bool(arguments.record))
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = build_parser().parse_args(argv)
     root = arguments.root.resolve()
@@ -1851,6 +2600,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if not root.is_dir():
             raise LedgerError(f"no such assignment directory: {arguments.root}")
+        if _appends_events(arguments) and not (root / "planning" / "milestones.json").is_file():
+            # A mistyped --root would otherwise start a second ledger outside the assignment.
+            raise LedgerError(f"not an assignment directory, as it has no planning/milestones.json: {arguments.root}")
         return int(arguments.handler(root, arguments))
     except LedgerError as error:
         emit(f"error: {error}", error=True)

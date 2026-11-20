@@ -14,9 +14,10 @@ Capability-to-Code Map; they are written with the application and are
 requirements `SRC-*` in the register.
 
 The owner accepted the application design on 2026-11-19 (decision record
-0015). Due: 2026-12-10 23:59 PT (decision record 0019). The plan and the
-decisions that are still open are in `planning/IMPLEMENTATION_PLAN.md` and
-`planning/decisions/`.
+0015). Due: 2026-12-10 23:59 PT (decision record 0019). The plan is in
+`planning/IMPLEMENTATION_PLAN.md`; the decision records are in
+`planning/decisions/`, with their index and the state of each in
+`planning/README.md`.
 
 The application: an accounts-payable exception desk. An agent investigates
 supplier-invoice exceptions with a verified plan and cited contract clauses
@@ -48,7 +49,8 @@ python3 -m unittest discover -s tests -p "test_*.py"
 `check` verifies repository hygiene and the integrity of the ledger. `trace`
 reports how the requirement register is covered by the checks of
 `planning/TEST_PLAN.md` and fails on any gap. The linter, formatter and type checker
-run through `uvx`; the commands are in `AGENTS.md`.
+run through `uvx` at the versions the continuous-integration workflow pins
+(ruff 0.17.6, mypy 2.4.1); the commands are in `AGENTS.md`.
 
 The directory is self-contained: the four commands above work in a copy of it
 outside the semester repository and outside Git.

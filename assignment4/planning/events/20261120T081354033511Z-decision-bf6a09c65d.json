@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0028-owner-confirms-m1-m2-parallel-and-calendar-margins.md",
+      "sha256": "bccba575e59d72efcd3148c9fade19e02f1c57dc08d5a366c847c0f3c8a0025a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "ea8100ef9a6c3f964996afc9894b21f87d3a52cb"
+  },
+  "id": "20261120T081354033511Z-decision-bf6a09c65d",
+  "kind": "decision",
+  "previous": [
+    "20261120T081353933190Z-decision-74bc9be199"
+  ],
+  "recorded_at_utc": "2026-11-20T08:13:54.033511Z",
+  "schema": "a4-ledger/1",
+  "seal": "fddda15a9409d8db75ea96e73a25606e0d39a0b258b524ed12b4d59ea82ba820",
+  "summary": "ADR 0028: the owner confirms M1 and M2 in parallel and the calendar-day margins (release candidate 2026-12-04, freeze 2026-12-06, video 2026-12-08, upload 2026-12-09)"
+}

@@ -18,11 +18,16 @@ needed for its normal commands.
   next, in parallel, from `origin/main` after the M0 pull requests merge. No
   application code exists. The owner adopted decisions 0002 to 0014 as a
   group (ADR 0015) and ADR 0001 and ADR 0016 (ADR 0018). The due time is
-  2026-12-10 23:59 PT, 2026-12-11T07:59Z (ADR 0019). The owner keeps the
-  application and its scope, and counts every day, weekends and rest days
-  included, as working time (ADR 0020). The process log follows the template
-  of the earlier assignments (ADR 0021). No cloud resource, paid call, push,
-  pull request or merge is authorized by these decisions.
+  2026-12-10 23:59 PT, 2026-12-11T07:59Z (ADR 0019). In the owner's words,
+  the due date by itself narrows no scope, and every day, weekends and rest
+  days included, counts as working time (ADR 0020, items 1 and 2). That the
+  application stays as option A of ADR 0019 is the agent's reading of that
+  reply (ADR 0020, items 3 to 7); the owner confirmed that M1 and M2 run in
+  parallel and that the margins are counted in calendar days (ADR 0028). The
+  process log
+  follows the template of the earlier assignments (ADR 0021). No cloud
+  resource, paid call, push, pull request or merge is authorized by these
+  decisions.
   ADR 0017 refines the design after the design gate. Every document labels a
   proposal as a proposal.
 - The application (ADR 0003, accepted by ADR 0015): an accounts-payable
@@ -140,6 +145,19 @@ is an obligation with the milestone that must deliver it.
 - A requirement for a menu feature that is not selected stays in the register
   and is marked `not selected (ADR NNNN)`. The cited decision record must
   exist, and `trace` reports a gap while that record is not accepted.
+- When an accepted decision record ADR NNNN removes a feature from the claim
+  list (the gated A2A feature or any other), each register row of that feature
+  gets the applicability `not selected (ADR NNNN)` in the same change, and the
+  count lines of the register and of the test plan are updated with them. No
+  register row and no check row is deleted. A check whose every cited
+  requirement is out of scope by an accepted decision record (`not selected`
+  or `not applicable`) is retired: it keeps its citations, the repository
+  tests accept it, and `trace` lists it as retired with the decision instead
+  of reporting a gap. A check that also cites a requirement still in scope
+  stays an ordinary check and loses only its citations of the rows taken out
+  of scope. In an acceptance report written after the cut, the entry of a
+  retired check is `waived` with `decision` `ADR NNNN`; a report written
+  before the cut keeps its passes (`planning/TEST_PLAN.md`, rule 6; ADR 0026).
 - A milestone is complete only when all of its exit checks pass with linked
   evidence. A deferred requirement is never a passed requirement.
 - No test may assert that a deliverable is still a placeholder.
@@ -159,9 +177,9 @@ is an obligation with the milestone that must deliver it.
   characters. Binary deliverables (slides, PDF, video, images) are exempt.
   Two kinds of line are exempt: an attribution comment in the handout's
   printed format, whose long dash is the only character outside ASCII (ADR
-  0010, see Academic integrity), and, in `PROCESS_LOG.md` only, an
-  attribution entry of the process-log template, `<path> <long dash>
-  <description>` (ADR 0021).
+  0010, see Academic integrity), and, in the deliverable `PROCESS_LOG.md` at
+  the root of the assignment only, an attribution entry of the process-log
+  template, `<path> <long dash> <description>` (ADR 0021).
 - Never copy a Chinese prompt into the repository. Record a labeled faithful
   English translation and keep the agent's interpretation apart from the
   owner's words.
@@ -173,6 +191,8 @@ is an obligation with the milestone that must deliver it.
   approval and its own branch and pull request.
 - No account names, email addresses, university identifiers, phone numbers or
   other real personal data in any file. Fixtures and demo data are synthetic.
+  The web addresses of this repository, its pull requests and its workflow
+  runs hold the owner's account name, so no file records them.
 - Slides, video narration, README and reports use a direct register. The rubric
   names marketing prose, "we leveraged" and "we utilized" as faults.
 
@@ -212,6 +232,10 @@ reminders, in every work unit, including corrections received mid-task.
   record. It accepts an earlier record with a header line
   `- Accepts: ADR NNNN` (several numbers allowed, comma separated) and replaces
   one with `- Supersedes: ADR NNNN`. Such a line takes effect only in a record whose own Status is accepted and that has a higher number than the record it names; a drafted proposal accepts nothing.
+  Only a withdrawal event releases the pin of a recorded file, for a stated
+  reason: the file breaks a content rule or holds data that must not stay,
+  never a change to what the record says. The earlier event stays, and the
+  corrected file is recorded again (see Event ledger and evidence).
 - An exemption in the requirement register must cite a decision record that
   exists; `trace` reports a gap while that record is not accepted.
 - Never keep credentials, raw private conversations or hidden model reasoning.
@@ -224,11 +248,63 @@ reminders, in every work unit, including corrections received mid-task.
   by `scripts/workflow.py`. Each event stores `previous`, the ids of the ledger
   tips when it was written. Never edit, rename or delete an event: the check
   detects an edited or renamed event, a missing predecessor, and inside Git any
-  committed event that was deleted or changed. The comparison is with the last commit: the newest event is protected only once it is committed, and a commit that itself carries a deletion shows only in the Git history.
+  committed event that was deleted or changed. The comparison is with the
+  last commit: the newest event is protected only once it is committed, and a
+  commit that itself carries a deletion does not show in the plain check.
+  `workflow.py check --base <revision>` also compares the ledger with the
+  commit where HEAD and that revision meet, and reports every event file of
+  that commit that the checked tree lacks, changed or renamed; the push gate
+  runs it against `origin/main` (ADR 0025).
+- Every event is stamped later than the ledger tips it names. `workflow.py`
+  refuses to record, and `run` refuses to start its command, while the clock
+  reads a time that is not later than a tip; the check reports an event
+  stamped no later than a predecessor. The latest state of a milestone follows
+  the chain of `previous`, not the order of the file names.
+- An event is written to a temporary file, synced, and then linked to its
+  name, so an interrupted write never leaves part of an event under an event
+  name. The check names what an interruption can leave. A file
+  `.<event name>.<random>.partial` holds no event: delete it. An event file
+  that is empty or holds no JSON object never counts as a ledger tip: restore
+  it from the last commit if it was committed; otherwise, when no event names
+  it, delete it and record the event again; when an event names it, restore
+  its content from the last commit or a backup, or ask the owner. Removing
+  such a file is not a deletion of an event.
 - `planning/evidence/` holds immutable English reports and snapshots. Once an
   event references a file, `workflow.py check` verifies its hash on every run.
   New results go into a new file. Evidence must not be an ignored file, a file
-  under a skipped directory or a forbidden file name.
+  under a skipped directory, a symbolic link, a forbidden file name in any
+  letter case, or a file that `workflow.py check` would fail (rules ascii,
+  secrets and json, and for a decision or prompt record the records rule apart
+  from its link from the decision index). `record`, `milestone` and
+  `check --record` refuse such a file before an event pins it, because a
+  pinned file can be fixed or removed only after a withdrawal (next bullet);
+  run `check` after writing a record and before recording it. The check
+  applies the same rules on where evidence lies to the evidence of every
+  event.
+- A recorded file is immutable unless a withdrawal event releases its pin for
+  a stated reason (ADR 0025):
+  `workflow.py record --kind withdrawal --withdraws <event id> --path <path> --summary <reason>`.
+  It names the earlier event and the path that event pinned, stores the
+  digest that event pinned, pins no evidence itself, and is sealed and chained
+  like every event. The earlier event stays in the ledger. The check then
+  skips the digest comparison of that one pin, while the rules on where
+  evidence lies still apply to its path, and still compares every other pin;
+  a withdrawal whose event, path or digest does not match is a finding.
+  The withdrawn file is still judged by the content rules like every file in
+  the tree, so it is corrected or removed; the corrected file is recorded
+  again by a new event and, like every new pin, must pass the content rules
+  when it is pinned.
+  Withdrawal is for a file that breaks a content rule or holds data that must
+  not stay, such as a credential, never for changing what a record says: that
+  takes a new record. `record` refuses a withdrawal when the named event does
+  not exist or is not earlier in the chain, when it does not pin that path,
+  when that pin was already withdrawn, when the summary is empty or breaks
+  the summary rules, and when the pin belongs to a milestone `complete` event:
+  that milestone is reopened and completed again with a new report. A
+  withdrawal never releases a file that a pinned acceptance report cites, nor
+  the seal of an event, and its summary never repeats the data it withdraws.
+- `.gitattributes` stops Git from converting line endings below `planning/`,
+  whose files are compared byte for byte.
 - Only a file under `planning/evidence/`, `planning/decisions/` or
   `planning/prompts/` can be the evidence of an event. A plan, the status page,
   the register or a source file is never pinned by a digest; snapshot it into
@@ -280,75 +356,110 @@ reminders, in every work unit, including corrections received mid-task.
 - Use small, reviewable commits with messages of the form
   `type(a4): summary`. Batch record-only commits before a push: every new head
   costs another check run.
-- Record the branch, the starting revision, the pull-request URL and the checked
-  revision in assignment-local evidence. Link each merge outcome in the next
-  work unit's evidence.
+- Record in assignment-local evidence the branch, the starting revision, the
+  checked revision and the pull request, named by its number and its path on
+  the origin repository (`pull/N`); record a workflow run by its run id, its
+  workflow name and its head commit. Never record the web address of the
+  repository, a pull request or a run: it holds an account name (see the
+  personal-data rule above). Record each merge outcome, with the pull-request
+  number and the merge commit, in the next work unit's evidence.
 
 ## Check commands
 
-Run from this directory:
+Run from this directory, with Python 3.12 or later, the version that
+`pyproject.toml` targets:
 
 ```sh
 python3 scripts/workflow.py status
 python3 scripts/workflow.py check
 python3 scripts/workflow.py check --record
 python3 scripts/workflow.py check --staged
+python3 scripts/workflow.py check --base origin/main
 python3 scripts/workflow.py trace
 python3 scripts/workflow.py record --kind change --summary "Describe the actual change in English"
+python3 scripts/workflow.py record --kind withdrawal --withdraws <event id> --path <path> --summary "State why the pin is withdrawn"
 python3 scripts/workflow.py milestone --id M0 --status complete --summary "State what passed" --evidence planning/evidence/<report>.json
 python3 scripts/workflow.py run --label regression-tests -- <test command>
 python3 -m unittest discover -s tests -p "test_*.py"
-uvx ruff check .
-uvx ruff format --check .
-uvx mypy
+uvx ruff@0.17.6 check .
+uvx ruff@0.17.6 format --check .
+uvx mypy@2.4.1
 ```
 
 - `check` is read-only. `check --record` also stores the report under
   `planning/evidence/` and appends a ledger event; use it on a working branch
-  when the result is evidence for a milestone.
+  when the result is evidence for a milestone. When no event can pin its
+  report, `check --record` removes the report and records nothing.
 - Run `status` before `check`: the check fails when `planning/STATUS.md` is
   missing or stale.
 - `check --staged` exports the whole index of the assignment directory to a
   temporary directory and runs every rule on it, so it answers what the next
   commit will contain. Run it after `git add` and before every commit: the
   staged content can differ from the working tree.
+- `check --base <revision>` runs every rule of `check` and also reports each
+  event file under `planning/events/` of the commit where HEAD and the
+  revision meet that the checked tree lacks, changed or renamed; events that
+  reached the revision after that commit are not required. It needs a Git
+  work tree. The push gate below runs it against `origin/main`.
 - `trace` is the plan-completeness gate. It fails until every applicable
   requirement has a check, every check has a milestone and every exemption
-  cites an accepted decision record.
+  cites an accepted decision record. It also lists each retired check, a
+  check whose every cited requirement is out of scope by an accepted decision
+  record, on a line
+  `RETIRED <id>: every requirement it cites is out of scope by ADR NNNN; settle it as waived`;
+  a retired check is not a gap, stays in the plan, and an acceptance report of
+  its milestone written after the cut settles it as `waived` with that
+  decision.
 - `milestone --status complete` needs exactly one acceptance report under
   `planning/evidence/`: a JSON file with `schema` `a4-acceptance/1`, the
   `milestone`, and `checks`, one entry per exit check of that milestone in the
   test plan. An entry has an `id` and a `status`: `pass` with `evidence`, a
   list of objects with `path` and `sha256` for files under
-  `planning/evidence/` other than the report, or `waived` with `decision`
-  `ADR NNNN`, a decision record whose effective status is accepted. The
-  dependencies of the milestone must be complete and `trace` must report no
-  gap. A waived check is not a passed check. `planning/README.md` has an
-  example.
+  `planning/evidence/` other than the report, each meeting every rule that
+  `record --evidence` applies and matching its digest, or `waived` with
+  `decision` `ADR NNNN`, a decision record whose effective status is accepted.
+  The dependencies of the milestone must be complete and `trace` must report
+  no gap. A waived check is not a passed check. `planning/README.md` has an
+  example. A ledger event cannot be cited: where a check's method names the
+  run events of `workflow.py run` as its evidence, the entry cites a JSON
+  file under `planning/evidence/` that lists those events
+  (`planning/TEST_PLAN.md`, rule 9). The same report given twice counts once.
+  The files that a pinned acceptance report cites stay pinned through it,
+  also after its milestone is reopened.
 - The foundation tests in `tests/` use only the standard library. The linter,
   the formatter and the type checker are configured in `pyproject.toml` and
-  run now through `uvx`, unpinned until the lock file exists in M1; a run that
-  serves as evidence is recorded with `workflow.py run`. Application tests are
-  added with the application and are listed here when they exist.
+  run now through `uvx`, pinned to the versions that the workflow
+  `Assignment 4 offline verification` uses, ruff 0.17.6 and mypy 2.4.1, until
+  the lock file exists in M1; a local run with another version does not
+  predict the workflow's result. A run that serves as evidence is recorded
+  with `workflow.py run`. Application tests are added with the application and
+  are listed here when they exist.
 - Ordinary tests never call a paid provider or the network. Live checks run
   only in the milestone that needs them, with bounded calls and a fresh
   evidence path.
 - Before every push, scan the staged content and the Assignment 4 history with
-  the version-pinned secret scanner, and gate the push on the exit status. The
-  configuration is `.gitleaks.toml`; it names the pinned version and mirrors
-  the ledger's patterns, and `tests/test_secret_scan.py` keeps the two in
-  step. From this directory, inside the Git checkout:
+  the version-pinned secret scanner, check the ledger against `origin/main`,
+  and gate the push on the exit status. The scanner's configuration is
+  `.gitleaks.toml`; it names the pinned version and mirrors the ledger's
+  patterns, and `tests/test_secret_scan.py` keeps the two in step. From this
+  directory, inside the Git checkout, after `git fetch`:
 
   ```sh
   test "$(gitleaks version)" = "8.30.1" \
     && gitleaks git --config .gitleaks.toml --no-banner --redact=100 --ignore-gitleaks-allow --exit-code 1 --pre-commit --staged .. \
-    && gitleaks git --config .gitleaks.toml --no-banner --redact=100 --ignore-gitleaks-allow --exit-code 1 --log-opts="--all -- assignment4" ..
+    && gitleaks git --config .gitleaks.toml --no-banner --redact=100 --ignore-gitleaks-allow --exit-code 1 --log-opts="--all --full-history -- assignment4" .. \
+    && python3 scripts/workflow.py check --base origin/main
   ```
 
-  A plain copy of the directory has no history; scan its files with
+  `--full-history` makes the history scan follow every parent of a merge, so
+  a merged branch that added a file under this directory and removed it again
+  is still scanned. `check --base origin/main` fails when the branch deleted,
+  changed or renamed an event that it shares with `origin/main`, which the
+  plain check cannot see once the change is committed (ADR 0025). A plain copy of the
+  directory has no history; scan its files with
   `gitleaks dir --config .gitleaks.toml --no-banner --redact=100 --ignore-gitleaks-allow --exit-code 1 .`.
   Do not pipe these commands into another program: the exit status must be
-  the scanner's. A finding needs review, not blind suppression; a matched
+  their own. A finding needs review, not blind suppression; a matched
   value never goes into chat, an issue or evidence.
 - `tests/test_secret_scan.py` runs the scanner on synthetic samples only. It is
   skipped when the scanner is missing or is not the pinned version; with
@@ -360,6 +471,13 @@ uvx mypy
 - A local `.env` is for development only and is never committed. Commit
   `.env.example` with names and no values; it is added with the application.
   Deployed secrets live in the cloud secret manager.
+- `workflow.py check` (rule `forbidden-files`) fails on a file name that must
+  never be tracked or shipped, in any letter case: an environment file
+  (`.env`, `.envrc` and their variants; `.env.example` is allowed), a private
+  key or SSH key file, an OAuth or sign-in state file, an OAuth client file or
+  a service-account file. It also fails on a symbolic link and on a tracked
+  file that an ignore rule excludes. A nested repository or a submodule inside
+  the assignment is a forbidden-files finding: no rule can read its files.
 - Never commit, print, log or paste a real key, token, password, OAuth file,
   share link or URL with embedded credentials. Keep them out of Git, images,
   build contexts, logs, traces, evaluation output, evidence, screenshots,
@@ -404,18 +522,28 @@ uvx mypy
   U+2014 with one space on each side. Write that character, not a hyphen (ADR
   0010, option A, adopted by ADR 0015). The source is a full `http` or `https`
   address and the rationale is one line of ASCII. The comment marker is the
-  one of the file's language. This is the only line on which
-  `scripts/workflow.py check` accepts a character outside ASCII, and it accepts
-  that one character only. The target is zero such lines: write code that
-  needs none, because every line also costs words in the process log.
+  one of the file's language. `scripts/workflow.py check` accepts a character
+  outside ASCII on two kinds of line only, and on each of them that one
+  character only: this comment, and in the root `PROCESS_LOG.md` an
+  attribution entry of the process-log template (ADR 0021); the ASCII rule
+  under Language and submission boundary states both. The target is zero such
+  comments: write code that needs none, because every line also costs words
+  in the process log.
 - Model-written code needs no source attribution, but its use is disclosed in
   the process log.
 - `PROCESS_LOG.md` is the owner's own account in 200 to 300 words: AI tools
   used, development narrative, AI-generated code attribution, verification
-  narrative and what was learned. Agents supply recorded facts (tools and
-  versions actually used, a factual attribution table, word counts, accuracy
-  checks). An agent drafts narrative text only when the owner asks for a draft,
-  only from recorded facts, and the owner reviews and approves it.
+  narrative and what was learned. It follows the template of the earlier
+  assignments (ADR 0021): those five items as numbered sections in that order,
+  a development narrative of at least 200 words in a file of at most 300, and
+  each attribution entry in the template's form `<path> <long dash>
+  <description>`, written with the long dash U+2014, not a hyphen. There is
+  one entry per top-level code directory of the archive that holds
+  model-written code, and the sections keep the word budget of ADR 0027
+  (plan Section 10). Agents supply recorded facts (tools and versions actually used, a factual
+  attribution table, word counts, accuracy checks). An agent drafts narrative
+  text only when the owner asks for a draft, only from recorded facts, and the
+  owner reviews and approves it.
 - Record only AI tools actually used, with versions only when known.
 
 ## Owner-only actions

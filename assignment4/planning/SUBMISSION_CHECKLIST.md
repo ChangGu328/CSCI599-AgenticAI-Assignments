@@ -1,10 +1,12 @@
 # Submission Checklist
 
-Status: written 2026-11-19 in M0, before anything is built. Nothing on this
-list is done. The list follows decision record 0016 (what the submission
-archive contains), which the owner adopted (decision record 0018). The due
-time is 2026-12-10 23:59 PT (decision record 0019): the upload is planned by
-2026-12-09 23:59 PT.
+Status: written 2026-11-19 in M0, before anything is built. Section 1 holds
+the answers recorded so far: rows 1.1, 1.3 and 1.4 are answered, except the
+late rule and any new course document of row 1.1, and row 1.2 is open.
+Nothing in Sections 2 to 8 is done. The list follows decision record 0016
+(what the submission archive contains), which the owner adopted (decision
+record 0018). The due time is 2026-12-10 23:59 PT (decision record 0019): the
+upload is planned by 2026-12-09 23:59 PT.
 
 Each item names the rows of `REQUIREMENTS.md` it serves. The checks that prove
 an item are the rows of `TEST_PLAN.md` that cite those requirement rows;
@@ -16,9 +18,9 @@ who does each one.
 
 | # | Fact | Why it is needed | Serves |
 | --- | --- | --- | --- |
-| 1.1 | Due date, time and time zone from the course calendar, the late rule, and any course document published after the handout | Given on 2026-11-19: Dec 10, 2026 11:59 PM PT (decision record 0019). The late rule and any new course document were not stated; the due time is treated as hard | SUB-04 |
+| 1.1 | Due date, time and time zone from the course calendar, the late rule, and any course document published after the handout | Given on 2026-11-20 (UTC): Dec 10, 2026 11:59 PM PT (decision record 0019). The late rule and any new course document were not stated; the due time is treated as hard | SUB-04 |
 | 1.2 | What the upload page accepts: the number of files, the size limit, the accepted types, whether a comment field exists | Decides whether the video is a file or a link and whether the slides, the report and the process log can be attached next to the archive | SUB-03, VID-03 |
-| 1.3 | The "Academic Integrity template" that the handout names for the process log | Found 2026-11-20: the owner quoted the template of the earlier assignments, five numbered sections (template record `planning/evidence/m0-academic-integrity-template-20261120.json`, ADR 0021); its headings are the heading test of the log | LOG-05 |
+| 1.3 | The "Academic Integrity template" that the handout names for the process log | Found 2026-11-20 (UTC): the owner quoted the template of the earlier assignments, five numbered sections (template record `planning/evidence/m0-academic-integrity-template-20261120.json`, ADR 0021); its headings are the heading test of the log | LOG-05 |
 | 1.4 | The submission is individual | A team changes who writes which log and what is shared (decision record 0013) | LOG-02, LOG-04 |
 
 ## 2. What is uploaded
@@ -76,7 +78,9 @@ that milestone is the proof.
    rerun; the build and the claim list are frozen (M11).
 3. Every claimed feature has passed its exit checks. A feature that has not is
    removed from the claim list by a decision record and from every surface:
-   the map, the video, the slides and the report (FEAT rows, VID-07).
+   the map, the video, the slides and the report (FEAT rows, VID-07). Its
+   register rows become `not selected` by that record, and the checks that
+   cite only them are retired, not deleted (`TEST_PLAN.md`, rule 6).
 4. The owner has recorded the video on the frozen build (VID rows), reviewed
    the slides and the reports, and written or approved the process log
    (LOG rows).
@@ -84,23 +88,27 @@ that milestone is the proof.
 ## 5. Gates on each deliverable
 
 The pass conditions are in `TEST_PLAN.md`; this is the reading order for the
-last day.
+last day. Where a gate below states a number, it is the test plan's number;
+where the two ever differ, the test plan governs.
 
 | # | Deliverable | Gate | Serves |
 | --- | --- | --- | --- |
 | 5.1 | README map | The map verifier runs after the last commit: every listed file exists in the archive, every line range is inside its file, and the named class or function is defined inside the range | SRC-08 to SRC-20 |
 | 5.2 | README | Setup, run and deployment sections that name the configuration files; the topology justification equals the one on the topology slide; a fresh-copy walkthrough from the archive, once without credentials and once with test credentials | SRC-03 to SRC-06, DEP rows |
 | 5.3 | Video | One MP4; the duration is between 5 and 10 minutes; the timestamp table is confirmed from frames by a reviewer who has only the handout and the file; every claimed feature triggers and is named in the handout's words; a guardrail engages; the picture is legible; sound or captions are present | VID-01 to VID-13 |
-| 5.4 | Slides | At least 10 content slides on the five topics, each titled in the handout's wording; an explicit slide on what does not work; the register scan; a cold reader rebuilds the architecture | PRES-01 to PRES-15 |
-| 5.5 | Report | Every number has a sample size and a date; at least three attacks, each with its prompt, where it was injected, the actual trace, the outcome and what was done about it; failure modes; tokens per session and deployment cost per week; methodology and interpretation; the numbers equal those in the slides and the README | REP-01 to REP-09, ADV rows |
-| 5.6 | Process log | The file name; 200 to 300 words by both counting rules; the template's headings or the five item names; every attribution line of the source appears in it; only tools that were used are named; the owner wrote or approved it | LOG-02 to LOG-10, INT rows |
+| 5.4 | Slides | At least 12 content slides, a content slide being one titled with one of the five mandatory topics in the handout's wording (title, agenda and closing slides do not count; the handout's cap starts below 10); an explicit slide on what does not work; the register scan; a cold reader rebuilds the architecture | PRES-01 to PRES-15 |
+| 5.5 | Report | Every number has a sample size and a date; every attack case run in rounds 1 and 2, at least six over at least five injection locations (the handout's cap starts below three), each with its prompt, where it was injected, the actual trace, the outcome and what was done about it; failure modes; tokens per session and deployment cost per week; methodology and interpretation; the numbers equal those in the slides and the README | REP-01 to REP-09, ADV rows |
+| 5.6 | Process log | The file name; the five numbered headings of the template record, once each and in order (ADR 0021); a development narrative of at least 200 words in a file of 200 to 300 words, by both counting rules; a quoted prompt in the narrative; each attribution entry in the template's form, `<path> <long dash> <what was generated> by <model and version>, <what changed>`, one entry per top-level code directory that holds model-written code (ADR 0027); two or three sentences on what was learned; every attribution line of the source appears in it; only tools that were used are named; the owner wrote or approved it | LOG-02 to LOG-10, INT rows |
 | 5.7 | Everything | The review from the grader's seat finds no requirement without passing evidence or a recorded decision | GRD rows |
 
 ## 6. Building the archive
 
-1. The release script builds the archive from the frozen commit. It fails when
-   a path named in the README, the report or the map is missing from the
-   archive, and when the archive holds a path that Section 3 excludes.
+1. The release script builds the archive from the release commit, the last
+   commit of M12, which differs from the freeze commit of M11 only in
+   README.md, PROCESS_LOG.md, docs/ and the paths the archive excludes (plan
+   Section 11.5). It fails when a path named in the README, the report or the
+   map is missing from the archive, and when the archive holds a path that
+   Section 3 excludes.
 2. The archive is extracted into an empty directory. The offline checks pass
    there. The fresh-copy walkthrough of row 5.2 runs from there.
 3. The pinned secret scanner finds nothing in the extracted archive and

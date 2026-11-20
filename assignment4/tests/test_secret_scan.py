@@ -40,7 +40,9 @@ PIN = re.compile(r"^# gitleaks-version: (\d+\.\d+\.\d+)$", re.MULTILINE)
 URL_PATTERN = "url with embedded credentials"
 PASSWORD_PART = r"[^/\s:@]+@"
 LOOKAHEAD_AS_ALLOWLIST = {
-    r"[{<%*]": r"^[{<%*]",
+    r"[{<*]": r"^[{<*]",
+    r"%s": r"^%s",
+    r"%\(": r"^%\(",
     r"\$\{": r"^\$\{",
     r"(?i:password|redacted)@": r"(?i)^(?:password|redacted)$",
 }
@@ -56,6 +58,20 @@ HARMLESS_LINES = (
 
 def rule_id(name: str) -> str:
     return "a4-" + name.replace(" ", "-")
+
+
+def as_written(findings: list[dict[str, Any]], name: str) -> list[dict[str, Any]]:
+    """The findings of the rule for one ledger pattern on the text as written.
+
+    The scanner also decodes percent, base64 and hex text and scans the result;
+    a finding on such a decoded form repeats a line that is already found.
+    """
+    return [
+        item
+        for item in findings
+        if item["RuleID"] == rule_id(name)
+        and not any(str(tag).startswith("decoded:") for tag in item.get("Tags") or [])
+    ]
 
 
 def pinned_version() -> str:
@@ -183,9 +199,7 @@ class ScannerTests(unittest.TestCase):
         for name, sample in credential_samples().items():
             with self.subTest(name):
                 self.assertIn(name, workflow.secret_rule_names(f"value = {sample}"))
-                found = [
-                    item for item in self.findings.get(self.sample_files[name], []) if item["RuleID"] == rule_id(name)
-                ]
+                found = as_written(self.findings.get(self.sample_files[name], []), name)
                 self.assertEqual([item["StartLine"] for item in found], [2])
 
     def test_both_scanners_find_every_url_with_a_literal_password(self) -> None:
@@ -193,7 +207,7 @@ class ScannerTests(unittest.TestCase):
         for line in lines:
             with self.subTest(line):
                 self.assertEqual(workflow.secret_rule_names(f"- {line}"), [URL_PATTERN])
-        found = [item for item in self.findings.get("literal-urls.txt", []) if item["RuleID"] == rule_id(URL_PATTERN)]
+        found = as_written(self.findings.get("literal-urls.txt", []), URL_PATTERN)
         self.assertEqual(sorted(item["StartLine"] for item in found), list(range(1, len(lines) + 1)))
 
     def test_neither_scanner_flags_a_template_a_masked_value_or_ordinary_text(self) -> None:

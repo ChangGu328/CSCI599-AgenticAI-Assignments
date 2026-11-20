@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T063755Z-owner-states-no-newer-course-document.md",
+      "sha256": "cb5c113f568a2b3dd041235734051d231e334b47ae586c52148af926a7b78706"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "ea8100ef9a6c3f964996afc9894b21f87d3a52cb"
+  },
+  "id": "20261120T063805409701Z-prompt-8d54d13fd9",
+  "kind": "prompt",
+  "previous": [
+    "20261120T063435529727Z-decision-315a5c504d"
+  ],
+  "recorded_at_utc": "2026-11-20T06:38:05.409701Z",
+  "schema": "a4-ledger/1",
+  "seal": "717492c2c0b3a415ccbec22a06e25e026325427e785aa7fa0f17135b6ae4bf9b",
+  "summary": "The owner stated that the course has published no document newer than the Assignment 4 handout"
+}
