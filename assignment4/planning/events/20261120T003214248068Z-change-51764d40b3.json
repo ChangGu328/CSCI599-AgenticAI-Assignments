@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-design-gate-review-20261120.json",
+      "sha256": "910b580e2c537eae08a4b6729477953ece0f964ff2fc39f1ee266c74771f5e89"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "027e6fb38f142f241c51c558529d659083a61e90"
+  },
+  "id": "20261120T003214248068Z-change-51764d40b3",
+  "kind": "change",
+  "previous": [
+    "20261120T001306709704Z-change-77f6c3847d"
+  ],
+  "recorded_at_utc": "2026-11-20T00:32:14.248068Z",
+  "schema": "a4-ledger/1",
+  "seal": "40508d5a8a1992442508f14b4b77c6b96fc7e685287cfe115d137dad0af34266",
+  "summary": "T-OBJ-01 independent design-gate review passes (no tutorial-follow, no Assignment 3 continuation); 20 problems with dispositions; plan 4.3 stop rule, 4.5 coordination and 10 video gate fixed"
+}
