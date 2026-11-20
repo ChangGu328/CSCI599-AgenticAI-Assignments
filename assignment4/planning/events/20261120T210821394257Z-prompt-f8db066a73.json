@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T210820Z-owner-approves-merge-of-pr69.md",
+      "sha256": "f869c80b5c4516adbeab90cf9e742c37c6e38efa0cee384d895516f82a67bf5d"
+    }
+  ],
+  "git": {
+    "branch": "a4/post-m0-records",
+    "dirty": true,
+    "revision": "67dca3b9825ac2494c58149ce326971f0e6292fa"
+  },
+  "id": "20261120T210821394257Z-prompt-f8db066a73",
+  "kind": "prompt",
+  "previous": [
+    "20261120T210259897749Z-note-62a7c95088"
+  ],
+  "recorded_at_utc": "2026-11-20T21:08:21.394257Z",
+  "schema": "a4-ledger/1",
+  "seal": "0148bb484d45a1c8dfd3b6011dc4ccdb671d59bd6e41d9c61271acd0a209eb51",
+  "summary": "The owner approved the merge of pull request 69, the root follow-up that scans the full history in the Assignment 4 workflow"
+}
