@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T223446Z-owner-approves-m1-spike-resources-new-project.md",
+      "sha256": "51d9aeb6c22f5faa654ca74ef2b02fd67fff801e3e79c396792dcdfd954fe68b"
+    }
+  ],
+  "git": {
+    "branch": "main",
+    "dirty": true,
+    "revision": "02051e5aa99892aeb7529d14f7f384cf0a821e39"
+  },
+  "id": "20261120T223447569341Z-prompt-ba166afa27",
+  "kind": "prompt",
+  "previous": [
+    "20261120T135557298805Z-milestone-f51ea1249e",
+    "20261120T221831339447Z-decision-40c7e429b3"
+  ],
+  "recorded_at_utc": "2026-11-20T22:34:47.569341Z",
+  "schema": "a4-ledger/1",
+  "seal": "e375088f7e8cf52267978c329dcf8d4a500c4cc96262518450844560b7a1a339",
+  "summary": "The owner approved the M1 spike resources and their cost (about USD 0.70, stop at USD 5, removal within 48 hours) in a new Assignment 4 project, which the owner creates and links to billing"
+}

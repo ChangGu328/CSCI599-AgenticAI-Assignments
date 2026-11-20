@@ -62,6 +62,7 @@ record's status cell names the later record and the part it changes.
 | [0028](decisions/0028-owner-confirms-m1-m2-parallel-and-calendar-margins.md) | The owner confirms M1 and M2 in parallel and the calendar-day margins | accepted; owner decision |
 | [0029](decisions/0029-public-citations-are-not-personal-data.md) | Public citations are not personal data under the repository rule | accepted; owner decision |
 | [0030](decisions/0030-ledger-fixes-from-the-bug-hunt-of-the-fix-round.md) | Ledger fixes from the bug hunt of the fix round | accepted; agent decision under the owner's instruction to fix the findings |
+| [0031](decisions/0031-coordination-of-m1-and-m2-in-parallel.md) | Coordination of M1 and M2, which run in parallel | accepted; agent decision agreed between the M1 and M2 sessions |
 
 ## Routine commands
 
