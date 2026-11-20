@@ -51,6 +51,7 @@ or replaced only by a later record (see Record formats).
 | [0019](decisions/0019-due-date-recorded-budget-replanned-fallback-rule.md) | Due date recorded, day budget replanned, fallback rule applies | accepted; the owner's choice is ADR 0020 |
 | [0020](decisions/0020-owner-keeps-scope-and-counts-every-day.md) | The owner keeps the scope and counts every day as working time | accepted; owner decision with the agent's reading (option A) |
 | [0021](decisions/0021-process-log-follows-the-earlier-template.md) | The process log follows the template of the earlier assignments | accepted; owner decision with agent decisions on length and format |
+| [0022](decisions/0022-pull-request-67-merged-as-owner-exception.md) | Pull request 67 is merged as an owner-approved exception | accepted; owner decision with the agent's merge procedure |
 
 ## Routine commands
 
