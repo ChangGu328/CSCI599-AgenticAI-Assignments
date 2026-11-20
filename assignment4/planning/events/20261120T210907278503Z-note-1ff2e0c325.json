@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-root-followup-merge-20261120.json",
+      "sha256": "5ea859f727e1fe9408c9bdf3bfa0af552efef85174bab04bf1aa5a3fd771a806"
+    }
+  ],
+  "git": {
+    "branch": "a4/post-m0-records",
+    "dirty": true,
+    "revision": "a8c1301ce03017969c51957992c0008f4990bf8e"
+  },
+  "id": "20261120T210907278503Z-note-1ff2e0c325",
+  "kind": "note",
+  "previous": [
+    "20261120T210821394257Z-prompt-f8db066a73"
+  ],
+  "recorded_at_utc": "2026-11-20T21:09:07.278503Z",
+  "schema": "a4-ledger/1",
+  "seal": "487d13c3034e8f10ba651dd0698a268734a8ec9240929601e7abf63ef91110a3",
+  "summary": "Merge outcome of the root follow-up: pull request 69 merged as merge commit 02051e5 at its checked head 75a5615 after the manual run of the Assignment 4 workflow passed"
+}
