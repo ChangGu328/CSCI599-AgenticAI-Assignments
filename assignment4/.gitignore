@@ -38,6 +38,9 @@ node_modules/
 # Local work that is never reviewed or shipped: raw traces, model caches, scratch output.
 .artifacts/
 
+# The temporary file of an interrupted write by scripts/workflow.py; the check names it: delete it.
+*.partial
+
 # Editors and operating system
 .idea/
 .vscode/

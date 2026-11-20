@@ -233,7 +233,10 @@ reminders, in every work unit, including corrections received mid-task.
   open, accepted, superseded, rejected.
 - Link every decision from the index in `planning/README.md`.
 - Add a ledger event for each record: `workflow.py record --kind prompt` or
-  `--kind decision` with `--evidence` pointing at the record. A recorded file is
+  `--kind decision` with `--evidence` pointing at the record. Only an event of
+  the record's own kind pins it: `record` and `milestone` refuse a decision
+  record as the evidence of any other event, and a prompt record likewise
+  (ADR 0030). A recorded file is
   immutable from then on; a correction, an acceptance or a reversal is a new
   record. It accepts an earlier record with a header line
   `- Accepts: ADR NNNN` (several numbers allowed, comma separated) and replaces
@@ -264,24 +267,38 @@ reminders, in every work unit, including corrections received mid-task.
 - Every event is stamped later than the ledger tips it names. `workflow.py`
   refuses to record, and `run` refuses to start its command, while the clock
   reads a time that is not later than a tip; the check reports an event
-  stamped no later than a predecessor. The latest state of a milestone follows
-  the chain of `previous`, not the order of the file names.
-- An event is written to a temporary file, synced, and then linked to its
-  name, so an interrupted write never leaves part of an event under an event
-  name. The check names what an interruption can leave. A file
-  `.<event name>.<random>.partial` holds no event: delete it. An event file
-  that is empty or holds no JSON object never counts as a ledger tip: restore
-  it from the last commit if it was committed; otherwise, when no event names
-  it, delete it and record the event again; when an event names it, restore
-  its content from the last commit or a backup, or ask the owner. Removing
-  such a file is not a deletion of an event.
+  stamped no later than a predecessor. The refusal names that tip and says
+  that the tip is ahead of this clock, which can also mean that the clock
+  that wrote it ran ahead: correct this clock only if it runs behind,
+  otherwise wait until it passes the tip. The check prints a warning, which
+  does not fail it, for every event stamped later than its own clock
+  (ADR 0030). The latest state of a milestone follows the chain of
+  `previous`, not the order of the file names.
+- An event, the status page and a check report are each written to a
+  temporary file, synced, and then given their name, so an interrupted write
+  never leaves part of one under its name. The check names what an
+  interruption can leave. A file whose name ends in `.partial`, anywhere in
+  the assignment, such as `.<event name>.<random>.partial`, holds nothing
+  that counts: delete it; `.gitignore` keeps it out of every commit. An event
+  file that is empty or holds no JSON object never counts as a ledger tip:
+  restore it from the last commit if that commit holds its event; otherwise,
+  when no event names it, delete it and record the event again; when an event
+  names it, restore its content from the last commit or a backup, or ask the
+  owner. Removing such a file is not a deletion of an event, also once it was
+  committed: neither the check nor `check --base` reports the removal of a
+  committed `.partial` file or of a committed file that holds no event
+  (ADR 0030).
 - `planning/evidence/` holds immutable English reports and snapshots. Once an
   event references a file, `workflow.py check` verifies its hash on every run.
   New results go into a new file. Evidence must not be an ignored file, a file
   under a skipped directory, a symbolic link, a forbidden file name in any
   letter case, or a file that `workflow.py check` would fail (rules ascii,
   secrets and json, and for a decision or prompt record the records rule apart
-  from its link from the decision index). `record`, `milestone` and
+  from its link from the decision index; a decision number that another record
+  uses is refused whichever name sorts first). An acceptance report (schema
+  `a4-acceptance/1`) is also refused, whichever event pins it, while a file it
+  cites breaks the rules that a completion applies to its citations
+  (ADR 0030). `record`, `milestone` and
   `check --record` refuse such a file before an event pins it, because a
   pinned file can be fixed or removed only after a withdrawal (next bullet);
   run `check` after writing a record and before recording it. The check
@@ -305,10 +322,24 @@ reminders, in every work unit, including corrections received mid-task.
   takes a new record. `record` refuses a withdrawal when the named event does
   not exist or is not earlier in the chain, when it does not pin that path,
   when that pin was already withdrawn, when the summary is empty or breaks
-  the summary rules, and when the pin belongs to a milestone `complete` event:
-  that milestone is reopened and completed again with a new report. A
-  withdrawal never releases a file that a pinned acceptance report cites, nor
-  the seal of an event, and its summary never repeats the data it withdraws.
+  the summary rules, and when the pin belongs to a milestone `complete` event
+  that no later event of the same milestone along the chain has replaced: the
+  latest completion of a milestone holds its pins, so record a reopen first.
+  A completion that a reopen or a newer completion of its milestone replaced
+  releases a pin like any other event (ADR 0030).
+- A file that a pinned acceptance report cites stays pinned through the
+  report while any pin of the report holds it. A withdrawal of one citation
+  releases it:
+  `workflow.py record --kind withdrawal --cited-by <report> --path <path> --summary <reason>`.
+  It stores the report, the cited path and the cited digest. `record` refuses
+  it unless the report still matches a digest that an event pinned for it and
+  cites that path in a passed check, and unless every event that pins the
+  report is a replaced completion or had its pin of the report withdrawn; it
+  also refuses a citation that was already withdrawn. The check then skips
+  that citation for the pins that the withdrawal covered; a pin of the report
+  written after it holds the citation again. The citations of the latest
+  completion's report are never released, no withdrawal releases the seal of
+  an event, and a summary never repeats the data it withdraws (ADR 0030).
 - `.gitattributes` stops Git from converting line endings below `planning/`,
   whose files are compared byte for byte.
 - Only a file under `planning/evidence/`, `planning/decisions/` or
@@ -384,6 +415,7 @@ python3 scripts/workflow.py check --base origin/main
 python3 scripts/workflow.py trace
 python3 scripts/workflow.py record --kind change --summary "Describe the actual change in English"
 python3 scripts/workflow.py record --kind withdrawal --withdraws <event id> --path <path> --summary "State why the pin is withdrawn"
+python3 scripts/workflow.py record --kind withdrawal --cited-by <report> --path <path> --summary "State why the citation is withdrawn"
 python3 scripts/workflow.py milestone --id M0 --status complete --summary "State what passed" --evidence planning/evidence/<report>.json
 python3 scripts/workflow.py run --label regression-tests -- <test command>
 python3 -m unittest discover -s tests -p "test_*.py"
@@ -431,7 +463,8 @@ uvx mypy@2.4.1
   file under `planning/evidence/` that lists those events
   (`planning/TEST_PLAN.md`, rule 9). The same report given twice counts once.
   The files that a pinned acceptance report cites stay pinned through it,
-  also after its milestone is reopened.
+  also after its milestone is reopened, until a withdrawal of the citation
+  releases them (see Event ledger and evidence).
 - The foundation tests in `tests/` use only the standard library. The linter,
   the formatter and the type checker are configured in `pyproject.toml` and
   run now through `uvx`, pinned to the versions that the workflow
@@ -447,7 +480,15 @@ uvx mypy@2.4.1
   the version-pinned secret scanner, check the ledger against `origin/main`,
   and gate the push on the exit status. The scanner's configuration is
   `.gitleaks.toml`; it names the pinned version and mirrors the ledger's
-  patterns, and `tests/test_secret_scan.py` keeps the two in step. From this
+  patterns, and `tests/test_secret_scan.py` keeps the two in step. A known
+  limitation (ADR 0030): the scanner's built-in allowlist drops some findings
+  that the ledger reports, such as a URL password made of `$` and letters, a
+  single letter, one letter repeated or a printf verb with a flag, and every
+  finding in a lock file, an `.svg` file and the other paths that
+  `.gitleaks.toml` lists. The check reports them in the working tree and,
+  with `--staged`, in the index, but the history scan may not, so a value of
+  such a shape that one commit added and a later commit removed can pass the
+  gate; the staged check before every commit is what catches it. From this
   directory, inside the Git checkout, after `git fetch`:
 
   ```sh
@@ -479,7 +520,8 @@ uvx mypy@2.4.1
   Deployed secrets live in the cloud secret manager.
 - `workflow.py check` (rule `forbidden-files`) fails on a file name that must
   never be tracked or shipped, in any letter case: an environment file
-  (`.env`, `.envrc` and their variants; `.env.example` is allowed), a private
+  (`.env`, `.envrc` and their variants; only `.env.example`, spelled exactly
+  so, is allowed), a private
   key or SSH key file, an OAuth or sign-in state file, an OAuth client file or
   a service-account file. It also fails on a symbolic link and on a tracked
   file that an ignore rule excludes. A nested repository or a submodule inside

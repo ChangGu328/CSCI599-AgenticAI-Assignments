@@ -27,7 +27,13 @@ sys.path.insert(0, str(ASSIGNMENT_ROOT / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import workflow  # noqa: E402
-from samples import credential_samples, literal_credential_urls, template_urls  # noqa: E402
+from samples import (  # noqa: E402
+    credential_samples,
+    literal_credential_urls,
+    scanner_gap_paths,
+    scanner_gap_urls,
+    template_urls,
+)
 
 CONFIGURATION = ASSIGNMENT_ROOT / ".gitleaks.toml"
 SCANNER = "gitleaks"
@@ -44,6 +50,8 @@ LOOKAHEAD_AS_ALLOWLIST = {
     r"%s": r"^%s",
     r"%\(": r"^%\(",
     r"\$\{": r"^\$\{",
+    r"%[A-Za-z]@": r"^%[A-Za-z]$",
+    r"%[A-Za-z_]+%@": r"^%[A-Za-z_]+%$",
     r"(?i:password|redacted)@": r"(?i)^(?:password|redacted)$",
 }
 
@@ -131,6 +139,31 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(allowlist["regexes"], list(LOOKAHEAD_AS_ALLOWLIST.values()))
         self.assertEqual(set(allowlist), {"description", "regexTarget", "regexes"})
         self.assertEqual(set(rule), {"id", "description", "regex", "secretGroup", "allowlists"})
+
+    def test_the_ledger_reports_every_shape_and_path_that_the_scanner_may_drop(self) -> None:
+        # The scanner's built-in allowlist drops these (a known limitation, ADR 0030); the ledger must not.
+        for line in scanner_gap_urls():
+            with self.subTest(line):
+                self.assertNotIn(line, template_urls())
+                self.assertEqual(workflow.secret_rule_names(f"- {line}"), [URL_PATTERN])
+        sample = credential_samples()["tavily api key"]
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            for relative in scanner_gap_paths():
+                with self.subTest(relative):
+                    path = root / relative
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(f"value = {sample}\n", encoding="ascii")
+                    findings = workflow.rule_secrets(workflow.Tree(root, (relative,)))
+                    self.assertEqual(
+                        [(item.path, item.message) for item in findings],
+                        [(relative, "line 1 matches the pattern: tavily api key")],
+                    )
+
+    def test_the_known_limitation_is_written_down_where_the_push_gate_is(self) -> None:
+        self.assertIn("# Known limitation (ADR 0030).", CONFIGURATION.read_text(encoding="ascii"))
+        instructions = " ".join((ASSIGNMENT_ROOT / "AGENTS.md").read_text(encoding="ascii").split())
+        self.assertIn("built-in allowlist drops some findings that the ledger reports", instructions)
 
 
 class ScannerTests(unittest.TestCase):

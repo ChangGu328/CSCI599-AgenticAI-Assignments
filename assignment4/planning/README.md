@@ -153,15 +153,20 @@ requirement and check tables.
 - A file that a ledger event references is hashed and must stay unchanged. Put a
   new result in a new file. A plan or a status page is not evidence; snapshot it
   first when an event needs it.
-- Only a withdrawal event (`record --kind withdrawal`) releases a pin, for a
-  file that breaks a content rule or holds data that must not stay, never to
-  change what a record says. The earlier event stays, the check stops
-  comparing that one pin, and the corrected file is recorded again (ADR 0025;
-  `AGENTS.md`, Event ledger and evidence).
+- Only a withdrawal event (`record --kind withdrawal`) releases a pin, or one
+  citation of an acceptance report that only replaced milestone completions
+  pin, for a file that breaks a content rule or holds data that must not stay,
+  never to change what a record says. The latest completion of a milestone
+  keeps its pins and the citations of its report until a reopen or a newer
+  completion of that milestone replaces it. The earlier event stays, the check
+  stops comparing that one pin or citation, and the corrected file is recorded
+  again (ADR 0025, ADR 0030; `AGENTS.md`, Event ledger and evidence).
 - Evidence must not be an ignored file, a file under a skipped directory, a
   symbolic link, a forbidden file name in any letter case, or a file the check
   would fail; `workflow.py` refuses it before pinning it, and the check applies
-  the location rules to the evidence of every event.
+  the location rules to the evidence of every event. A decision or prompt
+  record is pinned only by an event of its own kind, and an acceptance report
+  is refused, whichever event pins it, while a file it cites would be refused.
 - Each event stores `previous`, the ids of the ledger tips when it was written.
   The check detects an edited or renamed event, a missing predecessor, and
   inside Git any committed event that was deleted or changed. The comparison
@@ -169,10 +174,13 @@ requirement and check tables.
   committed, and a commit that itself carries a deletion does not show in the
   plain check. `check --base origin/main`, part of the push gate, also
   compares the ledger with the commit where the branch meets `origin/main`.
-- Every event is stamped later than the tips it names; a clock that runs
-  behind is refused. An empty or unreadable event file, or a `.partial` file
-  that an interrupted write left, is never a tip; the check names it and says
-  how to recover.
+- Every event is stamped later than the tips it names; while the clock reads
+  no later than a tip, recording is refused, and the refusal names the tip,
+  which may be the side that is ahead. The check warns about every event
+  stamped later than its own clock. An empty or unreadable event file is never
+  a tip, and a `.partial` file that an interrupted write left anywhere in the
+  assignment holds nothing; the check names each and says how to recover, and
+  removing one is no deletion of an event, also once it was committed.
 - Digest lists are lists of objects with `path` and `sha256` fields.
 - Drafts stay outside the repository until they are final. Stage named paths
   only.

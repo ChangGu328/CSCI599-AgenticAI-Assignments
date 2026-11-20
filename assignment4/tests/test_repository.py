@@ -245,6 +245,11 @@ class RepositoryTests(unittest.TestCase):
         self.assertTrue(written)
         self.assertLessEqual(written, parser_options(workflow.build_parser()), "AGENTS.md names an unknown option")
 
+    def test_git_ignores_the_temporary_file_of_an_interrupted_write(self) -> None:
+        # A broad add must not commit one; the check names it wherever it lies (tests/test_workflow.py).
+        rules = (self.root / ".gitignore").read_text(encoding="ascii").splitlines()
+        self.assertIn(f"*{workflow.PARTIAL_SUFFIX}", rules)
+
     def test_git_never_converts_the_line_endings_of_planning_files(self) -> None:
         # Pinned evidence and the status page are compared byte for byte; a checkout with
         # core.autocrlf would otherwise rewrite them (tests/test_workflow.py clones one).

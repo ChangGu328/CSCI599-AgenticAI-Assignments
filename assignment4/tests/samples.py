@@ -55,6 +55,11 @@ def template_urls() -> list[str]:
         url("redis", "", "${REDIS_PASSWORD}", "cache:6379/0"),
         url("mysql", "", "%s", "%s/%s"),
         url("redis", "", "***", "cache:6379/0"),
+        # One printf verb and a Windows variable, which the scanner's built-in allowlist drops too.
+        url("postgres", "%v", "%v", "%v/%v"),
+        url("postgresql", "%DB_USER%", "%DB_PASSWORD%", "db:5432/desk"),
+        url("postgresql", "desk", "%Db_Password%", "db/desk"),
+        url("mysql", "app", "%x", "db/app"),
     ]
 
 
@@ -72,4 +77,42 @@ def literal_credential_urls() -> list[str]:
         # A percent-encoded literal password: only "%s" and "%(" are printf placeholders.
         url("postgresql", "desk", "%21s3cr3t", "db:5432/desk"),
         url("amqp", "guest", "%40broker", "broker:5672"),
+        # Shapes that only resemble one printf verb or one Windows variable.
+        url("postgresql", "desk", "%dx", "db/desk"),
+        url("postgresql", "desk", "%DB%2", "db/desk"),
+        url("postgresql", "desk", "%DB2%", "db/desk"),
+    ]
+
+
+def scanner_gap_urls() -> list[str]:
+    """URLs with a literal password in a shape that the scanner's built-in allowlist drops.
+
+    The ledger reports every one of them; the pinned scanner may not, a known
+    limitation that .gitleaks.toml and AGENTS.md describe (ADR 0030).
+    """
+    return [
+        url("redis", "default", "$ecretPass", "cache:6379"),
+        url("redis", "default", "$REDIS_PASSWORD", "cache:6379"),
+        url("redis", "default", "$1", "cache:6379"),
+        url("mysql", "app", "%-d", "db/app"),
+        url("https", "user", "s", "example.com/x"),
+        url("https", "user", "aaaa", "example.com/x"),
+        url("https", "user", "trueValue", "example.com/x"),
+        url("https", "user", "isfalse", "example.com/x"),
+        url("https", "user", "nonull", "example.com/x"),
+        url("https", "user", "x" + "abcdefghijklmnopqrstuvwxyz" + "9", "example.com/x"),
+    ]
+
+
+def scanner_gap_paths() -> list[str]:
+    """Paths of text files in which the scanner's built-in allowlist drops every finding; the ledger reads them."""
+    return [
+        "docs/diagram.svg",
+        "slides/figure.BMP",
+        "docs/notes.doc",
+        "package-lock.json",
+        "poetry.lock",
+        "go.sum",
+        "vendor/modules.txt",
+        "docs/gitleaks.toml.txt",
     ]

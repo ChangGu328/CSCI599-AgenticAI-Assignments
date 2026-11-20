@@ -223,11 +223,11 @@ class TreeCase(unittest.TestCase):
             return
         self.skipTest("this user can read a file that has no permissions")
 
-    def record(self, summary: str, *evidence: str) -> Path:
-        """Record a note through the command line and return the new event file."""
+    def record(self, summary: str, *evidence: str, kind: str = "note") -> Path:
+        """Record an event, a note unless kind says otherwise, through the command line; return the new event file."""
         before = set(event_files(self.root))
         arguments = [item for path in evidence for item in ("--evidence", path)]
-        code, _out, err = run_cli(self.root, "record", "--kind", "note", "--summary", summary, *arguments)
+        code, _out, err = run_cli(self.root, "record", "--kind", kind, "--summary", summary, *arguments)
         self.assertEqual(code, 0, err)
         (created,) = set(event_files(self.root)) - before
         return created
@@ -609,6 +609,49 @@ class LedgerGuardTests(TreeCase):
         self.assertEqual(event_files(self.root), [first])
         self.assertEqual(self.check_output()[0], 0)
 
+    def test_a_tip_stamped_ahead_of_the_clock_is_named_and_not_blamed_on_this_clock(self) -> None:
+        # A machine whose clock ran eight hours ahead wrote the tip; this clock is right.
+        with mock.patch.object(workflow, "utc_now", return_value=workflow.utc_now() + dt.timedelta(hours=8)):
+            tip = self.record("Written by a clock that ran ahead")
+        reading = stamp_moment(tip).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+        explained = (
+            f"which is not later than the ledger tip {tip.stem}; the tip, stamped {reading}, is ahead of this clock "
+            "or level with it, which does not by itself mean that this clock is wrong, as the clock that wrote the "
+            "tip may have run ahead: an event must be stamped after the events it follows, so correct this clock if "
+            f"it runs behind, otherwise wait until it passes {reading}, and record again"
+        )
+        commands = {
+            "record": ("record", "--kind", "note", "--summary", "Second"),
+            "run": ("run", "--label", "probe", "--", sys.executable, "-c", "pass"),
+            "check --record": ("check", "--record"),
+        }
+        for label, command in commands.items():
+            with self.subTest(label):
+                code, _out, err = run_cli(self.root, *command)
+                self.assertEqual(code, 2)
+                self.assertIn(explained, err)
+        self.assertEqual(event_files(self.root), [tip])
+        self.assertEqual(list((self.root / "planning" / "evidence").iterdir()), [])
+
+    def test_the_check_warns_about_every_event_stamped_later_than_its_clock(self) -> None:
+        past = self.record("Written in the past")
+        ahead = [forge_event(self.root), forge_event(self.root)]
+        self.assertEqual(load_event(ahead[1])["previous"], [ahead[0].stem])
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"{len(workflow.RULES)} of {len(workflow.RULES)} rules passed", out)
+        self.assertEqual(out.count("\nWARN  "), 2)
+        for event in ahead:
+            reading = stamp_moment(event).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+            self.assertIn(f"WARN  planning/events/{event.name}: stamped {reading}, later than the clock of this", out)
+        self.assertIn("no event can be recorded until the clock passes that time: if the clock that wrote it", out)
+        self.assertNotIn(past.name, out)
+        for event in ahead:
+            event.unlink()
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("WARN", out)
+
     def test_an_event_stamped_no_later_than_a_predecessor_is_reported(self) -> None:
         first = self.record("First")
         tip = stamp_moment(first)
@@ -697,6 +740,26 @@ class LedgerGuardTests(TreeCase):
         remedy = "a temporary file that an interrupted write left behind; it holds no event: delete it"
         self.assertIn(f"planning/events/{leftover.name}: {remedy}\n", out)
         self.assertNotIn("does not follow", out)
+
+    def test_a_temporary_file_left_anywhere_in_the_assignment_is_named_with_its_remedy(self) -> None:
+        # The status page and the check reports are written the way events are; any such file is named.
+        leftovers = [
+            "planning/.STATUS.md.0a1b2c3d4e5f.partial",
+            "planning/evidence/.check-20261119T070000000000Z.json.0a1b2c3d4e5f.partial",
+            "docs/notes.md.partial",
+        ]
+        for relative in leftovers:
+            self.write(relative, "# Milestone status\n")
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        remedy = "a temporary file that an interrupted write left behind: delete it"
+        self.assertEqual(workflow.LEFTOVER_FILE, remedy)
+        self.assertIn(
+            "FAIL  ledger\n" + "".join(f"      {relative}: {remedy}\n" for relative in sorted(leftovers)), out
+        )
+        for relative in leftovers:
+            (self.root / relative).unlink()
+        self.assertEqual(self.check_output()[0], 0)
 
 
 class MilestoneTests(TreeCase):
@@ -1250,6 +1313,22 @@ class RobustnessTests(TreeCase):
         self.assertIn(f"FAIL  layout\n      {finding}\n", out)
         self.assertIn(f"{len(workflow.RULES) - 1} of {len(workflow.RULES)} rules passed", out)
 
+    def test_a_directory_that_can_be_listed_but_not_searched_is_a_finding_in_a_plain_copy(self) -> None:
+        # Mode r--: its names can be read, but no entry behind them can be examined or opened.
+        hidden = self.write("docs/private/settings.txt", f"value = {credential_samples()['tavily api key']}\n").parent
+        self.write("docs/private/sub/more.txt", "plain\n")
+        hidden.chmod(0o444)
+        self.addCleanup(hidden.chmod, 0o755)
+        with contextlib.suppress(OSError):
+            (hidden / "settings.txt").lstat()
+            self.skipTest("this user can search a directory that has no search permission")
+        code, out, err = run_cli(self.root, "check")
+        self.assertEqual((code, err), (1, ""), out)
+        finding = "docs/private: cannot be searched: Permission denied; no rule can read the files inside it"
+        self.assertIn(f"FAIL  layout\n      {finding}\n", out)
+        self.assertNotIn("docs/private/", out)
+        self.assertIn(f"{len(workflow.RULES) - 1} of {len(workflow.RULES)} rules passed", out)
+
     def test_a_directory_without_milestones_is_refused_before_anything_is_written(self) -> None:
         elsewhere = self.base / "elsewhere"
         elsewhere.mkdir()
@@ -1443,6 +1522,51 @@ class GitTreeTests(GitCase):
             self.git("add", "vendor/tutorial")
         self.assertIn("160000", self.git("ls-files", "-s", "--", "vendor/tutorial"))
 
+    def test_a_tracked_file_replaced_by_a_directory_is_not_a_nested_repository(self) -> None:
+        # Git lists the tracked name and, apart, every file of the new directory, which the rules read.
+        self.write("docs/guide", "one page\n")
+        self.commit_all()
+        (self.root / "docs" / "guide").unlink()
+        self.write("docs/guide/part.md", "a dash " + chr(0x2014) + "\n")
+        self.assertIn("docs/guide\0", self.git("ls-files", "-z", "--cached"))
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertNotIn("nested repository", out)
+        self.assertIn("PASS  forbidden-files\n", out)
+        self.assertIn("FAIL  ascii\n      docs/guide/part.md: non-ASCII byte on line 1\n", out)
+        self.assertIn(f"{len(workflow.RULES) - 1} of {len(workflow.RULES)} rules passed", out)
+
+    def test_a_tracked_file_in_a_directory_that_cannot_be_searched_is_a_finding(self) -> None:
+        hidden = self.write("docs/private/settings.txt", "plain\n").parent
+        self.commit_all()
+        self.addCleanup(hidden.chmod, 0o755)
+        finding = "docs/private: cannot be searched: Permission denied; no rule can read the files inside it"
+        for mode in (0o000, 0o444):
+            with self.subTest(f"mode {mode:03o}"):
+                hidden.chmod(mode)
+                with contextlib.suppress(OSError):
+                    (hidden / "settings.txt").lstat()
+                    self.skipTest("this user can search a directory that has no search permission")
+                code, out, err = run_cli(self.root, "check")
+                self.assertEqual((code, err), (1, ""), out)
+                self.assertIn(f"FAIL  layout\n      {finding}\n", out)
+                self.assertIn(f"{len(workflow.RULES) - 1} of {len(workflow.RULES)} rules passed", out)
+                hidden.chmod(0o755)
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_the_assignment_ignores_a_temporary_file_and_the_check_still_names_it(self) -> None:
+        self.write(".gitignore", (ASSIGNMENT_ROOT / ".gitignore").read_text(encoding="ascii"))
+        leftover = "planning/.STATUS.md.0a1b2c3d4e5f.partial"
+        self.write(leftover, "# Milestone status\n")
+        self.assertEqual(self.git("check-ignore", "--", leftover).strip(), leftover)
+        self.git("add", "-A")
+        self.assertNotIn(".partial", self.git("ls-files"))
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn(f"FAIL  ledger\n      {leftover}: {workflow.LEFTOVER_FILE}\n", out)
+        code, out = self.staged_output()
+        self.assertEqual(code, 0, out)  # a broad add left it out of the next commit
+
     def test_a_clone_that_converts_line_endings_passes_with_the_assignment_attributes(self) -> None:
         attributes = (ASSIGNMENT_ROOT / ".gitattributes").read_text(encoding="ascii")
         report = self.write("planning/evidence/report.md", "first line\nsecond line\n")
@@ -1525,6 +1649,30 @@ class GitLedgerTests(GitCase):
         self.record("First")
         code, out = self.check_output()
         self.assertEqual(code, 0, out)
+
+    def test_removing_a_committed_file_that_holds_no_event_is_no_deletion(self) -> None:
+        # Both files were committed by mistake; the check's remedy is to delete them.
+        first = self.record("First")
+        leftover = self.write(f"planning/events/.{first.name}.0a1b2c3d4e5f{workflow.PARTIAL_SUFFIX}", '{"sch')
+        empty = self.write("planning/events/20261119T070000000000Z-note-0123456789.json", "")
+        self.commit_all()
+        base = self.git("rev-parse", "HEAD").strip()
+        leftover.unlink()
+        empty.unlink()
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+        self.git("add", "-A")
+        code, out = self.staged_output()
+        self.assertEqual(code, 0, out)
+        self.commit_all()
+        code, out, err = run_cli(self.root, "check", "--base", base)
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertNotIn("was deleted", out)
+        # A committed event stays protected.
+        first.unlink()
+        code, out, _err = run_cli(self.root, "check", "--base", base)
+        self.assertEqual(code, 1)
+        self.assertIn(f"FAIL  ledger\n      planning/events/{first.name}: the committed event was deleted\n", out)
 
     def test_each_check_compares_its_own_tree_with_the_last_commit(self) -> None:
         path = self.record("First")
@@ -2156,6 +2304,12 @@ class HygieneTests(TreeCase):
             "Credentials.json": "oauth or sign-in state",
             "Client_Secret_1.json": "oauth client file",
             "Service-Account.json": "service account file",
+            # Only the placeholder spelled exactly .env.example is exempt.
+            ".env.Example": "environment file",
+            ".env.EXAMPLE": "environment file",
+            ".ENV.example": "environment file",
+            ".envrc.example": "environment file",
+            ".env.example.local": "environment file",
         }
         self.assertEqual(set(names.values()), {label for label, _pattern in workflow.FORBIDDEN_NAMES})
         for name, label in names.items():
@@ -2196,6 +2350,15 @@ class HygieneTests(TreeCase):
         cases = {
             "NaN and Infinity are not JSON numbers": ['{"p95": NaN}', '{"cost": Infinity}', "[-Infinity]"],
             "an object repeats a key": ['{"x": 1, "x": 2}', '{"outer": {"y": true, "y": false}}'],
+            # Python reads these as infinity; other readers keep the number or refuse the document.
+            "a number overflows to infinity": ['{"p95": 1e400}', "[-1e400]", '{"x": 1E309}', "[" + "9" * 400 + "]"],
+            # Other readers refuse half of a surrogate pair or replace it.
+            "a string or a key holds an unpaired surrogate": [
+                '{"name": "\\ud800"}',
+                '{"\\udc00": 1}',
+                '{"list": ["a\\ud83d"]}',
+                '"\\udfff"',
+            ],
         }
         for message, documents in cases.items():
             for document in documents:
@@ -2206,6 +2369,11 @@ class HygieneTests(TreeCase):
                     self.assertIn(f"planning/evidence/metrics.json: not valid JSON: {message}\n", out)
                     path.unlink()
         self.write("planning/evidence/metrics.json", '{"p95": 1.5e3, "values": [1, 2], "note": "NaN"}\n')
+        self.assertEqual(self.check_output()[0], 0)
+        finite = (
+            '{"max": 1.7976931348623157e308, "tiny": 1e-400, "pair": "\\ud83d\\ude00", "big": 12345678901234567890}'
+        )
+        self.write("planning/evidence/metrics.json", finite + "\n")
         self.assertEqual(self.check_output()[0], 0)
 
     def test_a_long_run_of_dotted_text_is_scanned_without_quadratic_time(self) -> None:
@@ -2316,6 +2484,11 @@ class EvidenceRefusalTests(TreeCase):
                 decision_text("0001", "accepted"),
                 "records: decision number 0001 is also used by 0001-example.md",
             ),
+            # The check names only the record that sorts later; the refusal must not depend on the order.
+            "planning/decisions/0001-aaa.md": (
+                decision_text("0001", "accepted"),
+                "records: decision number 0001 is also used by 0001-example.md",
+            ),
             "planning/decisions/0002-b.md": (
                 decision_text("0002", "accepted").replace(
                     "- Captured at (UTC): 2026-11-19T07:00:00Z", "- Captured at (UTC): 2026-11-19 07:00 UTC"
@@ -2339,10 +2512,12 @@ class EvidenceRefusalTests(TreeCase):
                 "records: the file name does not carry the Captured at (UTC) time",
             ),
         }
+        owners = {"planning/decisions": "decision", "planning/prompts": "prompt"}
         for relative, (text, problem) in cases.items():
             with self.subTest(relative):
                 path = self.write(relative, text)
-                err = self.refused("record", "--kind", "note", "--summary", "Pin it", "--evidence", relative)
+                kind = owners.get(relative.rsplit("/", 1)[0], "note")
+                err = self.refused("record", "--kind", kind, "--summary", "Pin it", "--evidence", relative)
                 self.assertEqual(err, f"error: evidence would fail the check ({problem}); fix it first: {relative}\n")
                 self.assertNotIn(sample, err)
                 path.unlink()
@@ -2362,10 +2537,80 @@ class EvidenceRefusalTests(TreeCase):
         )
         self.assertIn("error: evidence would fail the check (ascii: non-ASCII byte on line 1)", err)
 
+    def test_a_record_is_pinned_only_by_an_event_of_its_own_kind(self) -> None:
+        # A completion that pinned a record could not release it while it holds its milestone: refuse before pinning.
+        decision, prompt = "planning/decisions/0001-example.md", "planning/prompts/2026-11-19T070000Z-start.md"
+        self.write("planning/README.md", "# Planning\n\ndecisions/0001-example.md\n")
+        self.write(decision, decision_text("0001", "accepted"))
+        self.write(prompt, self.PROMPT)
+        report = {"schema": workflow.ACCEPTANCE_SCHEMA, "milestone": "M0", "checks": []}
+        self.write("planning/evidence/acceptance.json", json.dumps(report) + "\n")
+        cases = {
+            decision: ("decision", ("note", "change", "prompt")),
+            prompt: ("prompt", ("note", "change", "decision")),
+        }
+        for record, (owner, others) in cases.items():
+            for kind in others:
+                with self.subTest(record=record, kind=kind):
+                    err = self.refused("record", "--kind", kind, "--summary", "Pin it", "--evidence", record)
+                    expected = f"a {owner} record is pinned only by a {owner} event, not by a {kind} event"
+                    self.assertEqual(err, f"error: {expected}: {record}\n")
+            for status in ("in_progress", "complete"):
+                with self.subTest(record=record, status=status):
+                    command = ["milestone", "--id", "M0", "--status", status, "--summary", "Pin it"]
+                    err = self.refused(
+                        *command, "--evidence", "planning/evidence/acceptance.json", "--evidence", record
+                    )
+                    expected = f"a {owner} record is pinned only by a {owner} event, not by a milestone event"
+                    self.assertEqual(err, f"error: {expected}: {record}\n")
+        self.record("Decision", decision, kind="decision")
+        self.record("Prompt", prompt, kind="prompt")
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_an_acceptance_report_is_refused_by_any_event_while_a_citation_fails(self) -> None:
+        run = self.write("planning/evidence/run.json", "{}\n")
+        nan = self.write("planning/evidence/nan.json", '{"p95": NaN}\n')
+        report = "planning/evidence/acceptance-draft.json"
+        outside = "cites evidence that is not a file under planning/evidence/ other than the report"
+        cases: dict[str, dict[str, object]] = {
+            "cites evidence that changed after it was recorded: planning/evidence/run.json": {
+                **digest_entry(run, self.root),
+                "sha256": ZERO_DIGEST,
+            },
+            "cites evidence that is missing: planning/evidence/none.json": {
+                "path": "planning/evidence/none.json",
+                "sha256": ZERO_DIGEST,
+            },
+            f"{outside}: README.md": digest_entry(self.root / "README.md", self.root),
+            "cites evidence that would fail the check (json: not valid JSON: NaN and Infinity are not JSON numbers): "
+            "planning/evidence/nan.json": digest_entry(nan, self.root),
+        }
+        commands = {
+            "note": ("record", "--kind", "note", "--summary", "Draft"),
+            "milestone in progress": ("milestone", "--id", "M0", "--status", "in_progress", "--summary", "Draft"),
+        }
+
+        def draft(cited: dict[str, object]) -> None:
+            checks = [{"id": "T-OBJ-01", "status": "pass", "evidence": [cited]}]
+            document = {"schema": workflow.ACCEPTANCE_SCHEMA, "milestone": "M0", "checks": checks}
+            self.write(report, json.dumps(document) + "\n")
+
+        for problem, cited in cases.items():
+            draft(cited)
+            for label, command in commands.items():
+                with self.subTest(problem=problem, command=label):
+                    err = self.refused(*command, "--evidence", report)
+                    expected = f"evidence is an acceptance report whose citations would fail (check T-OBJ-01 {problem})"
+                    self.assertEqual(err, f"error: {expected}; fix it first: {report}\n")
+        nan.unlink()
+        draft(digest_entry(run, self.root))
+        self.record("Draft", report)
+        self.assertEqual(self.check_output()[0], 0)
+
     def test_a_record_not_yet_in_the_decision_index_and_an_attribution_line_can_be_pinned(self) -> None:
         # The index is fixed in planning/README.md, which is never pinned; the pinned record is untouched.
         self.write("planning/decisions/0001-example.md", decision_text("0001", "accepted"))
-        self.record("Decision", "planning/decisions/0001-example.md")
+        self.record("Decision", "planning/decisions/0001-example.md", kind="decision")
         self.assertIn(workflow.NOT_INDEXED, self.check_output()[1])
         attribution = "# Adapted from https://example.com/docs " + chr(0x2014) + " the loop follows it\n"
         self.record("Attributed probe", str(self.write("planning/evidence/probe.py.txt", attribution)))
@@ -2465,20 +2710,40 @@ class WithdrawalTests(TreeCase):
         self.assertEqual(event_files(self.root), before)
         return err
 
-    def complete_m0(self) -> Path:
-        """Complete M0 with an acceptance report that cites planning/evidence/run.json; return the event."""
+    def complete_m0(self, report: str = MilestoneTests.REPORT, cited: str = MilestoneTests.RUN) -> Path:
+        """Complete M0 with an acceptance report that cites one file, written as {} when missing; return the event."""
         self.write("planning/REQUIREMENTS.md", MilestoneTests.REGISTER)
         self.write("planning/TEST_PLAN.md", MilestoneTests.PLAN)
-        entry = digest_entry(self.write(MilestoneTests.RUN, "{}\n"), self.root)
+        if not (self.root / cited).exists():
+            self.write(cited, "{}\n")
+        entry = digest_entry(self.root / cited, self.root)
         checks = [{"id": item, "status": "pass", "evidence": [entry]} for item in ("T-OBJ-01", "T-OBJ-02")]
-        report = {"schema": workflow.ACCEPTANCE_SCHEMA, "milestone": "M0", "checks": checks}
-        self.write(MilestoneTests.REPORT, json.dumps(report) + "\n")
+        document = {"schema": workflow.ACCEPTANCE_SCHEMA, "milestone": "M0", "checks": checks}
+        self.write(report, json.dumps(document) + "\n")
+        return self.milestone_event("complete", report)
+
+    def milestone_event(self, status: str, *evidence: str) -> Path:
+        """Record an event of M0 with this status, regenerate the status page and return the event."""
         before = set(event_files(self.root))
-        arguments = ["--id", "M0", "--status", "complete", "--summary", "Done", "--evidence", MilestoneTests.REPORT]
+        arguments = ["--id", "M0", "--status", status, "--summary", f"M0 {status}"]
+        arguments += [item for path in evidence for item in ("--evidence", path)]
         code, _out, err = run_cli(self.root, "milestone", *arguments)
         self.assertEqual(code, 0, err)
         run_cli(self.root, "status")
         (created,) = set(event_files(self.root)) - before
+        return created
+
+    def withdraw_citation(self, report: str, path: str, summary: str = REASON) -> tuple[int, str, str]:
+        arguments = ["--kind", "withdrawal", "--cited-by", report, "--path", path, "--summary", summary]
+        return run_cli(self.root, "record", *arguments)
+
+    def citation_withdrawn(self, report: str, path: str) -> Path:
+        """Withdraw one citation of a report through the command line and return the new withdrawal event."""
+        before = set(event_files(self.root))
+        code, out, err = self.withdraw_citation(report, path)
+        self.assertEqual(code, 0, err)
+        (created,) = set(event_files(self.root)) - before
+        self.assertIn(f"recorded planning/events/{created.name}", out)
         return created
 
     def test_a_pin_is_withdrawn_and_the_corrected_file_is_recorded_again(self) -> None:
@@ -2597,14 +2862,19 @@ class WithdrawalTests(TreeCase):
         self.write(self.RECORD, decision_text("0001", "accepted"))
         first = self.pin("decision", self.RECORD)
         complete = ["--kind", "withdrawal", "--withdraws", first.stem, "--path", self.RECORD, "--summary", "x"]
+        report = MilestoneTests.REPORT
         cases = {
-            "--withdraws and --path belong to --kind withdrawal only": [
+            "--withdraws, --cited-by and --path belong to --kind withdrawal only": [
                 ["--kind", "note", "--withdraws", first.stem, "--summary", "x"],
+                ["--kind", "note", "--cited-by", report, "--summary", "x"],
                 ["--kind", "decision", "--path", self.RECORD, "--summary", "x", "--evidence", self.RECORD],
             ],
-            "--kind withdrawal needs --withdraws <event id> and --path <pinned path>": [
+            "--kind withdrawal needs --path <path> and either --withdraws <event id>, for a pin, or --cited-by "
+            "<acceptance report>, for a citation": [
                 ["--kind", "withdrawal", "--withdraws", first.stem, "--summary", "x"],
+                ["--kind", "withdrawal", "--cited-by", report, "--summary", "x"],
                 ["--kind", "withdrawal", "--path", self.RECORD, "--summary", "x"],
+                [*complete, "--cited-by", report],
             ],
             "a withdrawal pins no evidence; record the corrected file in a new event after it": [
                 [*complete, "--evidence", self.RECORD],
@@ -2629,21 +2899,188 @@ class WithdrawalTests(TreeCase):
         err = self.refused("--kind", "withdrawal", *arguments)
         self.assertEqual(err, f"error: the event {looped} is not earlier in the chain than a new event would be\n")
 
-    def test_a_pin_of_a_milestone_completion_is_never_withdrawn(self) -> None:
-        completion = self.complete_m0()
-        arguments = ["--withdraws", completion.stem, "--path", MilestoneTests.REPORT, "--summary", self.REASON]
-        err = self.refused("--kind", "withdrawal", *arguments)
-        expected = (
-            f"error: the event {completion.stem} completes a milestone, and its pins are never withdrawn: reopen "
-            "the milestone and complete it again with a new acceptance report\n"
+    def latest_completion_refusal(self, completion: Path) -> str:
+        return (
+            f"the event {completion.stem} completes M0, and no later event of M0 replaces it, so its pins are never "
+            "withdrawn: record a later event of M0 first, such as a reopen (milestone --status in_progress), and "
+            "withdraw then"
         )
-        self.assertEqual(err, expected)
+
+    def test_a_pin_of_a_milestone_completion_is_withdrawn_only_once_a_later_event_replaces_it(self) -> None:
+        report = MilestoneTests.REPORT
+        completion = self.complete_m0()
+        arguments = ["--kind", "withdrawal", "--withdraws", completion.stem, "--path", report, "--summary", "x"]
+        self.assertEqual(self.refused(*arguments), f"error: {self.latest_completion_refusal(completion)}\n")
         # A milestone event that does not complete its milestone is an event like the others.
         before = set(event_files(self.root))
         start = ["--id", "M1", "--status", "in_progress", "--summary", "Started", "--evidence", MilestoneTests.RUN]
         self.assertEqual(run_cli(self.root, "milestone", *start)[0], 0)
         (started,) = set(event_files(self.root)) - before
         self.withdrawn(started.stem, MilestoneTests.RUN)
+        # A reopen replaces the completion: its pin of the report is released, and the report may change.
+        self.milestone_event("in_progress")
+        pinned = load_event(completion)["evidence"][0]
+        withdrawal = self.withdrawn(completion.stem, report)
+        self.assertEqual(load_event(withdrawal)["withdraws"], {"event": completion.stem, **pinned})
+        self.write(report, '{"replaced": true}\n')
+        code, out = self.check_output()
+        self.assertEqual(code, 0, out)
+        # A newer completion holds the state of M0 again, and none of its pins is withdrawn.
+        newer = "planning/evidence/acceptance-2.json"
+        again = self.complete_m0(report=newer)
+        arguments = ["--kind", "withdrawal", "--withdraws", again.stem, "--path", newer, "--summary", "x"]
+        self.assertEqual(self.refused(*arguments), f"error: {self.latest_completion_refusal(again)}\n")
+
+    def test_a_citation_of_a_report_that_only_replaced_completions_pin_is_withdrawn(self) -> None:
+        report, run = MilestoneTests.REPORT, MilestoneTests.RUN
+        completion = self.complete_m0()
+        cited = digest_entry(self.root / run, self.root)
+        # The cited file turns out to hold data that must not stay.
+        self.write(run, '{"value": "must not stay"}\n')
+        changed = f"the acceptance report {report} cites a file that changed after it was recorded: {run}"
+        self.assertIn(f"planning/events/{completion.name}: {changed}\n", self.check_output()[1])
+        # While the completion holds the state of M0, its report keeps every citation.
+        refusal = (
+            f"{report} is pinned by {completion.stem}, which completes M0, and no later event of M0 replaces it, so "
+            "its citations stay pinned: record a later event of M0 first, such as a reopen (milestone --status "
+            "in_progress), and withdraw then"
+        )
+        arguments = ["--kind", "withdrawal", "--cited-by", report, "--path", run, "--summary", self.REASON]
+        self.assertEqual(self.refused(*arguments), f"error: {refusal}\n")
+        self.milestone_event("in_progress")
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn(f"FAIL  evidence\n      planning/events/{completion.name}: {changed}\n", out)
+        self.assertIn("PASS  milestones\n", out)
+        withdrawal = self.citation_withdrawn(report, run)
+        event = load_event(withdrawal)
+        self.assertEqual(event["withdraws"], {"report": report, "path": run, "sha256": cited["sha256"]})
+        self.assertEqual(event["evidence"], [])
+        self.assertEqual(event["seal"], workflow.compute_seal(event))
+        self.assertEqual(self.check_output()[0], 0)
+        (self.root / run).unlink()
+        self.assertEqual(self.check_output()[0], 0)
+        # The report itself is still pinned by the completion until that pin is withdrawn as well.
+        original = (self.root / report).read_bytes()
+        (self.root / report).write_bytes(original + b"\n")
+        self.assertIn(f"referenced file changed after it was recorded: {report}", self.check_output()[1])
+        (self.root / report).write_bytes(original)
+        self.withdrawn(completion.stem, report)
+        (self.root / report).unlink()
+        self.assertEqual(self.check_output()[0], 0)
+
+    def test_the_documented_remedy_for_a_file_that_a_completion_cites_now_ends_the_dead_end(self) -> None:
+        old, report = "planning/evidence/design-gate.json", MilestoneTests.REPORT
+        self.write(old, '{"gate": "first"}\n')
+        note = self.pin("note", old)
+        first = self.complete_m0(cited=old)
+        # The remedy: reopen M0, record a corrected file and complete M0 again with a new report.
+        self.milestone_event("in_progress")
+        corrected = "planning/evidence/design-gate-2.json"
+        self.write(corrected, '{"gate": "second"}\n')
+        self.pin("note", corrected)
+        newer = "planning/evidence/acceptance-2.json"
+        second = self.complete_m0(report=newer, cited=corrected)
+        self.withdrawn(note.stem, old)
+        (self.root / old).unlink()
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        missing = f"the acceptance report {report} cites a file that is missing: {old}"
+        self.assertIn(f"FAIL  evidence\n      planning/events/{first.name}: {missing}\n", out)
+        # The replaced completion lets its report and that report's citations go; the newer one holds its own.
+        self.citation_withdrawn(report, old)
+        self.assertEqual(self.check_output()[0], 0)
+        self.withdrawn(first.stem, report)
+        (self.root / report).unlink()
+        self.assertEqual(self.check_output()[0], 0)
+        arguments = ["--kind", "withdrawal", "--withdraws", second.stem, "--path", newer, "--summary", "x"]
+        self.assertEqual(self.refused(*arguments), f"error: {self.latest_completion_refusal(second)}\n")
+        err = self.refused("--kind", "withdrawal", "--cited-by", newer, "--path", corrected, "--summary", "x")
+        self.assertTrue(err.startswith(f"error: {newer} is pinned by {second.stem}, which completes M0"), err)
+
+    def test_each_refusal_of_a_citation_withdrawal_names_its_reason(self) -> None:
+        report, run = MilestoneTests.REPORT, MilestoneTests.RUN
+        completion = self.complete_m0()
+        draft = {"schema": workflow.ACCEPTANCE_SCHEMA, "milestone": "M0", "checks": []}
+        self.write("planning/evidence/draft.json", json.dumps(draft) + "\n")
+        self.write("planning/evidence/other.json", "{}\n")
+        cases: dict[str, tuple[str, str]] = {
+            f"{run} is not an acceptance report: a JSON file under planning/evidence/ with schema "
+            f"{workflow.ACCEPTANCE_SCHEMA}": (run, run),
+            "no event pins planning/evidence/draft.json, so no citation is pinned through it": (
+                "planning/evidence/draft.json",
+                run,
+            ),
+            f"--cited-by needs the path of the acceptance report, as the events store it: ../{report}": (
+                f"../{report}",
+                run,
+            ),
+            f"--path needs the path that the report cites, as the report stores it: /{run}": (report, f"/{run}"),
+            f"{report} is pinned by {completion.stem}, which completes M0": (report, run),
+        }
+        for expected, (cited_by, path) in cases.items():
+            with self.subTest(expected):
+                err = self.refused("--kind", "withdrawal", "--cited-by", cited_by, "--path", path, "--summary", "x")
+                self.assertTrue(err.startswith(f"error: {expected}"), err)
+        # Another event pins the report too: its pin holds the citations until it is withdrawn.
+        also = self.pin("change", report)
+        self.milestone_event("in_progress")
+        err = self.refused("--kind", "withdrawal", "--cited-by", report, "--path", run, "--summary", "x")
+        expected = (
+            f"error: {report} is also pinned by {also.stem}, which is not a milestone completion, so its citations "
+            f"stay pinned: withdraw that pin first (--withdraws {also.stem} --path {report})\n"
+        )
+        self.assertEqual(err, expected)
+        err = self.refused(
+            "--kind", "withdrawal", "--cited-by", report, "--path", "planning/evidence/other.json", "--summary", "x"
+        )
+        self.assertEqual(
+            err, f"error: {report} does not cite planning/evidence/other.json in a passed check; it cites {run}\n"
+        )
+        self.withdrawn(also.stem, report)
+        withdrawal = self.citation_withdrawn(report, run)
+        err = self.refused("--kind", "withdrawal", "--cited-by", report, "--path", run, "--summary", "x")
+        self.assertEqual(err, f"error: the citation of {run} in {report} was already withdrawn by {withdrawal.stem}\n")
+        original = (self.root / report).read_bytes()
+        (self.root / report).write_bytes(original + b"\n")
+        err = self.refused("--kind", "withdrawal", "--cited-by", report, "--path", run, "--summary", "x")
+        expected = f"error: {report} matches no digest that an event pinned for it, so no citation is pinned\n"
+        self.assertEqual(err, expected)
+        (self.root / report).write_bytes(original)
+
+    def test_a_report_pinned_again_after_a_citation_withdrawal_holds_that_citation_again(self) -> None:
+        report, run = MilestoneTests.REPORT, MilestoneTests.RUN
+        completion = self.complete_m0()
+        self.milestone_event("in_progress")
+        self.citation_withdrawn(report, run)
+        later = self.pin("note", report)
+        self.write(run, '{"result": "failed"}\n')
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        changed = f"the acceptance report {report} cites a file that changed after it was recorded: {run}"
+        self.assertIn(f"planning/events/{later.name}: {changed}\n", out)
+        self.assertNotIn(f"planning/events/{completion.name}: {changed}", out)
+
+    def test_a_forged_citation_withdrawal_that_lets_nothing_go_is_a_finding(self) -> None:
+        report, run = MilestoneTests.REPORT, MilestoneTests.RUN
+        completion = self.complete_m0()
+        detail = {"report": report, "path": run, "sha256": digest_entry(self.root / run, self.root)["sha256"]}
+        self.write(run, '{"result": "failed"}\n')
+        holds = "only a completion that a later event of its milestone replaced, or a withdrawn pin, lets a citation go"
+        cases: dict[str, tuple[dict[str, object], dict[str, Any]]] = {
+            f"withdraws {run} cited by {report}, which {completion.stem} pins; {holds}": (detail, {}),
+            f"withdraws {run} cited by {report}, which no earlier event in its chain pins": (detail, {"previous": []}),
+        }
+        for problem, (withdraws, fields) in cases.items():
+            with self.subTest(problem):
+                forged = forge_event(self.root, "withdrawal", withdraws=withdraws, **fields)
+                code, out = self.check_output()
+                self.assertEqual(code, 1)
+                self.assertIn("PASS  ledger\n", out)
+                self.assertIn(f"planning/events/{forged.name}: {problem}\n", out)
+                changed = f"the acceptance report {report} cites a file that changed after it was recorded: {run}"
+                self.assertIn(f"planning/events/{completion.name}: {changed}\n", out)
+                forged.unlink()
 
     def test_only_the_withdrawn_pin_is_released(self) -> None:
         first_file = self.write("planning/evidence/a.json", "{}\n")
@@ -2722,14 +3159,27 @@ class WithdrawalTests(TreeCase):
                 self.assertIn(f"planning/events/{first.name}: referenced file changed after it was recorded", out)
                 forged.unlink()
 
-    def test_a_forged_withdrawal_of_a_milestone_completion_is_a_finding(self) -> None:
+    def test_a_forged_withdrawal_of_a_milestone_completion_is_judged_by_its_own_chain(self) -> None:
         completion = self.complete_m0()
-        detail = load_event(completion)["evidence"][0]
-        forged = forge_event(self.root, "withdrawal", withdraws={"event": completion.stem, **detail})
+        detail = {"event": completion.stem, **load_event(completion)["evidence"][0]}
+        early = forge_event(
+            self.root, "withdrawal", at=stamp_moment(completion) + dt.timedelta(microseconds=1), withdraws=detail
+        )
+        problem = (
+            f"withdraws a pin of {completion.stem}, which completes a milestone that no later event of that "
+            "milestone in its chain replaces; such a pin is never withdrawn"
+        )
         code, out = self.check_output()
         self.assertEqual(code, 1)
-        problem = f"withdraws a pin of {completion.stem}, which completes a milestone; such a pin is never withdrawn"
-        self.assertIn(f"FAIL  evidence\n      planning/events/{forged.name}: {problem}\n", out)
+        self.assertIn(f"FAIL  evidence\n      planning/events/{early.name}: {problem}\n", out)
+        # A reopen written after it does not make it valid; a withdrawal written after the reopen is.
+        self.milestone_event("in_progress")
+        late = forge_event(self.root, "withdrawal", withdraws=detail)
+        code, out = self.check_output()
+        self.assertEqual(code, 1)
+        self.assertIn(f"FAIL  evidence\n      planning/events/{early.name}: {problem}\n", out)
+        self.assertNotIn(f"planning/events/{late.name}: withdraws", out)
+        self.assertEqual(workflow.withdrawn_pins(self.root), {(completion.stem, detail["path"], detail["sha256"])})
 
     def test_the_seal_shape_and_chain_of_a_withdrawal_are_checked_like_any_event(self) -> None:
         path = "planning/evidence/a.json"
@@ -3169,8 +3619,11 @@ class ParsingTests(unittest.TestCase):
         withdrawal = ["record", "--kind", "withdrawal", "--withdraws", "E", "--path", "P", "--summary", "S"]
         parsed = parser.parse_args(withdrawal)
         self.assertEqual((parsed.kind, parsed.withdraws, parsed.path, parsed.evidence), ("withdrawal", "E", "P", []))
+        citation = ["record", "--kind", "withdrawal", "--cited-by", "R", "--path", "P", "--summary", "S"]
+        parsed = parser.parse_args(citation)
+        self.assertEqual((parsed.cited_by, parsed.withdraws, parsed.path), ("R", None, "P"))
         plain = parser.parse_args(["record", "--kind", "note", "--summary", "S"])
-        self.assertEqual((plain.withdraws, plain.path), (None, None))
+        self.assertEqual((plain.withdraws, plain.cited_by, plain.path), (None, None, None))
         self.assertEqual(parser.parse_args(["check", "--base", "origin/main"]).base, "origin/main")
         self.assertIsNone(parser.parse_args(["check"]).base)
         self.assertIn("withdrawal", workflow.RECORD_KINDS)
