@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T010929Z-owner-accepts-storyboard-version-2.md",
+      "sha256": "6909b67468c1ec43cdc79d20974efb794a81bd68335952b2071e99613f92c3e8"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "fafb0da437e040378cc5e6e52eb9505837c0c7b7"
+  },
+  "id": "20261120T010929955291Z-prompt-6510de42e6",
+  "kind": "prompt",
+  "previous": [
+    "20261120T010636305091Z-milestone-bc95478c51"
+  ],
+  "recorded_at_utc": "2026-11-20T01:09:29.955291Z",
+  "schema": "a4-ledger/1",
+  "seal": "1aaa81a3d1ce21bf4bd435cb29249cdd4058655211c71e06903b15449086b015",
+  "summary": "Owner accepts storyboard version 2 (record m0-design-gate-20261119.json, SHA-256 38301dd0...4cd3) without changes; settles check T-GATE-94"
+}
