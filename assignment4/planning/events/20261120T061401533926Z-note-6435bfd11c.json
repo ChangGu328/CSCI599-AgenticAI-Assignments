@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-pr68-review-and-ci-20261120.json",
+      "sha256": "98666e5cb22996b3b012d2bba9be2f0e673d3541dbba19926e68b445789a49be"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "c2bb55bf6d6f9b132e1f8e55f9695e9d56f11b3f"
+  },
+  "id": "20261120T061401533926Z-note-6435bfd11c",
+  "kind": "note",
+  "previous": [
+    "20261120T060358371734Z-change-33cb0f6442"
+  ],
+  "recorded_at_utc": "2026-11-20T06:14:01.533926Z",
+  "schema": "a4-ledger/1",
+  "seal": "b04d7f8cac8363732d6191a27e98a261ae6f684427838b64d1aae5a28c9fc7f9",
+  "summary": "Pull request 68 reviewed before merge: 16 findings confirmed (one ledger defect upheld as blocking, M0 acceptance gaps in T-GATE-01 and the package-review carry-overs), 3 contested; its first Assignment 4 workflow run passed on c2bb55b; nothing fixed yet"
+}
