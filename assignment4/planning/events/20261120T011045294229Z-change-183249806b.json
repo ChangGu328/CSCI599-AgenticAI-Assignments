@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-acceptance-checks-20261120c.json",
+      "sha256": "1da8ba55ae2a230ab159963ea183ad566f9ef7f84f6b319aba4877f8c1351c37"
+    },
+    {
+      "path": "planning/evidence/m0-acceptance-checks-20261120c.py.txt",
+      "sha256": "a797136e7196fde611b9bae4705ab7f285d7fad5261fd9ef577b5f3002e65dfe"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "8d5a1cfe84df5351f8d488b69d653cf282859471"
+  },
+  "id": "20261120T011045294229Z-change-183249806b",
+  "kind": "change",
+  "previous": [
+    "20261120T010929955291Z-prompt-6510de42e6"
+  ],
+  "recorded_at_utc": "2026-11-20T01:10:45.294229Z",
+  "schema": "a4-ledger/1",
+  "seal": "7cd0af557de7cc227d41c43d5f40a7c9d950fbba74a89e8f4c33347fee1bd8f1",
+  "summary": "M0 exit checks rerun on commit 8d5a1cf: all nine scripted checks pass, T-GATE-94 included; T-OBJ-01 passed by the independent review"
+}

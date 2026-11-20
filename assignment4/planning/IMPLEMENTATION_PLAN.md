@@ -7,7 +7,9 @@ scheme as a group on 2026-11-19 (ADR 0015 accepts ADR 0002 to 0014). The
 design gate refined Sections 4 to 7, 10, 11.2 and 13 the same day (ADR 0017).
 The owner adopted ADR 0001 and ADR 0016 (ADR 0018) and gave the due time:
 2026-12-10 23:59 PT (ADR 0019). The owner kept the application and its scope
-and counts every day, weekends included, as working time (ADR 0020).
+and counts every day, weekends included, as working time (ADR 0020). The
+owner accepted storyboard version 2, and M0 was marked complete on
+2026-11-20.
 A statement about a library, a protocol or a cloud service is an assumption
 until the spike named in Section 13 has verified it by running code.
 

@@ -13,14 +13,16 @@ needed for its normal commands.
   from the handout's menu of seven, a safety subsystem, an evaluation subsystem
   and five deliverables (source with README, demo video, technical
   presentation, evaluation report, process log). It is 35% of the course grade.
-- Current stage: M0, planning. No application code exists. The owner adopted
-  decisions 0002 to 0014 as a group (ADR 0015) and ADR 0001 and ADR 0016
-  (ADR 0018). The due time is 2026-12-10 23:59 PT, 2026-12-11T07:59Z (ADR
-  0019). The owner keeps the application and its scope, and counts every
-  day, weekends and rest days included, as working time (ADR 0020). The
-  process log follows the template of the earlier assignments (ADR 0021).
-  No cloud resource, paid call, push, pull request or merge is authorized by
-  these decisions.
+- Current stage: M0 is complete (2026-11-20; acceptance report
+  `planning/evidence/m0-acceptance-report-20261120.json`). M1 and M2 come
+  next, in parallel, from `origin/main` after the M0 pull requests merge. No
+  application code exists. The owner adopted decisions 0002 to 0014 as a
+  group (ADR 0015) and ADR 0001 and ADR 0016 (ADR 0018). The due time is
+  2026-12-10 23:59 PT, 2026-12-11T07:59Z (ADR 0019). The owner keeps the
+  application and its scope, and counts every day, weekends and rest days
+  included, as working time (ADR 0020). The process log follows the template
+  of the earlier assignments (ADR 0021). No cloud resource, paid call, push,
+  pull request or merge is authorized by these decisions.
   ADR 0017 refines the design after the design gate. Every document labels a
   proposal as a proposal.
 - The application (ADR 0003, accepted by ADR 0015): an accounts-payable

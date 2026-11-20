@@ -52,7 +52,7 @@ Done in this work unit (evidence in the ledger):
 - the exemption of the attribution line from the ASCII rule (ADR 0010) and the
   version-pinned secret-scanner configuration with its test;
 - the workflow file and the two root pointers, committed on their own branch
-  `a4/ci-workflow-and-root-pointers` (ADR 0009); not pushed;
+  `a4/ci-workflow-and-root-pointers` (ADR 0009);
 - the test plan (311 checks): seven authors wrote it, five independent
   reviewers judged it, three arbiters decided their 175 findings
   (`planning/evidence/m0-test-plan-review-20261119.json`), and `workflow.py
@@ -75,16 +75,30 @@ Done in this work unit (evidence in the ledger):
   with the rules of the process log (ADR 0021);
 - the scripted M0 exit checks and the independent design-gate review
   (`planning/evidence/m0-acceptance-checks-*`,
-  `planning/evidence/m0-design-gate-review-20261120.json`).
+  `planning/evidence/m0-design-gate-review-20261120.json`);
+- the owner's acceptance of storyboard version 2 (check T-GATE-94) and the
+  acceptance report `planning/evidence/m0-acceptance-report-20261120.json`,
+  which settles all ten exit checks of M0 with evidence.
 
-Still open before M0 can be marked complete, in this order:
+M0 was marked complete on 2026-11-20 (event
+`20261120T011056420945Z-milestone-bd5f1d3b46`).
 
-1. The owner's review of the paper storyboard, version 2 (check T-GATE-94).
-2. The acceptance report of M0, which settles each M0 row of the test plan
-   with evidence.
-3. The push of `a4/m0-planning` and of the root branch, and their pull
-   requests, each on the owner's word; M1 and M2 start from `origin/main`
-   after the merge.
+Delivery of M0, in this order:
+
+1. The owner approved the push of `a4/m0-planning` and of the root branch and
+   a pull request for each, the root pull request first (prompt record of
+   2026-11-20T01:17:07Z). Each merge needs the owner's word.
+2. The root pull request changes the root `AGENTS.md`, so it also triggers
+   the Assignment 1 workflow. According to the owner's project notes that
+   workflow fails on known false positives of its history scan (ADR 0009);
+   merging the root pull request then needs the owner's exception, as for
+   Assignments 2 and 3.
+3. The Assignment 4 workflow runs on a pull request only once it is on main.
+   Its first run on the Assignment 4 pull request therefore needs the root
+   merge and then a new commit on that pull request or its reopening. Until
+   then the offline checks run locally on the exact head and the result is
+   stated in the pull request (ADR 0009).
+4. M1 and M2 start from `origin/main` after the merge.
 
 ## M1: Risk spikes with numeric gates
 

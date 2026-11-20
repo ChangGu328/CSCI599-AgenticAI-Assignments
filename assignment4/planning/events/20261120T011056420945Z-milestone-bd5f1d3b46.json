@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-acceptance-report-20261120.json",
+      "sha256": "daaeeb5f069336591e163ca68082f794a9ed151ba81ef7e88026872943de5ecd"
+    }
+  ],
+  "git": {
+    "branch": "a4/m0-planning",
+    "dirty": true,
+    "revision": "8d5a1cfe84df5351f8d488b69d653cf282859471"
+  },
+  "id": "20261120T011056420945Z-milestone-bd5f1d3b46",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M0",
+    "status": "complete"
+  },
+  "previous": [
+    "20261120T011045294229Z-change-183249806b"
+  ],
+  "recorded_at_utc": "2026-11-20T01:10:56.420945Z",
+  "schema": "a4-ledger/1",
+  "seal": "ee77b182a64f40a7f979be0011fec0194b6a5eb99b8cbae385f625dd741b8124",
+  "summary": "M0 complete: all 10 exit checks pass with evidence (acceptance report); the owner adopted the plan (ADR 0015, 0018, 0020, 0021) and gave the due date (ADR 0019)"
+}

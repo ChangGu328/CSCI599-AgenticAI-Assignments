@@ -6,10 +6,12 @@ an evaluation subsystem and five deliverables.
 
 ## Stage
 
-Planning (M0). This directory holds the planning package and the development
-ledger. No application code exists yet, so this README has no setup, run or
-deployment instructions and no Capability-to-Code Map; they are written with
-the application and are requirements `SRC-*` in the register.
+Planning (M0) is complete as of 2026-11-20; the risk spikes (M1) and the test
+world with its gold labels and oracles (M2) come next. This directory holds
+the planning package and the development ledger. No application code exists
+yet, so this README has no setup, run or deployment instructions and no
+Capability-to-Code Map; they are written with the application and are
+requirements `SRC-*` in the register.
 
 The owner accepted the application design on 2026-11-19 (decision record
 0015). Due: 2026-12-10 23:59 PT (decision record 0019). The plan and the

@@ -1,0 +1,182 @@
+{
+ "schema": "a4-acceptance/1",
+ "milestone": "M0",
+ "checks": [
+  {
+   "id": "T-OBJ-01",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m0-design-gate-review-20261120.json",
+     "sha256": "910b580e2c537eae08a4b6729477953ece0f964ff2fc39f1ee266c74771f5e89"
+    },
+    {
+     "path": "planning/evidence/m0-design-gate-20261119.md",
+     "sha256": "fb5765ceda9c71df1257119908d3361ccd811e6152ced92a554ec0451088c868"
+    },
+    {
+     "path": "planning/evidence/m0-design-gate-20261119.json",
+     "sha256": "38301dd0104576b5ac8d698c94919f3f80964f8881f75586d16b0dd494134cd3"
+    },
+    {
+     "path": "planning/evidence/m0-design-gate-addendum-20261120.md",
+     "sha256": "1bbf5434300bc24692cf65e591e7de7a5e1852a34882d2e994ba477bb7c53995"
+    },
+    {
+     "path": "planning/evidence/m0-assignment3-design-facts-20261119.json",
+     "sha256": "e7162bce1562060b9330aae9aaa3b8fd545f7551e0eae2c964ce41c52e6b024c"
+    }
+   ]
+  },
+  {
+   "id": "T-VID-15",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.json",
+     "sha256": "1da8ba55ae2a230ab159963ea183ad566f9ef7f84f6b319aba4877f8c1351c37"
+    },
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.py.txt",
+     "sha256": "a797136e7196fde611b9bae4705ab7f285d7fad5261fd9ef577b5f3002e65dfe"
+    },
+    {
+     "path": "planning/evidence/m0-design-gate-20261119.json",
+     "sha256": "38301dd0104576b5ac8d698c94919f3f80964f8881f75586d16b0dd494134cd3"
+    }
+   ]
+  },
+  {
+   "id": "T-LOG-09",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.json",
+     "sha256": "1da8ba55ae2a230ab159963ea183ad566f9ef7f84f6b319aba4877f8c1351c37"
+    },
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.py.txt",
+     "sha256": "a797136e7196fde611b9bae4705ab7f285d7fad5261fd9ef577b5f3002e65dfe"
+    },
+    {
+     "path": "planning/evidence/m0-ai-tool-inventory-20261119.json",
+     "sha256": "145292998f5131d84a0bc3b4773a7cffd902ef99e000157d1241fa86df46efb4"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-01",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.json",
+     "sha256": "1da8ba55ae2a230ab159963ea183ad566f9ef7f84f6b319aba4877f8c1351c37"
+    },
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.py.txt",
+     "sha256": "a797136e7196fde611b9bae4705ab7f285d7fad5261fd9ef577b5f3002e65dfe"
+    },
+    {
+     "path": "planning/evidence/m0-day-budget-20261120.json",
+     "sha256": "e1c78c24a7d9316119bfc895f4659703f35bc6e0e11fa497b1577914e2827da7"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-02",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.json",
+     "sha256": "1da8ba55ae2a230ab159963ea183ad566f9ef7f84f6b319aba4877f8c1351c37"
+    },
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.py.txt",
+     "sha256": "a797136e7196fde611b9bae4705ab7f285d7fad5261fd9ef577b5f3002e65dfe"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-03",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.json",
+     "sha256": "1da8ba55ae2a230ab159963ea183ad566f9ef7f84f6b319aba4877f8c1351c37"
+    },
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.py.txt",
+     "sha256": "a797136e7196fde611b9bae4705ab7f285d7fad5261fd9ef577b5f3002e65dfe"
+    },
+    {
+     "path": "planning/evidence/m0-academic-integrity-template-20261120.json",
+     "sha256": "1419e3991baf47b754f07836e941565d2121989e493d5fb87b693b01d3106cfa"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-04",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.json",
+     "sha256": "1da8ba55ae2a230ab159963ea183ad566f9ef7f84f6b319aba4877f8c1351c37"
+    },
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.py.txt",
+     "sha256": "a797136e7196fde611b9bae4705ab7f285d7fad5261fd9ef577b5f3002e65dfe"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-80",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.json",
+     "sha256": "1da8ba55ae2a230ab159963ea183ad566f9ef7f84f6b319aba4877f8c1351c37"
+    },
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.py.txt",
+     "sha256": "a797136e7196fde611b9bae4705ab7f285d7fad5261fd9ef577b5f3002e65dfe"
+    },
+    {
+     "path": "planning/evidence/m0-design-gate-20261119.json",
+     "sha256": "38301dd0104576b5ac8d698c94919f3f80964f8881f75586d16b0dd494134cd3"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-93",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.json",
+     "sha256": "1da8ba55ae2a230ab159963ea183ad566f9ef7f84f6b319aba4877f8c1351c37"
+    },
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.py.txt",
+     "sha256": "a797136e7196fde611b9bae4705ab7f285d7fad5261fd9ef577b5f3002e65dfe"
+    },
+    {
+     "path": "planning/evidence/m0-day-budget-20261120.json",
+     "sha256": "e1c78c24a7d9316119bfc895f4659703f35bc6e0e11fa497b1577914e2827da7"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-94",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.json",
+     "sha256": "1da8ba55ae2a230ab159963ea183ad566f9ef7f84f6b319aba4877f8c1351c37"
+    },
+    {
+     "path": "planning/evidence/m0-acceptance-checks-20261120c.py.txt",
+     "sha256": "a797136e7196fde611b9bae4705ab7f285d7fad5261fd9ef577b5f3002e65dfe"
+    }
+   ]
+  }
+ ]
+}
