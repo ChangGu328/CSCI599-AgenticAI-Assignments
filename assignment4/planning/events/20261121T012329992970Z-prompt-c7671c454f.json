@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-21T012312Z-owner-allows-agent-generated-db-passwords-and-gemini-spend-up-to-usd-3.md",
+      "sha256": "c8f47995bfce381dd6158f1f482f812da77700b3b68b21f8fae699e12ad7fadf"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "a4baee29f11b86d7f28b5c667d1b7248232e02a1"
+  },
+  "id": "20261121T012329992970Z-prompt-c7671c454f",
+  "kind": "prompt",
+  "previous": [
+    "20261121T004203612517Z-change-f076757f7e"
+  ],
+  "recorded_at_utc": "2026-11-21T01:23:29.992970Z",
+  "schema": "a4-ledger/1",
+  "seal": "1aba2617a8be460d7f9e51b53fc2767c27dc2c04a55809f09f59c8486d838e62",
+  "summary": "The owner lets the agent run the deploy step that generates the spike database passwords and approves Gemini spend up to USD 3"
+}

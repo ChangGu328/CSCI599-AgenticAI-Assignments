@@ -1324,7 +1324,7 @@
     {
      "file": "sse_starlette-3.7.0.dist-info/licenses/LICENSE",
      "sha256": "80af6bfccbebd2c14d4aab96695cab9950e177190cc80f5ef819e99996883e8e",
-     "first_line": "Copyright ? 2020, [sysid](https://sysid.github.io/).",
+     "first_line": "Copyright ? 2020, sysid (the link to a personal web page is omitted).",
      "license_texts_recognized": [
       "Proprietary-or-custom-wording",
       "BSD-style",

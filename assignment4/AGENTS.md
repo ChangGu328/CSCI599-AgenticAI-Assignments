@@ -486,14 +486,20 @@ uv lock --check
   the formatter and the type checker are configured in `pyproject.toml`. The
   workflow `Assignment 4 offline verification` still runs them through
   `uvx`, pinned to ruff 0.17.6 and mypy 2.4.1, the versions that the `dev`
-  group of `uv.lock` holds; run them the same way. A local run with another
-  version does not predict the workflow's result. `uv lock --check` verifies
-  that `uv.lock` matches `pyproject.toml` (check T-GATE-05); the workflow does
-  not run it yet, so run it before every commit that touches either file. The
-  lock admits only releases uploaded before the date in the `[tool.uv]` table;
-  moving that date is a reviewed change of its own (ADR 0032). A run that
-  serves as evidence is recorded with `workflow.py run`. Application tests are
-  added with the application and are listed here when they exist.
+  group of `uv.lock` holds; run them the same way. uvx does not read the
+  `[tool.uv]` table, so the environments it builds can hold newer
+  dependencies of these tools than the lock does (mypy's `librt`, for
+  example); the root change of ADR 0031 item 3 moves the workflow to the
+  locked environment. A local run with another version does not predict the
+  workflow's result. `uv lock --check` verifies that `uv.lock` matches
+  `pyproject.toml` (check T-GATE-05); the workflow does not run it yet, so run
+  it before every commit that touches either file. The lock admits only
+  releases uploaded before the dates in the `[tool.uv]` table: 2026-11-13 by
+  default, and a date of its own for each exact pin chosen on purpose whose
+  release falls inside that window (a2a-sdk and ruff). Moving or adding a date
+  is a reviewed change of its own (ADR 0032). A run that serves as evidence is
+  recorded with `workflow.py run`. Application tests are added with the
+  application and are listed here when they exist.
 - Ordinary tests never call a paid provider or the network. Live checks run
   only in the milestone that needs them, with bounded calls and a fresh
   evidence path.

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-record-corrections-20261121.md",
+      "sha256": "365edcbb2a09aa734106d03d75bbc5eb48fafa9c6024627d7ec84b18132b0186"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "a4baee29f11b86d7f28b5c667d1b7248232e02a1"
+  },
+  "id": "20261121T015150491780Z-note-cdf1690737",
+  "kind": "note",
+  "previous": [
+    "20261121T015025368878Z-note-b7fe9c08e0"
+  ],
+  "recorded_at_utc": "2026-11-21T01:51:50.491780Z",
+  "schema": "a4-ledger/1",
+  "seal": "1d6659e00f631cf45487ce3b318fbf801cb1986e73739766c52ec79199f2eabd",
+  "summary": "Second correction note: fixes the first note's false header and completes it, maps cherry-picked revisions, clarifies counts, ADR 0016 and uvx scope"
+}

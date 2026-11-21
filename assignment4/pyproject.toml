@@ -7,7 +7,8 @@
 # - dev: the linter and the type checker, at the versions that the workflow
 #   "Assignment 4 offline verification" pins. uv installs this group by default.
 # - spike: what the M1 risk spikes under spikes/ import. The spikes are not part
-#   of the application or of the submission archive (ADR 0016).
+#   of the application; whether spikes/ ships in the submission archive, which
+#   ADR 0016 does not name, is decided when the spike code is first committed.
 # - world: what M2's synthetic world, its invoice files and its database tests
 #   import (ADR 0031).
 #
