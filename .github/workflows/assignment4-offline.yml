@@ -2,28 +2,35 @@ name: Assignment 4 offline verification
 
 # Offline checks only (decision record 0009 under assignment4/planning/decisions).
 # The job holds no secret and calls no model provider and no cloud service. The
-# only network use is the package index and the release page of the pinned
-# secret scanner. It proves nothing about a deployed service: live checks run
-# locally in their milestones and store evidence (assignment4/AGENTS.md).
+# only network use is the package index, the release page of the pinned secret
+# scanner and the image registry of the database service. It proves nothing
+# about a deployed service: live checks run locally in their milestones and
+# store evidence (assignment4/AGENTS.md).
 #
-# The linter, the format check and the type check run once; the unit tests,
-# the repository check and the trace run twice, in the checkout and in a clean
-# export. The linter and the type checker are pinned here by version. When the
-# Assignment 4 lock file exists (milestone M1), this file changes to use the
-# locked environment, which is a root change of its own.
+# The linter, the format check, the type check and the unit tests run in the
+# locked environment that assignment4/uv.lock defines (decision records 0031
+# and 0032), so they use the versions the lock holds. A PostgreSQL service
+# container, pinned by digest, serves the tests that need a database. With
+# A4_REQUIRE_DATABASE and A4_REQUIRE_WORLD_PACKAGES set, such a test fails
+# instead of skipping when the database or a package of the world group is
+# missing. The unit tests, the repository check and the trace run in the
+# checkout and again in a clean export. In the export the unit tests first run
+# on the bare interpreter with the database and world variables cleared, so the
+# tests that need them must skip there.
 #
-# A change to this file alone does not start a run. Use workflow_dispatch on the
-# branch, or the next pull request that changes assignment4/.
+# A change to this file starts a run, as a change under assignment4/ does.
 
 on:
   pull_request:
     paths:
       - "assignment4/**"
+      - ".github/workflows/assignment4-offline.yml"
   push:
     branches:
       - main
     paths:
       - "assignment4/**"
+      - ".github/workflows/assignment4-offline.yml"
   workflow_dispatch:
 
 permissions:
@@ -38,15 +45,39 @@ jobs:
     name: Offline checks
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    services:
+      postgres:
+        # The image of decision record 0031, item 3, pinned by digest. It trusts every
+        # connection and has no password: only the job's runner can reach it, and the
+        # container is discarded with the job. The two unit-test runs in the locked
+        # environment use this one server,
+        # so each test that needs a database creates and drops its own, and every
+        # cluster-level object a test creates must be safe to create twice.
+        image: pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: a4_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d a4_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     env:
       PYTHONDONTWRITEBYTECODE: "1"
       # The tests that run the secret scanner fail instead of skipping.
       A4_REQUIRE_SECRET_SCANNER: "1"
+      # The tests that need the database or a package of the world group fail instead of skipping.
+      A4_TEST_DATABASE_URL: postgresql://postgres@localhost:5432/a4_test
+      A4_REQUIRE_DATABASE: "1"
+      A4_REQUIRE_WORLD_PACKAGES: "1"
       GITLEAKS_VERSION: "8.30.1"
       GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
-      RUFF_VERSION: "0.17.6"
-      MYPY_VERSION: "2.4.1"
       UV_VERSION: "0.12.18"
+      # uv uses the interpreter that actions/setup-python installs and never downloads one.
+      UV_PYTHON: "3.13"
+      UV_PYTHON_DOWNLOADS: never
     defaults:
       run:
         shell: bash
@@ -86,17 +117,27 @@ jobs:
       - name: Confirm the scanner version
         run: test "$(gitleaks version)" = "$GITLEAKS_VERSION"
 
+      - name: Check that the lock file matches the project file
+        run: uv lock --check
+
+      - name: Install the locked environment
+        # The default group dev (ruff and mypy) and the group world, at the versions uv.lock holds.
+        run: uv sync --locked --group world
+
+      - name: Check that the database service answers
+        run: uv run --no-sync python -c "import os, psycopg; psycopg.connect(os.environ['A4_TEST_DATABASE_URL'], connect_timeout=10).close()"
+
       - name: Lint
-        run: uvx "ruff@${RUFF_VERSION}" check .
+        run: uv run --no-sync ruff check .
 
       - name: Format check
-        run: uvx "ruff@${RUFF_VERSION}" format --check .
+        run: uv run --no-sync ruff format --check .
 
       - name: Type check
-        run: uvx "mypy@${MYPY_VERSION}"
+        run: uv run --no-sync mypy
 
       - name: Unit tests
-        run: python3 -m unittest discover -s tests -p "test_*.py"
+        run: uv run --no-sync python -m unittest discover -s tests -p "test_*.py"
 
       - name: Repository check
         run: python3 scripts/workflow.py check
@@ -129,7 +170,16 @@ jobs:
           mkdir -p "$export_dir"
           git -C "$GITHUB_WORKSPACE" archive --format=tar HEAD assignment4 | tar -x -C "$export_dir"
           cd "$export_dir/assignment4"
-          python3 -m unittest discover -s tests -p "test_*.py"
+          # First the documented test command on the bare interpreter, which holds only pip and
+          # uv: with every flag cleared that turns a missing package group or service into a
+          # failure, a test that needs a package or the database must skip there, as the
+          # assignment's README and AGENTS.md promise.
+          env -u A4_TEST_DATABASE_URL -u A4_REQUIRE_DATABASE -u A4_REQUIRE_WORLD_PACKAGES \
+            python3 -m unittest discover -s tests -p "test_*.py"
+          # Then the locked environment, kept outside the export so the export holds only tracked files.
+          export UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/a4-export-venv"
+          uv sync --locked --group world
+          uv run --no-sync python -m unittest discover -s tests -p "test_*.py"
           python3 scripts/workflow.py check
           python3 scripts/workflow.py trace
           gitleaks dir --config .gitleaks.toml --no-banner --redact=100 --ignore-gitleaks-allow --exit-code 1 .

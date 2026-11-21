@@ -36,11 +36,13 @@ spike = [
     "a2a-sdk[http-server,postgresql]==1.3.1",
     # A-8: identity tokens on the service edges; the requests transport fetches and verifies them.
     "google-auth[requests]",
-    # A-3: the Gemini API candidate (route 3 of ADR 0006).
+    # A-3: the Claude API candidates (route 4, preferred by the owner, ADR 0036), with the key passed explicitly.
+    "anthropic",
+    # A-3: the Gemini API candidates (route 3, the fallback, ADR 0036).
     "google-genai",
     # Probe clients, wire capture and the identity calls.
     "httpx",
-    # A-3: the HTTP client under openai and google-genai; the bake-off tests build its error objects.
+    # A-3: the HTTP client under anthropic and google-genai; the bake-off tests build its error objects.
     "httpx2",
     # A-3: validation of tool-call arguments and structured output against the draft tool schemas.
     "jsonschema",
@@ -48,8 +50,6 @@ spike = [
     "langgraph",
     # A-2 and A-4: the official PostgreSQL checkpointer and its setup.
     "langgraph-checkpoint-postgres",
-    # A-3: the NVIDIA NIM candidate (route 2 of ADR 0006) through its OpenAI-compatible endpoint.
-    "openai",
     # A-2 and A-4: PostgreSQL access, with the bundled client library and a connection pool.
     "psycopg[binary,pool]",
     # Typed spike records and tool schemas.

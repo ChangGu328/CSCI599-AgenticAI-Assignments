@@ -1,0 +1,54 @@
+{
+ "schema": "a4-license-review-delta/1",
+ "recorded_at_utc": "2026-11-21T04:05:50Z",
+ "milestone": "M1",
+ "branch": "a4/m1-lock-anthropic",
+ "base_revision": "a2bec1f3d22c296765983b16170e68453834d0a8",
+ "reviewer": "the coordinating agent of M1 (not the owner; not legal advice)",
+ "change": "The spike group swaps openai for anthropic, following the owner's decision on model routes relayed on 2026-11-21 (API keys only, no NVIDIA NIM, the Claude API preferred; ADR 0036 on the branch a4/m1-risk-spikes, which merges after this change). uv lock added anthropic 2.8.0 and docstring-parser 0.18.0, removed openai 3.50.0, and left every other package unchanged.",
+ "basis_files": [
+  {
+   "path": "pyproject.toml",
+   "sha256": "edcbadb257bac9d78d1321e35006902bee8d4fe2616a5b4c1ae2e9ab2969ce7e"
+  },
+  {
+   "path": "uv.lock",
+   "sha256": "c546f78aef33c64b5674fb22898d91f945a44fab3315c719a6a75cb70b109125"
+  }
+ ],
+ "cooling_window": "anthropic 2.8.0 was first uploaded on 2026-11-10T16:33:19Z, before the window's date of 2026-11-13; the [tool.uv] table is unchanged.",
+ "packages_added": [
+  {
+   "name": "anthropic",
+   "version": "2.8.0",
+   "role": "direct, group spike",
+   "license": "Apache-2.0",
+   "metadata": "License: Apache-2.0; classifier License :: OSI Approved :: Apache Software License",
+   "packaged_license_files": [
+    "anthropic-2.8.0.dist-info/licenses/LICENSE: the Apache License 2.0",
+    "anthropic-2.8.0.dist-info/licenses/LICENSE-MIT: states that the repository changed its license from MIT to Apache-2.0 and keeps the MIT text",
+    "anthropic/_vendor/httpx_aiohttp/LICENSE: a vendored module under a BSD-style notice, the same vendored module that the earlier review recorded under openai"
+   ],
+   "repository": "anthropics/anthropic-sdk-python at tag v2.8.0: LICENSE and LICENSE-MIT are byte-identical to the packaged files",
+   "three_places_agree": true
+  },
+  {
+   "name": "docstring-parser",
+   "version": "0.18.0",
+   "role": "transitive, required by anthropic",
+   "license": "MIT",
+   "metadata": "License: MIT; classifier License :: OSI Approved :: MIT License",
+   "packaged_license_files": [
+    "docstring_parser-0.18.0.dist-info/licenses/LICENSE.md: the MIT License"
+   ]
+  }
+ ],
+ "packages_removed": [
+  {
+   "name": "openai",
+   "version": "3.50.0"
+  }
+ ],
+ "verdict": "No license forbids the project's use. The review of every other locked package stands: planning/evidence/m1-dependency-licenses-20261121.json.",
+ "note": "ADR 0032, decision 2, lists openai among the spike group's packages; after this change the group holds anthropic instead, as ADR 0036 (item 5) records."
+}
