@@ -210,8 +210,8 @@ def new_record(spike: str, check_ids: Sequence[str]) -> dict[str, Any]:
 
 def service_summary(description: Mapping[str, Any]) -> dict[str, Any]:
     """The fields of a service description that the checks read, and nothing else: no creator,
-    no raw annotations. T-DEP-02 reads cpu_throttling, kept as gcloud wrote it: a true value, in
-    whatever letter case, means CPU only during requests."""
+    no raw annotations. cpu_throttling is kept as gcloud wrote it; check T-DEP-02 requires the
+    string "true" there (CPU only during requests) and fails every other value."""
     template = dig(description, "spec", "template") or {}
     annotations = dig(template, "metadata", "annotations") or {}
     service_annotations = dig(description, "metadata", "annotations") or {}

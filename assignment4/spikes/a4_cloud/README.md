@@ -6,16 +6,19 @@ one Cloud SQL instance, and the scripts that deploy, probe and remove them. It
 is not part of the application and stays out of the submission archive (ADR
 0034).
 
-Status: the deploy and a first A-4 probe ran on 2026-11-21; 7 of the 10
-conditions of the A-4 gate passed. The two findings of that run are fixed here
-and have not run live yet: the health endpoint moved from `/healthz`, which
-Cloud Run's front end answers itself, to `/health` (see
-[Health endpoint](#health-endpoint)), and desk's rights check now tries a
-connection as `desk_rw` to every database on which it holds CONNECT instead of
-taking the privilege as a stand-in (see
-[cloudspike/db_roles/README.md](cloudspike/db_roles/README.md)). Every script
-prints its commands by default and acts only with `--live`. The live runs, in
-this order, are the coordinator's: deploy, A-4, A-1, A-8, teardown.
+Status: the live runs took place on 2026-11-21. The first A-4 probe (04:00:39Z
+to 04:21:07Z) passed 7 of the 10 conditions of the A-4 gate. Commit 892c584
+then moved the health endpoint from `/healthz`, which Cloud Run's front end
+answers itself, to `/health` (see [Health endpoint](#health-endpoint)), and
+changed the DDL-right condition to measure `desk_rw`'s connections (see
+[cloudspike/db_roles/README.md](cloudspike/db_roles/README.md)). After the
+redeploy, the A-4 rerun (05:21:41Z to 05:42:08Z) passed all 10 conditions, A-1
+passed 7 of its 7 and A-8 3 of its 3, and the teardown ran from 05:45:10Z to
+05:47:33Z. The records are kept under `planning/evidence/`. The decision on
+what the DDL-right condition counts is a separate decision record. The deploy,
+probe and teardown scripts print their commands by default and act only with
+`--live`; the live runs are the coordinator's, in the order deploy, A-4, A-1,
+A-8, teardown. `run_order.py` reads local files only.
 
 | Spike | Assumption | Check | README |
 | --- | --- | --- | --- |
@@ -37,6 +40,7 @@ this order, are the coordinator's: deploy, A-4, A-1, A-8, teardown.
 | `cloudspike/a2a_link/` | Spike A-1: the A2A server (gate), the client scenarios (desk), the wire capture, the probe |
 | `cloudspike/edge_identity/` | Spike A-8: the edge calls, the scheduler stand-in job, the probe |
 | `cloudspike/probing.py`, `probe.py`, `evidence.py` | What the three probes share, their command line, and the writer of result files |
+| `run_order.py`, `cloudspike/run_order.py` | Check T-DEP-02: compares the ledger's run events with the A-4, A-1 and A-8 records and writes the comparison (local files only) |
 | `tests/` | Offline unit tests |
 
 ## Resources and cost
@@ -97,6 +101,39 @@ before A-1 and A-8). Give every `--out` and `--record` a new path; the scripts
 refuse to overwrite a file. The deploy runs its commands in the assignment
 directory and names local paths relative to it (`spikes/a4_cloud/build/image`),
 so no absolute local path enters a command, a printed plan or a record.
+
+After the live runs, this command writes the comparison of check T-DEP-02. It
+reads local files only and needs no `--live`:
+
+```sh
+uv run --locked --no-sync python spikes/a4_cloud/run_order.py \
+  --a4 planning/evidence/m1-a4-result-rerun-20261121.json \
+  --a4-first planning/evidence/m1-a4-result-first-run-20261121.json \
+  --a1 planning/evidence/m1-a1-result-20261121.json \
+  --a8 planning/evidence/m1-a8-result-20261121.json \
+  --out COMPARISON.json
+```
+
+It reads every event under `planning/events/` (`--events-dir`) and matches each
+record to the one run event of its spike (label exactly `m1-a4-probe` or
+`m1-a4-probe-2`, `m1-a1-probe`, `m1-a8-probe`; a near miss such as
+`m1-a1-probe-2` is ignored) whose window, widened by two seconds on each side
+because the records keep whole seconds, holds the record's start and finish;
+both ends of the widened window count. The `--a4` record must be the passing
+A-4 record: its `gate.passed` is true and the run event matched to it exited
+with status 0. Exit status:
+
+- 0: the four conditions pass;
+- 3: a condition fails;
+- 1: an input cannot be read or is ambiguous (a record that matches no run
+  event or more than one, an `--a4` record that is not the passing A-4 record,
+  a walk of previous links that meets an id the ledger lacks), and nothing is
+  written; a failed write of the comparison also exits with 1;
+- 2: a usage error, which argparse reports, such as an `--out` file that
+  exists or a `--recorded-at` that is not a UTC timestamp; nothing is written.
+
+`--recorded-at` sets the time written in the file (default: now), so that a
+second run on the same inputs writes the same bytes.
 
 The deploy first reads the project number (read only), so that its record can
 redact it, and stops before any step when it cannot. It then runs the free and

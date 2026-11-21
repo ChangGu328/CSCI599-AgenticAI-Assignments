@@ -27,27 +27,33 @@ The probe states each condition exactly as it measures it:
   on any database that accepts its connection and no CREATE right on any schema
   of the spike database, has no role attribute and is not a member of
   `cloudsqlsuperuser`, and its CREATE TABLE, CREATE TEMPORARY TABLE and CREATE
-  SCHEMA attempts in the spike database are refused with 42501. Which
-  databases accept its connection is measured, not taken from the CONNECT
-  privilege: desk connects as `desk_rw` to every database on which it holds
-  CONNECT and closes the connection at once, creating nothing. Every such
-  database needs a recorded attempt, and the connection to the spike database
-  must be accepted, which shows that the attempts themselves work. A database
-  refuses `desk_rw` only where the server refused the attempt with SQLSTATE
-  class 28 (invalid authorization specification, such as a `pg_hba.conf` rule)
-  or 42501, or where `desk_rw` holds no CONNECT and no attempt was recorded
-  (PostgreSQL refuses that connection when it starts, so desk does not try it;
-  a recorded attempt decides over the privilege). The CREATE and TEMPORARY
-  rights on every other database count, also where the attempt failed for
-  another reason (too many connections, say), got no answer or is missing.
-  For each database the record keeps the privileges next to the outcome of the
-  connection (accepted, or refused with the SQLSTATE, the message and the
-  detail) and whether its rights count, with what the migration left to
-  `PUBLIC` on each database. The first live run (2026-11-21) failed this
-  condition only on Cloud SQL's own database `cloudsqladmin`, where `desk_rw`
-  keeps CONNECT and TEMPORARY through `PUBLIC` (Google's role owns it, and the
-  migration role cannot revoke them), because the check then took the CONNECT
-  privilege as a stand-in for an accepted connection.
+  SCHEMA attempts in the spike database are refused with 42501. The rights are
+  read on every database whose catalog flag `datallowconn` is true. Which of
+  them accept `desk_rw`'s connection is measured: desk connects as `desk_rw` to
+  every database on which it holds CONNECT and closes the connection at once,
+  creating nothing. A database refuses `desk_rw` only where the server refused
+  that attempt with SQLSTATE class 28 (invalid authorization specification,
+  such as a `pg_hba.conf` rule) or 42501, or where `desk_rw` holds no CONNECT
+  and no attempt was recorded (PostgreSQL refuses that connection when it
+  starts, so desk does not try it; a recorded attempt decides over the
+  privilege). The CREATE and TEMPORARY rights on every other database count,
+  also where the attempt failed for another reason (too many connections, say)
+  or got no answer. The connection to the spike database, the one desk's pool
+  uses, must be accepted, which shows that the attempts themselves work, and
+  every database on which `desk_rw` holds CONNECT (or whose CONNECT answer is
+  missing) needs a recorded attempt. For each database the record keeps the
+  privileges next to the outcome of the connection (accepted, or refused with
+  the SQLSTATE, the message and the detail) and whether its rights count, with
+  what the migration left to `PUBLIC` on each database. The first live run
+  (2026-11-21) failed this condition only on Cloud SQL's own database
+  `cloudsqladmin`, where `desk_rw` keeps CONNECT and TEMPORARY through `PUBLIC`
+  (Cloud SQL keeps that database for its own administration; the migration's
+  REVOKE there reported success, and `PUBLIC` still held both rights). The
+  check of that run (commit 388320c) selected the databases by `datallowconn`
+  alone (`cloudsqladmin`, `postgres`, `spike` and `template1`; `template0` has
+  the flag false) and counted CREATE and TEMPORARY on every one of them,
+  whatever `desk_rw`'s own CONNECT privilege; CONNECT only fed the
+  informational list `databases_it_can_connect_to`.
 - `cold-start-measured-<service>`, one per service: the service's own container
   answered `GET /health` (the `x-spike-service` header and the health
   endpoint's own fields), its process started during that request and it had

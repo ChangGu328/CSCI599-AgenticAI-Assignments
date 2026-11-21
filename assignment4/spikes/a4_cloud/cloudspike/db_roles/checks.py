@@ -5,10 +5,10 @@ transaction that is always rolled back, so the checks leave no rows behind. The 
 every database that allows connections (CONNECT, CREATE, TEMPORARY) and for every schema of the
 spike database (CREATE, USAGE). desk also tries a connection as desk_rw to every such database on
 which it holds CONNECT and closes it at once, so that the record shows which databases accept its
-connection instead of inferring it from the privilege. The connection census goes through the
-census function of the migration, never through pg_stat_activity as the service role, which would
-hide the type of other roles' sessions. The functions take a small Session interface and a
-connection callable, so that they are tested offline with fakes.
+connection. The connection census goes through the census function of the migration, never
+through pg_stat_activity as the service role, which would hide the type of other roles' sessions.
+The functions take a small Session interface and a connection callable, so that they are tested
+offline with fakes.
 """
 
 from __future__ import annotations
