@@ -34,6 +34,7 @@ over A2A is a gated fifth feature. All data is synthetic.
 | `AGENTS.md` | Rules for anyone, human or agent, who changes this directory |
 | `planning/` | Plan, requirement register, milestones, decisions, prompts, ledger, evidence |
 | `scripts/workflow.py` | Development ledger: status, check, trace, record, milestone, run |
+| `spikes/` | The M1 risk spikes: throwaway experiments, not part of the application and kept out of the submission archive (decision record 0034) |
 | `tests/` | Tests of the ledger and of this directory's records |
 | `pyproject.toml` | Project metadata, dependency groups, and linter, formatter and type-checker settings |
 | `uv.lock` | The exact version of every package in the dependency groups, for every platform |
