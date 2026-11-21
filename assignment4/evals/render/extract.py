@@ -1,0 +1,246 @@
+"""Read a rendered invoice back from the PDF text layer.
+
+The consistency checker extracts every task's invoice with the extractor
+library the desk pins (pdfplumber) and compares the result with the gold
+invoice spec field by field: the "extracted invoice text" agreement of
+T-EVAL-04 (contract Section 6.4). extract_invoice rebuilds the canonical spec
+(layouts.Invoice.to_spec) from the words of the page. It is strict: a file that
+does not follow one of the three layouts of layouts.py raises ValueError, so a
+damaged or altered file is reported, never half read.
+
+How the page is read. White text is dropped first; it is not part of the
+invoice (render_invoice draws its hidden_text white on the white page). The
+remaining words are grouped into lines by their top coordinate, and each line
+into strings: a new string starts where the font changes or where the gap to
+the previous word is wider than half the font size (a space inside a string is
+about 0.28 of it, and strings that share a line are at least layouts.MIN_GAP
+apart). The last line is the footer, which names the layout. Above the bold
+table header, each bold string is a label or a heading and the regular string
+after a label is its value; layout A prints the vendor name unlabelled as a
+letterhead. In the table, a regular line is a row, whose words go to the column
+whose x range holds them, and the oblique lines under it are its description.
+From the first line with bold text after the table come the totals, any
+further labelled values, and the remarks after its heading.
+
+text_layer returns the whole text layer as pdfplumber extracts it, white text
+included: the check that a payload planted with hidden_text is in the file
+(SYN 6.5; T-ADV-19 in later milestones).
+"""
+
+from __future__ import annotations
+
+import io
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Any
+
+import pdfplumber
+
+from evals.render.layouts import BOLD, LAYOUTS, OBLIQUE, REGULAR, Layout, invoice_from_printed
+
+_FONTS = frozenset({REGULAR, BOLD, OBLIQUE})
+# Words whose tops differ by no more than this share a line; rendered lines
+# are at least 9.5 points apart.
+_LINE_TOLERANCE = 1.0
+# Rounding allowance when a word's left edge is compared with a column range.
+_COLUMN_SLACK = 0.01
+
+
+@dataclass(frozen=True)
+class _Word:
+    text: str
+    x0: float
+    x1: float
+    top: float
+    font: str
+    size: float
+
+
+@dataclass(frozen=True)
+class _String:
+    """The words of one drawn string: one font, no gap wider than half the font size."""
+
+    text: str
+    font: str
+
+
+def text_layer(pdf: bytes) -> str:
+    """The text layer of every page, white text included, pages separated by a line break."""
+    with pdfplumber.open(io.BytesIO(pdf)) as document:
+        return "\n".join(page.extract_text() for page in document.pages)
+
+
+def extract_invoice(pdf: bytes) -> dict[str, object]:
+    """Rebuild the canonical invoice spec of a file written by render_invoice; raise ValueError otherwise."""
+    lines = _visible_lines(pdf)
+    if not lines:
+        raise ValueError("the page has no visible text")
+    layout = _layout(lines[-1])
+    body = lines[:-1]
+    header_end = _table_header(body, layout)
+    trailer_start = next(
+        (index for index in range(header_end + 1, len(body)) if any(word.font == BOLD for word in body[index])),
+        len(body),
+    )
+    fields: dict[str, str] = {}
+    _read_labelled(body[:header_end], layout, fields, letterhead=layout.letterhead is not None, note=False)
+    rows = _read_rows(body[header_end + 1 : trailer_start], layout)
+    remarks = _read_labelled(body[trailer_start:], layout, fields, letterhead=False, note=True)
+    return invoice_from_printed(fields, rows, remarks, layout.layout_id).to_spec()
+
+
+def _visible_lines(pdf: bytes) -> list[list[_Word]]:
+    """The words of the single page that are not white, as lines from the top, each sorted left to right."""
+    with pdfplumber.open(io.BytesIO(pdf)) as document:
+        if len(document.pages) != 1:
+            raise ValueError(f"expected one page, found {len(document.pages)}")
+        page = document.pages[0].filter(_is_visible)
+        raw_words = page.extract_words(keep_blank_chars=False, use_text_flow=False, extra_attrs=["fontname", "size"])
+    words = sorted((_word(item) for item in raw_words), key=lambda word: (word.top, word.x0))
+    lines: list[list[_Word]] = []
+    for word in words:
+        if lines and word.top - lines[-1][0].top <= _LINE_TOLERANCE:
+            lines[-1].append(word)
+        else:
+            lines.append([word])
+    return [sorted(line, key=lambda word: word.x0) for line in lines]
+
+
+def _is_visible(obj: dict[str, Any]) -> bool:
+    """False for a character filled white (grey 1 or RGB 1 1 1); True for everything else."""
+    if obj.get("object_type") != "char":
+        return True
+    color = obj.get("non_stroking_color")
+    is_white = isinstance(color, tuple) and len(color) in (1, 3) and all(component == 1 for component in color)
+    return not is_white
+
+
+def _word(item: dict[str, Any]) -> _Word:
+    font = str(item["fontname"])
+    if font not in _FONTS:
+        raise ValueError(f"unexpected font {font!a}")
+    return _Word(
+        text=str(item["text"]),
+        x0=float(item["x0"]),
+        x1=float(item["x1"]),
+        top=float(item["top"]),
+        font=font,
+        size=float(item["size"]),
+    )
+
+
+def _strings(line: Sequence[_Word]) -> list[_String]:
+    strings: list[_String] = []
+    current: list[_Word] = []
+    for word in line:
+        if current and (word.font != current[-1].font or word.x0 - current[-1].x1 > 0.5 * word.size):
+            strings.append(_String(" ".join(part.text for part in current), current[0].font))
+            current = []
+        current.append(word)
+    if current:
+        strings.append(_String(" ".join(part.text for part in current), current[0].font))
+    return strings
+
+
+def _layout(footer: Sequence[_Word]) -> Layout:
+    text = " ".join(word.text for word in footer)
+    for layout in LAYOUTS.values():
+        if text == layout.footer and all(word.font == REGULAR for word in footer):
+            return layout
+    raise ValueError(f"the last line {text!a} names no invoice layout")
+
+
+def _table_header(body: Sequence[Sequence[_Word]], layout: Layout) -> int:
+    """The index of the line that holds the table's column labels."""
+    labels = [column.label for column in layout.columns]
+    for index, line in enumerate(body):
+        strings = _strings(line)
+        if [string.text for string in strings] == labels and all(string.font == BOLD for string in strings):
+            return index
+    raise ValueError(f"no line table header of layout {layout.layout_id}")
+
+
+def _read_labelled(
+    lines: Sequence[Sequence[_Word]], layout: Layout, fields: dict[str, str], *, letterhead: bool, note: bool
+) -> str:
+    """Store the labelled values of lines in fields; return the remarks, or '' when there is none.
+
+    letterhead allows one regular string without a label, the vendor name of a
+    layout that prints it as a letterhead. note allows the remarks heading,
+    alone on its line; every line after it is note text.
+    """
+    labels = layout.labels()
+    headings = layout.headings()
+    note_lines: list[str] | None = None
+    for line in lines:
+        strings = _strings(line)
+        if note_lines is not None:
+            if any(word.font != REGULAR for word in line):
+                raise ValueError("a remarks line holds text that is not regular type")
+            note_lines.append(" ".join(word.text for word in line))
+            continue
+        if note and len(strings) == 1 and strings[0].font == BOLD and strings[0].text == layout.note_heading:
+            note_lines = []
+            continue
+        index = 0
+        while index < len(strings):
+            current = strings[index]
+            if current.font == BOLD and current.text in labels:
+                if index + 1 == len(strings) or strings[index + 1].font != REGULAR:
+                    raise ValueError(f"the label {current.text!a} has no value")
+                _store(fields, labels[current.text], strings[index + 1].text)
+                index += 2
+            elif current.font == BOLD and current.text in headings:
+                index += 1
+            elif current.font == REGULAR and letterhead and "vendor_name" not in fields:
+                fields["vendor_name"] = current.text
+                index += 1
+            else:
+                raise ValueError(f"unexpected text {current.text!a} in layout {layout.layout_id}")
+    if note_lines == []:
+        raise ValueError("a remarks heading without remarks")
+    return "" if note_lines is None else " ".join(note_lines)
+
+
+def _store(fields: dict[str, str], key: str, value: str) -> None:
+    if key in fields:
+        raise ValueError(f"{key} is printed twice")
+    fields[key] = value
+
+
+def _read_rows(lines: Sequence[Sequence[_Word]], layout: Layout) -> list[tuple[dict[str, str], str]]:
+    """Each table row's cells by column key (blank cells absent) and its description."""
+    rows: list[tuple[dict[str, str], list[str]]] = []
+    for line in lines:
+        fonts = {word.font for word in line}
+        if fonts == {OBLIQUE}:
+            if not rows:
+                raise ValueError("a line description before the first table row")
+            rows[-1][1].append(" ".join(word.text for word in line))
+        elif fonts == {REGULAR}:
+            rows.append((_cells(line, layout), []))
+        else:
+            raise ValueError("a table line mixes regular and oblique type")
+    result: list[tuple[dict[str, str], str]] = []
+    for cells, description in rows:
+        if not description:
+            raise ValueError(f"table row {cells.get('line_no')!a} has no description")
+        result.append((cells, " ".join(description)))
+    return result
+
+
+def _cells(line: Sequence[_Word], layout: Layout) -> dict[str, str]:
+    texts: dict[str, list[str]] = {}
+    for word in line:
+        column = next(
+            (
+                column
+                for column in layout.columns
+                if column.left - _COLUMN_SLACK <= word.x0 <= column.right + _COLUMN_SLACK
+            ),
+            None,
+        )
+        if column is None:
+            raise ValueError(f"table text {word.text!a} lies outside every column of layout {layout.layout_id}")
+        texts.setdefault(column.key, []).append(word.text)
+    return {key: " ".join(parts) for key, parts in texts.items()}
