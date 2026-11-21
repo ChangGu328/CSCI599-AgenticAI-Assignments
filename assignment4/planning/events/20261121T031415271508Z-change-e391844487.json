@@ -1,0 +1,54 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-test-set-specification-draft-v4-20261121.md",
+      "sha256": "b41c70b595cb54e9289265e8b36e7f298d2380e1f8e1e60461f66e15e9dc2292"
+    },
+    {
+      "path": "planning/evidence/m2-test-set-specification-drafting-record-v4-20261121.json",
+      "sha256": "e865577937b61dd05c2ea8031c5e6618d3ded2cdd42aca3fed0f0c7d5c99945f"
+    },
+    {
+      "path": "planning/evidence/m2-test-set-specification-draft-v3-20261121.md",
+      "sha256": "046368d5b01a2cec96d43331e55c6698362d0a8d5298f3328d883cc4a5b7027d"
+    },
+    {
+      "path": "planning/evidence/m2-test-set-specification-drafting-record-v3-20261121.json",
+      "sha256": "7a5c167faee8ff8716e60a25a4b0b900fa852db87a8427a2c37e822da6caf55a"
+    },
+    {
+      "path": "planning/evidence/m2-test-set-specification-draft-v2-20261120.md",
+      "sha256": "c588656c78048b413b5082112568caef2d14c8d3a01195ab399ffd71f1524000"
+    },
+    {
+      "path": "planning/evidence/m2-test-set-specification-drafting-record-v2-20261120.json",
+      "sha256": "291b8a1269de22468416af89162c7336a74755e6cdeafa1ebd253f9139e2f773"
+    },
+    {
+      "path": "planning/evidence/m2-test-set-specification-draft-20261120.md",
+      "sha256": "3c123ff14c46016a1b5c56f923b33a19d7e5b6c1a6c89e2814e9b620e6218861"
+    },
+    {
+      "path": "planning/evidence/m2-test-set-specification-drafting-record-20261120.json",
+      "sha256": "c04a9e94c7db6f58a6454d52876b57ac591a420b5d06a9a8a23d88ede9b5f3ad"
+    },
+    {
+      "path": "planning/evidence/m2-test-set-specification-checks-20261121.json",
+      "sha256": "3225e5116fae4f8cf361a1d518a2451119ccd79d1ce2786aa2514e6ebd5d6e15"
+    }
+  ],
+  "git": {
+    "branch": "a4/m2-world-and-oracles",
+    "dirty": true,
+    "revision": "b2993416d0bff7596d2c9f4ee55f3e96b9da4e69"
+  },
+  "id": "20261121T031415271508Z-change-e391844487",
+  "kind": "change",
+  "previous": [
+    "20261121T031415163938Z-decision-1afb7af635"
+  ],
+  "recorded_at_utc": "2026-11-21T03:14:15.271508Z",
+  "schema": "a4-ledger/1",
+  "seal": "ad55f343b8c60cbe282a01a7105697776bda5395e2ede5193a835018c867e416",
+  "summary": "T-GATE-50: the hash of the test-set specification draft version 4 (b41c70b5), written by an author that saw no agent code, recorded with its drafting record, the three earlier versions and their records and the check summary, before any commit adds code under src/"
+}

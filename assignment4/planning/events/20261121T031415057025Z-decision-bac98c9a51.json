@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0041-test-set-specification-draft-and-its-decisions.md",
+      "sha256": "d40b523c29ae3bd005960152ad55bd65170114709659d494d21ca45c9a7223de"
+    }
+  ],
+  "git": {
+    "branch": "a4/m2-world-and-oracles",
+    "dirty": true,
+    "revision": "b2993416d0bff7596d2c9f4ee55f3e96b9da4e69"
+  },
+  "id": "20261121T031415057025Z-decision-bac98c9a51",
+  "kind": "decision",
+  "previous": [
+    "20261120T223433789029Z-prompt-60a513c34b"
+  ],
+  "recorded_at_utc": "2026-11-21T03:14:15.057025Z",
+  "schema": "a4-ledger/1",
+  "seal": "e27f3cd8116bce644d8040d7964927e8119974259103d40b114f39aa0e8d3c39",
+  "summary": "ADR 0041: the test-set specification draft of M2 is version 4, and its decisions P01 to P56 are adopted as agent decisions the owner may change by a new version before agent code exists"
+}

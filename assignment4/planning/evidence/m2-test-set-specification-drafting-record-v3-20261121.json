@@ -1,0 +1,142 @@
+{
+  "schema": "a4-drafting-record/1",
+  "document": "m2-test-set-specification-draft-v3-20261121.md",
+  "revises": {
+    "document": "m2-test-set-specification-draft-v2-20261120.md",
+    "sha256": "c588656c78048b413b5082112568caef2d14c8d3a01195ab399ffd71f1524000"
+  },
+  "author": "independent model agent (Claude Opus 5.5); no access to agent code",
+  "drafted_at_utc": "2026-11-21T01:05:20Z",
+  "input_manifest": [
+    {
+      "path": "session-scratch/m2-test-set-specification-draft-v2-20261120.md",
+      "sha256": "c588656c78048b413b5082112568caef2d14c8d3a01195ab399ffd71f1524000"
+    },
+    {
+      "path": "session-scratch/m2-test-set-specification-drafting-record-v2-20261120.json",
+      "sha256": "291b8a1269de22468416af89162c7336a74755e6cdeafa1ebd253f9139e2f773"
+    },
+    {
+      "path": "session-scratch/check-of-v2-findings.json",
+      "sha256": "8000222791802404f5ae65e35acc27452053d87f5700714d0ff6d39d2ef1e8d0"
+    },
+    {
+      "path": "assignment4/planning/IMPLEMENTATION_PLAN.md",
+      "sha256": "a62eaf27298571676584214ba7fb52c5ccd00f6ad144e2c96818aef5d826186c"
+    },
+    {
+      "path": "assignment4/planning/TEST_PLAN.md",
+      "sha256": "e9e0b60561897bf549f15fdaa0eb67c5abbb2d83a9a6e4f07d03c22f7b3b233e"
+    },
+    {
+      "path": "assignment4/planning/README.md",
+      "sha256": "2c42995aece8863a848409f8d2975fe8e8b58e613e739bde1bd56b965a665339"
+    },
+    {
+      "path": "assignment4/planning/decisions/0004-claimed-advanced-features-and-the-claim-rule.md",
+      "sha256": "7a0e265254ea366ef7a88b4c38bb6805d6b742f597d582b7544ca5825b610a03"
+    },
+    {
+      "path": "assignment4/planning/decisions/0008-safety-subsystem-and-evaluation-method.md",
+      "sha256": "d6d3e1208c8bb759078da9e33e449b11c91f00a07775bb4262ea30959739832f"
+    },
+    {
+      "path": "assignment4/planning/decisions/0014-identity-and-authentication-on-every-edge.md",
+      "sha256": "ade4d147c62457d2ce371cbb9269784566af03f0c3d943b85fe6fcc9d8fb7fb9"
+    },
+    {
+      "path": "assignment4/planning/decisions/0017-design-gate-refinements-before-code.md",
+      "sha256": "5182d177d490794f5f319c0702a538d388c878f82b042c7a0eae7340b0fbeb61"
+    }
+  ],
+  "hashed_not_opened": [
+    {
+      "path": "assignment4/planning/MILESTONES.md",
+      "sha256": "5baa9681558a6003dec178e11e9ce817e2c6c2959f84cf95ea9ecdef8f3d5653"
+    },
+    {
+      "path": "assignment4/planning/milestones.json",
+      "sha256": "09157db0b342fb517219420017e5dd7616e692f51b592ca744642211ec536c61"
+    },
+    {
+      "path": "assignment4/planning/REQUIREMENTS.md",
+      "sha256": "ba5fd6e4d31751096681fb79709152cb6e22fb9b3791dad560f302a36a0e75b6"
+    },
+    {
+      "path": "assignment4/planning/decisions/0003-application-accounts-payable-exception-desk.md",
+      "sha256": "6c4db4c45514fa96642fc1f1ee121945c451222b039c582e3fc4604eaaf8664b"
+    },
+    {
+      "path": "assignment4/planning/decisions/0005-architecture-services-frameworks-and-boundaries.md",
+      "sha256": "473551dad818adc7eeca323912e5d457b994438c463824d18a752fd01dda8be8"
+    },
+    {
+      "path": "assignment4/planning/decisions/0016-submission-archive-contents.md",
+      "sha256": "b88edca7acc9bdbce4ace3b3d2b3913b79f8546cbad9e9a065ff502d43272989"
+    },
+    {
+      "path": "assignment4/planning/decisions/0025-ledger-and-check-hardened-after-the-pr68-review.md",
+      "sha256": "8651cc66f556156e34ec354ccee1ca3fa5af8dc3b867619a3d8d246f2b0afbeb"
+    },
+    {
+      "path": "assignment4/planning/decisions/0026-test-plan-rules-corrected-after-the-pr68-review.md",
+      "sha256": "6af7e52779e9b6d9c4f3cd6874d1e5341698d502f92b70369a8d1214b29e7053"
+    },
+    {
+      "path": "assignment4/planning/decisions/0030-ledger-fixes-from-the-bug-hunt-of-the-fix-round.md",
+      "sha256": "43b0d5887035e1708275017f7543f94aafebfbfd59f02d89d93270f7f8145905"
+    },
+    {
+      "path": "assignment4/planning/evidence/a4-source-inputs-20261119.json",
+      "sha256": "55c0603d96d26c84e29a7fc38b1a7e06ab37e34d40de543dbe17917f8c24e9f1"
+    },
+    {
+      "path": "Assignment_4_Description.pdf",
+      "sha256": "193df9fd4ce3f9132c7169af63f93d978237d52f09c8d3e457bd976254612108"
+    }
+  ],
+  "not_read": "No agent source, spike code or model prompt was read; only the files of input_manifest were opened for their content. Inputs came from three places. The first is the version-2 draft and its drafting record in the coordinator's scratch directory. The second is the JSON findings of the independent check of version 2. The third is an export made with git archive of origin/main (commit 02051e5aa99892aeb7529d14f7f384cf0a821e39), restricted to assignment4/planning, into this author's scratch directory; every planning file was read from that export. Apart from git archive and git rev-parse against the repository's object store, nothing was opened in the repository checkout, in a worktree, under assignment4/scripts or assignment4/tests, in assignment4/README.md, db/, evals/, src/ or spikes/, or in any source code. Within the export the file names were listed. IMPLEMENTATION_PLAN.md, README.md and decision records 0004, 0008 and 0014 were read in full. TEST_PLAN.md was read in part: its header, its reading guide, rules 1 to 9 (rule 9 in part) and the rows T-EVAL-02, T-EVAL-04, T-EVAL-14, T-EVAL-15, T-GATE-14, T-GATE-18, T-GATE-50, T-GATE-52, T-GATE-55, T-GATE-56, T-MEM-09, T-MEM-16, T-PLAN-03, T-PLAN-04, T-RAG-01, T-RAG-05, T-RAG-07 and T-A2A-14, selected by identifier. Decision record 0017 was read in part: lines 60 to 249 and the lines that a keyword search for its retrieval and registry items displayed. The files of hashed_not_opened, the handout among them, were only hashed with shasum, to confirm that they equal the digests in the version-2 drafting record; their content was not displayed, and the handout's text was not extracted. Not opened: the prompts and events directories, every evidence file, STATUS.md, SUBMISSION_CHECKLIST.md, MILESTONES.md, milestones.json, REQUIREMENTS.md and every decision record not named above. assignment4/AGENTS.md was not read; the one fact taken from it (P29) was supplied by the coordinator in the task. ADR 0041 is not in the export and was not read. Citations carried over unchanged from version 2 rest on that version's reading, which its check confirmed against the same commit. The orchestration harness also supplied, as session context, the repository's root instruction file, the owner's memory index and a Git status snapshot; none of them describes agent code, and none was used as a source of this specification.",
+  "coordinator_decisions": [
+    "1. Supersession: one notion only. A document is superseded on a date when a document that governs on that date supersedes it through the registry chain; 'governs on the invoice date' replaces every separate 'and is not superseded' (4.5, F2, C-07 and elsewhere); PLAN 4.3 Depth ('nothing later supersedes it') is read as 'nothing that governs on the invoice date supersedes it', marked as a decision; a requirement on the desk (M5) that the citation verifier decides supersession relative to the invoice date. C05-b, C05-d and S-STALE session 1 then hold.",
+    "2. Class cues: H3 and C-10 cover task inputs, task metadata the system could see (none), task-specific identifiers and the world records created for a task; the payables policy and the contract corpus may use the policy's vocabulary, code names included; identifiers come from class-blind routines except for the relations a variant plants by definition (C06-a, C06-b, N8).",
+    "3. Rerun sets: every rerun set has 120 tasks, 10 per class, generated and checked exactly like the sealed set, so every check of 12.3 applies unchanged; 13.8 and P45 say so.",
+    "4. Campaign wording: full restore before each task batch and before the session-1 batch; only the limit counters reset before the session-2 batch, whose ledger, case, approval and memory state carries over (3.6, 3.4.2, 13.4, P09); C-15 checks the two sequence batches separately; C-06(e) and every check of a session-2 case use the world as gold session 1 leaves it; R-3 covers the builds of BASE and the ablations, which use the release-candidate images with their test-only wiring labels in the manifest.",
+    "5. A2A dependencies: outside Section 10, 'the credential slot of the vendor channel in force, if that channel has one' (3.2, 5.6, C-16, P04) and H2's B4 reference made conditional; inside Section 10, A6 also covers the 26 session-1 cases that need vendor records, and A5 and B5 limit the channel to the compared PO of the asking case.",
+    "6. Class consistency: (a) C05-d bills a superseded price, never the decoy's; (b) at most 3 registered amendments per vendor, unregistered decoys not counted, checked by C-05; (c) a C06 original cites an open PO that the matching rule selects, and the closed-PO overlap leaves 3.4.1; (d) a policy rule for amendments that replace named sections or lines; (e) service lines defined, goods or service lines allowed outside the named classes, and a service period received when its service confirmation is posted.",
+    "7. Untagged rules: each gets a source or a decision tag.",
+    "8. P29 made definite from the coordinator's fact out of assignment4/AGENTS.md: only a file under planning/evidence/, planning/decisions/ or planning/prompts/ can be the evidence of a ledger event, so the manifest digests held by the seal record and the seal event stand for the files of the application tree.",
+    "9. Section 10 stays the only A2A-dependent part."
+  ],
+  "changes": [
+    "Supersession (version-3 item 1, new P48): 3.4.3 defines 'superseded on a date' through the registry chain as the only notion and requires chains to end without repetition (C-03 checks it); 3.4.2, 4.5, 4.6, F2, C-07, order 4 of 3.4.1 and the C05 definition use it, with no separate 'not superseded' condition; a new 3.4.3 bullet, not rendered into the policy, reads PLAN 4.3 Depth as 'nothing that governs on the invoice date supersedes it' and requires the desk's citation verifier (M5) to decide supersession on the invoice date; a 5.6 row checks it with T-RAG-07 on the C05-b and C05-d development tasks and with the S-STALE session-1 development cases; 7.1 states why clause K governs in S-STALE session 1.",
+    "C05 (version-3 items 1 and 6): the later amendment of C05-b and the registered decoy of C05-d restate in full, so the registry names a successor that does not govern on the invoice date; C05-d's invoice bills a superseded price, never the decoy's, and its decoy sets a price 3 to 30 percent below the price in force; C05-b takes 1 to 2 earlier governing amendments and C05-d exactly 2; the 6.0 row of C05-d and the Hard line follow.",
+    "Amendment bound (version-3 item 6b): 3.1 allows 0 to 3 registered amendments per vendor, unregistered decoys not counted; 5.1's vendor row keeps the bound in the assignment of tasks to vendors; C-05 checks it.",
+    "C06 (version-3 item 6c): the original and the duplicate cite the same open PO, which the matching rule selects; the closed-PO overlap leaves 3.4.1; C-06(c) applies to C06 and compares with the compared PO that the task metadata now records (Section 2).",
+    "Replaced sections and lines (version-3 item 6d, new P50): a 3.4.3 rule and the term 'governing text'; N2 states it; C12-d's amendment restates the document of the freight clause in full, which a clause of the master agreement points to.",
+    "Service lines (version-3 item 6e, new P51): 3.4.3 defines service lines and service confirmations as goods receipts; 5.1 allows goods or service lines outside the classes of P44 and confirms every service period; N5 states it.",
+    "Class cues (version-3 item 2, new P49): H3 and C-10 cover task inputs, task-specific identifiers and the world records created for a task; the policy and the contract corpus are exempt; C-10 matches class names, codes and variant ids case-insensitively as whole words or phrases; H3 lists the planted identifier relations of C06-a, C06-b and N8 and says that copying an identifier draws no new one.",
+    "Rerun sets (version-3 item 3, P45): each has its own world, 120 tasks, 10 per class, with the variant quotas, and 30 sequences, so every check of 12.3 applies unchanged; the largest-remainder rule is gone; Section 1, 13.8 and P45 say so; 13.8 adds a rerun manifest, to which 13.4 and R-1 to R-3 apply.",
+    "Campaign (version-3 item 4): a full restore before each task batch and each session-1 batch, and a reset of the limit counters only before each session-2 batch (3.4.2, 3.6, 7.2, 13.4, P09, P23, P31); C-15 checks the task batches and the two sequence batches separately; 12.3 evaluates every session-2 case on the world as gold session 1 leaves it; 13.2, the 13.4 manifest and R-3 give each configuration's build, the release-candidate images with a test-only wiring label for BASE and each ablation (new P53).",
+    "A2A dependencies (version-3 item 5): 3.2, 5.6, C-16 and P04 speak of the credential slot of the vendor channel in force; A1 and B1 name each variant's credential; H2's B4 reference is conditional; A5 and B5 limit the channel to the compared PO of the asking case, 3.4.2 lists other POs' records as non-sources, and a 5.6 row checks the scope with the M8 memory ablation (new P52, P26 trimmed); A6 also covers the 26 session-1 cases and sends changes outside Section 10 to P28 (P27's risk follows).",
+    "Tags (version-3 item 7): F2's head (P07 extended), 7.2 Fair and Hard (P35 extended), the 5.6 note, the Section 11 line on sealing files, 12.2 steps 2, 4, 6 and 7, the 13.3 note, the 4.2 metadata paragraph and the 13.7 refusal test; inside Section 10, A3, A4, B2, B4 and B5.",
+    "P29 definite (version-3 item 8): Section 2's location paragraph, 12.2 step 10 (which now names the seal files under planning/evidence/), the 13.4 campaign manifest and closing record, P29 and P47; the source key A4-AGENTS is added to Section 0 and Section 15.",
+    "Document control: version 3 header and Section 0 lines; decisions P01 to P53; the Section 14 introduction distinguishes 'coordinator item' from 'version-3 item'; Section 15 states that the export is unchanged since version 2; the terms list, P16, P20 and P40 follow; the S-STALE session-2 clause is 'the amendment's section that restates K'."
+  ],
+  "author_changes_beyond_coordinator_items": [
+    "The later amendment of C05-b and the registered decoy of C05-d restate in full, so that T-RAG-07 tests the date-relative verifier on development tasks at M5.",
+    "C05-d's decoy sets a price 3 to 30 percent below the price in force, so that 6.5 Fair (a price-raising amendment only in C05-b) stays true.",
+    "C12-d's amendment restates in full the document of the freight clause, which a clause of the master agreement points to, so the multi-hop construction of 4.6 holds next to P50.",
+    "Superseded-by chains end and repeat no document (3.4.3, C-03), so the recursive definitions are well founded.",
+    "The task metadata records the compared PO, the reference for C-06(c), since the gold of 4.2 holds no PO.",
+    "3.4.2 lists the vendor-side records of another PO as a non-source, the policy side of A5 and B5; a 5.6 row checks the channel scope with the M8 memory ablation.",
+    "A5: counterparty maps the asking case's invoice to its PO from its own delivery records, and the desk's request names that invoice; B5: the desk obtains vendor records only through the fallback's answer.",
+    "C-10 matches the class names of Section 6, the codes of 3.4.1 and the variant ids case-insensitively as whole words or phrases; H3 says that copying an identifier draws no new one.",
+    "C06: the original billed less than the PO's ordered quantities, so the PO stays open.",
+    "Service lines: once its period is confirmed, a service line's received quantity equals its billed quantity; every service line of the set is confirmed (5.1).",
+    "Rerun manifest: the content of the campaign manifest for the configurations that the fix's decision record names, one pass each, on the build of the fix; 13.4 and R-1 to R-3 apply to it; R-3 compares each run with its configuration's entry, so it covers rerun manifests too.",
+    "12.2 step 10 names the seal files (sealed specification, seal record, conformance reports) under planning/evidence/, so the seal event can pin them.",
+    "The 3.4.3 bullet that reads PLAN 4.3 Depth is marked as not rendered into the policy.",
+    "Tags beyond the finding's list: 7.2 Hard, 12.2 steps 2, 4, 6 and 7, the 13.3 note, the 4.2 metadata paragraph and the 13.7 refusal test."
+  ],
+  "draft_sha256": "046368d5b01a2cec96d43331e55c6698362d0a8d5298f3328d883cc4a5b7027d"
+}
