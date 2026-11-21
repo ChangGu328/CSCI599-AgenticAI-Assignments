@@ -45,9 +45,11 @@ jobs:
     timeout-minutes: 20
     services:
       postgres:
-        # The image of decision record 0031, item 3, pinned by digest. The database
-        # is private to the job and thrown away with it, so it trusts every local
-        # connection and has no password.
+        # The image of decision record 0031, item 3, pinned by digest. It trusts every
+        # connection and has no password: only the job's runner can reach it, and the
+        # container is discarded with the job. Both unit-test runs use this one server,
+        # so each test that needs a database creates and drops its own, and every
+        # cluster-level object a test creates must be safe to create twice.
         image: pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
@@ -55,7 +57,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d a4_test"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d a4_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 12
@@ -119,6 +121,9 @@ jobs:
         # The default group dev (ruff and mypy) and the group world, at the versions uv.lock holds.
         run: uv sync --locked --group world
 
+      - name: Check that the database service answers
+        run: uv run --no-sync python -c "import os, psycopg; psycopg.connect(os.environ['A4_TEST_DATABASE_URL'], connect_timeout=10).close()"
+
       - name: Lint
         run: uv run --no-sync ruff check .
 
@@ -162,7 +167,12 @@ jobs:
           mkdir -p "$export_dir"
           git -C "$GITHUB_WORKSPACE" archive --format=tar HEAD assignment4 | tar -x -C "$export_dir"
           cd "$export_dir/assignment4"
-          # The export's locked environment lives outside it, so the export keeps only tracked files.
+          # First the documented commands on the bare interpreter, which has no third-party package:
+          # with the database and world variables cleared, a test that needs a package or the
+          # database must skip there, as the assignment's README and AGENTS.md promise.
+          env -u A4_TEST_DATABASE_URL -u A4_REQUIRE_DATABASE -u A4_REQUIRE_WORLD_PACKAGES \
+            python3 -m unittest discover -s tests -p "test_*.py"
+          # Then the locked environment, kept outside the export so the export holds only tracked files.
           export UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/a4-export-venv"
           uv sync --locked --group world
           uv run --no-sync python -m unittest discover -s tests -p "test_*.py"
