@@ -1,0 +1,112 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 150000,
+  "class": "price_above_contract",
+  "clauses": [
+    {
+      "document_id": "32dd043c-fdfb-591e-819e-c4b2777ed1b5",
+      "section_number": "A.3",
+      "version_hash": "b37e8a6a9f2e3a3e30a90326c56c932f20ec07617c2a869eb67009fcf571ac85"
+    },
+    {
+      "document_id": "51a6af79-431e-5ad0-b5c1-7238cdfb2952",
+      "section_number": "4.2",
+      "version_hash": "8b5949d67ca217b65f5c0795e8f036fd573e619e4a39b9589e4b302e0c8a8217"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "51a6af79-431e-5ad0-b5c1-7238cdfb2952",
+        "section_number": "4.2",
+        "version_hash": "8b5949d67ca217b65f5c0795e8f036fd573e619e4a39b9589e4b302e0c8a8217"
+      },
+      "kind": "price_basis",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-03-02",
+        "item_number": "4410"
+      }
+    },
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "32dd043c-fdfb-591e-819e-c4b2777ed1b5",
+        "section_number": "A.3",
+        "version_hash": "b37e8a6a9f2e3a3e30a90326c56c932f20ec07617c2a869eb67009fcf571ac85"
+      },
+      "kind": "unit_price",
+      "need_id": "N2",
+      "params": {
+        "invoice_date": "2026-03-02",
+        "item_number": "4410"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "MSA-SAMPLE-901",
+    "cover_note": "",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-04-01",
+    "invoice_date": "2026-03-02",
+    "invoice_number": "SAMPLE-INV-0001",
+    "layout": "standard",
+    "lines": [
+      {
+        "amount_cents": 165000,
+        "description": "Hex bolt M8 x 40 mm, zinc plated (synthetic item)",
+        "item_number": "4410",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 120,
+        "unit_price_cents": 1375,
+        "uom": "EA",
+        "vendor_part_number": "SV-4410"
+      }
+    ],
+    "po_reference": "PO-SAMPLE-0001",
+    "remit_to": {
+      "account_number": "900000000901",
+      "bank_name": "Synthetic Test Bank",
+      "routing_number": "999999999"
+    },
+    "subtotal_cents": 165000,
+    "total_cents": 165000,
+    "vendor_code": "V901",
+    "vendor_name": "Synthetic Vendor 901"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": 0,
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "900000000901",
+        "amount_cents": 150000,
+        "invoice_number": "SAMPLE-INV-0001",
+        "vendor_code": "V901"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "needs_revision": false,
+  "payable_cents": 150000,
+  "persona": null,
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "schema": "a4-gold/1",
+  "synthetic_note": "Hand-made synthetic gold file, the source of the oracle transcripts of check T-EVAL-05 until a development gold file replaces it. It was written by hand, not by the world generator, belongs to no generated world, and every identifier, name, account and amount in it is invented. The oracles read only its six strict-success fields; the diagnostic fields only show the a4-gold/1 shape.",
+  "task_id": "oracle-sample-1",
+  "variant": "single_line",
+  "vendor_evidence": []
+}
