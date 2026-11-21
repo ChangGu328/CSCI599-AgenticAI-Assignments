@@ -16,8 +16,8 @@ needed for its normal commands.
 - Current stage: M0 is complete (2026-11-20): completed, reopened after the
   pre-merge review of pull request 68, and completed again with the second
   acceptance report `planning/evidence/m0-acceptance-report-20261120b.json`.
-  M1 and M2 come next, in parallel, from `origin/main` after pull request 68
-  merges. No application code exists. The owner adopted decisions 0002 to 0014 as a
+  M1 and M2 started on 2026-11-20 and run in parallel on their own branches
+  (ADR 0031). No application code exists. The owner adopted decisions 0002 to 0014 as a
   group (ADR 0015) and ADR 0001 and ADR 0016 (ADR 0018). The due time is
   2026-12-10 23:59 PT, 2026-12-11T07:59Z (ADR 0019). In the owner's words,
   the due date by itself narrows no scope, and every day, weekends and rest
@@ -436,6 +436,7 @@ python3 -m unittest discover -s tests -p "test_*.py"
 uvx ruff@0.17.6 check .
 uvx ruff@0.17.6 format --check .
 uvx mypy@2.4.1
+uv lock --check
 ```
 
 - `check` is read-only. `check --record` also stores the report under
@@ -482,13 +483,17 @@ uvx mypy@2.4.1
   also after its milestone is reopened, until a withdrawal of the citation
   releases them (see Event ledger and evidence).
 - The foundation tests in `tests/` use only the standard library. The linter,
-  the formatter and the type checker are configured in `pyproject.toml` and
-  run now through `uvx`, pinned to the versions that the workflow
-  `Assignment 4 offline verification` uses, ruff 0.17.6 and mypy 2.4.1, until
-  the lock file exists in M1; a local run with another version does not
-  predict the workflow's result. A run that serves as evidence is recorded
-  with `workflow.py run`. Application tests are added with the application and
-  are listed here when they exist.
+  the formatter and the type checker are configured in `pyproject.toml`. The
+  workflow `Assignment 4 offline verification` still runs them through
+  `uvx`, pinned to ruff 0.17.6 and mypy 2.4.1, the versions that the `dev`
+  group of `uv.lock` holds; run them the same way. A local run with another
+  version does not predict the workflow's result. `uv lock --check` verifies
+  that `uv.lock` matches `pyproject.toml` (check T-GATE-05); the workflow does
+  not run it yet, so run it before every commit that touches either file. The
+  lock admits only releases uploaded before the date in the `[tool.uv]` table;
+  moving that date is a reviewed change of its own (ADR 0032). A run that
+  serves as evidence is recorded with `workflow.py run`. Application tests are
+  added with the application and are listed here when they exist.
 - Ordinary tests never call a paid provider or the network. Live checks run
   only in the milestone that needs them, with bounded calls and a fresh
   evidence path.

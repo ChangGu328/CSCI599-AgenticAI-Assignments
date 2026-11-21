@@ -1,0 +1,5060 @@
+{
+ "schema": "a4-license-review/1",
+ "status": "reviewed by the coordinating agent; the L1 agent wrote the draft; see coordinator_review",
+ "recorded_at_utc": "2026-11-20T23:23:03Z",
+ "checked_on": "2026-11-20",
+ "milestone": "M1",
+ "work_package": "L1 (license check of the settled lock)",
+ "branch": "a4/m1-risk-spikes",
+ "head_revision": "6169ef0",
+ "working_tree_note": "At this revision pyproject.toml is modified and uv.lock is untracked in the M1 worktree; the inputs below pin both files by SHA-256.",
+ "inputs": [
+  {
+   "path": "pyproject.toml",
+   "sha256": "f31ba73ede09d7c1e6b8037a8ac9600654612cb8ce762518e77b6419e62d6079"
+  },
+  {
+   "path": "uv.lock",
+   "sha256": "6da673be1e03b843c2a2d619ec8d9c9eb4a3a8bb9cddbdae3cb8bd075cfff1af"
+  }
+ ],
+ "structure_changes_from_the_p1_draft": [
+  "groups added (dev, spike, world with their direct requirements and closures); world-group packages included.",
+  "Every package entry has a status and a checked_on date.",
+  "transitive_metadata_only is replaced by transitive: metadata plus packaged license files for every package.",
+  "Direct entries carry requested_as per group and groups (psycopg is direct in spike and world).",
+  "New sections: binary_wheels, copyleft_and_unusual, use_contexts, network."
+ ],
+ "scope": "All 86 locked packages of the dependency groups dev, spike and world. Every direct dependency and every package that a requested extra adds (23 packages) was checked in three places at the exact locked version: package metadata (PyPI JSON and the wheel METADATA), the license files packaged in the wheel, and the license files in the source repository at the release tag. Every other locked package (63) was checked in its metadata and its packaged license files; aiologic and culsans, whose metadata names a license only by classifier and whose wheels ship no license file, were also checked in their repositories. The Linux x86_64 manylinux wheel of every package with compiled code was downloaded (never installed) and inspected for license files and bundled libraries.",
+ "environment": {
+  "uv": "0.12.18",
+  "lock": "universal resolution for requires-python >=3.12; 87 packages including the virtual project; cooling window exclude-newer 2026-11-13T00:00:00Z, with a2a-sdk (2026-11-18) and ruff (2026-11-20) admitted by their own dates",
+  "group_closure_sizes": {
+   "dev": 7,
+   "spike": 75,
+   "world": 13,
+   "union": 86
+  },
+  "inspected_installation": "the M1 worktree's .venv: CPython 3.13.15 on macOS arm64 with the groups dev, spike and world (81 distributions; 5 more are excluded by markers on this platform)",
+  "not_installed_here": [
+   {
+    "name": "aiologic",
+    "version": "0.17.1",
+    "installed_when": "python_full_version < '3.13' (through culsans, from a2a-sdk)"
+   },
+   {
+    "name": "culsans",
+    "version": "0.11.0",
+    "installed_when": "python_full_version < '3.13' (a2a-sdk)"
+   },
+   {
+    "name": "httpx2-jsfetch",
+    "version": "1.0",
+    "installed_when": "sys_platform == 'emscripten' (httpx2)"
+   },
+   {
+    "name": "tzdata",
+    "version": "2026.6",
+    "installed_when": "sys_platform == 'win32' (psycopg)"
+   },
+   {
+    "name": "wrapt",
+    "version": "2.5.2",
+    "installed_when": "python_full_version < '3.13' (through aiologic)"
+   }
+  ],
+  "linux_wheels": "27 Linux x86_64 wheel files for 25 packages, plus the pure wheels of the 5 marker-excluded packages, fetched with pip download (pip 26.2.1, isolated, no cache, --no-deps --only-binary=:all:, the exact platform, Python and ABI tags of each locked file) from the public index; every file's name and SHA-256 matched the lock; none was installed or extracted to disk."
+ },
+ "method": [
+  "Lock: parsed uv.lock; computed each group's closure following requested extras wherever they appear; listed the packages each requested extra names.",
+  "Metadata: the PyPI JSON API for the exact locked version (license, license_expression, License classifiers, upload times) compared field by field with the METADATA of the installed or downloaded wheel.",
+  "Packaged license files: every file under *.dist-info/licenses/ and every file whose name looks like a license, notice, copying or authors file, read from the installed wheel (or in memory from the downloaded wheel), with SHA-256 and a phrase-based recognition of license families (license_texts_recognized, a heuristic); discrepancies were read by the agent.",
+  "Repository: license files fetched from raw.githubusercontent.com at the release tag of the locked version (tag spellings probed) and compared byte for byte with the packaged copies; the GitHub license endpoint asked once per repository for its default-branch detection. Unauthenticated; no credential sent.",
+  "Binary wheels: Linux x86_64 wheels fetched with pip download and checked against the lock's hashes; native libraries listed, ELF DT_NEEDED entries parsed in memory, version strings of bundled libraries searched in the binaries; macOS linkage read with otool -L. Nothing was executed from a downloaded file.",
+  "Scratch scripts outside the repository did the work (fetch_pypi.py, lock_survey.py, survey_installed.py, download_wheels.py, wheel_survey.py, elf_needed.py, repo_check.py, build_l1_licenses.py); nothing was written to the worktree and no ledger command ran."
+ ],
+ "summary": {
+  "packages_checked": 86,
+  "direct_dependencies_checked_in_three_places": 15,
+  "direct_dependency_group_entries": 16,
+  "packages_added_by_requested_extras_checked_in_three_places": 8,
+  "transitive_packages_checked_in_metadata_and_packaged_files": 63,
+  "linux_x86_64_wheel_files_inspected": 27,
+  "every_checked_license_file_matches_the_repository": true,
+  "every_checked_license_file_matches_the_repository_note": "22 packages at their release tags; reportlab has no release tag on GitHub and matches the mirror head and its sdist",
+  "pypi_metadata_matches_wheel_metadata_for_every_package": true,
+  "gpl_or_agpl_declared_by_any_locked_package": false,
+  "gpl_or_lgpl_2_1_content_inside_locked_wheels": [
+   "reportlab 5.1.0 (world): the Dark Garden font, GPL-2.0-or-later with a font-embedding exception",
+   "psycopg-binary 3.3.9 (spike, world), Linux x86_64 wheel: libkeyutils and libcrypt.so.1, LGPL-2.1-or-later"
+  ],
+  "locked_packages_without_any_declared_license": [],
+  "packages_whose_metadata_names_the_license_only_by_classifier": [
+   "aiologic",
+   "culsans",
+   "pathspec",
+   "pdfplumber"
+  ],
+  "packages_whose_wheel_ships_no_license_file": [
+   "aiologic",
+   "culsans"
+  ],
+  "weak_copyleft": [
+   "psycopg 3.3.9, psycopg-binary 3.3.9, psycopg-pool 3.3.3: LGPL-3.0-only (spike; psycopg and psycopg-binary also world)",
+   "certifi 2026.10.23: MPL-2.0 (spike)",
+   "orjson 3.13.0: MPL-2.0 AND (Apache-2.0 OR MIT) (spike)",
+   "pathspec 1.1.1: MPL-2.0 (dev only)"
+  ],
+  "unusual_or_custom": [
+   "reportlab 5.1.0: bundled Type 1 fonts with only proprietary 'All Rights Reserved' notices (Monotype, Adobe)",
+   "reportlab 5.1.0: Bitstream Vera Fonts license; CALLIG15 notice; Noto Sans Khmer test font (OFL-1.1 upstream)",
+   "psycopg-binary 3.3.9 Linux wheel: Cyrus SASL under the CMU license with an acknowledgment clause",
+   "cffi 2.1.1: MIT-0",
+   "pillow 13.0.0: MIT-CMU; bundled FreeType under the FreeType License (credit clause)",
+   "pypdfium2 5.15.2: CC-BY-4.0 documentation text; Unicode-3.0 (ICU) and IJG texts for compiled-in code",
+   "PSF-2.0: typing-extensions; greenlet (with MIT); mypy and librt (portions)"
+  ],
+  "licenses_that_forbid_this_projects_use": [],
+  "verdict": "no-blocker"
+ },
+ "use_contexts": "The project uses these packages in three ways: (1) imported as libraries by private coursework code and its tests; (2) installed into a private container image that Cloud Run runs for the owner (the image stays in the owner's project); (3) named in the lock file (names, versions, URLs and hashes only, no package code) inside the submission archive (ADR 0016). Every license in the lock permits running and using the software for any purpose. The copyleft conditions of the GPL, LGPL and MPL attach to conveying or distributing copies, not to running the software or offering it over a network; only the AGPL adds a network clause, and no locked package or bundled library uses the AGPL. GPL-3.0 section 2, which LGPL-3.0 incorporates, also covers having others run covered works exclusively on one's behalf, as Cloud Run does for a private image, and the unmodified wheels keep their license texts inside the image. A lock file that lists dependencies distributes none of them: graders who reproduce the environment fetch the packages from the index under the packages' own licenses. So none of the copyleft or notice conditions recorded in this check is triggered while the image stays private and only the lock file is archived. This is a plain reading of the license texts, not legal advice.",
+ "groups": {
+  "dev": {
+   "direct": [
+    "mypy",
+    "ruff"
+   ],
+   "closure_size": 7,
+   "closure": [
+    "ast-serialize",
+    "librt",
+    "mypy",
+    "mypy-extensions",
+    "pathspec",
+    "ruff",
+    "typing-extensions"
+   ],
+   "extras_requested": []
+  },
+  "spike": {
+   "direct": [
+    "a2a-sdk[http-server,postgresql]",
+    "google-auth[requests]",
+    "google-genai",
+    "httpx",
+    "jsonschema",
+    "langgraph",
+    "langgraph-checkpoint-postgres",
+    "openai",
+    "psycopg[binary,pool]",
+    "pydantic",
+    "uvicorn"
+   ],
+   "closure_size": 75,
+   "closure": [
+    "a2a-sdk",
+    "aiologic",
+    "annotated-types",
+    "anyio",
+    "asyncpg",
+    "attrs",
+    "certifi",
+    "cffi",
+    "charset-normalizer",
+    "click",
+    "cryptography",
+    "culsans",
+    "distro",
+    "google-api-core",
+    "google-auth",
+    "google-genai",
+    "googleapis-common-protos",
+    "greenlet",
+    "h11",
+    "httpcore",
+    "httpcore2",
+    "httpx",
+    "httpx2",
+    "httpx2-jsfetch",
+    "idna",
+    "jiter",
+    "json-rpc",
+    "jsonpatch",
+    "jsonpointer",
+    "jsonschema",
+    "jsonschema-specifications",
+    "langchain-core",
+    "langchain-protocol",
+    "langgraph",
+    "langgraph-checkpoint",
+    "langgraph-checkpoint-postgres",
+    "langgraph-prebuilt",
+    "langgraph-sdk",
+    "langsmith",
+    "openai",
+    "opentelemetry-api",
+    "orjson",
+    "ormsgpack",
+    "packaging",
+    "proto-plus",
+    "protobuf",
+    "psycopg",
+    "psycopg-binary",
+    "psycopg-pool",
+    "pyasn1",
+    "pyasn1-modules",
+    "pycparser",
+    "pydantic",
+    "pydantic-core",
+    "pyyaml",
+    "referencing",
+    "requests",
+    "requests-toolbelt",
+    "rpds-py",
+    "sniffio",
+    "sqlalchemy",
+    "sse-starlette",
+    "starlette",
+    "tenacity",
+    "truststore",
+    "typing-extensions",
+    "typing-inspection",
+    "tzdata",
+    "urllib3",
+    "uuid-utils",
+    "uvicorn",
+    "websockets",
+    "wrapt",
+    "xxhash",
+    "zstandard"
+   ],
+   "extras_requested": [
+    "a2a-sdk[http-server]",
+    "a2a-sdk[postgresql]",
+    "google-auth[requests]",
+    "psycopg[binary]",
+    "psycopg[pool]",
+    "sqlalchemy[asyncio]",
+    "sqlalchemy[postgresql-asyncpg]"
+   ]
+  },
+  "world": {
+   "direct": [
+    "pdfplumber",
+    "psycopg[binary]",
+    "reportlab"
+   ],
+   "closure_size": 13,
+   "closure": [
+    "cffi",
+    "charset-normalizer",
+    "cryptography",
+    "pdfminer-six",
+    "pdfplumber",
+    "pillow",
+    "psycopg",
+    "psycopg-binary",
+    "pycparser",
+    "pypdfium2",
+    "reportlab",
+    "typing-extensions",
+    "tzdata"
+   ],
+   "extras_requested": [
+    "psycopg[binary]"
+   ]
+  }
+ },
+ "direct_dependencies": [
+  {
+   "name": "mypy",
+   "requested_as": {
+    "dev": "mypy==2.4.1"
+   },
+   "resolved_version": "2.4.1",
+   "groups": [
+    "dev"
+   ],
+   "first_upload_utc": "2026-10-28T19:21:04Z",
+   "import_names": "command-line tool (mypy); modules mypy, mypyc",
+   "pypi": {
+    "license": null,
+    "license_expression": "MIT",
+    "license_classifiers": []
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "mypy-2.4.1.dist-info/licenses/LICENSE",
+     "sha256": "fdf1cd17f50e1305ed8cfd37467312d27a984648dba622cef70573b5512e4e1b",
+     "first_line": "Mypy (and mypyc) are licensed under the terms of the MIT license, reproduced below.",
+     "license_texts_recognized": [
+      "MIT",
+      "PSF-2.0",
+      "GPL-mention",
+      "Proprietary-or-custom-wording",
+      "HPND-or-MIT-CMU",
+      "BSD-style"
+     ]
+    },
+    {
+     "file": "mypy-2.4.1.dist-info/licenses/mypy/typeshed/LICENSE",
+     "sha256": "295f8538c94ae5c3043301cf7cff1c852dab6a786a8ddee471e061b40d5ecabe",
+     "first_line": "The \"typeshed\" project is licensed under the terms of the Apache license, as",
+     "license_texts_recognized": [
+      "Apache-2.0",
+      "MIT"
+     ]
+    },
+    {
+     "file": "mypy/typeshed/LICENSE",
+     "sha256": "295f8538c94ae5c3043301cf7cff1c852dab6a786a8ddee471e061b40d5ecabe",
+     "first_line": "The \"typeshed\" project is licensed under the terms of the Apache license, as",
+     "license_texts_recognized": [
+      "Apache-2.0",
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent on reading: MIT with PSF-2.0 portions; typeshed Apache-2.0 and MIT",
+   "repository": {
+    "url": "https://github.com/python/mypy",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "NOASSERTION",
+    "release_tag": "v2.4.1",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE",
+      "repository_path": "LICENSE",
+      "repository_sha256": "fdf1cd17f50e1305ed8cfd37467312d27a984648dba622cef70573b5512e4e1b",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     },
+     {
+      "license_file": "mypy/typeshed/LICENSE",
+      "repository_path": "mypy/typeshed/LICENSE",
+      "repository_sha256": "295f8538c94ae5c3043301cf7cff1c852dab6a786a8ddee471e061b40d5ecabe",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "MIT (with PSF-2.0 portions; bundled typeshed Apache-2.0 and MIT)",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "The packaged LICENSE (byte-identical to the repository file at tag v2.4.1) puts mypy and mypyc under MIT, with portions under the PSF License 2; its sentence about material earlier distributed under the GPL is the standard PSF/CNRI wording, not a GPL grant. The wheel also ships the typeshed LICENSE (Apache-2.0, with MIT portions), also byte-identical at the tag. GitHub's detector reports NOASSERTION for the mixed file.",
+    "Dev group only: not imported by spike, world or application code and not installed into a service image."
+   ]
+  },
+  {
+   "name": "ruff",
+   "requested_as": {
+    "dev": "ruff==0.17.6"
+   },
+   "resolved_version": "0.17.6",
+   "groups": [
+    "dev"
+   ],
+   "first_upload_utc": "2026-11-19T15:55:52Z",
+   "import_names": "command-line tool (ruff); no import",
+   "pypi": {
+    "license": null,
+    "license_expression": "MIT",
+    "license_classifiers": []
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "ruff-0.17.6.dist-info/licenses/LICENSE",
+     "sha256": "2597d854122b77ddc71971564ca2350a37608575ce324adc5650a2b2051c8f18",
+     "first_line": "MIT License",
+     "license_texts_recognized": [
+      "MIT",
+      "Proprietary-or-custom-wording"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/astral-sh/ruff",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "MIT",
+    "release_tag": "0.17.6",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE",
+      "repository_path": "LICENSE",
+      "repository_sha256": "2597d854122b77ddc71971564ca2350a37608575ce324adc5650a2b2051c8f18",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "MIT (with MIT notices of ported tools)",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "The LICENSE is MIT followed by the MIT notices of 16 tools whose code ruff ports (for example Flake8, Pyflakes, pycodestyle, isort, Pyright, RustPython). A Rust binary; the licenses of the Rust crates compiled into it were not checked (crates.io is outside the allowed network). Dev group only."
+   ]
+  },
+  {
+   "name": "a2a-sdk",
+   "requested_as": {
+    "spike": "a2a-sdk[http-server,postgresql]==1.3.1"
+   },
+   "resolved_version": "1.3.1",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-17T10:51:17Z",
+   "import_names": "a2a",
+   "pypi": {
+    "license": null,
+    "license_expression": "Apache-2.0",
+    "license_classifiers": [
+     "License :: OSI Approved :: Apache Software License"
+    ]
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "a2a_sdk-1.3.1.dist-info/licenses/LICENSE",
+     "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/a2aproject/a2a-python",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "Apache-2.0",
+    "release_tag": "v1.3.1",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE",
+      "repository_path": "LICENSE",
+      "repository_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "Apache-2.0",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Pinned by the plan (ADR 0005, plan Section 13); admitted by its own date in the cooling window."
+   ]
+  },
+  {
+   "name": "google-auth",
+   "requested_as": {
+    "spike": "google-auth[requests] (no specifier; uv resolved it)"
+   },
+   "resolved_version": "2.62.2",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-10T15:50:53Z",
+   "import_names": "google.auth, google.oauth2",
+   "pypi": {
+    "license": "Apache 2.0",
+    "license_expression": null,
+    "license_classifiers": [
+     "License :: OSI Approved :: Apache Software License"
+    ]
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "google_auth-2.62.2.dist-info/licenses/LICENSE",
+     "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/googleapis/google-cloud-python",
+    "package_directory": "packages/google-auth",
+    "github_license_detection_on_default_branch": "Apache-2.0",
+    "release_tag": "google-auth-v2.62.2",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE",
+      "repository_path": "packages/google-auth/LICENSE",
+      "repository_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "Apache-2.0",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "The PyPI license field is 'Apache 2.0' (not an SPDX expression) with the Apache classifier. The repository is the googleapis/google-cloud-python monorepo; the package directory is packages/google-auth."
+   ]
+  },
+  {
+   "name": "google-genai",
+   "requested_as": {
+    "spike": "google-genai (no specifier; uv resolved it)"
+   },
+   "resolved_version": "3.3.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-12T19:56:59Z",
+   "import_names": "google.genai",
+   "pypi": {
+    "license": null,
+    "license_expression": "Apache-2.0",
+    "license_classifiers": []
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "google_genai-3.3.0.dist-info/licenses/LICENSE",
+     "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/googleapis/python-genai",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "Apache-2.0",
+    "release_tag": "v3.3.0",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE",
+      "repository_path": "LICENSE",
+      "repository_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "Apache-2.0",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "License-Expression Apache-2.0 and no license classifier; all three places agree."
+   ]
+  },
+  {
+   "name": "httpx",
+   "requested_as": {
+    "spike": "httpx (no specifier; uv resolved it)"
+   },
+   "resolved_version": "0.28.1",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2024-12-06T15:37:21Z",
+   "import_names": "httpx",
+   "pypi": {
+    "license": "BSD-3-Clause",
+    "license_expression": null,
+    "license_classifiers": [
+     "License :: OSI Approved :: BSD License"
+    ]
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "httpx-0.28.1.dist-info/licenses/LICENSE.md",
+     "sha256": "4ec59d544f12b5f539a3a716fd321ac58ccd8030b465221f2c880200cdf28d8d",
+     "first_line": "Copyright ? 2019, [Encode OSS Ltd](https://www.encode.io/).",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/encode/httpx",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "BSD-3-Clause",
+    "release_tag": "0.28.1",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE.md",
+      "repository_path": "LICENSE.md",
+      "repository_sha256": "4ec59d544f12b5f539a3a716fd321ac58ccd8030b465221f2c880200cdf28d8d",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "BSD-3-Clause",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "jsonschema",
+   "requested_as": {
+    "spike": "jsonschema (no specifier; uv resolved it)"
+   },
+   "resolved_version": "4.26.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-01-07T13:41:05Z",
+   "import_names": "jsonschema",
+   "pypi": {
+    "license": null,
+    "license_expression": "MIT",
+    "license_classifiers": []
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "jsonschema-4.26.0.dist-info/licenses/COPYING",
+     "sha256": "4f92a015a13c4d1a040bef018aa13430b4f1bc73b41b16bb846c346766de7439",
+     "first_line": "Copyright (c) 2013 Julian Berman",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/python-jsonschema/jsonschema",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "MIT",
+    "release_tag": "v4.26.0",
+    "license_files_compared": [
+     {
+      "license_file": "COPYING",
+      "repository_path": "COPYING",
+      "repository_sha256": "4f92a015a13c4d1a040bef018aa13430b4f1bc73b41b16bb846c346766de7439",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "MIT",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "langgraph",
+   "requested_as": {
+    "spike": "langgraph (no specifier; uv resolved it)"
+   },
+   "resolved_version": "1.2.21",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-12T18:06:30Z",
+   "import_names": "langgraph",
+   "pypi": {
+    "license": null,
+    "license_expression": "MIT",
+    "license_classifiers": []
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "langgraph-1.2.21.dist-info/licenses/LICENSE",
+     "sha256": "d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7",
+     "first_line": "MIT License",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/langchain-ai/langgraph",
+    "package_directory": "libs/langgraph",
+    "github_license_detection_on_default_branch": "MIT",
+    "release_tag": "1.2.21",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE",
+      "repository_path": "libs/langgraph/LICENSE",
+      "repository_sha256": "d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "MIT",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Monorepo package; the license file compared is libs/langgraph/LICENSE at tag 1.2.21."
+   ]
+  },
+  {
+   "name": "langgraph-checkpoint-postgres",
+   "requested_as": {
+    "spike": "langgraph-checkpoint-postgres (no specifier; uv resolved it)"
+   },
+   "resolved_version": "3.2.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-10-14T19:54:40Z",
+   "import_names": "langgraph.checkpoint.postgres",
+   "pypi": {
+    "license": null,
+    "license_expression": "MIT",
+    "license_classifiers": []
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "langgraph_checkpoint_postgres-3.2.0.dist-info/licenses/LICENSE",
+     "sha256": "d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7",
+     "first_line": "MIT License",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/langchain-ai/langgraph",
+    "package_directory": "libs/checkpoint-postgres",
+    "github_license_detection_on_default_branch": "MIT",
+    "release_tag": "checkpointpostgres==3.2.0",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE",
+      "repository_path": "libs/checkpoint-postgres/LICENSE",
+      "repository_sha256": "d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "MIT",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Monorepo package; the license file compared is libs/checkpoint-postgres/LICENSE at tag checkpointpostgres==3.2.0."
+   ]
+  },
+  {
+   "name": "openai",
+   "requested_as": {
+    "spike": "openai (no specifier; uv resolved it)"
+   },
+   "resolved_version": "3.50.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-12T19:26:52Z",
+   "import_names": "openai",
+   "pypi": {
+    "license": null,
+    "license_expression": "Apache-2.0",
+    "license_classifiers": [
+     "License :: OSI Approved :: Apache Software License"
+    ]
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "openai-3.50.0.dist-info/licenses/LICENSE",
+     "sha256": "636eb7d79da9bb6d515a4b3fd417aa26679eb3cf16396ddab4bc55fa74e616e4",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    },
+    {
+     "file": "openai/_vendor/httpx_aiohttp/LICENSE",
+     "sha256": "154759c1e9eb58e42643ee43ec59d556def4d1d702d911a484c469e02f85dd5d",
+     "first_line": "Copyright ? 2025, Karen Petrosyan.",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/openai/openai-python",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "Apache-2.0",
+    "release_tag": "v3.50.0",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE",
+      "repository_path": "LICENSE",
+      "repository_sha256": "636eb7d79da9bb6d515a4b3fd417aa26679eb3cf16396ddab4bc55fa74e616e4",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "Apache-2.0 (vendored httpx_aiohttp: BSD-3-Clause)",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "The wheel also vendors openai/_vendor/httpx_aiohttp with its own BSD-3-Clause license file inside the package tree (not in dist-info)."
+   ]
+  },
+  {
+   "name": "psycopg",
+   "requested_as": {
+    "spike": "psycopg[binary,pool] (no specifier; uv resolved it)",
+    "world": "psycopg[binary] (no specifier; uv resolved it)"
+   },
+   "resolved_version": "3.3.9",
+   "groups": [
+    "spike",
+    "world"
+   ],
+   "first_upload_utc": "2026-11-12T08:58:18Z",
+   "import_names": "psycopg",
+   "pypi": {
+    "license": null,
+    "license_expression": "LGPL-3.0-only",
+    "license_classifiers": []
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "psycopg-3.3.9.dist-info/licenses/LICENSE.txt",
+     "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+     "first_line": "GNU LESSER GENERAL PUBLIC LICENSE",
+     "license_texts_recognized": [
+      "LGPL-3.0",
+      "GPL-mention"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/psycopg/psycopg",
+    "package_directory": "psycopg",
+    "github_license_detection_on_default_branch": "LGPL-3.0",
+    "release_tag": "3.3.9",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE.txt",
+      "repository_path": "psycopg/LICENSE.txt",
+      "repository_sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "LGPL-3.0-only",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "LGPL-3.0-only (weak copyleft); see copyleft_and_unusual. Used unmodified as an installed library; no psycopg source is copied into the repository. Direct dependency of both spike (psycopg[binary,pool]) and world (psycopg[binary]); one locked version serves both."
+   ]
+  },
+  {
+   "name": "pydantic",
+   "requested_as": {
+    "spike": "pydantic (no specifier; uv resolved it)"
+   },
+   "resolved_version": "2.14.3",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-05T09:17:02Z",
+   "import_names": "pydantic",
+   "pypi": {
+    "license": null,
+    "license_expression": "MIT",
+    "license_classifiers": []
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "pydantic-2.14.3.dist-info/licenses/LICENSE",
+     "sha256": "a9e186f3ca16b5eef84318e7a701721351a00cb7b8ae3a4394b67b49e3529ef3",
+     "first_line": "The MIT License (MIT)",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/pydantic/pydantic",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "MIT",
+    "release_tag": "v2.14.3",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE",
+      "repository_path": "LICENSE",
+      "repository_sha256": "a9e186f3ca16b5eef84318e7a701721351a00cb7b8ae3a4394b67b49e3529ef3",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "MIT",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "uvicorn",
+   "requested_as": {
+    "spike": "uvicorn (no specifier; uv resolved it)"
+   },
+   "resolved_version": "0.54.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-09-25T06:52:35Z",
+   "import_names": "uvicorn",
+   "pypi": {
+    "license": null,
+    "license_expression": "BSD-3-Clause",
+    "license_classifiers": []
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "uvicorn-0.54.0.dist-info/licenses/LICENSE.md",
+     "sha256": "efe1acf3e62fb99c288b0ec73e5a773b7268ef4320fe757ea994214e4b63c371",
+     "first_line": "Copyright ? 2017-present, [Encode OSS Ltd](https://www.encode.io/).",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/Kludex/uvicorn",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "BSD-3-Clause",
+    "release_tag": "0.54.0",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE.md",
+      "repository_path": "LICENSE.md",
+      "repository_sha256": "efe1acf3e62fb99c288b0ec73e5a773b7268ef4320fe757ea994214e4b63c371",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "BSD-3-Clause",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "pdfplumber",
+   "requested_as": {
+    "world": "pdfplumber==0.11.10"
+   },
+   "resolved_version": "0.11.10",
+   "groups": [
+    "world"
+   ],
+   "first_upload_utc": "2026-06-15T03:31:29Z",
+   "import_names": "pdfplumber",
+   "pypi": {
+    "license": null,
+    "license_expression": null,
+    "license_classifiers": [
+     "License :: OSI Approved :: MIT License"
+    ]
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "pdfplumber-0.11.10.dist-info/licenses/LICENSE.txt",
+     "sha256": "0d48994da4d1321e395b5e64a724ed4dec63fb96b88ac5b88fc014771e690821",
+     "first_line": "The MIT License (MIT)",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/jsvine/pdfplumber",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "MIT",
+    "release_tag": "v0.11.10",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE.txt",
+      "repository_path": "LICENSE.txt",
+      "repository_sha256": "0d48994da4d1321e395b5e64a724ed4dec63fb96b88ac5b88fc014771e690821",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "MIT",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Metadata names the license only by its classifier (MIT License); there is no License or License-Expression field. The packaged LICENSE.txt and the repository file at tag v0.11.10 are byte-identical MIT texts."
+   ]
+  },
+  {
+   "name": "reportlab",
+   "requested_as": {
+    "world": "reportlab==5.1.0"
+   },
+   "resolved_version": "5.1.0",
+   "groups": [
+    "world"
+   ],
+   "first_upload_utc": "2026-10-22T07:26:40Z",
+   "import_names": "reportlab",
+   "pypi": {
+    "license": "BSD license (see license.txt for details), Copyright (c) 2000-2025, ReportLab Inc.",
+    "license_expression": null,
+    "license_classifiers": [
+     "License :: OSI Approved :: BSD License"
+    ]
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "reportlab-5.1.0.dist-info/licenses/LICENSE",
+     "sha256": "ef831761646313921375fc2cb888e8eeaf7da213d0b92852c10c42f3a0b4d138",
+     "first_line": "#####################################################################################",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    },
+    {
+     "file": "reportlab/license.txt",
+     "sha256": "a02a6aeb5dde4c4194494bc0b10d5ed62a32628ccd2882c363fdb9a7874ab2b8",
+     "first_line": "#####################################################################################",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent on reading: BSD-3-Clause code license; font licenses in reportlab/fonts",
+   "repository": {
+    "url": "https://hg.reportlab.com/hg-public/reportlab (Mercurial, outside the allowed network); mirror https://github.com/MrBitBucket/reportlab-mirror (named in the sdist README)",
+    "github_license_detection_on_default_branch": "not requested (mirror only)",
+    "release_tag": null,
+    "release_tag_note": "the mirror's 49 tags stop at ReportLab_3_5_0; no tag exists for 5.1.0",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE",
+      "repository_path": "LICENSE on the mirror's master branch",
+      "byte_identical_to_packaged": true
+     },
+     {
+      "license_file": "reportlab/license.txt (package tree)",
+      "repository_path": "src/reportlab/license.txt on the mirror's master branch",
+      "byte_identical_to_packaged": true
+     },
+     {
+      "license_file": "LICENSE",
+      "repository_path": "reportlab-5.1.0/LICENSE in the sdist reportlab-5.1.0.tar.gz (SHA-256 matches the lock)",
+      "byte_identical_to_packaged": true
+     }
+    ]
+   },
+   "three_places_agree": true,
+   "conclusion": "BSD-3-Clause (bundled fonts: GPL-2.0-or-later with font exception, Bitstream Vera, proprietary notices)",
+   "status": "agree-repository-tag-unavailable",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Code: BSD-3-Clause (the packaged LICENSE and reportlab/license.txt; the second differs from the first only in its copyright years, 2000-2018 against 2000-2024).",
+    "Repository: the package metadata names only https://www.reportlab.com/. The sdist README says the code is hosted in Mercurial at hg.reportlab.com (outside the allowed network) and names a mirror-only GitHub repository, MrBitBucket/reportlab-mirror. That mirror has 49 tags, none for 5.x (the newest release tag is ReportLab_3_5_0), so no file could be read at the release tag. Its master branch holds a LICENSE and a src/reportlab/license.txt that are byte-identical to the wheel's LICENSE and reportlab/license.txt. The sdist of 5.1.0 (SHA-256 matching the lock) holds a LICENSE byte-identical to the wheel's.",
+    "Bundled fonts in reportlab/fonts (pure wheel, the same file on every platform): the Dark Garden font (DarkGardenMK .pfb/.afm and its .sfd source) under GPL-2.0-or-later with a font-embedding exception, with DarkGarden-copying.txt and DarkGarden-copying-gpl.txt; four Bitstream Vera TrueType fonts with bitstream-vera-license.txt; Type 1 font programs whose only notices are proprietary copyright lines with 'All Rights Reserved' (The Monotype Corporation: Arial MT in four styles and Times New Roman PS in four styles; Adobe Systems: Courier in four styles, Symbol, ITC Zapf Dingbats, Adobe Sans MM, Adobe Serif MM), for which the package contains no license grant; CALLIG15 (its notice allows free use, modification and distribution if the notice is kept); and hb-test.ttf, a Noto Sans Khmer test font whose name table gives a copyright line only (the notofonts/khmer repository it names carries the SIL Open Font License 1.1)."
+   ]
+  }
+ ],
+ "added_by_requested_extras": [
+  {
+   "name": "psycopg-binary",
+   "added_by": "psycopg[binary] (spike and world; marker implementation_name != 'pypy')",
+   "resolved_version": "3.3.9",
+   "groups": [
+    "spike",
+    "world"
+   ],
+   "first_upload_utc": "2026-11-12T08:58:23Z",
+   "import_names": "psycopg_binary (loaded by psycopg)",
+   "pypi": {
+    "license": null,
+    "license_expression": "LGPL-3.0-only",
+    "license_classifiers": []
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "psycopg_binary-3.3.9.dist-info/licenses/LICENSE.txt",
+     "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+     "first_line": "GNU LESSER GENERAL PUBLIC LICENSE",
+     "license_texts_recognized": [
+      "LGPL-3.0",
+      "GPL-mention"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/psycopg/psycopg",
+    "package_directory": "psycopg_c",
+    "github_license_detection_on_default_branch": "LGPL-3.0",
+    "release_tag": "3.3.9",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE.txt",
+      "repository_path": "psycopg_c/LICENSE.txt",
+      "repository_sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "LGPL-3.0-only (bundled client libraries under their own licenses, notices not shipped)",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "LGPL-3.0-only. The repository license file compared is psycopg_c/LICENSE.txt, the C implementation that the binary package is built from (an agent inference from the repository layout); byte-identical.",
+    "The macOS arm64 wheel bundles 10 shared libraries in psycopg_binary/.dylibs: libpq, OpenSSL 3.5.9 (libssl, libcrypto), MIT Kerberos 1.22.2 (libgssapi_krb5, libkrb5, libk5crypto, libkrb5support, libcom_err) and OpenLDAP (libldap, liblber).",
+    "The Linux x86_64 wheel (manylinux2014) bundles 14 shared libraries in psycopg_binary.libs: libpq (soname 5.18), OpenSSL 3.5.9 (libssl, libcrypto), MIT Kerberos 1.22.2 (libgssapi_krb5, libkrb5, libk5crypto, libkrb5support, libcom_err 3.0), a second libcom_err (2.1), the keyutils 1.5.8 library (libkeyutils), libcrypt.so.1 (no libxcrypt version tags found, so most likely the glibc libcrypt of the build image), OpenLDAP (libldap, liblber) and Cyrus SASL (libsasl2).",
+    "Both wheels ship only the LGPL-3.0 text of psycopg; neither ships a notice or license text of any bundled library."
+   ]
+  },
+  {
+   "name": "psycopg-pool",
+   "added_by": "psycopg[pool] (spike); langgraph-checkpoint-postgres also requires it without an extra",
+   "resolved_version": "3.3.3",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-09-22T15:53:23Z",
+   "import_names": "psycopg_pool",
+   "pypi": {
+    "license": null,
+    "license_expression": "LGPL-3.0-only",
+    "license_classifiers": []
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "psycopg_pool-3.3.3.dist-info/licenses/LICENSE.txt",
+     "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+     "first_line": "GNU LESSER GENERAL PUBLIC LICENSE",
+     "license_texts_recognized": [
+      "LGPL-3.0",
+      "GPL-mention"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/psycopg/psycopg",
+    "package_directory": "psycopg_pool",
+    "github_license_detection_on_default_branch": "LGPL-3.0",
+    "release_tag": "pool-3.3.3",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE.txt",
+      "repository_path": "psycopg_pool/LICENSE.txt",
+      "repository_sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "LGPL-3.0-only",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "LGPL-3.0-only (weak copyleft), like psycopg."
+   ]
+  },
+  {
+   "name": "starlette",
+   "added_by": "a2a-sdk[http-server] (spike); sse-starlette also requires it",
+   "resolved_version": "1.10.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-10-24T15:04:10Z",
+   "import_names": "starlette",
+   "pypi": {
+    "license": null,
+    "license_expression": "BSD-3-Clause",
+    "license_classifiers": []
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "starlette-1.10.0.dist-info/licenses/LICENSE.md",
+     "sha256": "dcb95677a02240243187e964f941847d19b17821cf99e5afae684fab328c19bf",
+     "first_line": "Copyright ? 2018, [Encode OSS Ltd](https://www.encode.io/).",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/Kludex/starlette",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "BSD-3-Clause",
+    "release_tag": "1.10.0",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE.md",
+      "repository_path": "LICENSE.md",
+      "repository_sha256": "dcb95677a02240243187e964f941847d19b17821cf99e5afae684fab328c19bf",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "BSD-3-Clause",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Also required by sse-starlette."
+   ]
+  },
+  {
+   "name": "sse-starlette",
+   "added_by": "a2a-sdk[http-server] (spike)",
+   "resolved_version": "3.7.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-07T11:15:47Z",
+   "import_names": "sse_starlette",
+   "pypi": {
+    "license": null,
+    "license_expression": "BSD-3-Clause",
+    "license_classifiers": []
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "sse_starlette-3.7.0.dist-info/licenses/AUTHORS",
+     "sha256": "c2ff63d2ecf128bbda8ab1b2016830a5da124202fbb97168685bb9946aed3f1a",
+     "first_line": "sysid <email omitted>",
+     "license_texts_recognized": []
+    },
+    {
+     "file": "sse_starlette-3.7.0.dist-info/licenses/LICENSE",
+     "sha256": "80af6bfccbebd2c14d4aab96695cab9950e177190cc80f5ef819e99996883e8e",
+     "first_line": "Copyright ? 2020, [sysid](https://sysid.github.io/).",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/sysid/sse-starlette",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "BSD-3-Clause",
+    "release_tag": "v3.7.0",
+    "license_files_compared": [
+     {
+      "license_file": "AUTHORS",
+      "repository_path": "AUTHORS",
+      "repository_sha256": "c2ff63d2ecf128bbda8ab1b2016830a5da124202fbb97168685bb9946aed3f1a",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     },
+     {
+      "license_file": "LICENSE",
+      "repository_path": "LICENSE",
+      "repository_sha256": "80af6bfccbebd2c14d4aab96695cab9950e177190cc80f5ef819e99996883e8e",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "BSD-3-Clause",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "The wheel also ships an AUTHORS file, byte-identical at the tag."
+   ]
+  },
+  {
+   "name": "sqlalchemy",
+   "added_by": "a2a-sdk[postgresql] (spike), as sqlalchemy[asyncio,postgresql-asyncpg]",
+   "resolved_version": "2.1.8",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-04T01:18:31Z",
+   "import_names": "sqlalchemy",
+   "pypi": {
+    "license": null,
+    "license_expression": "MIT",
+    "license_classifiers": []
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "sqlalchemy-2.1.8.dist-info/licenses/AUTHORS",
+     "sha256": "dc1db0b5d17455adc37b693ff8e409c9a80f603e441695825518c36f786c963e",
+     "first_line": "SQLAlchemy was created by Michael Bayer.",
+     "license_texts_recognized": []
+    },
+    {
+     "file": "sqlalchemy-2.1.8.dist-info/licenses/LICENSE",
+     "sha256": "e862bb5b904fb5513c3e14288d7a25a12eb0ecc7847a0a965d310e9a955e7cb9",
+     "first_line": "Copyright 2005-2026 SQLAlchemy authors and contributors <see AUTHORS file>.",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/sqlalchemy/sqlalchemy",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "MIT",
+    "release_tag": "rel_2_1_8",
+    "license_files_compared": [
+     {
+      "license_file": "AUTHORS",
+      "repository_path": "AUTHORS",
+      "repository_sha256": "dc1db0b5d17455adc37b693ff8e409c9a80f603e441695825518c36f786c963e",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     },
+     {
+      "license_file": "LICENSE",
+      "repository_path": "LICENSE",
+      "repository_sha256": "e862bb5b904fb5513c3e14288d7a25a12eb0ecc7847a0a965d310e9a955e7cb9",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "MIT",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "The wheel also ships an AUTHORS file, byte-identical at the tag. Cython extensions; no bundled libraries."
+   ]
+  },
+  {
+   "name": "asyncpg",
+   "added_by": "sqlalchemy[postgresql-asyncpg], requested by a2a-sdk[postgresql] (spike)",
+   "resolved_version": "0.32.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-10-06T20:30:25Z",
+   "import_names": "asyncpg",
+   "pypi": {
+    "license": null,
+    "license_expression": "Apache-2.0",
+    "license_classifiers": []
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "asyncpg-0.32.0.dist-info/licenses/LICENSE",
+     "sha256": "d9222d73fdac50992174076efa04f44f6fbcd9d56155a7c7092e98757042a6f6",
+     "first_line": "Copyright (C) 2016-present the asyncpg authors and contributors.",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/MagicStack/asyncpg",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "Apache-2.0",
+    "release_tag": "v0.32.0",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE",
+      "repository_path": "LICENSE",
+      "repository_sha256": "d9222d73fdac50992174076efa04f44f6fbcd9d56155a7c7092e98757042a6f6",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "Apache-2.0",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Cython extensions (pgproto, protocol, record) built from asyncpg's own sources; no bundled libraries."
+   ]
+  },
+  {
+   "name": "greenlet",
+   "added_by": "sqlalchemy[asyncio] and sqlalchemy[postgresql-asyncpg], requested by a2a-sdk[postgresql] (spike)",
+   "resolved_version": "3.5.6",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-09-14T14:21:31Z",
+   "import_names": "greenlet",
+   "pypi": {
+    "license": null,
+    "license_expression": "MIT AND PSF-2.0",
+    "license_classifiers": []
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "greenlet-3.5.6.dist-info/licenses/LICENSE",
+     "sha256": "769831d6e5dfaf2c20802faccff1fafb4c2025dd8f6253dfa47fcad59d4d0979",
+     "first_line": "The following files are derived from Stackless Python and are subject to the",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    },
+    {
+     "file": "greenlet-3.5.6.dist-info/licenses/LICENSE.PSF",
+     "sha256": "e5ff3c23c110e494cd7d736c10fd96d462457bafeca310840db6527298c7d46b",
+     "first_line": "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",
+     "license_texts_recognized": [
+      "PSF-2.0"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/python-greenlet/greenlet",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "NOASSERTION",
+    "release_tag": "3.5.6",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE",
+      "repository_path": "LICENSE",
+      "repository_sha256": "769831d6e5dfaf2c20802faccff1fafb4c2025dd8f6253dfa47fcad59d4d0979",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     },
+     {
+      "license_file": "LICENSE.PSF",
+      "repository_path": "LICENSE.PSF",
+      "repository_sha256": "e5ff3c23c110e494cd7d736c10fd96d462457bafeca310840db6527298c7d46b",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "MIT AND PSF-2.0",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "License-Expression 'MIT AND PSF-2.0': the LICENSE puts the files derived from Stackless Python under the PSF license (LICENSE.PSF, also packaged) and the rest under MIT. GitHub's detector reports NOASSERTION for this mixed file. C++ extension linking the system libstdc++."
+   ]
+  },
+  {
+   "name": "requests",
+   "added_by": "google-auth[requests] (spike); google-api-core, google-genai, langsmith and requests-toolbelt also require it",
+   "resolved_version": "2.34.2",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-05-14T19:25:26Z",
+   "import_names": "requests",
+   "pypi": {
+    "license": "Apache-2.0",
+    "license_expression": null,
+    "license_classifiers": [
+     "License :: OSI Approved :: Apache Software License"
+    ]
+   },
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files_source": "installed wheel (CPython 3.13, macOS arm64)",
+   "packaged_license_files": [
+    {
+     "file": "requests-2.34.2.dist-info/licenses/LICENSE",
+     "sha256": "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    },
+    {
+     "file": "requests-2.34.2.dist-info/licenses/NOTICE",
+     "sha256": "f5110972dedad2b4e9d314518daf3b7d72d6e02e499acd802181de6f74571dcc",
+     "first_line": "Requests",
+     "license_texts_recognized": []
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "repository": {
+    "url": "https://github.com/psf/requests",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "Apache-2.0",
+    "release_tag": "v2.34.2",
+    "license_files_compared": [
+     {
+      "license_file": "LICENSE",
+      "repository_path": "LICENSE",
+      "repository_sha256": "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     },
+     {
+      "license_file": "NOTICE",
+      "repository_path": "NOTICE",
+      "repository_sha256": "f5110972dedad2b4e9d314518daf3b7d72d6e02e499acd802181de6f74571dcc",
+      "byte_identical_to_packaged": true,
+      "same_text_after_whitespace_normalization": true
+     }
+    ],
+    "files_found_at_tag": []
+   },
+   "three_places_agree": true,
+   "conclusion": "Apache-2.0",
+   "status": "agree-three-places",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "The wheel also ships a NOTICE file, byte-identical at the tag."
+   ]
+  }
+ ],
+ "transitive": [
+  {
+   "name": "aiologic",
+   "version": "0.17.1",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-06-27T20:41:31Z",
+   "source": "downloaded wheel aiologic-0.17.1-py3-none-any.whl (not installed here: excluded by a marker)",
+   "license_expression": null,
+   "license": null,
+   "license_classifiers": [
+    "License :: OSI Approved :: ISC License (ISCL)"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [],
+   "packaged_text_versus_metadata": "no packaged license file",
+   "conclusion": "ISC",
+   "status": "resolved-from-repository-and-spdx-headers",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Metadata names the license only by its classifier (ISC License (ISCL)): no License, License-Expression or License-File field, and the wheel ships no license file. 89 of its source files carry an 'SPDX-License-Identifier: ISC' header. The repository at tag 0.17.1 holds LICENSES/ISC.txt (REUSE layout, no root LICENSE, so GitHub's license endpoint answers 404) and a pyproject.toml without a license field. Conclusion: ISC. Installed only on Python < 3.13 (through culsans from a2a-sdk), so not in a CPython 3.13 image."
+   ],
+   "installed_when": "python_full_version < '3.13' (through culsans, from a2a-sdk)",
+   "repository": {
+    "url": "https://github.com/x42005e1f/aiologic",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "HTTP 404",
+    "release_tag": "0.17.1",
+    "license_files_compared": [],
+    "files_found_at_tag": [
+     {
+      "first_line": "ISC License:",
+      "repository_path": "LICENSES/ISC.txt",
+      "sha256": "f2ec607f67bb0dd3053b49835b02110d5cd0f8eb6da3aac4dc0b142a6b299be9"
+     },
+     {
+      "first_line": "[build-system]",
+      "license_lines": [],
+      "repository_path": "pyproject.toml",
+      "sha256": "bbc0a9516bd457c994ff80e57e9b6a25d5f2cd67a7f7327b9e1e65abef6265d2"
+     }
+    ]
+   }
+  },
+  {
+   "name": "annotated-types",
+   "version": "0.8.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-07-23T20:16:12Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "annotated_types-0.8.0.dist-info/licenses/LICENSE",
+     "sha256": "fe1049884b1a0d9342901e88e07f32925d24b3121d9972b6a6805fb9824b095d",
+     "first_line": "The MIT License (MIT)",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "anyio",
+   "version": "4.16.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-01T11:20:05Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "anyio-4.16.0.dist-info/licenses/LICENSE",
+     "sha256": "5361ac9dc58f2ef5fd2e9b09c68297c17f04950909bbc8023bdb82eacf22c2b0",
+     "first_line": "The MIT License (MIT)",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "ast-serialize",
+   "version": "0.13.1",
+   "groups": [
+    "dev"
+   ],
+   "first_upload_utc": "2026-10-17T00:02:52Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "ast_serialize-0.13.1.dist-info/licenses/LICENSE",
+     "sha256": "db90b8fd0ae1748117ab467680a5193bfd057a3119846cb53ee3b64f16577b3b",
+     "first_line": "ast_serialize is licensed under the terms of the MIT license, reproduced below.",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    },
+    {
+     "file": "ast_serialize-0.13.1.dist-info/licenses/crates/LICENSE",
+     "sha256": "2597d854122b77ddc71971564ca2350a37608575ce324adc5650a2b2051c8f18",
+     "first_line": "MIT License",
+     "license_texts_recognized": [
+      "MIT",
+      "Proprietary-or-custom-wording"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT (bundled ruff-crate notices: MIT)",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Its crates/LICENSE is byte-identical to ruff 0.17.6's LICENSE (it is built from ruff crates). Dev group only."
+   ]
+  },
+  {
+   "name": "attrs",
+   "version": "26.1.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-03-19T14:22:23Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "attrs-26.1.0.dist-info/licenses/LICENSE",
+     "sha256": "882115c95dfc2af1eeb6714f8ec6d5cbcabf667caff8729f42420da63f714e9f",
+     "first_line": "The MIT License (MIT)",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "certifi",
+   "version": "2026.10.23",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-10-23T11:36:14Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "MPL-2.0",
+   "license_classifiers": [
+    "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "certifi-2026.10.23.dist-info/licenses/LICENSE",
+     "sha256": "e93716da6b9c0d5a4a1df60fe695b370f0695603d21f6f83f053e42cfc10caf7",
+     "first_line": "This package contains a modified version of ca-bundle.crt:",
+     "license_texts_recognized": [
+      "MPL-2.0"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MPL-2.0",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "MPL-2.0 covers the CA bundle certifi/cacert.pem, derived from Mozilla's root store. Used unmodified."
+   ]
+  },
+  {
+   "name": "cffi",
+   "version": "2.1.1",
+   "groups": [
+    "spike",
+    "world"
+   ],
+   "first_upload_utc": "2026-08-03T21:19:15Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT-0",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "cffi-2.1.1.dist-info/licenses/LICENSE",
+     "sha256": "5ba24ddc57067f9249add644c3afc41a5d6dc37e23433ef759d95df370b0af63",
+     "first_line": "Except when otherwise stated (look for LICENSE files in directories or",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent on reading: the text is titled MIT No Attribution",
+   "conclusion": "MIT-0",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "cffi 2.x is MIT No Attribution: the packaged LICENSE says 'MIT No Attribution', matching License-Expression MIT-0.",
+    "The Linux x86_64 extension needs no libffi and the wheel vendors none, so libffi (MIT) is statically linked; its notice is not shipped. On macOS the extension links the operating system's /usr/lib/libffi.dylib."
+   ]
+  },
+  {
+   "name": "charset-normalizer",
+   "version": "3.5.2",
+   "groups": [
+    "spike",
+    "world"
+   ],
+   "first_upload_utc": "2026-09-30T04:34:42Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "MIT",
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "charset_normalizer-3.5.2.dist-info/licenses/LICENSE",
+     "sha256": "6d0d41bfe170ac6c7dc248c9a63e254d0fb45a60d50a8257d0af92c6e249b887",
+     "first_line": "MIT License",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Binary wheels are mypyc-compiled (cd and md extensions); the mypyc runtime code compiled in (MIT, mypy project) has no separate notice in the wheel."
+   ]
+  },
+  {
+   "name": "click",
+   "version": "8.5.1",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-06T17:36:59Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "BSD-3-Clause",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "click-8.5.1.dist-info/licenses/LICENSE.txt",
+     "sha256": "9a8ad106a394e853bfe21f42f4e72d592819a22805d991b5f3275029292b658d",
+     "first_line": "Copyright 2014 Pallets",
+     "license_texts_recognized": [
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "BSD-3-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "cryptography",
+   "version": "50.0.2",
+   "groups": [
+    "spike",
+    "world"
+   ],
+   "first_upload_utc": "2026-09-30T14:43:44Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "Apache-2.0 OR BSD-3-Clause",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "cryptography-50.0.2.dist-info/licenses/LICENSE",
+     "sha256": "3e0c7c091a948b82533ba98fd7cbb40432d6f1a9acbf85f5922d2f99a93ae6bb",
+     "first_line": "This software is made available under the terms of *either* of the licenses",
+     "license_texts_recognized": []
+    },
+    {
+     "file": "cryptography-50.0.2.dist-info/licenses/LICENSE.APACHE",
+     "sha256": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    },
+    {
+     "file": "cryptography-50.0.2.dist-info/licenses/LICENSE.BSD",
+     "sha256": "602c4c7482de6479dd2e9793cda275e5e63d773dacd1eca689232ab7008fb4fb",
+     "first_line": "Copyright (c) Individual contributors.",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "Apache-2.0 OR BSD-3-Clause (statically linked OpenSSL 4.0.3: Apache-2.0)",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "The Rust extension _rust.abi3.so contains the version string 'OpenSSL 4.0.3 29 Sep 2026' in the macOS wheel and in all three Linux x86_64 wheels (manylinux 2_17, 2_28, 2_34): OpenSSL is statically linked. OpenSSL 4.0.3 is Apache-2.0 (its LICENSE.txt read at tag openssl-4.0.3). The wheel ships cryptography's LICENSE, LICENSE.APACHE and LICENSE.BSD, which include the Apache-2.0 text but no OpenSSL-specific notice; the Rust crates compiled in are not listed."
+   ]
+  },
+  {
+   "name": "culsans",
+   "version": "0.11.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2025-12-31T23:15:37Z",
+   "source": "downloaded wheel culsans-0.11.0-py3-none-any.whl (not installed here: excluded by a marker)",
+   "license_expression": null,
+   "license": null,
+   "license_classifiers": [
+    "License :: OSI Approved :: ISC License (ISCL)"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [],
+   "packaged_text_versus_metadata": "no packaged license file",
+   "conclusion": "ISC",
+   "status": "resolved-from-repository-and-spdx-headers",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Metadata names the license only by its classifier (ISC License (ISCL)); no license file in the wheel; its 9 source files carry 'SPDX-License-Identifier: ISC'; the repository at tag 0.11.0 holds LICENSES/ISC.txt (REUSE layout) and no license field in pyproject.toml. Conclusion: ISC. Installed only on Python < 3.13."
+   ],
+   "installed_when": "python_full_version < '3.13' (a2a-sdk)",
+   "repository": {
+    "url": "https://github.com/x42005e1f/culsans",
+    "package_directory": "(root)",
+    "github_license_detection_on_default_branch": "HTTP 404",
+    "release_tag": "0.11.0",
+    "license_files_compared": [],
+    "files_found_at_tag": [
+     {
+      "first_line": "ISC License:",
+      "repository_path": "LICENSES/ISC.txt",
+      "sha256": "f2ec607f67bb0dd3053b49835b02110d5cd0f8eb6da3aac4dc0b142a6b299be9"
+     },
+     {
+      "first_line": "[build-system]",
+      "license_lines": [],
+      "repository_path": "pyproject.toml",
+      "sha256": "81e67b66b71913c341d0c1a72500f01dded1ff232ecfd4c6cfdc7c3bd41df33e"
+     }
+    ]
+   }
+  },
+  {
+   "name": "distro",
+   "version": "1.9.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2023-12-24T09:54:30Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "Apache License, Version 2.0",
+   "license_classifiers": [
+    "License :: OSI Approved :: Apache Software License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "distro-1.9.0.dist-info/LICENSE",
+     "sha256": "cb5e8e7e5f4a3988e1063c142c60dc2df75605f4c46515e776e3aca6df976e14",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "Apache-2.0",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "License field 'Apache License, Version 2.0' (not an SPDX expression)."
+   ]
+  },
+  {
+   "name": "google-api-core",
+   "version": "2.44.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-05T18:39:01Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "Apache 2.0",
+   "license_classifiers": [
+    "License :: OSI Approved :: Apache Software License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "google_api_core-2.44.0.dist-info/licenses/LICENSE",
+     "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "Apache-2.0",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "License field 'Apache 2.0' (not an SPDX expression)."
+   ]
+  },
+  {
+   "name": "googleapis-common-protos",
+   "version": "1.76.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-10-22T23:43:10Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "Apache-2.0",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "googleapis_common_protos-1.76.0.dist-info/licenses/LICENSE",
+     "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "Apache-2.0",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "h11",
+   "version": "0.16.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2025-04-24T03:35:24Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "MIT",
+   "license_classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "h11-0.16.0.dist-info/licenses/LICENSE.txt",
+     "sha256": "37db5bb85926db28a427a25867f10b1232003aea1be69ccb851138adb8e6f361",
+     "first_line": "The MIT License (MIT)",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "httpcore",
+   "version": "1.0.9",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2025-04-24T22:06:20Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "BSD-3-Clause",
+   "license": null,
+   "license_classifiers": [
+    "License :: OSI Approved :: BSD License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "httpcore-1.0.9.dist-info/licenses/LICENSE.md",
+     "sha256": "fdcb59154c74cbaba16a11242f7740bea9f23d6feb5547917d8c5f94a80392a5",
+     "first_line": "Copyright ? 2020, [Encode OSS Ltd](https://www.encode.io/).",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "BSD-3-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "httpcore2",
+   "version": "2.16.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-10-21T07:09:42Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "BSD-3-Clause",
+   "license": null,
+   "license_classifiers": [
+    "License :: OSI Approved :: BSD License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "httpcore2-2.16.0.dist-info/licenses/LICENSE.md",
+     "sha256": "c4df125c807b0613501e943a5c92496dd11d2c16604ce396097a8dde396304d9",
+     "first_line": "Copyright ? 2026 to present Pydantic Services Inc. and individual contributors.",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "BSD-3-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "httpx2",
+   "version": "2.16.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-10-21T07:09:44Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "BSD-3-Clause",
+   "license": null,
+   "license_classifiers": [
+    "License :: OSI Approved :: BSD License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "httpx2-2.16.0.dist-info/licenses/LICENSE.md",
+     "sha256": "7e7d6dbaf7fe160d39fd6e84fd02c33cab96bcbea34d36998d545bceb4a19c30",
+     "first_line": "Copyright ? 2026 to present Pydantic Services Inc. and individual contributors.",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "BSD-3-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [],
+   "coordinator_note": "declared as a direct dependency of the spike group after the draft; three-place check in coordinator_review.spot_checks"
+  },
+  {
+   "name": "httpx2-jsfetch",
+   "version": "1.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-08-07T00:13:06Z",
+   "source": "downloaded wheel httpx2_jsfetch-1.0-py3-none-any.whl (not installed here: excluded by a marker)",
+   "license_expression": "BSD-3-Clause",
+   "license": null,
+   "license_classifiers": [
+    "License :: OSI Approved :: BSD License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "httpx2_jsfetch-1.0.dist-info/licenses/LICENSE.md",
+     "sha256": "7e7d6dbaf7fe160d39fd6e84fd02c33cab96bcbea34d36998d545bceb4a19c30",
+     "first_line": "Copyright ? 2026 to present Pydantic Services Inc. and individual contributors.",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "BSD-3-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Installed only on emscripten (httpx2)."
+   ],
+   "installed_when": "sys_platform == 'emscripten' (httpx2)"
+  },
+  {
+   "name": "idna",
+   "version": "3.20",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-09-17T14:11:03Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "BSD-3-Clause",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "idna-3.20.dist-info/licenses/LICENSE.md",
+     "sha256": "1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04",
+     "first_line": "BSD 3-Clause License",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "BSD-3-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "jiter",
+   "version": "0.19.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-06T15:01:03Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "jiter-0.19.0.dist-info/licenses/LICENSE",
+     "sha256": "7c7134b9f7b978c03fca875517cf398db91f19bbb8109b6685e742aa3f57468e",
+     "first_line": "The MIT License (MIT)",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Rust extension; crates not listed."
+   ]
+  },
+  {
+   "name": "json-rpc",
+   "version": "1.15.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2023-06-11T09:45:47Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "MIT",
+   "license_classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "json_rpc-1.15.0.dist-info/LICENSE.txt",
+     "sha256": "65d2a4421f8d862eae81a9ce8ceaf16a264412e849ed654f75606fe5de6e8e4a",
+     "first_line": "The MIT License (MIT)",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "jsonpatch",
+   "version": "1.47",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-11T10:13:29Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "BSD-3-Clause",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "jsonpatch-1.47.dist-info/licenses/LICENSE",
+     "sha256": "4393eb6733fa1e367f41769b382f4f1be7bf0daeb1e243ed92b3f5d8bafd236f",
+     "first_line": "Copyright (c) 2011 Stefan K?gl <email omitted>",
+     "license_texts_recognized": [
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "BSD-3-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "jsonpointer",
+   "version": "3.12",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-11T09:34:21Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "BSD-3-Clause",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "jsonpointer-3.12.dist-info/licenses/AUTHORS",
+     "sha256": "4d58319d0f59c87bef5b07b3fe4db0f19c2d7d5545b034c6bf7b57c89bbef57f",
+     "first_line": "Stefan K?gl <email omitted>",
+     "license_texts_recognized": []
+    },
+    {
+     "file": "jsonpointer-3.12.dist-info/licenses/LICENSE.txt",
+     "sha256": "d8b24f15d472885f788a2d6e985850f264627b86012a17bb242c83f310d907e5",
+     "first_line": "Copyright (c) 2011 Stefan K?gl <email omitted>",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent on reading: 3-clause BSD text with 'the name of the author' wording",
+   "conclusion": "BSD-3-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "BSD-3-Clause per metadata; the packaged text is the 3-clause variant with 'The name of the author may not be used'."
+   ]
+  },
+  {
+   "name": "jsonschema-specifications",
+   "version": "2025.9.1",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2025-09-08T01:34:57Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "jsonschema_specifications-2025.9.1.dist-info/licenses/COPYING",
+     "sha256": "42dcd63495f87b4eb7c7757afa379bb55a53f94afd7a5f657d9adf57236e515c",
+     "first_line": "Copyright (c) 2022 Julian Berman",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "langchain-core",
+   "version": "1.8.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-11T15:21:52Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "MIT",
+   "license_classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "langchain_core-1.8.0.dist-info/licenses/LICENSE",
+     "sha256": "4ec67e4ca6e6721dba849b2ca82261597c86a61ee214bbf21416006b7b2d0478",
+     "first_line": "MIT License",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "langchain-protocol",
+   "version": "0.0.21",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-05T16:16:45Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "MIT",
+   "license_classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "langchain_protocol-0.0.21.dist-info/licenses/LICENSE",
+     "sha256": "893e6e30275896912c21c77f9f7c112aba85fd985d05b26a29424cf7e511d177",
+     "first_line": "MIT License",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "langgraph-checkpoint",
+   "version": "4.3.1",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-10-26T19:57:30Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "langgraph_checkpoint-4.3.1.dist-info/licenses/LICENSE",
+     "sha256": "d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7",
+     "first_line": "MIT License",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "langgraph-prebuilt",
+   "version": "1.1.1",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-10-15T04:32:24Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "langgraph_prebuilt-1.1.1.dist-info/licenses/LICENSE",
+     "sha256": "d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7",
+     "first_line": "MIT License",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "langgraph-sdk",
+   "version": "0.4.14",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-06T03:03:21Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "langgraph_sdk-0.4.14.dist-info/licenses/LICENSE",
+     "sha256": "d9bb52f2e3540d60ff50d8f0f5b6ba649b7fd346948c4c3d086c8afb120763c7",
+     "first_line": "MIT License",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "langsmith",
+   "version": "0.14.17",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-02T00:58:43Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "MIT",
+   "license_classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "langsmith-0.14.17.dist-info/licenses/LICENSE",
+     "sha256": "b309deba813e5bef2c128236a105d0eb74197aaf4ede3861730bdc0e5c5edfbb",
+     "first_line": "Copyright 2026 langChain",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "MIT text with the copyright line 'Copyright 2026 langChain'."
+   ]
+  },
+  {
+   "name": "librt",
+   "version": "0.16.0",
+   "groups": [
+    "dev"
+   ],
+   "first_upload_utc": "2026-09-29T00:44:20Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "librt-0.16.0.dist-info/licenses/LICENSE",
+     "sha256": "88f9e379c684580053c58e75e296ca2eb243b6edcc6e5357f247310e96eeef8a",
+     "first_line": "Mypyc runtime library is licensed under the terms of the MIT license, reproduced below.",
+     "license_texts_recognized": [
+      "MIT",
+      "PSF-2.0",
+      "GPL-mention",
+      "Proprietary-or-custom-wording",
+      "HPND-or-MIT-CMU",
+      "BSD-style"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent on reading: MIT with PSF-2.0 portions",
+   "conclusion": "MIT (with PSF-2.0 portions)",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "mypyc runtime library; MIT with PSF-2.0 portions, like mypy. Dev group only."
+   ]
+  },
+  {
+   "name": "mypy-extensions",
+   "version": "1.2.0",
+   "groups": [
+    "dev"
+   ],
+   "first_upload_utc": "2026-11-03T16:26:32Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "mypy_extensions-1.2.0.dist-info/licenses/LICENSE",
+     "sha256": "a50450da1d53cd777b80ced77c58ff96abe0ccd879706bd142c3ec20e245f0b4",
+     "first_line": "Mypy extensions are licensed under the terms of the MIT license, reproduced below.",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Dev group only."
+   ]
+  },
+  {
+   "name": "opentelemetry-api",
+   "version": "1.45.2",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-10-29T17:29:06Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "Apache-2.0",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "opentelemetry_api-1.45.2.dist-info/licenses/LICENSE",
+     "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "Apache-2.0",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "orjson",
+   "version": "3.13.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-10-07T14:07:54Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MPL-2.0 AND (Apache-2.0 OR MIT)",
+   "license": null,
+   "license_classifiers": [
+    "License :: OSI Approved :: Apache Software License",
+    "License :: OSI Approved :: MIT License",
+    "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "orjson-3.13.0.dist-info/licenses/LICENSE-APACHE",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    },
+    {
+     "file": "orjson-3.13.0.dist-info/licenses/LICENSE-MIT",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+     "first_line": "Permission is hereby granted, free of charge, to any",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    },
+    {
+     "file": "orjson-3.13.0.dist-info/licenses/LICENSE-MPL-2.0",
+     "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
+     "first_line": "Mozilla Public License Version 2.0",
+     "license_texts_recognized": [
+      "MPL-2.0",
+      "GPL-mention"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MPL-2.0 AND (Apache-2.0 OR MIT)",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "The repository README at tag 3.13.0 says some source files are available under MPL-2.0 and some under the choice of Apache-2.0 or MIT; the wheel ships all three license texts. Rust extension; crates not listed."
+   ]
+  },
+  {
+   "name": "ormsgpack",
+   "version": "1.13.1",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-08T19:29:26Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "Apache-2.0 OR MIT",
+   "license": null,
+   "license_classifiers": [
+    "License :: OSI Approved :: Apache Software License",
+    "License :: OSI Approved :: MIT License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "ormsgpack-1.13.1.dist-info/licenses/LICENSE-APACHE",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    },
+    {
+     "file": "ormsgpack-1.13.1.dist-info/licenses/LICENSE-MIT",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+     "first_line": "Permission is hereby granted, free of charge, to any",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "Apache-2.0 OR MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Rust extension; crates not listed."
+   ]
+  },
+  {
+   "name": "packaging",
+   "version": "26.3",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-08-04T18:15:27Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "Apache-2.0 OR BSD-2-Clause",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "packaging-26.3.dist-info/licenses/LICENSE",
+     "sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+     "first_line": "This software is made available under the terms of *either* of the licenses",
+     "license_texts_recognized": []
+    },
+    {
+     "file": "packaging-26.3.dist-info/licenses/LICENSE.APACHE",
+     "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    },
+    {
+     "file": "packaging-26.3.dist-info/licenses/LICENSE.BSD",
+     "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+     "first_line": "Copyright (c) Donald Stufft and individual contributors.",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "Apache-2.0 OR BSD-2-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Dual license: LICENSE points to LICENSE.APACHE and LICENSE.BSD (2-clause)."
+   ]
+  },
+  {
+   "name": "pathspec",
+   "version": "1.1.1",
+   "groups": [
+    "dev"
+   ],
+   "first_upload_utc": "2026-04-27T01:46:07Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": null,
+   "license_classifiers": [
+    "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "pathspec-1.1.1.dist-info/licenses/LICENSE",
+     "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
+     "first_line": "Mozilla Public License Version 2.0",
+     "license_texts_recognized": [
+      "MPL-2.0",
+      "GPL-mention"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MPL-2.0",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Metadata names the license only by its classifier (MPL 2.0); the packaged LICENSE is the MPL-2.0 text. Dev group only (mypy)."
+   ]
+  },
+  {
+   "name": "pdfminer-six",
+   "version": "20260107",
+   "groups": [
+    "world"
+   ],
+   "first_upload_utc": "2026-01-07T13:29:10Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "pdfminer_six-20260107.dist-info/licenses/LICENSE",
+     "sha256": "f01e5d699a33766b5caf4a5099f2856aba4f3f75ea1df05dc0572b34b4bea8f2",
+     "first_line": "Copyright (c) 2004-2016  Yusuke Shinyama <yusuke at shinyama dot jp>",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT (bundled Adobe CMap data: BSD-3-Clause)",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "The wheel ships 150 CMap data files (pdfminer/cmap/*.json.gz) derived from Adobe CMap resources; the repository's cmaprsrc/README.txt at tag 20260107 gives Adobe's BSD-3-Clause terms for them. The wheel's only license file is pdfminer's MIT LICENSE, so Adobe's notice is not shipped."
+   ]
+  },
+  {
+   "name": "pillow",
+   "version": "13.0.0",
+   "groups": [
+    "world"
+   ],
+   "first_upload_utc": "2026-10-16T22:15:24Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT-CMU",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "pillow-13.0.0.dist-info/licenses/LICENSE",
+     "sha256": "dda12a98c1979cf3d94df1cff45d27a4cb3f04a60c76f76902ac54cac03ec0ce",
+     "first_line": "The Python Imaging Library (PIL) is",
+     "license_texts_recognized": [
+      "HPND-or-MIT-CMU",
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "MIT",
+      "bzip2",
+      "FreeType",
+      "GPL-mention",
+      "IJG",
+      "Apache-2.0",
+      "BSD-3-Clause",
+      "LGPL-2.1",
+      "GPL-2.0",
+      "GPL-3.0",
+      "libpng",
+      "libtiff",
+      "zlib"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT-CMU (bundled libraries under their own licenses, notices shipped)",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "The packaged LICENSE (70 KB, identical in the macOS and Linux wheels) is the MIT-CMU license of PIL and Pillow followed by the license of every bundled library: AOM, Brotli, bzip2, dav1d, FreeType2 (dual FreeType License or GPL-2.0; the FreeType License has a credit clause), HarfBuzz, Little CMS, libavif, libjpeg-turbo, liblzma, libpng, libtiff, libwebp, libyuv, OpenJPEG, raqm, Tcl/Tk, libXau, libxcb, XDMCP, zlib and zstd.",
+    "The Linux x86_64 wheel vendors 18 libraries in pillow.libs (libXau, libavif, libbrotlicommon, libbrotlidec, libfreetype, libharfbuzz, libjpeg, liblcms2, liblzma, libopenjp2, libpng16, libsharpyuv, libtiff, libwebp, libwebpdemux, libwebpmux, libxcb, libzstd) and links the system zlib; the macOS wheel vendors 18 in PIL/.dylibs: the same set with zlib-ng (libz) instead of libzstd."
+   ]
+  },
+  {
+   "name": "proto-plus",
+   "version": "1.29.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-09-29T19:25:50Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "Apache 2.0",
+   "license_classifiers": [
+    "License :: OSI Approved :: Apache Software License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "proto_plus-1.29.0.dist-info/licenses/LICENSE",
+     "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "Apache-2.0",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "License field 'Apache 2.0' (not an SPDX expression)."
+   ]
+  },
+  {
+   "name": "protobuf",
+   "version": "7.36.2",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-09-17T20:07:51Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "3-Clause BSD License",
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "protobuf-7.36.2.dist-info/LICENSE",
+     "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d",
+     "first_line": "Copyright 2008 Google Inc.  All rights reserved.",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "BSD-3-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "License field '3-Clause BSD License' (not an SPDX expression); the upb C extension is part of protobuf."
+   ]
+  },
+  {
+   "name": "pyasn1",
+   "version": "0.6.5",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-10-27T06:32:48Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "BSD-2-Clause",
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "pyasn1-0.6.5.dist-info/licenses/LICENSE.rst",
+     "sha256": "2aad5fc00f705c4a1addb83eed10a6a75d286a3779f0cf8519d87e62bc4735fd",
+     "first_line": "Copyright (c) 2005-2020, Ilya Etingof <email omitted>",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "BSD-2-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "License field 'BSD-2-Clause'."
+   ]
+  },
+  {
+   "name": "pyasn1-modules",
+   "version": "0.4.2",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2025-03-28T02:41:19Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "BSD",
+   "license_classifiers": [
+    "License :: OSI Approved :: BSD License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "pyasn1_modules-0.4.2.dist-info/licenses/LICENSE.txt",
+     "sha256": "2aad5fc00f705c4a1addb83eed10a6a75d286a3779f0cf8519d87e62bc4735fd",
+     "first_line": "Copyright (c) 2005-2020, Ilya Etingof <email omitted>",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "BSD-2-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "License field 'BSD' with the BSD classifier; the packaged text is the 2-clause BSD license (the same text as pyasn1)."
+   ]
+  },
+  {
+   "name": "pycparser",
+   "version": "3.12",
+   "groups": [
+    "spike",
+    "world"
+   ],
+   "first_upload_utc": "2026-10-22T13:40:02Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "BSD-3-Clause",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "pycparser-3.12.dist-info/licenses/LICENSE",
+     "sha256": "0a9e78156ae8b96caf1b4f11ac2df424b83de29736f9e757630548a6272fdf90",
+     "first_line": "pycparser -- A C parser in Python",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "BSD-3-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "pydantic-core",
+   "version": "2.50.4",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-05T09:11:15Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "pydantic_core-2.50.4.dist-info/licenses/LICENSE",
+     "sha256": "2afdd30d54b4d62b6f488a6bcc1546e84ec5061f13f4209c03d012348783795a",
+     "first_line": "The MIT License (MIT)",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Rust extension; crates not listed."
+   ]
+  },
+  {
+   "name": "pypdfium2",
+   "version": "5.15.2",
+   "groups": [
+    "world"
+   ],
+   "first_upload_utc": "2026-11-09T15:32:35Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "BSD-3-Clause, Apache-2.0, dependency licenses",
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/SHARED/Apache-2.0.txt",
+     "sha256": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/abseil.txt",
+     "sha256": "3ab0ee0d54e7b043f8713da57dc7f716bb348b298ce17f7094b70cb5172c6f81",
+     "first_line": "#include ./SHARED/Apache-2.0.txt",
+     "license_texts_recognized": []
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/agg23.txt",
+     "sha256": "c110d3ea2ad77467ce0dcff7d3337e6c8be8049a5103f4b9bd5fd911a77972e5",
+     "first_line": "//----------------------------------------------------------------------------",
+     "license_texts_recognized": []
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/all_except_musl/llvm-libc.txt",
+     "sha256": "e6e818a28a6f1889a0f9510929f832887d027ff8c28e9a6e835c591576859d80",
+     "first_line": "==============================================================================",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "MIT",
+      "BSD-3-Clause"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/android/catapult.txt",
+     "sha256": "f0df289ba9d03d857ad1c2f5918861376b1510b71588ffc60eff5c7a7bfedb09",
+     "first_line": "Copyright 2015 The Chromium Authors. All rights reserved.",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/android/cpu_features.txt",
+     "sha256": "7f980508916771e6bd20c2fbae4ac90bc22a5bec844414c4e0972d539c8a5e82",
+     "first_line": "#include ../SHARED/Apache-2.0.txt",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/android/libunwind.txt",
+     "sha256": "8e0ce4a528f6d0a47e249128df35d432ef862995347f81788d721f813fbf66f4",
+     "first_line": "==============================================================================",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "MIT",
+      "BSD-3-Clause"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/cibw_musl/libgcc_and_libstdc++.txt",
+     "sha256": "b3eeac3d6760b1d49f0f9de1f1004015453d3c5e9671b9ca5b307f2d22cf8bc5",
+     "first_line": "GCC RUNTIME LIBRARY EXCEPTION",
+     "license_texts_recognized": [
+      "GPL-mention",
+      "GPL-3.0",
+      "AGPL"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/dragonbox-Apache2-LLVM.txt",
+     "sha256": "dc2acb202527597ebe9f292d695bd484018193a7dffa39e7648950649ff4fbe6",
+     "first_line": "#include ./SHARED/Apache-2.0.txt",
+     "license_texts_recognized": []
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/dragonbox-Boost.txt",
+     "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+     "first_line": "Boost Software License - Version 1.0 - August 17th, 2003",
+     "license_texts_recognized": [
+      "BSL-1.0",
+      "MIT"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/fast_float.txt",
+     "sha256": "e562f3f974ced7e69dd1db77b820b36bcf8f30377f1aa105723fba449c53c4e6",
+     "first_line": "MIT License",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/freetype.txt",
+     "sha256": "f4b133e25df1f86ad3ffea453aa0e613f0474f34778dbbb3e437e7b2724937d8",
+     "first_line": "The FreeType Project LICENSE",
+     "license_texts_recognized": [
+      "FreeType",
+      "Proprietary-or-custom-wording"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/harfbuzz.txt",
+     "sha256": "ba8f810f2455c2f08e2d56bb49b72f37fcf68f1f4fade38977cfd7372050ad64",
+     "first_line": "HarfBuzz is licensed under the so-called \"Old MIT\" license.  Details follow.",
+     "license_texts_recognized": []
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/highway.txt",
+     "sha256": "a4e3fb11044d78e2a9464e6dd9357834fe35a6ded21157f73a8c370207629630",
+     "first_line": "#include ./SHARED/Apache-2.0.txt",
+     "license_texts_recognized": []
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/icu.txt",
+     "sha256": "17510cf7a58b4879b887ec05a45d72cf1b73544dd9ec7e72f20110ed104229ee",
+     "first_line": "UNICODE LICENSE V3",
+     "license_texts_recognized": [
+      "Unicode",
+      "MIT",
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause",
+      "GPL-mention"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/lcms.txt",
+     "sha256": "5132b7530ae5acab7058634da86470d3d38bb01d70c2b67ba10c96bc62ced1af",
+     "first_line": "//---------------------------------------------------------------------------------",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/libjpeg_turbo.ijg",
+     "sha256": "75815e3bf6484201a3c3d17a1bbf10f2e8e3237f84df10a2357ea896db2a81d6",
+     "first_line": "libjpeg-turbo note:  This file has been modified by The libjpeg-turbo Project",
+     "license_texts_recognized": [
+      "IJG"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/libjpeg_turbo.md",
+     "sha256": "96f5b328adbb78eeaaec6980d73fd558cb1e4d62560ed615646bc3cf5e532430",
+     "first_line": "libjpeg-turbo Licenses",
+     "license_texts_recognized": [
+      "IJG",
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/libopenjpeg.txt",
+     "sha256": "c5ab0890a737c2dfa7ba675036554f6d17741d98629b0c2a145354d00617e6b2",
+     "first_line": "/*",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/libpng.txt",
+     "sha256": "bf5e22b9dce8464064ae17a48ea1133c3369ac9e1d80ef9e320e5219aa14ea9b",
+     "first_line": "COPYRIGHT NOTICE, DISCLAIMER, and LICENSE",
+     "license_texts_recognized": [
+      "libpng"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/libtiff.txt",
+     "sha256": "92b72ba97e6c2749c2a94bc0ef646b47080217f1e772a482b33cf5a5f98a6506",
+     "first_line": "Copyright (c) 1988-1997 Sam Leffler",
+     "license_texts_recognized": [
+      "libtiff"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/pbin_and_sbuild/brotli.txt",
+     "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
+     "first_line": "Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/pbin_and_sbuild/libyuv.txt",
+     "sha256": "2b2cc1180c7e6988328ad2033b04b80117419db9c4c584918bbb3cfec7e9364f",
+     "first_line": "Copyright 2011 The LibYuv Project Authors. All rights reserved.",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/pbin_musl/musl.txt",
+     "sha256": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b",
+     "first_line": "musl as a whole is licensed under the following standard MIT license:",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/pdfium-binaries.txt",
+     "sha256": "18f922f766364a25a6327e7b1b8287d7c36cf8bbea80767d014fb453e2fe4a50",
+     "first_line": "Copyright 2014-2026 Benoit Blanchon",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/pdfium.txt",
+     "sha256": "6aed20af4e54f0213331890ca677eb4a2dcd199ad1f8c8bd35e878e0c91a0233",
+     "first_line": "// Copyright 2014 The PDFium Authors",
+     "license_texts_recognized": [
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/simdutf.txt",
+     "sha256": "fc8dbc04e03ad4efc08a647ffe7f995b811a95bc04c0e85a56d5277c6593fa5f",
+     "first_line": "Copyright 2021 The simdutf authors",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/v8_xfa/bigint.txt",
+     "sha256": "32759d1397d8f7b9e15ece146e4038b22b90e93b4935b5a840bcef4d2ba5ea55",
+     "first_line": "C++ Big Integer Library",
+     "license_texts_recognized": []
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/v8_xfa/fdlibm.txt",
+     "sha256": "e7115e18444dae09d17f361ddc365fb1d342640fe500796209c63f7c80dfae10",
+     "first_line": "Copyright (C) 1993-2004 by Sun Microsystems, Inc. All rights reserved.",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/v8_xfa/fp16.txt",
+     "sha256": "c91377adafa2f498211a4fe017788e20c38892124673860f068f2919c289193d",
+     "first_line": "The MIT License (MIT)",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/v8_xfa/inspector_protocol.txt",
+     "sha256": "450ebb9e9e50c2809d9ca581931fc8946d8d5aa0c8c35aae9ac471342fe4a88e",
+     "first_line": "// Copyright 2016 The Chromium Authors",
+     "license_texts_recognized": [
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/v8_xfa/strongtalk.txt",
+     "sha256": "6a585a9f466654abc8fc0829d56b1bc987e3a073d31faa03bba37d33640a23cd",
+     "first_line": "Copyright (c) 1994-2006 Sun Microsystems Inc.",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/v8_xfa/v8.txt",
+     "sha256": "4af93c12062c58058378de2397dc1c92bbff9ddfb1d583a01c84127557ce97ca",
+     "first_line": "Copyright 2006-2011, the V8 project authors. All rights reserved.",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/BUILD_LICENSES/zlib.txt",
+     "sha256": "02421fcfbfb1d656ef0b6ff4cd3c39f2946f08c3219fa42db482add7ce1f53ea",
+     "first_line": "/* zlib.h -- interface of the 'zlib' general purpose compression library",
+     "license_texts_recognized": [
+      "zlib"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/LICENSES/Apache-2.0.txt",
+     "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/LICENSES/BSD-3-Clause.txt",
+     "sha256": "a6d11f0694c0137e9b02924b9d33a159f6c72f220fa4655bb2e1ea3654377d39",
+     "first_line": "Copyright (c) <year> <owner>.",
+     "license_texts_recognized": [
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    },
+    {
+     "file": "pypdfium2-5.15.2.dist-info/licenses/LICENSES/CC-BY-4.0.txt",
+     "sha256": "419896aea50c15d6e40c5b4baf4bd346f78223b9a354c7357ad00262afdc08ec",
+     "first_line": "Creative Commons Attribution 4.0 International Public License",
+     "license_texts_recognized": []
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent on reading: Apache-2.0 and BSD-3-Clause texts plus PDFium build licenses",
+   "conclusion": "Apache-2.0 OR BSD-3-Clause (PDFium binary: BSD-3-Clause AND Apache-2.0 plus bundled-library licenses, shipped)",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "The README at tag 5.15.2 says pypdfium2 itself is available under Apache-2.0 / BSD-3-Clause and its documentation and examples under CC-BY-4.0; REUSE.toml applies CC-BY-4.0, MPL-2.0 and LGPL-3.0-or-later only to repository files (test resources, records) that the wheel does not contain.",
+    "The wheel ships 37 license files (identical in the macOS and Linux wheels): LICENSES/ (Apache-2.0, BSD-3-Clause, CC-BY-4.0) and BUILD_LICENSES/ for PDFium and the code compiled into libpdfium (abseil, Anti-Grain Geometry 2.3, dragonbox, fast_float, FreeType, HarfBuzz, highway, ICU (Unicode-3.0), Little CMS, libjpeg-turbo, OpenJPEG, libpng, libtiff, simdutf, zlib, LLVM libc++ (Apache-2.0 with LLVM exception), brotli, libyuv, pdfium-binaries). Directories named android, cibw_musl, pbin_musl and v8_xfa hold texts for other builds; the GCC Runtime Library Exception text applies to musl builds only.",
+    "The Linux x86_64 libpdfium.so vendors no other shared library and links only libc, libm, libpthread and libgcc_s from the base system."
+   ]
+  },
+  {
+   "name": "pyyaml",
+   "version": "6.0.3",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2025-09-25T21:31:46Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "MIT",
+   "license_classifiers": [
+    "License :: OSI Approved :: MIT License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "pyyaml-6.0.3.dist-info/licenses/LICENSE",
+     "sha256": "8d3928f9dc4490fd635707cb88eb26bd764102a7282954307d3e5167a577e8a4",
+     "first_line": "Copyright (c) 2017-2021 Ingy d?t Net",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "The Linux C extension compiles libyaml 0.2.5 in (version string found); the shipped MIT LICENSE names the libyaml authors as copyright holders, but libyaml's own license file is not shipped."
+   ]
+  },
+  {
+   "name": "referencing",
+   "version": "0.37.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2025-10-13T15:30:47Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "referencing-0.37.0.dist-info/licenses/COPYING",
+     "sha256": "42dcd63495f87b4eb7c7757afa379bb55a53f94afd7a5f657d9adf57236e515c",
+     "first_line": "Copyright (c) 2022 Julian Berman",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "requests-toolbelt",
+   "version": "1.0.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2023-05-01T04:11:28Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "Apache 2.0",
+   "license_classifiers": [
+    "License :: OSI Approved :: Apache Software License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "requests_toolbelt-1.0.0.dist-info/AUTHORS.rst",
+     "sha256": "57df198f62c9098aac95c9b8ec1f0b8efc024080f61d5a0ed89ef4c5da3cf031",
+     "first_line": "Requests-toolbelt is written and maintained by Ian Cordasco, Cory Benfield and",
+     "license_texts_recognized": []
+    },
+    {
+     "file": "requests_toolbelt-1.0.0.dist-info/LICENSE",
+     "sha256": "1f8cf8bdacd98ed6d36d0fec0c07f7765acebd6e81205962ab5146023b3c858d",
+     "first_line": "Copyright 2014 Ian Cordasco, Cory Benfield",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "Apache-2.0",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "License field 'Apache 2.0'; the packaged LICENSE is a short Apache-2.0 notice; also ships AUTHORS.rst."
+   ]
+  },
+  {
+   "name": "rpds-py",
+   "version": "2026.9.1",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-10-04T16:28:55Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "rpds_py-2026.9.1.dist-info/licenses/LICENSE",
+     "sha256": "314e4e91be3baa93c0fb4bccc9e4e97cd643eb839b065af921782c2175fe9909",
+     "first_line": "Copyright (c) 2023 Julian Berman",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Rust extension; crates not listed."
+   ]
+  },
+  {
+   "name": "sniffio",
+   "version": "1.3.1",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2024-02-25T23:20:01Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "MIT OR Apache-2.0",
+   "license_classifiers": [
+    "License :: OSI Approved :: MIT License",
+    "License :: OSI Approved :: Apache Software License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "sniffio-1.3.1.dist-info/LICENSE",
+     "sha256": "652c878488d1456361e08c3f8607fd7ba59892a14103d15cce4ff93c85b5cc8b",
+     "first_line": "This software is made available under the terms of *either* of the",
+     "license_texts_recognized": []
+    },
+    {
+     "file": "sniffio-1.3.1.dist-info/LICENSE.APACHE2",
+     "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    },
+    {
+     "file": "sniffio-1.3.1.dist-info/LICENSE.MIT",
+     "sha256": "3e6dae555eb92787fc82d1d48355677f454c7f65aeb38d3f9e72bf9a3daf034b",
+     "first_line": "The MIT License (MIT)",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT OR Apache-2.0",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Dual license: LICENSE points to LICENSE.APACHE2 and LICENSE.MIT."
+   ]
+  },
+  {
+   "name": "tenacity",
+   "version": "9.1.4",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-02-07T10:45:32Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "Apache 2.0",
+   "license_classifiers": [
+    "License :: OSI Approved :: Apache Software License"
+   ],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "tenacity-9.1.4.dist-info/licenses/LICENSE",
+     "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "Apache-2.0",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "License field 'Apache 2.0' (not an SPDX expression)."
+   ]
+  },
+  {
+   "name": "truststore",
+   "version": "0.10.5",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-10-12T22:27:30Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "truststore-0.10.5.dist-info/licenses/LICENSE",
+     "sha256": "33be7b7e8fa4fd19b1760e1a8ed8a668bdab852c91b692dd41424bcb725a9fca",
+     "first_line": "The MIT License (MIT)",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "typing-extensions",
+   "version": "4.16.0",
+   "groups": [
+    "dev",
+    "spike",
+    "world"
+   ],
+   "first_upload_utc": "2026-07-02T08:40:04Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "PSF-2.0",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "typing_extensions-4.16.0.dist-info/licenses/LICENSE",
+     "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+     "first_line": "A. HISTORY OF THE SOFTWARE",
+     "license_texts_recognized": [
+      "GPL-mention",
+      "PSF-2.0",
+      "Proprietary-or-custom-wording",
+      "HPND-or-MIT-CMU",
+      "ISC"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "PSF-2.0",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "PSF-2.0; the GPL mentions in its LICENSE are the PSF history table (GPL-compatible releases), not a GPL grant."
+   ]
+  },
+  {
+   "name": "typing-inspection",
+   "version": "0.4.5",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-04T14:13:22Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "typing_inspection-0.4.5.dist-info/licenses/LICENSE",
+     "sha256": "804b59b25f2c31bd278f9202a19ae49a3945aa2664387e2d0a128c7cacc61ec3",
+     "first_line": "MIT License",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "tzdata",
+   "version": "2026.6",
+   "groups": [
+    "spike",
+    "world"
+   ],
+   "first_upload_utc": "2026-10-28T09:57:07Z",
+   "source": "downloaded wheel tzdata-2026.6-py2.py3-none-any.whl (not installed here: excluded by a marker)",
+   "license_expression": null,
+   "license": "Apache-2.0",
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "tzdata-2026.6.dist-info/licenses/LICENSE",
+     "sha256": "df58f69ea88683035d720b5375bcef0cf5aeaa98a1d098d572e0992c378deb46",
+     "first_line": "Apache Software License 2.0",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    },
+    {
+     "file": "tzdata-2026.6.dist-info/licenses/licenses/LICENSE_APACHE",
+     "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+     "first_line": "Apache License",
+     "license_texts_recognized": [
+      "Apache-2.0"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "Apache-2.0",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Apache-2.0 package; installed only on Windows (psycopg)."
+   ],
+   "installed_when": "sys_platform == 'win32' (psycopg)"
+  },
+  {
+   "name": "urllib3",
+   "version": "2.8.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-09-15T19:29:34Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "MIT",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "urllib3-2.8.0.dist-info/licenses/LICENSE.txt",
+     "sha256": "130e3a64d5fdd5d096a752694634a7d9df284469de86e5732100268041e3d686",
+     "first_line": "MIT License",
+     "license_texts_recognized": [
+      "MIT"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "MIT",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": []
+  },
+  {
+   "name": "uuid-utils",
+   "version": "0.19.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-10-26T10:54:06Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "BSD-3-Clause",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "uuid_utils-0.19.0.dist-info/licenses/LICENSE.md",
+     "sha256": "0c47f52b4c484bd04c78e7c969542eea31afe644f587f3b8a8ccce86352c6046",
+     "first_line": "Copyright ? 2023, Amin Alaee.",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "BSD-3-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Rust extension; crates not listed."
+   ]
+  },
+  {
+   "name": "websockets",
+   "version": "17.4",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-10-30T15:06:39Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "BSD-3-Clause",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "websockets-17.4.dist-info/licenses/LICENSE",
+     "sha256": "3d6a0c050d8bec52fabad502e45fb25bd02bcadbd70dea34d447b6a0ff4e6da8",
+     "first_line": "Copyright (c) Aymeric Augustin and contributors",
+     "license_texts_recognized": [
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "BSD-3-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "C speedups extension built from its own sources."
+   ]
+  },
+  {
+   "name": "wrapt",
+   "version": "2.5.2",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-10-29T23:04:09Z",
+   "source": "downloaded wheel wrapt-2.5.2-py3-none-any.whl (not installed here: excluded by a marker)",
+   "license_expression": "BSD-2-Clause",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "wrapt-2.5.2.dist-info/licenses/LICENSE",
+     "sha256": "d4f66854a24dda2f2a5282912aedebe6b18186b86284510a433d78fadcd88e5d",
+     "first_line": "Copyright (c) 2013-2026, Graham Dumpleton",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "BSD-2-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "Installed only on Python < 3.13 (through aiologic); its pure wheel and the cp312 manylinux wheel were inspected."
+   ],
+   "installed_when": "python_full_version < '3.13' (through aiologic)"
+  },
+  {
+   "name": "xxhash",
+   "version": "4.1.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2026-11-09T13:46:41Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": null,
+   "license": "BSD-2-Clause",
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "xxhash-4.1.0.dist-info/licenses/LICENSE",
+     "sha256": "b76e99529f3e47372029e11914a8f4b95d6313463ed5a1a5c9afe96c3e015114",
+     "first_line": "Copyright (c) 2014-2026, Yue Du",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "BSD-2-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "The C extension compiles the xxHash library in (no shared library dependency besides libc); only python-xxhash's BSD-2-Clause license is shipped, not xxHash's own notice."
+   ]
+  },
+  {
+   "name": "zstandard",
+   "version": "0.25.0",
+   "groups": [
+    "spike"
+   ],
+   "first_upload_utc": "2025-09-14T22:15:54Z",
+   "source": "METADATA and license files of the installed wheel (CPython 3.13, macOS arm64)",
+   "license_expression": "BSD-3-Clause",
+   "license": null,
+   "license_classifiers": [],
+   "wheel_metadata_matches_pypi": true,
+   "packaged_license_files": [
+    {
+     "file": "zstandard-0.25.0.dist-info/licenses/LICENSE",
+     "sha256": "788fe85e53724a40b299051c4abc9cf74d42b27e7968325b80891c25f79adb4b",
+     "first_line": "Copyright (c) 2016, Gregory Szorc",
+     "license_texts_recognized": [
+      "Proprietary-or-custom-wording",
+      "BSD-style",
+      "BSD-3-Clause"
+     ]
+    }
+   ],
+   "packaged_text_versus_metadata": "consistent",
+   "conclusion": "BSD-3-Clause",
+   "status": "agree-metadata-and-packaged-files",
+   "checked_on": "2026-11-20",
+   "notes": [
+    "The C and CFFI extensions compile zstd 1.5.7 in (version string found); only python-zstandard's BSD-3-Clause license is shipped, not zstd's own notice."
+   ]
+  }
+ ],
+ "binary_wheels": [
+  {
+   "package": "psycopg-binary",
+   "version": "3.3.9",
+   "groups": [
+    "spike",
+    "world"
+   ],
+   "kind": "C extension with bundled client libraries",
+   "bundled_third_party_code": "libpq (PostgreSQL License), OpenSSL 3.5.9 (Apache-2.0), MIT Kerberos 1.22.2 (MIT/BSD-style notices), OpenLDAP (OpenLDAP Public License 2.8), and on Linux also Cyrus SASL (CMU license with an acknowledgment clause), keyutils 1.5.8 library and libcrypt (LGPL-2.1-or-later), e2fsprogs libcom_err",
+   "notices_shipped_in_wheel": "no: only psycopg's LGPL-3.0 text",
+   "macos_arm64_installed_wheel": {
+    "native_files": 12,
+    "vendored_libraries": [
+     "libcom_err.3.0.dylib",
+     "libcrypto.3.dylib",
+     "libgssapi_krb5.2.2.dylib",
+     "libk5crypto.3.1.dylib",
+     "libkrb5.3.3.dylib",
+     "libkrb5support.1.1.dylib",
+     "liblber.2.dylib",
+     "libldap.2.dylib",
+     "libpq.5.dylib",
+     "libssl.3.dylib"
+    ]
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "psycopg_binary-3.3.9-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE.txt"
+     ],
+     "vendored_libraries": [
+      "libcom_err-2abe824b.so.2.1",
+      "libcom_err-55c5739a.so.3.0",
+      "libcrypt-bc2db45e.so.1",
+      "libcrypto-3a0647ea.so.3",
+      "libgssapi_krb5-923083ce.so.2.2",
+      "libk5crypto-459efceb.so.3.1",
+      "libkeyutils-dfe70bd6.so.1.5",
+      "libkrb5-f18b4d11.so.3.3",
+      "libkrb5support-93fbab13.so.0.1",
+      "liblber-7b3e3cc5.so.2.0.200",
+      "libldap-fb847fea.so.2.0.200",
+      "libpq-e9b5c9ac.so.5.18",
+      "libsasl2-84219a89.so.3.0.0",
+      "libssl-6a9b88ec.so.3"
+     ],
+     "system_libraries_needed": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6",
+      "libdl.so.2",
+      "libm.so.6",
+      "libpthread.so.0",
+      "libresolv.so.2",
+      "libz.so.1"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "pypdfium2",
+   "version": "5.15.2",
+   "groups": [
+    "world"
+   ],
+   "kind": "PDFium shared library loaded through ctypes",
+   "bundled_third_party_code": "PDFium with abseil, AGG 2.3, dragonbox, fast_float, FreeType, HarfBuzz, highway, ICU, Little CMS, libjpeg-turbo, OpenJPEG, libpng, libtiff, simdutf, zlib, LLVM libc++, brotli, libyuv compiled in",
+   "notices_shipped_in_wheel": "yes: 37 license files for PDFium and its compiled-in dependencies",
+   "macos_arm64_installed_wheel": {
+    "native_files": 1,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "pypdfium2-5.15.2-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/BUILD_LICENSES/abseil.txt",
+      "licenses/BUILD_LICENSES/agg23.txt",
+      "licenses/BUILD_LICENSES/dragonbox-Apache2-LLVM.txt",
+      "licenses/BUILD_LICENSES/dragonbox-Boost.txt",
+      "licenses/BUILD_LICENSES/fast_float.txt",
+      "licenses/BUILD_LICENSES/freetype.txt",
+      "licenses/BUILD_LICENSES/harfbuzz.txt",
+      "licenses/BUILD_LICENSES/highway.txt",
+      "licenses/BUILD_LICENSES/icu.txt",
+      "licenses/BUILD_LICENSES/lcms.txt",
+      "licenses/BUILD_LICENSES/libjpeg_turbo.ijg",
+      "licenses/BUILD_LICENSES/libjpeg_turbo.md",
+      "licenses/BUILD_LICENSES/libopenjpeg.txt",
+      "licenses/BUILD_LICENSES/libpng.txt",
+      "licenses/BUILD_LICENSES/libtiff.txt",
+      "licenses/BUILD_LICENSES/pdfium-binaries.txt",
+      "licenses/BUILD_LICENSES/pdfium.txt",
+      "licenses/BUILD_LICENSES/simdutf.txt",
+      "licenses/BUILD_LICENSES/zlib.txt",
+      "licenses/BUILD_LICENSES/SHARED/Apache-2.0.txt",
+      "licenses/BUILD_LICENSES/all_except_musl/llvm-libc.txt",
+      "licenses/BUILD_LICENSES/android/catapult.txt",
+      "licenses/BUILD_LICENSES/android/cpu_features.txt",
+      "licenses/BUILD_LICENSES/android/libunwind.txt",
+      "licenses/BUILD_LICENSES/cibw_musl/libgcc_and_libstdc++.txt",
+      "licenses/BUILD_LICENSES/pbin_and_sbuild/brotli.txt",
+      "licenses/BUILD_LICENSES/pbin_and_sbuild/libyuv.txt",
+      "licenses/BUILD_LICENSES/pbin_musl/musl.txt",
+      "licenses/BUILD_LICENSES/v8_xfa/bigint.txt",
+      "licenses/BUILD_LICENSES/v8_xfa/fdlibm.txt",
+      "licenses/BUILD_LICENSES/v8_xfa/fp16.txt",
+      "licenses/BUILD_LICENSES/v8_xfa/inspector_protocol.txt",
+      "licenses/BUILD_LICENSES/v8_xfa/strongtalk.txt",
+      "licenses/BUILD_LICENSES/v8_xfa/v8.txt",
+      "licenses/LICENSES/Apache-2.0.txt",
+      "licenses/LICENSES/BSD-3-Clause.txt",
+      "licenses/LICENSES/CC-BY-4.0.txt"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6",
+      "libgcc_s.so.1",
+      "libm.so.6",
+      "libpthread.so.0"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "pillow",
+   "version": "13.0.0",
+   "groups": [
+    "world"
+   ],
+   "kind": "C extensions with vendored image libraries",
+   "bundled_third_party_code": "18 vendored shared libraries (see the pillow notes)",
+   "notices_shipped_in_wheel": "yes: every bundled library's license is in the LICENSE",
+   "macos_arm64_installed_wheel": {
+    "native_files": 26,
+    "vendored_libraries": [
+     "libXau.6.dylib",
+     "libavif.16.4.2.dylib",
+     "libbrotlicommon.1.2.0.dylib",
+     "libbrotlidec.1.2.0.dylib",
+     "libfreetype.6.dylib",
+     "libharfbuzz.0.dylib",
+     "libjpeg.62.4.0.dylib",
+     "liblcms2.2.dylib",
+     "liblzma.5.dylib",
+     "libopenjp2.2.5.4.dylib",
+     "libpng16.16.dylib",
+     "libsharpyuv.0.dylib",
+     "libtiff.6.dylib",
+     "libwebp.7.dylib",
+     "libwebpdemux.2.dylib",
+     "libwebpmux.3.dylib",
+     "libxcb.1.1.0.dylib",
+     "libz.1.3.1.zlib-ng.dylib"
+    ]
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE"
+     ],
+     "vendored_libraries": [
+      "libXau-154567c4.so.6.0.0",
+      "libavif-c6062d5f.so.16.4.2",
+      "libbrotlicommon-53534446.so.1.2.0",
+      "libbrotlidec-7e5462ba.so.1.2.0",
+      "libfreetype-57f805ba.so.6.20.6",
+      "libharfbuzz-fb49c9fc.so.0.61450.0",
+      "libjpeg-6dc8d115.so.62.4.0",
+      "liblcms2-88eaba2f.so.2.0.19",
+      "liblzma-de26b416.so.5.8.4",
+      "libopenjp2-e530e1bf.so.2.5.4",
+      "libpng16-1d1ba958.so.16.58.0",
+      "libsharpyuv-0066295b.so.0.1.2",
+      "libtiff-20b7e810.so.6.3.0",
+      "libwebp-51b0b3f7.so.7.2.0",
+      "libwebpdemux-9fe2abcc.so.2.0.17",
+      "libwebpmux-8fb1c9f6.so.3.1.2",
+      "libxcb-9065bb12.so.1.1.0",
+      "libzstd-40ad5e7e.so.1.5.7"
+     ],
+     "system_libraries_needed": [
+      "libc.so.6",
+      "libdl.so.2",
+      "libgcc_s.so.1",
+      "libm.so.6",
+      "libpthread.so.0",
+      "libstdc++.so.6",
+      "libz.so.1"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "cryptography",
+   "version": "50.0.2",
+   "groups": [
+    "spike",
+    "world"
+   ],
+   "kind": "Rust extension (PyO3)",
+   "bundled_third_party_code": "OpenSSL 4.0.3 statically linked; Rust crates",
+   "notices_shipped_in_wheel": "partial: Apache-2.0 text present (OpenSSL's license) but no OpenSSL notice; Rust crates not listed",
+   "macos_arm64_installed_wheel": {
+    "native_files": 1,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE",
+      "licenses/LICENSE.APACHE",
+      "licenses/LICENSE.BSD"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6",
+      "libgcc_s.so.1"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    },
+    {
+     "wheel": "cryptography-50.0.2-cp311-abi3-manylinux_2_28_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE",
+      "licenses/LICENSE.APACHE",
+      "licenses/LICENSE.BSD"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6",
+      "libdl.so.2",
+      "libgcc_s.so.1",
+      "libpthread.so.0"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    },
+    {
+     "wheel": "cryptography-50.0.2-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE",
+      "licenses/LICENSE.APACHE",
+      "licenses/LICENSE.BSD"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6",
+      "libdl.so.2",
+      "libgcc_s.so.1",
+      "libpthread.so.0",
+      "librt.so.1"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "cffi",
+   "version": "2.1.1",
+   "groups": [
+    "spike",
+    "world"
+   ],
+   "kind": "C extension",
+   "bundled_third_party_code": "libffi (Linux only, static)",
+   "notices_shipped_in_wheel": "no: libffi notice absent (Linux static link); macOS uses the system libffi",
+   "macos_arm64_installed_wheel": {
+    "native_files": 1,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "cffi-2.1.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6",
+      "libpthread.so.0"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "pydantic-core",
+   "version": "2.50.4",
+   "groups": [
+    "spike"
+   ],
+   "kind": "Rust extension (PyO3)",
+   "bundled_third_party_code": "Rust crates",
+   "notices_shipped_in_wheel": "no crate notices; MIT text of pydantic-core only",
+   "macos_arm64_installed_wheel": {
+    "native_files": 1,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "pydantic_core-2.50.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6",
+      "libdl.so.2",
+      "libgcc_s.so.1",
+      "libpthread.so.0",
+      "librt.so.1"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "jiter",
+   "version": "0.19.0",
+   "groups": [
+    "spike"
+   ],
+   "kind": "Rust extension (PyO3)",
+   "bundled_third_party_code": "Rust crates",
+   "notices_shipped_in_wheel": "no crate notices; MIT text only",
+   "macos_arm64_installed_wheel": {
+    "native_files": 1,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "jiter-0.19.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6",
+      "libdl.so.2",
+      "libgcc_s.so.1",
+      "libpthread.so.0"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "rpds-py",
+   "version": "2026.9.1",
+   "groups": [
+    "spike"
+   ],
+   "kind": "Rust extension (PyO3)",
+   "bundled_third_party_code": "Rust crates (rpds and others)",
+   "notices_shipped_in_wheel": "no crate notices; MIT text only",
+   "macos_arm64_installed_wheel": {
+    "native_files": 1,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6",
+      "libgcc_s.so.1",
+      "libpthread.so.0"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "orjson",
+   "version": "3.13.0",
+   "groups": [
+    "spike"
+   ],
+   "kind": "Rust extension (PyO3)",
+   "bundled_third_party_code": "Rust crates",
+   "notices_shipped_in_wheel": "no crate notices; orjson's three license texts",
+   "macos_arm64_installed_wheel": {
+    "native_files": 1,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "orjson-3.13.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE-APACHE",
+      "licenses/LICENSE-MIT",
+      "licenses/LICENSE-MPL-2.0"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "libc.so.6"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "ormsgpack",
+   "version": "1.13.1",
+   "groups": [
+    "spike"
+   ],
+   "kind": "Rust extension (PyO3)",
+   "bundled_third_party_code": "Rust crates",
+   "notices_shipped_in_wheel": "no crate notices; Apache-2.0 and MIT texts",
+   "macos_arm64_installed_wheel": {
+    "native_files": 1,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "ormsgpack-1.13.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE-APACHE",
+      "licenses/LICENSE-MIT"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6",
+      "libgcc_s.so.1",
+      "libpthread.so.0"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "uuid-utils",
+   "version": "0.19.0",
+   "groups": [
+    "spike"
+   ],
+   "kind": "Rust extension (PyO3)",
+   "bundled_third_party_code": "Rust crates",
+   "notices_shipped_in_wheel": "no crate notices; BSD-3-Clause text only",
+   "macos_arm64_installed_wheel": {
+    "native_files": 1,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "uuid_utils-0.19.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE.md"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6",
+      "libdl.so.2",
+      "libgcc_s.so.1",
+      "libpthread.so.0",
+      "librt.so.1"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "pyyaml",
+   "version": "6.0.3",
+   "groups": [
+    "spike"
+   ],
+   "kind": "C extension",
+   "bundled_third_party_code": "libyaml 0.2.5 (static)",
+   "notices_shipped_in_wheel": "partial: PyYAML's MIT text names the libyaml authors; libyaml's own file absent",
+   "macos_arm64_installed_wheel": {
+    "native_files": 1,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "pyyaml-6.0.3-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "libc.so.6",
+      "libpthread.so.0"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "xxhash",
+   "version": "4.1.0",
+   "groups": [
+    "spike"
+   ],
+   "kind": "C extension",
+   "bundled_third_party_code": "xxHash library (static)",
+   "notices_shipped_in_wheel": "no: xxHash's notice absent",
+   "macos_arm64_installed_wheel": {
+    "native_files": 1,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "xxhash-4.1.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "libc.so.6",
+      "libpthread.so.0"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "zstandard",
+   "version": "0.25.0",
+   "groups": [
+    "spike"
+   ],
+   "kind": "C and CFFI extensions",
+   "bundled_third_party_code": "zstd 1.5.7 (static)",
+   "notices_shipped_in_wheel": "no: zstd's notice absent",
+   "macos_arm64_installed_wheel": {
+    "native_files": 2,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "zstandard-0.25.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "libc.so.6",
+      "libpthread.so.0"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "greenlet",
+   "version": "3.5.6",
+   "groups": [
+    "spike"
+   ],
+   "kind": "C++ extension",
+   "bundled_third_party_code": "none (links the system libstdc++)",
+   "notices_shipped_in_wheel": "not applicable: no third-party code bundled",
+   "macos_arm64_installed_wheel": {
+    "native_files": 3,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "greenlet-3.5.6-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE",
+      "licenses/LICENSE.PSF"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6",
+      "libgcc_s.so.1",
+      "libm.so.6",
+      "libpthread.so.0",
+      "libstdc++.so.6"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "asyncpg",
+   "version": "0.32.0",
+   "groups": [
+    "spike"
+   ],
+   "kind": "Cython extensions",
+   "bundled_third_party_code": "none",
+   "notices_shipped_in_wheel": "not applicable: no third-party code bundled",
+   "macos_arm64_installed_wheel": {
+    "native_files": 3,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "asyncpg-0.32.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "libc.so.6",
+      "libm.so.6",
+      "libpthread.so.0"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "sqlalchemy",
+   "version": "2.1.8",
+   "groups": [
+    "spike"
+   ],
+   "kind": "Cython extensions",
+   "bundled_third_party_code": "none",
+   "notices_shipped_in_wheel": "not applicable: no third-party code bundled",
+   "macos_arm64_installed_wheel": {
+    "native_files": 8,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "sqlalchemy-2.1.8-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/AUTHORS",
+      "licenses/LICENSE"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "libc.so.6",
+      "libpthread.so.0"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "websockets",
+   "version": "17.4",
+   "groups": [
+    "spike"
+   ],
+   "kind": "C extension",
+   "bundled_third_party_code": "none",
+   "notices_shipped_in_wheel": "not applicable: no third-party code bundled",
+   "macos_arm64_installed_wheel": {
+    "native_files": 1,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "websockets-17.4-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "libc.so.6",
+      "libpthread.so.0"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "charset-normalizer",
+   "version": "3.5.2",
+   "groups": [
+    "spike",
+    "world"
+   ],
+   "kind": "mypyc-compiled extensions",
+   "bundled_third_party_code": "mypyc runtime code",
+   "notices_shipped_in_wheel": "partial: mypyc runtime (MIT) has no separate notice",
+   "macos_arm64_installed_wheel": {
+    "native_files": 2,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "charset_normalizer-3.5.2-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "libc.so.6",
+      "libpthread.so.0"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "protobuf",
+   "version": "7.36.2",
+   "groups": [
+    "spike"
+   ],
+   "kind": "C extension (upb)",
+   "bundled_third_party_code": "none beyond protobuf's own upb",
+   "notices_shipped_in_wheel": "not applicable: upb is part of protobuf",
+   "macos_arm64_installed_wheel": {
+    "native_files": 1,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "LICENSE"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "libc.so.6",
+      "libm.so.6",
+      "libstdc++.so.6"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "wrapt",
+   "version": "2.5.2",
+   "groups": [
+    "spike"
+   ],
+   "kind": "C extension",
+   "bundled_third_party_code": "none",
+   "notices_shipped_in_wheel": "not applicable: no third-party code bundled",
+   "macos_arm64_installed_wheel": "not installed here (marker)",
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "wrapt-2.5.2-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "libc.so.6",
+      "libpthread.so.0"
+     ],
+     "license_files_identical_to_pure_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "mypy",
+   "version": "2.4.1",
+   "groups": [
+    "dev"
+   ],
+   "kind": "mypyc-compiled extensions (233 modules)",
+   "bundled_third_party_code": "mypyc runtime code",
+   "notices_shipped_in_wheel": "yes: mypy's LICENSE covers mypyc and its runtime",
+   "macos_arm64_installed_wheel": {
+    "native_files": 233,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "mypy-2.4.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "mypy/typeshed/LICENSE",
+      "licenses/LICENSE",
+      "licenses/mypy/typeshed/LICENSE"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "libc.so.6"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "librt",
+   "version": "0.16.0",
+   "groups": [
+    "dev"
+   ],
+   "kind": "mypyc runtime extensions",
+   "bundled_third_party_code": "none beyond the mypyc runtime",
+   "notices_shipped_in_wheel": "yes: its LICENSE covers the runtime",
+   "macos_arm64_installed_wheel": {
+    "native_files": 7,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "librt-0.16.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "ast-serialize",
+   "version": "0.13.1",
+   "groups": [
+    "dev"
+   ],
+   "kind": "Rust extension (PyO3)",
+   "bundled_third_party_code": "ruff crates and other Rust crates",
+   "notices_shipped_in_wheel": "partial: ruff's crate LICENSE is shipped; other crates not listed",
+   "macos_arm64_installed_wheel": {
+    "native_files": 1,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "ast_serialize-0.13.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE",
+      "licenses/crates/LICENSE"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [
+      "ld-linux-x86-64.so.2",
+      "libc.so.6",
+      "libgcc_s.so.1",
+      "libpthread.so.0"
+     ],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  },
+  {
+   "package": "ruff",
+   "version": "0.17.6",
+   "groups": [
+    "dev"
+   ],
+   "kind": "Rust executable",
+   "bundled_third_party_code": "Rust crates",
+   "notices_shipped_in_wheel": "partial: notices of ported Python tools; Rust crates not listed",
+   "macos_arm64_installed_wheel": {
+    "native_files": 0,
+    "vendored_libraries": []
+   },
+   "linux_x86_64_wheels_inspected": [
+    {
+     "wheel": "ruff-0.17.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+     "sha256_matches_lock": true,
+     "license_files": [
+      "licenses/LICENSE"
+     ],
+     "vendored_libraries": [],
+     "system_libraries_needed": [],
+     "license_files_identical_to_macos_wheel": true
+    }
+   ]
+  }
+ ],
+ "copyleft_and_unusual": [
+  {
+   "item": "psycopg 3.3.9, psycopg-binary 3.3.9, psycopg-pool 3.3.3",
+   "license": "LGPL-3.0-only (weak copyleft)",
+   "groups": "spike (all three); world (psycopg, psycopg-binary)",
+   "meaning": "Import as an unmodified library is allowed; application code that imports it is not thereby LGPL. Private image and lock file: no obligation. If the image or a bundle with the wheels were ever distributed, the LGPL-3.0 and GPL-3.0 texts and the corresponding psycopg source (or a pointer to it) would have to accompany it; Python imports already satisfy the replaceability condition."
+  },
+  {
+   "item": "psycopg-binary 3.3.9 Linux x86_64 wheel: bundled libkeyutils (keyutils 1.5.8) and libcrypt.so.1",
+   "license": "LGPL-2.1-or-later (stated from general knowledge of the keyutils and glibc projects; not verified, both are hosted outside GitHub)",
+   "groups": "spike, world",
+   "meaning": "Shared libraries loaded at run time; no obligation for private use or for the lock file. Distributing the image would require the LGPL-2.1 text and the source of these libraries; the wheel ships neither."
+  },
+  {
+   "item": "psycopg-binary 3.3.9 bundled libraries with notice conditions: Cyrus SASL (Linux), OpenLDAP, MIT Kerberos, OpenSSL 3.5.9, libpq",
+   "license": "CMU license with an acknowledgment clause (Cyrus SASL, read on its GitHub default branch); OpenLDAP Public License 2.8 (default branch); MIT Kerberos BSD-style notices (tag krb5-1.22.2-final); Apache-2.0 (OpenSSL, tag openssl-3.5.9); PostgreSQL License (default branch)",
+   "groups": "spike, world",
+   "meaning": "Permissive, but each requires its notice (Cyrus SASL also its acknowledgment sentence, OpenLDAP a verbatim copy of its license) in redistributed binaries. Nothing is redistributed here; a distributed image would need a notices file the wheel does not provide."
+  },
+  {
+   "item": "certifi 2026.10.23",
+   "license": "MPL-2.0 (file-level weak copyleft, the CA bundle)",
+   "groups": "spike",
+   "meaning": "Used unmodified: no obligation. MPL obligations (source of modified MPL files) arise only when distributing modified MPL-covered files."
+  },
+  {
+   "item": "orjson 3.13.0",
+   "license": "MPL-2.0 AND (Apache-2.0 OR MIT)",
+   "groups": "spike",
+   "meaning": "Some orjson source files are MPL-2.0; unmodified use and private deployment carry no obligation."
+  },
+  {
+   "item": "pathspec 1.1.1",
+   "license": "MPL-2.0",
+   "groups": "dev",
+   "meaning": "Development tool dependency (mypy); never shipped."
+  },
+  {
+   "item": "reportlab 5.1.0: Dark Garden font",
+   "license": "GPL-2.0-or-later with a font-embedding exception",
+   "groups": "world",
+   "meaning": "Installing the package is fine. A document that embeds the font is not covered by the GPL because of the exception. Redistributing the package or an image with it would carry GPL obligations for the font (its .sfd source and license are in the wheel)."
+  },
+  {
+   "item": "reportlab 5.1.0: Type 1 fonts with only proprietary notices (Monotype Arial MT and Times New Roman PS; Adobe Courier, Symbol, ITC Zapf Dingbats, Adobe Sans MM, Adobe Serif MM)",
+   "license": "custom: copyright lines with 'All Rights Reserved' and no license grant in the package",
+   "groups": "world",
+   "meaning": "ReportLab distributes these files inside its BSD-licensed package; their own terms are not stated. Installing the package privately does not redistribute them, and ReportLab references the standard PDF fonts by name rather than embedding them unless asked. Relevant to M2: if synthetic invoice PDFs that go into the submission archive embedded one of these font programs, the archive would carry a font whose terms are unknown. Recommended: use the standard fonts by name or a font with a stated license, and let the M2 world checks assert that generated PDFs embed no font program."
+  },
+  {
+   "item": "reportlab 5.1.0: Bitstream Vera fonts, CALLIG15, Noto Sans Khmer test font",
+   "license": "Bitstream Vera Fonts license (the fonts may not be sold by themselves; renamed derivatives); CALLIG15 notice-retention permission; SIL OFL 1.1 per the repository the test font names (no OFL text in the wheel)",
+   "groups": "world",
+   "meaning": "Permissive for this use; notices matter only on redistribution."
+  },
+  {
+   "item": "pillow 13.0.0",
+   "license": "MIT-CMU (HPND-style) with bundled libraries: FreeType (FreeType License with a credit clause, or GPL-2.0), libjpeg-turbo (IJG terms with a documentation acknowledgment), others permissive",
+   "groups": "world",
+   "meaning": "Notices are shipped in the wheel; no obligation for private use."
+  },
+  {
+   "item": "pypdfium2 5.15.2",
+   "license": "Apache-2.0 OR BSD-3-Clause; PDFium BSD-3-Clause AND Apache-2.0; compiled-in FreeType (FTL), libjpeg-turbo (IJG), ICU (Unicode-3.0), LLVM libc++ (Apache-2.0 with LLVM exception); CC-BY-4.0 for documentation",
+   "groups": "world",
+   "meaning": "Notices are shipped in the wheel; the GCC runtime exception text it carries concerns musl builds only. No obligation for private use."
+  },
+  {
+   "item": "typing-extensions 4.16.0, greenlet 3.5.6, mypy 2.4.1, librt 0.16.0",
+   "license": "PSF-2.0 (alone or with MIT)",
+   "groups": "typing-extensions all groups; greenlet spike; mypy and librt dev",
+   "meaning": "Permissive; the GPL wording inside the PSF license text is historical and grants nothing."
+  },
+  {
+   "item": "cffi 2.1.1",
+   "license": "MIT-0",
+   "groups": "spike, world",
+   "meaning": "Permissive without attribution."
+  },
+  {
+   "item": "aiologic 0.17.1, culsans 0.11.0",
+   "license": "ISC (no license text in the wheels)",
+   "groups": "spike (Python < 3.13 only)",
+   "meaning": "Permissive; not installed on Python 3.13. A redistributed Python 3.12 image would need the ISC notice, which these wheels do not carry."
+  },
+  {
+   "item": "pdfminer.six 20260107: Adobe CMap data",
+   "license": "BSD-3-Clause (Adobe), notice not shipped",
+   "groups": "world",
+   "meaning": "Permissive; notice needed only on redistribution."
+  }
+ ],
+ "observations": [
+  "No EPL or AGPL license applies to any locked package or bundled library; the only AGPL mention is section 13 of the GPL-3.0 text that pypdfium2 ships for its musl builds.",
+  "No locked package declares a GPL or AGPL license, and every locked package declares a license in at least one metadata field; two (aiologic, culsans) do so only by classifier and ship no license text, and their repositories at the release tags confirm ISC.",
+  "PyPI JSON metadata and wheel METADATA agree on license, License-Expression and license classifiers for all 86 packages; every packaged license file of the 22 three-place packages with a GitHub release tag is byte-identical to the file at that tag.",
+  "Every Linux x86_64 wheel inspected ships byte-identical license files to the macOS arm64 wheel of the same package; the platform changes which libraries are bundled (psycopg-binary bundles Cyrus SASL, keyutils and libcrypt only on Linux; cffi links libffi statically on Linux and dynamically on macOS), not which notices ship.",
+  "Binary wheels that bundle third-party code without its notice: psycopg-binary (all bundled client libraries), cryptography (OpenSSL notice and Rust crates), cffi (libffi on Linux), xxhash (xxHash), zstandard (zstd), pyyaml (libyaml's own file), the Rust extensions (crates). Pillow and pypdfium2 ship complete notice sets. This matters only if an image or wheel set is redistributed.",
+  "If the container image ever leaves the owner's project (shared, published or handed to graders), it would need a notices bundle (license texts of all installed packages and of the libraries bundled in binary wheels) and source pointers for the LGPL-3.0 psycopg packages, the LGPL-2.1 libraries in psycopg-binary, the GPL Dark Garden font in reportlab and the MPL-2.0 files; a lean service image without the world group avoids the reportlab fonts entirely.",
+  "M2 action suggested: generated synthetic invoice PDFs should use the standard PDF fonts by name (not embedded) or a font with a stated license, and a world check should assert that no font program is embedded, so that no reportlab font of unknown terms reaches the submission archive.",
+  "ADR 0016 puts the lock file in the submission archive while the spikes stay out of it, so the spike group's packages appear in the archived lock unless the group is removed or replaced before the release (carried over from the P1 draft; still true).",
+  "The Linux wheels need system libraries from the container base image (glibc's libc, libm, libpthread, libdl, librt, libresolv; libstdc++ and libgcc_s; zlib). Those come from the base image, not from the lock, and are outside this check.",
+  "Supply-chain fact, not a license finding: every locked file was uploaded before the cooling-window date 2026-11-13T00:00:00Z except a2a-sdk 1.3.1 (2026-11-17T10:51Z) and ruff 0.17.6 (2026-11-19T15:55Z), which the [tool.uv] table admits by their own dates.",
+  "Licensing and academic integrity are separate questions: AGENTS.md (Academic integrity) says frameworks and libraries need no attribution beyond their import statements; the licenses above matter for redistribution."
+ ],
+ "not_checked": [
+  "Licenses of the Rust crates compiled into pydantic-core, jiter, rpds-py, orjson, ormsgpack, uuid-utils, cryptography, ruff and ast-serialize: crate metadata lives on crates.io, outside the allowed network.",
+  "The licenses of keyutils, glibc's libcrypt and e2fsprogs' libcom_err (bundled in the psycopg-binary Linux wheel) are stated from general knowledge; their projects are not hosted on GitHub.",
+  "Cyrus SASL, OpenLDAP and PostgreSQL license files were read on GitHub default branches, not at the bundled versions; OpenSSL 3.5.9, OpenSSL 4.0.3 and krb5 1.22.2 were read at their release tags.",
+  "reportlab's official Mercurial repository (outside the allowed network); its GitHub mirror has no 5.1.0 tag, so the mirror's master branch and the 5.1.0 sdist stood in for the tag.",
+  "Source distributions other than reportlab's.",
+  "musllinux, Linux aarch64, Windows and free-threaded wheels; a Python 3.12 image would add culsans, aiologic and wrapt, whose pure wheels and wrapt's cp312 manylinux wheel were inspected.",
+  "Data files vendored by pure-Python packages were traced only where a license file or notice pointed to them (certifi's CA bundle, pdfminer.six's CMaps, tzdata, reportlab's fonts); for example the JSON Schema metaschemas in jsonschema-specifications were not traced to their upstream license.",
+  "Legal interpretation: this draft records facts and a plain reading of the license texts; it is not legal advice."
+ ],
+ "network": {
+  "hosts": [
+   "pypi.org (JSON API and simple index)",
+   "files.pythonhosted.org (wheels, one sdist)",
+   "api.github.com (unauthenticated)",
+   "raw.githubusercontent.com"
+  ],
+  "github_api_core_requests_by_l1": 22,
+  "github_api_core_remaining_at_end": 20,
+  "github_api_core_limit": 60,
+  "github_rate_limit_exhausted": false,
+  "raw_file_fetches_note": "raw.githubusercontent.com fetches do not count against the API limit"
+ },
+ "coordinator_review": {
+  "reviewed_at_utc": "2026-11-21T00:40:29Z",
+  "reviewer": "the coordinating agent of M1 (not the owner; not legal advice)",
+  "basis_files": [
+   {
+    "path": "pyproject.toml",
+    "sha256": "1d992c6a06549ef2794ab09c08b4b199a5affabac3e2acecbc5bb19918882d4e"
+   },
+   {
+    "path": "uv.lock",
+    "sha256": "1bdacb0f13dc6635c9a2fd994423db600e11ed407d24b12f9438b4a7bd22735b"
+   }
+  ],
+  "change_since_the_draft": "After the draft, pyproject.toml declares httpx2 as a direct dependency of the spike group, because the A-3 tests build its error objects. The resolution did not change: the lock holds the same 86 packages at the same versions that the draft covers (checked by comparing the lock with the draft's package list), so only the digests of pyproject.toml and uv.lock differ from those the draft names.",
+  "spot_checks": [
+   "httpx2 2.16.0, now a direct dependency, checked in three places: metadata License-Expression BSD-3-Clause; packaged LICENSE.md; repository pydantic/httpx2 at tag v2.16.0, LICENSE.md byte-identical to the packaged file (SHA-256 prefix 7e7d6dbaf7fe160d).",
+   "aiologic 0.17.1: metadata names ISC by classifier only; the repository x42005e1f/aiologic at tag 0.17.1 holds LICENSES/ISC.txt with the ISC text; the lock installs culsans, which needs aiologic, only on Python below 3.13, which is why the local environment lacks both.",
+   "reportlab 5.1.0: the installed wheel holds 48 files under reportlab/fonts, among them the Dark Garden font with its GPL and copying files, the Bitstream Vera fonts with their license, callig15, a test font and the Type 1 programs named in the draft."
+  ],
+  "verdict": "No license forbids the project's use: import as a library by private coursework, installation into a private Cloud Run image, the lock file in the submission archive (ADR 0016). The notices missing from binary wheels matter only if an image or wheels are redistributed."
+ }
+}
