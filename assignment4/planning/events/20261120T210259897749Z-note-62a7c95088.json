@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m0-merge-outcomes-20261120.json",
+      "sha256": "13d0d2f616232b85cd2ce11a7bb6d72693b18e83cce08ef4faa73bb738edbf6f"
+    }
+  ],
+  "git": {
+    "branch": "a4/post-m0-records",
+    "dirty": true,
+    "revision": "b75f06e7e689a20bacd840fef205faa73f4b03e2"
+  },
+  "id": "20261120T210259897749Z-note-62a7c95088",
+  "kind": "note",
+  "previous": [
+    "20261120T210223370309Z-prompt-12f417e44a"
+  ],
+  "recorded_at_utc": "2026-11-20T21:02:59.897749Z",
+  "schema": "a4-ledger/1",
+  "seal": "7769390c123d8c91b76b07efdb53a91ac2b646c696554752989875bcdf6e2dc4",
+  "summary": "Merge outcomes of the delivery of M0: pull request 67 as merge commit c222bf5 and pull request 68 as merge commit b75f06e, each after its checks; the first run of the Assignment 4 workflow on main passed"
+}

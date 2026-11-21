@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T210222Z-owner-approves-root-full-history-ci-fix.md",
+      "sha256": "a4844605bff51c88b6a876acf61906dcadd255af9c1d5fabf0d5cf15b1ec16a6"
+    }
+  ],
+  "git": {
+    "branch": "a4/post-m0-records",
+    "dirty": true,
+    "revision": "b75f06e7e689a20bacd840fef205faa73f4b03e2"
+  },
+  "id": "20261120T210223370309Z-prompt-12f417e44a",
+  "kind": "prompt",
+  "previous": [
+    "20261120T135557298805Z-milestone-f51ea1249e"
+  ],
+  "recorded_at_utc": "2026-11-20T21:02:23.370309Z",
+  "schema": "a4-ledger/1",
+  "seal": "5c4d863eaf5af28420a0e1cd355ce6b30faa7be6446f094924a42419cc9ebdb7",
+  "summary": "The owner approved the root follow-up: --full-history in the history scan of the Assignment 4 workflow, on its own branch with a pull request; the merge stays on the owner's word"
+}

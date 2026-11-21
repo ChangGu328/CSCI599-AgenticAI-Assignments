@@ -1,0 +1,59 @@
+{
+ "schema": "a4-merge-outcomes/1",
+ "recorded_at_utc": "2026-11-20T21:02:59Z",
+ "note": "The merge outcomes of the delivery of M0, recorded in the next work unit as the instructions ask. Pull requests are named by number and path on the origin repository; no account name is recorded.",
+ "merges": [
+  {
+   "pull_request": {
+    "number": 67,
+    "path": "pull/67"
+   },
+   "branch": "a4/ci-workflow-and-root-pointers",
+   "head": "54630217cd64153183d9f880362722cd5ca70b80",
+   "merge_commit": "c222bf563a6aa2d361643e02fa523599bb4f9e8e",
+   "merged_at_utc": "2026-11-20T06:02:32Z",
+   "checks": "the Assignment 1 workflow failed on its known false positives (runs 44653019026 and 44653047515); merged as the owner's exception (ADR 0022) after an independent review and a local run of the workflow's steps (planning/evidence/m0-pr67-review-and-merge-20261120.json)"
+  },
+  {
+   "pull_request": {
+    "number": 68,
+    "path": "pull/68"
+   },
+   "branch": "a4/m0-planning",
+   "start_revision": "db84a471d93a370a2f3bfa54290d03181946f316",
+   "head": "aa5bbbee37341ab17fa43cab403a70cbdc6e4f38",
+   "merge_commit": "b75f06e7e689a20bacd840fef205faa73f4b03e2",
+   "merged_at_utc": "2026-11-20T14:01:58Z",
+   "checks": [
+    {
+     "workflow": "Assignment 4 offline verification",
+     "run_id": 44685226710,
+     "event": "pull_request",
+     "head": "c2bb55bf6d6f9b132e1f8e55f9695e9d56f11b3f",
+     "conclusion": "success"
+    },
+    {
+     "workflow": "Assignment 4 offline verification",
+     "run_id": 44749400197,
+     "event": "pull_request",
+     "head": "aa5bbbee37341ab17fa43cab403a70cbdc6e4f38",
+     "conclusion": "success",
+     "started_utc": "2026-11-20T14:00:50Z",
+     "finished_utc": "2026-11-20T14:01:34Z"
+    }
+   ],
+   "authority": "planning/prompts/2026-11-20T084901Z-owner-preapproves-m0-push-and-merge.md",
+   "tree_check": "after the merge, assignment4/ on main equals the checked head aa5bbbe, and nothing outside assignment4/ changed"
+  }
+ ],
+ "main_after_the_merges": "b75f06e7e689a20bacd840fef205faa73f4b03e2",
+ "first_push_run_on_main": {
+  "workflow": "Assignment 4 offline verification",
+  "run_id": 44749587914,
+  "event": "push",
+  "head": "b75f06e7e689a20bacd840fef205faa73f4b03e2",
+  "conclusion": "success",
+  "started_utc": "2026-11-20T14:02:01Z",
+  "finished_utc": "2026-11-20T14:02:57Z"
+ }
+}

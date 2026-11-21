@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-21T012634Z-owner-approves-push-pr-and-merge-of-the-lock-branch.md",
+      "sha256": "c084a0b47463c952cc60fc0082c1ad0084e8910613a767b3739abdb0073a5148"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "a4baee29f11b86d7f28b5c667d1b7248232e02a1"
+  },
+  "id": "20261121T012647545623Z-prompt-366d9e5685",
+  "kind": "prompt",
+  "previous": [
+    "20261121T012329992970Z-prompt-c7671c454f"
+  ],
+  "recorded_at_utc": "2026-11-21T01:26:47.545623Z",
+  "schema": "a4-ledger/1",
+  "seal": "e44fb450016ec3f7a778309aadb956094c4c8b35d5ca84141309966203a72a13",
+  "summary": "The owner approves the push, the pull request and the merge of the lock branch"
+}

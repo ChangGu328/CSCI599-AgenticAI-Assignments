@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0033-what-the-a2-redelivered-resume-gate-counts.md",
+      "sha256": "21b55d5c77344c7c1b5343e0662d932f97c161efd9b65b6476e8295e6bf5785a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "6169ef0a8b0f42ce8965711090eb22c9c352ff92"
+  },
+  "id": "20261121T004203510960Z-decision-e2d26624e1",
+  "kind": "decision",
+  "previous": [
+    "20261121T004203406092Z-decision-9d2ae77cfe"
+  ],
+  "recorded_at_utc": "2026-11-21T00:42:03.510960Z",
+  "schema": "a4-ledger/1",
+  "seal": "90b0ca098febd7abf33b1ba84da92392da50b3e9c8953fddc4e909880c6e758c",
+  "summary": "ADR 0033: the A-2 redelivered-resume gate counts the seam tables; LangGraph's checkpoint rows are recorded beside it"
+}
