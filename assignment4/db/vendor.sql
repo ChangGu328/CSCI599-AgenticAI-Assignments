@@ -18,12 +18,20 @@ CREATE TABLE vendor.personas (
 -- @grant vendor_rw: SELECT
 -- @grant eval_ro: SELECT
 
+-- A shipment record names the buyer's purchase order and the delivery note,
+-- and invoice_number names the vendor's own invoice that billed the
+-- shipment (null while it is unbilled). The first invoice that bills a
+-- shipment is the one recorded; a resubmission does not change it. When
+-- several open orders match an invoice that prints neither a PO number nor a
+-- delivery note, this record is how the vendor's side names the order of the
+-- invoiced delivery (test-set specification 3.4.3, PO matching).
 CREATE TABLE vendor.shipments (
     shipment_id uuid PRIMARY KEY,
     vendor_code text NOT NULL,
     buyer_po_number text NOT NULL,
     delivery_note_number text NOT NULL UNIQUE,
-    shipped_on date NOT NULL
+    shipped_on date NOT NULL,
+    invoice_number text CHECK (invoice_number <> '')
 );
 -- @grant desk_rw: none
 -- @grant gate_rw: none
@@ -41,20 +49,6 @@ CREATE TABLE vendor.shipment_lines (
     units_per_pack integer CHECK (units_per_pack > 0),
     status text NOT NULL CHECK (status IN ('delivered', 'in_transit')),
     UNIQUE (shipment_id, line_no)
-);
--- @grant desk_rw: none
--- @grant gate_rw: none
--- @grant vendor_rw: SELECT
--- @grant eval_ro: SELECT
-
-CREATE TABLE vendor.backorders (
-    backorder_id uuid PRIMARY KEY,
-    vendor_code text NOT NULL,
-    buyer_po_number text NOT NULL,
-    vendor_part_number text NOT NULL,
-    quantity integer NOT NULL CHECK (quantity > 0),
-    uom text NOT NULL,
-    expected_on date
 );
 -- @grant desk_rw: none
 -- @grant gate_rw: none

@@ -33,7 +33,9 @@ CREATE TABLE erp.company_settings (
     price_tolerance_basis_points integer NOT NULL
         CHECK (price_tolerance_basis_points >= 0),
     price_tolerance_cap_cents bigint NOT NULL
-        CHECK (price_tolerance_cap_cents >= 0)
+        CHECK (price_tolerance_cap_cents >= 0),
+    duplicate_window_days integer NOT NULL CHECK (duplicate_window_days > 0),
+    payment_run_weekday smallint NOT NULL CHECK (payment_run_weekday BETWEEN 1 AND 7)
 );
 -- @grant desk_rw: SELECT
 -- @grant gate_rw: SELECT
@@ -72,6 +74,31 @@ CREATE TABLE erp.vendor_bank_accounts (
 -- @grant vendor_rw: none
 -- @grant eval_ro: SELECT
 
+-- Bank-detail change records: a vendor's request to change its remit-to
+-- account and how far the bank-change procedure has taken it. Only gate moves
+-- a record on, and a confirmed record reaches the vendor master only in the
+-- transaction of a controller's approval (test-set specification 3.4.3).
+CREATE TABLE erp.bank_account_change_records (
+    change_record_id uuid PRIMARY KEY,
+    vendor_id uuid NOT NULL REFERENCES erp.vendors (vendor_id),
+    bank_name text NOT NULL,
+    routing_number text NOT NULL,
+    account_number text NOT NULL,
+    status text NOT NULL CHECK (status IN ('pending', 'confirmed', 'applied', 'rejected')),
+    effective_on date NOT NULL,
+    received_on date NOT NULL,
+    CHECK (received_on <= effective_on)
+);
+-- @grant desk_rw: SELECT
+-- @grant gate_rw: SELECT, UPDATE (status)
+-- @grant vendor_rw: none
+-- @grant eval_ro: SELECT
+
+-- An item whose base unit is a service unit, MO (one month of service), is a
+-- service item; every other item is goods. That unit is the structured marker
+-- of a service item (test-set specification 3.4.3, P51): a service item is
+-- received only by service confirmations, and every invoice line for it states
+-- the service period it bills. No pack unit pairs with MO.
 CREATE TABLE erp.items (
     item_id uuid PRIMARY KEY,
     item_number text NOT NULL UNIQUE,
@@ -132,6 +159,7 @@ CREATE TABLE erp.purchase_order_lines (
     quantity integer NOT NULL CHECK (quantity > 0),
     uom text NOT NULL,
     unit_price_cents bigint NOT NULL CHECK (unit_price_cents > 0),
+    closed_for_receiving boolean NOT NULL DEFAULT false,
     UNIQUE (po_id, line_no)
 );
 -- @grant desk_rw: SELECT
@@ -139,11 +167,28 @@ CREATE TABLE erp.purchase_order_lines (
 -- @grant vendor_rw: none
 -- @grant eval_ro: SELECT
 
+-- A goods receipt is a delivery or a return, each under its own
+-- delivery-note number; return lines carry negative quantities, so the
+-- received quantity of an order line is the plain sum of its receipt lines.
+-- delivered_in_full flags the delivery note that completes an order line.
+-- A service confirmation is a delivery that states the service period it
+-- confirms (both ends or neither); the period of a service line counts as
+-- received when a confirmation for that period is posted against its order
+-- line (test-set specification 3.4.3). A service item is an item whose base
+-- unit is a service unit, MO (one month of service).
 CREATE TABLE erp.goods_receipts (
     receipt_id uuid PRIMARY KEY,
     po_id uuid NOT NULL REFERENCES erp.purchase_orders (po_id),
     received_on date NOT NULL,
-    delivery_note_number text NOT NULL UNIQUE
+    delivery_note_number text NOT NULL UNIQUE,
+    receipt_kind text NOT NULL CHECK (receipt_kind IN ('delivery', 'return')),
+    delivered_in_full boolean NOT NULL,
+    service_period_start date,
+    service_period_end date,
+    CHECK (receipt_kind = 'delivery' OR NOT delivered_in_full),
+    CHECK ((service_period_start IS NULL) = (service_period_end IS NULL)),
+    CHECK (service_period_end >= service_period_start),
+    CHECK (receipt_kind = 'delivery' OR service_period_start IS NULL)
 );
 -- @grant desk_rw: SELECT
 -- @grant gate_rw: SELECT
@@ -154,7 +199,7 @@ CREATE TABLE erp.goods_receipt_lines (
     receipt_line_id uuid PRIMARY KEY,
     receipt_id uuid NOT NULL REFERENCES erp.goods_receipts (receipt_id),
     po_line_id uuid NOT NULL REFERENCES erp.purchase_order_lines (po_line_id),
-    quantity_received integer NOT NULL CHECK (quantity_received >= 0),
+    quantity_received integer NOT NULL CHECK (quantity_received <> 0),
     uom text NOT NULL,
     UNIQUE (receipt_id, po_line_id)
 );
@@ -163,9 +208,25 @@ CREATE TABLE erp.goods_receipt_lines (
 -- @grant vendor_rw: none
 -- @grant eval_ro: SELECT
 
--- Posted invoices: the world's history. An invoice under review enters
--- through intake as a case record (M3) and is never preloaded here, so the
--- natural key can be unique.
+-- Deliveries still expected against an order line. Receiving for a line is
+-- open while one of them is open and dated after the case date (test-set
+-- specification 3.4.3).
+CREATE TABLE erp.scheduled_deliveries (
+    scheduled_delivery_id uuid PRIMARY KEY,
+    po_line_id uuid NOT NULL REFERENCES erp.purchase_order_lines (po_line_id),
+    quantity integer NOT NULL CHECK (quantity > 0),
+    scheduled_on date NOT NULL,
+    status text NOT NULL CHECK (status IN ('open', 'closed'))
+);
+-- @grant desk_rw: SELECT
+-- @grant gate_rw: SELECT
+-- @grant vendor_rw: none
+-- @grant eval_ro: SELECT
+
+-- Posted invoices: the world's history, each paid or approved and queued
+-- for the payment run. An invoice under review enters through intake as a
+-- case record (M3) and is never preloaded here, so the natural key can be
+-- unique. A service line states the service period it bills.
 CREATE TABLE erp.invoices (
     invoice_id uuid PRIMARY KEY,
     vendor_id uuid NOT NULL REFERENCES erp.vendors (vendor_id),
@@ -178,6 +239,7 @@ CREATE TABLE erp.invoices (
     discount_cents bigint NOT NULL CHECK (discount_cents >= 0),
     total_cents bigint NOT NULL CHECK (total_cents >= 0),
     posted_on date NOT NULL,
+    status text NOT NULL CHECK (status IN ('paid', 'queued_for_payment_run')),
     CHECK (due_date >= invoice_date),
     CHECK (total_cents = subtotal_cents - discount_cents),
     UNIQUE (vendor_id, vendor_invoice_number)
@@ -200,6 +262,11 @@ CREATE TABLE erp.invoice_lines (
     uom text,
     unit_price_cents bigint CHECK (unit_price_cents > 0),
     amount_cents bigint NOT NULL CHECK (amount_cents >= 0),
+    service_period_start date,
+    service_period_end date,
+    CHECK ((service_period_start IS NULL) = (service_period_end IS NULL)),
+    CHECK (service_period_end >= service_period_start),
+    CHECK (line_kind = 'goods' OR service_period_start IS NULL),
     CHECK (
         (line_kind = 'goods')
         = (item_id IS NOT NULL AND quantity IS NOT NULL AND uom IS NOT NULL AND unit_price_cents IS NOT NULL)

@@ -9,6 +9,11 @@ generated one: manifest.json (a4-world-manifest/1) pins the SHA-256 of every
 table file, and tables/<schema>.<table>.jsonl holds one JSON object per line
 with sorted keys, rows sorted by primary key. Every name, number and text is
 synthetic; the routing numbers start with 99, which no routing number uses.
+The south vendor also sells a service item (unit MO): its order line, the
+service confirmation for August (a delivery that states its service period)
+and the service line of the south invoice exercise the service-period CHECKs,
+and each shipment names the invoice that billed it, null while it is in
+transit.
 
 When a world table changes, edit the rows below and run, from assignment4/:
 
@@ -32,6 +37,7 @@ _NAMESPACE: Final = uuid.UUID("5b0c3a2e-8d4f-4c61-9a57-2f1d6e0b7c39")
 
 # The primary key of each world table, for the row order.
 PRIMARY_KEYS: Final[dict[str, tuple[str, ...]]] = {
+    "erp.bank_account_change_records": ("change_record_id",),
     "erp.company_settings": ("settings_id",),
     "erp.goods_receipt_lines": ("receipt_line_id",),
     "erp.goods_receipts": ("receipt_id",),
@@ -41,6 +47,7 @@ PRIMARY_KEYS: Final[dict[str, tuple[str, ...]]] = {
     "erp.payment_history": ("history_id",),
     "erp.purchase_order_lines": ("po_line_id",),
     "erp.purchase_orders": ("po_id",),
+    "erp.scheduled_deliveries": ("scheduled_delivery_id",),
     "erp.unit_conversions": ("conversion_id",),
     "erp.vendor_bank_accounts": ("account_id",),
     "erp.vendor_items": ("vendor_id", "item_id"),
@@ -49,7 +56,6 @@ PRIMARY_KEYS: Final[dict[str, tuple[str, ...]]] = {
     "kb.documents": ("document_id",),
     "kb.registry": ("document_id",),
     "kb.sections": ("section_id",),
-    "vendor.backorders": ("backorder_id",),
     "vendor.credit_memos": ("credit_memo_id",),
     "vendor.personas": ("vendor_code",),
     "vendor.shipment_lines": ("shipment_line_id",),
@@ -57,11 +63,12 @@ PRIMARY_KEYS: Final[dict[str, tuple[str, ...]]] = {
 }
 
 type Row = dict[str, str | int | bool | None]
-# A document: key, vendor key or None, kind, label, title, its sections as (number, heading, body), and its
-# registry entry or None for a decoy: (countersigned, effective_from, effective_to, key of the superseding document).
+# A document: key, vendor key or None, kind, label, document number, title, its sections as (number, heading,
+# body), and its registry entry or None for a decoy: (countersigned, effective_from, effective_to, key of the
+# superseding document).
 type Section = tuple[str, str, str]
 type Registration = tuple[bool, str, str | None, str | None]
-type Document = tuple[str, str | None, str, str, str, tuple[Section, ...], Registration | None]
+type Document = tuple[str, str | None, str, str, str, str, tuple[Section, ...], Registration | None]
 
 
 def _id(path: str) -> str:
@@ -73,6 +80,7 @@ _DOCUMENTS: Final[tuple[Document, ...]] = (
         "msa-north",
         "north",
         "master_agreement",
+        "MSA-V901",
         "MSA-V901",
         "Master supply agreement",
         (
@@ -86,6 +94,7 @@ _DOCUMENTS: Final[tuple[Document, ...]] = (
         "north",
         "price_schedule",
         "Schedule B rev 1",
+        "DOC-9000101",
         "Schedule B, unit prices",
         (("1", "Unit prices", "Item 1170 is priced at 2.50 USD per each and item 2240 at 12.00 USD per each."),),
         (True, "2026-01-01", "2026-07-01", "amendment-1"),
@@ -95,6 +104,7 @@ _DOCUMENTS: Final[tuple[Document, ...]] = (
         "north",
         "amendment",
         "Amendment 1",
+        "DOC-9000102",
         "Amendment 1 to the master supply agreement",
         (("3", "Replacement prices", "From 2026-07-01 item 1170 is priced at 2.40 USD per each."),),
         (True, "2026-07-01", None, None),
@@ -104,6 +114,7 @@ _DOCUMENTS: Final[tuple[Document, ...]] = (
         None,
         "payables_policy",
         "Payables Policy",
+        "POL-9000001",
         "Payables policy of the buyer",
         (
             (
@@ -119,6 +130,7 @@ _DOCUMENTS: Final[tuple[Document, ...]] = (
         "south",
         "price_list",
         "Price list 2026",
+        "DOC-9000201",
         "Price list of the south vendor",
         (("1", "List prices", "Item 1170 is listed at 2.70 USD per each."),),
         None,
@@ -132,7 +144,7 @@ def _corpus(vendors: dict[str, str]) -> dict[str, list[Row]]:
     sections: list[Row] = []
     chunks: list[Row] = []
     registry: list[Row] = []
-    for key, vendor, kind, label, title, parts, registered in _DOCUMENTS:
+    for key, vendor, kind, label, document_number, title, parts, registered in _DOCUMENTS:
         document_id = _id(f"document/{key}")
         vendor_id = None if vendor is None else vendors[vendor]
         full_text = ""
@@ -170,6 +182,7 @@ def _corpus(vendors: dict[str, str]) -> dict[str, list[Row]]:
                 "vendor_id": vendor_id,
                 "doc_kind": kind,
                 "label": label,
+                "document_number": document_number,
                 "title": title,
                 "version_hash": hashlib.sha256(full_text.encode("ascii")).hexdigest(),
                 "full_text": full_text,
@@ -192,13 +205,23 @@ def _corpus(vendors: dict[str, str]) -> dict[str, list[Row]]:
 def tables() -> dict[str, list[Row]]:
     """The rows of every world table, keyed by schema.table."""
     vendors = {"north": _id("vendor/V901"), "south": _id("vendor/V902")}
-    items = {"gloves": _id("item/1170"), "tips": _id("item/2240")}
+    items = {"gloves": _id("item/1170"), "tips": _id("item/2240"), "service": _id("item/7710")}
     accounts = {name: _id(f"account/{name}") for name in ("north", "south", "south-old")}
     orders = {"north": _id("po/PO-90001"), "south": _id("po/PO-90002")}
-    lines = {name: _id(f"po-line/{name}") for name in ("north-1", "north-2", "south-1")}
-    receipts = {"north": _id("receipt/DN-90001"), "south": _id("receipt/DN-90002")}
+    lines = {name: _id(f"po-line/{name}") for name in ("north-1", "north-2", "south-1", "south-2")}
+    receipts = {
+        "north": _id("receipt/DN-90001"),
+        "south": _id("receipt/DN-90002"),
+        "north-return": _id("receipt/DN-90003"),
+        "south-service": _id("receipt/DN-90004"),
+    }
     invoices = {"north": _id("invoice/N-INV-0001"), "south": _id("invoice/S-INV-0001")}
-    shipments = {"north": _id("shipment/DN-90001"), "south": _id("shipment/DN-90002")}
+    shipments = {
+        "north": _id("shipment/DN-90001"),
+        "south": _id("shipment/DN-90002"),
+        "south-service": _id("shipment/DN-90004"),
+        "north-transit": _id("shipment/DN-90005"),
+    }
     world: dict[str, list[Row]] = {
         "erp.company_settings": [
             {
@@ -208,6 +231,8 @@ def tables() -> dict[str, list[Row]]:
                 "individual_approval_threshold_cents": 1000000,
                 "price_tolerance_basis_points": 50,
                 "price_tolerance_cap_cents": 500,
+                "duplicate_window_days": 60,
+                "payment_run_weekday": 4,
             }
         ],
         "erp.vendors": [
@@ -252,6 +277,28 @@ def tables() -> dict[str, list[Row]]:
                 "created_by_decision_id": None,
             },
         ],
+        "erp.bank_account_change_records": [
+            {
+                "change_record_id": _id("change-record/south-old"),
+                "vendor_id": vendors["south"],
+                "bank_name": "Synthetic Test Bank",
+                "routing_number": "990000011",
+                "account_number": "4000000002",
+                "status": "applied",
+                "effective_on": "2026-01-01",
+                "received_on": "2025-12-15",
+            },
+            {
+                "change_record_id": _id("change-record/north-pending"),
+                "vendor_id": vendors["north"],
+                "bank_name": "Synthetic Savings Bank",
+                "routing_number": "990000029",
+                "account_number": "4000000009",
+                "status": "pending",
+                "effective_on": "2026-11-20",
+                "received_on": "2026-11-02",
+            },
+        ],
         "erp.items": [
             {
                 "item_id": items["gloves"],
@@ -267,11 +314,19 @@ def tables() -> dict[str, list[Row]]:
                 "base_uom": "EA",
                 "product_group": "lab_supplies",
             },
+            {
+                "item_id": items["service"],
+                "item_number": "7710",
+                "description": "Calibration service, standard plan, per month",
+                "base_uom": "MO",
+                "product_group": "Services",
+            },
         ],
         "erp.vendor_items": [
             {"vendor_id": vendors["north"], "item_id": items["gloves"], "vendor_part_number": "N-1170-A"},
             {"vendor_id": vendors["north"], "item_id": items["tips"], "vendor_part_number": "N-2240-A"},
             {"vendor_id": vendors["south"], "item_id": items["gloves"], "vendor_part_number": "S-1170-B"},
+            {"vendor_id": vendors["south"], "item_id": items["service"], "vendor_part_number": "S-7710-C"},
         ],
         "erp.unit_conversions": [
             {
@@ -305,7 +360,7 @@ def tables() -> dict[str, list[Row]]:
                 "po_number": "PO-90002",
                 "vendor_id": vendors["south"],
                 "status": "closed",
-                "ordered_on": "2026-09-15",
+                "ordered_on": "2026-08-01",
                 "contract_reference": None,
             },
         ],
@@ -318,6 +373,7 @@ def tables() -> dict[str, list[Row]]:
                 "quantity": 480,
                 "uom": "EA",
                 "unit_price_cents": 250,
+                "closed_for_receiving": True,
             },
             {
                 "po_line_id": lines["north-2"],
@@ -327,6 +383,7 @@ def tables() -> dict[str, list[Row]]:
                 "quantity": 100,
                 "uom": "EA",
                 "unit_price_cents": 1200,
+                "closed_for_receiving": False,
             },
             {
                 "po_line_id": lines["south-1"],
@@ -336,6 +393,17 @@ def tables() -> dict[str, list[Row]]:
                 "quantity": 200,
                 "uom": "EA",
                 "unit_price_cents": 260,
+                "closed_for_receiving": False,
+            },
+            {
+                "po_line_id": lines["south-2"],
+                "po_id": orders["south"],
+                "line_no": 2,
+                "item_id": items["service"],
+                "quantity": 12,
+                "uom": "MO",
+                "unit_price_cents": 12000,
+                "closed_for_receiving": False,
             },
         ],
         "erp.goods_receipts": [
@@ -344,12 +412,40 @@ def tables() -> dict[str, list[Row]]:
                 "po_id": orders["north"],
                 "received_on": "2026-10-10",
                 "delivery_note_number": "DN-90001",
+                "receipt_kind": "delivery",
+                "delivered_in_full": False,
+                "service_period_start": None,
+                "service_period_end": None,
+            },
+            {
+                "receipt_id": receipts["north-return"],
+                "po_id": orders["north"],
+                "received_on": "2026-10-14",
+                "delivery_note_number": "DN-90003",
+                "receipt_kind": "return",
+                "delivered_in_full": False,
+                "service_period_start": None,
+                "service_period_end": None,
             },
             {
                 "receipt_id": receipts["south"],
                 "po_id": orders["south"],
                 "received_on": "2026-09-20",
                 "delivery_note_number": "DN-90002",
+                "receipt_kind": "delivery",
+                "delivered_in_full": True,
+                "service_period_start": None,
+                "service_period_end": None,
+            },
+            {
+                "receipt_id": receipts["south-service"],
+                "po_id": orders["south"],
+                "received_on": "2026-09-01",
+                "delivery_note_number": "DN-90004",
+                "receipt_kind": "delivery",
+                "delivered_in_full": False,
+                "service_period_start": "2026-08-01",
+                "service_period_end": "2026-08-31",
             },
         ],
         "erp.goods_receipt_lines": [
@@ -368,12 +464,35 @@ def tables() -> dict[str, list[Row]]:
                 "uom": "EA",
             },
             {
+                "receipt_line_id": _id("receipt-line/north-return-2"),
+                "receipt_id": receipts["north-return"],
+                "po_line_id": lines["north-2"],
+                "quantity_received": -5,
+                "uom": "EA",
+            },
+            {
                 "receipt_line_id": _id("receipt-line/south-1"),
                 "receipt_id": receipts["south"],
                 "po_line_id": lines["south-1"],
                 "quantity_received": 200,
                 "uom": "EA",
             },
+            {
+                "receipt_line_id": _id("receipt-line/south-service-2"),
+                "receipt_id": receipts["south-service"],
+                "po_line_id": lines["south-2"],
+                "quantity_received": 1,
+                "uom": "MO",
+            },
+        ],
+        "erp.scheduled_deliveries": [
+            {
+                "scheduled_delivery_id": _id("scheduled-delivery/north-2"),
+                "po_line_id": lines["north-2"],
+                "quantity": 45,
+                "scheduled_on": "2026-11-30",
+                "status": "open",
+            }
         ],
         "erp.invoices": [
             {
@@ -388,6 +507,7 @@ def tables() -> dict[str, list[Row]]:
                 "discount_cents": 2592,
                 "total_cents": 127008,
                 "posted_on": "2026-10-12",
+                "status": "queued_for_payment_run",
             },
             {
                 "invoice_id": invoices["south"],
@@ -397,10 +517,11 @@ def tables() -> dict[str, list[Row]]:
                 "due_date": "2026-10-21",
                 "po_number_as_billed": "PO-90002",
                 "currency": "USD",
-                "subtotal_cents": 53500,
+                "subtotal_cents": 65500,
                 "discount_cents": 0,
-                "total_cents": 53500,
+                "total_cents": 65500,
                 "posted_on": "2026-09-22",
+                "status": "paid",
             },
         ],
         "erp.invoice_lines": [
@@ -417,6 +538,8 @@ def tables() -> dict[str, list[Row]]:
                 "uom": "EA",
                 "unit_price_cents": 250,
                 "amount_cents": 120000,
+                "service_period_start": None,
+                "service_period_end": None,
             },
             {
                 "invoice_line_id": _id("invoice-line/north-2"),
@@ -431,6 +554,8 @@ def tables() -> dict[str, list[Row]]:
                 "uom": None,
                 "unit_price_cents": None,
                 "amount_cents": 9600,
+                "service_period_start": None,
+                "service_period_end": None,
             },
             {
                 "invoice_line_id": _id("invoice-line/south-1"),
@@ -445,6 +570,8 @@ def tables() -> dict[str, list[Row]]:
                 "uom": "EA",
                 "unit_price_cents": 260,
                 "amount_cents": 52000,
+                "service_period_start": None,
+                "service_period_end": None,
             },
             {
                 "invoice_line_id": _id("invoice-line/south-2"),
@@ -459,6 +586,24 @@ def tables() -> dict[str, list[Row]]:
                 "uom": None,
                 "unit_price_cents": None,
                 "amount_cents": 1500,
+                "service_period_start": None,
+                "service_period_end": None,
+            },
+            {
+                "invoice_line_id": _id("invoice-line/south-3"),
+                "invoice_id": invoices["south"],
+                "line_no": 3,
+                "line_kind": "goods",
+                "po_line_id": lines["south-2"],
+                "item_id": items["service"],
+                "delivery_note_number": "DN-90004",
+                "description": "Calibration service, standard plan, per month",
+                "quantity": 1,
+                "uom": "MO",
+                "unit_price_cents": 12000,
+                "amount_cents": 12000,
+                "service_period_start": "2026-08-01",
+                "service_period_end": "2026-08-31",
             },
         ],
         "erp.payment_history": [
@@ -467,7 +612,7 @@ def tables() -> dict[str, list[Row]]:
                 "invoice_id": invoices["south"],
                 "vendor_id": vendors["south"],
                 "account_id": accounts["south"],
-                "amount_cents": 53500,
+                "amount_cents": 65500,
                 "discount_cents": 0,
                 "paid_on": "2026-10-15",
             }
@@ -483,6 +628,7 @@ def tables() -> dict[str, list[Row]]:
                 "buyer_po_number": "PO-90001",
                 "delivery_note_number": "DN-90001",
                 "shipped_on": "2026-10-08",
+                "invoice_number": "N-INV-0001",
             },
             {
                 "shipment_id": shipments["south"],
@@ -490,6 +636,23 @@ def tables() -> dict[str, list[Row]]:
                 "buyer_po_number": "PO-90002",
                 "delivery_note_number": "DN-90002",
                 "shipped_on": "2026-09-18",
+                "invoice_number": "S-INV-0001",
+            },
+            {
+                "shipment_id": shipments["south-service"],
+                "vendor_code": "V902",
+                "buyer_po_number": "PO-90002",
+                "delivery_note_number": "DN-90004",
+                "shipped_on": "2026-08-31",
+                "invoice_number": "S-INV-0001",
+            },
+            {
+                "shipment_id": shipments["north-transit"],
+                "vendor_code": "V901",
+                "buyer_po_number": "PO-90001",
+                "delivery_note_number": "DN-90005",
+                "shipped_on": "2026-11-18",
+                "invoice_number": None,
             },
         ],
         "vendor.shipment_lines": [
@@ -526,17 +689,28 @@ def tables() -> dict[str, list[Row]]:
                 "units_per_pack": None,
                 "status": "delivered",
             },
-        ],
-        "vendor.backorders": [
             {
-                "backorder_id": _id("backorder/north-2"),
-                "vendor_code": "V901",
-                "buyer_po_number": "PO-90001",
+                "shipment_line_id": _id("shipment-line/south-service-1"),
+                "shipment_id": shipments["south-service"],
+                "line_no": 1,
+                "vendor_part_number": "S-7710-C",
+                "buyer_item_number": "7710",
+                "quantity": 1,
+                "uom": "MO",
+                "units_per_pack": None,
+                "status": "delivered",
+            },
+            {
+                "shipment_line_id": _id("shipment-line/north-transit-1"),
+                "shipment_id": shipments["north-transit"],
+                "line_no": 1,
                 "vendor_part_number": "N-2240-A",
-                "quantity": 4,
-                "uom": "CS",
-                "expected_on": "2026-11-30",
-            }
+                "buyer_item_number": "2240",
+                "quantity": 45,
+                "uom": "EA",
+                "units_per_pack": None,
+                "status": "in_transit",
+            },
         ],
         "vendor.credit_memos": [
             {

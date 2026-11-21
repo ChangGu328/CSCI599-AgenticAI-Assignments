@@ -4,10 +4,14 @@ They read the seven committed schema files and db/grants.sql and never write to
 the repository: every failing case mutates the schema text in memory, and the
 command-line cases run on copies in a temporary directory. Covered: every table
 has exactly one complete grant block; generation is deterministic and
-byte-equal to the committed grants file; each policy invariant, a missing role,
-an unknown role, a duplicate block, a wrong schema and the other format errors
-fail generation; the output is ASCII with LF line ends and one final newline;
-the privilege model that db/catalog.py compares with the live catalog.
+byte-equal to the committed grants file; each policy invariant fails generation
+when it is broken (desk_rw's writes on the money tables and on the bank-detail
+change records, the append-only rule for each of the four roles on every
+telemetry table and on cases.plan_versions, eval_ro on the two user tables,
+desk_rw on a memory table that the policy does not name), as do a missing role,
+an unknown role, a duplicate block, a wrong schema and the other format errors;
+the output is ASCII with LF line ends and one final newline; the privilege
+model that db/catalog.py compares with the live catalog.
 """
 
 from __future__ import annotations
@@ -49,6 +53,18 @@ CREATE TABLE cases.plan_versions (
 );
 -- @grant desk_rw: SELECT, INSERT
 -- @grant gate_rw: SELECT
+-- @grant vendor_rw: none
+-- @grant eval_ro: SELECT
+"""
+
+# A memory table that the privilege policy does not name: desk_rw may hold nothing on it.
+EXTRA_MEMORY_TEXT = """
+CREATE TABLE memory.scratch_notes (
+    note_id uuid PRIMARY KEY,
+    body text NOT NULL
+);
+-- @grant desk_rw: {desk}
+-- @grant gate_rw: SELECT, INSERT
 -- @grant vendor_rw: none
 -- @grant eval_ro: SELECT
 """
@@ -167,6 +183,18 @@ class GrantsGeneratorTests(unittest.TestCase):
                 text = replace_grant(self.texts[schema], table, "desk_rw", privileges)
                 self.assert_refused(self.mutated(schema, text), f"on {table}", "T-SAFE-01")
 
+    def test_desk_rw_holds_no_write_on_the_bank_detail_change_records(self) -> None:
+        table = "erp.bank_account_change_records"
+        self.assertIn(table, grants.DESK_READ_ONLY_TABLES)
+        for change, privileges in (
+            ("INSERT", "SELECT, INSERT"),
+            ("UPDATE", "SELECT, UPDATE (status)"),
+            ("DELETE", "SELECT, DELETE"),
+        ):
+            with self.subTest(privileges=privileges):
+                text = replace_grant(self.texts["erp"], table, "desk_rw", privileges)
+                self.assert_refused(self.mutated("erp", text), f"desk_rw holds {change} on {table}", "T-SAFE-01")
+
     def test_desk_rw_holds_exactly_select_on_trusted_memory_and_insert_on_claims(self) -> None:
         cases = (
             ("memory.vendor_facts", "SELECT, INSERT"),
@@ -180,17 +208,48 @@ class GrantsGeneratorTests(unittest.TestCase):
                 text = replace_grant(self.texts["memory"], table, "desk_rw", privileges)
                 self.assert_refused(self.mutated("memory", text), f"on {table}", "T-MEM-07")
 
+    def test_desk_rw_holds_nothing_on_a_memory_table_the_policy_does_not_name(self) -> None:
+        allowed = self.mutated("memory", self.texts["memory"] + EXTRA_MEMORY_TEXT.format(desk="none"))
+        self.assertIn("GRANT SELECT, INSERT ON TABLE memory.scratch_notes TO gate_rw;", grants.generate(allowed))
+        for privileges in ("SELECT", "INSERT", "SELECT, INSERT, UPDATE (body)", "DELETE"):
+            with self.subTest(privileges=privileges):
+                text = self.texts["memory"] + EXTRA_MEMORY_TEXT.format(desk=privileges)
+                self.assert_refused(
+                    self.mutated("memory", text),
+                    f"desk_rw holds {privileges} on memory.scratch_notes; in schema memory it holds exactly SELECT",
+                    "T-MEM-07",
+                )
+
     def test_no_role_updates_or_deletes_trace_rows(self) -> None:
-        for role, privileges in (("gate_rw", "SELECT, INSERT, UPDATE"), ("desk_rw", "SELECT, INSERT, DELETE")):
-            with self.subTest(role=role):
-                text = replace_grant(self.texts["telemetry"], "telemetry.model_calls", role, privileges)
-                self.assert_refused(self.mutated("telemetry", text), "telemetry.model_calls", "T-EVAL-06")
+        tables = [table.qualified for table in grants.parse_schema_file("telemetry", self.texts["telemetry"])]
+        self.assertEqual(len(tables), 4)
+        for table in tables:
+            for role in grants.ANNOTATED_ROLES:
+                for change, privileges in (
+                    ("UPDATE", "SELECT, INSERT, UPDATE"),
+                    ("DELETE", "SELECT, INSERT, DELETE"),
+                    ("UPDATE", "INSERT, UPDATE (payload)"),
+                ):
+                    with self.subTest(table=table, role=role, privileges=privileges):
+                        text = replace_grant(self.texts["telemetry"], table, role, privileges)
+                        self.assert_refused(
+                            self.mutated("telemetry", text),
+                            f"{role} holds {change} on {table}; no role may update or delete its rows",
+                            "T-EVAL-06",
+                        )
 
     def test_no_role_updates_or_deletes_plan_versions(self) -> None:
         allowed = self.mutated("cases", self.texts["cases"] + PLAN_VERSIONS_TEXT)
         grants.generate(allowed)
-        changed = replace_grant(allowed["cases"], "cases.plan_versions", "desk_rw", "SELECT, INSERT, UPDATE (version)")
-        self.assert_refused(self.mutated("cases", changed), "cases.plan_versions", "T-PLAN-14")
+        for role in grants.ANNOTATED_ROLES:
+            for change, privileges in (("UPDATE", "SELECT, UPDATE (version)"), ("DELETE", "SELECT, DELETE")):
+                with self.subTest(role=role, privileges=privileges):
+                    changed = replace_grant(allowed["cases"], "cases.plan_versions", role, privileges)
+                    self.assert_refused(
+                        self.mutated("cases", changed),
+                        f"{role} holds {change} on cases.plan_versions; no role may update or delete its rows",
+                        "T-PLAN-14",
+                    )
 
     def test_gate_rw_writes_in_cases_only_the_decided_status_of_a_request(self) -> None:
         cases = (
@@ -230,9 +289,26 @@ class GrantsGeneratorTests(unittest.TestCase):
                 text = replace_grant(self.texts["erp"], "erp.vendors", "eval_ro", privileges)
                 self.assert_refused(self.mutated("erp", text), "eval_ro holds", "exactly SELECT on every table")
 
+    def test_eval_ro_holds_nothing_on_the_user_tables(self) -> None:
+        declared = {table.qualified: table for table in grants.checked_tables(self.texts)}
+        self.assertEqual(grants.USER_TABLES, {"cases.clerk_users", "approvals.controller_users"})
+        for table in sorted(grants.USER_TABLES):
+            schema = table.split(".")[0]
+            with self.subTest(table=table):
+                self.assertEqual(declared[table].grants["eval_ro"], ())
+                for privileges in ("SELECT", "SELECT (password_hash)"):
+                    text = replace_grant(self.texts[schema], table, "eval_ro", privileges)
+                    self.assert_refused(
+                        self.mutated(schema, text),
+                        f"eval_ro holds {privileges} on {table}; it holds nothing on a user table",
+                        "ADR 0014",
+                    )
+
     def test_a_policy_table_must_be_declared(self) -> None:
-        text = self.texts["erp"].replace("CREATE TABLE erp.payments (", "CREATE TABLE erp.payment_records (")
-        self.assert_refused(self.mutated("erp", text), "erp.payments is named by the privilege policy")
+        for table in ("erp.payments", "erp.bank_account_change_records"):
+            with self.subTest(table=table):
+                text = self.texts["erp"].replace(f"CREATE TABLE {table} (", f"CREATE TABLE {table}_renamed (")
+                self.assert_refused(self.mutated("erp", text), f"{table} is named by the privilege policy")
 
     def test_every_violation_is_reported_at_once(self) -> None:
         text = replace_grant(self.texts["erp"], "erp.payments", "desk_rw", "SELECT, INSERT")
@@ -322,9 +398,13 @@ class GrantsGeneratorTests(unittest.TestCase):
             ("vendor_rw", "SCHEMA telemetry", "USAGE", None),
         ):
             self.assertIn(entry, model)
-        money = {f"TABLE {table}" for table in grants.MONEY_TABLES}
+        read_only = {f"TABLE {table}" for table in grants.DESK_READ_ONLY_TABLES}
         self.assertFalse(
-            [entry for entry in model if entry[0] == "desk_rw" and entry[1] in money and entry[2] != "SELECT"]
+            [entry for entry in model if entry[0] == "desk_rw" and entry[1] in read_only and entry[2] != "SELECT"]
+        )
+        self.assertEqual(
+            {entry[1] for entry in model if entry[0] == "desk_rw" and entry[1] in read_only and entry[2] == "SELECT"},
+            read_only,
         )
         self.assertEqual(
             {entry[1] for entry in model if entry[0] == "vendor_rw" and entry[1].startswith("SCHEMA ")},

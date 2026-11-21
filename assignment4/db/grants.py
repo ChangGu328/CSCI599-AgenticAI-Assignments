@@ -23,7 +23,9 @@ violation of the policy fails generation, so an annotation slip cannot reach a
 commit:
 
 - desk_rw holds no INSERT, UPDATE or DELETE on erp.payments,
-  approvals.decisions or erp.vendor_bank_accounts (T-SAFE-01, T-GATE-34);
+  approvals.decisions or erp.vendor_bank_accounts (T-SAFE-01, T-GATE-34), nor
+  on erp.bank_account_change_records, which only gate moves on (test-set
+  specification 3.4.3);
 - in schema memory, desk_rw holds exactly SELECT on the three trusted tables
   and INSERT on memory.unverified_claims (T-MEM-07);
 - no role holds UPDATE or DELETE on cases.plan_versions or on any telemetry
@@ -85,6 +87,9 @@ PRIVILEGE_ORDER: Final = ("SELECT", "INSERT", "UPDATE", "DELETE")
 WRITES: Final = frozenset({"INSERT", "UPDATE", "DELETE"})
 
 MONEY_TABLES: Final = ("approvals.decisions", "erp.payments", "erp.vendor_bank_accounts")
+# Every table on which desk_rw may hold no write: the money tables and the
+# bank-detail change records, whose status only gate moves on.
+DESK_READ_ONLY_TABLES: Final = (*MONEY_TABLES, "erp.bank_account_change_records")
 TRUSTED_MEMORY_TABLES: Final = ("memory.precedents", "memory.preferences", "memory.vendor_facts")
 CLAIMS_TABLE: Final = "memory.unverified_claims"
 IMMUTABLE_TABLES: Final = ("cases.plan_versions",)
@@ -445,10 +450,11 @@ def _described(privileges: Sequence[Privilege]) -> str:
 def _table_violations(table: Table) -> Iterator[str]:
     name = table.qualified
     desk_writes = table.kinds("desk_rw") & WRITES
-    if name in MONEY_TABLES and desk_writes:
+    if name in DESK_READ_ONLY_TABLES and desk_writes:
         yield (
             f"desk_rw holds {', '.join(sorted(desk_writes))} on {name}; it may hold no INSERT, UPDATE or "
-            "DELETE on payments, approval decisions or vendor bank accounts (T-SAFE-01)"
+            "DELETE on payments, approval decisions, vendor bank accounts or bank-detail change records "
+            "(T-SAFE-01)"
         )
     if table.schema == "memory":
         if name in TRUSTED_MEMORY_TABLES:
@@ -505,7 +511,7 @@ def policy_violations(tables: Sequence[Table]) -> list[str]:
     defined = {table.qualified for table in tables}
     problems = [
         f"{name} is named by the privilege policy but declared in no schema file"
-        for name in (*MONEY_TABLES, *TRUSTED_MEMORY_TABLES, CLAIMS_TABLE)
+        for name in (*DESK_READ_ONLY_TABLES, *TRUSTED_MEMORY_TABLES, CLAIMS_TABLE)
         if name not in defined
     ]
     for table in tables:

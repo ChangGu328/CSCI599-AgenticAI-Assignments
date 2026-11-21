@@ -11,6 +11,10 @@
 -- superseded document stops governing at the effective_from of the document
 -- that supersedes it.
 --
+-- Every document carries a registry document number; the number of a
+-- vendor's master agreement is its base contract number, which purchase
+-- orders and invoices print (test-set specification 4.6).
+--
 -- Embeddings are not generator output: kb.chunks.embedding stays NULL until
 -- the pinned embedder fills it, and the dimension CHECK arrives with it (M5).
 
@@ -22,6 +26,7 @@ CREATE TABLE kb.documents (
     doc_kind text NOT NULL
         CHECK (doc_kind IN ('master_agreement', 'price_schedule', 'amendment', 'payables_policy', 'price_list')),
     label text NOT NULL,
+    document_number text NOT NULL UNIQUE,
     title text NOT NULL,
     version_hash text NOT NULL UNIQUE CHECK (version_hash ~ '^[0-9a-f]{64}$'),
     full_text text NOT NULL,
