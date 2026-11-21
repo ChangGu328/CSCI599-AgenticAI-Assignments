@@ -1,0 +1,39 @@
+{
+ "schema": "a4-merge-outcomes/1",
+ "recorded_at_utc": "2026-11-20T21:09:06Z",
+ "note": "The merge outcome of the root follow-up of the delivery of M0. Pull requests are named by number and path on the origin repository; no account name is recorded.",
+ "merges": [
+  {
+   "pull_request": {
+    "number": 69,
+    "path": "pull/69"
+   },
+   "branch": "a4/ci-full-history-scan",
+   "start_revision": "b75f06e7e689a20bacd840fef205faa73f4b03e2",
+   "head": "75a5615e1e9cb4a8c4075c350f4ea39002c5efab",
+   "changed_files": [
+    ".github/workflows/assignment4-offline.yml"
+   ],
+   "merge_commit": "02051e5aa99892aeb7529d14f7f384cf0a821e39",
+   "merged_at_utc": "2026-11-20T21:08:36Z",
+   "checks": [
+    {
+     "workflow": "Assignment 4 offline verification",
+     "run_id": 44817282347,
+     "event": "workflow_dispatch",
+     "head": "75a5615e1e9cb4a8c4075c350f4ea39002c5efab",
+     "conclusion": "success",
+     "started_utc": "2026-11-20T21:06:06Z",
+     "finished_utc": "2026-11-20T21:06:45Z"
+    }
+   ],
+   "local_checks": "the file validates against the GitHub workflow schema; an emulation of every run step on main's tree with the file passes; gitleaks 8.30.1 finds no leak in the commit",
+   "authority": [
+    "planning/prompts/2026-11-20T210222Z-owner-approves-root-full-history-ci-fix.md",
+    "planning/prompts/2026-11-20T210820Z-owner-approves-merge-of-pr69.md"
+   ],
+   "tree_check": "after the merge, the tree of main equals the tree of the checked head 75a5615; only the workflow file changed"
+  }
+ ],
+ "main_after_the_merge": "02051e5aa99892aeb7529d14f7f384cf0a821e39"
+}

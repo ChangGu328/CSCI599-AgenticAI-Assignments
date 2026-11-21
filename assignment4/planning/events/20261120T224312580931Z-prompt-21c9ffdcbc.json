@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T224258Z-owner-reports-new-project-created.md",
+      "sha256": "0af382bdcc669569f1e554c490d1ae4edd500b9b7d6e9d3601a21096910b37b5"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "846a662b0c5e5b666d2faad8c03b920fdf4979cc"
+  },
+  "id": "20261120T224312580931Z-prompt-21c9ffdcbc",
+  "kind": "prompt",
+  "previous": [
+    "20261120T223447569341Z-prompt-ba166afa27"
+  ],
+  "recorded_at_utc": "2026-11-20T22:43:12.580931Z",
+  "schema": "a4-ledger/1",
+  "seal": "4ecb5d00e35c6bcebaa0322c12b041bb213322429f1e824a350c1aa63a1d2e79",
+  "summary": "The owner reports that the new Assignment 4 project exists and asks when and how to hand over its ID"
+}

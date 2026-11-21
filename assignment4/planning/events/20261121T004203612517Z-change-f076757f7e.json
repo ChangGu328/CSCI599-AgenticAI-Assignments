@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-dependency-licenses-20261121.json",
+      "sha256": "4d6dbc2fbdfaa3f3e56defdaa408dde9d4c2028dff4f888340cc6c7086e85f8c"
+    },
+    {
+      "path": "planning/evidence/m1-dependency-licenses-summary-20261121.md",
+      "sha256": "8814716a3f9f0d57d2874ae24ca9efdc2598534f67c892185af36176035e03ca"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "6169ef0a8b0f42ce8965711090eb22c9c352ff92"
+  },
+  "id": "20261121T004203612517Z-change-f076757f7e",
+  "kind": "change",
+  "previous": [
+    "20261121T004203510960Z-decision-e2d26624e1"
+  ],
+  "recorded_at_utc": "2026-11-21T00:42:03.612517Z",
+  "schema": "a4-ledger/1",
+  "seal": "e167d9fdccef2a55111e976fa52c0c107c66832d9db0574405157343ab1e32a0",
+  "summary": "Add the project table, the dependency groups and uv.lock (87 packages, cooling window); every locked package's license reviewed"
+}

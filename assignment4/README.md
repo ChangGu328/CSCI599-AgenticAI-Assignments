@@ -7,8 +7,9 @@ an evaluation subsystem and five deliverables.
 ## Stage
 
 Planning (M0) is complete as of 2026-11-20, after a fix round that the
-pre-merge review of its pull request called for; the risk spikes (M1) and the
-test world with its gold labels and oracles (M2) come next. This directory holds
+pre-merge review of its pull request called for. The risk spikes (M1) and the
+test world with its gold labels and oracles (M2) started on 2026-11-20 and run
+in parallel. This directory holds
 the planning package and the development ledger. No application code exists
 yet, so this README has no setup, run or deployment instructions and no
 Capability-to-Code Map; they are written with the application and are
@@ -34,11 +35,13 @@ over A2A is a gated fifth feature. All data is synthetic.
 | `planning/` | Plan, requirement register, milestones, decisions, prompts, ledger, evidence |
 | `scripts/workflow.py` | Development ledger: status, check, trace, record, milestone, run |
 | `tests/` | Tests of the ledger and of this directory's records |
-| `pyproject.toml` | Linter, formatter and type-checker settings |
+| `pyproject.toml` | Project metadata, dependency groups, and linter, formatter and type-checker settings |
+| `uv.lock` | The exact version of every package in the dependency groups, for every platform |
 
 ## Checks
 
-Run from this directory. Python 3.12 or later; no third-party package is needed.
+Run from this directory with Python 3.12 or later. These four commands need no
+third-party package.
 
 ```sh
 python3 scripts/workflow.py status
@@ -55,3 +58,22 @@ run through `uvx` at the versions the continuous-integration workflow pins
 
 The directory is self-contained: the four commands above work in a copy of it
 outside the semester repository and outside Git.
+
+## Dependencies
+
+`pyproject.toml` declares three dependency groups, and `uv.lock` pins every
+package in them: `dev` (ruff and mypy), `spike` (the packages that the M1 risk
+spikes import) and `world` (the packages of the synthetic world that M2
+builds). uv installs the groups only, never the project itself.
+
+```sh
+uv lock --check
+uv sync --locked --group spike --group world
+```
+
+`uv lock --check` fails when the lock no longer matches `pyproject.toml`. The
+lock admits only releases uploaded before the date in the `[tool.uv]` table, a
+cooling window against compromised releases; an exact pin of the plan or of
+the continuous-integration workflow inside that window is admitted by a date of
+its own. Decision record 0032 explains these choices and the license check of
+every locked package.

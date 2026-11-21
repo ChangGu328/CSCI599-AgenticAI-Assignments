@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T230734Z-owner-gives-project-id-and-reports-no-env-file.md",
+      "sha256": "44f20b402466b338f7962f4968c3bf290f37a72c329ea2417e3caab610d1df06"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "6169ef0a8b0f42ce8965711090eb22c9c352ff92"
+  },
+  "id": "20261120T230752537065Z-prompt-4161fae14a",
+  "kind": "prompt",
+  "previous": [
+    "20261120T224351023785Z-note-f08439d47e"
+  ],
+  "recorded_at_utc": "2026-11-20T23:07:52.537065Z",
+  "schema": "a4-ledger/1",
+  "seal": "baf87d3a074ce51b2805262ad6c0091f52707ac3e1685698872b5ddc406d3718",
+  "summary": "The owner gives the new project's ID, kept out of the repository, and reports that no key file exists"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0031-coordination-of-m1-and-m2-in-parallel.md",
+      "sha256": "a1dd1665bff3788acda8a2e4d9fbf2bb171e13fdf9f8960c9a2454c472de0731"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "846a662b0c5e5b666d2faad8c03b920fdf4979cc"
+  },
+  "id": "20261120T221831339447Z-decision-40c7e429b3",
+  "kind": "decision",
+  "previous": [
+    "20261120T220842929694Z-milestone-bc6ed99e03"
+  ],
+  "recorded_at_utc": "2026-11-20T22:18:31.339447Z",
+  "schema": "a4-ledger/1",
+  "seal": "1b4ab46f03750a2e32243d114e021c9466927b8b1279541ffb246df5889d18a5",
+  "summary": "ADR 0031: coordination of M1 and M2 in parallel: decision-number ranges, one lock change with a world group for M2, one root CI change with a PostgreSQL service container, merge rules for shared files, separate local containers"
+}

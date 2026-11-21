@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T220842Z-owner-starts-m1.md",
+      "sha256": "c21350c8ed8a0ea2ee030099d60bf07b552dfc4bce139bf68fb2f7dd3f539a2b"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "5678b03501b4bfcfe5b3478acbc744cc96ac71bf"
+  },
+  "id": "20261120T220842820897Z-prompt-ae2fed212f",
+  "kind": "prompt",
+  "previous": [
+    "20261120T210907278503Z-note-1ff2e0c325"
+  ],
+  "recorded_at_utc": "2026-11-20T22:08:42.820897Z",
+  "schema": "a4-ledger/1",
+  "seal": "943022841b2a36bd29ee3ca6e4729cc57c49cafffdc5145e9393d904ce591e59",
+  "summary": "The owner started M1; the cloud spikes and paid calls wait for the cost report and the owner's go-ahead under the cost rule"
+}
