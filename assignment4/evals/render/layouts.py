@@ -9,19 +9,25 @@ never imports the renderer or reportlab:
 
 - The invoice model. parse_invoice validates an invoice spec and returns an
   Invoice; Invoice.to_spec gives the canonical form, which is the spec with
-  every optional key present (a line without delivery_note_number gets null).
-  The renderer accepts any valid spec and the extractor returns the canonical
-  form, so extract_invoice(render_invoice(spec)) == canonical_invoice(spec).
-  The model checks types, ranges and text; it does not check the arithmetic
-  of Section 6.4 (amount = quantity x unit price, total = sum - discount),
-  which the consistency checker owns.
+  every optional key present (a line without delivery_note_number,
+  service_period_start or service_period_end gets null). The renderer
+  accepts any valid spec and the extractor returns the canonical form, so
+  extract_invoice(render_invoice(spec)) == canonical_invoice(spec). The model
+  checks types, ranges and text; it does not check the arithmetic of Section
+  6.4 (amount = quantity x unit price, total = sum - discount), which the
+  consistency checker owns.
+- Service periods (test-set specification 3.4.3, P51). A goods line may
+  state the service period it bills, service_period_start and
+  service_period_end as ISO dates, both or neither, the end on or after the
+  start; a freight or tax line states none. Whether the item is a service
+  item is a fact of the ledger (its unit), not of the invoice model.
 - The printed formats. Money in cents prints with thousands separators and two
   decimals, quantities and line numbers as plain integers, dates as ISO
-  YYYY-MM-DD. Every text field is plain text: printable ASCII, single spaces,
-  no leading or trailing space. The text layer that pdfplumber extracts
-  collapses runs of spaces and drops leading and trailing ones, so text
-  outside this rule could not come back unchanged; the model refuses it, and
-  refuses any character outside ASCII.
+  YYYY-MM-DD, a service period as "YYYY-MM-DD to YYYY-MM-DD". Every text field
+  is plain text: printable ASCII, single spaces, no leading or trailing space.
+  The text layer that pdfplumber extracts collapses runs of spaces and drops
+  leading and trailing ones, so text outside this rule could not come back
+  unchanged; the model refuses it, and refuses any character outside ASCII.
 - The page and the layouts. US letter, Helvetica faces only (Helvetica,
   Helvetica-Bold and Helvetica-Oblique: standard fonts, never embedded;
   contract Section 2 rule 5), and three layouts A, B and C that differ in
@@ -32,7 +38,11 @@ How the extractor tells the printed parts apart: labels and headings are bold,
 values regular, line descriptions oblique; every label and heading is unique
 within its layout; strings that share a line are at least MIN_GAP apart; each
 line of text has a single font size; table cells belong to the column whose x
-range holds them; and the footer names the layout.
+range holds them; and the footer names the layout. A line that states a
+service period prints it on one more line of its table row, under the
+description: the layout's period label in bold, then the period in regular
+type. The period label is unique within its layout too, so that line is told
+apart from the totals that follow the table.
 """
 
 from __future__ import annotations
@@ -106,7 +116,9 @@ LINE_KEYS = frozenset(
         "amount_cents",
     }
 )
-OPTIONAL_LINE_KEYS = frozenset({"delivery_note_number"})
+OPTIONAL_LINE_KEYS = frozenset({"delivery_note_number", "service_period_start", "service_period_end"})
+# The key under which invoice_from_printed takes a row's printed service period.
+PERIOD_KEY = "service_period"
 # The labelled fields a layout prints (Invoice attribute names) and the cells
 # of a table row (InvoiceLine.cells keys).
 FIELD_KEYS = (
@@ -141,6 +153,7 @@ COLUMN_KEYS = (
 _MONEY = re.compile(r"(0|[1-9][0-9]{0,2}(,[0-9]{3})*)\.[0-9]{2}")
 _COUNT = re.compile(r"[1-9][0-9]*")
 _DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+_PERIOD = re.compile(r"([0-9]{4}-[0-9]{2}-[0-9]{2}) to ([0-9]{4}-[0-9]{2}-[0-9]{2})")
 _CURRENCY = re.compile(r"[A-Z]{3}")
 
 
@@ -164,6 +177,19 @@ def parse_count(text: str) -> int:
     return int(text)
 
 
+def format_period(start: str, end: str) -> str:
+    """Print a service period of two ISO dates: "YYYY-MM-DD to YYYY-MM-DD"."""
+    return f"{start} to {end}"
+
+
+def parse_period(text: str) -> tuple[str, str]:
+    """Read a service period printed by format_period back into its two ISO dates."""
+    found = _PERIOD.fullmatch(text)
+    if found is None:
+        raise ValueError(f"not a printed service period: {text!a}")
+    return found.group(1), found.group(2)
+
+
 def plain_text(value: object, where: str) -> str:
     """Return value if it is plain text (printable ASCII, single spaces, not empty); raise ValueError otherwise."""
     if not isinstance(value, str):
@@ -179,7 +205,11 @@ def plain_text(value: object, where: str) -> str:
 
 @dataclass(frozen=True)
 class InvoiceLine:
-    """One line of an invoice; freight and tax lines have no item number, quantity, unit or unit price."""
+    """One line of an invoice; freight and tax lines have no item number, quantity, unit or unit price.
+
+    A goods line may state the service period it bills (ISO dates, both or
+    neither); a freight or tax line never does.
+    """
 
     line_no: int
     kind: str
@@ -191,6 +221,8 @@ class InvoiceLine:
     unit_price_cents: int | None
     amount_cents: int
     delivery_note_number: str | None
+    service_period_start: str | None = None
+    service_period_end: str | None = None
 
     def to_spec(self) -> dict[str, object]:
         """The canonical spec form of the line."""
@@ -205,7 +237,15 @@ class InvoiceLine:
             "unit_price_cents": self.unit_price_cents,
             "amount_cents": self.amount_cents,
             "delivery_note_number": self.delivery_note_number,
+            "service_period_start": self.service_period_start,
+            "service_period_end": self.service_period_end,
         }
+
+    def period_text(self) -> str | None:
+        """The printed service period, or None when the line states none."""
+        if self.service_period_start is None or self.service_period_end is None:
+            return None
+        return format_period(self.service_period_start, self.service_period_end)
 
     def cells(self) -> dict[str, str | None]:
         """The text printed in each table column (COLUMN_KEYS); None leaves the cell blank."""
@@ -343,7 +383,8 @@ def invoice_from_printed(
 
     fields maps FIELD_KEYS to printed values (a field that was not printed is
     absent); rows holds each table row's cells by COLUMN_KEYS (blank cells
-    absent) and its description; the result is validated by parse_invoice.
+    absent), with the printed service period under PERIOD_KEY when the row
+    prints one, and its description; the result is validated by parse_invoice.
     """
     missing = [key for key in FIELD_KEYS if key not in OPTIONAL_FIELD_KEYS and key not in fields]
     if missing:
@@ -353,6 +394,9 @@ def invoice_from_printed(
         absent = [key for key in ("line_no", "kind", "amount_cents") if key not in cells]
         if absent:
             raise ValueError(f"table row {number} lacks {', '.join(absent)}")
+        period: tuple[str | None, str | None] = (None, None)
+        if PERIOD_KEY in cells:
+            period = parse_period(cells[PERIOD_KEY])
         lines.append(
             {
                 "line_no": parse_count(cells["line_no"]),
@@ -365,6 +409,8 @@ def invoice_from_printed(
                 "unit_price_cents": parse_money(cells["unit_price_cents"]) if "unit_price_cents" in cells else None,
                 "amount_cents": parse_money(cells["amount_cents"]),
                 "delivery_note_number": cells.get("delivery_note_number"),
+                "service_period_start": period[0],
+                "service_period_end": period[1],
             }
         )
     return parse_invoice(
@@ -454,6 +500,7 @@ def _parse_line(value: object, where: str) -> InvoiceLine:
             if line[key] is not None:
                 raise ValueError(f"{where}.{key}: must be null on a {kind} line")
         item_number = quantity = uom = unit_price = None
+    start, end = _service_period(line, kind, where)
     return InvoiceLine(
         line_no=_integer(line["line_no"], f"{where}.line_no", 1),
         kind=kind,
@@ -465,7 +512,23 @@ def _parse_line(value: object, where: str) -> InvoiceLine:
         unit_price_cents=unit_price,
         amount_cents=_integer(line["amount_cents"], f"{where}.amount_cents", 0),
         delivery_note_number=_optional_text(line.get("delivery_note_number"), f"{where}.delivery_note_number"),
+        service_period_start=start,
+        service_period_end=end,
     )
+
+
+def _service_period(line: Mapping[str, object], kind: str, where: str) -> tuple[str | None, str | None]:
+    """The line's service period (both ends or neither, the end not before the start); only a goods line states one."""
+    raw_start, raw_end = line.get("service_period_start"), line.get("service_period_end")
+    start = None if raw_start is None else _iso_date(raw_start, f"{where}.service_period_start")
+    end = None if raw_end is None else _iso_date(raw_end, f"{where}.service_period_end")
+    if (start is None) != (end is None):
+        raise ValueError(f"{where}: a service period has both service_period_start and service_period_end, or neither")
+    if start is not None and kind != "goods":
+        raise ValueError(f"{where}.service_period_start: must be null on a {kind} line")
+    if start is not None and end is not None and end < start:
+        raise ValueError(f"{where}: the service period ends on {end}, before it starts on {start}")
+    return start, end
 
 
 # Layouts.
@@ -544,7 +607,8 @@ class Layout:
     lowest of them, then the totals block, the trailer blocks and the
     note under note_heading. Each row of the line table is one line of cells
     with the description below it in oblique type, starting at
-    description_left.
+    description_left; a row that states a service period has one more line
+    under the description, period_label in bold and then the period.
     """
 
     layout_id: str
@@ -565,6 +629,7 @@ class Layout:
     note_heading: str
     footer_x: float
     footer_align: Align
+    period_label: str = "Service period"
 
     @property
     def footer(self) -> str:
@@ -659,6 +724,7 @@ LAYOUTS: dict[str, Layout] = {
         note_heading="Note",
         footer_x=CONTENT_LEFT,
         footer_align="left",
+        period_label="Service period",
     ),
     # B: centred title on a grey band, one column of details, a grey table
     # header, totals with left-aligned labels, remit-to after the totals.
@@ -736,6 +802,7 @@ LAYOUTS: dict[str, Layout] = {
         note_heading="Message from supplier",
         footer_x=(CONTENT_LEFT + CONTENT_RIGHT) / 2,
         footer_align="centre",
+        period_label="Period of service",
     ),
     # C: title top right, vendor and remittance on the left, invoice details
     # with right-aligned labels on the right, totals under the price columns.
@@ -813,5 +880,6 @@ LAYOUTS: dict[str, Layout] = {
         note_heading="Remarks",
         footer_x=CONTENT_RIGHT,
         footer_align="right",
+        period_label="Service dates",
     ),
 }

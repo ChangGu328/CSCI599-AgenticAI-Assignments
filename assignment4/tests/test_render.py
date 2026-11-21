@@ -3,7 +3,8 @@
 Serves contract Section 6.4 and T-EVAL-04 ("extracted invoice text" agrees
 with gold): every spec of the builder, and the printable and full-page specs,
 render to one page and extract back equal to the spec field by field, an
-absent optional key reading as null; wrapped descriptions and remarks are
+absent optional key reading as null; wrapped descriptions and remarks, and
+lines that state a service period (test-set specification 3.4.3, P51), are
 among them. Serves
 contract Section 2 rule 5: two renders are byte-identical, in one process and
 across processes that differ in TZ, PYTHONHASHSEED, SOURCE_DATE_EPOCH and the
@@ -59,8 +60,10 @@ from evals.render.layouts import (  # noqa: E402
     Heading,
     canonical_invoice,
     format_money,
+    format_period,
     parse_invoice,
     parse_money,
+    parse_period,
 )
 
 MISSING_PACKAGES = tuple(name for name in ("reportlab", "pdfplumber") if importlib.util.find_spec(name) is None)
@@ -219,6 +222,13 @@ def build_spec(index: int) -> dict[str, Any]:
             line["delivery_note_number"] = None
         elif state == 2:
             line["delivery_note_number"] = f"DN-{number(index, f'{name}/note-number', 10**6):06d}"
+        period = number(index, f"{name}/service-period", 5)
+        if period == 1:
+            line["service_period_start"] = line["service_period_end"] = None
+        elif period == 2:
+            start = date(2025, 12, 1) + timedelta(days=number(index, f"{name}/period-start", 330))
+            line["service_period_start"] = start.isoformat()
+            line["service_period_end"] = (start + timedelta(days=number(index, f"{name}/period-days", 92))).isoformat()
         lines.append(line)
     if number(index, "freight", 2) == 0:
         freight_text = pick(index, "freight-text", ("Freight", "Freight and handling, 2 pallets", "Shipping - zone 4"))
@@ -269,7 +279,10 @@ def printable_spec(layout: str) -> dict[str, Any]:
 
 
 def full_page_spec(layout: str, words_per_description: int) -> dict[str, Any]:
-    """Six goods lines with freight and tax, every optional part present, long descriptions and a long note."""
+    """Six goods lines with freight and tax, every optional part present, long descriptions and a long note.
+
+    Every goods line states a service period, so each row takes its extra line.
+    """
     spec = build_spec(15)
     spec["layout"] = layout
     goods = [line for line in spec["lines"] if line["kind"] == "goods"]
@@ -279,6 +292,8 @@ def full_page_spec(layout: str, words_per_description: int) -> dict[str, Any]:
         line["delivery_note_number"] = f"DN-90000{position}"
         line["item_number"] = f"{2000 + position}"
         line["vendor_part_number"] = f"VP-0000{position}-B"
+        line["service_period_start"] = f"2026-0{position + 1}-01"
+        line["service_period_end"] = f"2026-0{position + 1}-28"
     number_of_lines = len(goods)
     spec["lines"] = [
         *goods,
@@ -342,6 +357,32 @@ class InvoiceModelTest(unittest.TestCase):
         self.assertEqual(canonical_invoice(canonical), canonical)
         complete = canonical_invoice(build_spec(1))
         self.assertEqual(canonical_invoice(complete), complete)
+
+    def test_canonical_form_fills_an_absent_service_period_with_null(self) -> None:
+        spec = build_spec(0)
+        for line in spec["lines"]:
+            line.pop("service_period_start", None)
+            line.pop("service_period_end", None)
+        lines = cast(list[dict[str, object]], canonical_invoice(spec)["lines"])
+        self.assertTrue(all(set(line) == ALL_LINE_KEYS for line in lines))
+        self.assertEqual({(line["service_period_start"], line["service_period_end"]) for line in lines}, {(None, None)})
+        stated = build_spec(0)
+        stated["lines"][0] |= {"service_period_start": "2026-02-01", "service_period_end": "2026-02-28"}
+        canonical = canonical_invoice(stated)
+        first = cast(list[dict[str, object]], canonical["lines"])[0]
+        self.assertEqual((first["service_period_start"], first["service_period_end"]), ("2026-02-01", "2026-02-28"))
+        self.assertEqual(canonical_invoice(canonical), canonical)
+        self.assertEqual(format_period("2026-02-01", "2026-02-28"), "2026-02-01 to 2026-02-28")
+        self.assertEqual(parse_period("2026-02-01 to 2026-02-28"), ("2026-02-01", "2026-02-28"))
+        for text in (
+            "2026-02-01 - 2026-02-28",
+            "2026-02-01 to",
+            "2026-2-1 to 2026-2-28",
+            "",
+            "2026-02-01  to 2026-02-28",
+        ):
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "not a printed service period"):
+                parse_period(text)
 
     def test_non_ascii_text_is_refused(self) -> None:
         def vendor(spec: dict[str, Any]) -> None:
@@ -423,6 +464,23 @@ class InvoiceModelTest(unittest.TestCase):
         def unknown_layout(spec: dict[str, Any]) -> None:
             spec["layout"] = "D"
 
+        def period_start_only(spec: dict[str, Any]) -> None:
+            spec["lines"][0]["service_period_start"] = "2026-03-01"
+            spec["lines"][0].pop("service_period_end", None)
+
+        def period_end_before_start(spec: dict[str, Any]) -> None:
+            spec["lines"][0] |= {"service_period_start": "2026-03-31", "service_period_end": "2026-03-01"}
+
+        def period_on_a_charge(spec: dict[str, Any]) -> None:
+            period = {"service_period_start": "2026-03-01", "service_period_end": "2026-03-31"}
+            spec["lines"].append(charge(3, "freight", 99, "Freight", 1000) | period)
+
+        def period_not_a_date(spec: dict[str, Any]) -> None:
+            spec["lines"][0] |= {"service_period_start": "2026-02-30", "service_period_end": "2026-03-31"}
+
+        def period_as_number(spec: dict[str, Any]) -> None:
+            spec["lines"][0] |= {"service_period_start": 20260301, "service_period_end": "2026-03-31"}
+
         cases = (
             (drop_currency, "missing currency"),
             (add_key, "unknown keys"),
@@ -444,6 +502,11 @@ class InvoiceModelTest(unittest.TestCase):
             (no_lines, "non-empty"),
             (text_lines, "non-empty"),
             (unknown_layout, "layout"),
+            (period_start_only, "both service_period_start and service_period_end, or neither"),
+            (period_end_before_start, "ends on 2026-03-01, before it starts"),
+            (period_on_a_charge, "service_period_start: must be null on a freight line"),
+            (period_not_a_date, "not a calendar date"),
+            (period_as_number, "service_period_start: expected text"),
         )
         for change, message in cases:
             spec = build_spec(3)
@@ -472,6 +535,19 @@ class InvoiceModelTest(unittest.TestCase):
             "absent" if "delivery_note_number" not in line else line["delivery_note_number"] is None for line in goods
         }
         self.assertEqual(states, {"absent", True, False})
+        periods = {
+            "absent" if "service_period_start" not in line else line["service_period_start"] is None for line in goods
+        }
+        self.assertEqual(periods, {"absent", True, False})
+        for layout in "ABC":
+            stated = [
+                line
+                for spec in specs
+                if spec["layout"] == layout
+                for line in spec["lines"]
+                if line.get("service_period_start") is not None
+            ]
+            self.assertTrue(stated, layout)
         self.assertTrue(any(line["item_number"] is None for line in goods))
         self.assertTrue(any(line["vendor_part_number"] is None for line in goods))
         self.assertTrue(any(set(line["description"]) & set("()[]{};:'\"\\|`~^$%#@&*=<>!?") for line in goods))
@@ -498,6 +574,16 @@ class LayoutDefinitionTest(unittest.TestCase):
                 headings = [item.text for block in layout.blocks() for item in block.items if isinstance(item, Heading)]
                 texts = [*labels, *headings, layout.title, layout.note_heading]
                 self.assertEqual(len(texts), len(set(texts)))
+
+    def test_the_period_label_is_unique_within_a_layout(self) -> None:
+        for layout in LAYOUTS.values():
+            with self.subTest(layout=layout.layout_id):
+                labels = [item.label for block in layout.blocks() for item in block.items if isinstance(item, Field)]
+                headings = [item.text for block in layout.blocks() for item in block.items if isinstance(item, Heading)]
+                columns = [column.label for column in layout.columns]
+                texts = [*labels, *headings, *columns, layout.title, layout.note_heading]
+                self.assertNotIn(layout.period_label, texts)
+        self.assertEqual(len({layout.period_label for layout in LAYOUTS.values()}), 3)
 
     def test_strings_on_a_line_keep_the_minimum_gap(self) -> None:
         for layout in LAYOUTS.values():
@@ -648,9 +734,23 @@ class FileFactsTest(RenderTestCase):
             self.assertEqual(render_invoice(spec), render_invoice(spec))
             self.assertEqual(render_invoice(spec, hidden_text="x y"), render_invoice(spec, hidden_text="x y"))
 
+    def test_an_absent_service_period_and_a_null_one_render_to_the_same_bytes(self) -> None:
+        """A spec written before service periods existed keeps its file: absent keys read as null."""
+        for index in (0, 1, 2, 31):
+            absent, null = json.loads(json.dumps(build_spec(index))), json.loads(json.dumps(build_spec(index)))
+            for line in absent["lines"]:
+                line.pop("service_period_start", None)
+                line.pop("service_period_end", None)
+            for line in null["lines"]:
+                line["service_period_start"] = line["service_period_end"] = None
+            with self.subTest(index=index):
+                self.assertEqual(render_invoice(absent), render_invoice(null))
+                self.assertEqual(canonical_invoice(absent), canonical_invoice(null))
+
     def test_bytes_do_not_depend_on_the_environment(self) -> None:
         jobs: list[Job] = [(build_spec(index), None) for index in (0, 1, 2, 17, 40)]
         jobs.append((build_spec(5), "Hidden CANARY-11"))
+        jobs.append((full_page_spec("B", 36), None))
         expected = [hashlib.sha256(render_invoice(spec, hidden_text=hidden)).hexdigest() for spec, hidden in jobs]
         with tempfile.TemporaryDirectory() as elsewhere:
             first = self.digests_in_fresh_process(jobs, ASSIGNMENT_ROOT, TZ="UTC", PYTHONHASHSEED="0")
@@ -762,6 +862,23 @@ class LimitsTest(RenderTestCase):
         self.assertIn(b"(Vendor code) Tj", pdf)
         with self.assertRaisesRegex(ValueError, "^unexpected text"):
             extract_invoice(pdf.replace(b"(Vendor code) Tj", b"(Vendor cod?) Tj"))
+
+    def test_extraction_refuses_an_altered_service_period(self) -> None:
+        spec = build_spec(0)
+        spec["lines"][0] |= {"service_period_start": "2026-03-01", "service_period_end": "2026-03-31"}
+        pdf = render_invoice(spec)
+        self.assert_matches_spec(extract_invoice(pdf), spec)
+        label = b"(" + LAYOUTS[spec["layout"]].period_label.encode("ascii") + b") Tj"
+        self.assertEqual(pdf.count(label), 1)
+        # A period line whose label is not the layout's is no period: the totals would start there.
+        with self.assertRaisesRegex(ValueError, "^unexpected text"):
+            extract_invoice(pdf.replace(label, label.replace(b"d)", b"?)")))
+        value = b"(2026-03-01 to 2026-03-31) Tj"
+        self.assertEqual(pdf.count(value), 1)
+        with self.assertRaisesRegex(ValueError, "^not a printed service period"):
+            extract_invoice(pdf.replace(value, b"(2026-03-01 to 2026-03-3?) Tj"))
+        with self.assertRaisesRegex(ValueError, "ends on 2026-03-01, before it starts"):
+            extract_invoice(pdf.replace(value, b"(2026-03-31 to 2026-03-01) Tj"))
 
     def test_files_that_are_not_readable_pdfs_are_refused(self) -> None:
         """Both readers raise ValueError("not a readable PDF: ...") chained from pdfplumber's or pdfminer's error.

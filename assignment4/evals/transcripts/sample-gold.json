@@ -67,6 +67,8 @@
         "kind": "goods",
         "line_no": 1,
         "quantity": 120,
+        "service_period_end": null,
+        "service_period_start": null,
         "unit_price_cents": 1375,
         "uom": "EA",
         "vendor_part_number": "SV-4410"

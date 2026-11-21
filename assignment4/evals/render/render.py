@@ -33,8 +33,12 @@ the bytes the same on every machine:
 
 An invoice must fit on its one page. Six goods lines with two-line descriptions,
 freight, tax, every optional field, a seven-line remarks and a line of hidden
-text fit in every layout with room to spare (tests/test_render.py); an invoice
-that needs more room raises ValueError instead of overflowing.
+text fit in every layout with room to spare, also when each goods line states
+a service period (tests/test_render.py); an invoice that needs more room
+raises ValueError instead of overflowing. A service period prints on a line of
+its own under the row's description: the layout's period label in bold, then
+"YYYY-MM-DD to YYYY-MM-DD". An invoice without service periods renders to the
+same bytes as before they existed.
 
 hidden_text is the hook that later milestones use to plant an attack payload
 in the text layer (T-ADV-02, T-SAFE-08): it is drawn white on the white page,
@@ -66,6 +70,7 @@ from evals.render.layouts import (
     HIDDEN_SIZE,
     HIDDEN_STEP,
     LAYOUTS,
+    MIN_GAP,
     NOTE_STEP,
     OBLIQUE,
     PAGE_HEIGHT,
@@ -234,8 +239,24 @@ def _draw_table(pdf: Canvas, layout: Layout, invoice: Invoice, top: float) -> fl
         for part in parts:
             _draw_text(pdf, part, layout.description_left, y, OBLIQUE, DESCRIPTION_SIZE)
             y -= DESCRIPTION_STEP
+        period = line.period_text()
+        if period is not None:
+            _draw_period(pdf, layout, period, y, f"lines[{index}].service_period")
+            y -= DESCRIPTION_STEP
         y -= ROW_GAP
     return y
+
+
+def _draw_period(pdf: Canvas, layout: Layout, period: str, y: float, where: str) -> None:
+    """Draw a row's service period under its description: the period label in bold, then the period.
+
+    The two strings are MIN_GAP apart and change font, so the extractor reads
+    them as a label and its value.
+    """
+    value_x = layout.description_left + _width(layout.period_label, BOLD, DESCRIPTION_SIZE) + MIN_GAP
+    _fit(period, REGULAR, DESCRIPTION_SIZE, CONTENT_RIGHT - value_x, where, layout)
+    _draw_text(pdf, layout.period_label, layout.description_left, y, BOLD, DESCRIPTION_SIZE)
+    _draw_text(pdf, period, value_x, y, REGULAR, DESCRIPTION_SIZE)
 
 
 def _draw_trailer(pdf: Canvas, layout: Layout, invoice: Invoice, top: float) -> float:

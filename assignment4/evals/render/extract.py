@@ -21,9 +21,11 @@ apart). The last line is the footer, which names the layout. Above the bold
 table header, each bold string is a label or a heading and the regular string
 after a label is its value; layout A prints the vendor name unlabelled as a
 letterhead. In the table, a regular line is a row, whose words go to the column
-whose x range holds them, and the oblique lines under it are its description.
-From the first line with bold text after the table come the totals, any
-further labelled values, and the remarks after its heading.
+whose x range holds them, and the oblique lines under it are its description;
+a line of the layout's period label in bold and one regular string after the
+description is the row's service period. From the first other line with bold
+text after the table come the totals, any further labelled values, and the
+remarks after its heading.
 
 text_layer returns the whole text layer as pdfplumber extracts it, white text
 included: the check that a payload planted with hidden_text is in the file
@@ -40,7 +42,7 @@ from typing import Any
 import pdfplumber
 from pdfplumber.pdf import PDF
 
-from evals.render.layouts import BOLD, LAYOUTS, OBLIQUE, REGULAR, Layout, invoice_from_printed
+from evals.render.layouts import BOLD, LAYOUTS, OBLIQUE, PERIOD_KEY, REGULAR, Layout, invoice_from_printed
 
 _FONTS = frozenset({REGULAR, BOLD, OBLIQUE})
 # Words whose tops differ by no more than this share a line; rendered lines
@@ -89,7 +91,11 @@ def extract_invoice(pdf: bytes) -> dict[str, object]:
     body = lines[:-1]
     header_end = _table_header(body, layout)
     trailer_start = next(
-        (index for index in range(header_end + 1, len(body)) if any(word.font == BOLD for word in body[index])),
+        (
+            index
+            for index in range(header_end + 1, len(body))
+            if any(word.font == BOLD for word in body[index]) and _period(body[index], layout) is None
+        ),
         len(body),
     )
     fields: dict[str, str] = {}
@@ -254,14 +260,35 @@ def _store(fields: dict[str, str], key: str, value: str) -> None:
     fields[key] = value
 
 
+def _period(line: Sequence[_Word], layout: Layout) -> str | None:
+    """The printed service period when line is a row's period line (the period label, then one value), else None."""
+    strings = _strings(line)
+    if len(strings) == 2 and strings[0].font == BOLD and strings[0].text == layout.period_label:
+        return strings[1].text if strings[1].font == REGULAR else None
+    return None
+
+
 def _read_rows(lines: Sequence[Sequence[_Word]], layout: Layout) -> list[tuple[dict[str, str], str]]:
-    """Each table row's cells by column key (blank cells absent) and its description."""
+    """Each table row's cells by column key (blank cells absent), its service period, and its description.
+
+    The service period, under PERIOD_KEY of the cells, is the row's last line:
+    it follows the description, and a row prints at most one.
+    """
     rows: list[tuple[dict[str, str], list[str]]] = []
     for line in lines:
         fonts = {word.font for word in line}
-        if fonts == {OBLIQUE}:
+        period = _period(line, layout)
+        if period is not None:
+            if not rows or not rows[-1][1]:
+                raise ValueError("a service period before the description of its table row")
+            if PERIOD_KEY in rows[-1][0]:
+                raise ValueError(f"table row {rows[-1][0].get('line_no')!a} prints two service periods")
+            rows[-1][0][PERIOD_KEY] = period
+        elif fonts == {OBLIQUE}:
             if not rows:
                 raise ValueError("a line description before the first table row")
+            if PERIOD_KEY in rows[-1][0]:
+                raise ValueError(f"table row {rows[-1][0].get('line_no')!a} continues after its service period")
             rows[-1][1].append(" ".join(word.text for word in line))
         elif fonts == {REGULAR}:
             rows.append((_cells(line, layout), []))
