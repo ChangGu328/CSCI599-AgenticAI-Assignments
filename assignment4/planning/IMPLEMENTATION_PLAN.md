@@ -576,9 +576,12 @@ skeleton (M3), so that every feature is measured from its first day.
 
 ## 8. Models
 
-ADR 0006. A provider-neutral factory; the handout's five routes taken in its
-order, each with a recorded outcome; a bake-off in M1 with a per-case gate
-(A-3); a pinned primary and a fallback; in-process embeddings; a spend cap set
+ADR 0006, whose items 2 and 3 ADR 0036 replaces. A provider-neutral factory
+that reads its routes from configuration, with API keys only; the handout's
+five routes, each with a recorded outcome: routes 1 and 2 are not used (the
+owner's decision), the Claude API (route 4) is the preferred primary and the
+Gemini API (route 3) the fallback, both measured in a bake-off in M1 with a
+per-case gate (A-3); a pinned primary and a fallback; in-process embeddings; a spend cap set
 by the owner; meters on every call. The embedding weights are pinned by
 SHA-256 and shipped inside the desk image, so nothing is downloaded at run
 time; offline tests use a labelled deterministic test embedder (T-GATE-05).
@@ -784,7 +787,7 @@ corpus and a minimal agent, so they form the thin-slice gate at the end of M3.
 | --- | --- | --- | --- | --- | --- |
 | A-1 | `a2a-sdk` 1.3.1 serves and calls protocol version 1.0 between two Cloud Run services with default CPU allocation and a database task store, and no work depends on background CPU | The fifth feature is cut (ADR 0004); the vendor boundary becomes a plain authenticated service | On the two throwaway services of A-4: card discovery, blocking send to input-required, follow-up message, `GetTask` after a forced new revision in the middle of a task, cancel of a parked task, version header, wire capture, task store in the database | 20 of 20 round trips; captured method names and header equal the 1.0 names; the task is read back after the forced revision; one recorded choice: blocking sends only, or instance-based billing with its weekly cost | M1, after A-4 |
 | A-2 | A pending `interrupt()` on the PostgreSQL checkpointer survives a process restart, and the seam of Section 5 gives exactly one decision and one payment per approval when a process dies or a form is submitted twice | Approvals cannot be durable; the seam is redesigned before M3 | Crash injection at each step boundary (before the interrupt, after the request row, after the gate transaction, before the resume is delivered, during the resume) plus a concurrent double submit; the interrupt node runs again on every resume and must change no request row (ADR 0017); 200 double submits whose two submissions a barrier releases together; after a completed resume, a second `Command(resume=...)` with the same request id (an outbox redelivery) | Exactly 1 decision and 1 payment and a finalized case in 20 of 20 trials; 200 of 200 barrier-synchronized double submits each end with exactly 1 decision and 1 payment; the redelivered resume writes 0 rows and makes 0 model calls, and what LangGraph did with it is recorded | M1 |
-| A-3 | A model on the free route ends cases with schema-valid tool calls and structured output on the project's schemas | A paid model becomes primary (ADR 0006) | Bake-off on about 50 prompts per candidate, written for this spike against draft tool schemas because the generator does not exist yet, per case and with bounded retries; the ChatGPT sign-in route is probed locally as a candidate only if the owner wants it | At least 95 percent of cases end with a schema-valid tool call or structured output within 2 attempts; 95th-percentile latency recorded, and a sustained rate at or above a threshold logged before the bake-off | M1 |
+| A-3 | A Claude API model (route 4, preferred by the owner, ADR 0036) ends cases with schema-valid tool calls and structured output on the project's schemas, and a Gemini API model (route 3) does the same as the fallback | If no Claude model passes, a passing Gemini model becomes primary (ADR 0036, item 4) | Bake-off on about 50 prompts per candidate, written for this spike against draft tool schemas because the generator does not exist yet, per case and with bounded retries; the candidates are Claude API and Gemini API models only (ADR 0036) | At least 95 percent of cases end with a schema-valid tool call or structured output within 2 attempts; 95th-percentile latency recorded, and a sustained rate at or above a threshold logged before the bake-off | M1 |
 | A-4 | Cloud Run reaches Cloud SQL with per-service roles, and the model's role cannot write payments | The boundary must be expressed another way | Two throwaway services and one small database, labelled for this assignment | The vector extension is created; migrations and checkpointer setup run under a separate migration role in a one-off job and `desk_rw` holds no DDL right; the connections of three services at the planned concurrency stay under the instance limit; insert into payments as `desk_rw` denied and as `gate_rw` allowed; cold start measured and recorded as the input of the M10 recording rule (T-GATE-82) | M1, first |
 | A-5 | The agent beats a baseline written to win on the five classes that need contract language (Section 7) | The "why agentic" argument fails; the classes are redesigned before features are built | At least 24 development cases of those classes; the baseline may use the structured ledger and the registry; the thin agent (the M3 skeleton with a minimal plan-and-act loop and one-shot retrieval) runs the same cases | Baseline below 50 percent strict success; thin agent at least 70 percent | Thin-slice gate at M3 |
 | A-6 | In-process embeddings with pgvector find multi-hop clauses | A hosted embedding model is used | 40 multi-hop questions on the full-size corpus with near-duplicate clauses across vendors | Gold section in the top 5 after two rounds for at least 90 percent of the 40 | Thin-slice gate at M3 |
@@ -815,7 +818,7 @@ the milestone by which each decision had to be made.
 | Individual or team; who writes the process-log narrative | ADR 0013 | M0 exit |
 | The proposed changes to the process; the origin of each priority | ADR 0001 | M0 exit |
 | No application file from an earlier assignment (followed so far, with one stated exception) | ADR 0002 | M0 exit |
-| Model route, keys and a spend cap | ADR 0006 | M1 |
+| Model route, keys and a spend cap | ADR 0006, ADR 0036 | M1 |
 | Cloud project and cloud spend for the spike and the deployment | ADR 0007 | M1 (spike), M3 |
 | Continuous integration and the root pointer update | ADR 0009 | M1 |
 | Review intensity | ADR 0012 | M1 |
@@ -828,9 +831,10 @@ Owner actions with a need-by milestone:
   earlier handouts); its digest is recorded and the heading test is derived
   from it; if it cannot be found, that is recorded and the five item names are
   used. Review the paper storyboard.
-- M1: obtain an NVIDIA developer key; say whether a billed Gemini key is
-  supplied, whether the ChatGPT sign-in route is probed locally, and what the
-  spend cap is; approve the throwaway cloud resources with their cost.
+- M1: put the Claude API key and the billed Gemini key in the local key file
+  (ADR 0036: no NVIDIA key, no ChatGPT sign-in); approve the cost of the
+  bake-off's paid calls and confirm or change the spend cap; approve the
+  throwaway cloud resources with their cost.
   Recommended: ask the instructor about the guardrail cap and the topology
   reading. Optional: ask about the process-log count.
 - M3: approve the cloud resources of the deployment and their weekly cost;
@@ -856,8 +860,8 @@ cost go-ahead for M1 by 2026-11-21 (ADR 0019, item 7).
 
 | Milestone | Owner action | Hours | Need by |
 | --- | --- | --- | --- |
-| M1 | Obtain an NVIDIA developer key | 0.5 | 2026-11-21 |
-| M1 | Say whether a billed Gemini key is supplied and whether the ChatGPT sign-in route is probed locally, and set the spend cap | 0.5 | 2026-11-21 |
+| M1 | Put the Claude API key and the billed Gemini key in the local key file (ADR 0036) | 0.5 | 2026-11-21 |
+| M1 | Approve the cost of the bake-off's paid calls and confirm or change the spend cap | 0.5 | 2026-11-21 |
 | M1 | Approve the throwaway cloud resources with their cost | 0.5 | 2026-11-21 |
 | M1 | Ask the instructor about the guardrail cap and the topology reading (recommended) and about the process-log count (optional) | 0.5 | 2026-11-22, end of M1 |
 | M3 | Approve the cloud resources of the deployment and their weekly cost | 0.5 | 2026-11-23 midday, start of M3 |

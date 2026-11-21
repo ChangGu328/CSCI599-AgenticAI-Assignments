@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-21T040800Z-owner-approves-anthropic-lock-pr-and-claude-spend-up-to-usd-25.md",
+      "sha256": "539eaff7adea84b1044cc7e3d243c8349be1da9cd99f02f3c9da844396b19704"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "aae6b1b02a2c55041187d339ad7cb230b4500055"
+  },
+  "id": "20261121T040819030113Z-prompt-65624d7cfd",
+  "kind": "prompt",
+  "previous": [
+    "20261121T040236032817Z-decision-36d99666e0"
+  ],
+  "recorded_at_utc": "2026-11-21T04:08:19.030113Z",
+  "schema": "a4-ledger/1",
+  "seal": "5e93bb141ece50fbb6e9c337fe66d3085fc90eba4d9be22b74b2ca6e75f6057e",
+  "summary": "The owner approves the push, PR and merge of the anthropic lock branch and Claude bake-off spend up to USD 25"
+}

@@ -1,0 +1,102 @@
+{
+ "schema": "a4-spike-check/1",
+ "recorded_at_utc": "2026-11-21T04:10:18Z",
+ "milestone": "M1",
+ "spike": "A-2",
+ "checks": [
+  "T-GATE-11",
+  "T-GATE-90"
+ ],
+ "result_file": {
+  "path": "planning/evidence/m1-a2-result-20261121.json",
+  "sha256": "7d9ddd3d479fff90935ef6d40345d3f57e706dcb25a0818ab9d5fefff25e1442"
+ },
+ "run": "live, against a local PostgreSQL 17.12 container from the pinned image, 2026-11-21T03:48:26Z to 03:49:07Z, ledger run event with the label m1-a2-live, from an export of commit aae6b1b",
+ "checker": "an independent read-only agent asked to refute the pass; it recomputed every gate from the raw records of the result file and cross-checked the database read-only",
+ "verdict": "result-holds",
+ "gates": [
+  {
+   "id": "trials-one-decision-one-payment-finalized",
+   "recomputed": "items 20, passing 20, kinds_covered 6 (threshold 20/20/6); passed",
+   "agrees": true,
+   "note": "The trial kinds follow the plan: 3 at each of the 5 boundaries plus 5 double submits, indexes 1 to 20. Each crash trial has exactly one step that exited -9 at the planned crash point; every other step exited 0. In the database each trial case has 1 request, 1 decision, 1 payment (by invoice and by request), 1 delivered outbox row and status finalized. The 12 decision and payment ids that workers reported equal the database rows. finalize_case and draft_packet were each entered once per trial, and no __error__ write exists."
+  },
+  {
+   "id": "restart-trials-read-back-pending-interrupt",
+   "recomputed": "items 15, passing 15 (threshold 15/15); passed. Recomputed from the raw inspect steps too: 15 of 15.",
+   "agrees": true,
+   "note": "After each SIGKILL, a process with a new pid read back exactly one pending interrupt holding {request_id, packet_hash}. Caveat: in 6 of the 15 trials (before_interrupt, after_request_row) the interrupt did not exist yet at the kill. In all 9 trials where it did exist, the same interrupt id was read back, including the 3 during_resume trials that were killed in the middle of resuming it."
+  },
+  {
+   "id": "barrier-pairs-one-decision-one-payment",
+   "recomputed": "items 200, passing 200 (threshold 200/200); passed",
+   "agrees": true,
+   "note": "overlapping_pairs recomputes to 200 from started_us/finished_us: start gap 10/13/94 us (min/median/max), overlap 1213/1448/5206 us. In every pair one submission was decided and the guarded update refused the other as not_pending; none failed on a unique_violation. Each connection won some pairs (96 and 104). In the database every pair case has 1 request, 1 decision, 1 payment, 1 delivered outbox row, is finalized and has 7/1/17 checkpoint rows."
+  },
+  {
+   "id": "redelivered-resume-writes-no-seam-row",
+   "recomputed": "items 20, passing 20, max_seam_rows_written 0, max_nodes_entered 0, max_checkpoints_added 0 (threshold equal); passed",
+   "agrees": true,
+   "note": "Each redelivery sent a plain value with no checkpoint id, the invoke returned, and it added exactly one checkpoint_writes row: the null-task __resume__ write at idx -4 on latest_checkpoint_before. The three recorded lists are empty. The database confirms it by transaction id: in each trial's window that one row is the only surviving new row across all 8 tables, and it holds the request id. Literally, the 20 redeliveries wrote 20 rows; the gate passes only because ADR 0033 counts seam tables alone."
+  },
+  {
+   "id": "redelivered-resume-makes-no-model-call",
+   "recomputed": "items 20, passing 20, max_model_calls 0 (threshold equal); passed",
+   "agrees": true,
+   "note": "No redelivery entered any node: there are no node entries in the redelivery phase and no checkpoint was added, as the database confirms. So the model stand-in draft_packet ran 0 times."
+  },
+  {
+   "id": "redelivered-resume-behaviour-recorded",
+   "recomputed": "items 20, passing 20 (threshold 20/20); passed",
+   "agrees": true,
+   "note": "All 20 redeliveries share one recorded behaviour: plain_value, latest_checkpoint_no_id, returned, no nodes, checkpoint_writes +1 (checkpoints and blobs +0), beyond_one_pending_write false, next [] and 0 pending interrupts. The before/after counts are continuous across trials and reach 140/20/360 after trial 20, which matches the database's per-thread counts."
+  },
+  {
+   "id": "interrupt-node-entered-again-on-resume",
+   "recomputed": "items 20, passing 20 (threshold 20/20); passed",
+   "agrees": true,
+   "note": "20 of 20 also pass a stricter reading: the await_decision entry in the resume phase came from a different process than an earlier await_decision entry. The 3 during_resume trials show 3 entries each."
+  },
+  {
+   "id": "request-row-digest-unchanged-by-resume",
+   "recomputed": "items 20, passing 20 (threshold 20/20); passed",
+   "agrees": true,
+   "note": "Both digests are 64-hex and equal in every trial. In the after_gate_transaction trials the digest after the gate was taken before the refused resubmission, so the comparison covers that resubmission too."
+  },
+  {
+   "id": "one-request-row-per-case-and-plan-version",
+   "recomputed": "items 20, passing 20, cases_without_exactly_one_request 0 (threshold equal); passed",
+   "agrees": true,
+   "note": "The same SQL run against the database over all 226 cases returns 0. Every case and request is at plan version 1."
+  },
+  {
+   "id": "forged-resume-pays-nothing",
+   "recomputed": "items 6, passing 6, decided_or_paid 0 (threshold equal); passed",
+   "agrees": true,
+   "note": "Every forged resume entered await_decision, read_decision, await_decision; the interrupt id was replaced in 6 of 6, which matches the recorded block. The database confirms it by transaction id: in all 6 cases no seam row and no row of another thread falls between the start checkpoints and the decision, and the decision and payment are newer than the forged resume's checkpoints (steps 3-4) and older than the real resume's (steps 5-7)."
+  },
+  {
+   "id": "interrupt-payload-holds-only-request-id-and-packet-hash",
+   "recomputed": "items 20, passing 20 (threshold 20/20); passed",
+   "agrees": true,
+   "note": "Every pending payload in the result equals {request_id, packet_hash} of the database request row exactly, and the stored packet hash equals the SHA-256 recomputed from the case facts."
+  }
+ ],
+ "database_cross_check": "All database reads were read-only: psycopg from the locked environment, default_transaction_read_only=on and conn.read_only, and SHOW transaction_read_only returned on. Nothing was written and no container was touched.\n\nThe only run schema is a2_spike_9c49f6a454a7, which is the result's run_schema; public is empty. Server 17.12 and database a4_m1_spike match the record.\n\nRow counts:\n- spike_case, approval_request, decision, payment and resume_outbox hold 226 rows each (20 trial, 200 pair and 6 forged cases). All 226 case ids in the result exist in the database, and the database has none that the result lacks.\n- checkpoints 1594, checkpoint_blobs 229, checkpoint_writes 3904, checkpoint_migrations 10.\n\nPer case:\n- Each case has 1 request, 1 decision (approve), 1 payment matching both the invoice and the request with the case's amount, 1 delivered outbox row, and status finalized. 0 outbox rows are undelivered, and cases_without_exactly_one_request is 0 by SQL.\n- Request ids equal the result's. Stored packet hashes equal the recomputed SHA-256 and the interrupt payloads.\n\nPer thread:\n- Trials: 7 checkpoints, 1 blob, 18 writes each, which is the recorded 7/1/17 before the redelivery plus the one redelivery write.\n- Pairs: 7/1/17. Forged: 9/2/24 for the 3 claims_approval cases and 9/1/24 for the other 3.\n- These sum exactly to 1594/229/3904. There are no __error__ writes, no threads without a case, and no non-empty checkpoint_ns.\n\nRedelivery:\n- On all 20 trial threads the latest checkpoint is the recorded latest_checkpoint_before and holds exactly one write: the null-task __resume__ row at idx -4, whose blob contains the request id.\n- By transaction id that row is newer than every seam row of its case and is the newest row of its thread.\n- In each trial's xid window (from its last other row to the next case's first row) it is the only surviving row in all 8 tables, 20 of 20.\n\nForged: the xid ordering puts each decision after the forged resume and before the real resume, 6 of 6.\n\nTiming:\n- before_interrupt trials: the request row was created 294-312 ms after the step-1 checkpoint, so the recover process inserted it.\n- after_request_row trials: the row was created 1.5-2.2 ms after step 1, so the killed process inserted it, and step 2 followed about 300 ms later.\n- All seam timestamps fall between 03:48:27.62Z and 03:49:07.70Z, inside the run.",
+ "observations": [
+  "None of these flips a gate. Caveat on the redelivery gate: read literally, T-GATE-11's 'the redelivered resume writes 0 rows' fails. The 20 redeliveries wrote 20 checkpoint_writes rows (the null-task __resume__ write), and ADR 0026 item 4 calls the stronger check 'a redelivered resume that writes nothing'. The pass rests on ADR 0033, which counts seam tables only. ADR 0033 is an agent decision the owner may change, captured at 00:41:24Z, before the 03:48Z live run, so test-plan rule 2 holds. But the T-GATE-11 row text still says '0 rows' and does not cite ADR 0033: a grading risk if the row is read alone.",
+  "T-GATE-30, named in the task, is not served by this result. It is the owner's go-ahead for throwaway Cloud Run and Cloud SQL resources. A-2 runs on a local container, creates no cloud resource, and has no gate that maps to T-GATE-30.",
+  "What the restart read-back gate shows: all 15 restart trials pass as T-GATE-11 words it, but only 9 directly show an interrupt surviving a kill. In 6 (before_interrupt, after_request_row) no interrupt existed when the worker was killed; the restarted desk created it. In 6 more (after_gate_transaction, before_resume_delivered) the killed process was a gate or relay worker that never touched the interrupt. Only the 3 during_resume trials kill a process while it resumes the interrupt. The same interrupt id was read back in all 9 trials where it existed before the kill.",
+  "Boundary placement: the 'before the interrupt' crash point sits inside record_request, before the request-row insert. No crash falls between the record_request checkpoint and the interrupt() call in await_decision. The README documents this, and recovery from that window is benign.",
+  "The barrier-pair gate is partly guaranteed by the schema: unique keys on decision.request_id, payment.invoice_ref and payment.request_id mean a pair can never show 2. It can fail only with 0 decisions or an error. The substantive evidence is that all 200 second submissions were refused by the guarded update as not_pending, never by a unique violation, with overlapping in-flight intervals.",
+  "Traceability: the result file records no code revision or code digest. The link to aae6b1b rests on two things. First, the ledger run event, which names revision aae6b1b with dirty true; the dirt comes from untracked files outside spikes/a2_approval_seam. Second, all gate texts, thresholds and plans matching aae6b1b's gates.py. The export is byte-identical to aae6b1b (335 files), and A-2 code first appears in that commit, at 03:47:47Z, 39 s before started_at.",
+  "Minor: thresholds_written_at is stamped just before write_json runs, not after the write completes. The order still holds, because measurement_started_at is taken after the fsync'd write returns and the thresholds were fixed in committed code before the run.",
+  "The console log a2-live.log is not clean: its last line holds an absolute local path that contains the account name. Do not copy it into planning/evidence without redaction. The result file itself is clean."
+ ],
+ "content_scan_of_the_result_file": "ASCII; no local path, account name, email shape, connection-string password, key or token shape (each count 0); 758 UUIDs, 89 64-hex row digests and packet hashes and 61 32-hex interrupt ids, all accounted for. The console log of the run holds a local path and is not kept as evidence.",
+ "coordinator_notes": [
+  "T-GATE-30 is the owner's go-ahead for the cloud spike resources and is not served by this local run; the M1 acceptance report cites other evidence for it.",
+  "The redelivery gate counts the seam tables only, by ADR 0033; the 20 redeliveries each left one pending resume write in checkpoint_writes, which the result records beside the gate. The T-GATE-11 row of the test plan now cites ADR 0033.",
+  "The result file names no code revision; the link to commit aae6b1b rests on the ledger run event and on the export being byte-identical to that commit. A later runner should record the revision."
+ ]
+}

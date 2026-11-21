@@ -37,7 +37,7 @@ record's status cell names the later record and the part it changes.
 | [0003](decisions/0003-application-accounts-payable-exception-desk.md) | Application: an accounts-payable exception desk | accepted by ADR 0015 |
 | [0004](decisions/0004-claimed-advanced-features-and-the-claim-rule.md) | Claimed advanced features, the claim rule and the cut order | accepted by ADR 0015; ADR 0017 item 4f withdraws its memory reason (pending approvals survive restart and redeploy) and item 7g tightens the M10 rehearsal gate of claim rule 3; ADR 0020 items 4 and 7 (agent reading) count its triggers in calendar days and make the date triggers report points |
 | [0005](decisions/0005-architecture-services-frameworks-and-boundaries.md) | Architecture: services, frameworks and trust boundaries | accepted by ADR 0015; spike items are assumptions until M1; ADR 0017 item 2 corrects step 1 of its approval seam (the request row is written before the interrupt node) and item 4 refines its grants |
-| [0006](decisions/0006-model-access-and-the-course-priority-order.md) | Model access and the course priority order | accepted by ADR 0015; the primary model is chosen by the M1 bake-off |
+| [0006](decisions/0006-model-access-and-the-course-priority-order.md) | Model access and the course priority order | accepted by ADR 0015; items 2 and 3 replaced by ADR 0036 |
 | [0007](decisions/0007-deployment-topology-and-persistence.md) | Deployment topology and persistence | accepted by ADR 0015 |
 | [0008](decisions/0008-safety-subsystem-and-evaluation-method.md) | Safety subsystem and evaluation method | accepted by ADR 0015; ADR 0017 items 7a, 7h and 13 refine its baseline, its evaluation controller and ablations, and its result of record |
 | [0009](decisions/0009-continuous-integration-for-assignment-4.md) | Continuous integration for Assignment 4 | accepted by ADR 0015 |
@@ -67,6 +67,7 @@ record's status cell names the later record and the part it changes.
 | [0033](decisions/0033-what-the-a2-redelivered-resume-gate-counts.md) | What the A-2 gate on a redelivered resume counts | accepted; agent decision under the owner's instruction to start M1 |
 | [0034](decisions/0034-the-spike-code-stays-out-of-the-submission-archive.md) | The spike code stays out of the submission archive | accepted; agent decision after the owner stated no preference; extends item 3 of ADR 0016 |
 | [0035](decisions/0035-owner-decisions-for-the-live-m1-spikes.md) | The owner's decisions for the live M1 spikes | accepted; owner decision |
+| [0036](decisions/0036-model-routes-api-keys-only-no-nim-claude-preferred.md) | Model routes: API keys only, no NVIDIA NIM, the Claude API preferred | accepted; owner decision, relayed from a side session; replaces items 2 and 3 of ADR 0006 |
 
 ## Routine commands
 
