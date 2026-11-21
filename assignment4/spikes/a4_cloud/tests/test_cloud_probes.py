@@ -1,6 +1,7 @@
 """The A-1 gate (supports T-GATE-10) and the command-line entry points, which act only with --live
 and always write the record of a live run, also when the probe stops early. Error text that a
-record keeps in part is redacted before it is cut."""
+record keeps in part is redacted before it is cut. The probes reach the services' health endpoint
+through a fake Cloud Run front end, which answers the paths that Cloud Run reserves itself."""
 
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ import io
 import json
 import tempfile
 import unittest
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -18,10 +19,26 @@ import httpx
 from cloudspike import commands, deploy, names, probe, teardown
 from cloudspike.a2a_link import probe as a2a_probe
 from cloudspike.a2a_link.client import CANCELED, COMPLETED, INPUT_REQUIRED
-from cloudspike.probing import BODY_TEXT_LIMIT, Answer, ProbeContext, gate, new_record
+from cloudspike.db_roles import probe as db_probe
+from cloudspike.probing import BODY_TEXT_LIMIT, Answer, ProbeContext, gate, health, new_record
 from cloudspike.runner import Outcome, shown
+from cloudspike.service import Dependencies, create_app
+from cloudspike.settings import ServiceSettings
+from starlette.testclient import TestClient
 
-from .fakes import DESK_URL, GATE_URL, PROJECT, PROJECT_NUMBER, FakeRunner, exactly, failed, left_in_part, ok
+from .fakes import (
+    DESK_URL,
+    GATE_URL,
+    PROJECT,
+    PROJECT_NUMBER,
+    FakeFrontEnd,
+    FakeRunner,
+    FrontEndTransport,
+    exactly,
+    failed,
+    left_in_part,
+    ok,
+)
 
 CARD = {"method": "GET /.well-known/agent-card.json", "a2a_version": "1.0", "status": 200, "revision": "rev-1"}
 
@@ -143,14 +160,77 @@ class A1GateTests(unittest.TestCase):
 
 def probe_context(handler: Callable[[httpx.Request], httpx.Response]) -> ProbeContext:
     """A probe context whose calls go to an in-process transport; the token is a placeholder."""
+    return probe_context_over(httpx.Client(transport=httpx.MockTransport(handler)))
+
+
+def probe_context_over(http: httpx.Client) -> ProbeContext:
     return ProbeContext(
         project=PROJECT,
         runner=FakeRunner(),
-        http=httpx.Client(transport=httpx.MockTransport(handler)),
+        http=http,
         token="unused",
         urls={names.DESK: DESK_URL, names.GATE: GATE_URL},
         project_number=PROJECT_NUMBER,
     )
+
+
+def front_end() -> FakeFrontEnd:
+    """The fake front end before the real apps of desk and gate, configured as Cloud Run configures them."""
+    containers = {}
+    for service, role in commands.ROLE_OF_SERVICE.items():
+        settings = ServiceSettings.from_env(
+            {"SPIKE_ROLE": role, "K_SERVICE": service, "K_REVISION": f"{service}-00001"}
+        )
+        containers[service] = create_app(settings, Dependencies())
+    return FakeFrontEnd(containers)
+
+
+@contextlib.contextmanager
+def through(platform: FakeFrontEnd) -> Iterator[ProbeContext]:
+    """A probe context whose calls go through the fake front end to the services' own apps."""
+    with TestClient(platform) as inner, httpx.Client(transport=FrontEndTransport(inner)) as http:
+        yield probe_context_over(http)
+
+
+class HealthPathTests(unittest.TestCase):
+    """The first live run of spike A-4: Cloud Run's front end answered GET /healthz itself, so neither
+    cold-start sample nor health read reached a container, and the probe read the 404 as a warm sample."""
+
+    def test_the_probes_reach_each_containers_health_endpoint_through_the_front_end(self) -> None:
+        platform = front_end()
+        with through(platform) as ctx:
+            samples = db_probe.cold_samples(ctx)
+            read = health(ctx)
+        self.assertEqual(platform.passed_paths, [names.HEALTH_PATH] * 4)  # every call reached a container
+        for sample, service in zip(samples, names.SERVICES, strict=True):
+            with self.subTest(service=service):
+                self.assertEqual(sample["service"], service)
+                self.assertIs(sample["measured"], True, sample["reason"])
+                self.assertEqual(sample["requests_before"], 0)  # the sample was the container's first request
+                self.assertEqual(sample["served_by"], commands.ROLE_OF_SERVICE[service])
+                self.assertEqual(read[service]["service"], service)
+                self.assertEqual(read[service]["requests_before"], 1)
+        self.assertEqual(read[names.DESK]["a2a_sdk_version"], a2a_probe.SDK_VERSION)
+
+    def test_an_answer_of_the_front_end_is_recorded_as_not_measured(self) -> None:
+        platform = front_end()
+        with through(platform) as ctx:
+            sample = db_probe.cold_sample(names.DESK, ctx.call(names.DESK, "GET", "/healthz"))
+            first = db_probe.cold_sample(names.DESK, ctx.call(names.DESK, "GET", names.HEALTH_PATH))
+        self.assertEqual(platform.passed_paths, [names.HEALTH_PATH])  # the front end kept /healthz to itself
+        self.assertEqual((sample["status"], sample["measured"], sample["cold"]), (404, False, None))
+        self.assertIn("the platform answered, not the container", sample["reason"])
+        self.assertEqual((first["measured"], first["requests_before"]), (True, 0))
+
+    def test_a_health_read_that_the_container_did_not_give_says_so(self) -> None:
+        ctx = probe_context(text_answer(404, "<!DOCTYPE html><title>Error 404 (Not Found)!!1</title>"))
+        self.addCleanup(ctx.http.close)
+        read = health(ctx)
+        for service in names.SERVICES:
+            with self.subTest(service=service):
+                self.assertEqual((read[service]["measured"], read[service]["status"]), (False, 404))
+                self.assertIn("x-spike-service", read[service]["reason"])
+                self.assertNotIn("a2a_sdk_version", read[service])  # so the A-1 version condition fails
 
 
 def text_answer(status: int, text: str) -> Callable[[httpx.Request], httpx.Response]:
@@ -169,8 +249,8 @@ class ProbeContextTests(unittest.TestCase):
                 urls={names.DESK: DESK_URL, names.GATE: GATE_URL},
                 project_number=PROJECT_NUMBER,
             )
-        text = ctx.redactor().text(f"{DESK_URL}/healthz {GATE_URL[8:]} {PROJECT} {PROJECT_NUMBER}")
-        self.assertEqual(text, "<desk-url>/healthz <gate-host> <project> <project-number>")
+        text = ctx.redactor().text(f"{DESK_URL}{names.HEALTH_PATH} {GATE_URL[8:]} {PROJECT} {PROJECT_NUMBER}")
+        self.assertEqual(text, f"<desk-url>{names.HEALTH_PATH} <gate-host> <project> <project-number>")
         self.assertNotIn("unused", repr(ctx))
 
     def test_answer_holds_status_and_serving_headers(self) -> None:
@@ -183,7 +263,7 @@ class ProbeContextTests(unittest.TestCase):
             ctx = probe_context(text_answer(403, page))
             self.addCleanup(ctx.http.close)
             with self.subTest(literal=literal):
-                text = ctx.call(names.DESK, "GET", "/healthz").body["text"]
+                text = ctx.call(names.DESK, "GET", names.HEALTH_PATH).body["text"]
                 self.assertLessEqual(len(text), BODY_TEXT_LIMIT)
                 self.assertTrue(text.startswith("<html>eee"))
                 self.assertNotIn(literal, text)
@@ -210,6 +290,9 @@ class EntryPointTests(unittest.TestCase):
                 self.assertEqual(status, 0)
                 self.assertIn("nothing below is run", printed)
                 self.assertIn(f"--project={PROJECT}", printed)
+                self.assertNotIn("healthz", printed)
+                if spike != "a8":  # the health reads of A-4 and A-1 (A-8 reads no health)
+                    self.assertIn(f"GET {names.HEALTH_PATH} on desk and on gate", printed)
             self.assertFalse(target.exists())
 
     def test_probe_refuses_an_existing_result_file_and_a_bad_project(self) -> None:
@@ -229,6 +312,10 @@ class EntryPointTests(unittest.TestCase):
         self.assertIn("{image} stands for the digest reference", printed)
         self.assertIn("gcloud beta sql instances create csci599-a4-spike-sql", printed)
         self.assertIn("projectNumber", printed)  # read first in a live run, for the redaction
+        self.assertIn(f"The services answer GET {names.HEALTH_PATH} ", printed)
+        for flag in ("--startup-probe", "--liveness-probe"):  # an HTTP probe would be a request served first
+            self.assertNotIn(flag, printed)
+        self.assertEqual(printed.count("healthz"), 1)  # only where the note names the path the front end keeps
         status, printed = self.run_main(teardown.main, ["--project", PROJECT])
         self.assertEqual(status, 0)
         self.assertIn("gcloud sql instances delete csci599-a4-spike-sql", printed)
@@ -260,6 +347,32 @@ def no_network() -> httpx.Client:
         raise AssertionError("the probe must not call a service in this test")
 
     return httpx.Client(transport=httpx.MockTransport(refuse))
+
+
+class DatabaseReportTests(unittest.TestCase):
+    """run() reads each service's database report through database_reports, which cuts desk's connection
+    messages after redaction before they enter the record (the Cloud SQL socket path names the project)."""
+
+    def test_connection_messages_reach_the_record_redacted_and_cut(self) -> None:
+        limit = db_probe.CONNECTION_TEXT_LIMIT
+        head = "OSError: [Errno 2] No such file or directory: '/cloudsql/"
+        message = head + "e" * (limit - len(head) - 10) + f"{PROJECT}:us-central1:csci599-a4-spike-sql/.s.PGSQL.5432'"
+        body = {"database_connections": [{"database_name": "cloudsqladmin", "outcome": "failed", "message": message}]}
+        ctx = probe_context(lambda request: httpx.Response(200, json=body))
+        self.addCleanup(ctx.http.close)
+        reports = db_probe.database_reports(ctx)
+        self.assertEqual(set(reports), {"desk_database", "gate_database"})
+        text = reports["desk_database"]["database_connections"][0]["message"]
+        self.assertLessEqual(len(text), limit)
+        self.assertNotIn(PROJECT, text)
+        self.assertFalse(left_in_part(text, PROJECT), text[-24:])
+        self.assertTrue(text.startswith(head))
+
+    def test_a_report_that_does_not_answer_200_is_kept_with_its_status(self) -> None:
+        ctx = probe_context(lambda request: httpx.Response(503, json={"error": "starting"}))
+        self.addCleanup(ctx.http.close)
+        reports = db_probe.database_reports(ctx)
+        self.assertEqual((reports["desk_database"]["status"], reports["gate_database"]["status"]), (503, 503))
 
 
 class ProbeRecordTests(unittest.TestCase):

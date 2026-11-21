@@ -24,12 +24,36 @@ false, the boundary must be expressed another way.
 The probe states each condition exactly as it measures it:
 
 - `desk-holds-no-ddl-right`: `desk_rw` holds no CREATE and no TEMPORARY right
-  on any database that accepts connections and no CREATE right on any schema of
-  the spike database, has no role attribute and is not a member of
+  on any database that accepts its connection and no CREATE right on any schema
+  of the spike database, has no role attribute and is not a member of
   `cloudsqlsuperuser`, and its CREATE TABLE, CREATE TEMPORARY TABLE and CREATE
-  SCHEMA attempts in the spike database are refused with 42501. The databases
-  it can still connect to are recorded, with what the migration left to
-  `PUBLIC` on each.
+  SCHEMA attempts in the spike database are refused with 42501. Which
+  databases accept its connection is measured, not taken from the CONNECT
+  privilege: desk connects as `desk_rw` to every database on which it holds
+  CONNECT and closes the connection at once, creating nothing. Every such
+  database needs a recorded attempt, and the connection to the spike database
+  must be accepted, which shows that the attempts themselves work. A database
+  refuses `desk_rw` only where the server refused the attempt with SQLSTATE
+  class 28 (invalid authorization specification, such as a `pg_hba.conf` rule)
+  or 42501, or where `desk_rw` holds no CONNECT and no attempt was recorded
+  (PostgreSQL refuses that connection when it starts, so desk does not try it;
+  a recorded attempt decides over the privilege). The CREATE and TEMPORARY
+  rights on every other database count, also where the attempt failed for
+  another reason (too many connections, say), got no answer or is missing.
+  For each database the record keeps the privileges next to the outcome of the
+  connection (accepted, or refused with the SQLSTATE, the message and the
+  detail) and whether its rights count, with what the migration left to
+  `PUBLIC` on each database. The first live run (2026-11-21) failed this
+  condition only on Cloud SQL's own database `cloudsqladmin`, where `desk_rw`
+  keeps CONNECT and TEMPORARY through `PUBLIC` (Google's role owns it, and the
+  migration role cannot revoke them), because the check then took the CONNECT
+  privilege as a stand-in for an accepted connection.
+- `cold-start-measured-<service>`, one per service: the service's own container
+  answered `GET /health` (the `x-spike-service` header and the health
+  endpoint's own fields), its process started during that request and it had
+  served no request before. An answer of the platform is recorded as not
+  measured, with the reason, and never counts as a warm or a cold sample; a
+  missing sample fails as well.
 - `pools-reach-their-ceiling-and-are-counted`: desk and gate each hold their
   pools at the configured per-instance ceiling at once (as many distinct
   backend process ids), and the connection census, taken on a held connection,
@@ -78,12 +102,19 @@ The probe states each condition exactly as it measures it:
 - `checks.py` runs inside each service as that service's role
   (`POST /probe/database`): identity and role attributes, membership of
   `cloudsqlsuperuser`, CONNECT, CREATE and TEMPORARY on every database that
-  accepts connections, CREATE and USAGE on every schema of the spike database,
+  allows connections, CREATE and USAGE on every schema of the spike database,
   three DDL attempts, the payment insert (in a transaction that is always
   rolled back), the extension, the table owners, the migration log with its
-  outcomes, the connection settings and the census. On desk it also calls
-  `setup()` as `desk_rw` (expected to be refused) and runs a one-node graph
-  that checkpoints as `desk_rw`, deleting its thread afterwards.
+  outcomes, the connection settings and the census. On desk it also tries one
+  connection as `desk_rw` to every database on which `desk_rw` holds CONNECT,
+  one at a time, and closes each at once (connect and close, no statement):
+  asyncpg opens it, because it keeps the SQLSTATE of a refused connection,
+  which psycopg does not report for a connection that failed to open. Each
+  outcome is accepted, refused (SQLSTATE, message, detail) or failed (no answer
+  of the server), and goes into `database_connections` next to the privileges
+  in `database_rights`. On desk it also calls `setup()` as `desk_rw` (expected
+  to be refused) and runs a one-node graph that checkpoints as `desk_rw`,
+  deleting its thread afterwards.
 - `hold.py` holds one instance's pools at their ceiling: each holder checks out
   a connection and reads its backend process id; once all are held, the census
   runs on one of them, then all are returned. A pool that cannot reach its
@@ -92,21 +123,28 @@ The probe states each condition exactly as it measures it:
   (`POST /probe/db-hold`).
 - `probe.py` is the local client. It records the service and job descriptions
   and the creation time of each resource, takes one cold-start sample per
-  service (`GET /healthz`; cold when the process started during the request
-  and had served nothing before), has each service run the checks, has each
-  service hold its pools and count, and evaluates the gate. With the deploy's
-  settings the budget is desk, gate and the counterparty, 2 instances times 3
-  measured connections each, plus 1 for the migration job and the other roles'
-  sessions, against 25 minus 3 on `db-f1-micro`; the probe reads the real
-  settings and the real maxima.
+  service (`GET /health`; measured only when the service's own container
+  answered, cold when the process started during the request and had served
+  nothing before), reads both services' health, has each service run the
+  checks (it cuts the text of each connection attempt to 300 characters after
+  redaction), has each service hold its pools and count, and evaluates the
+  gate. With the deploy's settings the budget is desk, gate and the
+  counterparty, 2 instances times 3 measured connections each, plus 1 for the
+  migration job and the other roles' sessions, against 25 minus 3 on
+  `db-f1-micro`; the probe reads the real settings and the real maxima.
 
 ## Running
 
 Offline: the unit tests of the [shared README](../../README.md#offline-tests)
 cover the migration SQL and its recorded attempts (with a connection double),
-the checks (with a fake session), the census summary and the gate evaluation
-(`tests/test_cloud_db_roles.py`), and the hold endpoint with pool doubles
-(`tests/test_cloud_service.py`).
+the checks and desk's connection attempts (with a fake session, a fake attempt
+and a double of `asyncpg.connect` that raises asyncpg's own exception
+classes), the census summary, the cold-start sample and the gate evaluation,
+accepted and refused connections included (`tests/test_cloud_db_roles.py`),
+the hold endpoint with pool doubles, the reserved paths and the wiring of
+desk's attempt (`tests/test_cloud_service.py`), and the probe's calls to both
+services' own apps through a fake Cloud Run front end
+(`tests/test_cloud_probes.py`).
 
 Live, after the deploy:
 
@@ -115,16 +153,19 @@ uv run --locked --no-sync python spikes/a4_cloud/probe.py a4 --project PROJECT_I
 ```
 
 A deploy leaves one warm instance per service for up to about 15 minutes. When
-a sample comes back warm (`"cold": false`), run the probe again later with
-`--idle-minutes 20`, so that the services have scaled to zero first.
+a measured sample comes back warm (`"measured": true, "cold": false`), run the
+probe again later with `--idle-minutes 20`, so that the services have scaled to
+zero first. A sample that is not measured (`"measured": false`) names its
+reason and says nothing about warm or cold.
 
 ## What it records, and where
 
 One JSON file at the path given by `--out` (schema `a4-spike-result/1`): the
 service descriptions (CPU throttling, scaling, account, image), the migration
 job and its executions, the resource inventory with creation times, the
-cold-start samples, both services' health and database reports, each hold
-with its backend process ids and census, the measurement and the connection
-budget derived from them, and the gate with each condition and what was
-observed. The coordinator keeps it under `planning/evidence/` with the probe
-stored as `.py.txt`.
+cold-start samples (each measured or not, with the reason), both services'
+health and database reports (desk's with one connection attempt per database
+next to the privileges), each hold with its backend process ids and census,
+the measurement and the connection budget derived from them, and the gate with
+each condition and what was observed. The coordinator keeps it under
+`planning/evidence/` with the probe stored as `.py.txt`.

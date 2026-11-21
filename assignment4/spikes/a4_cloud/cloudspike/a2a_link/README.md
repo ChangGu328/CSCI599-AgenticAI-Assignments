@@ -66,8 +66,10 @@ approved list; it creates no resource.
 ## What it records, and where
 
 One JSON file at the path given by `--out` (schema `a4-spike-result/1`): the
-service descriptions before and after, both services' health (SDK versions,
-task store class), every scenario with its states and wire capture, the forced
+service descriptions before and after, both services' health (`GET /health`:
+SDK versions, task store class; an answer that the service's own container did
+not give is marked as not measured, with the reason, and fails the conditions
+that read it), every scenario with its states and wire capture, the forced
 revision case (revisions before and after, the task row), the gate, and the
 `choice` block with the go or no-go. The coordinator keeps it under
 `planning/evidence/`; the decision record takes the choice from it.

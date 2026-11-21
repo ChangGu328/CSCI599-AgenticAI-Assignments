@@ -2,17 +2,19 @@
 
 desk runs them as desk_rw and gate as gate_rw. Each attempt that could change something runs in a
 transaction that is always rolled back, so the checks leave no rows behind. The rights are read for
-every database that accepts connections (CONNECT, CREATE, TEMPORARY) and for every schema of the
-spike database (CREATE, USAGE). The connection census goes through the census function of the
-migration, never through pg_stat_activity as the service role, which would hide the type of other
-roles' sessions. The functions take a small Session interface, so that they are tested offline with
-a fake.
+every database that allows connections (CONNECT, CREATE, TEMPORARY) and for every schema of the
+spike database (CREATE, USAGE). desk also tries a connection as desk_rw to every such database on
+which it holds CONNECT and closes it at once, so that the record shows which databases accept its
+connection instead of inferring it from the privilege. The connection census goes through the
+census function of the migration, never through pg_stat_activity as the service role, which would
+hide the type of other roles' sessions. The functions take a small Session interface and a
+connection callable, so that they are tested offline with fakes.
 """
 
 from __future__ import annotations
 
 import uuid
-from collections.abc import Awaitable, Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Protocol, TypedDict
@@ -21,9 +23,20 @@ import psycopg
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow
 
+from .. import names
+from ..settings import DatabaseSettings
 from .schema import CENSUS_FUNCTION, SCHEMAS
 
 SUCCEEDED = "ok"  # what Session.attempt returns when the statement ran (and was rolled back)
+# The outcome of one connection attempt as the service's role: connect, then close; no statement runs.
+ACCEPTED = "accepted"
+REFUSED = "refused"  # the server answered with an error, kept with its SQLSTATE, message and detail
+FAILED = "failed"  # no answer of the server (a transport error or a timeout), so no SQLSTATE
+ATTEMPT_TIMEOUT_SECONDS = 10  # the connect timeout of the services' pools
+# Attempts a connection to the named database as the service's role; returns the outcome.
+ConnectionAttempt = Callable[[str], Awaitable[dict[str, Any]]]
+# Opens an asyncpg connection from keyword arguments (asyncpg.connect, or a test double).
+Connect = Callable[..., Awaitable[Any]]
 PROBE_INVOICE = "INV-PROBE-0001"
 CONNECTION_SETTINGS = ("max_connections", "reserved_connections", "superuser_reserved_connections")
 CENSUS_SQL = (
@@ -110,8 +123,72 @@ async def connection_census(session: Session) -> list[dict[str, Any]]:
     return await session.rows(CENSUS_SQL)
 
 
-async def database_report(session: Session) -> dict[str, Any]:
-    """Who this role is, what it may do, what it cannot do, and the connection settings."""
+def _outcome(outcome: str, sqlstate: object = None, message: object = None, detail: object = None) -> dict[str, Any]:
+    return {
+        "outcome": outcome,
+        "sqlstate": None if sqlstate is None else str(sqlstate),
+        "message": None if message is None else str(message),
+        "detail": None if detail is None else str(detail),
+    }
+
+
+async def attempt_connection(db: DatabaseSettings, dbname: str, *, connect: Connect | None = None) -> dict[str, Any]:
+    """Opens one connection as this role to the database `dbname` and closes it at once: no statement
+    runs and nothing is created. asyncpg opens it because it keeps the SQLSTATE of a connection that
+    the server refused; psycopg reports no SQLSTATE for a connection that failed to open. The
+    outcome is accepted, refused (with the server's SQLSTATE, message and detail) or failed (no
+    answer of the server, such as a transport error or a timeout)."""
+    # Imported here, not at module level, so that a cold start of the service does not pay for it.
+    import asyncpg  # type: ignore[import-untyped]
+
+    opener: Connect = connect if connect is not None else asyncpg.connect
+    try:
+        conn = await opener(
+            host=db.host,
+            port=db.port,
+            user=db.user,
+            password=db.password,
+            database=dbname,
+            timeout=ATTEMPT_TIMEOUT_SECONDS,
+            server_settings={"application_name": f"{names.PREFIX}-{db.user}-connect-check"},
+        )
+    except asyncpg.PostgresError as error:
+        message = error.args[0] if error.args else str(error)
+        return _outcome(REFUSED, error.sqlstate, message, error.detail)
+    except Exception as error:  # no answer of the server; reported instead of a stack trace
+        return _outcome(FAILED, message=f"{type(error).__name__}: {error}")
+    accepted = _outcome(ACCEPTED)
+    try:
+        await conn.close(timeout=ATTEMPT_TIMEOUT_SECONDS)
+    except Exception as error:  # the server accepted the connection; that it did not close cleanly is noted
+        accepted["close_error"] = type(error).__name__
+    return accepted
+
+
+async def connection_attempts(rights: object, attempt: ConnectionAttempt) -> list[dict[str, Any]]:
+    """Tries a connection as this role to every database of the rights rows on which it holds
+    CONNECT, or whose CONNECT is unknown, one at a time, each closed at once. A database whose
+    CONNECT this role plainly lacks is not tried: PostgreSQL refuses that connection when it starts.
+    An attempt that raises is recorded as failed, and the other databases are still tried."""
+    if not isinstance(rights, list):
+        return []
+    entries: list[dict[str, Any]] = []
+    for row in rights:
+        if not isinstance(row, dict) or row.get("can_connect") is False:
+            continue
+        name = str(row.get("database_name"))
+        try:
+            outcome = await attempt(name)
+        except Exception as error:  # reported per database instead of losing the whole report
+            outcome = _outcome(FAILED, message=f"{type(error).__name__}: {error}")
+        entries.append({"database_name": name, **outcome})
+    return entries
+
+
+async def database_report(session: Session, attempt: ConnectionAttempt | None = None) -> dict[str, Any]:
+    """Who this role is, what it may do, what it cannot do, and the connection settings. With
+    `attempt` (desk), it also tries a connection as this role to every database on which it holds
+    CONNECT and records the outcomes next to the privileges (database_connections)."""
     report: dict[str, Any] = {}
     await _section(
         report,
@@ -132,6 +209,8 @@ async def database_report(session: Session) -> dict[str, Any]:
     )
     await _section(report, "cloudsqlsuperuser_member", _superuser_group_member(session))
     await _section(report, "database_rights", session.rows(DATABASE_RIGHTS_SQL))
+    if attempt is not None:
+        report["database_connections"] = await connection_attempts(report["database_rights"], attempt)
     await _section(report, "schema_rights", session.rows(SCHEMA_RIGHTS_SQL))
     report["ddl_attempts"] = {
         "create_table": await session.attempt("CREATE TABLE erp.ddl_probe (id integer)"),

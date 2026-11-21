@@ -47,7 +47,7 @@ def plan(project: str, round_trips: int = ROUND_TRIPS) -> list[str]:
     """What a live run does, for the dry run."""
     return [
         *context_plan(project),
-        "GET /healthz on desk and on gate (package versions, task store class)",
+        f"GET {names.HEALTH_PATH} on desk and on gate (package versions, task store class)",
         f"{round_trips} x POST /probe/a2a on desk with scenario round-trip",
         "POST /probe/a2a on desk with scenario park",
         f"act: {shown(commands.force_new_revision(project, names.GATE, '<random mark>'))}",

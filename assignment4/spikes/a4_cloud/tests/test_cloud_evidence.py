@@ -31,13 +31,13 @@ class RedactionTests(unittest.TestCase):
     def test_project_number_and_urls_become_placeholders(self) -> None:
         record = {
             "image": f"us-central1-docker.pkg.dev/{PROJECT}/csci599-a4-spike/spike@sha256:{'0' * 64}",
-            "url": f"{DESK_URL}/healthz",
+            "url": f"{DESK_URL}/health",
             "nested": [{"secret": f"projects/{PROJECT_NUMBER}/secrets/csci599-a4-spike-db-migrate"}],
         }
         text = render(record, redactor())
         for literal in (PROJECT, PROJECT_NUMBER, DESK_URL):
             self.assertNotIn(literal, text)
-        self.assertIn("<desk-url>/healthz", text)
+        self.assertIn("<desk-url>/health", text)
         self.assertIn("projects/<project-number>/secrets", text)
 
     def test_personal_addresses_are_replaced_and_service_identities_kept(self) -> None:
@@ -83,8 +83,8 @@ class LocalPathTests(unittest.TestCase):
 class ProjectRedactorTests(unittest.TestCase):
     def test_the_shared_redactor_covers_project_number_urls_and_hosts(self) -> None:
         shared = project_redactor(PROJECT, PROJECT_NUMBER, {"desk": DESK_URL, "gate": GATE_URL})
-        text = shared.text(f"{DESK_URL}/healthz {GATE_URL[8:]} {PROJECT} {PROJECT_NUMBER}")
-        self.assertEqual(text, "<desk-url>/healthz <gate-host> <project> <project-number>")
+        text = shared.text(f"{DESK_URL}/health {GATE_URL[8:]} {PROJECT} {PROJECT_NUMBER}")
+        self.assertEqual(text, "<desk-url>/health <gate-host> <project> <project-number>")
 
     def test_without_the_project_number_every_long_run_of_digits_is_replaced(self) -> None:
         text = project_redactor(PROJECT, None).text(f"project {PROJECT_NUMBER} and {PROJECT_NUMBER}-compute@x")

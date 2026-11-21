@@ -1,18 +1,21 @@
 """The desk-like and gate-like services of the spikes: one image, the role set by SPIKE_ROLE.
 
-Both roles serve /healthz (revision, process, uptime, pool ceiling), the tick endpoint of the
-scheduler edges and the A-4 database checks as their own database role, including the hold of their
-pools at the ceiling with the connection census taken on a held connection. desk also serves the
-resume endpoint of the gate-to-desk edge and runs the A2A client of spike A-1. gate serves the A2A
-server of spike A-1, makes the gate-to-desk calls of spike A-8 and reads an A2A task row. Every
-response names the serving role, revision and process in headers, so that a probe can tell a
-container's answer from the platform's and one revision from another. A service starts without
-its database and reports what is missing (degrade and report).
+Both roles serve the health endpoint names.HEALTH_PATH, /health (revision, process, uptime, pool
+ceiling; Cloud Run's front end answers /healthz itself), the tick endpoint of the scheduler edges
+and the A-4 database checks as their own database role, including the hold of their pools at the
+ceiling with the connection census taken on a held connection. desk's database checks also try a
+connection as desk_rw to every database on which it holds CONNECT. desk also serves the resume
+endpoint of the gate-to-desk edge and runs the A2A client of spike A-1. gate serves the A2A server
+of spike A-1, makes the gate-to-desk calls of spike A-8 and reads an A2A task row. Every response
+names the serving role, revision and process in headers, so that a probe can tell a container's
+answer from the platform's and one revision from another. A service starts without its database
+and reports what is missing (degrade and report).
 """
 
 from __future__ import annotations
 
 import asyncio
+import functools
 import logging
 import os
 import time
@@ -43,7 +46,15 @@ from .a2a_link.capture import WireCapture
 from .a2a_link.client import SCENARIOS, run_scenario
 from .a2a_link.server import REQUEST_BASE, TASK_ROW_SQL, TASK_TABLE, a2a_routes, database_task_store
 from .database import Database, task_store_engine
-from .db_roles.checks import PsycopgSession, QueryError, checkpointer_report, connection_census, database_report
+from .db_roles.checks import (
+    ConnectionAttempt,
+    PsycopgSession,
+    QueryError,
+    attempt_connection,
+    checkpointer_report,
+    connection_census,
+    database_report,
+)
 from .db_roles.hold import HOLD_TIMEOUT_SECONDS, Holder, HoldError, hold_and_count
 from .edge_identity.calls import GATE_TO_DESK, Minter, exercise, metadata_minter
 from .evidence import utc_now
@@ -77,12 +88,16 @@ class Dependencies:
     http_factory: HttpFactory = default_http_client
     handlers: list[DefaultRequestHandler] = field(default_factory=list)
     hold_timeout: float = HOLD_TIMEOUT_SECONDS
+    # desk only: tries a connection as its role to a named database (spike A-4's rights check).
+    attempt: ConnectionAttempt | None = None
 
     @classmethod
     def from_settings(cls, settings: ServiceSettings) -> Dependencies:
         if settings.database is None:
-            return cls()  # create_app gives gate an in-memory task store, which /healthz names
+            return cls()  # create_app gives gate an in-memory task store, which the health endpoint names
         dependencies = cls(database=Database(settings.database))
+        if settings.role == "desk":
+            dependencies.attempt = functools.partial(attempt_connection, settings.database)
         if settings.role == "gate":
             engine = task_store_engine(settings.database, pool_size=max(1, settings.database.task_store_pool))
             dependencies.task_store_engine = engine
@@ -201,7 +216,8 @@ class Endpoints:
         try:
             async with database.connection() as conn:
                 connection_ms = round((time.perf_counter() - started) * 1000, 1)
-                report = await database_report(PsycopgSession(conn))
+                # On desk, also one connection attempt as desk_rw per database on which it holds CONNECT.
+                report = await database_report(PsycopgSession(conn), attempt=self.deps.attempt)
                 if self.settings.role == "desk":
                     report["checkpointer"] = await checkpointer_report(conn)
         except (psycopg.Error, OSError) as error:
@@ -320,7 +336,7 @@ def create_app(settings: ServiceSettings | None = None, dependencies: Dependenci
     deps = dependencies or Dependencies.from_settings(config)
     endpoints = Endpoints(config, deps)
     routes: list[BaseRoute] = [
-        Route("/healthz", endpoints.health, methods=["GET"]),
+        Route(names.HEALTH_PATH, endpoints.health, methods=["GET"]),
         Route("/edge/tick", endpoints.edge_target, methods=["POST"]),
         Route("/probe/database", endpoints.database_checks, methods=["POST"]),
         Route("/probe/db-hold", endpoints.hold_connections, methods=["POST"]),
@@ -333,7 +349,7 @@ def create_app(settings: ServiceSettings | None = None, dependencies: Dependenci
         ]
     elif config.role == "gate":
         if deps.task_store is None:
-            deps.task_store = InMemoryTaskStore()  # named on /healthz; the A-1 gate fails on it
+            deps.task_store = InMemoryTaskStore()  # named by the health endpoint; the A-1 gate fails on it
         a2a, handler = a2a_routes(deps.task_store)
         deps.handlers.append(handler)
         routes += [

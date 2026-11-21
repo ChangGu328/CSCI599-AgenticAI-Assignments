@@ -1,14 +1,15 @@
 """Test doubles for the spike's unit tests. They are labelled as doubles and never stand for live evidence.
 
 Nothing here runs gcloud, opens a database connection or reaches the network: commands go to a
-recording runner, HTTP goes to in-process transports, identity tokens come from a fake minter, and
-database connections come from a pool double whose census counts the connections in use.
+recording runner, HTTP goes to in-process transports, identity tokens come from a fake minter,
+database connections come from a pool double whose census counts the connections in use, and a fake
+Cloud Run front end stands between a probe and the services' own apps.
 """
 
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator, Callable, Sequence
+from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from typing import Any
@@ -17,6 +18,8 @@ import httpx
 import psycopg
 from cloudspike.runner import NOT_FOUND, Outcome, not_run
 from cloudspike.settings import DatabaseSettings
+from starlette.testclient import TestClient
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 PROJECT = "spike-test-project"  # synthetic
 PROJECT_NUMBER = "123456789012"  # synthetic
@@ -117,6 +120,61 @@ def platform_handler(request: httpx.Request) -> httpx.Response:
     if request.headers.get("Authorization") != f"Bearer good:https://{host}":
         return httpx.Response(403, text="Forbidden")
     return httpx.Response(200, json={"edge_target": role}, headers={"x-spike-service": role})
+
+
+def reserved_by_cloud_run(path: str) -> bool:
+    """The URL paths that Cloud Run's front end answers itself and never passes to a container: paths
+    that start with /_ah/ and some that end in z (Cloud Run's known issues advise avoiding every path
+    that ends in z, so the double reserves all of them)."""
+    return path.startswith("/_ah/") or path.endswith("z")
+
+
+# The front end's own error page, shaped like the one the first live run of spike A-4 received.
+FRONT_END_404 = b"<!DOCTYPE html>\n<html lang=en>\n  <title>Error 404 (Not Found)!!1</title>\n</html>\n"
+
+
+class FakeFrontEnd:
+    """A fake Cloud Run front end, an ASGI app (a test double, never live evidence). It answers a
+    reserved path itself with its own 404 page, which carries none of the container's headers, and
+    passes every other request to the container app of the service whose name starts the host. It
+    completes the lifespan itself; the containers' lifespans are not run."""
+
+    def __init__(self, containers: Mapping[str, ASGIApp]) -> None:
+        self.containers = containers  # service name (the start of its host) -> its container's app
+        self.passed_paths: list[str] = []  # the paths that reached a container
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "lifespan":
+            while (await receive())["type"] != "lifespan.shutdown":
+                await send({"type": "lifespan.startup.complete"})
+            await send({"type": "lifespan.shutdown.complete"})
+            return
+        path = str(scope.get("path", ""))
+        headers = {key.decode("latin-1").lower(): value.decode("latin-1") for key, value in scope.get("headers", [])}
+        host = headers.get("host", "")
+        container = next((app for name, app in self.containers.items() if host.startswith(f"{name}-")), None)
+        if container is None or reserved_by_cloud_run(path):
+            start = {"type": "http.response.start", "status": 404, "headers": [(b"content-type", b"text/html")]}
+            await send(start)
+            await send({"type": "http.response.body", "body": FRONT_END_404})
+            return
+        self.passed_paths.append(path)
+        await container(scope, receive, send)
+
+
+class FrontEndTransport(httpx.BaseTransport):
+    """An httpx transport (a test double) for code that takes an httpx.Client, such as ProbeContext:
+    it hands every request to an app, a FakeFrontEnd as a rule, through Starlette's TestClient (which
+    builds on its own HTTP package) and returns the app's answer as an httpx response."""
+
+    def __init__(self, client: TestClient) -> None:
+        self.client = client
+
+    def handle_request(self, request: httpx.Request) -> httpx.Response:
+        answer = self.client.request(
+            request.method, str(request.url), headers=dict(request.headers), content=request.read()
+        )
+        return httpx.Response(answer.status_code, headers=answer.headers.multi_items(), content=answer.content)
 
 
 @dataclass

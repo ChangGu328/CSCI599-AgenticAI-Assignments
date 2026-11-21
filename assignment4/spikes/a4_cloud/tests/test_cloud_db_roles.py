@@ -1,6 +1,8 @@
 """Spike A-4 offline (supports T-DEP-01): the migration SQL gives desk_rw no DDL right and no payment
 insert, the census counts every session through a function with the migration role's rights, the
-in-service checks report what they find, and the probe's gate evaluates a record from measurements."""
+in-service checks report what they find (desk's connection attempts included), and the probe's gate
+evaluates a record from measurements: a cold-start sample counts only when the container answered,
+and CREATE and TEMPORARY count on every database except one that refused desk_rw's connection."""
 
 from __future__ import annotations
 
@@ -9,11 +11,26 @@ import unittest
 from collections.abc import Callable, Sequence
 from typing import Any, cast
 
+import asyncpg  # type: ignore[import-untyped]
 import psycopg
-from cloudspike import names
+from cloudspike import commands, names
 from cloudspike.db_roles import checks, migrate, probe, schema
-from cloudspike.db_roles.checks import SUCCEEDED, QueryError, database_report
+from cloudspike.db_roles.checks import (
+    ACCEPTED,
+    FAILED,
+    REFUSED,
+    SUCCEEDED,
+    Connect,
+    QueryError,
+    attempt_connection,
+    connection_attempts,
+    database_report,
+)
+from cloudspike.evidence import project_redactor
 from cloudspike.probing import Answer
+from cloudspike.settings import DatabaseSettings
+
+from .fakes import PROJECT, PROJECT_NUMBER, left_in_part
 
 DESK = names.ROLE_DESK
 GATE = names.ROLE_GATE
@@ -103,6 +120,35 @@ DATABASES = [
     {"database_name": "spike", "can_connect": True, "can_create": False, "can_use_temporary": False},
     {"database_name": "template1", "can_connect": False, "can_create": False, "can_use_temporary": False},
 ]
+# What the first live run read for Cloud SQL's own database, whose owner the migration role cannot
+# act for: desk_rw keeps CONNECT and TEMPORARY there through PUBLIC.
+ADMIN_DATABASE = {"database_name": "cloudsqladmin", "can_connect": True, "can_create": False, "can_use_temporary": True}
+# A refusal shaped like PostgreSQL's for a pg_hba.conf rule (synthetic host address).
+HBA_REJECTION = (
+    'pg_hba.conf rejects connection for host "10.0.0.2", user "desk_rw", database "cloudsqladmin", no encryption'
+)
+
+
+def outcome(state: str, sqlstate: str | None = None, message: str | None = None) -> dict[str, Any]:
+    """The outcome of one connection attempt, as checks.attempt_connection returns it."""
+    return {"outcome": state, "sqlstate": sqlstate, "message": message, "detail": None}
+
+
+def accepted(database: str) -> dict[str, Any]:
+    return {"database_name": database, **outcome(ACCEPTED)}
+
+
+def refused(database: str, sqlstate: str | None, message: str = "refused (double)") -> dict[str, Any]:
+    return {"database_name": database, **outcome(REFUSED, sqlstate, message)}
+
+
+def raising(error: BaseException) -> Connect:
+    """A double of asyncpg.connect that raises the given error."""
+
+    async def connect(**kwargs: Any) -> Any:
+        raise error
+
+    return connect
 
 
 class CheckTests(unittest.IsolatedAsyncioTestCase):
@@ -151,6 +197,108 @@ class CheckTests(unittest.IsolatedAsyncioTestCase):
             FakeSession(rows={"rolname = 'cloudsqlsuperuser'": [{"present": False}]}, attempts={})
         )
         self.assertIsNone(report["cloudsqlsuperuser_member"])
+
+    async def test_desk_tries_a_connection_to_every_database_on_which_it_holds_connect(self) -> None:
+        rights = [copy.deepcopy(ADMIN_DATABASE), *copy.deepcopy(DATABASES)]
+        session = FakeSession(rows={"FROM pg_database WHERE datallowconn": rights}, attempts={})
+        tried: list[str] = []
+
+        async def attempt(dbname: str) -> dict[str, Any]:
+            tried.append(dbname)
+            return outcome(REFUSED, "28000", HBA_REJECTION) if dbname == "cloudsqladmin" else outcome(ACCEPTED)
+
+        report = await database_report(session, attempt=attempt)
+        self.assertEqual(tried, ["cloudsqladmin", "spike"])  # postgres and template1: no CONNECT, not tried
+        self.assertEqual(report["database_rights"], [ADMIN_DATABASE, *DATABASES])  # the privileges stay
+        self.assertEqual(
+            report["database_connections"],
+            [{"database_name": "cloudsqladmin", **outcome(REFUSED, "28000", HBA_REJECTION)}, accepted("spike")],
+        )
+
+    async def test_without_an_attempt_no_connection_is_tried_and_a_raising_attempt_is_recorded(self) -> None:
+        rights = [copy.deepcopy(ADMIN_DATABASE), *copy.deepcopy(DATABASES)]
+        report = await database_report(FakeSession(rows={"FROM pg_database WHERE datallowconn": rights}, attempts={}))
+        self.assertNotIn("database_connections", report)  # gate's report
+
+        async def broken(dbname: str) -> dict[str, Any]:
+            if dbname == "cloudsqladmin":
+                raise OSError("the socket closed (double)")
+            return outcome(ACCEPTED)
+
+        entries = await connection_attempts(rights, broken)
+        self.assertEqual([entry["outcome"] for entry in entries], [FAILED, ACCEPTED])  # the next one is still tried
+        self.assertIsNone(entries[0]["sqlstate"])
+        self.assertIn("OSError", entries[0]["message"])
+        self.assertEqual(await connection_attempts({"failed_with_sqlstate": "42501"}, broken), [])
+
+
+class FakeAsyncpgConnection:
+    """A double of an asyncpg connection: it records close() and has no other method, so any
+    statement run through it would fail the test."""
+
+    def __init__(self) -> None:
+        self.closed_with: list[float | None] = []
+
+    async def close(self, *, timeout: float | None = None) -> None:
+        self.closed_with.append(timeout)
+
+
+SOCKET_SETTINGS = DatabaseSettings(user=DESK, password="value-for-tests", host="/cloudsql/proj:us-central1:sql")
+
+
+class AttemptConnectionTests(unittest.IsolatedAsyncioTestCase):
+    """checks.attempt_connection with a double of asyncpg.connect and asyncpg's own exception classes."""
+
+    async def test_an_accepted_connection_is_closed_at_once_and_runs_nothing(self) -> None:
+        conn = FakeAsyncpgConnection()
+        calls: list[dict[str, Any]] = []
+
+        async def connect(**kwargs: Any) -> FakeAsyncpgConnection:
+            calls.append(kwargs)
+            return conn
+
+        result = await attempt_connection(SOCKET_SETTINGS, "spike", connect=connect)
+        self.assertEqual(result, outcome(ACCEPTED))
+        self.assertEqual(conn.closed_with, [checks.ATTEMPT_TIMEOUT_SECONDS])
+        self.assertEqual(len(calls), 1)
+        expected = {"host": SOCKET_SETTINGS.host, "port": 5432, "user": DESK, "database": "spike"}
+        self.assertEqual({key: calls[0][key] for key in expected}, expected)
+        self.assertEqual(calls[0]["password"], "value-for-tests")
+
+    async def test_a_refusal_keeps_the_servers_sqlstate_message_and_detail(self) -> None:
+        privilege = 'permission denied for database "postgres"'
+        cases = [
+            ({"S": "FATAL", "C": "28000", "M": HBA_REJECTION}, "28000", HBA_REJECTION, None),
+            (
+                {"S": "FATAL", "C": "28P01", "M": 'password authentication failed for user "desk_rw"'},
+                "28P01",
+                None,
+                None,
+            ),
+            (
+                {"S": "FATAL", "C": "42501", "M": privilege, "D": "User does not have CONNECT privilege."},
+                "42501",
+                privilege,
+                "User does not have CONNECT privilege.",
+            ),
+        ]
+        for fields, sqlstate, message, detail in cases:
+            # asyncpg builds a server's error this way, from the fields of its answer.
+            error = asyncpg.PostgresError.new(fields)
+            result = await attempt_connection(SOCKET_SETTINGS, "cloudsqladmin", connect=raising(error))
+            with self.subTest(sqlstate=sqlstate):
+                self.assertEqual(result["outcome"], REFUSED)
+                self.assertEqual(result["sqlstate"], sqlstate)
+                self.assertEqual(result["message"], message or fields["M"])
+                self.assertEqual(result["detail"], detail)
+
+    async def test_no_answer_of_the_server_is_a_failure_without_a_sqlstate(self) -> None:
+        for error in (OSError("No such file or directory (double)"), TimeoutError(), asyncpg.InterfaceError("closed")):
+            result = await attempt_connection(SOCKET_SETTINGS, "spike", connect=raising(error))
+            with self.subTest(error=type(error).__name__):
+                self.assertEqual(result["outcome"], FAILED)
+                self.assertIsNone(result["sqlstate"])
+                self.assertTrue(result["message"].startswith(type(error).__name__))
 
 
 class FakeResult:
@@ -298,6 +446,7 @@ def passing_record() -> dict[str, Any]:
         ],
         "table_owners": owners,
         "database_rights": copy.deepcopy(DATABASES),
+        "database_connections": [accepted("spike")],
         "schema_rights": [
             {"schema_name": name, "can_create": False, "can_use": True}
             for name in ("information_schema", "pg_catalog", "public", *schema.SCHEMAS)
@@ -315,8 +464,8 @@ def passing_record() -> dict[str, Any]:
             "executions": [{"succeeded": 1, "failed": 0}],
         },
         "cold_starts": [
-            {"service": names.DESK, "cold": True, "latency_ms": 2100.0},
-            {"service": names.GATE, "cold": True},
+            {"service": names.DESK, "measured": True, "cold": True, "latency_ms": 2100.0},
+            {"service": names.GATE, "measured": True, "cold": True},
         ],
     }
     with_holds(record, hold(DESK), hold(GATE))
@@ -352,6 +501,8 @@ class GateTests(unittest.TestCase):
             ),
             "migration-role-owns-every-table": lambda r: r["desk_database"]["table_owners"][0].update(owner=DESK),
             f"cold-start-measured-{names.GATE}": lambda r: r["cold_starts"][1].update(cold=False),
+            # An answer that the container did not give is no sample, whatever else it says.
+            f"cold-start-measured-{names.DESK}": lambda r: r["cold_starts"][0].update(measured=False),
         }
         for name, breakage in breakages.items():
             record = copy.deepcopy(passing_record())
@@ -360,6 +511,15 @@ class GateTests(unittest.TestCase):
 
     def test_an_empty_record_passes_nothing(self) -> None:
         self.assertFalse(any(condition.passed for condition in probe.evaluate({})))
+
+    def test_each_service_needs_its_own_cold_start_sample(self) -> None:
+        record = passing_record()
+        record["cold_starts"] = record["cold_starts"][:1]  # gate's sample is missing
+        self.assertEqual(failing(record), [f"cold-start-measured-{names.GATE}"])
+        condition = next(c for c in probe.evaluate(record) if c.name == f"cold-start-measured-{names.GATE}")
+        self.assertEqual(condition.observed, {"measured": False, "reason": "no sample was recorded"})
+        record["cold_starts"] = []
+        self.assertEqual(failing(record), [f"cold-start-measured-{service}" for service in names.SERVICES])
 
 
 class ConnectionGateTests(unittest.TestCase):
@@ -432,13 +592,86 @@ class DdlConditionTests(unittest.TestCase):
     def condition(self, record: dict[str, Any]) -> Any:
         return next(c for c in probe.evaluate(record) if c.name == "desk-holds-no-ddl-right")
 
-    def test_a_temporary_right_on_another_database_fails_and_is_named(self) -> None:
+    def with_admin_database(self, *attempts: dict[str, Any]) -> dict[str, Any]:
+        """The passing record with Cloud SQL's own database as the first live run read it (CONNECT and
+        TEMPORARY through PUBLIC) and the given connection attempts added."""
+        record = passing_record()
+        desk = record["desk_database"]
+        desk["database_rights"].insert(0, copy.deepcopy(ADMIN_DATABASE))
+        desk["database_connections"] = [*attempts, *desk["database_connections"]]
+        return record
+
+    def test_a_temporary_right_on_another_database_that_accepts_desk_rw_fails_and_is_named(self) -> None:
         record = passing_record()
         record["desk_database"]["database_rights"][0].update(can_connect=True, can_use_temporary=True)
+        record["desk_database"]["database_connections"].insert(0, accepted("postgres"))
         condition = self.condition(record)
         self.assertFalse(condition.passed)
         self.assertEqual(condition.observed["databases_with_temporary"], ["postgres"])
-        self.assertEqual(condition.observed["databases_it_can_connect_to"], ["postgres", "spike"])
+        self.assertEqual(condition.observed["databases_it_connected_to"], ["postgres", "spike"])
+
+    def test_temporary_on_a_database_that_refused_desk_rw_is_recorded_and_not_counted(self) -> None:
+        # The first live run's finding: TEMPORARY on cloudsqladmin, here refused to desk_rw by a rule.
+        condition = self.condition(self.with_admin_database(refused("cloudsqladmin", "28000", HBA_REJECTION)))
+        observed = condition.observed
+        self.assertTrue(condition.passed, observed)
+        self.assertEqual(observed["databases_with_temporary"], [])
+        self.assertEqual(observed["databases_that_refused_it"], ["cloudsqladmin"])
+        self.assertEqual(observed["databases_it_connected_to"], ["spike"])
+        admin = observed["databases"][0]
+        self.assertEqual(admin["database_name"], "cloudsqladmin")
+        self.assertIs(admin["privileges"]["can_use_temporary"], True)  # the privilege itself stays recorded
+        self.assertEqual(admin["connection_as_desk_rw"], outcome(REFUSED, "28000", HBA_REJECTION))
+        self.assertIs(admin["rights_counted"], False)
+        no_connect = next(entry for entry in observed["databases"] if entry["database_name"] == "postgres")
+        self.assertEqual(no_connect["connection_as_desk_rw"]["outcome"], probe.NOT_TRIED)
+        self.assertIs(no_connect["rights_counted"], False)
+
+    def test_temporary_on_a_database_that_accepted_desk_rw_fails(self) -> None:
+        condition = self.condition(self.with_admin_database(accepted("cloudsqladmin")))
+        self.assertFalse(condition.passed)
+        self.assertEqual(condition.observed["databases_with_temporary"], ["cloudsqladmin"])
+        self.assertEqual(condition.observed["databases_it_connected_to"], ["cloudsqladmin", "spike"])
+
+    def test_only_a_refusal_by_rule_takes_a_database_out_of_the_count(self) -> None:
+        # Too many connections, a refusal without a SQLSTATE and no answer prove nothing about the database.
+        for attempt in (
+            refused("cloudsqladmin", "53300", "too many connections for role (double)"),
+            refused("cloudsqladmin", None),
+            {"database_name": "cloudsqladmin", **outcome(FAILED, message="TimeoutError: (double)")},
+        ):
+            condition = self.condition(self.with_admin_database(attempt))
+            with self.subTest(attempt=attempt):
+                self.assertFalse(condition.passed)
+                self.assertEqual(condition.observed["databases_with_temporary"], ["cloudsqladmin"])
+                self.assertEqual(condition.observed["databases_that_refused_it"], [])
+        for state in ("28000", "28P01", "42501"):
+            with self.subTest(sqlstate=state):
+                self.assertTrue(self.condition(self.with_admin_database(refused("cloudsqladmin", state))).passed)
+
+    def test_without_connect_a_right_does_not_count_unless_an_attempt_was_accepted(self) -> None:
+        record = passing_record()
+        record["desk_database"]["database_rights"][0]["can_use_temporary"] = True  # postgres, no CONNECT
+        self.assertTrue(self.condition(record).passed)  # PostgreSQL refuses desk_rw's connection there
+        record["desk_database"]["database_connections"].append(accepted("postgres"))  # a recorded attempt decides
+        condition = self.condition(record)
+        self.assertFalse(condition.passed)
+        self.assertEqual(condition.observed["databases_with_temporary"], ["postgres"])
+
+    def test_every_database_with_connect_needs_a_recorded_attempt(self) -> None:
+        record = self.with_admin_database()  # cloudsqladmin, with no attempt recorded
+        record["desk_database"]["database_rights"][0]["can_use_temporary"] = False
+        condition = self.condition(record)
+        self.assertFalse(condition.passed)
+        self.assertEqual(condition.observed["databases_without_an_attempt"], ["cloudsqladmin"])
+
+    def test_the_connection_to_the_spike_database_must_be_accepted(self) -> None:
+        # The attempt that must succeed shows that a refusal elsewhere is the database's, not the attempt's.
+        for attempts in ([refused("spike", "28P01")], []):
+            record = passing_record()
+            record["desk_database"]["database_connections"] = attempts
+            with self.subTest(attempts=attempts):
+                self.assertFalse(self.condition(record).passed)
 
     def test_create_on_any_schema_fails(self) -> None:
         record = passing_record()
@@ -446,18 +679,25 @@ class DdlConditionTests(unittest.TestCase):
         self.assertFalse(self.condition(record).passed)
 
     def test_a_missing_answer_counts_as_a_right_and_is_named(self) -> None:
-        # A null or absent answer is no proof that the right is missing, so the condition fails.
+        # A null or absent answer is no proof that the right is missing, so the condition fails. An
+        # unknown CONNECT counts as CONNECT: the database then needs an attempt and its rights count.
         def null(rows: str, index: int, right: str) -> Callable[[dict[str, Any]], None]:
             return lambda desk: desk[rows][index].update({right: None})
 
         def absent(rows: str, index: int, right: str) -> Callable[[dict[str, Any]], None]:
             return lambda desk: desk[rows][index].pop(right)
 
+        def unknown_connect_and_create(desk: dict[str, Any]) -> None:
+            desk["database_rights"][2].update(can_connect=None, can_create=None)
+
         cases = [
             (null("database_rights", 1, "can_use_temporary"), "databases_with_temporary", ["spike"]),
             (absent("database_rights", 1, "can_use_temporary"), "databases_with_temporary", ["spike"]),
-            (null("database_rights", 2, "can_create"), "databases_with_create", ["template1"]),
-            (absent("database_rights", 0, "can_create"), "databases_with_create", ["postgres"]),
+            (null("database_rights", 1, "can_create"), "databases_with_create", ["spike"]),
+            (absent("database_rights", 1, "can_create"), "databases_with_create", ["spike"]),
+            (unknown_connect_and_create, "databases_with_create", ["template1"]),
+            (unknown_connect_and_create, "databases_without_an_attempt", ["template1"]),
+            (absent("database_rights", 0, "can_connect"), "databases_without_an_attempt", ["postgres"]),
             (null("schema_rights", 2, "can_create"), "schemas_with_create", ["public"]),
             (absent("schema_rights", 0, "can_create"), "schemas_with_create", ["information_schema"]),
         ]
@@ -476,18 +716,79 @@ class DdlConditionTests(unittest.TestCase):
 
     def test_the_statement_says_what_is_measured(self) -> None:
         description = self.condition(passing_record()).description
-        self.assertIn("any database that accepts connections", description)
-        self.assertIn("any schema of the spike database", description)
+        for phrase in (
+            "no CREATE and no TEMPORARY right on any database that accepts its connection",
+            "desk connects as desk_rw to every database on which it holds CONNECT and closes at once",
+            "every such database needs a recorded attempt, and the one to the spike database must be accepted",
+            "with SQLSTATE class 28 or 42501",
+            "any schema of the spike database",
+            "recorded next to the outcome of its connection",
+        ):
+            self.assertIn(phrase, description)
+
+
+def health_body(service: str, uptime: float, requests_before: int) -> dict[str, Any]:
+    """The body of a health answer as the service's container writes it."""
+    role = commands.ROLE_OF_SERVICE[service]
+    return {
+        "service": service,
+        "role": role,
+        "revision": f"{role}-rev-1",
+        "process": "0123456789ab",
+        "uptime_seconds": uptime,
+        "requests_before": requests_before,
+    }
 
 
 class MeasurementTests(unittest.TestCase):
     def test_cold_sample_needs_a_fresh_process(self) -> None:
-        body = {"uptime_seconds": 1.8, "requests_before": 0}
-        self.assertTrue(probe.cold_sample(names.DESK, Answer(200, body, 2300.0, "desk", "rev-1"))["cold"])
-        warm = {"uptime_seconds": 600.0, "requests_before": 0}
-        self.assertFalse(probe.cold_sample(names.DESK, Answer(200, warm, 80.0, "desk", "rev-1"))["cold"])
-        served = {"uptime_seconds": 1.0, "requests_before": 3}
-        self.assertFalse(probe.cold_sample(names.DESK, Answer(200, served, 2000.0, "desk", "rev-1"))["cold"])
+        fresh = probe.cold_sample(names.DESK, Answer(200, health_body(names.DESK, 1.8, 0), 2300.0, "desk", "rev-1"))
+        self.assertEqual((fresh["measured"], fresh["cold"]), (True, True))
+        warm = probe.cold_sample(names.DESK, Answer(200, health_body(names.DESK, 600.0, 0), 80.0, "desk", "rev-1"))
+        self.assertEqual((warm["measured"], warm["cold"]), (True, False))
+        served = probe.cold_sample(names.DESK, Answer(200, health_body(names.DESK, 1.0, 3), 2000.0, "desk", "rev-1"))
+        self.assertEqual((served["measured"], served["cold"]), (True, False))
+
+    def test_an_answer_that_the_container_did_not_give_is_no_sample(self) -> None:
+        page = {"text": "<!DOCTYPE html>\n<html lang=en>\n  <title>Error 404 (Not Found)!!1</title>"}
+        body = health_body(names.DESK, 1.8, 0)
+        partial = {key: value for key, value in body.items() if key not in ("uptime_seconds", "requests_before")}
+        cases = [
+            # The first live run: the front end's own 404 page, without the container's header.
+            (Answer(404, page, 184.4, None, None), "without the x-spike-service header"),
+            (Answer(200, partial, 2300.0, "desk", "r1"), "lacks the health endpoint's own fields: uptime_seconds"),
+            (Answer(200, health_body(names.GATE, 1.8, 0), 2300.0, "gate", "r1"), "names the role 'gate'"),
+            (Answer(500, {"error": "failed (double)"}, 2300.0, "desk", "r1"), "the container answered HTTP 500"),
+            (Answer(200, {**body, "service": "local-desk"}, 2300.0, "desk", "r1"), "names the service 'local-desk'"),
+            (Answer(200, {**body, "requests_before": None}, 2300.0, "desk", "r1"), "requests_before is not"),
+        ]
+        for answer, reason in cases:
+            sample = probe.cold_sample(names.DESK, answer)
+            with self.subTest(reason=reason):
+                self.assertIs(sample["measured"], False)
+                self.assertIsNone(sample["cold"])  # neither warm nor cold
+                self.assertIn(reason, sample["reason"])
+        record = passing_record()
+        record["cold_starts"][0] = probe.cold_sample(names.DESK, cases[0][0])
+        condition = next(c for c in probe.evaluate(record) if c.name == f"cold-start-measured-{names.DESK}")
+        self.assertFalse(condition.passed)
+        self.assertEqual((condition.observed["status"], condition.observed["measured"]), (404, False))
+        self.assertIn("the platform answered", condition.observed["reason"])
+
+    def test_connection_messages_are_redacted_before_they_are_cut(self) -> None:
+        # The socket path in an error names the project; it starts 10 characters before the cut.
+        limit = probe.CONNECTION_TEXT_LIMIT
+        head = "OSError: [Errno 2] No such file or directory: '/cloudsql/"
+        message = head + "e" * (limit - len(head) - 10) + f"{PROJECT}:us-central1:csci599-a4-spike-sql/.s.PGSQL.5432'"
+        report: dict[str, Any] = {
+            "database_connections": [{"database_name": "spike", **outcome(FAILED, message=message)}]
+        }
+        probe.bound_connection_messages(report, project_redactor(PROJECT, PROJECT_NUMBER))
+        text = report["database_connections"][0]["message"]
+        self.assertLessEqual(len(text), limit)
+        self.assertNotIn(PROJECT, text)
+        self.assertFalse(left_in_part(text, PROJECT), text[-24:])
+        self.assertTrue(text.startswith(head))
 
     def test_connection_budget_of_three_services_from_the_measurements(self) -> None:
         measurements = {

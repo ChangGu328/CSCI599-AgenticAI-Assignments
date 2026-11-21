@@ -43,6 +43,14 @@ SPIKE_DIR = Path(__file__).resolve().parent.parent
 # Relative to the assignment directory; build/ is ignored by Git and skipped by the ledger check.
 BUILD_CONTEXT = SPIKE_DIR.relative_to(ASSIGNMENT_DIR) / "build" / "image"
 PATHS_NOTE = "Local paths are relative to the assignment directory, where the commands run."
+# The deploy configures no HTTP health check, on purpose: Cloud Run's default startup probe for a new
+# service is a TCP probe, which sends no HTTP request, so the first request that a new instance
+# serves is the A-4 probe's cold-start sample (an HTTP probe would count as a request served before).
+HEALTH_NOTE = (
+    f"The services answer GET {names.HEALTH_PATH} (Cloud Run's front end answers some paths that end in z, such "
+    "as /healthz, itself). No HTTP health check is configured: Cloud Run's default TCP startup probe sends no "
+    "HTTP request, so the first request a new instance serves is the A-4 probe's cold-start sample."
+)
 
 # Who reads which secret: the migration job sets the passwords of the service roles, so it reads
 # all three; each service reads its own only.
@@ -223,7 +231,7 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> 
     if not args.live:
         reading = shown(commands.project_number(args.project))
         ctx.say(f"# read first (the project number, which the record redacts): {reading}")
-        return execute(steps, ctx, notes=[IMAGE_LEGEND, PATHS_NOTE])
+        return execute(steps, ctx, notes=[IMAGE_LEGEND, PATHS_NOTE, HEALTH_NOTE])
     number: str | None = None
     status = 1
     stopped_by: str | None = None

@@ -1,21 +1,26 @@
 """The two services: every answer names its role, revision and process; each role serves its own
-endpoints; a service without its database starts and reports what is missing; the hold of spike A-4
-reports the backends it held at once and counts the sessions while all of them are held."""
+endpoints, none on a path that Cloud Run reserves; a service without its database starts and reports
+what is missing; the hold of spike A-4 reports the backends it held at once and counts the sessions
+while all of them are held; desk's database checks try a connection as desk_rw, gate's do not."""
 
 from __future__ import annotations
 
+import functools
 import unittest
 from typing import Any, cast
+from unittest import mock
 
 from cloudspike import names
 from cloudspike.database import Database
 from cloudspike.db_roles import probe as db_probe
+from cloudspike.db_roles.checks import ConnectionAttempt, attempt_connection
 from cloudspike.service import Dependencies, base_url, create_app
 from cloudspike.settings import DatabaseSettings, ServiceSettings, is_service_url
 from sqlalchemy.ext.asyncio import AsyncEngine
+from starlette.routing import Route
 from starlette.testclient import TestClient
 
-from .fakes import DESK_URL, GATE_URL, FakeDatabase, FakeEngine, FakePool, SessionTracker
+from .fakes import DESK_URL, GATE_URL, FakeDatabase, FakeEngine, FakePool, SessionTracker, reserved_by_cloud_run
 
 
 def app_for(role: str) -> TestClient:
@@ -26,8 +31,8 @@ def app_for(role: str) -> TestClient:
 class HealthTests(unittest.TestCase):
     def test_names_role_revision_and_process_and_counts_requests(self) -> None:
         with app_for("desk") as client:
-            first = client.get("/healthz")
-            second = client.get("/healthz")
+            first = client.get(names.HEALTH_PATH)
+            second = client.get(names.HEALTH_PATH)
         self.assertEqual(first.status_code, 200)
         self.assertEqual(first.headers["x-spike-service"], "desk")
         self.assertEqual(first.headers["x-spike-revision"], "desk-rev-1")
@@ -43,8 +48,18 @@ class HealthTests(unittest.TestCase):
     def test_gate_without_its_database_names_its_in_memory_store(self) -> None:
         settings = ServiceSettings.from_env({"SPIKE_ROLE": "gate"})
         with TestClient(create_app(settings)) as client:
-            body = client.get("/healthz").json()
+            body = client.get(names.HEALTH_PATH).json()
         self.assertEqual(body["task_store"], "InMemoryTaskStore")
+
+    def test_no_route_is_a_path_that_cloud_run_answers_itself(self) -> None:
+        # The first live run: the front end answered GET /healthz itself, so no sample reached a container.
+        self.assertEqual(names.HEALTH_PATH, "/health")
+        for role in ("desk", "gate", "vendor"):
+            settings = ServiceSettings.from_env({"SPIKE_ROLE": role})
+            paths = [route.path for route in create_app(settings, Dependencies()).routes if isinstance(route, Route)]
+            with self.subTest(role=role):
+                self.assertIn(names.HEALTH_PATH, paths)
+                self.assertEqual([path for path in paths if reserved_by_cloud_run(path)], [])
 
 
 class RouteTests(unittest.TestCase):
@@ -72,7 +87,7 @@ class RouteTests(unittest.TestCase):
 
     def test_an_unknown_role_still_answers_its_health(self) -> None:
         with app_for("vendor") as client:
-            body = client.get("/healthz").json()
+            body = client.get(names.HEALTH_PATH).json()
             self.assertEqual(client.post("/edge/resume").status_code, 404)
         self.assertEqual(body["role"], "unknown")
         self.assertTrue(any("SPIKE_ROLE" in problem for problem in body["problems"]))
@@ -87,6 +102,7 @@ def hold_client(
     engine_pids: list[int] | None = None,
     census_sqlstate: str | None = None,
     timeout: float = 2.0,
+    attempt: ConnectionAttempt | None = None,
 ) -> TestClient:
     """A service whose database and task store engine are pool doubles (see fakes.FakePool)."""
     db_role = names.ROLE_DESK if role == "desk" else names.ROLE_GATE
@@ -100,9 +116,47 @@ def hold_client(
         database=cast(Database, database),
         task_store_engine=cast(AsyncEngine, engine) if engine is not None else None,
         hold_timeout=timeout,
+        attempt=attempt,
     )
     service = ServiceSettings(role=role, service=f"svc-{role}", revision="r1", database=settings)
     return TestClient(create_app(service, dependencies))
+
+
+class ConnectionAttemptWiringTests(unittest.TestCase):
+    """Spike A-4 (supports T-DEP-01): desk's rights check tries a connection as desk_rw; gate's does not."""
+
+    def test_only_desk_gets_a_connection_attempt_bound_to_its_own_settings(self) -> None:
+        def environment(role: str, user: str) -> dict[str, str]:
+            return {"SPIKE_ROLE": role, "SPIKE_DB_USER": user, "SPIKE_DB_PASSWORD": "value-for-tests"}
+
+        desk_settings = ServiceSettings.from_env(environment("desk", names.ROLE_DESK))
+        desk = Dependencies.from_settings(desk_settings)
+        gate = Dependencies.from_settings(ServiceSettings.from_env(environment("gate", names.ROLE_GATE)))
+        attempt = desk.attempt
+        self.assertIsInstance(attempt, functools.partial)
+        assert isinstance(attempt, functools.partial)
+        self.assertIs(attempt.func, attempt_connection)
+        self.assertEqual(attempt.args, (desk_settings.database,))
+        self.assertIsNone(gate.attempt)
+
+    def test_the_database_checks_hand_the_services_attempt_to_the_report(self) -> None:
+        async def attempt(dbname: str) -> dict[str, Any]:
+            return {"outcome": "accepted"}
+
+        for role, given in (("desk", attempt), ("gate", None)):
+            client = hold_client(role, [101], pool_max=1, attempt=given)
+            report = mock.AsyncMock(return_value={})
+            with (
+                mock.patch("cloudspike.service.database_report", new=report),
+                mock.patch("cloudspike.service.checkpointer_report", new=mock.AsyncMock(return_value={})),
+                client,
+            ):
+                answer = client.post("/probe/database")
+            with self.subTest(role=role):
+                self.assertEqual(answer.status_code, 200)
+                self.assertIsNotNone(report.await_args)
+                assert report.await_args is not None
+                self.assertIs(report.await_args.kwargs["attempt"], given)
 
 
 class HoldTests(unittest.TestCase):

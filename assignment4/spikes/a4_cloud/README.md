@@ -6,10 +6,16 @@ one Cloud SQL instance, and the scripts that deploy, probe and remove them. It
 is not part of the application and stays out of the submission archive (ADR
 0034).
 
-Status: prepared only. Nothing here has run against the cloud and no resource
-exists. Every script prints its commands by default and acts only with
-`--live`. The live runs, in this order, are the coordinator's: deploy, A-4,
-A-1, A-8, teardown.
+Status: the deploy and a first A-4 probe ran on 2026-11-21; 7 of the 10
+conditions of the A-4 gate passed. The two findings of that run are fixed here
+and have not run live yet: the health endpoint moved from `/healthz`, which
+Cloud Run's front end answers itself, to `/health` (see
+[Health endpoint](#health-endpoint)), and desk's rights check now tries a
+connection as `desk_rw` to every database on which it holds CONNECT instead of
+taking the privilege as a stand-in (see
+[cloudspike/db_roles/README.md](cloudspike/db_roles/README.md)). Every script
+prints its commands by default and acts only with `--live`. The live runs, in
+this order, are the coordinator's: deploy, A-4, A-1, A-8, teardown.
 
 | Spike | Assumption | Check | README |
 | --- | --- | --- | --- |
@@ -98,8 +104,38 @@ cheap steps (billing check, APIs, service accounts, repository, image build)
 and creates the Cloud SQL instance only after the image exists, so that an
 early failure leaves nothing that bills. A step whose resource exists is
 skipped, so a stopped deploy can be run again; the deploy stops at the first
-failure. A transport error of an HTTP call or an operating-system error ends
-its step like a failed command and is kept in the journal.
+failure. The image build, the deploys of the jobs and services and the run of
+the migration job have no such check, so a deploy run again after a change of
+the code builds a new image, deploys it and runs the migration again (its
+statements are idempotent). A transport error of an HTTP call or an
+operating-system error ends its step like a failed command and is kept in the
+journal.
+
+## Health endpoint
+
+Both services answer `GET /health` (`names.HEALTH_PATH`). Cloud Run's front end
+answers some URL paths itself and never passes them to a container: paths that
+start with `/_ah/` and some paths that end in `z` (Cloud Run's known issues
+advise avoiding every path that ends in `z`). In the first live run the
+endpoint was `/healthz`: both cold-start samples and both health reads got the
+front end's own 404 page, and the probe took the 404 for a warm sample.
+
+An answer counts only when the service's own container gave it: it carries the
+`x-spike-service` header that the container sets on every response, its status
+is 200, and its body holds the health endpoint's own fields (`service`, `role`,
+`revision`, `process`, `uptime_seconds`, `requests_before`) for that service.
+Otherwise a cold-start sample is recorded as not measured (`"measured": false`,
+`"cold": null`) with the reason, and a health read is marked the same way;
+neither ever counts as a warm or a cold sample. `tests/test_cloud_service.py`
+keeps every route of both services off the reserved paths, and in
+`tests/test_cloud_probes.py` the probes call the services' own apps through a
+fake front end that answers the reserved paths itself.
+
+The deploy configures no HTTP health check, on purpose: Cloud Run's default
+startup probe for a new service is a TCP probe, which sends no HTTP request, so
+the first request that a new instance serves is the A-4 probe's cold-start
+sample (`requests_before` 0); an HTTP probe would be served before it. The
+scheduler stand-in calls only the tick endpoints.
 
 The teardown deletes the Cloud SQL instance first, the only resource with a
 noticeable cost, then the jobs, services, secrets, project-level bindings,
@@ -152,10 +188,11 @@ the leftover report. The probes write their record the same way: always, with
   anything shaped like a token, refuses to overwrite a file and writes ASCII
   only. Records are built field by field; no raw describe output is kept.
   Error text that a record keeps only in part (why a run or a probe stopped,
-  the text of an answer that is not JSON, the error of an A2A scenario) is
-  redacted first and cut to its length after, so that a cut never leaves part
-  of an identifier; desk sends the error of a scenario whole, because only the
-  local probe knows every identifier.
+  the text of an answer that is not JSON, the error of an A2A scenario, the
+  message and detail of a database connection attempt) is redacted first and
+  cut to its length after, so that a cut never leaves part of an identifier;
+  desk sends the error of a scenario and the text of a connection attempt
+  whole, because only the local probe knows every identifier.
 
 ## The image
 

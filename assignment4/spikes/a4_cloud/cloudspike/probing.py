@@ -28,6 +28,8 @@ REVISION_HEADER = "x-spike-revision"
 # The text of an answer that is not JSON (an error page, as a rule) is kept to this many characters,
 # after redaction.
 BODY_TEXT_LIMIT = 500
+# The fields of the services' health answer that the container writes itself (service.Endpoints.health).
+HEALTH_FIELDS = ("service", "role", "revision", "process", "uptime_seconds", "requests_before")
 
 
 class ProbeError(RuntimeError):
@@ -241,6 +243,51 @@ def describe_services(ctx: ProbeContext) -> list[dict[str, Any]]:
     ]
 
 
+def _is_number(value: Any) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
+def health_answer_problem(service: str, answer: Answer) -> str | None:
+    """Why an answer to GET names.HEALTH_PATH did not come from the service's own container, or None
+    when it did. Cloud Run's front end answers some paths itself, with its own error page: such an
+    answer lacks the header that the container sets on every response, and its body lacks the
+    fields of the health endpoint."""
+    role = commands.ROLE_OF_SERVICE.get(service, service)
+    if answer.served_by is None:
+        return (
+            f"HTTP {answer.status} without the {SERVICE_HEADER} header that the container sets on every "
+            "response: the platform answered, not the container"
+        )
+    if answer.served_by != role:
+        return f"the container that answered names the role {answer.served_by!r}, not {role!r}"
+    if answer.status != 200:
+        return f"the container answered HTTP {answer.status}"
+    body = answer.body
+    if not isinstance(body, Mapping):
+        return "the answer is not a JSON object"
+    missing = [name for name in HEALTH_FIELDS if name not in body]
+    if missing:
+        return f"the body lacks the health endpoint's own fields: {', '.join(missing)}"
+    if body.get("service") != service or body.get("role") != role:
+        return f"the body names the service {body.get('service')!r} and the role {body.get('role')!r}"
+    if not _is_number(body.get("uptime_seconds")):
+        return "uptime_seconds is not a number"
+    requests_before = body.get("requests_before")
+    if not (isinstance(requests_before, int) and not isinstance(requests_before, bool) and requests_before >= 0):
+        return "requests_before is not a non-negative integer"
+    return None
+
+
 def health(ctx: ProbeContext) -> dict[str, Any]:
-    """Each service's /healthz, with the package versions it runs."""
-    return {service: ctx.call(service, "GET", "/healthz").body for service in names.SERVICES}
+    """Each service's answer to GET names.HEALTH_PATH, with the package versions it runs: the body when
+    the service's own container answered, otherwise what came back, marked as not measured with the
+    reason."""
+    results: dict[str, Any] = {}
+    for service in names.SERVICES:
+        answer = ctx.call(service, "GET", names.HEALTH_PATH)
+        problem = health_answer_problem(service, answer)
+        if problem is None:
+            results[service] = answer.body
+        else:
+            results[service] = {"measured": False, "reason": problem, "status": answer.status, "body": answer.body}
+    return results

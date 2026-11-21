@@ -23,6 +23,12 @@ IMAGE_TAG = "m1"
 
 SERVICES = (DESK, GATE)
 JOBS = (MIGRATE, SCHED)
+# The health endpoint of both services. Cloud Run's front end answers some URL paths itself and
+# never passes them to a container: paths that start with /_ah/ and some paths that end in z (its
+# known issues advise avoiding every path that ends in z). In the first live run of spike A-4
+# (2026-11-21) the front end answered both cold-start samples and both health reads of /healthz
+# with its own 404 page, so the endpoint is /health.
+HEALTH_PATH = "/health"
 # Each service runs as a service account of its own name; the jobs run as SCHED and MIGRATE.
 SERVICE_ACCOUNTS = (DESK, GATE, SCHED, MIGRATE)
 

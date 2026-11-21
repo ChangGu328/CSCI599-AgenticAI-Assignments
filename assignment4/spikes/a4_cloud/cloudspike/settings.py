@@ -1,7 +1,8 @@
 """Configuration of the services and jobs, read from the environment that the deploy sets.
 
-A missing or malformed value never stops a service: it starts, reports the problem on /healthz and
-answers what it still can (degrade and report, owner priority 4). Passwords stay out of repr.
+A missing or malformed value never stops a service: it starts, reports the problem on its health
+endpoint and answers what it still can (degrade and report, owner priority 4). Passwords stay out of
+repr.
 """
 
 from __future__ import annotations
@@ -92,7 +93,7 @@ class ServiceSettings:
         role = source.get("SPIKE_ROLE", "")
         if role not in ROLES:
             problems.append(f"SPIKE_ROLE must be one of: {', '.join(ROLES)}")
-            role = ""  # served as "unknown": /healthz only
+            role = ""  # served as "unknown": the health endpoint only
         database = database_from_env(source, problems, search_path=SEARCH_PATH_BY_ROLE.get(role, "public"))
         return cls(
             role=role,

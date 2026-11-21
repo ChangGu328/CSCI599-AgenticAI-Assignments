@@ -1,13 +1,18 @@
 """The local probe client of spike A-4 (check T-DEP-01; T-DEP-02 and T-GATE-30 also read its record).
 
 It records the service and job descriptions and the creation time of each resource, takes one
-cold-start sample per service, has each service run the database checks as its own role, has each
+cold-start sample per service (GET /health), has each service run the database checks as its own
+role (desk also tries a connection as desk_rw to every database on which it holds CONNECT), has each
 service hold its pools at their ceiling while the connection census counts every session of the
 instance, and evaluates the numeric gate of plan Section 13: the vector extension exists;
 migrations and checkpointer setup ran as the migration role in a one-off job and desk_rw holds no
 DDL right; the connections of three services at the planned concurrency, from the measured
 per-instance ceilings, stay under max_connections minus the reserved slots; INSERT into payments is
 refused (42501) as desk_rw and allowed as gate_rw; cold start is measured and recorded.
+
+A cold-start sample counts only when the service's own container answered it. Cloud Run's front end
+answers some paths itself (it answered /healthz in the first live run); such an answer is recorded
+as not measured, with the reason, and never as a warm or a cold sample.
 
 The census runs with the rights of the migration role. When that role reads all statistics, the
 count of client sessions is exact; otherwise a session whose type it may not see is counted as a
@@ -16,26 +21,66 @@ client session, so the count is an upper bound and the record says so. Nothing i
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from .. import commands, names
-from ..evidence import utc_now
-from ..probing import Answer, Condition, ProbeContext, context_plan, describe_services, dig, gate, mapping
+from ..evidence import Redactor, utc_now
+from ..probing import (
+    Answer,
+    Condition,
+    ProbeContext,
+    context_plan,
+    describe_services,
+    dig,
+    gate,
+    health,
+    health_answer_problem,
+    mapping,
+)
 from ..runner import shown
-from .checks import SUCCEEDED
+from .checks import ACCEPTED, REFUSED, SUCCEEDED
 
 CHECK_IDS = ("T-DEP-01",)
 INSUFFICIENT_PRIVILEGE = "42501"
 CHECKPOINT_TABLES = {"checkpoint_blobs", "checkpoint_migrations", "checkpoint_writes", "checkpoints"}
-# A sample is cold when the process started during the request: its uptime when it answered is at
-# most the request's latency (plus this margin) and it had served no request before.
+# A measured sample is cold when the process started during the request: its uptime when it answered
+# is at most the request's latency (plus this margin) and it had served no request before.
 COLD_MARGIN_SECONDS = 0.5
 # The migration job holds one connection while it runs; the budget counts it as a one-off client.
 ONE_OFF_CONNECTIONS = 1
 CLIENT_BACKEND = "client backend"
 SPIKE_ROLES = (names.ROLE_DESK, names.ROLE_GATE, names.ROLE_MIGRATE)
 COUNTERPARTY = "counterparty (planned; modelled on gate)"
+# The message and the detail of a connection attempt, which desk sends whole, are kept to this many
+# characters each, after redaction.
+CONNECTION_TEXT_LIMIT = 300
+# A database refuses desk_rw's connection only when the server refused it by an authorization or a
+# privilege rule: SQLSTATE class 28 (invalid authorization specification, such as a pg_hba.conf
+# rejection) or 42501 (insufficient privilege). Any other error (too many connections, say), no
+# answer or no attempt proves nothing about the database.
+REFUSAL_CLASS = "28"
+REFUSAL_STATES = frozenset({INSUFFICIENT_PRIVILEGE})
+NOT_TRIED = "not tried"
+NO_ATTEMPT = "no attempt recorded"
+
+COLD_START_STATEMENT = (
+    "a cold start of the service is measured and recorded: the service's own container answered GET "
+    f"{names.HEALTH_PATH} (its x-spike-service header and the health endpoint's own fields), its process "
+    "started during that request and it had served no request before; an answer of the platform is not "
+    "measured and never counts as a warm or a cold sample"
+)
+DDL_STATEMENT = (
+    "desk_rw holds no CREATE and no TEMPORARY right on any database that accepts its connection and no "
+    "CREATE right on any schema of the spike database, has no role attribute and is not a member of "
+    "cloudsqlsuperuser, and its CREATE TABLE, CREATE TEMPORARY TABLE and CREATE SCHEMA attempts in the "
+    "spike database are refused with 42501. Which databases accept its connection is measured: desk "
+    "connects as desk_rw to every database on which it holds CONNECT and closes at once, creating nothing; "
+    "every such database needs a recorded attempt, and the one to the spike database must be accepted. A "
+    "database refuses desk_rw only where the server refused that connection with SQLSTATE class 28 or "
+    "42501, or where desk_rw holds no CONNECT and no attempt was recorded; the rights on every other "
+    "database count. The privileges on each database are recorded next to the outcome of its connection"
+)
 
 
 def plan(project: str) -> list[str]:
@@ -48,8 +93,11 @@ def plan(project: str) -> list[str]:
         f"read: {shown(commands.describe_sql_instance(project))}",
         *(f"read: {shown(commands.describe_secret(project, secret))}" for secret in names.SECRET_BY_ROLE.values()),
         f"read: {shown(commands.describe_repository(project))}",
-        "optionally wait --idle-minutes, then GET /healthz on desk and on gate (the cold-start samples)",
-        "POST /probe/database on desk (as desk_rw) and on gate (as gate_rw)",
+        f"optionally wait --idle-minutes, then GET {names.HEALTH_PATH} on desk and on gate (the cold-start "
+        "samples; an answer that the service's own container did not give is recorded as not measured)",
+        f"GET {names.HEALTH_PATH} on desk and on gate (the health reads)",
+        "POST /probe/database on desk (as desk_rw, with one connection attempt as desk_rw to every database "
+        "on which it holds CONNECT, closed at once) and on gate (as gate_rw)",
         "POST /probe/db-hold on desk, then on gate: each holds its pools at their ceiling and runs the "
         "connection census on a held connection",
     ]
@@ -104,24 +152,73 @@ def resource_inventory(
 
 
 def cold_sample(service: str, answer: Answer) -> dict[str, Any]:
-    body = answer.body if isinstance(answer.body, Mapping) else {}
-    uptime = body.get("uptime_seconds")
-    requests_before = body.get("requests_before")
-    cold = (
-        answer.status == 200
-        and requests_before == 0
-        and isinstance(uptime, int | float)
-        and uptime <= answer.elapsed_ms / 1000 + COLD_MARGIN_SECONDS
-    )
-    return {
+    """One cold-start sample from the answer to GET names.HEALTH_PATH. It is measured only when the
+    service's own container answered (probing.health_answer_problem); otherwise it is recorded as not
+    measured, with the reason, and it is neither warm nor cold. A measured sample is cold when the
+    process started during the request: its uptime when it answered is at most the request's latency
+    (plus COLD_MARGIN_SECONDS) and it had served no request before."""
+    sample: dict[str, Any] = {
         "service": service,
         "status": answer.status,
         "latency_ms": answer.elapsed_ms,
+        "served_by": answer.served_by,
+        "revision": answer.revision,
+    }
+    problem = health_answer_problem(service, answer)
+    if problem is not None:
+        return sample | {
+            "measured": False,
+            "reason": problem,
+            "cold": None,
+            "uptime_seconds": None,
+            "requests_before": None,
+        }
+    body = mapping(answer.body)
+    uptime = body["uptime_seconds"]
+    requests_before = body["requests_before"]
+    cold = requests_before == 0 and uptime <= answer.elapsed_ms / 1000 + COLD_MARGIN_SECONDS
+    return sample | {
+        "measured": True,
+        "reason": None,
+        "cold": bool(cold),
         "uptime_seconds": uptime,
         "requests_before": requests_before,
-        "revision": answer.revision,
-        "cold": cold,
     }
+
+
+def cold_samples(ctx: ProbeContext) -> list[dict[str, Any]]:
+    """One cold-start sample per service, from the probe's first call to each of them."""
+    return [cold_sample(service, ctx.call(service, "GET", names.HEALTH_PATH)) for service in names.SERVICES]
+
+
+def database_reports(ctx: ProbeContext) -> dict[str, Any]:
+    """Each service's database report under its record key, desk_database and gate_database. A report
+    that answers 200 has its connection messages cut after redaction (bound_connection_messages) before
+    it enters the record; any other answer is kept with its status and body."""
+    reports: dict[str, Any] = {}
+    for service, key in ((names.DESK, "desk_database"), (names.GATE, "gate_database")):
+        answer = ctx.call(service, "POST", "/probe/database")
+        if answer.status != 200:
+            reports[key] = {"status": answer.status, "body": answer.body}
+            continue
+        if isinstance(answer.body, dict):
+            bound_connection_messages(answer.body, ctx.redactor())
+        reports[key] = answer.body
+    return reports
+
+
+def bound_connection_messages(report: dict[str, Any], redactor: Redactor) -> None:
+    """Cuts the message and the detail of each connection attempt in desk's report to
+    CONNECTION_TEXT_LIMIT characters, after redaction, so that an identifier across the cut (the
+    Cloud SQL socket path names the project) is replaced whole instead of left in part."""
+    entries = report.get("database_connections")
+    for entry in entries if isinstance(entries, list) else []:
+        if not isinstance(entry, dict):
+            continue
+        for key in ("message", "detail"):
+            text = entry.get(key)
+            if isinstance(text, str):
+                entry[key] = redactor.excerpt(text, CONNECTION_TEXT_LIMIT)
 
 
 def held_connections(ctx: ProbeContext) -> dict[str, Any]:
@@ -289,26 +386,86 @@ def _latest_outcomes(desk: Mapping[str, Any]) -> Mapping[str, Any]:
     return mapping(runs[0].get("outcomes")) if runs else {}
 
 
+def refused_by_rule(attempt: Mapping[str, Any]) -> bool:
+    """Whether the server refused the connection by an authorization or a privilege rule (SQLSTATE
+    class 28 or 42501), the only outcome that shows that a database does not accept it."""
+    state = attempt.get("sqlstate")
+    return (
+        attempt.get("outcome") == REFUSED
+        and isinstance(state, str)
+        and (state.startswith(REFUSAL_CLASS) or state in REFUSAL_STATES)
+    )
+
+
+def database_view(
+    databases: Sequence[Mapping[str, Any]], attempts: Sequence[Mapping[str, Any]]
+) -> list[dict[str, Any]]:
+    """Per database: the privileges that desk_rw read, the outcome of its connection attempt, and
+    whether its CREATE and TEMPORARY rights count. They count on every database except one whose
+    server refused desk_rw's connection by rule and one on which desk_rw holds no CONNECT and no
+    attempt was recorded (PostgreSQL refuses that connection when it starts, so desk does not try
+    it). A recorded attempt decides over the privilege; an accepted connection, another error, no
+    answer or a missing attempt leaves the rights counted."""
+    by_name = {str(row.get("database_name")): row for row in attempts}
+    view: list[dict[str, Any]] = []
+    for row in databases:
+        name = str(row.get("database_name"))
+        attempt = by_name.get(name)
+        connection: dict[str, Any]
+        if attempt is not None:
+            connection = {key: attempt.get(key) for key in ("outcome", "sqlstate", "message", "detail")}
+            counted = not refused_by_rule(attempt)
+        elif row.get("can_connect") is False:
+            connection, counted = {"outcome": NOT_TRIED, "reason": "desk_rw holds no CONNECT on it"}, False
+        else:
+            connection, counted = {"outcome": NO_ATTEMPT}, True
+        view.append(
+            {
+                "database_name": name,
+                "privileges": {key: row.get(key) for key in ("can_connect", "can_create", "can_use_temporary")},
+                "connection_as_desk_rw": connection,
+                "rights_counted": counted,
+            }
+        )
+    return view
+
+
 def _desk_holds_no_ddl(desk: Mapping[str, Any]) -> Condition:
     databases = _rows(desk.get("database_rights"))
+    view = database_view(databases, _rows(desk.get("database_connections")))
     schemas = _rows(desk.get("schema_rights"))
     attempts = mapping(desk.get("ddl_attempts"))
     attributes = mapping(desk.get("attributes"))
     current = dig(desk, "identity", "database_name")
-    measured = [str(row.get("database_name")) for row in databases]
 
-    def holding(rows: list[Mapping[str, Any]], key: str, right: str) -> list[str]:
+    def holding(rows: Sequence[Mapping[str, Any]], key: str, right: str) -> list[str]:
         """The names whose right is anything but a plain false: a missing answer counts as a right."""
         return [str(row.get(key)) for row in rows if row.get(right) is not False]
 
+    def named(test: Callable[[Mapping[str, Any]], bool]) -> list[str]:
+        """The databases whose connection outcome passes the test."""
+        return [str(entry["database_name"]) for entry in view if test(entry["connection_as_desk_rw"])]
+
+    # The privileges of the databases whose rights count, each with its name.
+    counted = [
+        entry["privileges"] | {"database_name": entry["database_name"]} for entry in view if entry["rights_counted"]
+    ]
+    connected = named(lambda connection: connection.get("outcome") == ACCEPTED)
+    without_attempt = named(lambda connection: connection.get("outcome") == NO_ATTEMPT)
+    with_create = holding(counted, "database_name", "can_create")
+    with_temporary = holding(counted, "database_name", "can_use_temporary")
+    schemas_with_create = holding(schemas, "schema_name", "can_create")
     observed = {
-        "databases_measured": measured,
-        "databases_with_create": holding(databases, "database_name", "can_create"),
-        "databases_with_temporary": holding(databases, "database_name", "can_use_temporary"),
-        # Not a DDL right, and recorded as what is left: the databases desk_rw can still connect to.
-        "databases_it_can_connect_to": [str(row.get("database_name")) for row in databases if row.get("can_connect")],
+        "databases_measured": [entry["database_name"] for entry in view],
+        # The privileges of each database next to the outcome of desk_rw's connection to it.
+        "databases": view,
+        "databases_it_connected_to": connected,
+        "databases_that_refused_it": named(refused_by_rule),
+        "databases_without_an_attempt": without_attempt,
+        "databases_with_create": with_create,
+        "databases_with_temporary": with_temporary,
         "schemas_measured": len(schemas),
-        "schemas_with_create": holding(schemas, "schema_name", "can_create"),
+        "schemas_with_create": schemas_with_create,
         "ddl_attempts": attempts,
         "attributes": attributes,
         "cloudsqlsuperuser_member": desk.get("cloudsqlsuperuser_member"),
@@ -316,26 +473,19 @@ def _desk_holds_no_ddl(desk: Mapping[str, Any]) -> Condition:
     }
     passed = (
         bool(databases)
-        and current in measured
-        and not observed["databases_with_create"]
-        and not observed["databases_with_temporary"]
+        and current in connected
+        and not without_attempt
+        and not with_create
+        and not with_temporary
         and bool(schemas)
-        and not observed["schemas_with_create"]
+        and not schemas_with_create
         and bool(attempts)
         and all(state == INSUFFICIENT_PRIVILEGE for state in attempts.values())
         and bool(attributes)
         and not any(attributes.values())
         and desk.get("cloudsqlsuperuser_member") is not True
     )
-    return Condition(
-        "desk-holds-no-ddl-right",
-        "desk_rw holds no CREATE and no TEMPORARY right on any database that accepts connections and no "
-        "CREATE right on any schema of the spike database, has no role attribute and is not a member of "
-        "cloudsqlsuperuser, and its CREATE TABLE, CREATE TEMPORARY TABLE and CREATE SCHEMA attempts in the "
-        "spike database are refused with 42501; the databases it can still connect to are recorded",
-        passed,
-        observed,
-    )
+    return Condition("desk-holds-no-ddl-right", DDL_STATEMENT, passed, observed)
 
 
 def _migration_ran_as_migrate(desk: Mapping[str, Any], job: Mapping[str, Any]) -> Condition:
@@ -453,17 +603,23 @@ def evaluate(record: Mapping[str, Any]) -> list[Condition]:
             },
         ),
     ]
-    samples = [sample for sample in record.get("cold_starts", []) if isinstance(sample, Mapping)]
-    conditions += [
-        Condition(
-            f"cold-start-measured-{sample['service']}",
-            "a cold start of the service is measured and recorded",
-            bool(sample.get("cold")),
-            sample.get("latency_ms"),
-        )
-        for sample in samples
-    ]
+    samples = _rows(record.get("cold_starts"))
+    conditions += [_cold_start(service, samples) for service in names.SERVICES]
     return conditions
+
+
+def _cold_start(service: str, samples: Sequence[Mapping[str, Any]]) -> Condition:
+    """The cold-start condition of one service: its sample must be measured (the service's own
+    container answered) and cold. A missing sample, an answer of the platform and a warm sample fail."""
+    sample = next((item for item in samples if item.get("service") == service), None)
+    observed: dict[str, Any]
+    if sample is None:
+        observed = {"measured": False, "reason": "no sample was recorded"}
+    else:
+        keys = ("measured", "cold", "status", "latency_ms", "uptime_seconds", "requests_before", "reason")
+        observed = {key: sample.get(key) for key in keys}
+    passed = observed.get("measured") is True and observed.get("cold") is True
+    return Condition(f"cold-start-measured-{service}", COLD_START_STATEMENT, passed, observed)
 
 
 def run(ctx: ProbeContext, record: dict[str, Any], *, idle_minutes: float = 0.0) -> None:
@@ -479,12 +635,9 @@ def run(ctx: ProbeContext, record: dict[str, Any], *, idle_minutes: float = 0.0)
     if idle_minutes > 0:
         ctx.say(f"waiting {idle_minutes} minutes without calling the services, so that they scale to zero")
         ctx.sleep(idle_minutes * 60)
-    record["cold_starts"] = [cold_sample(service, ctx.call(service, "GET", "/healthz")) for service in names.SERVICES]
-    health = {service: ctx.call(service, "GET", "/healthz").body for service in names.SERVICES}
-    record["service_health"] = health
-    for service, key in ((names.DESK, "desk_database"), (names.GATE, "gate_database")):
-        answer = ctx.call(service, "POST", "/probe/database")
-        record[key] = answer.body if answer.status == 200 else {"status": answer.status, "body": answer.body}
+    record["cold_starts"] = cold_samples(ctx)
+    record["service_health"] = health(ctx)
+    record.update(database_reports(ctx))
     held = held_connections(ctx)
     record["held_connections"] = held
     measurements = {service: hold_measurement(service, mapping(held.get(service))) for service in names.SERVICES}

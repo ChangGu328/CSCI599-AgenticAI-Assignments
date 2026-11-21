@@ -1,6 +1,6 @@
 """Database access of the services: a psycopg pool and, on gate, the engine of the A2A task store.
 
-Both open lazily, on first use, so that a service starts and answers /healthz without its
+Both open lazily, on first use, so that a service starts and answers its health endpoint without its
 database. Their ceilings come from the settings; spike A-4 budgets them against max_connections.
 No connection string is built: the password travels as a keyword argument only.
 """
