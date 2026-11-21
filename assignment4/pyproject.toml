@@ -15,7 +15,7 @@
 # uv.lock pins every package of every group for every platform, and
 # `uv lock --check` verifies that it matches this file. `uv sync --locked --group spike`
 # installs dev and spike into .venv; add `--group world` for M2's packages. The
-# [tool.uv] table below admits only releases uploaded before a fixed date. The
+# [tool.uv] table below admits only releases uploaded before the dates it sets. The
 # foundation checks (scripts/ and tests/) still need the Python standard library only.
 
 [project]

@@ -645,7 +645,9 @@ uv lock --check
 Agents prepare, verify and remind; the owner performs:
 
 - creating any account and accepting terms;
-- creating, entering or rotating secrets and passwords;
+- creating, entering or rotating secrets and passwords (one exception, which
+  the owner decided in ADR 0035: the agent runs the M1 spike deploy step that
+  generates three database passwords and stores them only in Secret Manager);
 - every sign-in or consent screen;
 - recording and narrating the demo video;
 - reviewing and approving the process log, the slides and the reports;

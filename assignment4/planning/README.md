@@ -47,7 +47,7 @@ record's status cell names the later record and the part it changes.
 | [0013](decisions/0013-individual-submission-and-process-log-authorship.md) | Individual submission and process-log authorship | accepted by ADR 0015; individual submission adopted by a general approval; ADR 0021 gives the log the template's format and its length rule |
 | [0014](decisions/0014-identity-and-authentication-on-every-edge.md) | Identity and authentication on every edge | accepted by ADR 0015; ADR 0017 item 10 refines it (deployed passwords are owner-set secrets) |
 | [0015](decisions/0015-owner-adopts-the-recommended-plan.md) | The owner adopts the recommended plan (accepts ADR 0002 to 0014) | accepted; owner decision |
-| [0016](decisions/0016-submission-archive-contents.md) | What the submission archive contains | accepted by ADR 0018 |
+| [0016](decisions/0016-submission-archive-contents.md) | What the submission archive contains | accepted by ADR 0018; item 3 extended by ADR 0034 |
 | [0017](decisions/0017-design-gate-refinements-before-code.md) | Design-gate refinements before application code | accepted; agent decision under the general approval of ADR 0015 |
 | [0018](decisions/0018-owner-adopts-adr-0001-and-adr-0016.md) | The owner adopts ADR 0001 and ADR 0016 | accepted; owner decision |
 | [0019](decisions/0019-due-date-recorded-budget-replanned-fallback-rule.md) | Due date recorded, day budget replanned, fallback rule applies | accepted; ADR 0020 settles the choice it left open (option A, in the agent's reading of the owner's reply), and ADR 0020 item 5 replaces the dates of its item 2 (release candidate by 2026-12-04, freeze by 2026-12-06), which the owner confirmed (ADR 0028); ADR 0023 states the late rule that its item 1 left unstated |
@@ -65,6 +65,8 @@ record's status cell names the later record and the part it changes.
 | [0031](decisions/0031-coordination-of-m1-and-m2-in-parallel.md) | Coordination of M1 and M2, which run in parallel | accepted; agent decision agreed between the M1 and M2 sessions |
 | [0032](decisions/0032-dependency-groups-lock-file-and-cooling-window.md) | Dependency groups, the lock file and a cooling window for new releases | accepted; agent decision under the owner's instruction to start M1 |
 | [0033](decisions/0033-what-the-a2-redelivered-resume-gate-counts.md) | What the A-2 gate on a redelivered resume counts | accepted; agent decision under the owner's instruction to start M1 |
+| [0034](decisions/0034-the-spike-code-stays-out-of-the-submission-archive.md) | The spike code stays out of the submission archive | accepted; agent decision after the owner stated no preference; extends item 3 of ADR 0016 |
+| [0035](decisions/0035-owner-decisions-for-the-live-m1-spikes.md) | The owner's decisions for the live M1 spikes | accepted; owner decision |
 
 ## Routine commands
 

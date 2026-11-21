@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-21T031318Z-owner-states-no-preference-on-the-spike-code-in-the-archive.md",
+      "sha256": "acd1ad9301d734f1ad653225403cb8460a02b586e1b8101e9d65e3852f5ac7a1"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "a2bec1f3d22c296765983b16170e68453834d0a8"
+  },
+  "id": "20261121T031333294708Z-prompt-1ca4ae17e1",
+  "kind": "prompt",
+  "previous": [
+    "20261121T015150491780Z-note-cdf1690737"
+  ],
+  "recorded_at_utc": "2026-11-21T03:13:33.294708Z",
+  "schema": "a4-ledger/1",
+  "seal": "eae5f59471d6d0c7c592fb177afda5a097833d42816e1e557bb667d65a0bbecc",
+  "summary": "The owner states no preference on how the spike code is kept out of the submission archive"
+}
