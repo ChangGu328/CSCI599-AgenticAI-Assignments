@@ -7,9 +7,8 @@ profile, the master seed and the generator version: no network, no wall clock,
 no environment variable and no model call, so the same seed always gives
 byte-identical files (T-EVAL-04) and gold can be computed by construction.
 
-This package holds the foundations that do not depend on the twelve exception
-classes; the class layer (task planner, classes, gold, invoices, sequences and
-the demo world) builds on them:
+The foundations do not depend on the twelve exception classes; the class
+layer builds on them:
 
 - rng: deterministic random streams, one per entity path.
 - ids: UUIDs, human-facing numbers and synthetic bank details.
@@ -24,11 +23,21 @@ the demo world) builds on them:
 - ledger, vendor_side: builders for the rows of schemas erp and vendor.
 - foundations: the background world (vendors, contracts, history).
 - package: the world package and seed-run record writers.
+- spec_tables: the tables of SPEC 6.0 and 7.1 and the set-level parameters.
+- planner: the task plan (quotas, parameters, vendors, batches, sequences).
+- worldview: a read-only view of a finished world for the gold engine.
+- gold: the gold engine (exception evaluator, decision, payable, route,
+  ledger rows, needs, rounds, flags, ceiling, one-answer check).
+- scenario: the class-module interface and the helpers it plants records with.
+- classes: one module per exception class and the sequence module.
+- build: the world build, phase by phase; emit: the output files.
 """
 
-GENERATOR_VERSION = "a4-world 0.1.0 (foundations)"
+GENERATOR_VERSION = "a4-world 0.2.0 (class layer)"
 
-# The test-set specification the generator implements. Version 1 is the draft
-# of 2026-11-20; the class layer moves both values to version 2 when it lands.
-SPEC_VERSION = "1 (draft 2026-11-20)"
-SPEC_SHA256 = "3c123ff14c46016a1b5c56f923b33a19d7e5b6c1a6c89e2814e9b620e6218861"
+# The test-set specification the generator implements: version 4 of the
+# draft (2026-11-21), which carries the coordinator's decisions on versions 2
+# and 3, as its file m2-test-set-specification-draft-v4-20261121.md reads now
+# (service lines of 3.4.3 and P51; the shipment record of C09-c in 6.9).
+SPEC_VERSION = "4 (draft 2026-11-21)"
+SPEC_SHA256 = "b41c70b595cb54e9289265e8b36e7f298d2380e1f8e1e60461f66e15e9dc2292"

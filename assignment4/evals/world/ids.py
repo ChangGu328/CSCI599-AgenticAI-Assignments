@@ -35,6 +35,7 @@ CREDIT_MEMO_NUMBER = "credit_memo_number"
 ITEM_NUMBER = "item_number"
 VENDOR_PART_NUMBER = "vendor_part_number"
 AGREEMENT_NUMBER = "agreement_number"
+DOCUMENT_NUMBER = "document_number"
 ROUTING_NUMBER = "routing_number"
 ACCOUNT_NUMBER = "account_number"
 NAME_STEM = "name_stem"
@@ -138,6 +139,11 @@ def credit_memo_number(stream: Stream) -> str:
 def agreement_number(stream: Stream) -> str:
     """A master-agreement number such as AGR-571204."""
     return f"AGR-{digits(stream, 6)}"
+
+
+def document_number(stream: Stream) -> str:
+    """A registry document number of a document other than a master agreement, such as DOC-4410937."""
+    return f"DOC-{digits(stream, 7)}"
 
 
 def item_number(stream: Stream) -> str:

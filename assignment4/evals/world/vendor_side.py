@@ -6,19 +6,31 @@ consistency checker verifies, since no foreign key joins the two organizations'
 records. A shipment carries the delivery-note number of the goods receipt it
 became, and mirror_receipt copies a receipt line for line, with equal item,
 quantity and unit, so agreement is the default and every difference is a
-deliberate plant: a shipment still in transit, a backorder, a pack size that
-only the vendor states. Personas are drawn per vendor from the allowed list.
+deliberate plant: a shipment still in transit, a pack size that only the
+vendor states. Deliveries still to come are scheduled deliveries in the
+buyer's ledger, not vendor records. Personas are drawn per vendor from the
+allowed list.
+
+A shipment also records the vendor's own invoice that billed it
+(vendor.shipments.invoice_number). bill_shipment writes it when an invoice
+bills the delivery: every posted history invoice, and every task invoice for
+the deliveries its lines bill, printed delivery note or not. The first
+invoice that bills a shipment is the one recorded, so a resubmission (a
+duplicate) leaves the original's number in place. This is the vendor's
+record that names the order of the invoiced delivery when several open
+orders match an invoice that prints neither a PO number nor a delivery note
+(test-set specification 3.4.3 and 6.9, C09-c).
 """
 
 import uuid
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from evals.world import vocab
 from evals.world.ids import entity_uuid
 from evals.world.ledger import GoodsReceiptRecord, PurchaseOrderRecord
-from evals.world.model import Backorder, CreditMemo, Persona, Shipment, ShipmentLine, WorldRow
+from evals.world.model import CreditMemo, Persona, Shipment, ShipmentLine, WorldRow
 from evals.world.rng import Stream
 
 PERSONA_WEIGHTS = (5, 3, 2)
@@ -74,7 +86,6 @@ class VendorSideBuilder:
         self._namespace = namespace
         self._personas: dict[str, Persona] = {}
         self._shipments: dict[str, ShipmentRecord] = {}
-        self._backorders: dict[str, Backorder] = {}
         self._credit_memos: dict[str, CreditMemo] = {}
 
     def set_persona(self, vendor_code: str, persona: str) -> Persona:
@@ -91,14 +102,15 @@ class VendorSideBuilder:
         delivery_note_number: str,
         shipped_on: date,
         lines: Sequence[ShippedLine],
+        invoice_number: str | None = None,
     ) -> ShipmentRecord:
-        """A shipment under its delivery-note number, unique across vendors."""
+        """A shipment under its delivery-note number, unique across vendors; invoice_number when already billed."""
         if delivery_note_number in self._shipments:
             raise ValueError(f"delivery note {delivery_note_number} is already shipped")
         if not lines:
             raise ValueError("a shipment has at least one line")
         shipment_id = entity_uuid(self._namespace, f"vendor.shipments/{delivery_note_number}")
-        shipment = Shipment(shipment_id, vendor_code, buyer_po_number, delivery_note_number, shipped_on)
+        shipment = Shipment(shipment_id, vendor_code, buyer_po_number, delivery_note_number, shipped_on, invoice_number)
         rows = tuple(
             ShipmentLine(
                 entity_uuid(self._namespace, f"vendor.shipment_lines/{delivery_note_number}/{line_no}"),
@@ -117,30 +129,25 @@ class VendorSideBuilder:
         self._shipments[delivery_note_number] = record
         return record
 
-    def add_backorder(
-        self,
-        vendor_code: str,
-        buyer_po_number: str,
-        vendor_part_number: str,
-        quantity: int,
-        uom: str,
-        expected_on: date | None,
-    ) -> Backorder:
-        """An open backorder of one part on one purchase order."""
-        path = f"vendor.backorders/{vendor_code}/{buyer_po_number}/{vendor_part_number}"
-        if path in self._backorders:
-            raise ValueError(f"{buyer_po_number} already has a backorder of {vendor_part_number}")
-        row = Backorder(
-            entity_uuid(self._namespace, path),
-            vendor_code,
-            buyer_po_number,
-            vendor_part_number,
-            quantity,
-            uom,
-            expected_on,
-        )
-        self._backorders[path] = row
-        return row
+    def shipment(self, delivery_note_number: str) -> ShipmentRecord | None:
+        """The shipment under a delivery-note number, or None."""
+        return self._shipments.get(delivery_note_number)
+
+    def bill_shipment(self, vendor_code: str, delivery_note_number: str, invoice_number: str) -> bool:
+        """Record the vendor's invoice that bills a shipment; False when an earlier invoice already billed it.
+
+        The first invoice is kept, so a resubmission leaves the original's
+        number on the record. A delivery note that names no shipment of the
+        vendor is refused: every delivery an invoice bills has its shipment.
+        """
+        record = self._shipments.get(delivery_note_number)
+        if record is None or record.shipment.vendor_code != vendor_code:
+            raise ValueError(f"no shipment of {vendor_code} carries delivery note {delivery_note_number}")
+        if record.shipment.invoice_number is not None:
+            return False
+        billed = replace(record.shipment, invoice_number=invoice_number)
+        self._shipments[delivery_note_number] = ShipmentRecord(billed, record.lines)
+        return True
 
     def add_credit_memo(
         self,
@@ -171,5 +178,5 @@ class VendorSideBuilder:
         rows: list[WorldRow] = [*self._personas.values()]
         for record in self._shipments.values():
             rows += [record.shipment, *record.lines]
-        rows += [*self._backorders.values(), *self._credit_memos.values()]
+        rows += self._credit_memos.values()
         return rows

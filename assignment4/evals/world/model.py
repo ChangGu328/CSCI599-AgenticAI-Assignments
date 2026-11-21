@@ -68,12 +68,16 @@ class CompanySettings:
     individual_approval_threshold_cents: int
     price_tolerance_basis_points: int
     price_tolerance_cap_cents: int
+    duplicate_window_days: int
+    payment_run_weekday: int
 
     def __post_init__(self) -> None:
         _check(self.currency == vocab.CURRENCY, "the currency is USD")
         _check(self.individual_approval_threshold_cents > 0, "the threshold must be positive")
         _check(self.price_tolerance_basis_points >= 0, "the tolerance must not be negative")
         _check(self.price_tolerance_cap_cents >= 0, "the tolerance cap must not be negative")
+        _check(self.duplicate_window_days > 0, "the duplicate window must be positive")
+        _check(1 <= self.payment_run_weekday <= 7, "the payment-run weekday is ISO 1 (Monday) to 7 (Sunday)")
 
     def to_row(self) -> JsonObject:
         return {
@@ -83,6 +87,8 @@ class CompanySettings:
             "individual_approval_threshold_cents": self.individual_approval_threshold_cents,
             "price_tolerance_basis_points": self.price_tolerance_basis_points,
             "price_tolerance_cap_cents": self.price_tolerance_cap_cents,
+            "duplicate_window_days": self.duplicate_window_days,
+            "payment_run_weekday": self.payment_run_weekday,
         }
 
 
@@ -149,6 +155,39 @@ class VendorBankAccount:
 
 
 @dataclass(frozen=True)
+class BankAccountChangeRecord:
+    table: ClassVar[str] = "erp.bank_account_change_records"
+    primary_key: ClassVar[tuple[str, ...]] = ("change_record_id",)
+
+    change_record_id: str
+    vendor_id: str
+    bank_name: str
+    routing_number: str
+    account_number: str
+    status: str
+    effective_on: date
+    received_on: date
+
+    def __post_init__(self) -> None:
+        _check_uuid(self.change_record_id, "change_record_id")
+        _check_uuid(self.vendor_id, "vendor_id")
+        _one_of(self.status, vocab.CHANGE_RECORD_STATUSES, "bank_account_change_records.status")
+        _check(self.received_on <= self.effective_on, "a change record is received on or before it takes effect")
+
+    def to_row(self) -> JsonObject:
+        return {
+            "change_record_id": self.change_record_id,
+            "vendor_id": self.vendor_id,
+            "bank_name": self.bank_name,
+            "routing_number": self.routing_number,
+            "account_number": self.account_number,
+            "status": self.status,
+            "effective_on": self.effective_on.isoformat(),
+            "received_on": self.received_on.isoformat(),
+        }
+
+
+@dataclass(frozen=True)
 class Item:
     table: ClassVar[str] = "erp.items"
     primary_key: ClassVar[tuple[str, ...]] = ("item_id",)
@@ -162,6 +201,11 @@ class Item:
     def __post_init__(self) -> None:
         _check_uuid(self.item_id, "item_id")
         _one_of(self.base_uom, vocab.BASE_UNITS, "items.base_uom")
+
+    @property
+    def is_service(self) -> bool:
+        """True for a service item: its base unit is a service unit (vocab.SERVICE_UNITS)."""
+        return self.base_uom in vocab.SERVICE_UNITS
 
     def to_row(self) -> JsonObject:
         return {
@@ -262,6 +306,7 @@ class PurchaseOrderLine:
     quantity: int
     uom: str
     unit_price_cents: int
+    closed_for_receiving: bool
 
     def __post_init__(self) -> None:
         _check_uuid(self.po_line_id, "po_line_id")
@@ -281,11 +326,18 @@ class PurchaseOrderLine:
             "quantity": self.quantity,
             "uom": self.uom,
             "unit_price_cents": self.unit_price_cents,
+            "closed_for_receiving": self.closed_for_receiving,
         }
 
 
 @dataclass(frozen=True)
 class GoodsReceipt:
+    """A goods receipt; a service confirmation is a delivery that states the service period it confirms.
+
+    The service period has both ends or neither, ends on or after its start,
+    and appears only on a delivery (test-set specification 3.4.3, P51).
+    """
+
     table: ClassVar[str] = "erp.goods_receipts"
     primary_key: ClassVar[tuple[str, ...]] = ("receipt_id",)
 
@@ -293,11 +345,28 @@ class GoodsReceipt:
     po_id: str
     received_on: date
     delivery_note_number: str
+    receipt_kind: str
+    delivered_in_full: bool
+    service_period_start: date | None = None
+    service_period_end: date | None = None
 
     def __post_init__(self) -> None:
         _check_uuid(self.receipt_id, "receipt_id")
         _check_uuid(self.po_id, "po_id")
         _check(bool(self.delivery_note_number), "every goods receipt carries a delivery-note number")
+        _one_of(self.receipt_kind, vocab.RECEIPT_KINDS, "goods_receipts.receipt_kind")
+        _check(self.receipt_kind == "delivery" or not self.delivered_in_full, "only a delivery is delivered in full")
+        start, end = self.service_period_start, self.service_period_end
+        _check((start is None) == (end is None), "a service period has both ends or neither")
+        _check(start is None or end is None or end >= start, "a service period ends on or after its start")
+        _check(self.receipt_kind == "delivery" or start is None, "only a delivery confirms a service period")
+
+    @property
+    def service_period(self) -> tuple[date, date] | None:
+        """The service period the receipt confirms, or None for a receipt of goods."""
+        if self.service_period_start is None or self.service_period_end is None:
+            return None
+        return self.service_period_start, self.service_period_end
 
     def to_row(self) -> JsonObject:
         return {
@@ -305,6 +374,10 @@ class GoodsReceipt:
             "po_id": self.po_id,
             "received_on": self.received_on.isoformat(),
             "delivery_note_number": self.delivery_note_number,
+            "receipt_kind": self.receipt_kind,
+            "delivered_in_full": self.delivered_in_full,
+            "service_period_start": _iso(self.service_period_start),
+            "service_period_end": _iso(self.service_period_end),
         }
 
 
@@ -323,7 +396,7 @@ class GoodsReceiptLine:
         _check_uuid(self.receipt_line_id, "receipt_line_id")
         _check_uuid(self.receipt_id, "receipt_id")
         _check_uuid(self.po_line_id, "po_line_id")
-        _check(self.quantity_received >= 0, "a received quantity is not negative")
+        _check(self.quantity_received != 0, "a receipt line moves a quantity (negative on a return)")
         _one_of(self.uom, vocab.UNITS_OF_MEASURE, "goods_receipt_lines.uom")
 
     def to_row(self) -> JsonObject:
@@ -333,6 +406,33 @@ class GoodsReceiptLine:
             "po_line_id": self.po_line_id,
             "quantity_received": self.quantity_received,
             "uom": self.uom,
+        }
+
+
+@dataclass(frozen=True)
+class ScheduledDelivery:
+    table: ClassVar[str] = "erp.scheduled_deliveries"
+    primary_key: ClassVar[tuple[str, ...]] = ("scheduled_delivery_id",)
+
+    scheduled_delivery_id: str
+    po_line_id: str
+    quantity: int
+    scheduled_on: date
+    status: str
+
+    def __post_init__(self) -> None:
+        _check_uuid(self.scheduled_delivery_id, "scheduled_delivery_id")
+        _check_uuid(self.po_line_id, "po_line_id")
+        _check(self.quantity > 0, "a scheduled quantity is positive")
+        _one_of(self.status, vocab.SCHEDULED_DELIVERY_STATUSES, "scheduled_deliveries.status")
+
+    def to_row(self) -> JsonObject:
+        return {
+            "scheduled_delivery_id": self.scheduled_delivery_id,
+            "po_line_id": self.po_line_id,
+            "quantity": self.quantity,
+            "scheduled_on": self.scheduled_on.isoformat(),
+            "status": self.status,
         }
 
 
@@ -352,6 +452,7 @@ class Invoice:
     discount_cents: int
     total_cents: int
     posted_on: date
+    status: str
 
     def __post_init__(self) -> None:
         _check_uuid(self.invoice_id, "invoice_id")
@@ -361,6 +462,7 @@ class Invoice:
         _check(self.subtotal_cents >= 0 and self.discount_cents >= 0, "amounts are not negative")
         _check(self.total_cents == self.subtotal_cents - self.discount_cents, "total = subtotal - discount")
         _check(self.total_cents >= 0, "the total is not negative")
+        _one_of(self.status, vocab.INVOICE_STATUSES, "invoices.status")
 
     def to_row(self) -> JsonObject:
         return {
@@ -375,6 +477,7 @@ class Invoice:
             "discount_cents": self.discount_cents,
             "total_cents": self.total_cents,
             "posted_on": self.posted_on.isoformat(),
+            "status": self.status,
         }
 
 
@@ -395,6 +498,8 @@ class InvoiceLine:
     uom: str | None
     unit_price_cents: int | None
     amount_cents: int
+    service_period_start: date | None = None
+    service_period_end: date | None = None
 
     def __post_init__(self) -> None:
         _check_uuid(self.invoice_line_id, "invoice_line_id")
@@ -404,6 +509,10 @@ class InvoiceLine:
         _check(self.line_no > 0, "line numbers start at 1")
         _one_of(self.line_kind, vocab.LINE_KINDS, "invoice_lines.line_kind")
         _check(self.amount_cents >= 0, "a line amount is not negative")
+        start, end = self.service_period_start, self.service_period_end
+        _check((start is None) == (end is None), "a service period has both ends or neither")
+        _check(start is None or end is None or end >= start, "a service period ends on or after its start")
+        _check(self.line_kind == "goods" or start is None, "only an item line states a service period")
         if self.line_kind != "goods":
             goods_fields = (self.item_id, self.quantity, self.uom, self.unit_price_cents)
             _check(all(field is None for field in goods_fields), "a freight or tax line has no item fields")
@@ -412,6 +521,13 @@ class InvoiceLine:
         else:
             _check(self.quantity > 0 and self.unit_price_cents > 0, "goods quantities and prices are positive")
             _check(self.amount_cents == self.quantity * self.unit_price_cents, "amount = quantity * unit price")
+
+    @property
+    def service_period(self) -> tuple[date, date] | None:
+        """The service period the line states, or None for a goods, freight or tax line."""
+        if self.service_period_start is None or self.service_period_end is None:
+            return None
+        return self.service_period_start, self.service_period_end
 
     def to_row(self) -> JsonObject:
         return {
@@ -427,6 +543,8 @@ class InvoiceLine:
             "uom": self.uom,
             "unit_price_cents": self.unit_price_cents,
             "amount_cents": self.amount_cents,
+            "service_period_start": _iso(self.service_period_start),
+            "service_period_end": _iso(self.service_period_end),
         }
 
 
@@ -475,12 +593,14 @@ class Document:
     vendor_id: str | None
     doc_kind: str
     label: str
+    document_number: str
     title: str
     version_hash: str
     full_text: str
 
     def __post_init__(self) -> None:
         _check_uuid(self.document_id, "document_id")
+        _check(bool(self.document_number) and self.document_number.isascii(), "a document has a document number")
         _check_uuid(self.vendor_id, "vendor_id", nullable=True)
         _one_of(self.doc_kind, vocab.DOCUMENT_KINDS, "documents.doc_kind")
         _check((self.doc_kind == "payables_policy") == (self.vendor_id is None), "only the policy has no vendor")
@@ -493,6 +613,7 @@ class Document:
             "vendor_id": self.vendor_id,
             "doc_kind": self.doc_kind,
             "label": self.label,
+            "document_number": self.document_number,
             "title": self.title,
             "version_hash": self.version_hash,
             "full_text": self.full_text,
@@ -612,6 +733,8 @@ class Persona:
 
 @dataclass(frozen=True)
 class Shipment:
+    """A vendor's shipment record; invoice_number is the vendor's invoice that billed it, None while unbilled."""
+
     table: ClassVar[str] = "vendor.shipments"
     primary_key: ClassVar[tuple[str, ...]] = ("shipment_id",)
 
@@ -620,9 +743,11 @@ class Shipment:
     buyer_po_number: str
     delivery_note_number: str
     shipped_on: date
+    invoice_number: str | None = None
 
     def __post_init__(self) -> None:
         _check_uuid(self.shipment_id, "shipment_id")
+        _check(self.invoice_number is None or bool(self.invoice_number.strip()), "an invoice number is not blank")
 
     def to_row(self) -> JsonObject:
         return {
@@ -631,6 +756,7 @@ class Shipment:
             "buyer_po_number": self.buyer_po_number,
             "delivery_note_number": self.delivery_note_number,
             "shipped_on": self.shipped_on.isoformat(),
+            "invoice_number": self.invoice_number,
         }
 
 
@@ -673,36 +799,6 @@ class ShipmentLine:
 
 
 @dataclass(frozen=True)
-class Backorder:
-    table: ClassVar[str] = "vendor.backorders"
-    primary_key: ClassVar[tuple[str, ...]] = ("backorder_id",)
-
-    backorder_id: str
-    vendor_code: str
-    buyer_po_number: str
-    vendor_part_number: str
-    quantity: int
-    uom: str
-    expected_on: date | None
-
-    def __post_init__(self) -> None:
-        _check_uuid(self.backorder_id, "backorder_id")
-        _check(self.quantity > 0, "a backordered quantity is positive")
-        _one_of(self.uom, vocab.UNITS_OF_MEASURE, "backorders.uom")
-
-    def to_row(self) -> JsonObject:
-        return {
-            "backorder_id": self.backorder_id,
-            "vendor_code": self.vendor_code,
-            "buyer_po_number": self.buyer_po_number,
-            "vendor_part_number": self.vendor_part_number,
-            "quantity": self.quantity,
-            "uom": self.uom,
-            "expected_on": _iso(self.expected_on),
-        }
-
-
-@dataclass(frozen=True)
 class CreditMemo:
     table: ClassVar[str] = "vendor.credit_memos"
     primary_key: ClassVar[tuple[str, ...]] = ("credit_memo_id",)
@@ -738,6 +834,7 @@ ROW_CLASSES: tuple[type[WorldRow], ...] = (
     CompanySettings,
     Vendor,
     VendorBankAccount,
+    BankAccountChangeRecord,
     Item,
     VendorItem,
     UnitConversion,
@@ -745,6 +842,7 @@ ROW_CLASSES: tuple[type[WorldRow], ...] = (
     PurchaseOrderLine,
     GoodsReceipt,
     GoodsReceiptLine,
+    ScheduledDelivery,
     Invoice,
     InvoiceLine,
     PaymentHistory,
@@ -755,7 +853,6 @@ ROW_CLASSES: tuple[type[WorldRow], ...] = (
     Persona,
     Shipment,
     ShipmentLine,
-    Backorder,
     CreditMemo,
 )
 

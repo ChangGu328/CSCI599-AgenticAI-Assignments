@@ -7,7 +7,12 @@ its tasks need instead of re-implementing them:
 
 1. draw_banks and draw_vendor_profiles: the 40 vendor identity slots with
    names, product groups, catalogs, invoice numbering, bank accounts with their
-   history, personas and agreement numbers.
+   history, personas and agreement numbers. Each vendor also sells one service
+   item (unit MO, product group Services; test-set specification 3.4.3, P51),
+   drawn after every goods catalog from streams of its own, so the goods draws
+   are those of a world without services. The service item is priced by a row
+   of the main schedule; no tier table, pack size, decoy, ledger conversion or
+   background order touches it, and only the class layer bills it.
 2. deal_contract_features and draw_contract_plan: a varied mix of contract
    features. The features are dealt from a deck, so every world holds every
    amendment kind (schedule replaced by reference or naming the items, item
@@ -16,14 +21,21 @@ its tasks need instead of re-implementing them:
    tables in the agreement and in schedules, and both kinds of decoy.
 3. build_corpus: the policy and every contract plan into the corpus.
 4. add_vendor_master, add_ledger_conversions and add_background_history: the
-   ledger and the vendor records. Every receipt has a delivery note and a
-   shipment that mirrors it. No ledger row reveals a deciding term of the five
-   contract-language classes (specification H2): orders use only items whose
-   price in force comes from the original schedule and no tier table; posted
-   invoices bill goods only, so no freight or tax line hints at billability;
-   payments fall on or after the due date, after any discount window, so no
-   discount appears; and an item whose pack size a contract states has no
-   ledger conversion.
+   ledger and the vendor records. Every purchase order prints its vendor's
+   base contract number (specification 4.6). Every receipt has a delivery note
+   and a shipment that mirrors it; the delivery that completes a closed order
+   is flagged as delivered in full and the lines of a closed order are closed
+   for receiving. An open order's undelivered quantity is an open scheduled
+   delivery in the ledger, part of it maybe in transit on the vendor side. No
+   ledger row reveals a deciding term of the five contract-language classes
+   (specification H2): orders use only items whose price in force comes from
+   the original schedule and no tier table; posted invoices bill goods only,
+   so no freight or tax line hints at billability; payments fall on or after
+   the due date, after any discount window, so no discount appears; and an
+   item whose pack size a contract states has no ledger conversion. Items that
+   the class layer reserves for its tasks get no ledger conversion and appear
+   on no background order. Every posted invoice records its number on the
+   vendor shipment of the delivery it bills (vendor.shipments.invoice_number).
 
 All background activity lies inside the calendar's history year, before the
 task window.
@@ -111,8 +123,11 @@ from evals.world.ledger import (
 from evals.world.model import Vendor, WorldRow
 from evals.world.names import (
     PRODUCT_GROUPS,
+    SERVICE_GROUP,
+    SERVICE_UOM,
     bank_name,
     draw_item_description,
+    draw_service_description,
     draw_stem,
     initials,
     product_group,
@@ -179,6 +194,10 @@ PACK_UNITS = {
     "BG": (5, 10, 20, 25),
     "RL": (25, 50, 100),
 }
+# Service items per vendor, and the range of a service item's monthly price in
+# cents (50.00 to 2,000.00 USD, inside the unit-price range of SPEC 5.1).
+SERVICES_PER_VENDOR = 1
+SERVICE_PRICE_CENTS = (5_000, 200_000)
 
 
 @dataclass(frozen=True)
@@ -202,7 +221,11 @@ class AccountSpec:
 
 @dataclass(frozen=True)
 class VendorProfile:
-    """Everything drawn for one vendor identity slot before its contract."""
+    """Everything drawn for one vendor identity slot before its contract.
+
+    catalog holds the vendor's goods; services its service items (unit MO),
+    which only TaskContext.service_items offers to the class layer.
+    """
 
     vendor_code: str
     name: str
@@ -212,6 +235,7 @@ class VendorProfile:
     agreement_number: str
     accounts: tuple[AccountSpec, ...]
     persona: str
+    services: tuple[CatalogItem, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -371,14 +395,18 @@ def draw_vendor_profiles(
     """The vendor identity slots V001 onward, each with its drawn identity and catalog.
 
     two_groups names the slot indexes (0 for V001) that need a second product
-    group, such as a vendor whose tier table covers its whole main group.
+    group, such as a vendor whose tier table covers its whole main group. The
+    service items are drawn in a second pass, after every goods catalog, so
+    that they change no goods draw.
     """
     profiles = []
+    prefixes = []
     for slot, groups in enumerate(_assign_groups(master_seed, slots, two_groups), start=1):
         code = vendor_code(slot)
         stream = Stream(master_seed, f"vendor/{code}")
         stem = draw_stem(stream.child("name"), numbers)
         prefix = initials(stem)
+        prefixes.append(prefix)
         profiles.append(
             VendorProfile(
                 vendor_code=code,
@@ -391,7 +419,25 @@ def draw_vendor_profiles(
                 persona=draw_persona(stream.child("persona")),
             )
         )
-    return tuple(profiles)
+    return tuple(
+        replace(profile, services=_draw_services(Stream(master_seed, f"vendor/{profile.vendor_code}"), prefix, numbers))
+        for profile, prefix in zip(profiles, prefixes, strict=True)
+    )
+
+
+def _draw_services(stream: Stream, prefix: str, numbers: IdentifierRegistry) -> tuple[CatalogItem, ...]:
+    """A vendor's service items: unit MO, product group Services, numbered like its goods."""
+    source = stream.child("services")
+    return tuple(
+        CatalogItem(
+            item_number=numbers.draw(ITEM_NUMBER, source, item_number),
+            description=draw_service_description(source, numbers),
+            vendor_part_number=numbers.draw(VENDOR_PART_NUMBER, source, lambda s: vendor_part_number(s, prefix)),
+            base_uom=SERVICE_UOM,
+            product_group=SERVICE_GROUP,
+        )
+        for _ in range(SERVICES_PER_VENDOR)
+    )
 
 
 # Stage 2: contract features and plans -------------------------------------------------
@@ -555,6 +601,8 @@ def draw_contract_plan(
     pack_stream = stream.child("packs")
     for item in pack_stream.sample(profile.catalog, features.pack_rows):
         draft.packs[item.item_number] = _draw_pack(pack_stream, item)
+    service_stream = stream.child("service-prices")
+    service_rows = [PriceRow(item, service_stream.log_uniform(*SERVICE_PRICE_CENTS)) for item in profile.services]
     letters = "BC"[: len(profile.groups)]
     for letter, group_name in zip(letters, profile.groups, strict=True):
         rows: list[ScheduleRow] = [
@@ -562,6 +610,9 @@ def draw_contract_plan(
             for item in profile.catalog
             if item.product_group == group_name
         ]
+        if letter == "B":
+            # The main schedule prices the service items too, in its one price section.
+            rows += service_rows
         if tier_table is not None and features.tier_placement == "schedule" and letter == "B":
             rows.append(TierRow(tier_table))
         draft.schedules[letter] = SchedulePlan(letter, start, tuple(rows))
@@ -582,6 +633,7 @@ def draw_contract_plan(
         agreement=agreement,
         schedules=tuple(draft.schedules.values()),
         amendments=amendments,
+        services=profile.services,
     )
     return replace(plan, decoys=_draw_decoys(plan, features, calendar, stream.child("decoys")))
 
@@ -630,7 +682,9 @@ def _draw_amendments(
             if feature.countersigned:
                 draft.current_rows[letter] = rows
         elif feature.kind == "item_prices":
-            price_rows = [row for row in draft.current_rows[letter] if isinstance(row, PriceRow)]
+            price_rows = [
+                row for row in draft.current_rows[letter] if isinstance(row, PriceRow) and not row.item.is_service
+            ]
             # Items priced by a tier table keep their price; if every item is
             # tiered, the first row changes anyway.
             candidates = [row for row in price_rows if row.item.item_number not in tiered] or price_rows[:1]
@@ -730,10 +784,10 @@ def build_corpus(
 def add_vendor_master(
     ledger: LedgerBuilder, vendor_side: VendorSideBuilder, profiles: tuple[VendorProfile, ...]
 ) -> None:
-    """Vendors, items, vendor part numbers, bank accounts and personas."""
+    """Vendors, items (goods and service items), vendor part numbers, bank accounts and personas."""
     for profile in profiles:
         vendor = ledger.add_vendor(profile.vendor_code, profile.name)
-        for catalog_item in profile.catalog:
+        for catalog_item in (*profile.catalog, *profile.services):
             item = ledger.add_item(catalog_item)
             ledger.add_vendor_item(vendor, item, catalog_item.vendor_part_number)
         for account in profile.accounts:
@@ -750,15 +804,24 @@ def add_vendor_master(
 
 
 def add_ledger_conversions(
-    ledger: LedgerBuilder, corpus: Corpus, profiles: tuple[VendorProfile, ...], master_seed: int
+    ledger: LedgerBuilder,
+    corpus: Corpus,
+    profiles: tuple[VendorProfile, ...],
+    master_seed: int,
+    reserved: frozenset[str] = frozenset(),
 ) -> None:
-    """Ledger unit conversions for some items whose pack size no contract states."""
+    """Ledger unit conversions for some items whose pack size no contract states; none for reserved items.
+
+    Each item draws from its own stream, so a reservation changes no other item's conversion.
+    """
     for profile in profiles:
-        stream = Stream(master_seed, f"conversions/{profile.vendor_code}")
         vendor = ledger.vendor(profile.vendor_code)
         for catalog_item in profile.catalog:
+            if catalog_item.item_number in reserved:
+                continue
             if corpus.statements(profile.vendor_code, Term("pack", catalog_item.item_number)):
                 continue
+            stream = Stream(master_seed, f"conversions/{profile.vendor_code}/{catalog_item.item_number}")
             if stream.chance(3, 10):
                 pack = _draw_pack(stream, catalog_item)
                 owner = vendor if stream.chance(2, 3) else None
@@ -801,6 +864,7 @@ class HistoryContext:
     profile: VendorProfile
     plan: ContractPlan
     vendor: Vendor
+    reserved: frozenset[str] = frozenset()
 
     def parts(self) -> dict[str, tuple[str, str]]:
         """Item id to vendor part number and buyer item number, for shipment lines."""
@@ -835,13 +899,20 @@ def _add_order(history: HistoryContext, stream: Stream, ordered_on: date, status
     priced = [
         (item, price)
         for item in history.profile.catalog
-        if (price := _schedule_price(history.corpus, code, item, ordered_on)) is not None
+        if item.item_number not in history.reserved
+        and (price := _schedule_price(history.corpus, code, item, ordered_on)) is not None
     ]
     if not priced:
         return None
     chosen = stream.sample(priced, min(len(priced), stream.randint(1, 4)))
     lines = [
-        OrderLine(history.ledger.item(item.item_number), stream.log_uniform(5, 400), item.base_uom, price)
+        OrderLine(
+            history.ledger.item(item.item_number),
+            stream.log_uniform(5, 400),
+            item.base_uom,
+            price,
+            closed_for_receiving=status == "closed",
+        )
         for item, price in chosen
     ]
     return history.ledger.add_purchase_order(
@@ -849,22 +920,34 @@ def _add_order(history: HistoryContext, stream: Stream, ordered_on: date, status
         history.numbers.draw(PO_NUMBER, stream, po_number),
         ordered_on=ordered_on,
         status=status,
-        contract_reference=history.plan.party.agreement_number if stream.chance(1, 2) else None,
+        contract_reference=history.plan.party.agreement_number,
         lines=lines,
     )
 
 
 def _receive(
-    history: HistoryContext, stream: Stream, order: PurchaseOrderRecord, received_on: date, quantities: dict[str, int]
+    history: HistoryContext,
+    stream: Stream,
+    order: PurchaseOrderRecord,
+    received_on: date,
+    quantities: dict[str, int],
+    *,
+    completes: bool = False,
 ) -> GoodsReceiptRecord:
-    """A receipt of the given quantity per order line, and the delivered shipment that mirrors it."""
+    """A receipt of the given quantity per order line, and the delivered shipment that mirrors it.
+
+    completes flags the delivery note as delivered in full: it is the delivery
+    that completes the order.
+    """
     note = history.numbers.draw(DELIVERY_NOTE_NUMBER, stream, delivery_note_number)
     lines = [
         ReceivedLine(line, quantities[line.po_line_id], line.uom)
         for line in order.lines
         if quantities[line.po_line_id] > 0
     ]
-    receipt = history.ledger.add_goods_receipt(order, received_on=received_on, delivery_note_number=note, lines=lines)
+    receipt = history.ledger.add_goods_receipt(
+        order, received_on=received_on, delivery_note_number=note, lines=lines, delivered_in_full=completes
+    )
     shipped_on = received_on - timedelta(days=stream.randint(1, 4))
     history.vendor_side.add_shipment(
         history.profile.vendor_code,
@@ -895,9 +978,12 @@ def _split(stream: Stream, order: PurchaseOrderRecord) -> list[dict[str, int]]:
 
 def _receive_invoice_and_pay(history: HistoryContext, stream: Stream, order: PurchaseOrderRecord) -> None:
     received_on = order.order.ordered_on
-    for part, quantities in enumerate(_split(stream, order)):
+    parts = _split(stream, order)
+    for part, quantities in enumerate(parts):
         received_on += timedelta(days=stream.randint(5, 20))
-        receipt = _receive(history, stream.child(f"receipt/{part}"), order, received_on, quantities)
+        receipt = _receive(
+            history, stream.child(f"receipt/{part}"), order, received_on, quantities, completes=part == len(parts) - 1
+        )
         _invoice_and_pay(history, stream.child(f"invoice/{part}"), order, receipt)
 
 
@@ -950,6 +1036,7 @@ def _invoice_and_pay(
         posted_on=invoice_date + timedelta(days=stream.randint(1, 4)),
     )
     header = invoice.invoice
+    history.vendor_side.bill_shipment(code, receipt.receipt.delivery_note_number, header.vendor_invoice_number)
     paid_on = history.constants.next_payment_run(header.due_date)
     account = history.ledger.account_on(history.vendor, paid_on)
     history.ledger.add_payment(
@@ -967,7 +1054,7 @@ def _invoice_and_pay(
 
 
 def _deliver_in_part(history: HistoryContext, stream: Stream, order: PurchaseOrderRecord) -> None:
-    """An open order: part received, the rest in transit, backordered or not yet shipped."""
+    """An open order: part received, the rest an open scheduled delivery, part of it maybe in transit."""
     calendar, code = history.calendar, history.profile.vendor_code
     received = {line.po_line_id: 0 for line in order.lines}
     if stream.chance(1, 2):
@@ -981,15 +1068,13 @@ def _deliver_in_part(history: HistoryContext, stream: Stream, order: PurchaseOrd
     in_transit = []
     for line in order.lines:
         remaining = line.quantity - received[line.po_line_id]
-        part, item_number = parts[line.item_id]
-        outcome = stream.weighted_choice(["in_transit", "backorder", "pending"], [2, 1, 1])
-        if outcome == "in_transit":
+        scheduled_on = _day_between(
+            stream, calendar.tasks_start + timedelta(days=5), calendar.tasks_start + timedelta(days=45)
+        )
+        history.ledger.add_scheduled_delivery(line, quantity=remaining, scheduled_on=scheduled_on, status="open")
+        if stream.chance(1, 2):
+            part, item_number = parts[line.item_id]
             in_transit.append(ShippedLine(part, item_number, remaining, line.uom, None, "in_transit"))
-        elif outcome == "backorder":
-            expected = _day_between(
-                stream, calendar.tasks_start + timedelta(days=5), calendar.tasks_start + timedelta(days=45)
-            )
-            history.vendor_side.add_backorder(code, order.order.po_number, part, remaining, line.uom, expected)
     if in_transit:
         note = history.numbers.draw(DELIVERY_NOTE_NUMBER, stream, delivery_note_number)
         shipped_on = _day_between(stream, calendar.history_end - timedelta(days=10), calendar.history_end)

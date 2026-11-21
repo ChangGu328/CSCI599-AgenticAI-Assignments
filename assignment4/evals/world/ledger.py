@@ -7,9 +7,21 @@ values (numbers already drawn, dates, quantities, prices) and derives every
 UUID from the row's natural key, so the class layer adds its task records with
 the same calls the background world uses. Beyond the schema's checks it
 refuses a line of another order, goods the vendor does not sell, a receipt
-before its order, an invoice whose arithmetic fails, a second payment of an
-invoice, and a payment to an account that was not the vendor's account of
-record on the payment date.
+before its order, a delivery line that is not positive or a return line that
+is not negative, an invoice whose arithmetic fails, a second payment of an
+invoice, a payment of an invoice that is not posted as paid, a paid invoice
+without its payment, and a payment to an account that was not the vendor's
+account of record on the payment date. The schema version 2 records (bank-
+detail change records, scheduled deliveries, receipt kinds, the delivered-in-
+full flag, lines closed for receiving, invoice status and service periods)
+have their own arguments and calls.
+
+Service items (test-set specification 3.4.3, P51; vocab.SERVICE_UNITS) are
+received only by service confirmations: a delivery whose service_period
+states the period it confirms, which counts only service items. An invoice
+line of a service item states the service period it bills, and only such a
+line states one. The builder refuses every other combination, so a service
+line in the ledger is always a line for a service item with a stated period.
 """
 
 import uuid
@@ -22,6 +34,7 @@ from evals.world.constants import WorldConstants
 from evals.world.contracts import CatalogItem
 from evals.world.ids import entity_uuid
 from evals.world.model import (
+    BankAccountChangeRecord,
     CompanySettings,
     GoodsReceipt,
     GoodsReceiptLine,
@@ -31,6 +44,7 @@ from evals.world.model import (
     PaymentHistory,
     PurchaseOrder,
     PurchaseOrderLine,
+    ScheduledDelivery,
     UnitConversion,
     Vendor,
     VendorBankAccount,
@@ -41,12 +55,13 @@ from evals.world.model import (
 
 @dataclass(frozen=True)
 class OrderLine:
-    """A purchase-order line to add: item, quantity, unit and unit price."""
+    """A purchase-order line to add: item, quantity, unit, unit price and whether it is closed for receiving."""
 
     item: Item
     quantity: int
     uom: str
     unit_price_cents: int
+    closed_for_receiving: bool = False
 
 
 @dataclass(frozen=True)
@@ -57,7 +72,7 @@ class PurchaseOrderRecord:
 
 @dataclass(frozen=True)
 class ReceivedLine:
-    """A goods-receipt line to add: the order line and the quantity counted."""
+    """A goods-receipt line to add: the order line and the quantity counted (negative on a return)."""
 
     po_line: PurchaseOrderLine
     quantity: int
@@ -83,6 +98,7 @@ class BilledLine:
     unit_price_cents: int | None = None
     po_line: PurchaseOrderLine | None = None
     delivery_note_number: str | None = None
+    service_period: tuple[date, date] | None = None
 
     @classmethod
     def goods(
@@ -94,8 +110,9 @@ class BilledLine:
         *,
         po_line: PurchaseOrderLine | None,
         delivery_note_number: str | None,
+        service_period: tuple[date, date] | None = None,
     ) -> "BilledLine":
-        """A goods line; its amount is quantity times unit price."""
+        """A goods line, or a service line when it states a service period; amount = quantity * unit price."""
         return cls(
             "goods",
             item.description,
@@ -106,6 +123,7 @@ class BilledLine:
             unit_price_cents,
             po_line,
             delivery_note_number,
+            service_period,
         )
 
     @classmethod
@@ -130,11 +148,14 @@ class LedgerBuilder:
         self.company: CompanySettings | None = None
         self._vendors: dict[str, Vendor] = {}
         self._accounts: list[VendorBankAccount] = []
+        self._change_records: list[BankAccountChangeRecord] = []
         self._items: dict[str, Item] = {}
+        self._items_by_id: dict[str, Item] = {}
         self._vendor_items: dict[tuple[str, str], VendorItem] = {}
         self._conversions: dict[tuple[str, str | None, str, str], UnitConversion] = {}
         self._orders: dict[str, PurchaseOrderRecord] = {}
         self._receipts: dict[str, GoodsReceiptRecord] = {}
+        self._scheduled: list[ScheduledDelivery] = []
         self._invoices: dict[tuple[str, str], InvoiceRecord] = {}
         self._payments: dict[str, PaymentHistory] = {}
 
@@ -149,6 +170,8 @@ class LedgerBuilder:
             individual_approval_threshold_cents=constants.individual_approval_threshold_cents,
             price_tolerance_basis_points=constants.price_tolerance_basis_points,
             price_tolerance_cap_cents=constants.price_tolerance_cap_cents,
+            duplicate_window_days=constants.duplicate_window_days,
+            payment_run_weekday=constants.payment_run_weekday,
         )
         return self.company
 
@@ -195,6 +218,34 @@ class LedgerBuilder:
         self._accounts.append(account)
         return account
 
+    def add_change_record(
+        self,
+        vendor: Vendor,
+        bank_name: str,
+        routing_number: str,
+        account_number: str,
+        *,
+        status: str,
+        effective_on: date,
+        received_on: date,
+    ) -> BankAccountChangeRecord:
+        """A bank-detail change record of a vendor: the account it names and how far it has come."""
+        path = f"erp.bank_account_change_records/{vendor.vendor_code}/{routing_number}/{account_number}/{effective_on}"
+        record = BankAccountChangeRecord(
+            change_record_id=self._uuid(path),
+            vendor_id=vendor.vendor_id,
+            bank_name=bank_name,
+            routing_number=routing_number,
+            account_number=account_number,
+            status=status,
+            effective_on=effective_on,
+            received_on=received_on,
+        )
+        if any(existing.change_record_id == record.change_record_id for existing in self._change_records):
+            raise ValueError(f"{vendor.vendor_code} already has this change record")
+        self._change_records.append(record)
+        return record
+
     def account_on(self, vendor: Vendor, day: date) -> VendorBankAccount:
         """The vendor's account of record on a day."""
         found = [
@@ -216,6 +267,7 @@ class LedgerBuilder:
             catalog_item.product_group,
         )
         self._items[number] = item
+        self._items_by_id[item.item_id] = item
         return item
 
     def item(self, item_number: str) -> Item:
@@ -283,6 +335,7 @@ class LedgerBuilder:
                     line.quantity,
                     line.uom,
                     line.unit_price_cents,
+                    line.closed_for_receiving,
                 )
             )
         record = PurchaseOrderRecord(order, tuple(rows))
@@ -296,8 +349,17 @@ class LedgerBuilder:
         received_on: date,
         delivery_note_number: str,
         lines: Sequence[ReceivedLine],
+        receipt_kind: str = "delivery",
+        delivered_in_full: bool = False,
+        service_period: tuple[date, date] | None = None,
     ) -> GoodsReceiptRecord:
-        """A goods receipt with its delivery-note number, unique across the world."""
+        """A goods receipt with its delivery-note number, unique across the world.
+
+        A delivery counts positive quantities and may be flagged as delivered
+        in full; a return counts negative quantities. A service confirmation
+        is a delivery with a service_period (start, end): it counts service
+        items only, and a service item is received by no other receipt.
+        """
         if delivery_note_number in self._receipts:
             raise ValueError(f"delivery note {delivery_note_number} is already received")
         if received_on < order.order.ordered_on:
@@ -305,8 +367,26 @@ class LedgerBuilder:
         po_lines = [line.po_line for line in lines]
         if not lines or len(set(po_lines)) != len(po_lines) or not set(po_lines) <= set(order.lines):
             raise ValueError("a receipt counts lines of its own order, each at most once")
+        sign = 1 if receipt_kind == "delivery" else -1
+        if any(line.quantity * sign <= 0 for line in lines):
+            raise ValueError("a delivery counts positive quantities and a return negative ones")
+        services = [self._items_by_id[line.po_line.item_id].is_service for line in lines]
+        if service_period is not None and (receipt_kind != "delivery" or not all(services)):
+            raise ValueError("a service confirmation is a delivery that counts service items only")
+        if service_period is None and any(services):
+            raise ValueError("a service item is received only by a service confirmation that states its period")
+        start, end = (None, None) if service_period is None else service_period
         receipt_id = self._uuid(f"erp.goods_receipts/{delivery_note_number}")
-        receipt = GoodsReceipt(receipt_id, order.order.po_id, received_on, delivery_note_number)
+        receipt = GoodsReceipt(
+            receipt_id,
+            order.order.po_id,
+            received_on,
+            delivery_note_number,
+            receipt_kind,
+            delivered_in_full,
+            service_period_start=start,
+            service_period_end=end,
+        )
         rows = tuple(
             GoodsReceiptLine(
                 self._uuid(f"erp.goods_receipt_lines/{delivery_note_number}/{line.po_line.line_no}"),
@@ -321,6 +401,24 @@ class LedgerBuilder:
         self._receipts[delivery_note_number] = record
         return record
 
+    def add_scheduled_delivery(
+        self, po_line: PurchaseOrderLine, *, quantity: int, scheduled_on: date, status: str
+    ) -> ScheduledDelivery:
+        """A delivery still expected (open) or no longer expected (closed) against an order line."""
+        if not any(po_line in record.lines for record in self._orders.values()):
+            raise ValueError("a scheduled delivery belongs to a known order line")
+        row = ScheduledDelivery(
+            self._uuid(f"erp.scheduled_deliveries/{po_line.po_line_id}/{scheduled_on}"),
+            po_line.po_line_id,
+            quantity,
+            scheduled_on,
+            status,
+        )
+        if any(existing.scheduled_delivery_id == row.scheduled_delivery_id for existing in self._scheduled):
+            raise ValueError("an order line has one scheduled delivery per date")
+        self._scheduled.append(row)
+        return row
+
     def add_invoice(
         self,
         vendor: Vendor,
@@ -332,8 +430,9 @@ class LedgerBuilder:
         lines: Sequence[BilledLine],
         discount_cents: int,
         posted_on: date,
+        status: str = "paid",
     ) -> InvoiceRecord:
-        """A posted (historical) invoice; subtotal and total follow from its lines."""
+        """A posted (historical) invoice, paid or queued for the payment run; totals follow from its lines."""
         key = (vendor.vendor_id, vendor_invoice_number)
         if key in self._invoices:
             raise ValueError(f"{vendor.vendor_code} invoice {vendor_invoice_number} already exists")
@@ -350,6 +449,8 @@ class LedgerBuilder:
         for line_no, line in enumerate(lines, start=1):
             if line.po_line is not None and line.po_line not in vendor_lines:
                 raise ValueError("an invoice line refers to an order line of its own vendor")
+            if line.item is not None and line.item.is_service != (line.service_period is not None):
+                raise ValueError("a line of a service item states its service period, and only such a line does")
             rows.append(
                 InvoiceLine(
                     invoice_line_id=self._uuid(
@@ -366,6 +467,8 @@ class LedgerBuilder:
                     uom=line.uom,
                     unit_price_cents=line.unit_price_cents,
                     amount_cents=line.amount_cents,
+                    service_period_start=None if line.service_period is None else line.service_period[0],
+                    service_period_end=None if line.service_period is None else line.service_period[1],
                 )
             )
         subtotal = sum(line.amount_cents for line in lines)
@@ -381,6 +484,7 @@ class LedgerBuilder:
             discount_cents=discount_cents,
             total_cents=subtotal - discount_cents,
             posted_on=posted_on,
+            status=status,
         )
         record = InvoiceRecord(invoice, tuple(rows))
         self._invoices[key] = record
@@ -399,6 +503,8 @@ class LedgerBuilder:
         header = invoice.invoice
         if header.invoice_id in self._payments:
             raise ValueError(f"invoice {header.vendor_invoice_number} is already paid")
+        if header.status != "paid":
+            raise ValueError(f"invoice {header.vendor_invoice_number} is not posted as paid")
         if account.vendor_id != header.vendor_id or not account.valid_on(paid_on):
             raise ValueError("a payment goes to the vendor's account of record on the payment date")
         if paid_on < header.invoice_date or amount_cents + discount_cents > header.total_cents:
@@ -417,15 +523,21 @@ class LedgerBuilder:
         return payment
 
     def rows(self) -> list[WorldRow]:
-        """Every erp row collected so far."""
+        """Every erp row collected so far; a paid invoice must have its payment."""
         if self.company is None:
             raise ValueError("the company settings are not set")
-        rows: list[WorldRow] = [self.company, *self._vendors.values(), *self._accounts, *self._items.values()]
-        rows += [*self._vendor_items.values(), *self._conversions.values()]
+        for record in self._invoices.values():
+            if (record.invoice.status == "paid") != (record.invoice.invoice_id in self._payments):
+                raise ValueError(
+                    f"invoice {record.invoice.vendor_invoice_number} is paid exactly when it has a payment"
+                )
+        rows: list[WorldRow] = [self.company, *self._vendors.values(), *self._accounts, *self._change_records]
+        rows += [*self._items.values(), *self._vendor_items.values(), *self._conversions.values()]
         for order in self._orders.values():
             rows += [order.order, *order.lines]
         for receipt in self._receipts.values():
             rows += [receipt.receipt, *receipt.lines]
+        rows += self._scheduled
         for invoice in self._invoices.values():
             rows += [invoice.invoice, *invoice.lines]
         rows += self._payments.values()

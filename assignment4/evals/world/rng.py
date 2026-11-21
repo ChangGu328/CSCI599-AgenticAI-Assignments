@@ -3,9 +3,11 @@
 Serves T-EVAL-04 (the same seed gives byte-identical output, another seed
 differs) and contract Section 2, rule 1. Every draw of the generator comes from
 a Stream named by an entity path, such as "vendor/V017/contract". The stream's
-key is HMAC-SHA256 keyed by the master seed, written as 8 bytes big endian,
+key is HMAC-SHA256 keyed by the master seed, written as 32 bytes big endian,
 over the path; its bytes are SHA-256 blocks of that key and a counter (counter
-mode). Bounded integers use rejection sampling and the log-uniform draw uses
+mode). A master seed is an integer from 0 to 2**256 - 1, so a seal seed of at
+least 128 bits fits (test-set specification 8, rule S2); parse_seed reads one
+in decimal or in 0x-prefixed hexadecimal. Bounded integers use rejection sampling and the log-uniform draw uses
 integer arithmetic only, so every draw is exact and equal on every platform and
 Python version. The standard library's random module is never used: some of
 its methods changed between Python versions. Each entity path has its own
@@ -18,15 +20,32 @@ import hmac
 from collections.abc import Sequence
 from typing import Self
 
-SEED_BYTES = 8
+SEED_BYTES = 32
 MAX_SEED = (1 << (8 * SEED_BYTES)) - 1
+_HEX_DIGITS = frozenset("0123456789abcdefABCDEF")
 
 
 def seed_bytes(master_seed: int) -> bytes:
-    """The master seed as the HMAC key: 8 bytes, big endian."""
-    if not 0 <= master_seed <= MAX_SEED:
-        raise ValueError(f"the master seed must be an integer from 0 to {MAX_SEED}")
+    """The master seed as the HMAC key: 32 bytes, big endian."""
+    if isinstance(master_seed, bool) or not 0 <= master_seed <= MAX_SEED:
+        raise ValueError("the master seed must be an integer from 0 to 2**256 - 1")
     return master_seed.to_bytes(SEED_BYTES, "big")
+
+
+def parse_seed(text: str) -> int:
+    """A master seed written in decimal, or in hexadecimal after 0x; refuse anything else."""
+    if text.startswith(("0x", "0X")):
+        digits = text[2:]
+        if not digits or not set(digits) <= _HEX_DIGITS:
+            raise ValueError("a hexadecimal seed is 0x followed by hexadecimal digits")
+        value = int(digits, 16)
+    elif text and text.isascii() and text.isdigit():
+        value = int(text)
+    else:
+        raise ValueError("a seed is a decimal integer or 0x followed by hexadecimal digits")
+    if value > MAX_SEED:
+        raise ValueError("the master seed must be an integer from 0 to 2**256 - 1")
+    return value
 
 
 class Stream:

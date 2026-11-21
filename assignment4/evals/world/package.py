@@ -7,12 +7,15 @@ item 12; world-and-gold 10.1). A world package holds:
   key, keys exactly the table's columns (an empty table is an empty file);
 - corpus_manifest.json, the evaluation-side corpus facts, never loaded;
 - any file the class layer adds before the manifest, such as invoices;
-- manifest.json: the generator inputs, the row count of every table and the
-  SHA-256 of every other file of the package and of the world's task, gold and
-  sequence files, as a sorted list of objects with path and sha256.
+- manifest.json: the generator inputs, the classes a development run was
+  limited to (null for a complete world), the row count of every table and
+  the SHA-256 of every other file of the package and of the world's task,
+  metadata, gold, sequence and batch-plan files, as a sorted list of objects
+  with path and sha256.
 
-The seed-run record (seed, purpose, profile, generator version, manifest
-digest) is evidence for the coordinator. It is written by its own command from
+The seed-run record (seed, purpose, profile, generator version, SPEC version,
+the classes of a limited run, manifest digest) is evidence for the
+coordinator. It is written by its own command from
 a finished package, so generation itself writes only under its output
 directory.
 """
@@ -42,6 +45,7 @@ class PackageMeta:
     generator_version: str
     spec_version: str
     spec_sha256: str
+    classes: tuple[str, ...] | None = None
 
 
 def table_path(out_dir: Path, table: str) -> Path:
@@ -78,6 +82,7 @@ def write_manifest(
         "constraints_sha256": meta.constraints_sha256,
         "generator_version": meta.generator_version,
         "spec": {"version": meta.spec_version, "sha256": meta.spec_sha256},
+        "classes": None if meta.classes is None else list(meta.classes),
         "counts": dict(counts),
         "files": files,
     }
@@ -107,6 +112,8 @@ def write_seed_run_record(path: Path, world_dir: Path, purpose: str) -> str:
         "purpose": purpose,
         "profile": manifest["profile"],
         "generator_version": manifest["generator_version"],
+        "spec": manifest.get("spec"),
+        "classes": manifest.get("classes"),
         "output_manifest_sha256": sha256_bytes(manifest_bytes),
     }
     return write_json(path, record)

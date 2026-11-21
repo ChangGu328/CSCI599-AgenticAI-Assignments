@@ -1,4 +1,4 @@
-"""Synthetic names: vendors, banks, product groups and item descriptions.
+"""Synthetic names: vendors, banks, product groups, item descriptions and service items.
 
 Serves the assignment's synthetic-data rule (no real company, person, email
 address or phone number; ASCII only) and test-set specification rule D2 (a
@@ -247,6 +247,26 @@ PRODUCT_GROUPS = (
 )
 
 
+# Service items (test-set specification 3.4.3, P51): recurring services billed
+# by the month of service (unit MO, vocab.SERVICE_UNITS), in a product group
+# of their own that no goods group, tier table or pack size shares.
+SERVICE_GROUP = "Services"
+SERVICE_UOM = "MO"
+SERVICE_KINDS = (
+    "Preventive maintenance service",
+    "Calibration service",
+    "Equipment rental",
+    "Inventory management service",
+    "Dispenser maintenance service",
+    "Waste collection service",
+    "On-site support service",
+    "Stock replenishment service",
+    "Instrument inspection service",
+    "Cylinder rental",
+)
+SERVICE_PLANS = ("standard", "extended", "priority", "basic", "site", "premium")
+
+
 def product_group(name: str) -> ProductGroup:
     """The product group with this name."""
     for group in PRODUCT_GROUPS:
@@ -288,5 +308,14 @@ def draw_item_description(group: ProductGroup, stream: Stream, registry: Identif
     def make(source: Stream) -> str:
         kind = source.choice(group.kinds)
         return f"{kind.name} {source.choice(kind.sizes)} {source.choice(group.grades)}"
+
+    return registry.draw(ITEM_DESCRIPTION, stream, make)
+
+
+def draw_service_description(stream: Stream, registry: IdentifierRegistry) -> str:
+    """A service item description, such as "Calibration service, priority plan, per month", unique in this world."""
+
+    def make(source: Stream) -> str:
+        return f"{source.choice(SERVICE_KINDS)}, {source.choice(SERVICE_PLANS)} plan, per month"
 
     return registry.draw(ITEM_DESCRIPTION, stream, make)

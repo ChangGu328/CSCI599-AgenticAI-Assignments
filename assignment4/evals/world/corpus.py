@@ -4,6 +4,10 @@ Serves T-RAG-12 (the registry records documents, not clause scope), T-EVAL-04
 (corpus and registry agree with gold), T-GATE-14 (cross-vendor near-duplicates
 under a stored rule and threshold) and contract Section 6.1 (corpus manifest).
 
+- Every document has a registry document number: a master agreement's is its
+  agreement number, the base contract number that purchase orders and
+  invoices print (test-set specification 4.6); every other document's is
+  drawn from its own stream.
 - A document is canonical ASCII text: its title, then each section as
   "<number> <heading>", a line feed and its body; sections are separated by a
   blank line and the text ends with one line feed. Its version hash is the
@@ -12,11 +16,15 @@ under a stored rule and threshold) and contract Section 6.1 (corpus manifest).
   CHUNK_LIMIT characters, a longer line after a sentence end or a space. A chunk
   keeps its character offsets into the body, so a quoted span can be checked
   verbatim against it.
-- The registry follows contract Section 5: effective_from is inclusive and
-  effective_to exclusive; a superseded document stops governing on its
-  successor's effective_from (and its effective_to is that date); a document
-  that is not countersigned never governs and supersedes nothing; a decoy has
-  no registry row.
+- The registry follows contract Section 5 and test-set specification 3.4.3
+  (P48): effective_from is inclusive and effective_to exclusive;
+  an amendment that restates a schedule in full is recorded as its successor
+  (superseded_by), countersigned or not; a document is superseded on a date
+  only when a document that governs on that date supersedes it through the
+  chain of superseded_by entries, so a registered successor that does not
+  govern supersedes nothing; a document's effective_to is the effective_from
+  of the first countersigned document of its chain; a decoy has no registry
+  row. Every chain ends and names no document twice.
 - The resolver answers which documents of a vendor govern on a date, which
   section states a term in force on a date (between documents in force, the
   later effective_from wins, as the payables policy states), and which section
@@ -47,7 +55,7 @@ from evals.world.contracts import (
     Term,
     TermValue,
 )
-from evals.world.ids import entity_uuid
+from evals.world.ids import DOCUMENT_NUMBER, IdentifierRegistry, document_number, entity_uuid
 from evals.world.model import Chunk, Document, RegistryEntry, Section, WorldRow
 from evals.world.rng import Stream
 from evals.world.wording import (
@@ -159,6 +167,7 @@ class NearDuplicatePair:
 class _Pending:
     kind: str
     label: str
+    document_number: str
     title: str
     vendor_code: str | None
     vendor_id: str | None
@@ -249,6 +258,7 @@ class CorpusBuilder:
     def __init__(self, namespace: uuid.UUID, constants: WorldConstants) -> None:
         self._namespace = namespace
         self._constants = constants
+        self._numbers = IdentifierRegistry()
         self._pending: list[_Pending] = []
         self._plans: dict[str, ContractPlan] = {}
         self._supersessions: list[tuple[str, str, str]] = []
@@ -259,9 +269,17 @@ class CorpusBuilder:
             raise ValueError("a world has one payables policy")
         company = self._constants.company_name
         sections = policy_sections(self._constants, stream)
+        number = self._numbers.draw(DOCUMENT_NUMBER, stream.child("document-number"), document_number)
         self._pending.append(
             _Pending(
-                "payables_policy", POLICY_LABEL, policy_title(company), None, None, sections, (True, effective_from)
+                "payables_policy",
+                POLICY_LABEL,
+                number,
+                policy_title(company),
+                None,
+                None,
+                sections,
+                (True, effective_from),
             )
         )
 
@@ -281,8 +299,12 @@ class CorpusBuilder:
             registration: tuple[bool, date] | None = None,
             decoy_rows: tuple[PriceRow, ...] = (),
         ) -> None:
+            if kind == "master_agreement":
+                number = self._numbers.claim(DOCUMENT_NUMBER, party.agreement_number)
+            else:
+                number = self._numbers.draw(DOCUMENT_NUMBER, stream.child(f"document-number/{label}"), document_number)
             pending = _Pending(
-                kind, label, title, party.vendor_code, party.vendor_id, sections, registration, decoy_rows
+                kind, label, number, title, party.vendor_code, party.vendor_id, sections, registration, decoy_rows
             )
             self._pending.append(pending)
 
@@ -330,14 +352,13 @@ class CorpusBuilder:
         self._record_supersessions(plan)
 
     def _record_supersessions(self, plan: ContractPlan) -> None:
-        """Chain each schedule through the countersigned amendments that replace it in full."""
+        """Chain each schedule through the registered amendments that restate it in full, by effective date."""
         for schedule in plan.schedules:
             replacements = sorted(
                 (
                     amendment
                     for amendment in plan.amendments
-                    if amendment.countersigned
-                    and any(
+                    if any(
                         isinstance(change, ScheduleReplacement) and change.schedule_letter == schedule.letter
                         for change in amendment.changes
                     )
@@ -419,6 +440,7 @@ class CorpusBuilder:
             vendor_id=pending.vendor_id,
             doc_kind=pending.kind,
             label=pending.label,
+            document_number=pending.document_number,
             title=pending.title,
             version_hash=sha256_bytes(text.encode("ascii")),
             full_text=text,
@@ -436,9 +458,18 @@ class CorpusBuilder:
             successors[earlier] = later
         registry = {}
         for document_id, (countersigned, effective_from) in registrations.items():
-            successor = successors.get(document_id)
-            effective_to = None if successor is None else registrations[successor][1]
-            registry[document_id] = RegistryEntry(document_id, countersigned, effective_from, effective_to, successor)
+            chain: list[str] = []
+            current = successors.get(document_id)
+            while current is not None:
+                if current in chain or current == document_id:
+                    raise ValueError("a chain of superseded-by entries names a document twice")
+                chain.append(current)
+                current = successors.get(current)
+            signed = [successor for successor in chain if registrations[successor][0]]
+            effective_to = registrations[signed[0]][1] if signed else None
+            registry[document_id] = RegistryEntry(
+                document_id, countersigned, effective_from, effective_to, successors.get(document_id)
+            )
         return registry
 
 
@@ -539,17 +570,22 @@ class Corpus:
     # Registry semantics ---------------------------------------------------------
 
     def governs(self, document_id: str, day: date) -> bool:
-        """True when the document is registered, countersigned, in force and not superseded on day."""
+        """True when the document is registered, countersigned, effective on day and not superseded on day."""
         entry = self.registry.get(document_id)
         if entry is None or not entry.countersigned or day < entry.effective_from:
             return False
         if entry.effective_to is not None and day >= entry.effective_to:
             return False
-        if entry.superseded_by is not None:
-            successor = self.registry[entry.superseded_by]
-            if successor.countersigned and successor.effective_from <= day:
-                return False
-        return True
+        return not self.superseded(document_id, day)
+
+    def superseded(self, document_id: str, day: date) -> bool:
+        """True when a document that governs on day supersedes this one through the superseded-by chain."""
+        successor = self.registry[document_id].superseded_by
+        while successor is not None:
+            if self.governs(successor, day):
+                return True
+            successor = self.registry[successor].superseded_by
+        return False
 
     def governing_documents(self, vendor_code: str | None, day: date) -> tuple[Document, ...]:
         """The documents of a vendor (or, with None, the company) that govern on day."""
@@ -589,14 +625,20 @@ class Corpus:
         return self._latest((statement for statement in statements if statement.family == reference.family), day)
 
     def reference_document(self, reference: TypedReference, day: date) -> Document | None:
-        """The registry-level target on day: the base document, followed along superseded_by."""
-        current = reference.base_document_id
-        while (successor := self.registry[current].superseded_by) is not None:
-            entry = self.registry[successor]
-            if not (entry.countersigned and entry.effective_from <= day):
-                break
-            current = successor
-        return self._documents[current] if self.governs(current, day) else None
+        """The registry-level target on day: the document of the base's superseded-by chain that governs then."""
+        current: str | None = reference.base_document_id
+        while current is not None:
+            if self.governs(current, day):
+                return self._documents[current]
+            current = self.registry[current].superseded_by
+        return None
+
+    def terms_of(self, section: Section) -> tuple[Term, ...]:
+        """The terms a section states (the generator's record of its text)."""
+        for candidate, draft in self._drafts[section.document_id]:
+            if candidate == section:
+                return tuple(term for term, _ in draft.terms)
+        raise KeyError(f"no section {section.section_id}")
 
     def sections_tagged(self, group: str, vendor_code: str | None) -> tuple[Section, ...]:
         """The reference search of a need group: tagged sections of a vendor's documents, decoys included."""
@@ -683,14 +725,14 @@ class Corpus:
     def _name_words(self, company_name: str) -> frozenset[str]:
         """The words masked as names: company and vendor names, and part-number prefixes."""
         names = [company_name, *(plan.party.vendor_name for plan in self._plans.values())]
-        prefixes = [item.vendor_part_number.split("-")[0] for plan in self._plans.values() for item in plan.catalog]
+        prefixes = [item.vendor_part_number.split("-")[0] for plan in self._plans.values() for item in plan.items]
         return frozenset(token for name in [*names, *prefixes] for token in _TOKEN.findall(name.lower()))
 
     def _collect_tags(self) -> dict[str, tuple[str, ...]]:
         tags: dict[str, tuple[str, ...]] = {}
         for document in self.documents:
             vendor_code = self._vendor_codes[document.document_id]
-            catalog = self._plans[vendor_code].catalog if vendor_code is not None else ()
+            catalog = self._plans[vendor_code].items if vendor_code is not None else ()
             patterns = [
                 (
                     item.item_number,

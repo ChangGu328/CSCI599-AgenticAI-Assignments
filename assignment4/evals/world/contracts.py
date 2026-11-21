@@ -42,7 +42,12 @@ def _check(condition: bool, message: str) -> None:
 
 @dataclass(frozen=True)
 class CatalogItem:
-    """An item a vendor sells: the buyer's item number and the vendor's part number."""
+    """An item a vendor sells: the buyer's item number and the vendor's part number.
+
+    An item whose base unit is a service unit (vocab.SERVICE_UNITS) is a
+    service item, billed on service lines that state a service period (test-
+    set specification 3.4.3, P51); every other item is goods.
+    """
 
     item_number: str
     description: str
@@ -52,6 +57,11 @@ class CatalogItem:
 
     def __post_init__(self) -> None:
         _check(self.base_uom in vocab.BASE_UNITS, f"{self.base_uom} is not a base unit")
+
+    @property
+    def is_service(self) -> bool:
+        """True for a service item: its base unit is a service unit."""
+        return self.base_uom in vocab.SERVICE_UNITS
 
 
 @dataclass(frozen=True)
@@ -373,7 +383,13 @@ def _same_row_kind(original: ScheduleRow, replacement: ScheduleRow) -> bool:
 
 @dataclass(frozen=True)
 class ContractPlan:
-    """Every document and term of one vendor's contract."""
+    """Every document and term of one vendor's contract.
+
+    catalog holds the vendor's goods and services its service items (test-set
+    specification 3.4.3, P51). Both are priced by schedule rows; tier tables,
+    pack sizes and decoys concern goods only, so a class module that iterates
+    the catalog never meets a service item by accident.
+    """
 
     party: ContractParty
     catalog: tuple[CatalogItem, ...]
@@ -381,17 +397,20 @@ class ContractPlan:
     schedules: tuple[SchedulePlan, ...]
     amendments: tuple[AmendmentPlan, ...] = ()
     decoys: tuple[DecoyPlan, ...] = ()
+    services: tuple[CatalogItem, ...] = ()
 
     def __post_init__(self) -> None:
-        numbers = [item.item_number for item in self.catalog]
-        _check(bool(numbers) and len(set(numbers)) == len(numbers), "catalog item numbers are unique")
+        numbers = [item.item_number for item in self.items]
+        _check(bool(self.catalog) and len(set(numbers)) == len(numbers), "catalog item numbers are unique")
+        _check(not any(item.is_service for item in self.catalog), "the catalog holds goods, not service items")
+        _check(all(item.is_service for item in self.services), "the services are service items")
         letters = [schedule.letter for schedule in self.schedules]
         _check(bool(letters) and len(set(letters)) == len(letters), "schedule letters are unique")
         if self.agreement.pricing_phrase == "in_force_under_section":
             _check(len(self.schedules) == 1, "'the schedule in force under Section 4' needs exactly one schedule")
         priced = [row.item for schedule in self.schedules for row in schedule.rows if isinstance(row, PriceRow)]
-        exactly_once = len(priced) == len(self.catalog) and set(priced) == set(self.catalog)
-        _check(exactly_once, "each catalog item has exactly one price row")
+        exactly_once = len(priced) == len(self.items) and set(priced) == set(self.items)
+        _check(exactly_once, "each catalog item and service item has exactly one price row")
         for schedule in self.schedules:
             _check(schedule.effective_from >= self.agreement.effective_from, "a schedule starts with the agreement")
         tables = [*self.agreement.tier_tables]
@@ -400,8 +419,14 @@ class ContractPlan:
             covered = self.covered_items(table)
             _check(bool(covered), f"tier table for {table.scope} covers no catalog item")
             _check(all(item.base_uom == table.uom for item in covered), "a tier table uses its items' unit")
+            _check(not any(table.covers(item) for item in self.services), "a tier table prices no service item")
         self._check_amendments()
         self._check_decoys()
+
+    @property
+    def items(self) -> tuple[CatalogItem, ...]:
+        """Every item the contract prices: the goods of the catalog, then the service items."""
+        return (*self.catalog, *self.services)
 
     def _check_amendments(self) -> None:
         numbers = [amendment.number for amendment in self.amendments]

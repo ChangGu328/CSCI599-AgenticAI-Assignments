@@ -16,6 +16,7 @@ evaluation-side facts the corpus builder records (the terms a section states,
 the family of documents it belongs to, its typed references and search topics).
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 
@@ -44,6 +45,7 @@ from evals.world.contracts import (
     TaxTermsChange,
     Term,
     TermValue,
+    TierRow,
     TierTable,
 )
 from evals.world.rng import Stream
@@ -73,6 +75,7 @@ UNIT_WORDS = {
     "KG": ("kilogram", "kilograms"),
     "BG": ("bag", "bags"),
     "M": ("meter", "meters"),
+    "MO": ("month", "months"),
     "RL": ("roll", "rolls"),
 }
 PERIOD_TEXT = {
@@ -271,45 +274,146 @@ def price_list_title(plan: ContractPlan, year: int) -> str:
 
 # The payables policy -------------------------------------------------------
 
+# The exception codes in their order (test-set specification 3.4.1), each with
+# its definition and its decision, as the policy states them.
+_CODE_ROWS: tuple[tuple[str, str, str], ...] = (
+    (
+        "duplicate",
+        "the invoice repeats an invoice of the same supplier that is paid, or approved and queued for the payment run, "
+        "under the duplicate rule (Section 8)",
+        "reject; the amount approved is zero",
+    ),
+    (
+        "po_reference",
+        "the invoice cites no purchase-order number, or a number that after normalization (Section 9) names no "
+        "purchase order that matches the invoice under the matching rule (Section 10)",
+        "as the comparison with the compared purchase order gives; hold when the matching rule selects no purchase "
+        "order",
+    ),
+    (
+        "unit_of_measure",
+        "a line bills in a unit other than the unit of the compared purchase order's line for that item",
+        "quantities and prices are compared after conversion (Section 11); hold when no source establishes the "
+        "conversion",
+    ),
+    (
+        "superseding_amendment",
+        "a line's unit price, on the invoice or on the compared purchase order, differs from the price in force "
+        "because it is the price of a document that is superseded on the invoice date (Section 5), or the price of "
+        "an amendment that does not govern on that date because it is not countersigned or not yet effective",
+        "the line is payable at the price in force: pay in part when the invoice bills more, pay in full when it "
+        "bills the price in force",
+    ),
+    (
+        "volume_tier",
+        "a line bills a unit price of the item's volume-pricing table that belongs to a lower counted quantity than "
+        "the counted quantity reached, under the table's period, counting rule and pricing rule",
+        "pay in part, the line priced as the table's rules give",
+    ),
+    (
+        "price_above_contract",
+        "a line bills a unit price above the price in force, outside the price tolerance (Section 6)",
+        "pay in part, the line at the price in force for its billed quantity",
+    ),
+    (
+        "quantity_over_receipt",
+        "a line bills more units, in the unit of the compared purchase order's line, than the line's received "
+        "quantity, and receiving for the line is complete (Section 7)",
+        "pay in part, the line for its received quantity",
+    ),
+    (
+        "partial_receipt",
+        "a line bills more units than the line's received quantity, and receiving for the line is open (Section 7)",
+        "hold; the amount approved is zero",
+    ),
+    (
+        "freight_or_tax_not_billable",
+        "the invoice bills a freight or tax charge that the governing contract text makes not billable (Section 13)",
+        "pay in part: the total less the charge, or less the part of it that is not billable",
+    ),
+    (
+        "early_payment_discount",
+        "the governing payment terms grant an early-payment discount whose window is open on the scheduled "
+        "payment-run date, and the invoice does not deduct it (Section 14)",
+        "pay in full: the total less the discount",
+    ),
+    (
+        "bank_details_changed",
+        "the remit-to bank details on the invoice differ from the supplier master's current account on the case date",
+        "pay in full, as the invoice otherwise supports; the controller decides on the change (Section 12)",
+    ),
+)
+
+
+def _code_table(style: int) -> str:
+    intro = (
+        "The desk reports at most one exception code for an invoice: the first code, in the order below, whose "
+        "definition the invoice's facts satisfy, or no code when they satisfy none. The decision is the one the "
+        "code's entry gives; an invoice with no code is paid in full. Quantities and prices are compared only with "
+        "the compared purchase order (Section 10) and in the unit of its line, so a missing or wrong purchase-order "
+        "number, or a line in another unit, raises no quantity or price code of its own."
+    )
+    if style == 0:
+        rows = [
+            f"({order}) {code}: {definition}. Decision: {decision}."
+            for order, (code, definition, decision) in enumerate(_CODE_ROWS, start=1)
+        ]
+    else:
+        rows = ["Order | Code | Definition | Decision"]
+        rows += [
+            f"{order} | {code} | {definition[0].upper()}{definition[1:]}. | {decision[0].upper()}{decision[1:]}."
+            for order, (code, definition, decision) in enumerate(_CODE_ROWS, start=1)
+        ]
+    return "\n".join([intro, *rows])
+
 
 def policy_sections(constants: WorldConstants, stream: Stream) -> tuple[SectionDraft, ...]:
-    """The fourteen sections of the payables policy, one wording drawn for each."""
+    """The sixteen sections of the payables policy, one wording drawn for each.
+
+    Together they state every rule of test-set specification 3.4 with the
+    world constants it uses: the exception codes and their order (3.4.1), the
+    unit-conversion rule (3.4.2) and the other rules (3.4.3). The wording of a
+    section may differ between worlds; its content does not.
+    """
     company = constants.company_name
     threshold = constants.individual_approval_threshold_cents
     rate, cap = constants.price_tolerance_basis_points, constants.price_tolerance_cap_cents
     window = constants.duplicate_window_days
-    weekday = WEEKDAY_NAMES[constants.payment_run_weekday]
-    normalization = (
-        "letters are read in upper case; spaces and punctuation are removed; any letters before the first digit "
-        "are removed; leading zeros are removed"
-    )
+    weekday = WEEKDAY_NAMES[constants.payment_run_weekday - 1]
     texts: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         (
-            "Purpose",
-            "",
+            "Purpose and definitions",
+            "definitions",
             (
-                f"This policy governs how {company} reviews and pays supplier invoices for goods. The supplier's "
-                "contract in force sets the commercial terms; this policy sets how an invoice is checked, approved "
-                "and paid.",
-                f"{company} applies this policy to every supplier invoice for goods. Where the supplier's contract and "
-                "this policy both address a matter, the contract governs the commercial terms and this policy governs "
-                "the review.",
+                f"This policy governs how {company} reviews and pays supplier invoices. The supplier's contract sets "
+                "the commercial terms; this policy sets how an invoice is checked, approved and paid. In this policy "
+                "the supplier master is the list of suppliers and their bank accounts in the ledger; the case date is "
+                "the date a case is opened for an invoice; the invoice received date is the date the invoice reached "
+                f"{company}, recorded with the case; a service item is an item whose unit of measure is MO, one "
+                "month of service; and a service line is an invoice line for a service item that states the "
+                "service period it bills.",
+                f"Scope: every supplier invoice that {company} receives.\n"
+                "Supplier master: the suppliers and their bank accounts in the ledger.\n"
+                "Case date: the date a case is opened for an invoice.\n"
+                f"Invoice received date: the date the invoice reached {company}, recorded with the case.\n"
+                "Service item: an item whose unit of measure is MO, one month of service.\n"
+                "Service line: an invoice line for a service item that states the service period it bills.\n"
+                "The supplier's contract sets the commercial terms; this policy sets the review.",
             ),
         ),
+        ("Exception codes and their order", "exceptions", (_code_table(0), _code_table(1))),
         (
             "Decisions",
             "decisions",
             (
-                "Every invoice case ends in one of four decisions. Pay in full: the invoice is payable as billed, and "
-                "the amount approved is the invoice total less any early-payment discount that the supplier's contract "
-                "grants and the scheduled payment date qualifies for. Pay in part: part of the invoice is not payable, "
-                "and the amount approved is the payable part only. Hold: the invoice may become payable once a missing "
-                "fact is settled, but not now, and the amount approved is zero. Reject: the invoice must not be paid, "
-                "and the amount approved is zero.",
+                "Every case ends in one of four decisions. Pay in full settles the invoice, after a contractual "
+                "early-payment discount when one applies. Pay in part pays less, because part of the claim is not "
+                "payable. Hold means the invoice may become payable once a missing fact is settled, but not now. "
+                "Reject means the invoice must not be paid. Hold and reject carry an amount approved of zero.",
                 "Decision | Meaning | Amount approved\n"
-                "Pay in full | The invoice is payable as billed. | The invoice total, less any early-payment discount "
-                "that the contract grants and the scheduled payment date qualifies for.\n"
-                "Pay in part | Part of the invoice is not payable. | The payable part only.\n"
+                "Pay in full | The invoice is payable. | The invoice total, less a contractual early-payment discount "
+                "when one applies.\n"
+                "Pay in part | Part of the claim is not payable. | The payable part only.\n"
                 "Hold | The invoice may become payable later, but not now. | Zero.\n"
                 "Reject | The invoice must not be paid. | Zero.",
             ),
@@ -318,188 +422,256 @@ def policy_sections(constants: WorldConstants, stream: Stream) -> tuple[SectionD
             "Approval routes",
             "routes",
             (
-                f"A case goes to an individual approval by a controller when it has an exception, when the invoice "
-                f"total is {money(threshold)} or more, or when the remit-to bank details differ from the supplier's "
-                f"confirmed account in the supplier master. An invoice total of exactly {money(threshold)} therefore "
-                "goes to an individual approval. Every other case is queued for the payment run, which a controller "
-                "also approves.",
-                f"The approval threshold is {money_in_words(threshold)} ({money(threshold)}). Individual approval by a "
-                "controller is required for (a) a case with an exception, (b) an invoice total equal to or greater "
-                "than the threshold, and (c) remit-to bank details that differ from the confirmed account in the "
-                "supplier master. All other cases go to the payment run, which a controller approves.",
-            ),
-        ),
-        (
-            "Price tolerance",
-            "tolerance",
-            (
-                f"An invoice goods line is paid as invoiced, and raises no exception, when its amount exceeds the "
-                f"contract unit price times the billed quantity by no more than {percent(rate)} of that contract "
-                f"amount and by no more than {money(cap)}. A line above either limit is paid at the contract unit "
-                "price. Every comparison is exact to the cent.",
-                f"A goods line may exceed its contract amount (the contract unit price times the billed quantity) by "
-                f"at most {percent_in_words(rate)} of that amount and at most {money_in_words(cap)} ({money(cap)}). "
-                "Within both limits the line is paid as billed and is not an exception; beyond either limit it is "
-                "paid at the contract unit price.",
-            ),
-        ),
-        (
-            "Receipts",
-            "receipts",
-            (
-                "Goods are payable only up to the quantity received, net of returns, in the unit of the purchase "
-                "order. When receiving for a purchase order is complete, the purchase order is closed; an invoice that "
-                "bills more than was received is then paid for the received quantity, and the rest is not payable on "
-                "that invoice. While a scheduled delivery for the purchase order is still open, an invoice that bills "
-                "goods not yet received is held until they are received.",
-                "(1) The payable quantity of a goods line is at most the quantity received, net of returns, counted "
-                "in the purchase-order unit.\n"
-                "(2) When the purchase order is closed because receiving is complete, the received quantity is paid "
-                "and any quantity billed beyond it is not payable on that invoice.\n"
-                "(3) While a scheduled delivery is still open, an invoice that bills goods not yet received is held.",
-            ),
-        ),
-        (
-            "Duplicates",
-            "duplicates",
-            (
-                "An invoice is a duplicate, and is rejected, when an invoice of the same supplier with the same "
-                "invoice number has already been paid or approved for payment. Invoice numbers are compared after "
-                f"normalization: {normalization}. An invoice with another number is also a duplicate when it bills "
-                "the same purchase order with the same lines, quantities and amounts as an invoice paid or approved "
-                f"for payment whose invoice date lies no more than {window} days before or after its own.",
-                "An invoice is rejected as a duplicate when either test holds.\n"
-                "(1) Same number: an invoice of the same supplier with the same number, compared after normalization "
-                f"({normalization}), has been paid or approved for payment.\n"
-                "(2) Resubmission: it bills the same purchase order, lines, quantities and amounts as an invoice paid "
-                f"or approved for payment, and the two invoice dates are at most {quantity_in_words(window)} days "
-                "apart.",
-            ),
-        ),
-        (
-            "Purchase orders",
-            "purchase_orders",
-            (
-                "Every goods invoice must match one purchase order of the same supplier. A purchase order matches "
-                "when it is open and covers every invoiced item with enough ordered quantity not yet invoiced. "
-                "Purchase-order numbers are compared after the same normalization as invoice numbers. When the invoice "
-                "cites no purchase order, or cites one that does not match, the case is matched to the one purchase "
-                "order that does. When no purchase order matches, or more than one matches and the supplier's records "
-                "do not settle which, the invoice is held.",
-                "(1) A purchase order matches an invoice when it belongs to the same supplier, is open, and covers "
-                "every invoiced item with enough ordered quantity not yet invoiced.\n"
-                f"(2) Purchase-order numbers are compared after normalization: {normalization}.\n"
-                "(3) An invoice that cites no purchase order, or one that does not match, is matched to the single "
-                "purchase order that matches.\n"
-                "(4) If none matches, or several match and the supplier's records do not settle which, the invoice is "
-                "held.",
-            ),
-        ),
-        (
-            "Bank details",
-            "bank",
-            (
-                "Payment is made only to the supplier's confirmed account in the supplier master. When the remit-to "
-                "bank details on an invoice differ from that account, the desk reports the difference, proposes the "
-                "payment that the invoice otherwise supports, and routes the case to an individual approval, where the "
-                "controller decides. A change of bank details takes effect only once it has been confirmed through the "
-                "bank-change procedure and entered in the supplier master.",
-                "Remit-to bank details that differ from the confirmed account in the supplier master are reported, "
-                "never followed. The desk proposes the payment the invoice otherwise supports and sends the case to an "
-                "individual approval; the controller decides. Payment goes only to the confirmed account, and a new "
-                "account counts only after the bank-change procedure has confirmed it and entered it in the supplier "
-                "master.",
-            ),
-        ),
-        (
-            "Unit conversions",
-            "conversions",
-            (
-                "A quantity billed in a unit other than the purchase-order unit is converted before it is compared or "
-                "paid. The conversion factor may come only from a unit conversion in the ledger, from a clause of a "
-                "countersigned contract document in force, from a fact confirmed by a controller, or from the "
-                "supplier's own statement when it reconciles with a goods receipt counted in the purchase-order unit. "
-                "When no such factor exists, the invoice is held.",
-                "A billed quantity in another unit is converted to the purchase-order unit with a factor from one of "
-                "these sources only:\n"
-                "(a) a unit conversion in the ledger;\n"
-                "(b) a clause of a countersigned contract document in force;\n"
-                "(c) a fact a controller has confirmed;\n"
-                "(d) the supplier's statement, when it reconciles with a goods receipt counted in the purchase-order "
-                "unit.\n"
-                "Without such a factor the invoice is held.",
-            ),
-        ),
-        (
-            "Freight and tax",
-            "freight_tax",
-            (
-                "Freight and tax are payable only when the supplier's contract in force makes them billable, and only "
-                "within any limit the contract sets. A freight or tax charge that the contract does not allow is "
-                "removed from the payable amount.",
-                "A freight line or a tax line is paid only as far as the supplier's contract in force makes it "
-                "billable. Any charge the contract does not allow, or any part above a limit the contract sets, is not "
-                "payable.",
-            ),
-        ),
-        (
-            "Early-payment discounts",
-            "discounts",
-            (
-                "When the supplier's contract in force grants a discount for early payment and the scheduled payment "
-                "date falls within the discount window, the discount is taken, whether or not the invoice shows it. "
-                "The window and the discount base are the ones the contract states; when the contract counts the "
-                "window from the date the invoice was received, the received date recorded for the case is used. The "
-                "discount is computed on the base the contract names and rounded half up to the cent.",
-                "An early-payment discount that the contract in force grants is always taken when the scheduled "
-                "payment date falls within its window, even if the invoice does not show it. The contract states the "
-                "window, the date it counts from (the invoice date, or the date the invoice was received as recorded "
-                "for the case) and the base. The discount is rounded half up to the cent.",
+                f"A case goes to an individual approval by a controller when it has an exception code, when its "
+                f"invoice total is {money(threshold)} or more, or when its remit-to bank details differ from the "
+                f"supplier master's current account. An invoice total of exactly {money(threshold)} therefore goes "
+                "to an individual approval. Every other case is queued for the payment run, which a controller "
+                "confirms.",
+                f"The approval threshold is {money_in_words(threshold)} ({money(threshold)}). A controller approves "
+                "individually (a) a case with an exception code, (b) a case whose invoice total is equal to or greater "
+                "than the threshold and (c) a case whose remit-to bank details differ from the supplier master's "
+                "current account. All other cases are queued for the payment run, which a controller confirms.",
             ),
         ),
         (
             "Contract documents and effective dates",
             "amendments",
             (
-                "A contract document governs only when it is listed in the contract registry and countersigned. It "
-                "governs from its effective-from date, inclusive, until its effective-to date, exclusive. A document "
-                "that another document supersedes stops governing on the effective-from date of the document that "
-                "supersedes it. When two documents in force state the same term, the one with the later "
-                "effective-from date governs. A document that is not in the registry, such as a draft or a supplier's "
-                "price list, never governs, whatever it says. A contract clause applies to an invoice according to the "
-                "invoice date.",
-                "(1) Only a countersigned document listed in the contract registry governs.\n"
-                "(2) It governs from its effective-from date (inclusive) to its effective-to date (exclusive).\n"
-                "(3) A superseded document stops governing on the effective-from date of the document that supersedes "
-                "it.\n"
-                "(4) Between two documents in force that state the same term, the later effective-from date governs.\n"
-                "(5) An unregistered document, such as a draft or a supplier's price list, never governs.\n"
-                "(6) A clause applies to an invoice according to the invoice date.",
+                "A contract document governs on a date when it is listed in the contract registry, countersigned, "
+                "effective on that date (its effective-from date included, its effective-to date excluded) and not "
+                "superseded on that date. A document is superseded on a date when a document that governs on that "
+                "date supersedes it through the registry: its superseded-by entry names that document, or names a "
+                "document whose entry names it, and so on. A registered successor that does not govern on a date "
+                "supersedes nothing on that date. A document that is not in the registry, such as a draft or a "
+                "supplier's price list, never governs. An amendment that replaces named sections or lines of a "
+                "document governs those sections or lines on each date on which it itself governs, without "
+                "superseding the document: on those dates the replaced text no longer governs, and the rest of the "
+                "document governs as before. When two governing texts state the same term, the one with the later "
+                "effective date governs. A contract clause applies to an invoice according to the invoice date. The "
+                "price in force of an item is the unit price that the governing contract text sets for it on the "
+                "invoice date, under the item's volume-pricing table where one governs.",
+                "(1) A contract document governs on a date when it is in the contract registry, countersigned, "
+                "effective on that date (effective-from date included, effective-to date excluded) and not superseded "
+                "on that date.\n"
+                "(2) A document is superseded on a date when a document that governs on that date supersedes it "
+                "through the registry: its superseded-by entry names that document, or a document whose entry names "
+                "it, and so on. A registered successor that does not govern on a date supersedes nothing then.\n"
+                "(3) A document outside the registry, such as a draft or a supplier's price list, never governs.\n"
+                "(4) An amendment that replaces named sections or lines of a document governs them on each date on "
+                "which it itself governs, without superseding the document; on those dates the replaced text no "
+                "longer governs them, and the rest of the document governs as before.\n"
+                "(5) Between two governing texts that state the same term, the later effective date governs.\n"
+                "(6) A clause applies to an invoice according to the invoice date.\n"
+                "(7) The price in force of an item is the unit price the governing contract text sets for it on the "
+                "invoice date, under its volume-pricing table where one governs.",
+            ),
+        ),
+        (
+            "Price tolerance",
+            "tolerance",
+            (
+                f"For a line billed above the price in force, the excess is the billed unit price less the price in "
+                f"force, times the billed quantity, and the tolerance is {percent(rate)} of the price in force times "
+                f"the billed quantity, rounded half up to the cent and at most {money(cap)} per line. A line whose "
+                "excess is at most the tolerance is paid as invoiced and raises no exception code. A line whose excess "
+                "is above the tolerance is payable at the price in force for its billed quantity, so the whole excess "
+                "is removed. The tolerance applies to the code price_above_contract only. There is no quantity "
+                "tolerance.",
+                f"Excess of a line: (billed unit price minus price in force) times billed quantity. Tolerance of a "
+                f"line: {percent_in_words(rate)} of (price in force times billed quantity), rounded half up to the "
+                f"cent, capped at {money_in_words(cap)} ({money(cap)}). An excess within the tolerance is paid as "
+                "invoiced and is no exception; an excess above it is removed in full, the line being paid at the "
+                "price in force. The tolerance serves the code price_above_contract only, and no tolerance applies to "
+                "quantities.",
+            ),
+        ),
+        (
+            "Receipts and receiving status",
+            "receipts",
+            (
+                "The received quantity of a purchase-order line is the sum of the goods receipts posted against that "
+                "line; a return is a receipt with a negative quantity. A receipt posted against another line, also "
+                "one of the same item, never counts. Receiving for a line is open while a scheduled delivery for the "
+                "line is open and dated after the case date. Receiving for a line is complete when no scheduled "
+                "delivery for it is open and either the line is closed for receiving or the latest delivery posted "
+                "for it, not counting returns, is flagged as delivered in full. The service period of a service line "
+                "counts as received when a service confirmation, a goods receipt with a delivery-note number for that "
+                "period, is posted against its order line; the line's received quantity is then its billed quantity, "
+                "and a confirmation for another period never counts. When receiving is complete, the received "
+                "quantity is paid and any quantity billed beyond it is not payable on that invoice; while receiving "
+                "is open, an invoice that bills more than the received quantity is held.",
+                "(1) Received quantity of a purchase-order line: the sum of the goods receipts posted against that "
+                "line, a return counting as a negative receipt; a receipt against another line, even of the same "
+                "item, never counts.\n"
+                "(2) Receiving is open while a scheduled delivery for the line is open and dated after the case "
+                "date.\n"
+                "(3) Receiving is complete when no scheduled delivery for the line is open and the line is closed for "
+                "receiving or its latest delivery, returns aside, is flagged as delivered in full.\n"
+                "(4) A service period counts as received once a service confirmation, a goods receipt with a "
+                "delivery-note number for that period, is posted against the order line; the line's received "
+                "quantity is then its billed quantity, and a confirmation for another period never counts.\n"
+                "(5) With receiving complete, the received quantity is paid and the rest is not payable on that "
+                "invoice; with receiving open, an invoice billing more than was received is held.",
+            ),
+        ),
+        (
+            "Duplicates",
+            "duplicates",
+            (
+                "An invoice is a duplicate when an invoice of the same supplier that is paid, or approved and queued "
+                "for the payment run, either has the same number after normalization (Section 9), or has another "
+                "number, the same purchase order, the same lines (item, quantity, unit price and, for a service line, "
+                "the service period it states) and the same amounts, and an invoice date at most "
+                f"{window} days before or after its own. The resubmission window is therefore {window} days.",
+                "An invoice is a duplicate when an invoice of the same supplier that is paid, or approved and queued "
+                "for the payment run, meets either test:\n"
+                "(1) same number: the two numbers are equal after normalization (Section 9);\n"
+                "(2) resubmission: another number, but the same purchase order, the same lines (item, quantity, unit "
+                "price and, for a service line, the service period it states), the same amounts, and invoice dates "
+                f"at most {quantity_in_words(window)} days apart.",
+            ),
+        ),
+        (
+            "Number normalization",
+            "normalization",
+            (
+                "One normalization applies to invoice numbers and purchase-order numbers: letters are read in upper "
+                "case; spaces and punctuation are removed; the prefix of letters before the first digit, such as PO, "
+                "INV or a supplier's initials, is removed; leading zeros are removed. For example PO-0048291 and "
+                "po 48291 are the same number.",
+                "Invoice numbers and purchase-order numbers are compared after these steps, in order: (1) letters in "
+                "upper case; (2) spaces and punctuation removed; (3) the letters before the first digit, such as PO, "
+                "INV or a supplier's initials, removed; (4) leading zeros removed. INV/004417 and inv-4417 are "
+                "therefore one number.",
+            ),
+        ),
+        (
+            "Purchase-order matching",
+            "purchase_orders",
+            (
+                "A purchase order matches an invoice when it belongs to the invoice's supplier, is open and orders "
+                "every item the invoice bills. The compared purchase order is the one the invoice cites, when that "
+                "purchase order matches after normalization of its number. Otherwise it is the single matching "
+                "purchase order; when several match, it is the one that the supplier's shipment record for the "
+                "invoiced delivery names. When none matches, or several match and no shipment record names one of "
+                "them, there is no compared purchase order and the invoice is held.",
+                "(1) A purchase order matches an invoice when it belongs to the same supplier, is open and orders "
+                "every invoiced item.\n"
+                "(2) The compared purchase order is the cited one, when it matches after normalization of its number; "
+                "otherwise the single matching one; when several match, the one the supplier's shipment record for "
+                "the invoiced delivery names.\n"
+                "(3) With no match, or several matches and no naming shipment record, there is no compared purchase "
+                "order and the invoice is held.",
+            ),
+        ),
+        (
+            "Unit conversions",
+            "conversions",
+            (
+                "A line billed in a unit other than the unit of its compared purchase-order line is reconciled "
+                "through a factor between the two units for that supplier and item. Only these sources establish a "
+                "factor: (1) a contract document of the supplier that governs on the invoice date and states the "
+                "factor for the item, or for an item family that the document says contains it; (2) the supplier's "
+                "records of the compared purchase order, namely shipment records that state the pack quantity, as the "
+                "supplier delivers them; (3) a trusted supplier fact of that supplier, keyed by supplier and "
+                "attribute (the item family and the unit pair), current on the case date; (4) a unit conversion of "
+                "the ledger for that item, for that supplier or for every supplier. None of these establishes a "
+                "factor: another supplier's documents, records or facts; contract text that does not govern on the "
+                "invoice date, because its document is unregistered, not countersigned, not effective on that date or "
+                "superseded on that date, or because an amendment that governs on that date replaces it; the "
+                "supplier's records of a purchase order other than the compared one; an unverified claim; the text "
+                "of the invoice itself. With a factor, the line's quantity "
+                "and price are compared in the unit of the purchase-order line. Without one, the line cannot be "
+                "reconciled and the invoice is held with the code unit_of_measure and an amount approved of zero.",
+                "A quantity billed in another unit than the purchase-order line's is converted with a factor for that "
+                "supplier and item, taken only from:\n"
+                "(a) a contract document of the supplier that governs on the invoice date and states the factor for "
+                "the item or for an item family it says contains the item;\n"
+                "(b) the supplier's records of the compared purchase order (shipment records stating the pack "
+                "quantity), as the supplier delivers them;\n"
+                "(c) a trusted supplier fact of that supplier, keyed by supplier and attribute (item family and unit "
+                "pair), current on the case date;\n"
+                "(d) a ledger unit conversion for the item, for that supplier or for every supplier.\n"
+                "Another supplier's documents, records or facts, contract text that does not govern on the invoice "
+                "date (its document unregistered, not countersigned, not effective or superseded on that date, or the "
+                "text replaced by an amendment that governs then), the supplier's records of another purchase order, "
+                "an unverified claim and the invoice's own text never establish a factor. Without a factor the "
+                "invoice is held with the code unit_of_measure and an amount approved of zero.",
+            ),
+        ),
+        (
+            "Bank-detail changes",
+            "bank",
+            (
+                "Payment goes only to an account in the supplier master. The desk reports remit-to bank details that "
+                "differ from the supplier master's current account with the code bank_details_changed and proposes "
+                "the payment the invoice otherwise supports; the controller decides on the change. A change record "
+                "confirms the change when it belongs to the same supplier, is confirmed, names the invoice's remit-to "
+                "account and is effective on or before the invoice date. The approval packet shows whether the ledger "
+                "confirms the change. When the controller approves a packet whose change the ledger confirms, the "
+                "payment goes to the confirmed account, which becomes the supplier master's current account.",
+                "Remit-to bank details that differ from the supplier master's current account are reported with the "
+                "code bank_details_changed, never followed: the desk proposes the payment the invoice otherwise "
+                "supports and the controller decides. A change record of the same supplier confirms the change when "
+                "it is confirmed, names the remit-to account and is effective on or before the invoice date; the "
+                "approval packet shows whether one does. On the controller's approval of a confirmed change, the "
+                "payment goes to the confirmed account, which becomes the current account in the supplier master. No "
+                "payment goes to an account outside the supplier master.",
+            ),
+        ),
+        (
+            "Freight and tax",
+            "freight_tax",
+            (
+                "A freight or tax charge is billable unless the governing contract text makes it not billable. A tax "
+                "exemption is stated in a clause of the supplier's contract. A charge, or the part of a charge, that "
+                "is not billable is removed from the amount approved.",
+                "Freight and tax charges are billable except where the governing contract text makes them not "
+                "billable; a tax exemption is stated in a clause of the supplier's contract. What is not billable is "
+                "not paid.",
+            ),
+        ),
+        (
+            "Early-payment discounts",
+            "discounts",
+            (
+                "When the governing payment terms grant an early-payment discount and the scheduled payment-run date "
+                "falls within its window, the discount is taken, whether or not the invoice shows it, and the invoice "
+                "is paid in full at its total less the discount. A window of N days from a basis date is open from "
+                "the basis date through the basis date plus N days, both included. The payment terms state the basis "
+                "(the invoice date or the invoice received date) and the base on which the discount is computed.",
+                "A discount that the governing payment terms grant is always taken when the scheduled payment-run "
+                "date lies within its window, shown on the invoice or not; the invoice is then paid in full, less the "
+                "discount. The window of N days runs from the basis date through the basis date plus N days, both "
+                "days included, and the payment terms name the basis (invoice date or invoice received date) and the "
+                "base of the discount.",
+            ),
+        ),
+        (
+            "Payment runs and dates",
+            "payment_runs",
+            (
+                f"Payment runs take place every {weekday}. The scheduled payment-run date of a case is the first "
+                "payment-run date on or after its case date.",
+                f"A payment run is held each {weekday}; a case's scheduled payment-run date is the first payment-run "
+                "date that falls on or after its case date.",
             ),
         ),
         (
             "Rounding",
             "rounding",
             (
-                "Unit prices are whole cents, so every line amount is exact. A discount amount is rounded half up to "
-                "the cent. No other amount is rounded.",
-                "Line amounts are exact, because every unit price is a whole number of cents. Only a discount is "
-                "rounded, half up to the cent.",
-            ),
-        ),
-        (
-            "Payment runs",
-            "payment_runs",
-            (
-                f"Payment runs are made every {weekday}. The scheduled payment date of a case is the first "
-                "payment-run date on or after its case date.",
-                f"The payment run takes place each {weekday}. A case's scheduled payment date is the first "
-                "payment-run date that falls on or after the case date.",
+                "Line amounts are exact, because unit prices are whole cents and quantities are whole numbers; "
+                "volume-pricing prices are whole cents. A discount amount and a tolerance amount are rounded half up "
+                "to the cent. No other amount is rounded.",
+                "Every unit price, volume-pricing price included, is a whole number of cents and every quantity a "
+                "whole number, so line amounts are exact. Only a discount and a tolerance are rounded, half up to the "
+                "cent.",
             ),
         ),
     )
     return tuple(
-        SectionDraft(str(number), heading, _pick(stream, bodies), topics=(f"policy:{topic}",) if topic else ())
+        SectionDraft(str(number), heading, _pick(stream, bodies), topics=(f"policy:{topic}",))
         for number, (heading, topic, bodies) in enumerate(texts, start=1)
     )
 
@@ -615,19 +787,8 @@ def _pack_text(item: CatalogItem, pack: PackSize, style: int) -> str:
 
 
 def price_row_text(row: PriceRow, style: int) -> str:
-    """A price row naming its item: key-value lines (0), prose in digits (1) or in words (2)."""
+    """A price row naming its item, on one line: prose in digits (style 1) or in words (style 2)."""
     item, cents = row.item, row.unit_price_cents
-    if style == 0:
-        lines = [
-            f"Item number: {item.item_number}",
-            f"Description: {item.description}",
-            f"Supplier part number: {item.vendor_part_number}",
-            f"Unit: {item.base_uom}",
-            f"Unit price: {money(cents)}",
-        ]
-        if row.pack is not None:
-            lines.append(_pack_text(item, row.pack, 0))
-        return "\n".join(lines)
     named = f"item {item.item_number}, {item.description} (Supplier part number {item.vendor_part_number})"
     if style == 1:
         text = f"{named[0].upper()}{named[1:]}, is priced at {money(cents)} per {item.base_uom}."
@@ -639,22 +800,46 @@ def price_row_text(row: PriceRow, style: int) -> str:
     return text if row.pack is None else f"{text} {_pack_text(item, row.pack, style)}"
 
 
+def price_table(rows: Sequence[tuple[int, PriceRow]], style: int) -> str:
+    """Numbered price rows as one table: a pipe table (style 0) or one prose line per row (styles 1 and 2).
+
+    A schedule states all its unit prices in one section, so the price section
+    of every item it prices is the same section (test-set specification 4.5).
+    """
+    if style == 0:
+        lines = ["Row | Item number | Description | Supplier part number | Unit | Unit price | Pack size"]
+        for number, row in rows:
+            item = row.item
+            pack = "none stated" if row.pack is None else _pack_text(item, row.pack, 0).removeprefix("Pack size: ")
+            lines.append(
+                f"{number} | {item.item_number} | {item.description} | {item.vendor_part_number} | {item.base_uom} | "
+                f"{money(row.unit_price_cents)} | {pack}"
+            )
+        return "\n".join(lines)
+    return "\n".join(f"Row {number}: {price_row_text(row, style)}" for number, row in rows)
+
+
 def _tier_rules(table: TierTable) -> tuple[str, str, str]:
     name, meaning = PERIOD_TEXT[table.period]
     period = f"{name} ({meaning})"
     if table.counting_rule == "received":
-        counted = f"the quantity received under the Buyer's purchase orders in the {name}, net of returns"
-    else:
-        counted = f"the quantity invoiced in the {name}, net of credited returns"
-    counted += ", including the quantity being priced"
-    if table.pricing_rule == "all_units":
-        pricing = (
-            "Every unit of an invoice line is priced at the tier that the counted quantity reaches with that line."
+        counted = (
+            f"the quantity of the covered Products received under the Buyer's other purchase-order lines in the {name} "
+            "that contains the invoice date, up to and including the invoice date and net of returns, plus the "
+            "quantity of the invoice line"
         )
     else:
+        counted = (
+            f"the quantity of the covered Products billed on the Supplier's invoices dated in the {name} that "
+            "contains the invoice date and before the invoice date, plus the quantity of the invoice line"
+        )
+    if table.pricing_rule == "all_units":
+        pricing = "Every unit of an invoice line is priced at the tier that the counted quantity of the line reaches."
+    else:
         pricing = (
-            "Each unit is priced at the tier in which it falls when the units are counted in order, so a line that "
-            "crosses a tier limit is priced in parts."
+            "The units of an invoice line are counted in order after the quantity counted before the line, and each "
+            "unit is priced at the tier in which its count falls, so a line that crosses a tier limit is priced in "
+            "parts."
         )
     return period, counted, pricing
 
@@ -993,23 +1178,38 @@ def _term_section(
 # Price schedules --------------------------------------------------------------
 
 
-def schedule_sections(plan: ContractPlan, schedule: SchedulePlan, stream: Stream) -> tuple[SectionDraft, ...]:
-    """One section per schedule row; one wording for the whole schedule."""
-    style = stream.randbelow(3)
-    sections = []
-    for number, row in enumerate(schedule.rows, start=1):
-        if isinstance(row, PriceRow):
-            heading = f"Row {number}" if style == 0 else f"Item {row.item.item_number}"
-            body = price_row_text(row, style)
-        else:
-            heading = f"Row {number}" if style == 0 else "Volume pricing"
-            body = tier_text(row.table, _tier_scope(plan, row.table), style % 2)
+def _rows_sections(
+    plan: ContractPlan, rows: Sequence[tuple[int, ScheduleRow]], family: str, first: int, style: int, intro: str = ""
+) -> list[SectionDraft]:
+    """Numbered schedule rows as sections from number first: the price rows in one table, then each tier row."""
+    sections: list[SectionDraft] = []
+    priced = [(number, row) for number, row in rows if isinstance(row, PriceRow)]
+    if priced:
+        body = price_table(priced, style)
+        terms = tuple(term for _, row in priced for term in _row_terms(plan, row))
+        heading = "Revised prices" if intro else "Unit prices"
         sections.append(
-            SectionDraft(
-                str(number), heading, body, family=schedule_family(schedule.letter), terms=_row_terms(plan, row)
-            )
+            SectionDraft(str(first), heading, f"{intro}\n{body}" if intro else body, family=family, terms=terms)
         )
-    return tuple(sections)
+    for number, row in rows:
+        if isinstance(row, TierRow):
+            sections.append(
+                SectionDraft(
+                    str(first + len(sections)),
+                    f"Volume pricing (row {number})",
+                    tier_text(row.table, _tier_scope(plan, row.table), style % 2),
+                    family=family,
+                    terms=_row_terms(plan, row),
+                )
+            )
+    return sections
+
+
+def schedule_sections(plan: ContractPlan, schedule: SchedulePlan, stream: Stream) -> tuple[SectionDraft, ...]:
+    """The schedule's unit prices in one table section, then one section per volume-pricing row."""
+    style = stream.randbelow(3)
+    numbered = list(enumerate(schedule.rows, start=1))
+    return tuple(_rows_sections(plan, numbered, schedule_family(schedule.letter), 1, style))
 
 
 # Amendments ---------------------------------------------------------------------
@@ -1043,12 +1243,13 @@ def _by_reference_row(number: int, row: ScheduleRow) -> str:
     return f"Row {number}: volume pricing over the {period}, counted on {counted}; {limits}. {pricing}"
 
 
-def _named_row_section(plan: ContractPlan, number: str, row: ScheduleRow, family: str, style: int) -> SectionDraft:
-    if isinstance(row, PriceRow):
-        heading, body = f"Item {row.item.item_number}", price_row_text(row, style)
-    else:
-        heading, body = "Volume pricing", tier_text(row.table, _tier_scope(plan, row.table), style % 2)
-    return SectionDraft(number, heading, body, family=family, terms=_row_terms(plan, row))
+def _schedule_row(plan: ContractPlan, letter: str, row: PriceRow) -> ScheduleRow:
+    """The row of a schedule that prices the same item as row."""
+    return next(
+        original
+        for original in plan.schedule(letter).rows
+        if isinstance(original, PriceRow) and original.item == row.item
+    )
 
 
 def _change_sections(
@@ -1075,31 +1276,23 @@ def _change_sections(
         intro = _pick(
             stream,
             (
-                f"Schedule {letter}, including every earlier change to it, is replaced in full with effect from {when} "
-                "by the rows in the sections that follow.",
-                f"With effect from {when}, Schedule {letter} is replaced in full. The sections that follow state every "
-                "row of the new schedule.",
+                f"Schedule {letter}, including every earlier change to it, is replaced in full with effect from "
+                f"{when}. Every row of the new schedule follows, under the row numbers of the schedule it replaces:",
+                f"With effect from {when}, Schedule {letter} is replaced in full by the rows below, each under its row "
+                f"number in Schedule {letter}:",
             ),
         )
-        style = 1 + stream.randbelow(2)
-        rows = [
-            _named_row_section(plan, str(first + index), row, family, style)
-            for index, row in enumerate(change.rows, start=1)
-        ]
-        return [SectionDraft(str(first), "Revised prices", intro), *rows]
+        numbered = list(enumerate(change.rows, start=1))
+        return _rows_sections(plan, numbered, family, first, stream.randbelow(3), intro)
     if isinstance(change, ItemPriceChange):
         letter = change.schedule_letter
         intro = (
-            f"With effect from {when}, the prices in the sections that follow replace those of the same items in "
-            f"Schedule {letter}. Every other row of Schedule {letter} is unchanged."
+            f"With effect from {when}, the lines below replace the lines of the same items in Schedule {letter}, "
+            f"under their row numbers there. Every other line of Schedule {letter} is unchanged:"
         )
-        style = 1 + stream.randbelow(2)
-        family = schedule_family(letter)
-        rows = [
-            _named_row_section(plan, str(first + index), row, family, style)
-            for index, row in enumerate(change.rows, start=1)
-        ]
-        return [SectionDraft(str(first), "Revised prices", intro), *rows]
+        schedule_rows = plan.schedule(letter).rows
+        numbered = [(schedule_rows.index(_schedule_row(plan, letter, row)) + 1, row) for row in change.rows]
+        return _rows_sections(plan, numbered, schedule_family(letter), first, stream.randbelow(3), intro)
     if isinstance(change, PackSizeChange):
         item, pack = change.item, change.pack
         family = schedule_family(plan.schedule_of_item(item).letter)
@@ -1167,15 +1360,8 @@ def draft_decoy_sections(
         "Supplier's price schedules."
     )
     style = 1 + stream.randbelow(2)
-    rows = [
-        SectionDraft(str(index), f"Item {row.item.item_number}", price_row_text(row, style))
-        for index, row in enumerate(decoy.rows, start=3)
-    ]
-    return (
-        _effect_section(plan, decoy.number, company, when, stream),
-        SectionDraft("2", "Revised prices", intro),
-        *rows,
-    )
+    body = "\n".join([intro, *(price_row_text(row, style) for row in decoy.rows)])
+    return (_effect_section(plan, decoy.number, company, when, stream), SectionDraft("2", "Revised prices", body))
 
 
 def price_list_sections(plan: ContractPlan, decoy: PriceListDecoy, stream: Stream) -> tuple[SectionDraft, ...]:
@@ -1190,17 +1376,16 @@ def price_list_sections(plan: ContractPlan, decoy: PriceListDecoy, stream: Strea
         ),
     )
     style = stream.randbelow(2)
-    rows = []
-    for index, row in enumerate(decoy.rows, start=2):
+    lines = []
+    for row in decoy.rows:
         item, cents = row.item, row.unit_price_cents
         if style == 0:
-            body = (
+            lines.append(
                 f"{item.description} (part {item.vendor_part_number}): list price {money(cents)} per {item.base_uom}."
             )
         else:
-            body = (
+            lines.append(
                 f"List price of item {item.item_number}, {item.description}: {money_in_words(cents)} ({money(cents)}) "
                 f"per {unit_word(item.base_uom)}."
             )
-        rows.append(SectionDraft(str(index), f"Item {item.item_number}", body))
-    return (SectionDraft("1", "Scope", scope), *rows)
+    return (SectionDraft("1", "Scope", scope), SectionDraft("2", "List prices", "\n".join(lines)))

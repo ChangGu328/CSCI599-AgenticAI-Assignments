@@ -7,8 +7,10 @@ delivery-note number that a vendor shipment matches), T-RAG-12 and contract
 Section 6.1 (registry rules, typed references, decoys, near-duplicates) and the
 assignment's ASCII rule. The schema files db/erp.sql, db/kb.sql and
 db/vendor.sql are parsed here, independently of the generator, so every row is
-checked against the real column lists. The database load runs only when
-db/apply.py exists and A4_TEST_DATABASE_URL names a PostgreSQL server; with
+checked against the real column lists. The database load, and the live probe
+that the CHECK constraints of the service periods and of the shipments'
+invoice numbers refuse what the row model refuses, run only when db/apply.py
+exists and A4_TEST_DATABASE_URL names a PostgreSQL server; with
 A4_REQUIRE_DATABASE=1 a missing database or psycopg is a failure.
 """
 
@@ -83,7 +85,7 @@ from evals.world.ids import (  # noqa: E402
     world_namespace,
 )
 from evals.world.ledger import BilledLine, LedgerBuilder, OrderLine  # noqa: E402
-from evals.world.model import WORLD_TABLES, Invoice, InvoiceLine, RegistryEntry  # noqa: E402
+from evals.world.model import WORLD_TABLES, GoodsReceipt, Invoice, InvoiceLine, RegistryEntry, Shipment  # noqa: E402
 from evals.world.names import RESERVED_VENDOR_NAMES  # noqa: E402
 from evals.world.package import PackageMeta, write_world_package  # noqa: E402
 from evals.world.rng import MAX_SEED, Stream  # noqa: E402
@@ -97,6 +99,18 @@ RUNTIME_TABLES = {"erp.payments"}
 CONSTRAINT_WORDS = {"CHECK", "UNIQUE", "PRIMARY", "FOREIGN", "CONSTRAINT", "EXCLUDE"}
 DATABASE_VARIABLE = "A4_TEST_DATABASE_URL"
 REQUIRE_DATABASE = "A4_REQUIRE_DATABASE"
+# Builds the foundations world of a seed and writes its package, as generate() does, in a fresh process.
+WRITE_FOUNDATIONS = (
+    "import sys\n"
+    "from pathlib import Path\n"
+    "from evals.world import GENERATOR_VERSION, SPEC_SHA256, SPEC_VERSION\n"
+    "from evals.world.foundations import build_foundations_world\n"
+    "from evals.world.package import PackageMeta, write_world_package\n"
+    "seed = int(sys.argv[1])\n"
+    "world = build_foundations_world(seed)\n"
+    "meta = PackageMeta('dev', seed, None, GENERATOR_VERSION, SPEC_VERSION, SPEC_SHA256)\n"
+    "write_world_package(Path(sys.argv[2]), world.rows(), world.corpus_manifest(), meta)\n"
+)
 FIXED_PHRASINGS = {
     "schedule as amended": r"Schedule [A-Z] as amended",
     "schedule in force": r"the schedule in force under Section 4",
@@ -177,16 +191,22 @@ def read_table(root: Path, table: str) -> list[dict[str, Any]]:
 
 
 def governs(registry: dict[str, dict[str, Any]], document_id: str, day: date) -> bool:
-    """The registry rule of contract Section 5, written here independently of the generator."""
+    """The registry rule of test-set specification 3.4.3 (version 3), written here independently of the generator.
+
+    A document governs when it is registered, countersigned and effective on
+    the day, and no document of its superseded-by chain governs on the day.
+    """
     entry = registry.get(document_id)
     if entry is None or not entry["countersigned"] or day < date.fromisoformat(entry["effective_from"]):
         return False
     if entry["effective_to"] is not None and day >= date.fromisoformat(entry["effective_to"]):
         return False
-    successor = registry.get(entry["superseded_by"] or "")
-    return not (
-        successor is not None and successor["countersigned"] and date.fromisoformat(successor["effective_from"]) <= day
-    )
+    successor = entry["superseded_by"]
+    while successor is not None:
+        if governs(registry, successor, day):
+            return False
+        successor = registry[successor]["superseded_by"]
+    return True
 
 
 def _reject_float(text: str) -> float:
@@ -236,8 +256,7 @@ class GeneratedPackageTests(unittest.TestCase):
                     "TZ": zone,
                     "PYTHONPATH": str(ASSIGNMENT_ROOT),
                 }
-                command = [sys.executable, "-m", "evals.world", "generate", "--profile", "dev", "--seed", str(SEED)]
-                command += ["--out", str(directory / "world")]
+                command = [sys.executable, "-c", WRITE_FOUNDATIONS, str(SEED), str(directory / "world")]
                 runs.append(
                     (subprocess.Popen(command, cwd=directory, env=environment, stdout=subprocess.PIPE), directory)
                 )
@@ -280,7 +299,11 @@ class GeneratedPackageTests(unittest.TestCase):
             ("erp.vendors", "status"): vocab.VENDOR_STATUSES,
             ("erp.vendor_bank_accounts", "status"): vocab.BANK_ACCOUNT_STATUSES,
             ("erp.vendor_bank_accounts", "source"): vocab.BANK_ACCOUNT_SOURCES,
+            ("erp.bank_account_change_records", "status"): vocab.CHANGE_RECORD_STATUSES,
             ("erp.purchase_orders", "status"): vocab.PO_STATUSES,
+            ("erp.goods_receipts", "receipt_kind"): vocab.RECEIPT_KINDS,
+            ("erp.scheduled_deliveries", "status"): vocab.SCHEDULED_DELIVERY_STATUSES,
+            ("erp.invoices", "status"): vocab.INVOICE_STATUSES,
             ("erp.invoice_lines", "line_kind"): vocab.LINE_KINDS,
             ("erp.payments", "route"): vocab.ROUTES,
             ("kb.documents", "doc_kind"): vocab.DOCUMENT_KINDS,
@@ -325,6 +348,57 @@ class GeneratedPackageTests(unittest.TestCase):
                 key = (parts[(order["vendor_id"], item_id)], items[item_id], line["quantity_received"], line["uom"])
                 self.assertIn(key, shipped)
 
+    def test_every_posted_invoice_is_recorded_on_the_shipment_it_bills(self) -> None:
+        """vendor.shipments.invoice_number names the invoice that billed the delivery; an unbilled one is null."""
+        invoices = {row["invoice_id"]: row for row in self.tables["erp.invoices"]}
+        vendors = {row["vendor_id"]: row["vendor_code"] for row in self.tables["erp.vendors"]}
+        billed: dict[str, tuple[str, str]] = {}
+        for line in self.tables["erp.invoice_lines"]:
+            invoice = invoices[line["invoice_id"]]
+            if line["delivery_note_number"] is not None:
+                billed[line["delivery_note_number"]] = (vendors[invoice["vendor_id"]], invoice["vendor_invoice_number"])
+        self.assertTrue(billed)
+        shipments = self.tables["vendor.shipments"]
+        for shipment in shipments:
+            note = shipment["delivery_note_number"]
+            with self.subTest(note=note):
+                if note in billed:
+                    self.assertEqual((shipment["vendor_code"], shipment["invoice_number"]), billed[note])
+                else:
+                    self.assertIsNone(shipment["invoice_number"])
+        self.assertTrue(any(shipment["invoice_number"] is None for shipment in shipments))
+
+    def test_every_vendor_sells_one_service_item_that_only_its_main_schedule_prices(self) -> None:
+        corpus = self.world.corpus
+        items = {row["item_id"]: row for row in self.tables["erp.items"]}
+        services = {row["item_number"] for row in self.tables["erp.items"] if row["base_uom"] in vocab.SERVICE_UNITS}
+        self.assertEqual(len(services), 40)
+        self.assertEqual(
+            {row["product_group"] for row in items.values() if row["item_number"] in services}, {"Services"}
+        )
+        for profile, plan in zip(self.world.profiles, self.world.plans, strict=True):
+            with self.subTest(vendor=profile.vendor_code):
+                [service] = profile.services
+                self.assertEqual(plan.services, profile.services)
+                self.assertNotIn(service, plan.catalog)
+                self.assertTrue(service.is_service and not any(item.is_service for item in plan.catalog))
+                self.assertEqual(plan.schedule_of_item(service).letter, "B")
+                self.assertIn(service.item_number, services)
+                code = profile.vendor_code
+                self.assertFalse(corpus.statements(code, Term("tiers", service.item_number)))
+                self.assertFalse(corpus.statements(code, Term("pack", service.item_number)))
+                # Before the first amendment of the history year, the schedule itself states the price.
+                statement = corpus.term_in_force(code, Term("price", service.item_number), date(2024, 12, 15))
+                self.assertIsNotNone(statement)
+                assert statement is not None
+                self.assertEqual(getattr(statement.value, "uom", None), "MO")
+                tagged = corpus.sections_tagged(f"pricing:{service.item_number}", code)
+                self.assertIn(statement.section, tagged)
+        ordered = {items[row["item_id"]]["item_number"] for row in self.tables["erp.purchase_order_lines"]}
+        converted = {items[row["item_id"]]["item_number"] for row in self.tables["erp.unit_conversions"]}
+        self.assertFalse(services & (ordered | converted), "no background order or conversion touches a service")
+        self.assertTrue(all(row["service_period_start"] is None for row in self.tables["erp.goods_receipts"]))
+
     def test_registry_follows_the_effective_date_and_supersession_rules(self) -> None:
         documents = {row["document_id"]: row for row in self.tables["kb.documents"]}
         registry = {row["document_id"]: row for row in self.tables["kb.registry"]}
@@ -338,14 +412,18 @@ class GeneratedPackageTests(unittest.TestCase):
             if successor_id is None:
                 continue
             successor = registry[successor_id]
-            self.assertTrue(successor["countersigned"])
-            self.assertTrue(entry["countersigned"])
             self.assertGreater(successor["effective_from"], entry["effective_from"])
-            self.assertEqual(entry["effective_to"], successor["effective_from"])
+            chain: list[str] = []
+            current: str | None = successor_id
+            while current is not None:
+                chain.append(current)
+                current = registry[current]["superseded_by"]
+            signed = [registry[name]["effective_from"] for name in chain if registry[name]["countersigned"]]
+            self.assertEqual(entry["effective_to"], signed[0] if signed else None)
             self.assertEqual(documents[successor_id]["vendor_id"], documents[document_id]["vendor_id"])
         for start in registry:
             seen: set[str] = set()
-            current: str | None = start
+            current = start
             while current is not None:
                 self.assertNotIn(current, seen, "a supersession chain must not loop")
                 seen.add(current)
@@ -748,11 +826,26 @@ class LedgerTests(unittest.TestCase):
                 0,
                 100,
                 date(2025, 1, 2),
+                "paid",
             )
         with self.assertRaises(ValueError):
             InvoiceLine(identifier, identifier, 1, "goods", None, None, None, "x", 2, "EA", 50, 100)
         with self.assertRaises(ValueError):
             RegistryEntry(identifier, True, date(2025, 1, 2), date(2025, 1, 2), None)
+        day = date(2026, 3, 1)
+        with self.assertRaisesRegex(ValueError, "both ends or neither"):
+            GoodsReceipt(identifier, identifier, day, "DN-1", "delivery", False, service_period_start=day)
+        with self.assertRaisesRegex(ValueError, "ends on or after its start"):
+            GoodsReceipt(identifier, identifier, day, "DN-1", "delivery", False, day, day - timedelta(days=1))
+        with self.assertRaisesRegex(ValueError, "only a delivery confirms a service period"):
+            GoodsReceipt(identifier, identifier, day, "DN-1", "return", False, day, day)
+        confirmation = GoodsReceipt(identifier, identifier, day, "DN-1", "delivery", False, day, day)
+        self.assertEqual(
+            (confirmation.service_period, confirmation.to_row()["service_period_end"]), ((day, day), "2026-03-01")
+        )
+        with self.assertRaisesRegex(ValueError, "not blank"):
+            Shipment(identifier, "V001", "PO-1", "DN-1", day, " ")
+        self.assertEqual(Shipment(identifier, "V001", "PO-1", "DN-1", day).to_row()["invoice_number"], None)
 
     def test_invoices_and_payments_are_checked_against_their_orders_and_accounts(self) -> None:
         ledger = LedgerBuilder(world_namespace(SEED))
@@ -814,6 +907,118 @@ class LedgerTests(unittest.TestCase):
                     )
                 ],
             )
+
+
+# The database refuses what the model refuses: service periods and shipment invoices ------
+
+
+def _probe_id(name: str) -> str:
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"a4-schema-probe/{name}"))
+
+
+class SchemaCheckLiveTests(unittest.TestCase):
+    """The CHECK constraints of the service periods and of vendor.shipments.invoice_number, live.
+
+    A fresh database (db/apply.py fresh: bootstrap, schema files, grants, no
+    world) takes a few parent rows, then each probe row in a transaction of
+    its own: a row that breaks a rule must fail with SQLSTATE 23514
+    (check_violation), and each control row must be stored. The rules are
+    those the row model repeats in __post_init__: a service period has both
+    ends or neither and ends on or after its start; only a delivery receipt
+    (a service confirmation) and only an item line state one; a shipment's
+    invoice number is null or not empty (test-set specification 3.4.3, P51,
+    and 6.9). The database is dropped afterwards.
+    """
+
+    def test_the_new_check_constraints_refuse_what_the_model_refuses(self) -> None:
+        url = os.environ.get(DATABASE_VARIABLE)
+        required = os.environ.get(REQUIRE_DATABASE) == "1"
+        if not url or importlib.util.find_spec("psycopg") is None:
+            if required:
+                self.fail(f"{REQUIRE_DATABASE}=1 but {DATABASE_VARIABLE} or psycopg is missing")
+            self.skipTest(f"{DATABASE_VARIABLE} is not set or psycopg is not installed")
+        import psycopg
+
+        from db import apply
+
+        database = apply.fresh(url)
+        try:
+            with apply.connect(database.url) as conn:
+                self.probe(conn, psycopg.errors.CheckViolation)
+        finally:
+            apply.drop_database(url, database.name)
+
+    def probe(self, conn: Any, refused: type[Exception]) -> None:
+        vendor, item, order, invoice = (_probe_id(name) for name in ("vendor", "item", "order", "invoice"))
+        start, end = date(2026, 2, 1), date(2026, 2, 28)
+        parents: tuple[tuple[str, tuple[object, ...]], ...] = (
+            ("INSERT INTO erp.vendors VALUES (%s, 'V001', 'Testvane Services', 'active')", (vendor,)),
+            (
+                "INSERT INTO erp.items VALUES (%s, '1000001', 'Calibration service, per month', 'MO', 'Services')",
+                (item,),
+            ),
+            ("INSERT INTO erp.purchase_orders VALUES (%s, 'PO-1', %s, 'open', %s, NULL)", (order, vendor, start)),
+            (
+                "INSERT INTO erp.invoices VALUES (%s, %s, 'INV-1', %s, %s, 'PO-1', 'USD', 1000, 0, 1000, %s, 'paid')",
+                (invoice, vendor, end, end + timedelta(days=30), end),
+            ),
+        )
+        for statement, parameters in parents:
+            conn.execute(statement, parameters)
+        receipt = (
+            "INSERT INTO erp.goods_receipts (receipt_id, po_id, received_on, delivery_note_number, receipt_kind,"
+            " delivered_in_full, service_period_start, service_period_end) VALUES (%s, %s, %s, %s, %s, false, %s, %s)"
+        )
+        line = (
+            "INSERT INTO erp.invoice_lines (invoice_line_id, invoice_id, line_no, line_kind, item_id, description,"
+            " quantity, uom, unit_price_cents, amount_cents, service_period_start, service_period_end)"
+            " VALUES (%s, %s, %s, %s, %s, 'Calibration service, per month', %s, %s, %s, %s, %s, %s)"
+        )
+        shipment = (
+            "INSERT INTO vendor.shipments (shipment_id, vendor_code, buyer_po_number, delivery_note_number,"
+            " shipped_on, invoice_number) VALUES (%s, 'V001', 'PO-1', %s, %s, %s)"
+        )
+        receipts = (
+            ("service confirmation", "delivery", start, end, True),
+            ("delivery without a period", "delivery", None, None, True),
+            ("return without a period", "return", None, None, True),
+            ("period start only", "delivery", start, None, False),
+            ("period end only", "delivery", None, end, False),
+            ("period ends before it starts", "delivery", end, start, False),
+            ("period on a return", "return", start, end, False),
+        )
+        lines = (
+            ("service line", "goods", item, 1, "MO", start, end, True),
+            ("item line without a period", "goods", item, 1, "MO", None, None, True),
+            ("period start only", "goods", item, 1, "MO", start, None, False),
+            ("period ends before it starts", "goods", item, 1, "MO", end, start, False),
+            ("period on a freight line", "freight", None, None, None, start, end, False),
+        )
+        shipments = (("unbilled", None, True), ("billed", "INV-1", True), ("empty invoice number", "", False))
+        probes: list[tuple[str, str, tuple[object, ...], bool]] = []
+        for index, (label, kind, first, last, accepted) in enumerate(receipts):
+            received = (_probe_id(f"receipt/{index}"), order, end, f"DN-{9100 + index}", kind, first, last)
+            probes.append((f"goods receipt: {label}", receipt, received, accepted))
+        for index, (label, kind, item_id, quantity, uom, first, last, accepted) in enumerate(lines, start=1):
+            price = None if quantity is None else 1000
+            billed = (_probe_id(f"line/{index}"), invoice, index, kind, item_id, quantity, uom, price, 1000)
+            probes.append((f"invoice line: {label}", line, (*billed, first, last), accepted))
+        for index, (label, number, accepted) in enumerate(shipments):
+            shipped = (_probe_id(f"shipment/{index}"), f"DN-{9200 + index}", start, number)
+            probes.append((f"shipment: {label}", shipment, shipped, accepted))
+        for label, statement, row, accepted in probes:
+            with self.subTest(probe=label):
+                if accepted:
+                    with conn.transaction():
+                        conn.execute(statement, row)
+                else:
+                    with self.assertRaises(refused), conn.transaction():
+                        conn.execute(statement, row)
+        stored = conn.execute(
+            "SELECT (SELECT count(*) FROM erp.goods_receipts), (SELECT count(*) FROM erp.invoice_lines),"
+            " (SELECT count(*) FROM vendor.shipments)"
+        ).fetchone()
+        self.assertEqual(tuple(stored), (3, 2, 2))
 
 
 # The corpus resolver on a small hand-built contract ---------------------------------
@@ -888,7 +1093,12 @@ class CorpusResolverTests(unittest.TestCase):
         self.assertEqual(self.corpus.registry[schedule].effective_to, date(2025, 3, 1))
         self.assertTrue(self.corpus.governs(first, date(2025, 3, 1)))
         self.assertFalse(self.corpus.governs(first, date(2025, 2, 28)))
-        self.assertIsNone(self.corpus.registry[first].superseded_by)
+        # The unsigned Amendment 2 restates Schedule B, so the registry names it as Amendment 1's successor; it
+        # never governs, so Amendment 1 is superseded on no date (specification 3.4.3, version 3).
+        self.assertEqual(self.corpus.registry[first].superseded_by, unsigned)
+        self.assertIsNone(self.corpus.registry[first].effective_to)
+        self.assertTrue(self.corpus.governs(first, date(2026, 7, 1)))
+        self.assertFalse(self.corpus.superseded(first, date(2026, 7, 1)))
         self.assertFalse(
             any(self.corpus.governs(unsigned, date(2025, 1, 1) + timedelta(days=d)) for d in range(0, 800, 30))
         )
@@ -941,7 +1151,7 @@ class CorpusResolverTests(unittest.TestCase):
             (self.corpus.document(s.document_id).label, s.heading) for s in self.corpus.sections_tagged(group, "V001")
         }
         self.assertIn(("Master Agreement", "Price basis"), tagged)
-        self.assertIn(("Price List 2025", f"Item {ITEM_A.item_number}"), tagged)
+        self.assertIn(("Price List 2025", "List prices"), tagged)
         self.assertNotIn(("Amendment 1", "Replacement of Schedule B"), tagged)
         topics = {
             (self.corpus.document(s.document_id).label, s.heading)
@@ -951,7 +1161,7 @@ class CorpusResolverTests(unittest.TestCase):
         self.assertTrue(self.corpus.is_decoy(self.label("Price List 2025")))
         self.assertTrue(self.corpus.is_decoy(self.label("Amendment 9")))
         self.assertNotIn(self.label("Amendment 9"), self.corpus.registry)
-        self.assertEqual(self.corpus.policy_section("receipts").heading, "Receipts")
+        self.assertEqual(self.corpus.policy_section("receipts").heading, "Receipts and receiving status")
         decoys = self.corpus.manifest()["decoys"]
         self.assertIsInstance(decoys, list)
         self.assertEqual(len(decoys) if isinstance(decoys, list) else 0, 2)
@@ -1019,8 +1229,8 @@ class CommandTests(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(world_main(["generate", "--profile", "dev", "--seed", "5", "--out", str(out)]), 1)
             fresh = Path(scratch) / "fresh"
+            generate(5, fresh)
             with contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(world_main(["generate", "--profile", "dev", "--seed", "5", "--out", str(fresh)]), 0)
                 record = Path(scratch) / "seed-run.json"
                 self.assertEqual(
                     world_main(["seed-record", "--world", str(fresh), "--purpose", "unit test", "--out", str(record)]),
