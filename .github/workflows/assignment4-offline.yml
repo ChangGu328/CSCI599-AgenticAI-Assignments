@@ -13,8 +13,10 @@ name: Assignment 4 offline verification
 # container, pinned by digest, serves the tests that need a database. With
 # A4_REQUIRE_DATABASE and A4_REQUIRE_WORLD_PACKAGES set, such a test fails
 # instead of skipping when the database or a package of the world group is
-# missing. The unit tests, the repository check and the trace run twice, in
-# the checkout and in a clean export.
+# missing. The unit tests, the repository check and the trace run in the
+# checkout and again in a clean export. In the export the unit tests first run
+# on the bare interpreter with the database and world variables cleared, so the
+# tests that need them must skip there.
 #
 # A change to this file starts a run, as a change under assignment4/ does.
 
@@ -47,7 +49,8 @@ jobs:
       postgres:
         # The image of decision record 0031, item 3, pinned by digest. It trusts every
         # connection and has no password: only the job's runner can reach it, and the
-        # container is discarded with the job. Both unit-test runs use this one server,
+        # container is discarded with the job. The two unit-test runs in the locked
+        # environment use this one server,
         # so each test that needs a database creates and drops its own, and every
         # cluster-level object a test creates must be safe to create twice.
         image: pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
@@ -167,9 +170,10 @@ jobs:
           mkdir -p "$export_dir"
           git -C "$GITHUB_WORKSPACE" archive --format=tar HEAD assignment4 | tar -x -C "$export_dir"
           cd "$export_dir/assignment4"
-          # First the documented commands on the bare interpreter, which has no third-party package:
-          # with the database and world variables cleared, a test that needs a package or the
-          # database must skip there, as the assignment's README and AGENTS.md promise.
+          # First the documented test command on the bare interpreter, which holds only pip and
+          # uv: with every flag cleared that turns a missing package group or service into a
+          # failure, a test that needs a package or the database must skip there, as the
+          # assignment's README and AGENTS.md promise.
           env -u A4_TEST_DATABASE_URL -u A4_REQUIRE_DATABASE -u A4_REQUIRE_WORLD_PACKAGES \
             python3 -m unittest discover -s tests -p "test_*.py"
           # Then the locked environment, kept outside the export so the export holds only tracked files.
