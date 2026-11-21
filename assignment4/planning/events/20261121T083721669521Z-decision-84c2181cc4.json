@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0037-what-the-a4-ddl-right-gate-counts-on-cloud-sql.md",
+      "sha256": "069e1cb092c3b6a5f73f9b8667ecb5f94cf4bc970243f8e836a52d3cb5272eb3"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "2fc9769f64549b1b3eb704fa4ef6b74d47ab4edc"
+  },
+  "id": "20261121T083721669521Z-decision-84c2181cc4",
+  "kind": "decision",
+  "previous": [
+    "20261121T083721383166Z-decision-790f4f71ae"
+  ],
+  "recorded_at_utc": "2026-11-21T08:37:21.669521Z",
+  "schema": "a4-ledger/1",
+  "seal": "145f1baabbee4f015e6e580cfe7b435de077bb6742888b361e0d4a31deec6bfb",
+  "summary": "ADR 0037: owner decision under test-plan rule 2 on what the A-4 DDL-right condition counts on Cloud SQL (rights on databases that accept desk_rw's connection), made after the first live run failed the old gate"
+}

@@ -1,0 +1,74 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-cloud-deploy-record-20261121.json",
+      "sha256": "7fcca146427128a3af2590e15f9b1388dd8be632b61c69766d0c18214df210aa"
+    },
+    {
+      "path": "planning/evidence/m1-a4-result-first-run-20261121.json",
+      "sha256": "235645bfef046747acbff7364a2556a8bdb17120166c92c772eb2e96e692fd0b"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-redeploy-record-20261121.json",
+      "sha256": "ce0770b617134ab0d4233802a024b319bd94fc311273491d2182da91dadd4520"
+    },
+    {
+      "path": "planning/evidence/m1-a4-result-rerun-20261121.json",
+      "sha256": "4689ebd3591bbc9b40a8c6c094b6e05b6904a0944b0fe68ce49ff0b76bf8b5a1"
+    },
+    {
+      "path": "planning/evidence/m1-a1-result-20261121.json",
+      "sha256": "11841f2daf36ea340d760b46ec6a557e1fd502817ea57f3fda8eb11896c49dc7"
+    },
+    {
+      "path": "planning/evidence/m1-a8-result-20261121.json",
+      "sha256": "01366e6f29ac496513c6308339726d3e783af0646a93341e4fe101fdbe1ac575"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-teardown-record-20261121.json",
+      "sha256": "d10e61d9fb0cfbfea20957aa57fbcfc4333325610e74f38d673dea9c50318b6a"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-post-teardown-survey-20261121.json",
+      "sha256": "e2b3d17a6a4bd87e98884c5687227dca2b0f5c882799ffe555e2f97b53ef5a71"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-post-teardown-survey-20261121.py.txt",
+      "sha256": "c838f6554fb2594c9ad495d6a08c46d2b4514dad307a28933187b3548f67e015"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-run-logs-20261121.txt",
+      "sha256": "7e3bb7cb6e2aef05cf3881cb61aff5af6c0c367d3554947cdcb74ce843dd3048"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-spike-source-20261121.py.txt",
+      "sha256": "b699aa3e9092b44f4355c0b6186266a2a6d5ade520f6d771827e14817cd52a5e"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-skeptic-20261121.json",
+      "sha256": "59dc5f0e9ba55a015d195e7077de5f46d28550aaf3f8608edd2d0f0dd7b99041"
+    },
+    {
+      "path": "planning/evidence/m1-t-dep-02-comparison-20261121.json",
+      "sha256": "351a23a661a28b338daea70c7ba449912e71edfd87986979b4a5b83919d5f935"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-spikes-summary-20261121.json",
+      "sha256": "dfaf1abee8b590cf3746ecb21af31329ce1aeeb4dc3bdfbd40445464cd8d65c5"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "2fc9769f64549b1b3eb704fa4ef6b74d47ab4edc"
+  },
+  "id": "20261121T083710155425Z-note-837dd2a800",
+  "kind": "note",
+  "previous": [
+    "20261121T074909176304Z-run-d8e10f0969"
+  ],
+  "recorded_at_utc": "2026-11-21T08:37:10.155425Z",
+  "schema": "a4-ledger/1",
+  "seal": "2b44cf32faaa75acfbbbf9e1102c4fd1b3d1d221c948f5a066870275fb629488",
+  "summary": "M1 live cloud spikes A-4, A-1, A-8: seven records (A-4 first run 7 of 10, rerun 10 of 10; A-1 7 of 7; A-8 3 of 3), run logs, probe code as text, post-teardown survey (nothing left), independent check (results hold), T-DEP-02 comparison (pass) and summary (spend about USD 0.03)"
+}

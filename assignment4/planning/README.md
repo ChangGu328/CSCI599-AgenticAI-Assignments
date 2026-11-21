@@ -68,6 +68,8 @@ record's status cell names the later record and the part it changes.
 | [0034](decisions/0034-the-spike-code-stays-out-of-the-submission-archive.md) | The spike code stays out of the submission archive | accepted; agent decision after the owner stated no preference; extends item 3 of ADR 0016 |
 | [0035](decisions/0035-owner-decisions-for-the-live-m1-spikes.md) | The owner's decisions for the live M1 spikes | accepted; owner decision |
 | [0036](decisions/0036-model-routes-api-keys-only-no-nim-claude-preferred.md) | Model routes: API keys only, no NVIDIA NIM, the Claude API preferred | accepted; owner decision, relayed from a side session; replaces items 2 and 3 of ADR 0006 |
+| [0037](decisions/0037-what-the-a4-ddl-right-gate-counts-on-cloud-sql.md) | What the A-4 gate on DDL rights counts on Cloud SQL | accepted; owner decision on the agent's proposal after the first live A-4 result, under rule 2 of the test plan |
+| [0038](decisions/0038-spike-a1-blocking-sends-only-and-the-first-a2a-go.md) | Spike A-1: blocking sends only, and the first A2A go | accepted; agent decision on the A-1 result under the owner's instruction to start M1 |
 
 ## Routine commands
 

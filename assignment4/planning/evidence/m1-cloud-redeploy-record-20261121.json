@@ -1,0 +1,228 @@
+{
+  "complete": true,
+  "exit_status": 0,
+  "failures": [],
+  "kind": "deploy",
+  "region": "us-central1",
+  "schema": "a4-spike-result/1",
+  "steps": [
+    {
+      "at_utc": "2026-11-21T05:18:07Z",
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "status": "done",
+      "step": "Read the project number (read only; the record redacts it)"
+    },
+    {
+      "at_utc": "2026-11-21T05:18:08Z",
+      "command": "gcloud billing projects describe <project> '--format=value(billingEnabled)'",
+      "seconds": 0.8,
+      "status": "done",
+      "step": "Stop unless billing is enabled on the project (reads only)"
+    },
+    {
+      "at_utc": "2026-11-21T05:18:13Z",
+      "command": "gcloud services enable artifactregistry.googleapis.com cloudbuild.googleapis.com cloudresourcemanager.googleapis.com iam.googleapis.com logging.googleapis.com run.googleapis.com secretmanager.googleapis.com sqladmin.googleapis.com storage.googleapis.com --project=<project>",
+      "seconds": 4.5,
+      "status": "done",
+      "step": "Enable the APIs that the approved resources need (free)"
+    },
+    {
+      "at_utc": "2026-11-21T05:18:14Z",
+      "command": "gcloud iam service-accounts describe csci599-a4-spike-desk@<project>.iam.gserviceaccount.com --project=<project> '--format=value(email)'",
+      "status": "exists",
+      "step": "Create the service account csci599-a4-spike-desk"
+    },
+    {
+      "at_utc": "2026-11-21T05:18:14Z",
+      "command": "gcloud iam service-accounts describe csci599-a4-spike-gate@<project>.iam.gserviceaccount.com --project=<project> '--format=value(email)'",
+      "status": "exists",
+      "step": "Create the service account csci599-a4-spike-gate"
+    },
+    {
+      "at_utc": "2026-11-21T05:18:15Z",
+      "command": "gcloud iam service-accounts describe csci599-a4-spike-sched@<project>.iam.gserviceaccount.com --project=<project> '--format=value(email)'",
+      "status": "exists",
+      "step": "Create the service account csci599-a4-spike-sched"
+    },
+    {
+      "at_utc": "2026-11-21T05:18:16Z",
+      "command": "gcloud iam service-accounts describe csci599-a4-spike-migrate@<project>.iam.gserviceaccount.com --project=<project> '--format=value(email)'",
+      "status": "exists",
+      "step": "Create the service account csci599-a4-spike-migrate"
+    },
+    {
+      "at_utc": "2026-11-21T05:18:17Z",
+      "command": "gcloud artifacts repositories describe csci599-a4-spike --location=us-central1 --project=<project> '--format=value(name)'",
+      "status": "exists",
+      "step": "Create the Artifact Registry repository"
+    },
+    {
+      "at_utc": "2026-11-21T05:18:17Z",
+      "command": "uv export --frozen --offline --only-group spike --no-emit-project --format requirements-txt --no-header --no-annotate --project . --output-file spikes/a4_cloud/build/image/requirements.txt",
+      "status": "staged",
+      "step": "Stage the build context and export the locked spike group"
+    },
+    {
+      "at_utc": "2026-11-21T05:19:04Z",
+      "command": "gcloud builds submit spikes/a4_cloud/build/image --tag=us-central1-docker.pkg.dev/<project>/csci599-a4-spike/spike:m1 --region=us-central1 --timeout=1200s --project=<project>",
+      "seconds": 46.9,
+      "status": "done",
+      "step": "Build the image with Cloud Build"
+    },
+    {
+      "at_utc": "2026-11-21T05:19:06Z",
+      "command": "gcloud artifacts docker images describe us-central1-docker.pkg.dev/<project>/csci599-a4-spike/spike:m1 --project=<project> '--format=value(image_summary.fully_qualified_digest)'",
+      "seconds": 1.7,
+      "status": "done",
+      "step": "Read the digest reference of the built image"
+    },
+    {
+      "at_utc": "2026-11-21T05:19:07Z",
+      "status": "exists",
+      "step": "Create the secret csci599-a4-spike-db-migrate with a generated password"
+    },
+    {
+      "at_utc": "2026-11-21T05:19:07Z",
+      "status": "exists",
+      "step": "Create the secret csci599-a4-spike-db-desk-rw with a generated password"
+    },
+    {
+      "at_utc": "2026-11-21T05:19:08Z",
+      "status": "exists",
+      "step": "Create the secret csci599-a4-spike-db-gate-rw with a generated password"
+    },
+    {
+      "at_utc": "2026-11-21T05:19:09Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-spike-db-migrate --member=serviceAccount:csci599-a4-spike-migrate@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 0.9,
+      "status": "done",
+      "step": "Let csci599-a4-spike-migrate read the secret csci599-a4-spike-db-migrate"
+    },
+    {
+      "at_utc": "2026-11-21T05:19:10Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-spike-db-desk-rw --member=serviceAccount:csci599-a4-spike-migrate@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 1.1,
+      "status": "done",
+      "step": "Let csci599-a4-spike-migrate read the secret csci599-a4-spike-db-desk-rw"
+    },
+    {
+      "at_utc": "2026-11-21T05:19:11Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-spike-db-gate-rw --member=serviceAccount:csci599-a4-spike-migrate@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 1.0,
+      "status": "done",
+      "step": "Let csci599-a4-spike-migrate read the secret csci599-a4-spike-db-gate-rw"
+    },
+    {
+      "at_utc": "2026-11-21T05:19:12Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-spike-db-desk-rw --member=serviceAccount:csci599-a4-spike-desk@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 1.0,
+      "status": "done",
+      "step": "Let csci599-a4-spike-desk read the secret csci599-a4-spike-db-desk-rw"
+    },
+    {
+      "at_utc": "2026-11-21T05:19:13Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-spike-db-gate-rw --member=serviceAccount:csci599-a4-spike-gate@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 0.9,
+      "status": "done",
+      "step": "Let csci599-a4-spike-gate read the secret csci599-a4-spike-db-gate-rw"
+    },
+    {
+      "at_utc": "2026-11-21T05:19:13Z",
+      "command": "gcloud sql instances describe csci599-a4-spike-sql --project=<project> '--format=value(name)'",
+      "status": "exists",
+      "step": "Create the Cloud SQL instance (the only resource with a noticeable cost; takes several minutes)"
+    },
+    {
+      "at_utc": "2026-11-21T05:19:14Z",
+      "status": "password set",
+      "step": "Create the login of the migration role, or set its password, from its secret"
+    },
+    {
+      "at_utc": "2026-11-21T05:19:16Z",
+      "command": "gcloud projects add-iam-policy-binding <project> --member=serviceAccount:csci599-a4-spike-migrate@<project>.iam.gserviceaccount.com --role=roles/cloudsql.client --condition=None --format=none",
+      "seconds": 1.5,
+      "status": "done",
+      "step": "Let csci599-a4-spike-migrate connect to Cloud SQL"
+    },
+    {
+      "at_utc": "2026-11-21T05:19:18Z",
+      "command": "gcloud projects add-iam-policy-binding <project> --member=serviceAccount:csci599-a4-spike-desk@<project>.iam.gserviceaccount.com --role=roles/cloudsql.client --condition=None --format=none",
+      "seconds": 1.7,
+      "status": "done",
+      "step": "Let csci599-a4-spike-desk connect to Cloud SQL"
+    },
+    {
+      "at_utc": "2026-11-21T05:19:19Z",
+      "command": "gcloud projects add-iam-policy-binding <project> --member=serviceAccount:csci599-a4-spike-gate@<project>.iam.gserviceaccount.com --role=roles/cloudsql.client --condition=None --format=none",
+      "seconds": 1.6,
+      "status": "done",
+      "step": "Let csci599-a4-spike-gate connect to Cloud SQL"
+    },
+    {
+      "at_utc": "2026-11-21T05:19:24Z",
+      "command": "gcloud run jobs deploy csci599-a4-spike-migrate --image=us-central1-docker.pkg.dev/<project>/csci599-a4-spike/spike@sha256:e82d83f1223dec3fe741947c09f175ab689ce9e2565cf4ae7a015d617825ea78 --service-account=csci599-a4-spike-migrate@<project>.iam.gserviceaccount.com --set-cloudsql-instances=<project>:us-central1:csci599-a4-spike-sql --set-secrets=SPIKE_DB_PASSWORD=csci599-a4-spike-db-migrate:latest,SPIKE_DB_DESK_PASSWORD=csci599-a4-spike-db-desk-rw:latest,SPIKE_DB_GATE_PASSWORD=csci599-a4-spike-db-gate-rw:latest --set-env-vars=SPIKE_DB_INSTANCE=<project>:us-central1:csci599-a4-spike-sql,SPIKE_DB_USER=migrate,SPIKE_DB_NAME=spike --command=python --args=-m,cloudspike.db_roles.migrate --tasks=1 --max-retries=0 --cpu=1 --memory=512Mi --task-timeout=900s --labels=app=csci599-a4,purpose=m1-spike --region=us-central1 --project=<project>",
+      "seconds": 5.1,
+      "status": "done",
+      "step": "Deploy the migration job"
+    },
+    {
+      "at_utc": "2026-11-21T05:20:42Z",
+      "command": "gcloud run jobs execute csci599-a4-spike-migrate --wait --region=us-central1 --project=<project>",
+      "seconds": 78.1,
+      "status": "done",
+      "step": "Run the migration job once and wait for it"
+    },
+    {
+      "at_utc": "2026-11-21T05:20:57Z",
+      "command": "gcloud run deploy csci599-a4-spike-desk --image=us-central1-docker.pkg.dev/<project>/csci599-a4-spike/spike@sha256:e82d83f1223dec3fe741947c09f175ab689ce9e2565cf4ae7a015d617825ea78 --service-account=csci599-a4-spike-desk@<project>.iam.gserviceaccount.com --no-allow-unauthenticated --invoker-iam-check --ingress=all --cpu-throttling --min-instances=0 --max-instances=2 --cpu=1 --memory=512Mi --concurrency=10 --timeout=300 --cpu-boost --set-cloudsql-instances=<project>:us-central1:csci599-a4-spike-sql --set-secrets=SPIKE_DB_PASSWORD=csci599-a4-spike-db-desk-rw:latest --set-env-vars=SPIKE_ROLE=desk,SPIKE_DB_INSTANCE=<project>:us-central1:csci599-a4-spike-sql,SPIKE_DB_USER=desk_rw,SPIKE_DB_NAME=spike,SPIKE_POOL_MAX=3,SPIKE_TASK_STORE_POOL=0 --labels=app=csci599-a4,purpose=m1-spike --region=us-central1 --project=<project>",
+      "seconds": 14.5,
+      "status": "done",
+      "step": "Deploy the desk-like service"
+    },
+    {
+      "at_utc": "2026-11-21T05:21:10Z",
+      "command": "gcloud run deploy csci599-a4-spike-gate --image=us-central1-docker.pkg.dev/<project>/csci599-a4-spike/spike@sha256:e82d83f1223dec3fe741947c09f175ab689ce9e2565cf4ae7a015d617825ea78 --service-account=csci599-a4-spike-gate@<project>.iam.gserviceaccount.com --no-allow-unauthenticated --invoker-iam-check --ingress=all --cpu-throttling --min-instances=0 --max-instances=2 --cpu=1 --memory=512Mi --concurrency=10 --timeout=300 --cpu-boost --set-cloudsql-instances=<project>:us-central1:csci599-a4-spike-sql --set-secrets=SPIKE_DB_PASSWORD=csci599-a4-spike-db-gate-rw:latest --set-env-vars=SPIKE_ROLE=gate,SPIKE_DB_INSTANCE=<project>:us-central1:csci599-a4-spike-sql,SPIKE_DB_USER=gate_rw,SPIKE_DB_NAME=spike,SPIKE_POOL_MAX=1,SPIKE_TASK_STORE_POOL=2 --labels=app=csci599-a4,purpose=m1-spike --region=us-central1 --project=<project>",
+      "seconds": 12.8,
+      "status": "done",
+      "step": "Deploy the gate-like service"
+    },
+    {
+      "at_utc": "2026-11-21T05:21:11Z",
+      "command": "gcloud run services add-iam-policy-binding csci599-a4-spike-desk --member=serviceAccount:csci599-a4-spike-gate@<project>.iam.gserviceaccount.com --role=roles/run.invoker --region=us-central1 --project=<project> --format=none",
+      "seconds": 1.7,
+      "status": "done",
+      "step": "Let csci599-a4-spike-gate call csci599-a4-spike-desk"
+    },
+    {
+      "at_utc": "2026-11-21T05:21:13Z",
+      "command": "gcloud run services add-iam-policy-binding csci599-a4-spike-desk --member=serviceAccount:csci599-a4-spike-sched@<project>.iam.gserviceaccount.com --role=roles/run.invoker --region=us-central1 --project=<project> --format=none",
+      "seconds": 1.6,
+      "status": "done",
+      "step": "Let csci599-a4-spike-sched call csci599-a4-spike-desk"
+    },
+    {
+      "at_utc": "2026-11-21T05:21:15Z",
+      "command": "gcloud run services add-iam-policy-binding csci599-a4-spike-gate --member=serviceAccount:csci599-a4-spike-sched@<project>.iam.gserviceaccount.com --role=roles/run.invoker --region=us-central1 --project=<project> --format=none",
+      "seconds": 1.7,
+      "status": "done",
+      "step": "Let csci599-a4-spike-sched call csci599-a4-spike-gate"
+    },
+    {
+      "at_utc": "2026-11-21T05:21:16Z",
+      "command": "gcloud run services add-iam-policy-binding csci599-a4-spike-gate --member=serviceAccount:csci599-a4-spike-desk@<project>.iam.gserviceaccount.com --role=roles/run.invoker --region=us-central1 --project=<project> --format=none",
+      "seconds": 1.5,
+      "status": "done",
+      "step": "Let csci599-a4-spike-desk call csci599-a4-spike-gate"
+    },
+    {
+      "at_utc": "2026-11-21T05:21:19Z",
+      "command": "gcloud run jobs deploy csci599-a4-spike-sched --image=us-central1-docker.pkg.dev/<project>/csci599-a4-spike/spike@sha256:e82d83f1223dec3fe741947c09f175ab689ce9e2565cf4ae7a015d617825ea78 --service-account=csci599-a4-spike-sched@<project>.iam.gserviceaccount.com --command=python --args=-m,cloudspike.edge_identity.sched --tasks=1 --max-retries=0 --cpu=1 --memory=512Mi --task-timeout=300s --labels=app=csci599-a4,purpose=m1-spike --region=us-central1 --project=<project>",
+      "seconds": 2.7,
+      "status": "done",
+      "step": "Deploy the scheduler stand-in job"
+    }
+  ],
+  "steps_attempted": 32,
+  "steps_total": 32,
+  "written_at_utc": "2026-11-21T05:21:19Z"
+}

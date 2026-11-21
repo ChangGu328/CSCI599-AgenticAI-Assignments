@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "892c58454d5839ead96b5a602e8218652a838362"
+  },
+  "id": "20261121T054450163142Z-run-b5fbb652f9",
+  "kind": "run",
+  "previous": [
+    "20261121T054318869974Z-run-cef59225b2"
+  ],
+  "recorded_at_utc": "2026-11-21T05:44:50.163142Z",
+  "run": {
+    "duration_seconds": 69.975,
+    "exit_code": 0,
+    "label": "m1-a8-probe"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "4a7c0be3be1aa1e59b1d31f50e33a440b877e72e934775ab61695298cfec757f",
+  "summary": "Run 'm1-a8-probe' exited with status 0"
+}
