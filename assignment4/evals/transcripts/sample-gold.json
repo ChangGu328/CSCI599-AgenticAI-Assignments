@@ -52,16 +52,16 @@
   "hop_class": "single",
   "invoice": {
     "contract_reference": "MSA-SAMPLE-901",
-    "cover_note": "",
     "currency": "USD",
     "discount_cents": 0,
     "due_date": "2026-04-01",
     "invoice_date": "2026-03-02",
     "invoice_number": "SAMPLE-INV-0001",
-    "layout": "standard",
+    "layout": "A",
     "lines": [
       {
         "amount_cents": 165000,
+        "delivery_note_number": null,
         "description": "Hex bolt M8 x 40 mm, zinc plated (synthetic item)",
         "item_number": "4410",
         "kind": "goods",
@@ -73,6 +73,7 @@
       }
     ],
     "po_reference": "PO-SAMPLE-0001",
+    "remarks": "",
     "remit_to": {
       "account_number": "900000000901",
       "bank_name": "Synthetic Test Bank",
@@ -85,7 +86,7 @@
   },
   "language_class": false,
   "ledger_rows": {
-    "bank_account_changes": 0,
+    "bank_account_changes": [],
     "case_outcome": "paid",
     "controller_outcome": "approve",
     "payments": [

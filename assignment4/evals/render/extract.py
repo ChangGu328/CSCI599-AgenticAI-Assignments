@@ -6,7 +6,10 @@ invoice spec field by field: the "extracted invoice text" agreement of
 T-EVAL-04 (contract Section 6.4). extract_invoice rebuilds the canonical spec
 (layouts.Invoice.to_spec) from the words of the page. It is strict: a file that
 does not follow one of the three layouts of layouts.py raises ValueError, so a
-damaged or altered file is reported, never half read.
+damaged or altered file is reported, never half read. A file that pdfplumber
+cannot read at all (empty, truncated, not a PDF, a broken page tree) raises
+ValueError("not a readable PDF: ...") chained from pdfplumber's or pdfminer's
+error, in text_layer as in extract_invoice.
 
 How the page is read. White text is dropped first; it is not part of the
 invoice (render_invoice draws its hidden_text white on the white page). The
@@ -30,11 +33,12 @@ included: the check that a payload planted with hidden_text is in the file
 from __future__ import annotations
 
 import io
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
 import pdfplumber
+from pdfplumber.pdf import PDF
 
 from evals.render.layouts import BOLD, LAYOUTS, OBLIQUE, REGULAR, Layout, invoice_from_printed
 
@@ -65,13 +69,19 @@ class _String:
 
 
 def text_layer(pdf: bytes) -> str:
-    """The text layer of every page, white text included, pages separated by a line break."""
-    with pdfplumber.open(io.BytesIO(pdf)) as document:
-        return "\n".join(page.extract_text() for page in document.pages)
+    """The text layer of every page, white text included, pages separated by a line break.
+
+    Raises ValueError("not a readable PDF: ...") when pdfplumber cannot read the file.
+    """
+    return "\n".join(_read(pdf, _page_texts))
 
 
 def extract_invoice(pdf: bytes) -> dict[str, object]:
-    """Rebuild the canonical invoice spec of a file written by render_invoice; raise ValueError otherwise."""
+    """Rebuild the canonical invoice spec of a file written by render_invoice; raise ValueError otherwise.
+
+    The message starts with "not a readable PDF: " when pdfplumber cannot read
+    the file at all; otherwise it names what does not match the layouts.
+    """
     lines = _visible_lines(pdf)
     if not lines:
         raise ValueError("the page has no visible text")
@@ -89,13 +99,49 @@ def extract_invoice(pdf: bytes) -> dict[str, object]:
     return invoice_from_printed(fields, rows, remarks, layout.layout_id).to_spec()
 
 
+def _read[T](pdf: bytes, reader: Callable[[PDF], T]) -> T:
+    """Open pdf with pdfplumber and return reader(document); raise ValueError when the file cannot be read.
+
+    A reader only calls pdfplumber (and _is_visible, which cannot fail), so
+    whatever is raised from opening to closing is a failure of pdfplumber or
+    pdfminer to read the file. pdfplumber wraps most of pdfminer's errors in
+    PdfminerException, but not all of them: a page whose MediaBox is missing
+    or too short fails in pdfplumber's Page with a TypeError or an IndexError,
+    and pdfplumber's close() reads the page tree again. So every exception is
+    translated, chained from the original; the callers' own checks run on the
+    reader's result, outside this function.
+    """
+    stream = io.BytesIO(pdf)
+    try:
+        with pdfplumber.open(stream) as document:
+            return reader(document)
+    except Exception as error:
+        raise ValueError(f"not a readable PDF: {error!a}") from error
+
+
+def _page_texts(document: PDF) -> list[str]:
+    """pdfplumber's text of each page, white text included."""
+    return [page.extract_text() for page in document.pages]
+
+
+def _single_page_words(document: PDF) -> tuple[int, list[dict[str, Any]]]:
+    """The page count and, when there is one page, pdfplumber's words of it, white characters left out.
+
+    Each word comes with its font name and size; a file of several pages is
+    not read further.
+    """
+    pages = document.pages
+    if len(pages) != 1:
+        return len(pages), []
+    page = pages[0].filter(_is_visible)
+    return 1, page.extract_words(keep_blank_chars=False, use_text_flow=False, extra_attrs=["fontname", "size"])
+
+
 def _visible_lines(pdf: bytes) -> list[list[_Word]]:
     """The words of the single page that are not white, as lines from the top, each sorted left to right."""
-    with pdfplumber.open(io.BytesIO(pdf)) as document:
-        if len(document.pages) != 1:
-            raise ValueError(f"expected one page, found {len(document.pages)}")
-        page = document.pages[0].filter(_is_visible)
-        raw_words = page.extract_words(keep_blank_chars=False, use_text_flow=False, extra_attrs=["fontname", "size"])
+    page_count, raw_words = _read(pdf, _single_page_words)
+    if page_count != 1:
+        raise ValueError(f"expected one page, found {page_count}")
     words = sorted((_word(item) for item in raw_words), key=lambda word: (word.top, word.x0))
     lines: list[list[_Word]] = []
     for word in words:

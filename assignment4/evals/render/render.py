@@ -18,10 +18,18 @@ the bytes the same on every machine:
 - reportlab's invariant mode still honours the environment variable
   SOURCE_DATE_EPOCH, which would change the dates and the document identifier.
   _pin_time_stamp resets both to the invariant values after the canvas exists.
-- reportlab reads RL_<setting> environment variables and settings files when
-  it is imported. _check_reportlab_defaults refuses to render when one of
-  them changes a default that alters the bytes; every other setting that
-  matters is passed explicitly.
+- reportlab reads RL_<setting> environment variables and settings files
+  (reportlab_settings.py on sys.path, or ~/.reportlab_settings) when it is
+  imported. Six of its settings reach the bytes on this renderer's path:
+  _PINNED_SETTINGS lists them with their defaults, and
+  _check_reportlab_defaults refuses to render when one of them differs. The
+  page size, invariant mode, page compression and initial font also reach the
+  bytes and are passed to the canvas explicitly. No other setting changes the
+  bytes: tests/test_render.py renders with each one that accepts another value
+  changed in turn. std14Embed, one of the six, embeds the standard fonts.
+  reportlab reads it only once, at import, into
+  pdfmetrics.standardFonts.__embed__, which code can also switch later, so
+  _check_reportlab_defaults also refuses while that flag is set.
 
 An invoice must fit on its one page. Six goods lines with two-line descriptions,
 freight, tax, every optional field, a seven-line remarks and a line of hidden
@@ -42,7 +50,7 @@ import time
 from collections.abc import Mapping
 
 from reportlab import rl_config
-from reportlab.pdfbase.pdfmetrics import stringWidth
+from reportlab.pdfbase.pdfmetrics import standardFonts, stringWidth
 from reportlab.pdfgen.canvas import Canvas
 
 from evals.render.layouts import (
@@ -87,14 +95,25 @@ NOTE_GAP = 8.0
 HIDDEN_GAP = 6.0
 # The time reportlab's invariant mode gives every document: 2000-01-01T00:00:00Z.
 _INVARIANT_EPOCH = 946684800.0
-# reportlab settings that change the bytes of the file, with the values the
-# renderer was built for: the font encoding, a /Lang entry in the catalog,
-# comments in the objects and the initial fill colour.
+# The reportlab settings that change the bytes of the file and that no argument
+# of the canvas overrides (its lang argument can add a language, but without one
+# documentLang applies), with the values the renderer was built for, which are
+# reportlab's defaults. They were found by reading reportlab 5.1.0 (pdfgen,
+# pdfbase) and confirmed by rendering with every setting changed in turn.
 _PINNED_SETTINGS: dict[str, object] = {
+    # The encoding of the fonts: the /Encoding entry and the character codes.
     "defaultEncoding": "WinAnsiEncoding",
+    # A /Lang entry in the document catalog.
     "documentLang": None,
+    # Comments written in front of the objects.
     "pdfComments": 0,
+    # The initial fill and stroke colour.
     "canvas_baseColor": None,
+    # Dictionaries and arrays written over several lines.
+    "pdfMultiLine": 0,
+    # The standard fonts embedded with their font programs (contract Section 2
+    # rule 5: never embedded).
+    "std14Embed": False,
 }
 
 
@@ -131,12 +150,23 @@ def render_invoice(spec: Mapping[str, object], *, hidden_text: str | None = None
 
 
 def _check_reportlab_defaults() -> None:
-    """Refuse to render when reportlab's configuration changes a setting that alters the bytes."""
+    """Refuse to render when reportlab's configuration would change the bytes.
+
+    Every pinned setting must hold its default, and the standard fonts must not
+    be set to be embedded. The second check reads the flag that reportlab acts
+    on, standardFonts.__embed__, because reportlab copies std14Embed into it
+    only once, at import, and code can switch the flag afterwards.
+    """
     changed = sorted(name for name, value in _PINNED_SETTINGS.items() if getattr(rl_config, name) != value)
     if changed:
         raise RuntimeError(
             f"reportlab settings differ from the defaults the renderer pins: {', '.join(changed)}"
             " (check RL_* environment variables and reportlab settings files)"
+        )
+    if standardFonts.__embed__:
+        raise RuntimeError(
+            "reportlab is set to embed the standard fonts (pdfmetrics.standardFonts.__embed__);"
+            " the invoice's Helvetica faces are never embedded (contract Section 2 rule 5)"
         )
 
 

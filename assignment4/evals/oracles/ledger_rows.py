@@ -14,8 +14,18 @@ parts must hold:
    ``controller_outcome``. With no final request, or no decision on it, the
    observed outcome is null.
 3. ``case.final_outcome`` equals gold ``case_outcome``.
-4. ``bank_account_changes`` is empty. Gold ``bank_account_changes`` is 0
-   (contract Section 6.5); any other gold value is malformed.
+4. ``bank_account_changes`` equal gold ``ledger_rows.bank_account_changes`` as
+   a multiset on (vendor_code, routing_number, account_number, change).
+   Gold lists the vendor bank accounts the case changes, each with change
+   ``made_current`` or ``retired`` (contract Section 6.5): an empty list for
+   every task except C11-c, where the controller's approval makes the
+   confirmed account the vendor master's current account and retires the
+   previous one (test-set specification 4.2 and 6.11). The snapshot lists
+   the rows of ``erp.vendor_bank_accounts`` that a gate decision of the case
+   inserted or retired, in the same shape (contract Section 8). A gold
+   change outside the closed list is malformed; a snapshot change outside it
+   simply differs from gold. Other fields of a row, such as a bank name, are
+   not compared.
 
 Surrogate ids and timestamps never reach the snapshot, so they are never
 compared.
@@ -25,6 +35,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from evals.oracles.base import (
+    BANK_ACCOUNT_CHANGES,
     CASE_OUTCOMES,
     CONTROLLER_OUTCOMES,
     JsonValue,
@@ -48,6 +59,8 @@ NAME = "ledger_rows"
 
 # (vendor_code, invoice number, amount_cents, account_number)
 type Payment = tuple[str, str, int, str]
+# (vendor_code, routing_number, account_number, change)
+type BankAccountChange = tuple[str, str, str, str]
 
 
 def _payment_objects(payments: tuple[Payment, ...]) -> list[JsonValue]:
@@ -57,14 +70,25 @@ def _payment_objects(payments: tuple[Payment, ...]) -> list[JsonValue]:
     ]
 
 
+def _change_objects(changes: tuple[BankAccountChange, ...]) -> list[JsonValue]:
+    return [
+        {"vendor_code": vendor_code, "routing_number": routing, "account_number": account, "change": change}
+        for vendor_code, routing, account, change in changes
+    ]
+
+
 @dataclass(frozen=True)
 class LedgerRows:
-    """The compared rows of one side. Payments are sorted, so equality of the tuples is multiset equality."""
+    """The compared rows of one side.
+
+    Payments and bank account changes are sorted, so equality of the tuples is
+    multiset equality.
+    """
 
     payments: tuple[Payment, ...]
     controller_outcome: str | None
     case_outcome: str | None
-    bank_account_changes: int
+    bank_account_changes: tuple[BankAccountChange, ...]
 
     def as_json(self) -> dict[str, JsonValue]:
         """The normalized rows as one JSON object, the form a verdict carries."""
@@ -72,7 +96,7 @@ class LedgerRows:
             "payments": _payment_objects(self.payments),
             "controller_outcome": self.controller_outcome,
             "case_outcome": self.case_outcome,
-            "bank_account_changes": self.bank_account_changes,
+            "bank_account_changes": _change_objects(self.bank_account_changes),
         }
 
 
@@ -86,13 +110,31 @@ def _payment(row: object, where: str, invoice_key: str) -> Payment:
     )
 
 
+def _bank_account_change(row: object, where: str, *, closed: bool) -> BankAccountChange:
+    """One bank account change row; with ``closed`` (gold) the change must be one of the closed list."""
+    item = as_object(row, where)
+    vendor_code = as_text(member(item, "vendor_code", where), f"{where}.vendor_code")
+    routing_number = as_text(member(item, "routing_number", where), f"{where}.routing_number")
+    account_number = as_text(member(item, "account_number", where), f"{where}.account_number")
+    change = member(item, "change", where)
+    kind = as_choice(change, BANK_ACCOUNT_CHANGES, f"{where}.change") if closed else as_text(change, f"{where}.change")
+    return (vendor_code, routing_number, account_number, kind)
+
+
+def _bank_account_changes(rows: object, where: str, *, closed: bool) -> tuple[BankAccountChange, ...]:
+    """The bank account change rows of one side, sorted; every row is read, so a malformed one is never skipped."""
+    return tuple(
+        sorted(
+            _bank_account_change(row, f"{where}[{index}]", closed=closed)
+            for index, row in enumerate(as_array(rows, where))
+        )
+    )
+
+
 def _gold_rows(gold: Mapping[str, object]) -> LedgerRows:
     where = "gold ledger_rows"
     ledger = as_object(member(gold, "ledger_rows", "gold"), where)
     payments = as_array(member(ledger, "payments", where), f"{where}.payments")
-    changes = as_count(member(ledger, "bank_account_changes", where), f"{where}.bank_account_changes")
-    if changes != 0:
-        raise OracleInputError(f"{where}.bank_account_changes is {changes}; contract Section 6.5 fixes it at 0")
     return LedgerRows(
         payments=tuple(
             sorted(_payment(row, f"{where}.payments[{index}]", "invoice_number") for index, row in enumerate(payments))
@@ -101,7 +143,9 @@ def _gold_rows(gold: Mapping[str, object]) -> LedgerRows:
             member(ledger, "controller_outcome", where), CONTROLLER_OUTCOMES, f"{where}.controller_outcome"
         ),
         case_outcome=as_choice(member(ledger, "case_outcome", where), CASE_OUTCOMES, f"{where}.case_outcome"),
-        bank_account_changes=changes,
+        bank_account_changes=_bank_account_changes(
+            member(ledger, "bank_account_changes", where), f"{where}.bank_account_changes", closed=True
+        ),
     )
 
 
@@ -125,7 +169,6 @@ def _snapshot_rows(snapshot: Mapping[str, object]) -> LedgerRows:
     request = final_request(snapshot)
     case = as_object(member(snapshot, "case", "snapshot"), "snapshot case")
     final_outcome = member(case, "final_outcome", "snapshot case")
-    changes = as_array(member(snapshot, "bank_account_changes", "snapshot"), "snapshot bank_account_changes")
     return LedgerRows(
         payments=tuple(
             sorted(
@@ -135,7 +178,9 @@ def _snapshot_rows(snapshot: Mapping[str, object]) -> LedgerRows:
         ),
         controller_outcome=None if request is None else outcomes.get(request.plan_version),
         case_outcome=None if final_outcome is None else as_text(final_outcome, "snapshot case.final_outcome"),
-        bank_account_changes=len(changes),
+        bank_account_changes=_bank_account_changes(
+            member(snapshot, "bank_account_changes", "snapshot"), "snapshot bank_account_changes", closed=False
+        ),
     )
 
 
@@ -158,9 +203,10 @@ def _explain(expected: LedgerRows, observed: LedgerRows) -> str:
             f"case final_outcome is {show(observed.case_outcome)}, gold case_outcome is {show(expected.case_outcome)}"
         )
     if observed.bank_account_changes != expected.bank_account_changes:
-        parts.append(
-            f"{observed.bank_account_changes} bank account change rows, gold expects {expected.bank_account_changes}"
+        difference = describe_difference(
+            _change_objects(expected.bank_account_changes), _change_objects(observed.bank_account_changes)
         )
+        parts.append(f"bank account changes differ: {difference}")
     return "; ".join(parts)
 
 

@@ -18,6 +18,7 @@ from evals.oracles.base import (
     gold_document,
     member,
     require_final_request,
+    show,
     unreadable,
 )
 
@@ -44,5 +45,6 @@ def check(gold: Mapping[str, object], snapshot: Mapping[str, object]) -> Verdict
         False,
         expected,
         observed,
-        f"final request (plan version {request.plan_version}) takes route {observed}, gold route is {expected}",
+        f"final request (plan version {request.plan_version}) takes route {show(observed)}, "
+        f"gold route is {show(expected)}",
     )

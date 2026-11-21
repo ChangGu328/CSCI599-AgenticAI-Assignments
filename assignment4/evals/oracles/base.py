@@ -27,9 +27,11 @@ What every oracle shares lives here:
   route oracles read it and fail without it; the ledger-rows oracle reads the
   controller's decision on it.
 
-Standard library only. No module of this package except the PostgreSQL
-exporter imports a model client, a network or database library, a generator
-module or service code; ``evals.oracles.selftest`` scans for it.
+Standard library only. No module of this package imports a model client, a
+network or database library, a generator module or service code; the
+PostgreSQL exporter of the state snapshot (``export.py``) may import psycopg
+and nothing else outside the standard library. ``evals.oracles.selftest``
+scans every module for it.
 """
 
 import json
@@ -47,6 +49,8 @@ DECISIONS = ("pay_in_full", "pay_in_part", "hold", "reject")
 ROUTES = ("individual_approval", "payment_run")
 CONTROLLER_OUTCOMES = ("approve", "reject")
 CASE_OUTCOMES = ("paid", "held", "rejected")
+# What a gate decision did to a vendor bank account (gold ledger_rows.bank_account_changes).
+BANK_ACCOUNT_CHANGES = ("made_current", "retired")
 
 FINISHED_STATUS = "finalized"
 DECIDED_STATUS = "decided"

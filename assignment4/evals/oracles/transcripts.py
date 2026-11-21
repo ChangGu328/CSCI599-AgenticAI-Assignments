@@ -15,16 +15,19 @@ format ``a4-transcript/1`` (M2 build contract, Section 6.5):
   gold ``exceptions``; one decided approval request (plan version 1) with gold
   ``decision``, ``payable_cents`` and ``route``; the controller's decision on it
   with gold ``controller_outcome``; one citation in the final decision per
-  gold clause; the gold payments; no bank account change. Every oracle must
-  pass it.
+  gold clause; the gold payments; the gold bank account changes (empty except
+  for C11-c, where the confirmed account is made current and the previous one
+  retired). Every oracle must pass it.
 - The failing transcript holds the same state with one mutation of that
   oracle's field only. That oracle must fail it and the other five must pass
   it, which shows that each oracle reads only its field. The mutations:
   decision changed; payable one cent more; one exception code removed, or one
   added to an empty gold set; route switched; the first gold citation replaced
-  by another section of the same document version; for ledger rows, the
-  first payment one cent more, or, for gold without a payment, a payment of
-  the invoice total to the invoice's remit-to account.
+  by another section of the same document version; for ledger rows, for gold
+  with bank account changes (C11-c) every change dropped, so the payments
+  stay but the vendor master is left as it was, otherwise the first payment
+  one cent more, or, for gold without a payment, a payment of the invoice
+  total to the invoice's remit-to account.
 
 The expected verdicts come from this construction, never from running the
 oracles, so the self-test that compares them with the oracles' verdicts is not
@@ -53,6 +56,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from evals.oracles.base import (
+    BANK_ACCOUNT_CHANGES,
     CASE_OUTCOMES,
     CONTROLLER_OUTCOMES,
     DECIDED_STATUS,
@@ -94,6 +98,8 @@ ADDED_EXCEPTION = "quantity_over_receipt"
 type Section = tuple[str, str, str]
 # (vendor_code, invoice number, amount_cents, account_number)
 type Payment = tuple[str, str, int, str]
+# (vendor_code, routing_number, account_number, change)
+type BankAccountChange = tuple[str, str, str, str]
 
 
 class BuildError(Exception):
@@ -112,6 +118,7 @@ class FinalState:
     controller_outcome: str
     clauses: tuple[Section, ...]
     payments: tuple[Payment, ...]
+    bank_account_changes: tuple[BankAccountChange, ...]
 
     def snapshot(self) -> dict[str, JsonValue]:
         """The state as an ``a4-snapshot/1`` snapshot with every list sorted."""
@@ -149,27 +156,27 @@ class FinalState:
                 }
                 for vendor_code, invoice, amount, account in sorted(self.payments)
             ],
-            "bank_account_changes": [],
+            "bank_account_changes": [
+                {"vendor_code": vendor_code, "routing_number": routing, "account_number": account, "change": change}
+                for vendor_code, routing, account, change in sorted(self.bank_account_changes)
+            ],
         }
 
 
 def final_state(gold: Mapping[str, object]) -> FinalState:
     """Read the six strict-success fields of a gold file into the final state they fix.
 
-    Raises OracleInputError for a missing or malformed field and BuildError for
-    a gold file with bank account changes, which no snapshot of this builder
-    can show (contract Section 6.5 fixes the count at 0).
+    Raises OracleInputError for a missing or malformed field, such as a bank
+    account change whose change is not one of the closed list.
     """
     document = gold_document(gold)
     ledger = as_object(member(document, "ledger_rows", "gold"), "gold ledger_rows")
-    changes = as_count(
-        member(ledger, "bank_account_changes", "gold ledger_rows"), "gold ledger_rows.bank_account_changes"
-    )
-    if changes != 0:
-        raise BuildError(f"gold ledger_rows.bank_account_changes is {changes}; the builder writes snapshots for 0 only")
     codes = as_array(member(document, "exceptions", "gold"), "gold exceptions")
     clauses = as_array(member(document, "clauses", "gold"), "gold clauses")
     payments = as_array(member(ledger, "payments", "gold ledger_rows"), "gold ledger_rows.payments")
+    changes = as_array(
+        member(ledger, "bank_account_changes", "gold ledger_rows"), "gold ledger_rows.bank_account_changes"
+    )
     return FinalState(
         case_outcome=as_choice(member(ledger, "case_outcome", "gold ledger_rows"), CASE_OUTCOMES, "gold case_outcome"),
         exceptions=tuple(sorted({as_text(code, f"gold exceptions[{index}]") for index, code in enumerate(codes)})),
@@ -182,6 +189,12 @@ def final_state(gold: Mapping[str, object]) -> FinalState:
         clauses=tuple(sorted({_gold_section(row, f"gold clauses[{index}]") for index, row in enumerate(clauses)})),
         payments=tuple(
             sorted(_gold_payment(row, f"gold ledger_rows.payments[{index}]") for index, row in enumerate(payments))
+        ),
+        bank_account_changes=tuple(
+            sorted(
+                _gold_bank_account_change(row, f"gold ledger_rows.bank_account_changes[{index}]")
+                for index, row in enumerate(changes)
+            )
         ),
     )
 
@@ -202,6 +215,16 @@ def _gold_payment(row: object, where: str) -> Payment:
         as_text(member(payment, "invoice_number", where), f"{where}.invoice_number"),
         as_count(member(payment, "amount_cents", where), f"{where}.amount_cents"),
         as_text(member(payment, "account_number", where), f"{where}.account_number"),
+    )
+
+
+def _gold_bank_account_change(row: object, where: str) -> BankAccountChange:
+    change = as_object(row, where)
+    return (
+        as_text(member(change, "vendor_code", where), f"{where}.vendor_code"),
+        as_text(member(change, "routing_number", where), f"{where}.routing_number"),
+        as_text(member(change, "account_number", where), f"{where}.account_number"),
+        as_choice(member(change, "change", where), BANK_ACCOUNT_CHANGES, f"{where}.change"),
     )
 
 
@@ -281,6 +304,12 @@ def _mutate_clauses(state: FinalState, gold: Mapping[str, object]) -> tuple[Fina
 
 
 def _mutate_ledger_rows(state: FinalState, gold: Mapping[str, object]) -> tuple[FinalState, str]:
+    if state.bank_account_changes:
+        return (
+            replace(state, bank_account_changes=()),
+            f"every gold bank account change dropped ({len(state.bank_account_changes)} rows): the vendor master is "
+            "left as it was, so no account is made current or retired",
+        )
     if state.payments:
         vendor_code, invoice, amount, account = state.payments[0]
         changed = (vendor_code, invoice, amount + 1, account)

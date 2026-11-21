@@ -18,6 +18,8 @@ Modules:
   JUnit XML and a JSON summary.
 
 Standard library only. No module here imports a model client, a network or
-database library, a generator module or service code; the PostgreSQL
-exporter of the state snapshot is the one exception, kept in its own module.
+database library, a generator module or service code. The PostgreSQL
+exporter of the state snapshot (``export.py``, added with the M3 harness) is
+the one exception, and only for psycopg; the self-test's import scan checks
+it like every other module.
 """

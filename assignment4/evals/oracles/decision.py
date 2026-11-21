@@ -19,6 +19,7 @@ from evals.oracles.base import (
     gold_document,
     member,
     require_final_request,
+    show,
     unreadable,
 )
 
@@ -45,5 +46,6 @@ def check(gold: Mapping[str, object], snapshot: Mapping[str, object]) -> Verdict
         False,
         expected,
         observed,
-        f"final request (plan version {request.plan_version}) proposes {observed}, gold decision is {expected}",
+        f"final request (plan version {request.plan_version}) proposes {show(observed)}, "
+        f"gold decision is {show(expected)}",
     )

@@ -9,7 +9,7 @@
   },
   "gold": {
     "path": "evals/transcripts/sample-gold.json",
-    "sha256": "92ba3967e8da5c768360a55a79ab6a93c57273c36a233174d047cd7aa876f562"
+    "sha256": "2c04a110af1905b3d4289e91e2281b3c7d77bff7085ad39e75ecb39323181881"
   },
   "kind": "pass",
   "label": "Test double: a synthetic transcript built from a gold file by evals.oracles.transcripts. It is not a recorded run and is never live evidence.",

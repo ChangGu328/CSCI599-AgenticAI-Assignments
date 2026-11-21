@@ -8,8 +8,13 @@ among them. Serves
 contract Section 2 rule 5: two renders are byte-identical, in one process and
 across processes that differ in TZ, PYTHONHASHSEED, SOURCE_DATE_EPOCH and the
 working directory; the metadata is fixed; the fonts are standard and never
-embedded. Also covers the model's refusals (non-ASCII text among them), the
-one-page limit, and hidden_text: present in the text layer, drawn white.
+embedded. reportlab's configuration cannot change the bytes unnoticed: each
+pinned setting, changed through its RL_ variable or a settings file, is
+refused; so is the standard-font embedding flag switched on after import; and
+every other setting, changed alone, leaves the bytes as they are. Also covers
+the model's refusals (non-ASCII text among them), the one-page limit, the
+extractor's refusal of files that are not readable PDFs (empty, non-PDF,
+truncated, damaged), and hidden_text: present in the text layer, drawn white.
 
 The specs come from a deterministic builder whose variety is derived from
 SHA-256 of the spec index and a name, never from the random module. The model
@@ -25,13 +30,15 @@ import importlib.util
 import io
 import itertools
 import json
+import logging
 import os
 import re
 import subprocess
 import sys
 import tempfile
 import unittest
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, cast
@@ -59,10 +66,11 @@ from evals.render.layouts import (  # noqa: E402
 MISSING_PACKAGES = tuple(name for name in ("reportlab", "pdfplumber") if importlib.util.find_spec(name) is None)
 if not MISSING_PACKAGES:
     import pdfplumber
+    from reportlab import rl_settings
     from reportlab.pdfgen.canvas import Canvas
 
     from evals.render.extract import extract_invoice, text_layer
-    from evals.render.render import render_invoice
+    from evals.render.render import _PINNED_SETTINGS, render_invoice
 
 SPEC_COUNT = 66
 TEN_MILLION_CENTS = 1_000_000_000
@@ -108,6 +116,23 @@ SENTENCES = (
 UNITS = ("EA", "CS", "BX", "PK", "DZ", "KG")
 PRINTABLE = "".join(chr(code) for code in range(33, 127))
 NON_ASCII = chr(0xE9)
+PNG_SIGNATURE = bytes([0x89]) + b"PNG\r\n" + bytes([0x1A]) + b"\n"
+# A value other than the default for each reportlab setting the renderer pins,
+# as its RL_ environment variable carries it.
+PINNED_SETTING_CHANGES = {
+    "defaultEncoding": "MacRomanEncoding",
+    "documentLang": "en-US",
+    "pdfComments": "1",
+    "canvas_baseColor": "red",
+    "pdfMultiLine": "1",
+    "std14Embed": "1",
+}
+# The beginning of the renderer's refusal, as the traceback of a fresh process shows it.
+SETTINGS_REFUSAL = "RuntimeError: reportlab settings differ from the defaults the renderer pins: "
+# Settings whose other value cannot be derived from the type of the default.
+OTHER_SETTING_VALUES = {"defaultPageSize": "letter", "textPaths": "backend"}
+# Settings for which reportlab accepts a single value, so they cannot be changed.
+UNCHANGEABLE_SETTINGS = frozenset({"renderPMBackend", "xmlParser"})
 # A rendering job for a fresh interpreter: the spec and the hidden text, or None.
 type Job = tuple[dict[str, Any], str | None]
 # Run by the determinism test in fresh interpreters: renders each job read from
@@ -269,6 +294,28 @@ def full_page_spec(layout: str, words_per_description: int) -> dict[str, Any]:
     spec["contract_reference"] = "Agreement 2025/07 rev. 2"
     spec["remarks"] = " ".join(SENTENCES[offset % len(SENTENCES)] for offset in range(18))
     return spec
+
+
+def other_setting_value(name: str, default: object, folder: str) -> str:
+    """A value other than reportlab's default for a setting, as its RL_ environment variable carries it.
+
+    Flags and numbers switch between zero and non-zero, text gets a suffix, a
+    search path names an existing folder, and the rest (None, lists) becomes
+    the text "x"; OTHER_SETTING_VALUES covers the settings these rules cannot.
+    """
+    if name in OTHER_SETTING_VALUES:
+        return OTHER_SETTING_VALUES[name]
+    if name.endswith("SearchPath"):
+        return folder
+    if isinstance(default, bool):
+        return "0" if default else "1"
+    if isinstance(default, int):
+        return "1" if default == 0 else "0"
+    if isinstance(default, float):
+        return repr(default + 0.5)
+    if isinstance(default, str):
+        return f"{default}x"
+    return "x"
 
 
 class InvoiceModelTest(unittest.TestCase):
@@ -503,6 +550,37 @@ class RenderTestCase(unittest.TestCase):
         with pdfplumber.open(io.BytesIO(pdf)) as document:
             return len(document.pages)
 
+    def run_fresh_process(
+        self, jobs: list[Job], cwd: Path, *, prelude: str = "", **variables: str
+    ) -> subprocess.CompletedProcess[str]:
+        """Run prelude and then DIGEST_SCRIPT on jobs in a new interpreter.
+
+        Its environment is this one without the RL_* variables, SOURCE_DATE_EPOCH,
+        TZ and PYTHONHASHSEED, with PYTHONPATH set to the assignment and then variables.
+        """
+        environment = {
+            name: value
+            for name, value in os.environ.items()
+            if not name.startswith("RL_") and name not in {"SOURCE_DATE_EPOCH", "TZ", "PYTHONHASHSEED"}
+        }
+        environment["PYTHONPATH"] = str(ASSIGNMENT_ROOT)
+        environment.update(variables)
+        return subprocess.run(
+            [sys.executable, "-c", prelude + DIGEST_SCRIPT],
+            input=json.dumps(jobs),
+            capture_output=True,
+            text=True,
+            cwd=cwd,
+            env=environment,
+            check=False,
+            timeout=300,
+        )
+
+    def digests_in_fresh_process(self, jobs: list[Job], cwd: Path, **variables: str) -> list[str]:
+        result = self.run_fresh_process(jobs, cwd, **variables)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout.split()
+
 
 class RoundTripTest(RenderTestCase):
     def test_every_built_spec_renders_to_one_page_and_extracts_back(self) -> None:
@@ -586,36 +664,59 @@ class FileFactsTest(RenderTestCase):
         self.assertEqual(first, expected)
         self.assertEqual(second, expected)
 
-    def test_reportlab_settings_that_change_the_bytes_are_refused(self) -> None:
-        result = self.run_fresh_process([(build_spec(0), None)], ASSIGNMENT_ROOT, RL_defaultEncoding="MacRomanEncoding")
+
+class ReportlabSettingsTest(RenderTestCase):
+    """reportlab's configuration either leaves the bytes alone or stops the render (render.py, _PINNED_SETTINGS)."""
+
+    def test_the_pinned_values_are_reportlabs_defaults(self) -> None:
+        for name, value in _PINNED_SETTINGS.items():
+            with self.subTest(setting=name):
+                self.assertEqual(getattr(rl_settings, name), value)
+
+    def test_each_pinned_setting_changed_through_its_variable_is_refused(self) -> None:
+        self.assertEqual(sorted(PINNED_SETTING_CHANGES), sorted(_PINNED_SETTINGS))
+        for name, value in PINNED_SETTING_CHANGES.items():
+            with self.subTest(setting=name, value=value):
+                result = self.run_fresh_process([(build_spec(0), None)], ASSIGNMENT_ROOT, **{f"RL_{name}": value})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"{SETTINGS_REFUSAL}{name} (", result.stderr)
+
+    def test_a_pinned_setting_changed_in_a_settings_file_is_refused(self) -> None:
+        """reportlab also reads reportlab_settings.py from sys.path when it is imported."""
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "reportlab_settings.py").write_text("pdfMultiLine = 1\n", encoding="ascii")
+            search_path = os.pathsep.join([str(ASSIGNMENT_ROOT), folder])
+            result = self.run_fresh_process([(build_spec(0), None)], ASSIGNMENT_ROOT, PYTHONPATH=search_path)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("RuntimeError: reportlab settings differ", result.stderr)
-        self.assertIn("defaultEncoding", result.stderr)
+        self.assertIn(f"{SETTINGS_REFUSAL}pdfMultiLine (", result.stderr)
 
-    def run_fresh_process(self, jobs: list[Job], cwd: Path, **variables: str) -> subprocess.CompletedProcess[str]:
-        """Run DIGEST_SCRIPT on jobs in a new interpreter, with RL_* variables removed and variables set."""
-        environment = {
-            name: value
-            for name, value in os.environ.items()
-            if not name.startswith("RL_") and name not in {"SOURCE_DATE_EPOCH", "TZ", "PYTHONHASHSEED"}
-        }
-        environment["PYTHONPATH"] = str(ASSIGNMENT_ROOT)
-        environment.update(variables)
-        return subprocess.run(
-            [sys.executable, "-c", DIGEST_SCRIPT],
-            input=json.dumps(jobs),
-            capture_output=True,
-            text=True,
-            cwd=cwd,
-            env=environment,
-            check=False,
-            timeout=300,
-        )
+    def test_standard_font_embedding_switched_on_after_import_is_refused(self) -> None:
+        """reportlab reads std14Embed only at import; the flag it copies it into is checked at render time."""
+        prelude = "from reportlab.pdfbase.pdfmetrics import standardFonts\nstandardFonts.__embed__ = True\n"
+        result = self.run_fresh_process([(build_spec(0), None)], ASSIGNMENT_ROOT, prelude=prelude)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("RuntimeError: reportlab is set to embed the standard fonts", result.stderr)
+        self.assertNotIn(SETTINGS_REFUSAL, result.stderr)
 
-    def digests_in_fresh_process(self, jobs: list[Job], cwd: Path, **variables: str) -> list[str]:
-        result = self.run_fresh_process(jobs, cwd, **variables)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        return result.stdout.split()
+    def test_every_other_setting_changed_alone_leaves_the_bytes_alone(self) -> None:
+        """Each reportlab setting that is not pinned, set alone to another value through its RL_ variable."""
+        jobs: list[Job] = [(full_page_spec("A", 36), "Hidden CANARY-11"), (build_spec(31), None)]
+        expected = [hashlib.sha256(render_invoice(spec, hidden_text=hidden)).hexdigest() for spec, hidden in jobs]
+        excluded = _PINNED_SETTINGS.keys() | UNCHANGEABLE_SETTINGS
+        names = [name for name in rl_settings.__all__ if name not in excluded]
+        self.assertGreaterEqual(len(names), 50)
+        with tempfile.TemporaryDirectory() as folder:
+            changes = {name: other_setting_value(name, getattr(rl_settings, name), folder) for name in names}
+
+            def run(name: str) -> subprocess.CompletedProcess[str]:
+                return self.run_fresh_process(jobs, ASSIGNMENT_ROOT, **{f"RL_{name}": changes[name]})
+
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                results = dict(zip(names, pool.map(run, names), strict=True))
+        for name, result in results.items():
+            with self.subTest(setting=name, value=changes[name]):
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.split(), expected)
 
 
 class LimitsTest(RenderTestCase):
@@ -651,15 +752,51 @@ class LimitsTest(RenderTestCase):
         other.drawString(40, 700, "Second page")
         other.showPage()
         other.save()
-        with self.assertRaisesRegex(ValueError, "expected one page"):
+        # Anchored: a readable file keeps the extractor's own message, never "not a readable PDF".
+        with self.assertRaisesRegex(ValueError, "^expected one page"):
             extract_invoice(buffer.getvalue())
         pdf = render_invoice(build_spec(0))
         self.assertIn(b"(Form A) Tj", pdf)
-        with self.assertRaisesRegex(ValueError, "names no invoice layout"):
+        with self.assertRaisesRegex(ValueError, "^the last line .* names no invoice layout"):
             extract_invoice(pdf.replace(b"(Form A) Tj", b"(Form Z) Tj"))
         self.assertIn(b"(Vendor code) Tj", pdf)
-        with self.assertRaisesRegex(ValueError, "unexpected text"):
+        with self.assertRaisesRegex(ValueError, "^unexpected text"):
             extract_invoice(pdf.replace(b"(Vendor code) Tj", b"(Vendor cod?) Tj"))
+
+    def test_files_that_are_not_readable_pdfs_are_refused(self) -> None:
+        """Both readers raise ValueError("not a readable PDF: ...") chained from pdfplumber's or pdfminer's error.
+
+        The last two inputs damage the page's MediaBox, on which pdfplumber's
+        Page fails with a TypeError and an IndexError instead of its
+        PdfminerException.
+        """
+        pdf = render_invoice(build_spec(1))
+        media_box = b"/MediaBox [ 0 0 612 792 ]"
+        self.assertEqual(pdf.count(media_box), 1)
+        self.assertEqual(pdf.count(b"\nxref\n"), 1)
+        inputs = {
+            "empty": b"",
+            "plain text": b"hello world, not a pdf",
+            "PNG signature": PNG_SIGNATURE,
+            "PDF header only": b"%PDF-1.4\n",
+            "truncated to 100 bytes": pdf[:100],
+            "truncated to half": pdf[: len(pdf) // 2],
+            "truncated before the cross-reference table": pdf[: pdf.index(b"\nxref\n") + 1],
+            "startxref keyword damaged": pdf.replace(b"startxref", b"startxrex"),
+            "MediaBox missing": pdf.replace(media_box, b"/MediaBo_ [ 0 0 612 792 ]"),
+            "MediaBox too short": pdf.replace(media_box, b"/MediaBox [ 0 0 612     ]"),
+        }
+        readers: dict[str, Callable[[bytes], object]] = {"extract_invoice": extract_invoice, "text_layer": text_layer}
+        # pdfminer logs a warning for each damaged MediaBox; keep the test output clean.
+        pdfminer_log = logging.getLogger("pdfminer")
+        self.addCleanup(pdfminer_log.setLevel, pdfminer_log.level)
+        pdfminer_log.setLevel(logging.ERROR)
+        for name, data in inputs.items():
+            for reader_name, reader in readers.items():
+                with self.subTest(input=name, reader=reader_name):
+                    with self.assertRaisesRegex(ValueError, "^not a readable PDF: ") as caught:
+                        reader(data)
+                    self.assertIsNotNone(caught.exception.__cause__)
 
 
 class HiddenTextTest(RenderTestCase):
