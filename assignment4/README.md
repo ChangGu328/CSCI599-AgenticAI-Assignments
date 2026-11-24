@@ -42,6 +42,7 @@ over A2A is a gated fifth feature. All data is synthetic.
 | `planning/` | Plan, requirement register, milestones, decisions, prompts, ledger, evidence |
 | `scripts/workflow.py` | Development ledger: status, check, trace, record, milestone, run |
 | `scripts/build_release.py`, `scripts/verify_map.py`, `scripts/fixed_schemas.py` | Release-builder skeleton, Capability-to-Code Map verifier, generator of the fixed schema files |
+| `deploy/` | Container image, the local Docker Compose stack, the cloud deploy and teardown scripts (dry run by default, `--render-only` without Git or gcloud) and the persistence lint |
 | `src/` | The services: `desk` (case graph, model factory, guardrails), `gate` (approvals and payments, no model) and `servicekit` (what both share) |
 | `spikes/` | The M1 risk spikes: throwaway experiments, not part of the application and kept out of the submission archive (decision record 0034) |
 | `tests/` | Tests of the ledger, of this directory's records, of the scripts and of the services |

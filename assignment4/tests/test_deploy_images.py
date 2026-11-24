@@ -1,0 +1,222 @@
+"""Tests of the image definition (deploy/Dockerfile, deploy/launch.sh) and the build-context staging
+(deploy/build_context.py) that the deploy scripts use to build the skeleton's images. Standard
+library only: the staging runs in a temporary tree with a fake `uv export`, and nothing builds an
+image.
+
+Checks: T-DEP-13
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path, PurePosixPath
+
+ASSIGNMENT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ASSIGNMENT_ROOT))
+
+from deploy import build_context  # noqa: E402
+from deploy.build_context import StagingError, stage_images  # noqa: E402
+
+DOCKERFILE = ASSIGNMENT_ROOT / "deploy" / "Dockerfile"
+HASH = "0" * 64
+REQUIREMENTS = f"anthropic==1.0.0 \\\n    --hash=sha256:{HASH}\nstarlette==1.0.0 --hash=sha256:{HASH}\n"
+
+
+def instructions() -> list[str]:
+    """The Dockerfile's instructions, continuation lines joined, comments dropped."""
+    joined: list[str] = []
+    current = ""
+    for line in DOCKERFILE.read_text(encoding="ascii").splitlines():
+        if line.lstrip().startswith("#") or not line.strip():
+            continue
+        current += " " + line.strip().removesuffix("\\").strip()
+        if not line.rstrip().endswith("\\"):
+            joined.append(current.strip())
+            current = ""
+    return joined
+
+
+class DockerfileTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.lines = instructions()
+
+    def test_the_base_image_is_pinned_by_digest(self) -> None:
+        bases = [line for line in self.lines if line.startswith("FROM ")]
+        self.assertEqual(len(bases), 1)
+        self.assertRegex(bases[0], r"^FROM python:3\.13-slim@sha256:[0-9a-f]{64}$")
+
+    def test_only_servicekit_and_the_chosen_service_are_copied_with_the_requirements_and_launcher(self) -> None:
+        copies = [line for line in self.lines if line.startswith("COPY ")]
+        self.assertEqual(
+            copies,
+            [
+                "COPY requirements.txt ./requirements.txt",
+                "COPY launch.sh /usr/local/bin/a4-launch",
+                "COPY src/servicekit ./src/servicekit",
+                "COPY src/${SERVICE} ./src/${SERVICE}",
+            ],
+        )
+        self.assertFalse(any(line.startswith("ADD ") for line in self.lines))
+
+    def test_the_service_argument_is_checked_and_the_build_id_is_baked_in(self) -> None:
+        text = " ".join(self.lines)
+        self.assertIn("ARG SERVICE", self.lines)
+        self.assertIn("desk|gate|migrate|tick)", text)
+        self.assertIn("ARG BUILD_ID=unknown", self.lines)
+        self.assertIn("ENV A4_BUILD_ID=${BUILD_ID}", self.lines)
+        self.assertRegex(text, r"PYTHONPATH=/app/src")
+        self.assertRegex(text, r"A4_SERVICE=\$\{SERVICE\}")
+
+    def test_dependencies_are_wheels_only_with_every_hash_checked(self) -> None:
+        installs = [line for line in self.lines if "pip install" in line]
+        self.assertEqual(len(installs), 1)
+        for flag in ("--require-hashes", "--no-deps", "--only-binary=:all:", "-r requirements.txt"):
+            self.assertIn(flag, installs[0])
+
+    def test_the_container_runs_as_a_non_root_user_through_the_launcher(self) -> None:
+        users = [line for line in self.lines if line.startswith("USER ")]
+        self.assertEqual(users, ["USER 10001"])
+        self.assertEqual(self.lines[-1], 'ENTRYPOINT ["/usr/local/bin/a4-launch"]')
+        self.assertLess(self.lines.index("COPY src/${SERVICE} ./src/${SERVICE}"), self.lines.index("USER 10001"))
+
+    def test_the_launcher_exports_only_a4_secret_files_and_runs_the_service_module(self) -> None:
+        launcher = (ASSIGNMENT_ROOT / "deploy" / "launch.sh").read_text(encoding="ascii")
+        self.assertTrue(launcher.startswith("#!/bin/sh\n"))
+        self.assertIn("for path in /run/secrets/A4_*; do", launcher)
+        self.assertIn("*[!A-Z0-9_]*) continue ;;", launcher)
+        self.assertIn('exec python -m "$A4_SERVICE"', launcher)
+        self.assertNotRegex(launcher, r"\becho\b|\bprintf\b|set -x")
+
+
+class FakeTree:
+    """A minimal assignment tree with the files the staging reads, and files it must not copy."""
+
+    def __init__(self) -> None:
+        self._directory = tempfile.TemporaryDirectory()
+        self.root = Path(self._directory.name) / "assignment"
+        deploy = self.root / "deploy"
+        deploy.mkdir(parents=True)
+        for name in ("Dockerfile", "launch.sh", "migrate.py", "tick.py"):
+            shutil.copy2(ASSIGNMENT_ROOT / "deploy" / name, deploy / name)
+        self.write("src/servicekit/__init__.py", '"""Shared."""\n')
+        self.write("src/servicekit/__pycache__/settings.cpython-313.pyc", "cache")
+        self.write("src/desk/__init__.py", '"""Desk."""\n')
+        self.write("src/desk/__main__.py", "print('desk')\n")
+        self.write("src/gate/__init__.py", '"""Gate."""\n')
+        self.write("src/other/__init__.py", '"""Not part of any image."""\n')
+        self.write("notes-kept-out-of-images.txt", "local notes\n")
+        self.exports: list[tuple[str, ...]] = []
+
+    def write(self, relative: str, text: str) -> None:
+        path = self.root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="ascii")
+
+    def exporter(self, argv: tuple[str, ...]) -> None:
+        self.exports.append(argv)
+        self.write(argv[-1], REQUIREMENTS)
+
+    def close(self) -> None:
+        self._directory.cleanup()
+
+
+class StagingTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tree = FakeTree()
+        self.addCleanup(self.tree.close)
+
+    def stage(self, *images: str) -> build_context.StagedSet:
+        return stage_images(self.tree.root, images, self.tree.exporter)
+
+    def test_a_service_context_holds_exactly_what_the_dockerfile_copies(self) -> None:
+        staged = self.stage("desk")
+        (image,) = staged.images
+        self.assertEqual(image.directory, PurePosixPath("build/deploy-images/desk"))
+        self.assertEqual(
+            image.files,
+            (
+                "Dockerfile",
+                "launch.sh",
+                "requirements.txt",
+                "src/desk/__init__.py",
+                "src/desk/__main__.py",
+                "src/servicekit/__init__.py",
+            ),
+        )
+        on_disk = sorted(
+            path.relative_to(self.tree.root / image.directory).as_posix()
+            for path in (self.tree.root / image.directory).rglob("*")
+            if path.is_file()
+        )
+        self.assertEqual(on_disk, sorted([*image.files, ".gcloudignore", "cloudbuild.json"]))
+
+    def test_the_requirements_come_from_the_locked_runtime_export(self) -> None:
+        self.stage("desk", "gate")
+        self.assertEqual(len(self.tree.exports), 1)
+        argv = self.tree.exports[0]
+        self.assertEqual(argv[:2], ("uv", "export"))
+        for flag in ("--frozen", "--offline", "--no-dev", "--no-emit-project"):
+            self.assertIn(flag, argv)
+        self.assertNotIn("--no-hashes", argv)
+
+    def test_the_helper_images_carry_their_module_as_main_and_the_schema_files_once_m2_exists(self) -> None:
+        staged = self.stage("migrate", "tick")
+        files = {image.service: image.files for image in staged.images}
+        self.assertIn("src/migrate/__main__.py", files["migrate"])
+        self.assertFalse(any(name.startswith("src/migrate/sql/") for name in files["migrate"]))
+        self.assertIn("src/tick/__main__.py", files["tick"])
+        main = (self.tree.root / "build/deploy-images/tick/src/tick/__main__.py").read_bytes()
+        self.assertEqual(main, (ASSIGNMENT_ROOT / "deploy" / "tick.py").read_bytes())
+        self.tree.write("db/020_grants.sql", "-- synthetic\n")
+        self.tree.write("db/010_erp.sql", "-- synthetic\n")
+        staged = self.stage("migrate")
+        sql = [name for name in staged.images[0].files if name.startswith("src/migrate/sql/")]
+        self.assertEqual(sql, ["src/migrate/sql/010_erp.sql", "src/migrate/sql/020_grants.sql"])
+
+    def test_the_build_id_is_a_content_digest_that_needs_no_git(self) -> None:
+        first = self.stage("desk", "gate").build_id
+        self.assertRegex(first, r"^build-[0-9a-f]{12}$")
+        self.assertEqual(self.stage("gate", "desk").build_id, first)
+        self.tree.write("src/desk/__main__.py", "print('changed')\n")
+        self.assertNotEqual(self.stage("desk", "gate").build_id, first)
+
+    def test_the_cloud_build_config_passes_the_arguments_and_holds_no_project(self) -> None:
+        staged = self.stage("gate")
+        config = json.loads((self.tree.root / "build/deploy-images/gate/cloudbuild.json").read_text(encoding="ascii"))
+        args = config["steps"][0]["args"]
+        self.assertIn("SERVICE=gate", args)
+        self.assertIn(f"BUILD_ID={staged.build_id}", args)
+        self.assertEqual(config["images"], ["${_IMAGE}"])
+        self.assertNotRegex(json.dumps(config), r"docker\.pkg\.dev|projects/")
+
+    def test_a_missing_package_or_an_unpinned_requirement_stops_the_staging(self) -> None:
+        shutil.rmtree(self.tree.root / "src" / "gate")
+        with self.assertRaisesRegex(StagingError, "src/gate is missing"):
+            self.stage("gate")
+        with self.assertRaisesRegex(StagingError, "images must be chosen"):
+            self.stage("counterparty")
+
+        def unhashed(argv: tuple[str, ...]) -> None:
+            self.tree.write(argv[-1], "anthropic==1.0.0\n")
+
+        with self.assertRaisesRegex(StagingError, "exact pin and a hash"):
+            stage_images(self.tree.root, ["desk"], unhashed)
+
+    def test_the_staging_refuses_a_build_root_outside_a_relative_path(self) -> None:
+        with self.assertRaises(StagingError):
+            stage_images(self.tree.root, ["desk"], self.tree.exporter, PurePosixPath("/abs"))
+
+    def test_requirement_continuations_are_read_as_one_entry(self) -> None:
+        build_context.check_requirements(REQUIREMENTS)
+        with self.assertRaises(StagingError):
+            build_context.check_requirements("# only a comment\n")
+        self.assertTrue(re.fullmatch(r"build/deploy-images", build_context.BUILD_ROOT.as_posix()))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,207 @@
+# The local Docker Compose stack of Countersign (plan Section 9, ADR 0007 item 2).
+#
+# Prepare once, from the assignment directory (stages the four build contexts under
+# build/deploy-images/ and writes random local secrets under deploy/compose/local-secrets/):
+#
+#   python3 -m deploy.compose_prepare
+#
+# then run the command it prints, which sets A4_BUILD_ID:
+#
+#   A4_BUILD_ID=<build id> docker compose -f deploy/compose/compose.yaml up --build
+#
+# The local drill of ADR 0007 is `down` and `up` without removing volumes (never `down -v`).
+#
+# Rules this file keeps (checked by deploy/persistence_lint.py and tests/test_deploy_compose.py):
+# PostgreSQL keeps its data on the named volume db-data; every application container (migrate,
+# desk, gate, tick) has a read-only root file system, a tmpfs for /tmp and no volume; no container
+# reads an environment file; each container receives only its own variables, and its secrets
+# through `secrets:`. A secret mounted with an A4_ target is exported as that variable by the
+# image's entry point (deploy/launch.sh), so the services read the variables they read on Cloud Run.
+#
+# The file keeps to the YAML subset that deploy/compose_subset.py parses: no anchors, no inline
+# comments, scalars plain or in double quotes.
+#
+# The model key file is the owner's dotenv-format file, read for ANTHROPIC_API_KEY and
+# GEMINI_API_KEY only. Its host path defaults to the assignment's own .env, two directories above
+# this file; set A4_MODEL_KEY_FILE_HOST to use another file. Docker reads it as a file secret and
+# mounts it read-only; on Linux the file must be readable by the container user (uid 10001).
+#
+# Under Compose the service edges use shared secrets (A4_IDENTITY_MODE shared-secret, ADR 0014),
+# the services serve plain http on localhost (A4_COOKIE_SECURE 0) and the peer URLs are the
+# in-network names. A4_IMAGE_DIGEST is not set: local images are never pushed.
+
+name: csci599-a4
+
+services:
+  db:
+    image: pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
+    environment:
+      POSTGRES_USER: migrate
+      POSTGRES_DB: countersign
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_migrate_password
+    secrets:
+      - db_migrate_password
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "migrate", "-d", "countersign"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: ../../build/deploy-images/migrate
+      args:
+        SERVICE: migrate
+        BUILD_ID: "${A4_BUILD_ID:-local}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      A4_DB_USER: migrate
+      A4_DB_NAME: countersign
+      A4_DB_HOST: db
+      A4_DB_PORT: "5432"
+    secrets:
+      - source: db_migrate_password
+        target: A4_DB_PASSWORD
+      - source: db_desk_rw_password
+        target: A4_DB_DESK_RW_PASSWORD
+      - source: db_gate_rw_password
+        target: A4_DB_GATE_RW_PASSWORD
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  desk:
+    build:
+      context: ../../build/deploy-images/desk
+      args:
+        SERVICE: desk
+        BUILD_ID: "${A4_BUILD_ID:-local}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      PORT: "8080"
+      A4_REVISION: compose-desk
+      A4_SELF_URL: "http://desk:8080"
+      A4_COOKIE_SECURE: "0"
+      A4_DB_USER: desk_rw
+      A4_DB_NAME: countersign
+      A4_DB_HOST: db
+      A4_DB_PORT: "5432"
+      A4_IDENTITY_MODE: shared-secret
+      A4_GATE_URL: "http://gate:8080"
+      A4_MODEL_KEY_FILE: /run/secrets/model-keys.env
+    secrets:
+      - source: db_desk_rw_password
+        target: A4_DB_PASSWORD
+      - source: desk_session_secret
+        target: A4_SESSION_SECRET
+      - source: edge_secret_resume
+        target: A4_EDGE_SECRET_RESUME
+      - source: edge_secret_tick
+        target: A4_EDGE_SECRET_TICK
+      - source: model_keys
+        target: model-keys.env
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  gate:
+    build:
+      context: ../../build/deploy-images/gate
+      args:
+        SERVICE: gate
+        BUILD_ID: "${A4_BUILD_ID:-local}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      PORT: "8080"
+      A4_REVISION: compose-gate
+      A4_SELF_URL: "http://gate:8080"
+      A4_COOKIE_SECURE: "0"
+      A4_DB_USER: gate_rw
+      A4_DB_NAME: countersign
+      A4_DB_HOST: db
+      A4_DB_PORT: "5432"
+      A4_IDENTITY_MODE: shared-secret
+      A4_DESK_URL: "http://desk:8080"
+    secrets:
+      - source: db_gate_rw_password
+        target: A4_DB_PASSWORD
+      - source: gate_session_secret
+        target: A4_SESSION_SECRET
+      - source: edge_secret_resume
+        target: A4_EDGE_SECRET_RESUME
+      - source: edge_secret_tick
+        target: A4_EDGE_SECRET_TICK
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  tick:
+    build:
+      context: ../../build/deploy-images/tick
+      args:
+        SERVICE: tick
+        BUILD_ID: "${A4_BUILD_ID:-local}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      A4_TICK_TARGETS: "http://desk:8080,http://gate:8080"
+      A4_TICK_INTERVAL_SECONDS: "60"
+    secrets:
+      - source: edge_secret_tick
+        target: A4_EDGE_SECRET_TICK
+    depends_on:
+      desk:
+        condition: service_healthy
+      gate:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db-data:
+    labels:
+      app: csci599-a4
+
+secrets:
+  db_migrate_password:
+    file: ./local-secrets/db_migrate_password
+  db_desk_rw_password:
+    file: ./local-secrets/db_desk_rw_password
+  db_gate_rw_password:
+    file: ./local-secrets/db_gate_rw_password
+  desk_session_secret:
+    file: ./local-secrets/desk_session_secret
+  gate_session_secret:
+    file: ./local-secrets/gate_session_secret
+  edge_secret_resume:
+    file: ./local-secrets/edge_secret_resume
+  edge_secret_tick:
+    file: ./local-secrets/edge_secret_tick
+  model_keys:
+    file: "${A4_MODEL_KEY_FILE_HOST:-../../.env}"

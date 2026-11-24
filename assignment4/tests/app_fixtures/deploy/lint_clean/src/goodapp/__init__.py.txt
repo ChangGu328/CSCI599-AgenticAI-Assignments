@@ -1,0 +1,1 @@
+"""A clean package for the persistence lint; synthetic and never run."""
