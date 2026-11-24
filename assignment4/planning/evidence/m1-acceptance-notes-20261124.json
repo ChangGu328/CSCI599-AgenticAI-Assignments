@@ -1,0 +1,220 @@
+{
+  "schema": "a4-m1-notes/1",
+  "recorded_at_utc": "2026-11-24T07:24:07Z",
+  "milestone": "M1",
+  "git": {
+    "revision": "b11550d31765bb3c96ff4dec0a6526d1bd657208"
+  },
+  "script": {
+    "path": "planning/evidence/m1-acceptance-notes-20261124.py.txt",
+    "sha256": "83c480729e36cc00f7d9f67fd42c2ef22df69415e72495c775e41af81c92b212"
+  },
+  "rule_2_timeline_note": "every change after the M0 completion to a test-plan row of an M1 check, computed from Git; the governing record, the runs and the reading are the coordinator's, from the ledger",
+  "rule_2_timeline": [
+    {
+      "check": "T-GATE-11",
+      "commit": "90f7006",
+      "committed_at": "2026-11-20T20:25:10-08:00",
+      "columns_changed": [
+        "Pass condition",
+        "Plan reference"
+      ],
+      "pass_condition_changed": true,
+      "Pass condition before": "Exactly 1 decision, 1 payment and a finalized case in 20 of 20 trials, the trials covering all five boundaries and the double submit; in the restart trials the pending interrupt is read back after the process restarts; 200 of 200 barrier-synchronized double submits each end with exactly 1 decision and 1 payment; the redelivered resume writes 0 rows and makes 0 model calls, and the record states what LangGraph did with it",
+      "Pass condition after": "Exactly 1 decision, 1 payment and a finalized case in 20 of 20 trials, the trials covering all five boundaries and the double submit; in the restart trials the pending interrupt is read back after the process restarts; 200 of 200 barrier-synchronized double submits each end with exactly 1 decision and 1 payment; the redelivered resume writes 0 rows to the seam tables and makes 0 model calls (ADR 0033), and the record states what LangGraph did with it, its checkpoint rows included",
+      "Plan reference before": "M1 exit line 2; A-2; ADR 0017 item 4f; ADR 0026 (barrier-synchronized pairs, redelivered resume)",
+      "Plan reference after": "M1 exit line 2; A-2; ADR 0017 item 4f; ADR 0026 (barrier-synchronized pairs, redelivered resume); ADR 0033 (what the redelivery gate counts)",
+      "governing_record": {
+        "path": "planning/decisions/0033-what-the-a2-redelivered-resume-gate-counts.md",
+        "sha256": "21b55d5c77344c7c1b5343e0662d932f97c161efd9b65b6476e8295e6bf5785a",
+        "captured_at": "2026-11-21T00:41:24Z",
+        "decision_event": "20261121T004203510960Z-decision-e2d26624e1",
+        "decision_event_recorded_at": "2026-11-21T00:42:03.510960Z"
+      },
+      "runs": [
+        {
+          "event": "20261121T034907807567Z-run-ce05761249",
+          "label": "m1-a2-live",
+          "ended_at": "2026-11-21T03:49:07.807567Z",
+          "duration_seconds": 41.383
+        }
+      ],
+      "reading": "The row change came about 36 minutes after the A-2 run, and only aligned its text with ADR 0033, which was recorded (00:42:03Z) before the run (03:48:26Z to 03:49:07Z) and states the old condition, the new one and the reason; the gate code that judged the run (aae6b1b) already counted the seam tables. ADR 0033 is an agent decision that the owner may change; plan Section 13 row A-2 still reads 'writes 0 rows' and is read through ADR 0033. LangGraph's checkpoint rows are recorded beside the gate in the A-2 result."
+    },
+    {
+      "check": "T-LLM-01",
+      "commit": "90f7006",
+      "committed_at": "2026-11-20T20:25:10-08:00",
+      "columns_changed": [
+        "Check",
+        "Pass condition",
+        "Plan reference"
+      ],
+      "pass_condition_changed": true,
+      "Check before": "The A-3 bake-off measures the model routes in the handout's order, and a decision record pins the primary model and the fallback with those results.",
+      "Check after": "The A-3 bake-off measures the routes that ADR 0036 keeps, the Claude API and the Gemini API, and a decision record pins the primary model and the fallback with those results.",
+      "Pass condition before": "Each candidate file holds n, passes, p95 latency and sustained requests per minute; the record gives the 5 routes an outcome in order and pins by dated model id as primary the first of routes 2 to 4 with >= 48 of 50 passes and a rate at or above a threshold logged before the bake-off; fallback: next such route or none.",
+      "Pass condition after": "Each candidate file holds n, passes, p95 latency and sustained requests per minute; the record gives the 5 routes an outcome in order (routes 1 and 2 not used, ADR 0036) and pins, by model id with the date it was read, as primary a Claude API candidate (route 4) with >= 48 of 50 passes and a rate at or above a threshold logged before the bake-off, the owner choosing among passing Claude candidates; fallback: a passing Gemini candidate (route 3) or none; if no Claude candidate passes, a passing Gemini candidate is primary.",
+      "Plan reference before": "M1 exit line 4; plan Section 13 A-3 numeric gate; ADR 0006 items 2 and 3 (can sustain the evaluation run)",
+      "Plan reference after": "M1 exit line 4; plan Section 13 A-3 numeric gate; ADR 0036 items 1 and 4, which replace ADR 0006 items 2 and 3 (can sustain the evaluation run)",
+      "governing_record": {
+        "path": "planning/decisions/0036-model-routes-api-keys-only-no-nim-claude-preferred.md",
+        "sha256": "1fa535e94f78112a084938839dc2265883c31d21a79133ff1e3bdadf74b0c77a",
+        "captured_at": "2026-11-21T04:01:48Z",
+        "decision_event": "20261121T040236032817Z-decision-36d99666e0",
+        "decision_event_recorded_at": "2026-11-21T04:02:36.032817Z"
+      },
+      "runs": [
+        {
+          "event": "20261121T170623107427Z-run-3ac5349c66",
+          "label": "m1-a3-haiku",
+          "ended_at": "2026-11-21T17:06:23.107427Z",
+          "duration_seconds": 188.875
+        }
+      ],
+      "reading": "The row was changed under ADR 0036 before the bake-off: the first paid request came at 17:03:15Z."
+    },
+    {
+      "check": "T-GATE-10",
+      "commit": "fdf0074",
+      "committed_at": "2026-11-21T00:40:24-08:00",
+      "columns_changed": [
+        "Plan reference"
+      ],
+      "pass_condition_changed": false,
+      "Plan reference before": "M1 exit lines 2 and 3; A-1 (plan 13)",
+      "Plan reference after": "M1 exit lines 2 and 3; A-1 (plan 13); ADR 0038 (the A-1 choice and the first A2A go)",
+      "governing_record": {
+        "path": "planning/decisions/0038-spike-a1-blocking-sends-only-and-the-first-a2a-go.md",
+        "sha256": "4e3d69f0281f6aa3ae7112118e6078d066ff7850c3c54fb54e6ce2561a24fb22",
+        "captured_at": "2026-11-21T07:00:13Z",
+        "decision_event": "20261121T083721383166Z-decision-790f4f71ae",
+        "decision_event_recorded_at": "2026-11-21T08:37:21.383166Z"
+      },
+      "runs": [
+        {
+          "event": "20261121T054318869974Z-run-cef59225b2",
+          "label": "m1-a1-probe",
+          "ended_at": "2026-11-21T05:43:18.869974Z",
+          "duration_seconds": 40.826
+        }
+      ],
+      "reading": "Only the plan reference changed, to cite ADR 0038; the pass condition is unchanged."
+    },
+    {
+      "check": "T-DEP-01",
+      "commit": "eca5cae",
+      "committed_at": "2026-11-21T00:42:36-08:00",
+      "columns_changed": [
+        "Pass condition",
+        "Plan reference"
+      ],
+      "pass_condition_changed": true,
+      "Pass condition before": "Extension `vector` created; migrations and checkpointer setup ran as the migration role in a one-off job; `desk_rw` holds no DDL right; peak connections of 3 service pools at planned concurrency under max_connections minus reserved; payments INSERT denied (42501) as `desk_rw`, allowed as `gate_rw`; cold start timed.",
+      "Pass condition after": "Extension `vector` created; migrations and checkpointer setup ran as the migration role in a one-off job; `desk_rw` holds no DDL right as ADR 0037 defines it (no CREATE or TEMPORARY on a database that accepts its connection, no CREATE on a schema of the application database, no role attribute or `cloudsqlsuperuser` membership, DDL attempts refused with 42501); peak connections of 3 service pools at planned concurrency under max_connections minus reserved; payments INSERT denied (42501) as `desk_rw`, allowed as `gate_rw`; cold start timed.",
+      "Plan reference before": "A-4 numeric gate (plan 13); M1 exit line",
+      "Plan reference after": "A-4 numeric gate (plan 13); M1 exit line; ADR 0037 (what the DDL-right condition counts on Cloud SQL)",
+      "governing_record": {
+        "path": "planning/decisions/0037-what-the-a4-ddl-right-gate-counts-on-cloud-sql.md",
+        "sha256": "069e1cb092c3b6a5f73f9b8667ecb5f94cf4bc970243f8e836a52d3cb5272eb3",
+        "captured_at": "2026-11-21T07:08:21Z",
+        "decision_event": "20261121T083721669521Z-decision-84c2181cc4",
+        "decision_event_recorded_at": "2026-11-21T08:37:21.669521Z"
+      },
+      "runs": [
+        {
+          "event": "20261121T042107712153Z-run-a595cd2ae7",
+          "label": "m1-a4-probe",
+          "ended_at": "2026-11-21T04:21:07.712153Z",
+          "duration_seconds": 1227.843
+        },
+        {
+          "event": "20261121T054208522021Z-run-45a6d3e464",
+          "label": "m1-a4-probe-2",
+          "ended_at": "2026-11-21T05:42:08.522021Z",
+          "duration_seconds": 1227.505
+        }
+      ],
+      "reading": "The DDL-right condition was redefined after the first live run failed it: the gate code changed in 892c584 and judged the rerun before any decision record existed; ADR 0037, the owner's decision under rule 2, states the old condition, the new one, the reason and this order, and the row changed only after its decision event. The first gate's verdict on the rerun's raw fields is fail, kept in the cloud summary; ADR 0037 rates the grading risk medium. Plan Section 13 row A-4 is read through ADR 0037."
+    },
+    {
+      "check": "T-LLM-01",
+      "commit": "5261a01",
+      "committed_at": "2026-11-23T21:08:38-08:00",
+      "columns_changed": [
+        "Plan reference"
+      ],
+      "pass_condition_changed": false,
+      "Plan reference before": "M1 exit line 4; plan Section 13 A-3 numeric gate; ADR 0036 items 1 and 4, which replace ADR 0006 items 2 and 3 (can sustain the evaluation run)",
+      "Plan reference after": "M1 exit line 4; plan Section 13 A-3 numeric gate; ADR 0036 items 1 and 4, which replace ADR 0006 items 2 and 3 (can sustain the evaluation run); ADR 0039 (the pins, and how the two A-3 preregistrations are read)",
+      "governing_record": {
+        "path": "planning/decisions/0039-a3-pins-claude-haiku-5-5-primary-and-gemini-3-5-flash-lite-fallback.md",
+        "sha256": "226cd95e88f774601b8b81ad980e1564c781ce65aadd68967443e40fd462a973",
+        "captured_at": "2026-11-24T05:05:51Z",
+        "decision_event": "20261124T050702676123Z-decision-22896f73bb",
+        "decision_event_recorded_at": "2026-11-24T05:07:02.676123Z"
+      },
+      "runs": [
+        {
+          "event": "20261124T040158189047Z-run-96c63039ae",
+          "label": "m1-a3-gemini-3-1-rerun",
+          "ended_at": "2026-11-24T04:01:58.189047Z",
+          "duration_seconds": 119.121
+        },
+        {
+          "event": "20261124T040420205034Z-run-70a86e6a25",
+          "label": "m1-a3-gemini-3-5-rerun",
+          "ended_at": "2026-11-24T04:04:20.205034Z",
+          "duration_seconds": 112.311
+        },
+        {
+          "event": "20261124T042029228946Z-run-66160489b3",
+          "label": "m1-a3-haiku-rerun",
+          "ended_at": "2026-11-24T04:20:29.228946Z",
+          "duration_seconds": 182.865
+        }
+      ],
+      "reading": "Only the plan reference changed, to cite ADR 0039; the pass condition is unchanged. The preregistered rate-verdict text changed from the first preregistration to the second (ADR 0039, item 5): the pins rest on runs judged under the second, which was pinned before them, and the rate figure is the same under either text, because it counts the replies over the whole window."
+    }
+  ],
+  "inputs": [
+    {
+      "path": "planning/prompts/2026-11-20T220842Z-owner-starts-m1.md",
+      "sha256": "c21350c8ed8a0ea2ee030099d60bf07b552dfc4bce139bf68fb2f7dd3f539a2b",
+      "pinned_by": [
+        "20261120T220842820897Z-prompt-ae2fed212f"
+      ],
+      "bears_on": "the owner's start of M1, which ADR 0032, ADR 0033 and ADR 0038 name as their authority"
+    }
+  ],
+  "t_gate_05_export_and_the_completion_head": {
+    "exported_commit": "c0142b9",
+    "changed_after_the_export": [
+      "assignment4/planning/events/20261124T070442757111Z-run-9404dc4cb7.json",
+      "assignment4/planning/events/20261124T070443085097Z-run-076dc5e7e4.json",
+      "assignment4/planning/events/20261124T070443516644Z-run-4e1b3bbc5b.json",
+      "assignment4/planning/events/20261124T070554883790Z-run-888056e8c9.json",
+      "assignment4/planning/events/20261124T070710650079Z-run-b7abd24494.json",
+      "assignment4/planning/events/20261124T070711605241Z-run-462258dc1c.json",
+      "assignment4/planning/events/20261124T070712048169Z-run-bf48e5ba00.json",
+      "assignment4/planning/events/20261124T070715160197Z-run-f5ef826401.json",
+      "assignment4/planning/events/20261124T070717946441Z-run-4ad441df9b.json",
+      "assignment4/planning/events/20261124T070718395332Z-run-899d34abb2.json",
+      "assignment4/planning/events/20261124T070721555664Z-run-a59284926d.json",
+      "assignment4/planning/events/20261124T070722595351Z-run-7dfa9ba37f.json",
+      "assignment4/planning/events/20261124T070729151588Z-run-8189262958.json",
+      "assignment4/planning/events/20261124T070734663216Z-run-ca3c4266f8.json",
+      "assignment4/planning/events/20261124T070818880211Z-run-ee18dced44.json",
+      "assignment4/planning/events/20261124T070845553890Z-note-99a5357db2.json",
+      "assignment4/planning/evidence/m1-t-gate-05-clean-export-20261124.json",
+      "assignment4/planning/evidence/m1-t-gate-05-clean-export-20261124.py.txt"
+    ],
+    "all_under_planning": true,
+    "note": "the files changed after the export are ledger events and evidence only, none of the code or configuration the offline checks read"
+  },
+  "readings": [
+    "The per-trial and per-pair log that the A-2 Method names is the trials and pairs arrays of planning/evidence/m1-a2-result-20261121.json; the console log of the run was not kept because it held a local path (planning/evidence/m1-a2-skeptic-20261121.json).",
+    "Rule 3's Targets clause covers tests of application code: targets are source symbols that the map checks of M12 (T-SRC-12, T-SRC-19) resolve in the release archive. The M1 checks test spike code under spikes/, which stays out of the archive (ADR 0034) and has no symbols the map checks could resolve, so no M1 test declares a Targets line; the application tests of the checks serving the plan Section 4 Mechanism lines (the approvals line among them, at M6) carry the Targets (ADR 0040).",
+    "Two Cloud Build buckets were created without a go-ahead; the approval record names no Cloud Build resource. The pass condition of T-GATE-30 holds; the deviation stays as recorded in planning/evidence/m1-cloud-spikes-summary-20261121.json and m1-acceptance-checks-20261124.json."
+  ]
+}
