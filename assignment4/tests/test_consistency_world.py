@@ -67,6 +67,8 @@ Covered, by the finding of verify v6 or the ruling each class names:
 - SoundWorldOfThisPassTest: the shared sound world, whose vendors each hold
   a price-correction memo of a paid background invoice (add_credit_memos,
   add_price_corrections), passes every rule above.
+
+Checks: T-EVAL-04
 """
 
 from __future__ import annotations

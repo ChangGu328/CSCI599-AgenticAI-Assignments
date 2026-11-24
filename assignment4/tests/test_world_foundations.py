@@ -22,6 +22,8 @@ that the CHECK constraints of the service periods and of the shipments'
 invoice numbers refuse what the row model refuses, run only when db/apply.py
 exists and A4_TEST_DATABASE_URL names a PostgreSQL server; with
 A4_REQUIRE_DATABASE=1 a missing database or psycopg is a failure.
+
+Checks: T-EVAL-04
 """
 
 from __future__ import annotations

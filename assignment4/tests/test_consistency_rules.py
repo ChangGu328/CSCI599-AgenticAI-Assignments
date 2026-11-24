@@ -49,6 +49,8 @@ retired receipts phrases, ruling D79 (OutsideFactBeyondPhrasesTest).
 Everything runs on the standard library (python3 with no third-party
 package): the invoice files are read with the shared double's JSON
 extractor and text layer, never with pdfplumber.
+
+Checks: T-EVAL-04
 """
 
 from __future__ import annotations

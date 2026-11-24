@@ -83,6 +83,8 @@ reportlab and pdfplumber and skip without them, unless
 A4_REQUIRE_WORLD_PACKAGES=1; the database test needs psycopg and
 A4_TEST_DATABASE_URL and skips without them, unless A4_REQUIRE_DATABASE=1.
 Every seed is below 2**32 and fixed here (SPEC 8, rule S3).
+
+Checks: T-EVAL-04
 """
 
 from __future__ import annotations
@@ -385,7 +387,7 @@ def raising_amendments(generated: GeneratedWorld) -> dict[str, list[str]]:
     """Registered amendment id -> the items whose price it states above the price in force the day before it starts.
 
     Read from the corpus statements here, apart from the module's world
-    check: every price or tier table of a registered amendment is compared
+    check. Every price or tier table of a registered amendment is compared
     with the item's governing price text on the day before the amendment
     takes effect (registry).
     """

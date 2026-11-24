@@ -36,6 +36,8 @@ than against the hook's own records:
 - the world check: it refuses a world changed to break each rule.
 
 Standard library only; a complete world takes a few seconds to build.
+
+Checks: T-EVAL-04
 """
 
 import json

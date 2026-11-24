@@ -12,6 +12,8 @@ desk_rw on a memory table that the policy does not name), as do a missing role,
 an unknown role, a duplicate block, a wrong schema and the other format errors;
 the output is ASCII with LF line ends and one final newline; the privilege
 model that db/catalog.py compares with the live catalog.
+
+Checks: T-SAFE-01
 """
 
 from __future__ import annotations

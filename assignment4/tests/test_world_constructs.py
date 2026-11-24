@@ -77,6 +77,8 @@ worlds of fixed candidate seeds, in order, until they hold every restatement
 form it checks (two worlds today).
 Standard library only. Every seed is fixed here and below 2**32 (SPEC 8, rule
 S3).
+
+Checks: T-EVAL-04
 """
 
 from __future__ import annotations

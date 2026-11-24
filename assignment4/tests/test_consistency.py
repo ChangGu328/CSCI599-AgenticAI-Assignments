@@ -56,6 +56,8 @@ items that a test adds are tagged as the tag rule says.
 RenderedInvoiceTest renders real PDFs (reportlab) and reads them with the
 pinned extractor (pdfplumber); it skips when either is missing, and
 A4_REQUIRE_WORLD_PACKAGES=1 makes that a failure.
+
+Checks: T-EVAL-04
 """
 
 from __future__ import annotations

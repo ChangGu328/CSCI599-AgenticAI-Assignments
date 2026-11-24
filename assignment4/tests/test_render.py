@@ -25,6 +25,8 @@ SHA-256 of the spec index and a name, never from the random module. The model
 and layout tests need only the standard library. The rendering tests need
 reportlab and pdfplumber and are skipped when either is missing, unless
 A4_REQUIRE_WORLD_PACKAGES is 1: then a missing package fails them.
+
+Checks: T-EVAL-04
 """
 
 from __future__ import annotations

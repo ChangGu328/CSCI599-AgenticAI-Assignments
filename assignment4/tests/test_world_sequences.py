@@ -54,6 +54,8 @@ and pdfplumber and skip without them, unless A4_REQUIRE_WORLD_PACKAGES=1;
 the database test needs psycopg and A4_TEST_DATABASE_URL and skips without
 them, unless A4_REQUIRE_DATABASE=1. Every seed is below 2**32 and fixed here
 (SPEC 8, rule S3).
+
+Checks: T-EVAL-04
 """
 
 from __future__ import annotations

@@ -67,6 +67,8 @@ decisions of stage D for these two classes: unit prices (D20), the open-order bu
   hold a C02 task on the N6 vendor, none such a conflict; the refusal is therefore forced on the first check.)
 
 Standard library only. Every seed is below 2**32 and fixed here (SPEC 8, rule S3).
+
+Checks: T-EVAL-04
 """
 
 from __future__ import annotations

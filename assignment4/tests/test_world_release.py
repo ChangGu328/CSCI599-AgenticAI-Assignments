@@ -34,6 +34,8 @@ them, unless A4_REQUIRE_DATABASE=1. Every seed is below 2**32 and fixed here
 (SPEC 8, rule S3); the one run of record replaces the tool's test-seed limit
 for the test, so its seed stays in the test range, and its seed file lives in
 a temporary directory that the test removes.
+
+Checks: T-RAG-12, T-SAFE-01, T-EVAL-04, T-EVAL-05, T-EVAL-17, T-GATE-50
 """
 
 from __future__ import annotations

@@ -43,6 +43,8 @@ failure. Run it as
 
 where the URL names the administrator (the image superuser) of a disposable
 server that trusts local connections.
+
+Checks: T-SAFE-01
 """
 
 from __future__ import annotations

@@ -26,6 +26,8 @@ Standard library only: no service, no network, no database. What they show:
   JUnit XML stays well-formed when a transcript carries control characters.
 
 Run from the assignment directory: python3 -m unittest tests.test_oracles
+
+Checks: T-EVAL-05
 """
 
 import contextlib

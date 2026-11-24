@@ -33,6 +33,8 @@ The plan tests use the standard library only. DemoWorldTests renders the
 invoices with reportlab and skips without it, unless
 A4_REQUIRE_WORLD_PACKAGES=1. Every seed is below 2**32 and fixed here (SPEC
 8, rule S3); no test writes a seed file.
+
+Checks: T-EVAL-17
 """
 
 from __future__ import annotations

@@ -58,6 +58,8 @@ budget of about 90 seconds also on a loaded machine.
 Standard library only. The chi-square tests compare with the upper 0.1
 percent point of the chi-square distribution (Wilson-Hilferty approximation).
 Every seed is below 2**32 and fixed here (SPEC 8, rule S3).
+
+Checks: T-EVAL-04
 """
 
 from __future__ import annotations

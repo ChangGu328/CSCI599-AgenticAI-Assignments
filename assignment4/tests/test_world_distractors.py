@@ -52,6 +52,8 @@ D55, D56 and D66 to D70:
 
 Standard library only (no rendering). Every seed is below 2**32 and fixed here
 (SPEC 8, rule S3).
+
+Checks: T-EVAL-04
 """
 
 import collections
