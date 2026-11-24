@@ -1,0 +1,68 @@
+{
+  "schema": "a4-pull-request-record/1",
+  "recorded_at_utc": "2026-11-24T08:20:06Z",
+  "milestone": "M1",
+  "recorded_in": "the first work unit of M3, on the branch a4/m3-walking-skeleton (the next work unit after the merge, as AGENTS.md requires)",
+  "sources": "Every revision, time, run and path below was read with gh and git at the recording time. The review verdicts, the Auto-fix setting and the push gate were reported by the M1 session that ran them; gh shows no review or comment on the pull request, because the review ran in the agent sessions, not on GitHub.",
+  "pull_request": {
+    "number": 73,
+    "path": "pull/73",
+    "title": "A4 M1: risk spikes with numeric gates (milestone complete)",
+    "head_branch": "a4/m1-risk-spikes",
+    "base_branch": "main",
+    "base_revision": "231aafaa1004a9f5e8dbf68149f0133ff3851f44",
+    "opened_at_utc": "2026-11-24T07:34:17Z",
+    "commits": 30,
+    "content": "The M1 milestone: the risk spikes A-1, A-2, A-3, A-4 and A-8 with their evidence, ADR 0031 to ADR 0040, the acceptance report planning/evidence/m1-acceptance-report-20261124.json and the M1 completion event; 239 paths, every one under assignment4/.",
+    "approval": {
+      "prompt_record": "planning/prompts/2026-11-24T073254Z-owner-approves-the-m1-pull-request-confirms-haiku-and-accepts-the-bucket-deviation.md",
+      "event": "20261124T073320007425Z-prompt-455fe3076e"
+    },
+    "auto_fix": "the owner turned Auto-fix on for pull request 73 (reported by the M1 session)"
+  },
+  "head": {
+    "revision": "acd66acca2b031df00c79a021930feef240127c1",
+    "push_gate": "the staged scan, the history scan of assignment4 and workflow.py check --base origin/main before the push (reported by the M1 session)",
+    "workflow_run": {
+      "run_id": 45351546423,
+      "workflow": "Assignment 4 offline verification",
+      "job": "Offline checks",
+      "event": "pull_request",
+      "head": "acd66acca2b031df00c79a021930feef240127c1",
+      "created_at_utc": "2026-11-24T07:53:54Z",
+      "completed_at_utc": "2026-11-24T07:55:45Z",
+      "conclusion": "success"
+    }
+  },
+  "review": {
+    "kind": "pre-merge review by an independent reviewer, two lenses",
+    "verdict": "merge-ok on both lenses",
+    "findings": "Documentation findings, fixed before the merge in acd66ac, the head the workflow passed: the submission checklist excludes spikes/ (ADR 0034); the README states the M1 completion; test-plan rule 3 cites ADR 0040; plan rows A-2 and A-4 cite ADR 0033 and ADR 0037; the A-2 README points to the measured LangGraph behaviour.",
+    "fix_event": "20261124T075335297487Z-change-54d65c30e7",
+    "remaining_nit": "The subject of the existing merge commit e5bc08f ('Merge origin/main (PR 71 root CI, PR 72 anthropic lock) into the M1 branch') does not follow the type(a4): summary form. It is published history and cannot be reworded without rewriting it, so it stays."
+  },
+  "merge": {
+    "merge_commit": "2d0df986876dc54c2f10b066499feb99eec54cbf",
+    "merged_at_utc": "2026-11-24T08:07:36Z",
+    "method": "merge commit with --match-head-commit, locked to the head acd66acca2b031df00c79a021930feef240127c1 that the workflow passed",
+    "parents": ["231aafaa1004a9f5e8dbf68149f0133ff3851f44", "acd66acca2b031df00c79a021930feef240127c1"],
+    "paths_changed": 239,
+    "paths_outside_assignment4": 0
+  },
+  "runs_on_main_after_the_merge": [
+    {"run_id": 45353416758, "workflow": "Assignment 4 offline verification", "job": "Offline checks", "event": "push", "head": "2d0df98", "created_at_utc": "2026-11-24T08:07:39Z", "conclusion": "success"}
+  ],
+  "after_merge": {
+    "m3_branch": "a4/m3-walking-skeleton, created with git switch --no-track from origin/main at 2d0df986876dc54c2f10b066499feb99eec54cbf",
+    "m2_branch": "a4/m2-world-and-oracles is not pushed; under ADR 0031 item 4 it merges origin/main second"
+  },
+  "carried_forward": [
+    {"item": "Before M12, decide whether scripts/check_map.py and tests/test_check_map.py leave the submission archive with scripts/workflow.py: the real-tree test reads planning/ and AGENTS.md.", "due": "M12"},
+    {"item": "Record each test root's discovery pattern in scripts/check_map.py.", "due": "M3"},
+    {"item": "M3's deploy and teardown name both Cloud Build buckets that the first M1 deploy created: the staging bucket and the regional logs bucket.", "due": "M3"},
+    {"item": "Spike A-7 measures its own request rate; the 20 requests per minute of the A-3 probe is the most that probe could show (its ceiling), so it bounds the capacity from below and measures no sustained rate.", "due": "M3"},
+    {"item": "The model factory checks and records the model id of every reply.", "due": "M3"},
+    {"item": "The A-3 Gemini API charges, USD 0.070588 at list price, get their own line in the report's cost analysis (LLM-05).", "due": "M12"},
+    {"item": "The README and the slides say 'at least 20 requests answered in a 120-second window', never 'sustained 20 rpm'.", "due": "M12"}
+  ]
+}
