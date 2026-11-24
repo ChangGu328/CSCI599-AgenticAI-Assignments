@@ -68,7 +68,7 @@ that stops being true.
    one and the reason before the row changes.
 3. From M1 on, every automated check is implemented as one or more tests that
    carry the check ID, so that a script can map a test report to rows. The
-   convention is fixed with the project table in M1. A test that implements a
+   convention is fixed with the project table in M1 (ADR 0040). A test that implements a
    check of a plan Section 4 Mechanism line, or a guardrail removal test, also
    declares the source symbols it targets, so that the map checks can resolve
    them.

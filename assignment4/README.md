@@ -7,9 +7,12 @@ an evaluation subsystem and five deliverables.
 ## Stage
 
 Planning (M0) is complete as of 2026-11-20, after a fix round that the
-pre-merge review of its pull request called for. The risk spikes (M1) and the
-test world with its gold labels and oracles (M2) started on 2026-11-20 and run
-in parallel. This directory holds
+pre-merge review of its pull request called for. The risk spikes (M1) are
+complete as of 2026-11-24: decision record 0039 pins the models
+(claude-haiku-5-5 as primary, gemini-3.5-flash-lite as fallback), and the spike
+code under `spikes/` stays out of the submission archive (decision record
+0034). The test world with its gold labels and oracles (M2), started on
+2026-11-20, is in progress. This directory holds
 the planning package and the development ledger. No application code exists
 yet, so this README has no setup, run or deployment instructions and no
 Capability-to-Code Map; they are written with the application and are

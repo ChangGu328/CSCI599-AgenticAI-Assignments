@@ -57,9 +57,10 @@ Inside the archive:
 - the lock file;
 - a manifest with a digest for every file.
 
-Not inside the archive: `AGENTS.md`, the `planning/` directory, and
-`scripts/workflow.py` with its tests. No deliverable refers to a path under
-`planning/` or to `AGENTS.md`.
+Not inside the archive: `AGENTS.md`, the `planning/` directory,
+`scripts/workflow.py` with its tests, and the `spikes/` directory (ADR 0034).
+No deliverable refers to a path under `planning/` or `spikes/`, or to
+`AGENTS.md`.
 
 Never inside the archive or any other upload: an environment file, a key, a
 token, a password, a sign-in file, a URL with embedded credentials, a virtual

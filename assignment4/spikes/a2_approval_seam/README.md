@@ -148,7 +148,11 @@ Definitions used in the record:
   pending before and after under one id, `replaced` when a new interrupt with
   a new id took its place, and `other` for any other shape.
 
-## Expected LangGraph behaviour for a redelivered resume (not yet measured on PostgreSQL)
+## Expected LangGraph behaviour for a redelivered resume
+
+The live run of 2026-11-21 measured it on PostgreSQL: see `redelivery_behaviour`
+in `planning/evidence/m1-a2-result-20261121.json`. The expectation written
+before that run follows.
 
 The source of langgraph 1.2.21 (`pregel/_loop.py`) and an offline run on the
 in-memory checkpointer, a test double, show three behaviours for a
@@ -180,7 +184,11 @@ listed in `redeliveries_in_another_form` or
 `redeliveries_not_at_latest_checkpoint` beside the gate. The live run records
 what happens on PostgreSQL.
 
-## Expected LangGraph behaviour for a forged resume (not yet measured on PostgreSQL)
+## Expected LangGraph behaviour for a forged resume
+
+The live run of 2026-11-21 measured it on PostgreSQL: see `forged` in
+`planning/evidence/m1-a2-result-20261121.json`. The expectation written before
+that run follows.
 
 On the in-memory checkpointer, a test double, a forged resume consumes the
 pending interrupt: `await_decision` runs again from its first line and
