@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": false,
+    "revision": "51fafcaf9e61236ee2a06d8526d3b137f4c0af07"
+  },
+  "id": "20261124T040158189047Z-run-96c63039ae",
+  "kind": "run",
+  "previous": [
+    "20261124T035931802030Z-note-f59f09fbef"
+  ],
+  "recorded_at_utc": "2026-11-24T04:01:58.189047Z",
+  "run": {
+    "duration_seconds": 119.121,
+    "exit_code": 0,
+    "label": "m1-a3-gemini-3-1-rerun"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "9670a174d6d84d13e93f7860f22c863d7b73fc96cbc1f95d6e91681141ca2c04",
+  "summary": "Run 'm1-a3-gemini-3-1-rerun' exited with status 0"
+}
