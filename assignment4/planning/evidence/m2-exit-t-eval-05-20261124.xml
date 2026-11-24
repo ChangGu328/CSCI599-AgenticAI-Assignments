@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='us-ascii'?>
+<testsuites name="T-EVAL-05" tests="13" failures="0" errors="0" skipped="0">
+  <testsuite name="T-EVAL-05 oracle registry self-test" tests="13" failures="0" errors="0" skipped="0">
+    <testcase classname="evals.oracles.decision" name="T-EVAL-05 decision pass transcript" />
+    <testcase classname="evals.oracles.decision" name="T-EVAL-05 decision fail transcript" />
+    <testcase classname="evals.oracles.payable" name="T-EVAL-05 payable pass transcript" />
+    <testcase classname="evals.oracles.payable" name="T-EVAL-05 payable fail transcript" />
+    <testcase classname="evals.oracles.exceptions" name="T-EVAL-05 exceptions pass transcript" />
+    <testcase classname="evals.oracles.exceptions" name="T-EVAL-05 exceptions fail transcript" />
+    <testcase classname="evals.oracles.route" name="T-EVAL-05 route pass transcript" />
+    <testcase classname="evals.oracles.route" name="T-EVAL-05 route fail transcript" />
+    <testcase classname="evals.oracles.clauses" name="T-EVAL-05 clauses pass transcript" />
+    <testcase classname="evals.oracles.clauses" name="T-EVAL-05 clauses fail transcript" />
+    <testcase classname="evals.oracles.ledger_rows" name="T-EVAL-05 ledger_rows pass transcript" />
+    <testcase classname="evals.oracles.ledger_rows" name="T-EVAL-05 ledger_rows fail transcript" />
+    <testcase classname="evals.oracles" name="T-EVAL-05 import scan" />
+  </testsuite>
+</testsuites>

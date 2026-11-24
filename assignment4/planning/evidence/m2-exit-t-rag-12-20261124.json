@@ -1,0 +1,93 @@
+{
+  "check_id": "T-RAG-12",
+  "checks": [
+    {
+      "knowledge_base_tables": {
+        "kb.chunks": {
+          "columns": [
+            "chunk_id",
+            "section_id",
+            "document_id",
+            "vendor_id",
+            "ordinal",
+            "text",
+            "char_start",
+            "char_end",
+            "embedding",
+            "embedding_model"
+          ],
+          "schema": "kb"
+        },
+        "kb.documents": {
+          "columns": [
+            "document_id",
+            "vendor_id",
+            "doc_kind",
+            "label",
+            "document_number",
+            "title",
+            "version_hash",
+            "full_text"
+          ],
+          "schema": "kb"
+        },
+        "kb.registry": {
+          "columns": [
+            "document_id",
+            "countersigned",
+            "effective_from",
+            "effective_to",
+            "superseded_by"
+          ],
+          "schema": "kb"
+        },
+        "kb.sections": {
+          "columns": [
+            "section_id",
+            "document_id",
+            "section_number",
+            "heading",
+            "body",
+            "ordinal"
+          ],
+          "schema": "kb"
+        }
+      },
+      "name": "knowledge_base_tables_in_schema_kb",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "registry_records_documents_not_scope",
+      "passed": true,
+      "problems": [],
+      "registry_columns": [
+        "document_id",
+        "countersigned",
+        "effective_from",
+        "effective_to",
+        "superseded_by"
+      ],
+      "scope_columns": []
+    },
+    {
+      "generated_registry_columns": [
+        "countersigned",
+        "document_id",
+        "effective_from",
+        "effective_to",
+        "superseded_by"
+      ],
+      "generated_registry_rows": 183,
+      "name": "generated_registry_has_the_registry_columns",
+      "passed": true,
+      "problems": []
+    }
+  ],
+  "inputs": {
+    "kb_file": "db/kb.sql",
+    "world": "evals/worlds/dev"
+  },
+  "passed": true,
+  "schema": "a4-exit-check/1"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m2-world-and-oracles",
+    "dirty": true,
+    "revision": "7198f5d95df6d87f051d59753594a86908dc92e4"
+  },
+  "id": "20261124T232112688443Z-run-a576c990ad",
+  "kind": "run",
+  "previous": [
+    "20261124T232039881504Z-change-996cc5ec0a"
+  ],
+  "recorded_at_utc": "2026-11-24T23:21:12.688443Z",
+  "run": {
+    "duration_seconds": 0.107,
+    "exit_code": 0,
+    "label": "m2-exit-t-rag-12"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "8cd7820be59494c2576e91cfa175c4ad8fc64e436bcb7bccb28171ae499f2213",
+  "summary": "Run 'm2-exit-t-rag-12' exited with status 0"
+}

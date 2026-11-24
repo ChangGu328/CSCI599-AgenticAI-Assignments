@@ -1,0 +1,99 @@
+{
+  "check_id": "T-GATE-50",
+  "checks": [
+    {
+      "name": "development_task_files",
+      "passed": true,
+      "problems": [],
+      "task_files": 120
+    },
+    {
+      "committed": [
+        {
+          "added_by": "fb93f4307b43984117c7b0ce8f12b60de64f0693",
+          "committed_utc": "2026-11-21T03:14:53Z",
+          "event": "20261121T031415271508Z-change-e391844487"
+        }
+      ],
+      "events": [
+        {
+          "event": "20261121T031415271508Z-change-e391844487",
+          "file": "planning/events/20261121T031415271508Z-change-e391844487.json",
+          "kind": "change",
+          "recorded_at_utc": "2026-11-21T03:14:15.271508Z",
+          "sealed": true
+        }
+      ],
+      "first_src_commit": {
+        "commit": "69e34d00c54210703cebc1354919b3c1c43c6d8c",
+        "dated_utc": "2026-11-24T08:57:53Z"
+      },
+      "name": "draft_hash_in_a_ledger_event_before_agent_code",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "drafting_records_list_no_agent_source",
+      "passed": true,
+      "problems": [],
+      "records": [
+        {
+          "draft_sha256": "b41c70b595cb54e9289265e8b36e7f298d2380e1f8e1e60461f66e15e9dc2292",
+          "forbidden": [],
+          "hashed_not_opened": 11,
+          "inputs": 10,
+          "pinned_by": [
+            "20261121T031415271508Z-change-e391844487"
+          ],
+          "record": "planning/evidence/m2-test-set-specification-drafting-record-v4-20261121.json",
+          "sha256": "e865577937b61dd05c2ea8031c5e6618d3ded2cdd42aca3fed0f0c7d5c99945f"
+        },
+        {
+          "draft_sha256": "046368d5b01a2cec96d43331e55c6698362d0a8d5298f3328d883cc4a5b7027d",
+          "forbidden": [],
+          "hashed_not_opened": 11,
+          "inputs": 10,
+          "pinned_by": [
+            "20261121T031415271508Z-change-e391844487"
+          ],
+          "record": "planning/evidence/m2-test-set-specification-drafting-record-v3-20261121.json",
+          "sha256": "7a5c167faee8ff8716e60a25a4b0b900fa852db87a8427a2c37e822da6caf55a"
+        },
+        {
+          "draft_sha256": "c588656c78048b413b5082112568caef2d14c8d3a01195ab399ffd71f1524000",
+          "forbidden": [],
+          "hashed_not_opened": 0,
+          "inputs": 21,
+          "pinned_by": [
+            "20261121T031415271508Z-change-e391844487"
+          ],
+          "record": "planning/evidence/m2-test-set-specification-drafting-record-v2-20261120.json",
+          "sha256": "291b8a1269de22468416af89162c7336a74755e6cdeafa1ebd253f9139e2f773"
+        },
+        {
+          "draft_sha256": "3c123ff14c46016a1b5c56f923b33a19d7e5b6c1a6c89e2814e9b620e6218861",
+          "forbidden": [],
+          "hashed_not_opened": 0,
+          "inputs": 16,
+          "pinned_by": [
+            "20261121T031415271508Z-change-e391844487"
+          ],
+          "record": "planning/evidence/m2-test-set-specification-drafting-record-20261120.json",
+          "sha256": "c04a9e94c7db6f58a6454d52876b57ac591a420b5d06a9a8a23d88ede9b5f3ad"
+        }
+      ]
+    }
+  ],
+  "inputs": {
+    "draft": {
+      "path": "planning/evidence/m2-test-set-specification-draft-v4-20261121.md",
+      "sha256": "b41c70b595cb54e9289265e8b36e7f298d2380e1f8e1e60461f66e15e9dc2292"
+    },
+    "git": {
+      "planning_dirty": true,
+      "revision": "7198f5d95df6d87f051d59753594a86908dc92e4"
+    }
+  },
+  "passed": true,
+  "schema": "a4-exit-check/1"
+}
