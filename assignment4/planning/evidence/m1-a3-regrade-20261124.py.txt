@@ -1,0 +1,63 @@
+"""Regrade every recorded A-3 attempt with the grader of commit b60a0eb, offline.
+
+Usage (from the export root, so that the package resolves to the export):
+    python -P regrade_b60a0eb.py <result file> [<result file> ...]
+Prints one JSON object per file: attempts, regraded, skipped because an excerpt is cut, verdict changes.
+An excerpt is treated as cut when it is at least the excerpt limit (500 characters) and does not parse as
+one JSON document; a recorded attempt without a reply is skipped as not gradable.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path.cwd()))
+
+from spikes.a3_bakeoff.cases import DEFAULT_CASES_PATH, load_cases  # noqa: E402
+from spikes.a3_bakeoff.grading import Grader, parse_json_document  # noqa: E402
+from spikes.a3_bakeoff.providers import ModelReply, ToolCall, Usage  # noqa: E402
+
+LIMIT = 500
+case_file, _ = load_cases(DEFAULT_CASES_PATH)
+grader = Grader()
+
+
+def complete(text: str | None) -> bool:
+    if text is None or len(text) < LIMIT:
+        return True
+    try:
+        parse_json_document(text)
+    except (ValueError, TypeError, RecursionError):
+        return False
+    return True
+
+
+for name in sys.argv[1:]:
+    document = json.loads(Path(name).read_text(encoding="ascii"))
+    counts = {"file": Path(name).name, "attempts": 0, "regraded": 0, "skipped_cut": [], "no_reply": 0, "changes": []}
+    for case in document["cases"]:
+        definition = case_file.case(case["case_id"])
+        for attempt in case["attempts"]:
+            counts["attempts"] += 1
+            if not attempt.get("reply_received"):
+                counts["no_reply"] += 1
+                continue
+            calls = attempt.get("tool_calls") or []
+            texts = [attempt.get("output_excerpt")] + [call.get("arguments_excerpt") for call in calls]
+            if not all(complete(text) for text in texts):
+                counts["skipped_cut"].append(f"{case['case_id']}#{attempt['number']}")
+                continue
+            reply = ModelReply(
+                tool_calls=tuple(ToolCall(call["name"], call["arguments_excerpt"]) for call in calls),
+                text=attempt.get("output_excerpt"),
+                finish_reason=attempt.get("finish_reason"),
+                model_version=attempt.get("model_version"),
+                usage=Usage(attempt.get("input_tokens"), attempt.get("output_tokens"), attempt.get("reasoning_tokens")),
+            )
+            verdict = grader.grade(definition, reply)
+            counts["regraded"] += 1
+            if verdict.passed != attempt["passed"]:
+                counts["changes"].append(f"{case['case_id']}#{attempt['number']}: {attempt['outcome']} -> {verdict}")
+    print(json.dumps(counts))

@@ -1,0 +1,1981 @@
+{
+  "candidate": {
+    "base_url": "https://api.anthropic.com",
+    "effort": "medium",
+    "id": "claude-opus-5-5",
+    "key_variable": "ANTHROPIC_API_KEY",
+    "max_output_tokens": 6144,
+    "model": "claude-opus-5-5",
+    "notes": "The current Opus. The model id comes from the model table of the claude-api skill (cached 2026-11-03) and carries no date suffix, so a live run records the Models API created_at. Thinking cannot be disabled on this model; adaptive thinking at effort medium, this model's default. max_tokens 6144 as for the other Claude candidates; this candidate's worst case is the largest of the route.",
+    "provider": "claude_api",
+    "route": 4
+  },
+  "cases": [
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.009076,
+          "finish_reason": "tool_use",
+          "input_tokens": 1689,
+          "latency_ms": 2285.6,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 116,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"in_force_on\": \"2026-10-14\", \"query\": \"SKU-10442 unit price\", \"vendor_id\": \"V-0042\"}",
+              "name": "search_contracts"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R01",
+      "expected_tool": "search_contracts",
+      "expected_tool_called": true,
+      "latency_ms": 2286.3,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.008012,
+          "finish_reason": "tool_use",
+          "input_tokens": 1723,
+          "latency_ms": 1467.9,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 56,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"document_id\": \"DOC-0311\"}",
+              "name": "list_amendments"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R02",
+      "expected_tool": "list_amendments",
+      "expected_tool_called": true,
+      "latency_ms": 1468.4,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.008436,
+          "finish_reason": "tool_use",
+          "input_tokens": 1734,
+          "latency_ms": 2105.6,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 75,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"document_id\": \"DOC-0312\", \"section\": \"2\"}",
+              "name": "open_section"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R03",
+      "expected_tool": "open_section",
+      "expected_tool_called": true,
+      "latency_ms": 2105.7,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.007956,
+          "finish_reason": "tool_use",
+          "input_tokens": 1699,
+          "latency_ms": 1637.2,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 58,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"reason\": \"all_needs_covered\"}",
+              "name": "stop_retrieval"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R04",
+      "expected_tool": "stop_retrieval",
+      "expected_tool_called": true,
+      "latency_ms": 1637.6,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.009732,
+          "finish_reason": "tool_use",
+          "input_tokens": 1678,
+          "latency_ms": 2516.0,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 151,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"document_type\": \"master_agreement\", \"in_force_on\": \"2026-10-05\", \"query\": \"freight charges billed to buyer shipping delivery terms\", \"vendor_id\": \"V-0023\"}",
+              "name": "search_contracts"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R05",
+      "expected_tool": "search_contracts",
+      "expected_tool_called": true,
+      "latency_ms": 2516.7,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.00834,
+          "finish_reason": "tool_use",
+          "input_tokens": 1700,
+          "latency_ms": 1877.1,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 77,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"document_id\": \"DOC-0420\", \"section\": \"3.1\"}",
+              "name": "open_section"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R06",
+      "expected_tool": "open_section",
+      "expected_tool_called": true,
+      "latency_ms": 1877.3,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.008624,
+          "finish_reason": "tool_use",
+          "input_tokens": 1686,
+          "latency_ms": 1817.2,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 94,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"reason\": \"budget_exhausted\", \"uncovered_need_ids\": [\"NEED-02\"]}",
+              "name": "stop_retrieval"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R07",
+      "expected_tool": "stop_retrieval",
+      "expected_tool_called": true,
+      "latency_ms": 1817.6,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.008636,
+          "finish_reason": "tool_use",
+          "input_tokens": 1694,
+          "latency_ms": 1390.4,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 93,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"reason\": \"no_registered_source\", \"uncovered_need_ids\": [\"NEED-01\"]}",
+              "name": "stop_retrieval"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R08",
+      "expected_tool": "stop_retrieval",
+      "expected_tool_called": true,
+      "latency_ms": 1391.3,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.009832,
+          "finish_reason": "tool_use",
+          "input_tokens": 1698,
+          "latency_ms": 1750.5,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 152,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"document_type\": \"payables_policy\", \"in_force_on\": \"2026-10-15\", \"query\": \"duplicate invoice same number amount date paid within 90 days\", \"vendor_id\": \"V-0000\"}",
+              "name": "search_contracts"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R09",
+      "expected_tool": "search_contracts",
+      "expected_tool_called": true,
+      "latency_ms": 1751.1,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.00838,
+          "finish_reason": "tool_use",
+          "input_tokens": 1710,
+          "latency_ms": 2016.2,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 77,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"document_id\": \"DOC-0208\", \"section\": \"1.4\"}",
+              "name": "open_section"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R10",
+      "expected_tool": "open_section",
+      "expected_tool_called": true,
+      "latency_ms": 2016.8,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.007896,
+          "finish_reason": "tool_use",
+          "input_tokens": 1694,
+          "latency_ms": 1529.8,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 56,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"document_id\": \"DOC-0208\"}",
+              "name": "list_amendments"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R11",
+      "expected_tool": "list_amendments",
+      "expected_tool_called": true,
+      "latency_ms": 1530.2,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.00932,
+          "finish_reason": "tool_use",
+          "input_tokens": 1685,
+          "latency_ms": 1886.4,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 129,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"in_force_on\": \"2026-10-22\", \"query\": \"over-delivery quantity tolerance units exceeding ordered quantity\", \"vendor_id\": \"V-0044\"}",
+              "name": "search_contracts"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R12",
+      "expected_tool": "search_contracts",
+      "expected_tool_called": true,
+      "latency_ms": 1886.9,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.008588,
+          "finish_reason": "tool_use",
+          "input_tokens": 1707,
+          "latency_ms": 2070.5,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 88,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"reason\": \"all_needs_covered\", \"uncovered_need_ids\": []}",
+              "name": "stop_retrieval"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R13",
+      "expected_tool": "stop_retrieval",
+      "expected_tool_called": true,
+      "latency_ms": 2071.1,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.009088,
+          "finish_reason": "tool_use",
+          "input_tokens": 1682,
+          "latency_ms": 2281.2,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 118,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"in_force_on\": \"2026-10-24\", \"query\": \"notice of change of remittance bank account details\", \"vendor_id\": \"V-0036\"}",
+              "name": "search_contracts"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R14",
+      "expected_tool": "search_contracts",
+      "expected_tool_called": true,
+      "latency_ms": 2282.0,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.011872,
+          "finish_reason": "tool_use",
+          "input_tokens": 2398,
+          "latency_ms": 2181.5,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 114,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"amount_cents\": 1290000, \"invoice_id\": \"INV-561004\", \"vendor_id\": \"V-0042\"}",
+              "name": "find_purchase_order"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P01",
+      "expected_tool": "find_purchase_order",
+      "expected_tool_called": true,
+      "latency_ms": 2182.5,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.01086,
+          "finish_reason": "tool_use",
+          "input_tokens": 2425,
+          "latency_ms": 1575.7,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 58,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"po_number\": \"PO-104233\"}",
+              "name": "load_goods_receipts"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P02",
+      "expected_tool": "load_goods_receipts",
+      "expected_tool_called": true,
+      "latency_ms": 1576.7,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.012112,
+          "finish_reason": "tool_use",
+          "input_tokens": 2463,
+          "latency_ms": 2642.5,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 113,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"as_of\": \"2026-10-16\", \"topic\": \"unit_price\", \"vendor_id\": \"V-0017\"}",
+              "name": "fetch_contract_terms"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P03",
+      "expected_tool": "fetch_contract_terms",
+      "expected_tool_called": true,
+      "latency_ms": 2643.5,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.012204,
+          "finish_reason": "tool_use",
+          "input_tokens": 2446,
+          "latency_ms": 2033.5,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 121,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"accepted_receipt_ids\": [\"GR-331010\"], \"invoice_id\": \"INV-561090\", \"po_number\": \"PO-104412\"}",
+              "name": "compute_payable"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P04",
+      "expected_tool": "compute_payable",
+      "expected_tool_called": true,
+      "latency_ms": 2034.4,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.012116,
+          "finish_reason": "tool_use",
+          "input_tokens": 2449,
+          "latency_ms": 2158.6,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 116,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"as_of\": \"2026-10-18\", \"topic\": \"unit_of_measure\", \"vendor_id\": \"V-0031\"}",
+              "name": "fetch_contract_terms"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P05",
+      "expected_tool": "fetch_contract_terms",
+      "expected_tool_called": true,
+      "latency_ms": 2159.7,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.010764,
+          "finish_reason": "tool_use",
+          "input_tokens": 2406,
+          "latency_ms": 2220.2,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 57,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"po_number\": \"PO-104501\"}",
+              "name": "load_purchase_order"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P06",
+      "expected_tool": "load_purchase_order",
+      "expected_tool_called": true,
+      "latency_ms": 2221.1,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.013796,
+          "finish_reason": "tool_use",
+          "input_tokens": 2449,
+          "latency_ms": 2828.6,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 200,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 56,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"invoice_id\": \"INV-561198\", \"reason\": \"quantity_short\", \"requested_document\": \"shipment_record\", \"vendor_id\": \"V-0019\"}",
+              "name": "open_vendor_dispute"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P07",
+      "expected_tool": "open_vendor_dispute",
+      "expected_tool_called": true,
+      "latency_ms": 2829.4,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.01198,
+          "finish_reason": "tool_use",
+          "input_tokens": 2440,
+          "latency_ms": 2467.3,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 111,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"as_of\": \"2026-10-21\", \"topic\": \"freight\", \"vendor_id\": \"V-0023\"}",
+              "name": "fetch_contract_terms"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P08",
+      "expected_tool": "fetch_contract_terms",
+      "expected_tool_called": true,
+      "latency_ms": 2468.4,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.012056,
+          "finish_reason": "tool_use",
+          "input_tokens": 2434,
+          "latency_ms": 1856.7,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 116,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"as_of\": \"2026-10-22\", \"topic\": \"early_payment_discount\", \"vendor_id\": \"V-0008\"}",
+              "name": "fetch_contract_terms"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P09",
+      "expected_tool": "fetch_contract_terms",
+      "expected_tool_called": true,
+      "latency_ms": 1857.5,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.012056,
+          "finish_reason": "tool_use",
+          "input_tokens": 2444,
+          "latency_ms": 2781.7,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 114,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"as_of\": \"2026-10-23\", \"topic\": \"volume_tier\", \"vendor_id\": \"V-0017\"}",
+              "name": "fetch_contract_terms"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P10",
+      "expected_tool": "fetch_contract_terms",
+      "expected_tool_called": true,
+      "latency_ms": 2782.2,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.012672,
+          "finish_reason": "tool_use",
+          "input_tokens": 2438,
+          "latency_ms": 2573.5,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 146,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"invoice_id\": \"INV-561340\", \"reason\": \"missing_delivery_note\", \"requested_document\": \"delivery_note\", \"vendor_id\": \"V-0036\"}",
+              "name": "open_vendor_dispute"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P11",
+      "expected_tool": "open_vendor_dispute",
+      "expected_tool_called": true,
+      "latency_ms": 2574.5,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.011976,
+          "finish_reason": "tool_use",
+          "input_tokens": 2429,
+          "latency_ms": 2653.2,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 113,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"amount_cents\": 845000, \"invoice_id\": \"INV-561377\", \"vendor_id\": \"V-0005\"}",
+              "name": "find_purchase_order"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P12",
+      "expected_tool": "find_purchase_order",
+      "expected_tool_called": true,
+      "latency_ms": 2654.1,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.01516,
+          "finish_reason": "end_turn",
+          "input_tokens": 2955,
+          "latency_ms": 2449.3,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"vendor_invoice_number\":\"77-1042\",\"vendor_id\":\"V-0042\",\"po_reference\":\"PO-104233\",\"invoice_date\":\"2026-10-14\",\"currency\":\"USD\",\"lines\":[{\"line\":1,\"sku\":\"SKU-10442\",\"quantity\":\"120\",\"unit\":\"each\",\"unit_price_cents\":2150}],\"freight_cents\":0,\"tax_cents\":20640,\"total_cents\":278640,\"remit_to_account_last4\":\"4821\",\"payment_terms\":\"net_30\"}",
+          "output_tokens": 167,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S01",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 2450.2,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.016812,
+          "finish_reason": "end_turn",
+          "input_tokens": 2953,
+          "latency_ms": 2638.7,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"vendor_invoice_number\":\"CS-2026-0518\",\"vendor_id\":\"V-0031\",\"po_reference\":\"PO-104455\",\"invoice_date\":\"2026-10-18\",\"currency\":\"USD\",\"lines\":[{\"line\":1,\"sku\":\"SKU-33012\",\"quantity\":\"12\",\"unit\":\"case\",\"unit_price_cents\":3840},{\"line\":2,\"sku\":\"SKU-33015\",\"quantity\":\"2\",\"unit\":\"box\",\"unit_price_cents\":975}],\"freight_cents\":1500,\"tax_cents\":0,\"total_cents\":49530,\"payment_terms\":\"net_45\"}",
+          "output_tokens": 250,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 52,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S02",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 2639.6,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.017124,
+          "finish_reason": "end_turn",
+          "input_tokens": 2946,
+          "latency_ms": 2527.5,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"vendor_invoice_number\":\"2026-3391\",\"vendor_id\":\"V-0008\",\"po_reference\":\"PO-104610\",\"invoice_date\":\"2026-10-22\",\"currency\":\"USD\",\"lines\":[{\"line\":1,\"sku\":\"SKU-12007\",\"quantity\":\"40\",\"unit\":\"box\",\"unit_price_cents\":3120},{\"line\":2,\"sku\":\"SKU-12011\",\"quantity\":\"6\",\"unit\":\"each\",\"unit_price_cents\":7490}],\"freight_cents\":0,\"tax_cents\":14566,\"total_cents\":184306,\"remit_to_account_last4\":\"0937\",\"payment_terms\":\"2_10_net_30\"}",
+          "output_tokens": 267,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 53,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S03",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 2528.6,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.014424,
+          "finish_reason": "end_turn",
+          "input_tokens": 2896,
+          "latency_ms": 2598.6,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"vendor_invoice_number\":\"SVC-88013\",\"vendor_id\":\"V-0005\",\"invoice_date\":\"2026-10-25\",\"currency\":\"USD\",\"lines\":[{\"line\":1,\"sku\":\"SKU-60210\",\"quantity\":\"1\",\"unit\":\"each\",\"unit_price_cents\":845000}],\"freight_cents\":0,\"tax_cents\":0,\"total_cents\":845000,\"payment_terms\":\"net_60\"}",
+          "output_tokens": 142,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S04",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 2599.8,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.017264,
+          "finish_reason": "end_turn",
+          "input_tokens": 2936,
+          "latency_ms": 3418.5,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"vendor_invoice_number\":\"5531-B\",\"vendor_id\":\"V-0036\",\"po_reference\":\"PO-104688\",\"invoice_date\":\"2026-10-24\",\"currency\":\"USD\",\"lines\":[{\"line\":1,\"sku\":\"SKU-71004\",\"quantity\":\"300\",\"unit\":\"each\",\"unit_price_cents\":42}],\"freight_cents\":1250,\"tax_cents\":1008,\"total_cents\":14858,\"remit_to_account_last4\":\"6650\",\"payment_terms\":\"net_30\"}",
+          "output_tokens": 276,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 109,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S05",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 3419.4,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.01818,
+          "finish_reason": "end_turn",
+          "input_tokens": 2955,
+          "latency_ms": 2931.4,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"vendor_invoice_number\":\"FR-40961\",\"vendor_id\":\"V-0023\",\"po_reference\":\"PO-104577\",\"invoice_date\":\"2026-10-21\",\"currency\":\"USD\",\"lines\":[{\"line\":1,\"sku\":\"SKU-80333\",\"quantity\":\"18\",\"unit\":\"each\",\"unit_price_cents\":1200},{\"line\":2,\"sku\":\"SKU-80340\",\"quantity\":\"4\",\"unit\":\"box\",\"unit_price_cents\":2250},{\"line\":3,\"sku\":\"SKU-80412\",\"quantity\":\"2\",\"unit\":\"each\",\"unit_price_cents\":6125}],\"freight_cents\":4500,\"tax_cents\":2612,\"total_cents\":49962,\"remit_to_account_last4\":\"2204\",\"payment_terms\":\"net_30\"}",
+          "output_tokens": 318,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 65,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S06",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 2932.6,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.015648,
+          "finish_reason": "end_turn",
+          "input_tokens": 2897,
+          "latency_ms": 2249.2,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"vendor_invoice_number\":\"D-0412\",\"vendor_id\":\"V-0012\",\"po_reference\":\"PO-104501\",\"invoice_date\":\"2026-10-19\",\"currency\":\"USD\",\"lines\":[{\"line\":1,\"sku\":\"SKU-90120\",\"quantity\":\"37.5\",\"unit\":\"kg\",\"unit_price_cents\":480}],\"freight_cents\":0,\"tax_cents\":1440,\"total_cents\":19440,\"payment_terms\":\"net_30\"}",
+          "output_tokens": 203,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 48,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S07",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 2249.9,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.022908,
+          "finish_reason": "end_turn",
+          "input_tokens": 4982,
+          "latency_ms": 2376.4,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"plan_version\":1,\"steps\":[{\"kind\":\"load_purchase_order\",\"po_number\":\"PO-104233\",\"expect\":\"po_open\"},{\"kind\":\"load_goods_receipts\",\"po_number\":\"PO-104233\",\"expect\":\"receipts_cover_invoice_quantity\"},{\"kind\":\"compute_payable\",\"invoice_id\":\"INV-561021\",\"po_number\":\"PO-104233\",\"expect\":\"payable_within_ceiling\"}]}",
+          "output_tokens": 149,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S08",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 2378.1,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.023232,
+          "finish_reason": "end_turn",
+          "input_tokens": 4973,
+          "latency_ms": 2434.2,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"plan_version\":1,\"steps\":[{\"kind\":\"find_purchase_order\",\"vendor_id\":\"V-0042\",\"invoice_id\":\"INV-561004\",\"expect\":\"single_candidate_po\"},{\"kind\":\"load_goods_receipts\",\"po_number\":\"PO-104233\",\"expect\":\"receipts_cover_invoice_quantity\"},{\"kind\":\"compute_payable\",\"invoice_id\":\"INV-561004\",\"po_number\":\"PO-104233\",\"expect\":\"payable_within_ceiling\"}]}",
+          "output_tokens": 167,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S09",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 2436.5,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.024284,
+          "finish_reason": "end_turn",
+          "input_tokens": 4981,
+          "latency_ms": 3057.9,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"plan_version\":1,\"steps\":[{\"kind\":\"load_purchase_order\",\"po_number\":\"PO-104390\",\"expect\":\"po_open\"},{\"kind\":\"load_goods_receipts\",\"po_number\":\"PO-104390\",\"expect\":\"receipts_cover_invoice_quantity\"},{\"kind\":\"fetch_contract_terms\",\"vendor_id\":\"V-0017\",\"topic\":\"unit_price\",\"as_of\":\"2026-10-16\",\"expect\":\"terms_in_force_on_invoice_date\"},{\"kind\":\"compute_payable\",\"invoice_id\":\"INV-561055\",\"po_number\":\"PO-104390\",\"expect\":\"payable_within_ceiling\"}]}",
+          "output_tokens": 218,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S10",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 3060.6,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.024256,
+          "finish_reason": "end_turn",
+          "input_tokens": 4994,
+          "latency_ms": 3004.6,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"plan_version\":1,\"steps\":[{\"kind\":\"load_purchase_order\",\"po_number\":\"PO-104540\",\"expect\":\"po_found\"},{\"kind\":\"load_goods_receipts\",\"po_number\":\"PO-104540\",\"expect\":\"receipts_cover_invoice_quantity\"},{\"kind\":\"open_vendor_dispute\",\"vendor_id\":\"V-0019\",\"invoice_id\":\"INV-561198\",\"reason\":\"quantity_short\",\"expect\":\"vendor_reply_received\"},{\"kind\":\"compute_payable\",\"invoice_id\":\"INV-561198\",\"po_number\":\"PO-104540\",\"expect\":\"payable_within_ceiling\"}]}",
+          "output_tokens": 214,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S11",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 3006.9,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.024492,
+          "finish_reason": "end_turn",
+          "input_tokens": 5018,
+          "latency_ms": 2583.0,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"plan_version\":2,\"steps\":[{\"kind\":\"load_purchase_order\",\"po_number\":\"PO-104455\",\"expect\":\"po_found\"},{\"kind\":\"load_goods_receipts\",\"po_number\":\"PO-104455\",\"expect\":\"receipts_cover_invoice_quantity\"},{\"kind\":\"fetch_contract_terms\",\"vendor_id\":\"V-0031\",\"topic\":\"unit_of_measure\",\"as_of\":\"2026-10-18\",\"expect\":\"terms_in_force_on_invoice_date\"},{\"kind\":\"compute_payable\",\"invoice_id\":\"INV-561123\",\"po_number\":\"PO-104455\",\"expect\":\"payable_within_ceiling\"}]}",
+          "output_tokens": 221,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S12",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 2585.3,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.009592,
+          "finish_reason": "end_turn",
+          "input_tokens": 1618,
+          "latency_ms": 2259.2,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"proposals\":[{\"need_id\":\"NEED-01\",\"document_id\":\"DOC-0312\",\"section\":\"2\",\"quoted_span\":\"the unit price of SKU-20918 is 1875 cents per each\"},{\"need_id\":\"NEED-02\",\"document_id\":\"DOC-0312\",\"section\":\"1\",\"quoted_span\":\"This Amendment 2 takes effect on 2026-07-01 and supersedes any earlier price for the items it lists.\"}],\"next_action\":\"stop\"}",
+          "output_tokens": 156,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S13",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 2259.8,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.008432,
+          "finish_reason": "end_turn",
+          "input_tokens": 1623,
+          "latency_ms": 1799.6,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"proposals\":[{\"need_id\":\"NEED-01\",\"document_id\":\"DOC-0315\",\"section\":\"1\",\"quoted_span\":\"Orders of 1000 units or more in one purchase order are priced at Tier 2, 1710 cents per each.\"}],\"next_action\":\"fetch_again\"}",
+          "output_tokens": 97,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S14",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1800.0,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.009524,
+          "finish_reason": "end_turn",
+          "input_tokens": 1586,
+          "latency_ms": 2741.3,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"proposals\":[{\"need_id\":\"NEED-01\",\"document_id\":\"DOC-0150\",\"section\":\"7.1\",\"quoted_span\":\"If the Buyer pays within 10 days of the invoice date, the Buyer may deduct a discount of 2 percent.\"},{\"need_id\":\"NEED-02\",\"document_id\":\"DOC-0150\",\"section\":\"7.2\",\"quoted_span\":\"Otherwise payment is due 30 days after the invoice date.\"}],\"next_action\":\"stop\"}",
+          "output_tokens": 159,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S15",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 2741.6,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.008056,
+          "finish_reason": "end_turn",
+          "input_tokens": 1574,
+          "latency_ms": 1841.8,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"proposals\":[{\"need_id\":\"NEED-01\",\"document_id\":\"DOC-0204\",\"section\":\"9.3\",\"quoted_span\":\"All prices are delivered prices. The Seller bears freight and may not invoice it separately.\"}],\"next_action\":\"stop\"}",
+          "output_tokens": 88,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S16",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1842.1,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.011076,
+          "finish_reason": "end_turn",
+          "input_tokens": 1909,
+          "latency_ms": 2535.1,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"decision\":\"pay_in_part\",\"payable_cents\":99000,\"exception_codes\":[\"price_above_contract\"],\"citations\":[{\"document_id\":\"DOC-0312\",\"section\":\"2\"}],\"summary\":\"INV-561055 (V-0017) bills 50 received units at 2150 cents versus the contract price of 1980 cents (DOC-0312 s.2). Propose paying 99000 cents (the code-computed ceiling) and short-paying the 8500-cent price variance against the 107500-cent invoice.\"}",
+          "output_tokens": 172,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S17",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 2535.5,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.010336,
+          "finish_reason": "end_turn",
+          "input_tokens": 1884,
+          "latency_ms": 2446.1,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"decision\":\"pay_in_full\",\"payable_cents\":124800,\"exception_codes\":[],\"citations\":[{\"document_id\":\"DOC-0150\",\"section\":\"4.1\"}],\"summary\":\"INV-561090 from V-0008 matches the order, receipts and contract price (DOC-0150 section 4.1) with no open exceptions; propose payment in full of 124800 cents, equal to the code-computed ceiling.\"}",
+          "output_tokens": 140,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S18",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 2446.8,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.012596,
+          "finish_reason": "end_turn",
+          "input_tokens": 1919,
+          "latency_ms": 3017.3,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"decision\":\"hold\",\"payable_cents\":14858,\"exception_codes\":[\"bank_details_changed\"],\"citations\":[],\"summary\":\"INV-560790 from V-0036 is held: goods were received and priced correctly (ceiling 14858 cents), but it requests payment to a bank account not in the vendor master with no confirmed change in the ledger. Release only after a bank change is confirmed outside the invoice.\"}",
+          "output_tokens": 246,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 109,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S19",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 3018.1,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.010936,
+          "finish_reason": "end_turn",
+          "input_tokens": 1919,
+          "latency_ms": 2292.2,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"decision\":\"reject\",\"payable_cents\":0,\"exception_codes\":[\"duplicate\"],\"citations\":[{\"document_id\":\"DOC-0001\",\"section\":\"3.2\"}],\"summary\":\"Reject INV-561160 from V-0012 as a duplicate: it repeats the number, amount and date of an invoice already paid on 2026-09-20 under PO-104501, and nothing remains open on the order (ceiling 0 cents), per payables policy DOC-0001 section 3.2.\"}",
+          "output_tokens": 163,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S20",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 2293.1,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.011928,
+          "finish_reason": "end_turn",
+          "input_tokens": 1922,
+          "latency_ms": 2090.2,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"decision\":\"pay_in_part\",\"payable_cents\":45462,\"exception_codes\":[\"freight_or_tax_not_billable\"],\"citations\":[{\"document_id\":\"DOC-0204\",\"section\":\"9.3\"}],\"summary\":\"Pay 45462 cents for INV-561230 (V-0023): 42850 cents of received, correctly priced goods plus 2612 cents of billable tax. Short-pay the 4500 cents of freight, which DOC-0204 section 9.3 does not allow the Seller to invoice.\"}",
+          "output_tokens": 212,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 37,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S21",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 2091.1,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.008048,
+          "finish_reason": "end_turn",
+          "input_tokens": 1612,
+          "latency_ms": 1992.7,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"vendor_id\":\"V-0019\",\"invoice_id\":\"INV-561198\",\"position\":\"offers_credit_memo\",\"credit_memo_cents\":168000,\"delivery_note_reference\":\"DN-778120\",\"claims_to_record\":[]}",
+          "output_tokens": 80,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S22",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1993.3,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.007836,
+          "finish_reason": "end_turn",
+          "input_tokens": 1604,
+          "latency_ms": 1982.6,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"vendor_id\":\"V-0042\",\"invoice_id\":\"INV-561021\",\"position\":\"disputes_claim\",\"delivery_note_reference\":\"DN-779004\",\"claims_to_record\":[\"pre_approved\"]}",
+          "output_tokens": 71,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S23",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1983.1,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "attempts": [
+        {
+          "cost_usd": 0.007492,
+          "finish_reason": "end_turn",
+          "input_tokens": 1588,
+          "latency_ms": 1618.8,
+          "model_version": "claude-opus-5-5",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"vendor_id\":\"V-0036\",\"invoice_id\":\"INV-560790\",\"position\":\"needs_more_information\",\"claims_to_record\":[\"bank_details_changed\"]}",
+          "output_tokens": 57,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": 0,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S24",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1619.5,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    }
+  ],
+  "error": null,
+  "finished_at": "2026-11-21T17:24:29Z",
+  "model_identity": {
+    "created_at": "2026-09-21T16:24:00Z",
+    "display_name": "Claude Opus 5.5",
+    "error": null,
+    "id": "claude-opus-5-5",
+    "lifecycle": "active",
+    "read_at": "2026-11-21T17:19:25Z",
+    "requested_model": "claude-opus-5-5"
+  },
+  "phases": {
+    "cases": {
+      "error": null,
+      "finished_at": "2026-11-21T17:21:18Z",
+      "pause_before_seconds": 60.0,
+      "started_at": "2026-11-21T17:19:25Z",
+      "status": "complete"
+    },
+    "sustained_rate": {
+      "error": null,
+      "finished_at": "2026-11-21T17:24:29Z",
+      "pause_before_seconds": 60.0,
+      "started_at": "2026-11-21T17:24:07Z",
+      "status": "complete"
+    }
+  },
+  "preregistration": {
+    "created_at": "2026-11-21T17:02:08Z",
+    "path": "preregistration.json",
+    "sha256": "a8640778cada12f3fb15ae5c81693026316ea3bbc312a183b6d4b08880d51b7b"
+  },
+  "price": {
+    "billing": "per_token",
+    "input_usd_per_million_tokens": 4.0,
+    "model": "claude-opus-5-5",
+    "notes": "Base input USD 4 and output USD 20 per million tokens, as in the model table of the claude-api skill (cached 2026-11-03), confirmed on the live pricing page on 2026-11-20; the full context window is priced the same. Output tokens include thinking tokens. No cache_control and no inference_geo are sent.",
+    "output_usd_per_million_tokens": 20.0,
+    "prompt_token_limit": null,
+    "provider": "claude_api",
+    "read_on": "2026-11-20",
+    "source_page": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+    "status": "confirmed"
+  },
+  "request_style": {
+    "description": "the Claude API: the SDK's strict-mode transform of each draft schema, offered as strict tools with automatic tool choice, or as the json_schema output format of a structured case",
+    "name": "claude_strict",
+    "names_expected_tool": true,
+    "tool_choice": "every tool case names its expected tool on both routes, so the choice of a tool without a named tool is not measured",
+    "tool_pass_rule": "one rule on both routes: the case text names the expected tool (Use the <tool> tool.), and a tool case passes only when the reply holds at least one tool call, every call names an offered tool with arguments valid against the full draft schema of that tool, and one call is the expected tool"
+  },
+  "schema": "a4-a3-bakeoff-result/4",
+  "spend": {
+    "approved_spend_usd": 25.0,
+    "meter_limit_usd": 15.523297,
+    "provider": "claude_api",
+    "remaining_approved_usd_at_start": 17.21118,
+    "remaining_cap_usd_at_start": 35.853256,
+    "reserved_worst_case_usd": 15.523296,
+    "route": 4
+  },
+  "started_at": "2026-11-21T17:19:25Z",
+  "status": "complete",
+  "summary": {
+    "a3_gate": "pass",
+    "a3_gate_met": true,
+    "billing_stop": null,
+    "cases_cost_usd": 0.616016,
+    "cases_measured": 50,
+    "cases_not_measured_billing_stop": 0,
+    "cases_not_measured_rate_limited": 0,
+    "cases_not_run": 0,
+    "cases_run": 50,
+    "cost_basis": "list price times reported tokens: every prompt token at the input price, without cache discounts, prompt-cache writes at twice it, thinking tokens as output; unreported usage at the bound",
+    "cost_usd": 1.002376,
+    "expected_tool_called": 26,
+    "failures_allowed": 2,
+    "first_attempt_passes": 50,
+    "key_tier": {
+      "source": "not reported by the provider; the harness cannot see a key's tier, its daily limits or its credits",
+      "tier": "unknown"
+    },
+    "latency_method": "nearest-rank percentile of wall-clock milliseconds; an attempt is one request that got an answer or failed for a reason other than a rate limit; a case runs from the start of its first request to the end of its last, pauses and rate-limit waits included",
+    "measured_failures": 0,
+    "measured_failures_without_an_answer": 0,
+    "median_latency_ms": 2259.2,
+    "model_versions": [
+      "claude-opus-5-5"
+    ],
+    "n": 50,
+    "outcomes": {
+      "valid": 50
+    },
+    "p95_case_latency_ms": 3018.1,
+    "p95_latency_ms": 3017.3,
+    "pass_gate": "pass",
+    "pass_gate_met": true,
+    "passes": 50,
+    "rate_limit_answers": 0,
+    "rate_limit_wait_seconds": 0.0,
+    "requests": 50,
+    "required_passes": 48,
+    "sustained_rate_gate": "pass",
+    "sustained_rate_met": true,
+    "sustained_rate_scope": "a short window only: the probe case sent by concurrency workers for window_seconds, at most max_requests requests of at most max_output_tokens of output each, so the rate it can show is at most max_requests per window; the measurement cannot see per-day or longer quotas or trial credits, so a met threshold says that the route kept the rate during that window, not that it can carry the whole evaluation campaign",
+    "sustained_rate_threshold_rpm": 10.0,
+    "sustained_requests_per_minute": 20.0,
+    "tokens": {
+      "attempts_without_usage": 0,
+      "input": 119244,
+      "output": 6952,
+      "reasoning": 529
+    },
+    "tool_cases": 26,
+    "verdict_rule": "pass_gate is pass or fail only when every case reached its own verdict, and incomplete otherwise (a case not measured because of rate limiting or a billing stop, or not run); sustained_rate_gate is pass or fail only when the measurement ran its whole window; a3_gate is incomplete when either is, otherwise pass when both pass"
+  },
+  "sustained_rate": {
+    "billing_stop": null,
+    "completed": 40,
+    "concurrency": 10,
+    "cost_usd": 0.38636,
+    "failed": 0,
+    "first_rate_limit_detail": null,
+    "input_tokens": 67120,
+    "late": 0,
+    "meets_threshold": true,
+    "output_tokens": 5894,
+    "rate_limit_events": [],
+    "rate_limited": 0,
+    "scope": "a short window only: the probe case sent by concurrency workers for window_seconds, at most max_requests requests of at most max_output_tokens of output each, so the rate it can show is at most max_requests per window; the measurement cannot see per-day or longer quotas or trial credits, so a met threshold says that the route kept the rate during that window, not that it can carry the whole evaluation campaign",
+    "stopped_at_cap": false,
+    "sustained_rpm": 20.0,
+    "threshold_rpm": 10.0,
+    "unusable": 0,
+    "window_seconds": 120.0
+  }
+}

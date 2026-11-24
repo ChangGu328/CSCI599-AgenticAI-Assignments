@@ -70,6 +70,7 @@ record's status cell names the later record and the part it changes.
 | [0036](decisions/0036-model-routes-api-keys-only-no-nim-claude-preferred.md) | Model routes: API keys only, no NVIDIA NIM, the Claude API preferred | accepted; owner decision, relayed from a side session; replaces items 2 and 3 of ADR 0006 |
 | [0037](decisions/0037-what-the-a4-ddl-right-gate-counts-on-cloud-sql.md) | What the A-4 gate on DDL rights counts on Cloud SQL | accepted; owner decision on the agent's proposal after the first live A-4 result, under rule 2 of the test plan |
 | [0038](decisions/0038-spike-a1-blocking-sends-only-and-the-first-a2a-go.md) | Spike A-1: blocking sends only, and the first A2A go | accepted; agent decision on the A-1 result under the owner's instruction to start M1 |
+| [0039](decisions/0039-a3-pins-claude-haiku-5-5-primary-and-gemini-3-5-flash-lite-fallback.md) | Spike A-3 pins claude-haiku-5-5 as primary and gemini-3.5-flash-lite as fallback | accepted; the primary is the owner's decision; the fallback and the way the results are reported are the agent's decision under ADR 0036, item 4 |
 
 ## Routine commands
 
