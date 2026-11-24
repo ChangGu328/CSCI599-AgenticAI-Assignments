@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": false,
+    "revision": "cde7bb40bcd58757b9d4a0fd062629f206effe3a"
+  },
+  "id": "20261124T041705522158Z-note-6004695cf9",
+  "kind": "note",
+  "previous": [
+    "20261124T040420205034Z-run-70a86e6a25"
+  ],
+  "recorded_at_utc": "2026-11-24T04:17:05.522158Z",
+  "schema": "a4-ledger/1",
+  "seal": "ede64bdf6e80ab5b48f10e99671ced9325bd6bb258cf10f3a8f8575105b281d2",
+  "summary": "Before any further call: the agent reruns claude-haiku-5-5 alone under preregistration c4091c9e, as the first preregistration's verdict_rule text (rate verdict only if the probe 'ran its whole window') disagrees with the pinned code; both Haiku results are kept and reported, whatever it shows."
+}
