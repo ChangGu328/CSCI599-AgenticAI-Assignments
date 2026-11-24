@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Case {{ case_id }}{% endblock %}
+{% block content %}
+<h1>Case {{ case_id }}</h1>
+{% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
+<section id="trace-panel" data-case="{{ case_id }}">
+  <h2>Trace</h2>
+  {% for label in labels %}
+  <section class="trace-column" data-label="{{ label }}">
+    <h3>{{ label }}</h3>
+    <ol>
+      {% for event in columns[label] %}
+      <li data-phase="{{ event.phase }}" data-step="{{ event.step_index if event.step_index is not none else '' }}">
+        {{ event.summary }}
+        {% if event.model_calls is not none %}<span class="model-calls">(model calls: {{ event.model_calls }})</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+  <section class="trace-column" data-label="guardrails">
+    <h3>Guardrail events</h3>
+    <ol>{% for event in guardrails %}<li data-layer="{{ event.layer }}">{{ event.layer }}: {{ event.action }} {{ event.field or "" }} ({{ event.rule }})</li>{% endfor %}</ol>
+  </section>
+</section>
+<script>
+// Live trace: reload the panel's data every two seconds while the case runs.
+(function () {
+  const panel = document.getElementById("trace-panel");
+  async function refresh() {
+    const answer = await fetch("/cases/" + panel.dataset.case + "/trace.json", {credentials: "same-origin"});
+    if (!answer.ok) { return; }
+    const data = await answer.json();
+    for (const label of data.labels) {
+      const list = panel.querySelector('section[data-label="' + label + '"] ol');
+      if (!list) { continue; }
+      list.replaceChildren(...data.columns[label].map(function (event) {
+        const item = document.createElement("li");
+        item.textContent = event.summary + (event.model_calls === null ? "" : " (model calls: " + event.model_calls + ")");
+        return item;
+      }));
+    }
+  }
+  setInterval(refresh, 2000);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Case queue{% endblock %}
+{% block content %}
+<h1>Case queue</h1>
+{% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
+<table id="case-queue">
+  <tr><th>Case</th><th>Status</th></tr>
+  {% for case in cases %}<tr><td><a href="/cases/{{ case.case_id }}">{{ case.case_id }}</a></td><td>{{ case.status }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

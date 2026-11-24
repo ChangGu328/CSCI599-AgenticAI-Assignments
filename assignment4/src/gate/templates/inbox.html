@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Approval inbox{% endblock %}
+{% block content %}
+<h1>Approval inbox</h1>
+{% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
+{% endblock %}

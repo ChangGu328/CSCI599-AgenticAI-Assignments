@@ -1,0 +1,37 @@
+{
+  "schema": "a4-fixed-graph/1",
+  "milestone": "M3",
+  "nodes": [
+    "draft",
+    "dispatch",
+    "check",
+    "replan",
+    "verify",
+    "decide",
+    "retrieval",
+    "approval_request",
+    "interrupt",
+    "decision_read",
+    "vendor_contact_and_wait",
+    "memory_recall",
+    "finalize"
+  ],
+  "step_kinds": [
+    "load_purchase_order",
+    "find_purchase_order",
+    "load_receipts",
+    "fetch_terms",
+    "compute_payable",
+    "open_vendor_dispute"
+  ],
+  "schemas": [
+    {
+      "path": "desk/schemas/case_state.schema.json",
+      "sha256": "a43a36ed0b26984baaa53f79a6aee48eaaa7370effa65e775b86527f5a17ba52"
+    },
+    {
+      "path": "servicekit/schemas/trace_event.schema.json",
+      "sha256": "ea6406237cf08d2d191f7a73221797a359914bfb7335c6a860b6096bb3b0649f"
+    }
+  ]
+}

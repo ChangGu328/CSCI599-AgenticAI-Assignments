@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Status{% endblock %}
+{% block content %}
+<h1>Service status: {{ build.service }}</h1>
+<table id="build-table">
+  <tr><th>Build identifier</th><td data-field="build_id">{{ report.build_id }}</td></tr>
+  <tr><th>Revision</th><td data-field="revision">{{ report.revision }}</td></tr>
+  <tr><th>Process start time</th><td data-field="process_started_at">{{ report.process_started_at }}</td></tr>
+  <tr><th>Image digest prefix</th><td data-field="image_digest_prefix">{{ report.image_digest_prefix }}</td></tr>
+  <tr><th>Overall</th><td class="{{ report.status }}">{{ report.status }}</td></tr>
+</table>
+<h2>Dependencies</h2>
+<table id="dependency-table">
+  <tr><th>Dependency</th><th>State</th><th>Reason</th></tr>
+  {% for name, dependency in report.dependencies.items() %}
+  <tr><td>{{ name }}</td><td class="{{ dependency.state }}">{{ dependency.state }}</td><td>{{ dependency.reason or "" }}</td></tr>
+  {% endfor %}
+</table>
+{% if report.configuration_problems %}
+<h2>Configuration problems</h2>
+<ul>{% for problem in report.configuration_problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+{% endif %}
+{% if report.fault_injection %}
+<p class="notice">Failure injection is active: {{ report.fault_injection }}</p>
+{% endif %}
+{% block status_extra %}{% endblock %}
+{% endblock %}

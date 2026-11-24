@@ -121,11 +121,23 @@ extend-exclude = [".artifacts", ".venv"]
 select = ["B", "C4", "E", "F", "I", "N", "PTH", "RUF", "SIM", "UP", "W"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["samples", "workflow"]
+known-first-party = [
+    "app_path",
+    "build_release",
+    "check_map",
+    "deploy",
+    "desk",
+    "gate",
+    "samples",
+    "servicekit",
+    "verify_map",
+    "workflow",
+]
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["scripts", "tests"]
-mypy_path = "scripts"
+files = ["scripts", "src", "tests"]
+# src/ holds the service packages (desk, gate, servicekit); tests import them by name.
+mypy_path = "scripts,src"
 warn_unreachable = true

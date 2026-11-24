@@ -1,0 +1,60 @@
+"""In-process clients of the desk and gate services for the application tests. The database and peer
+probes are replaced by TEST DOUBLES that answer ok, so a test can break one dependency at a time."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterator
+from contextlib import contextmanager
+from typing import Any
+from unittest import mock
+
+from app_doubles import FakeUsers, MemorySink, service_env
+from starlette.testclient import TestClient
+
+import app_path  # noqa: F401
+from desk import app as desk_app
+from gate import app as gate_app
+from servicekit.config import static_dependency
+from servicekit.health import OK
+
+
+@contextmanager
+def healthy_network() -> Iterator[None]:
+    """TEST DOUBLE probes for the database and the peer, answering ok."""
+
+    def ok_database(settings: Any) -> Any:
+        return static_dependency("database", OK)
+
+    def ok_peer(name: str, url: str | None) -> Any:
+        return static_dependency(name, OK)
+
+    with (
+        mock.patch.object(desk_app, "database_dependency", ok_database),
+        mock.patch.object(desk_app, "peer_dependency", ok_peer),
+        mock.patch.object(gate_app, "database_dependency", ok_database),
+        mock.patch.object(gate_app, "peer_dependency", ok_peer),
+    ):
+        yield
+
+
+def desk_client(**env: str) -> TestClient:
+    ports = desk_app.DeskPorts(trace_sink=MemorySink(), users=FakeUsers())
+    return TestClient(desk_app.create_app(service_env(**env), ports))
+
+
+def gate_client(**env: str) -> TestClient:
+    ports = gate_app.GatePorts(trace_sink=MemorySink(), users=FakeUsers("controller.fixture"))
+    return TestClient(gate_app.create_app(service_env(A4_DB_USER="gate_rw", **env), ports))
+
+
+def sign_in(client: TestClient, username: str, password: str) -> Any:
+    """Signs in through the rendered form, with its anti-forgery token."""
+    page = client.get("/login").text
+    match = re.search(r'name="form_token" value="([^"]+)"', page)
+    assert match is not None
+    return client.post(
+        "/login",
+        data={"form_token": match.group(1), "username": username, "password": password},
+        follow_redirects=False,
+    )
