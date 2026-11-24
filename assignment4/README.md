@@ -53,9 +53,10 @@ python3 -m unittest discover -s tests -p "test_*.py"
 
 `check` verifies repository hygiene and the integrity of the ledger. `trace`
 reports how the requirement register is covered by the checks of
-`planning/TEST_PLAN.md` and fails on any gap. The linter, formatter and type checker
-run through `uvx` at the versions the continuous-integration workflow pins
-(ruff 0.17.6, mypy 2.4.1); the commands are in `AGENTS.md`.
+`planning/TEST_PLAN.md` and fails on any gap. The linter, formatter and type
+checker run in the locked environment at the versions that `uv.lock` holds
+(ruff 0.17.6 and mypy 2.4.1, group `dev`), as the continuous-integration
+workflow runs them; the commands are in `AGENTS.md`.
 
 The directory is self-contained: the four commands above work in a copy of it
 outside the semester repository and outside Git.
@@ -74,7 +75,9 @@ uv sync --locked --group spike --group world
 
 `uv lock --check` fails when the lock no longer matches `pyproject.toml`. The
 lock admits only releases uploaded before the date in the `[tool.uv]` table, a
-cooling window against compromised releases; an exact pin of the plan or of
-the continuous-integration workflow inside that window is admitted by a date of
-its own. Decision record 0032 explains these choices and the license check of
-every locked package.
+cooling window against compromised releases; an exact pin chosen on purpose
+inside that window (a2a-sdk, which the plan pins, and ruff in the `dev` group)
+is admitted by a date of its own. The continuous-integration workflow runs
+`uv lock --check`, then `uv sync --locked --group world`, and runs its checks
+through `uv run --no-sync`. Decision record 0032 explains these choices and
+the license check of every locked package.

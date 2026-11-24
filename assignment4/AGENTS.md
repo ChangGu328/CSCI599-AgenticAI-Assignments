@@ -398,12 +398,11 @@ reminders, in every work unit, including corrections received mid-task.
   local main by fetch and fast-forward only.
 - Assignment 4 uses continuous integration (ADR 0009, adopted by ADR 0015):
   the workflow `Assignment 4 offline verification` runs the offline checks on
-  every pull request that changes this directory. The workflow file and the
-  root pointers are committed on their own branch,
-  `a4/ci-workflow-and-root-pointers`; the push, the pull request and the merge
-  of that root change each need the owner's word. Until the workflow is on
-  main, the offline checks run locally on the exact head and the result is
-  stated in the pull request.
+  every pull request that changes this directory or the workflow file. It has
+  been on main since pull request 67 (merge commit `c222bf5`) and runs in the
+  locked environment with a PostgreSQL service since pull request 71 (merge
+  commit `819980b`; ADR 0031 item 3). A change to the workflow file is a root
+  change: it needs the owner's word and its own branch and pull request.
 - Use small, reviewable commits with messages of the form
   `type(a4): summary`. Batch record-only commits before a push: every new head
   costs another check run.
@@ -433,10 +432,12 @@ python3 scripts/workflow.py record --kind withdrawal --cited-by <report> --path 
 python3 scripts/workflow.py milestone --id M0 --status complete --summary "State what passed" --evidence planning/evidence/<report>.json
 python3 scripts/workflow.py run --label regression-tests -- <test command>
 python3 -m unittest discover -s tests -p "test_*.py"
-uvx ruff@0.17.6 check .
-uvx ruff@0.17.6 format --check .
-uvx mypy@2.4.1
 uv lock --check
+uv sync --locked --group spike --group world
+uv run --no-sync ruff check .
+uv run --no-sync ruff format --check .
+uv run --no-sync mypy
+uv run --no-sync python -m unittest discover -s tests -p "test_*.py"
 ```
 
 - `check` is read-only. `check --record` also stores the report under
@@ -483,19 +484,22 @@ uv lock --check
   also after its milestone is reopened, until a withdrawal of the citation
   releases them (see Event ledger and evidence).
 - The foundation tests in `tests/` use only the standard library. The linter,
-  the formatter and the type checker are configured in `pyproject.toml`. The
-  workflow `Assignment 4 offline verification` still runs them through
-  `uvx`, pinned to ruff 0.17.6 and mypy 2.4.1, the versions that the `dev`
-  group of `uv.lock` holds; run them the same way. uvx does not read the
-  `[tool.uv]` table, so the environments it builds can hold newer
-  dependencies of these tools than the lock does (mypy's `librt`, for
-  example); the root change of ADR 0031 item 3 moves the workflow to the
-  locked environment. A local run with another version does not predict the
-  workflow's result. `uv lock --check` verifies that `uv.lock` matches
-  `pyproject.toml` (check T-GATE-05); the workflow does not run it yet, so run
-  it before every commit that touches either file. The lock admits only
-  releases uploaded before the dates in the `[tool.uv]` table: 2026-11-13 by
-  default, and a date of its own for each exact pin chosen on purpose whose
+  the formatter and the type checker are configured in `pyproject.toml`, and
+  their versions come from `uv.lock` alone: its `dev` group holds ruff 0.17.6
+  and mypy 2.4.1, and no command names a version. The workflow `Assignment 4
+  offline verification` runs `uv lock --check`, installs the locked
+  environment with `uv sync --locked --group world`, and runs the linter, the
+  format check, the type check and the unit tests in it through
+  `uv run --no-sync` (ADR 0031 item 3, ADR 0032). Run them the same way, with
+  the commands above. `uv sync` removes the packages of every group it is not
+  given, so the local sync also names `spike`, which the spike commands need
+  and these checks do not import. `uv run --no-sync` does not compare the
+  lock with `pyproject.toml`; `uv lock --check` does (check T-GATE-05), so run
+  it before every commit that touches either file. A run outside the locked
+  environment, through `uvx` or a global install, does not predict the
+  workflow's result: uvx does not read the `[tool.uv]` table. The lock admits
+  only releases uploaded before the dates in the `[tool.uv]` table: 2026-11-13
+  by default, and a date of its own for each exact pin chosen on purpose whose
   release falls inside that window (a2a-sdk and ruff). Moving or adding a date
   is a reviewed change of its own (ADR 0032). A run that serves as evidence is
   recorded with `workflow.py run`. Application tests are added with the

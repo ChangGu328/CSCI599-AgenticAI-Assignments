@@ -87,8 +87,9 @@ python3 scripts/workflow.py record --kind decision --summary "Describe the decis
 
 - Run `status` before `check`; the check fails when `STATUS.md` is missing or
   stale.
-- The linter, the formatter and the type checker run at the versions that the
-  continuous-integration workflow pins; their commands are in `AGENTS.md`.
+- The linter, the formatter and the type checker run in the locked
+  environment, at the versions that `uv.lock` holds; their commands are in
+  `AGENTS.md`.
 - `check` writes nothing. `check --record` stores its report under `evidence/`
   and appends a ledger event.
 - `check --staged` exports the whole index of the assignment directory to a
