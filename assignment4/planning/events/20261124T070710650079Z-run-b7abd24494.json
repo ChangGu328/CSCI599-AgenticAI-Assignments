@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "c0142b98a338643e22bcd0966b7010c7251c86e7"
+  },
+  "id": "20261124T070710650079Z-run-b7abd24494",
+  "kind": "run",
+  "previous": [
+    "20261124T070554883790Z-run-888056e8c9"
+  ],
+  "recorded_at_utc": "2026-11-24T07:07:10.650079Z",
+  "run": {
+    "duration_seconds": 75.391,
+    "exit_code": 0,
+    "label": "M1 exit check T-GATE-05: unit tests in the locked environment (clean export, network denied)"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "68202f6045923a85fc3ee8f69bb98070b42445f0906d615bbdcf6953664a452f",
+  "summary": "Run 'M1 exit check T-GATE-05: unit tests in the locked environment (clean export, network denied)' exited with status 0"
+}
