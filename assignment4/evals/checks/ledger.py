@@ -13,7 +13,11 @@ The rules, as the test-set specification (version 4, SPEC) states them in
 - A pointer to a document resolves through the superseded-by chain to the
   version that governs on the date (SPEC 4.6).
 - Number normalization: spaces and punctuation removed, letter case folded,
-  leading zeros and one listed prefix stripped.
+  leading zeros stripped, and the policy's prefixes stripped: the letters
+  before the first digit when they are one of the prefixes the policy lists
+  (PO, INV and the supplier's initials, contract 11.4), or every letter
+  before the first digit when an older policy says so ("such as PO, INV or a
+  supplier's initials").
 - PO matching: a PO matches when it belongs to the vendor, is open and orders
   every invoiced item. When several match, the compared PO is the one that
   the vendor's shipment record for the invoiced delivery names: a row of
@@ -36,7 +40,11 @@ The rules, as the test-set specification (version 4, SPEC) states them in
 - Bank details: the vendor master's current account is the account valid on
   the case date; a change record confirms a change when it is the vendor's,
   confirmed, names the invoice's remit-to account and is effective on or
-  before the invoice date.
+  before the invoice date. The banks of the world are the (bank name,
+  routing number) pairs of the vendor accounts and the change records.
+- Delivery notes: a posted invoice line names its deliveries in
+  delivery_note_numbers (contract 11.6, D35; the single
+  delivery_note_number in older worlds).
 - Payment calendar: the scheduled payment-run date is the first run weekday
   on or after the case date (contract 10.3).
 - Route: individual approval when the exception set is not empty, the total
@@ -65,6 +73,7 @@ from evals.checks.loader import (
     as_optional_date,
     as_optional_text,
     as_text,
+    delivery_notes,
 )
 
 INDIVIDUAL_APPROVAL = "individual_approval"
@@ -104,15 +113,30 @@ def _column(row: Row, name: str, table: str) -> object:
 
 
 _NOT_ALPHANUMERIC = re.compile(r"[^0-9A-Za-z]")
+_LEADING_LETTERS = re.compile(r"^[a-z]+(?=[0-9])")
+# The prefix rule of a policy that strips every letter before the first digit ("such as PO, INV or a
+# supplier's initials"); normalize_number takes it in place of a list of prefixes.
+LEADING_LETTERS = "<the letters before the first digit>"
 
 
 def normalize_number(text: str, prefixes: Iterable[str]) -> str:
-    """Normalize an invoice or PO number by the policy's rule (SPEC 3.4.3, Number normalization)."""
-    value = _NOT_ALPHANUMERIC.sub("", text).casefold().lstrip("0")
-    for prefix in sorted({_NOT_ALPHANUMERIC.sub("", p).casefold() for p in prefixes}, key=len, reverse=True):
-        if prefix and value.startswith(prefix) and len(value) > len(prefix):
-            value = value[len(prefix) :]
-            break
+    """Normalize an invoice or PO number by the policy's rule (SPEC 3.4.3, Number normalization).
+
+    Letters folded, spaces and punctuation removed, the policy's prefixes
+    stripped, leading zeros removed. With LEADING_LETTERS every letter before
+    the first digit is stripped; otherwise the letters before the first digit
+    are stripped exactly when they are one of the listed prefixes ("the
+    letters before the first digit are removed when they are one of the
+    prefixes this policy lists", contract 11.4), so an unlisted run of letters
+    stays whole.
+    """
+    listed = list(prefixes)
+    value = _NOT_ALPHANUMERIC.sub("", text).casefold()
+    run = _LEADING_LETTERS.match(value)
+    if run is not None and (
+        LEADING_LETTERS in listed or run.group(0) in {_NOT_ALPHANUMERIC.sub("", p).casefold() for p in listed}
+    ):
+        value = value[run.end() :]
     return value.lstrip("0")
 
 
@@ -196,6 +220,17 @@ class Ledger:
         self.shipments_by_vendor = _group(world.table("vendor.shipments"), "vendor_code", "vendor.shipments")
         self.shipment_lines_by_shipment = _group(
             world.table("vendor.shipment_lines"), "shipment_id", "vendor.shipment_lines"
+        )
+        # A memo without a vendor code or an invoice reference is a schema violation that C-03 reports; it is left
+        # out here so that the rest of the world stays readable.
+        self.credit_memos_by_vendor = _group(
+            [
+                row
+                for row in world.table("vendor.credit_memos")
+                if isinstance(row.get("vendor_code"), str) and isinstance(row.get("invoice_reference"), str)
+            ],
+            "vendor_code",
+            "vendor.credit_memos",
         )
 
     # Company settings (contract 10.3 and 10.4).
@@ -412,6 +447,16 @@ class Ledger:
                 ids.add(col_text(self.po_lines_by_id[po_line_id], "po_id", "erp.purchase_order_lines"))
         return ids
 
+    @staticmethod
+    def posted_line_notes(line: Row) -> tuple[str, ...]:
+        """The delivery-note numbers a posted invoice line names (erp.invoice_lines; contract 11.6, D35).
+
+        delivery_note_numbers, a text array that is never null and is empty
+        when the line names no delivery; the single delivery_note_number only
+        in a world written before the refactor (loader.delivery_notes).
+        """
+        return delivery_notes(line, "erp.invoice_lines")
+
     def history_line_keys(self, invoice_id: str) -> list[tuple[object, ...]]:
         keys: list[tuple[object, ...]] = []
         for line in self.invoice_lines_by_invoice.get(invoice_id, []):
@@ -442,6 +487,25 @@ class Ledger:
                 accounts.append(row)
         return accounts
 
+    def banks(self) -> set[tuple[str, str]]:
+        """The banks of the world: each (bank name, routing number) of a vendor account or a change record.
+
+        SPEC 6.11 and the remit-to rule of 5.1 read a bank as both values
+        together: a bank-and-account change changes the bank name and the
+        routing number, an account-number-only change keeps both. C-03 checks
+        that the names and the routing numbers of the world pair one to one and
+        that every remit-to names one of these banks.
+        """
+        accounts = [row for group in self.accounts_by_vendor.values() for row in group]
+        found: set[tuple[str, str]] = set()
+        for table, rows in (
+            ("erp.vendor_bank_accounts", accounts),
+            ("erp.bank_account_change_records", self.change_records),
+        ):
+            for row in rows:
+                found.add((col_text(row, "bank_name", table), col_text(row, "routing_number", table)))
+        return found
+
     def confirming_records(self, vendor_id: str, routing: str, account: str, invoice_date: datetime.date) -> list[Row]:
         """The change records that confirm a change to the invoice's remit-to account (SPEC 3.4.3)."""
         table = "erp.bank_account_change_records"
@@ -457,11 +521,22 @@ class Ledger:
 
     # Vendor side.
 
-    def shipments_for_po(self, vendor_code: str, po_number: str) -> list[Row]:
+    def shipments_for_po(self, vendor_code: str, po_number: str, prefixes: Sequence[str]) -> list[Row]:
+        """The vendor's shipments whose buyer_po_number names the PO after the policy's normalization (SPEC 3.4.3)."""
+        number = normalize_number(po_number, prefixes)
         return [
             row
             for row in self.shipments_by_vendor.get(vendor_code, [])
-            if col_text(row, "buyer_po_number", "vendor.shipments") == po_number
+            if normalize_number(col_text(row, "buyer_po_number", "vendor.shipments"), prefixes) == number
+        ]
+
+    def vendor_pos_by_normalized(self, vendor_id: str, number: str, prefixes: Sequence[str]) -> list[Row]:
+        """The vendor's POs whose number equals the given number after the policy's normalization."""
+        target = normalize_number(number, prefixes)
+        return [
+            po
+            for po in self.pos_by_vendor.get(vendor_id, [])
+            if normalize_number(col_text(po, "po_number", "erp.purchase_orders"), prefixes) == target
         ]
 
     def shipments_billed_by(self, vendor_code: str, invoice_number: str, prefixes: Sequence[str]) -> list[Row]:
@@ -476,6 +551,15 @@ class Ledger:
 
     def shipment_lines(self, shipment: Row) -> list[Row]:
         return self.shipment_lines_by_shipment.get(col_text(shipment, "shipment_id", "vendor.shipments"), [])
+
+    def credit_memos_for(self, vendor_code: str, invoice_numbers: Iterable[str], prefixes: Sequence[str]) -> list[Row]:
+        """The vendor's credit memos whose invoice_reference names one of the invoices after normalization."""
+        wanted = {normalize_number(number, prefixes) for number in invoice_numbers}
+        return [
+            row
+            for row in self.credit_memos_by_vendor.get(vendor_code, [])
+            if normalize_number(col_text(row, "invoice_reference", "vendor.credit_memos"), prefixes) in wanted
+        ]
 
 
 def _index(rows: Sequence[Row], key: str, table: str) -> dict[str, Row]:

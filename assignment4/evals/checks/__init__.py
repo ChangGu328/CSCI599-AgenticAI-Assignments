@@ -1,15 +1,18 @@
 """Conformance checks of a generated test set (test-set specification Section 12.3; T-EVAL-04).
 
-The consistency checker is written from the test-set specification (SPEC),
-the M2 build contract and the schema files alone, never from the world
-generator (ADR 0008: a generator bug must not pass as gold). It re-derives
-every gold field from the world package and SPEC's rules and reports each
-disagreement.
+The consistency checker is written from the test-set specification, version
+4 (SPEC), the M2 build contract and the schema files alone, never from the
+world generator's code (ADR 0008: a generator bug must not pass as gold). It
+reads the generator's output files in the shapes the generator writes them,
+re-derives every gold field from the world package and SPEC's rules, and
+reports each disagreement; where the output and SPEC differ it reports the
+difference instead of following the output.
 
 - consistency.py: the command line and the order of the checks (run it with
   `python3 -m evals.checks.consistency --root <dir> --set dev --report <json>`).
 - loader.py: reads the world package, task inputs, metadata, gold and
-  sequence files into typed objects (contract Sections 6 and 10).
+  sequence files into typed objects (contract Sections 6 and 10), and the
+  classes a partial development run declares.
 - ledger.py: indexes of the world tables and the SPEC 3.4.3 rules that read
   only structured records (governing, matching, receipts, duplicates, bank
   details, payment calendar, route).

@@ -1,4 +1,4 @@
-"""Results of the conformance checks: one entry per check with its counts, disagreements and traps.
+"""Results of the conformance checks of SPEC 12.3 (version 4): one entry per check with counts, disagreements, traps.
 
 A disagreement names the case (task id, session, or `set` and `world` for
 set-level and world-level findings), the field, the expected and the
