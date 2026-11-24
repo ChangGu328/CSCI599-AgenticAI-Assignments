@@ -25,12 +25,21 @@ from .. import cli as cli_module
 from .. import harness as harness_module
 from ..cases import TOOL_CHOICE_SCOPE, TOOL_PASS_RULE
 from ..cli import CUT_SHORT, STOP_SIGNALS, StopSignals, main, release_standard_streams, signals_handled
-from ..config import DEFAULT_CONFIG_PATH, Candidate, ClaudeCandidate, ConfigError
+from ..config import DEFAULT_CONFIG_PATH, PACKAGE_DIRECTORY, Candidate, ClaudeCandidate, ConfigError
 from ..harness import Runtime, SignalInterrupt, signal_name
 from ..keys import REDACTED, Redactor, Secret, load_keys
 from ..localpaths import LOCAL_PATH
 from ..markers import create_marker, marker_path
-from ..providers import ClientFactory, ModelClient, ModelReply, ModelRequest, ProviderError, build_client
+from ..providers import (
+    ClientFactory,
+    FailureKind,
+    ModelClient,
+    ModelReply,
+    ModelRequest,
+    ProviderError,
+    RefusedEnvironmentError,
+    build_client,
+)
 from ..results import PREREGISTRATION_NAME, RESULT_SCHEMA, recorded_spend, write_json
 from .fakes import (
     FIXED_NOW,
@@ -176,6 +185,53 @@ class InterruptingClient:
         if self._inner.requests >= self._answers:
             raise KeyboardInterrupt if self._failure is None else self._failure
         return self._inner.send(request)
+
+
+class ClosingClient(CannedClient):
+    """Test double of a route client: a CannedClient with a close method, which notes for each close whether its
+    candidate's result existed then, and which refuses a request after a close. failure, when given, is raised once
+    answers requests were answered. events, when given, is shared by several such clients: each notes there, in
+    order, every request it gets ("case" or "probe") and every close, with its candidate's id."""
+
+    def __init__(
+        self,
+        clock: FakeClock,
+        result: Path,
+        failure: BaseException | None = None,
+        answers: int = 0,
+        events: list[tuple[str, str]] | None = None,
+    ) -> None:
+        super().__init__(clock)
+        self.result = result
+        self.closes: list[bool] = []
+        self._failure = failure
+        self._answers = answers
+        self.events: list[tuple[str, str]] = [] if events is None else events
+
+    def close(self) -> None:
+        self.closes.append(self.result.exists())
+        self.events.append(("close", self.result.stem))
+
+    def send(self, request: ModelRequest) -> ModelReply:
+        if self.closes:
+            raise AssertionError("a request was sent after the client was closed")
+        self.events.append(("probe" if request.max_output_tokens else "case", self.result.stem))
+        if self._failure is not None and self.requests >= self._answers:
+            raise self._failure
+        return super().send(request)
+
+
+class ClosingLookupClient(ClosingClient):
+    """Test double of a route client: a ClosingClient whose Models API lookup raises failure (an exception, or an
+    interrupt as a stop signal raises one inside the lookup's wait)."""
+
+    def __init__(self, clock: FakeClock, result: Path, failure: BaseException, events: list[tuple[str, str]]) -> None:
+        super().__init__(clock, result, events=events)
+        self._lookup_failure = failure
+
+    def model_identity(self) -> dict[str, str | None]:
+        self.events.append(("identity", self.result.stem))
+        raise self._lookup_failure
 
 
 class IdentifiedClient(CannedClient):
@@ -656,7 +712,7 @@ class CliTest(OfflineTestCase):
 
     def test_preregistration_fixes_the_gate_and_the_threshold_without_any_key_or_call(self) -> None:
         document = self.preregister()
-        self.assertEqual(document["schema"], "a4-a3-bakeoff-preregistration/4")
+        self.assertEqual(document["schema"], "a4-a3-bakeoff-preregistration/5")
         self.assertEqual(document["sustained_rate"]["threshold_rpm"], 10.0)
         self.assertIn("cannot see per-day", document["sustained_rate"]["scope"])
         self.assertEqual((document["gate"]["cases"], document["gate"]["required_passes"]), (50, 48))
@@ -666,6 +722,43 @@ class CliTest(OfflineTestCase):
         code, _, err = self.cli("preregister")
         self.assertEqual(code, 2)
         self.assertIn("already exists", err)
+
+    def test_the_preregistered_rules_say_when_the_probe_ends_and_what_its_verdict_needs(self) -> None:
+        """The texts that the pinned preregistration carries: the probe ends at the end of its window or when its
+        request budget is used up, its ceiling is 40 usable replies, 20 per minute, and its verdict needs it to have
+        ended normally, not to have run its whole window."""
+        document = self.preregister()
+        scope = " ".join(document["sustained_rate"]["scope"].split())
+        for words in (
+            "ends when its window of window_seconds ends or when its request budget is used up, whichever comes first",
+            "so it can end long before its window does",
+            "its ceiling is max_requests per window (40 usable replies, 20 per minute, with the shipped settings)",
+        ):
+            self.assertIn(words, scope)
+        verdict = " ".join(document["gate"]["verdict_rule"].split())
+        for words in (
+            "sustained_rate_gate is pass or fail only when the measurement ended normally, at the end of its window or "
+            "when its request budget was used up (it need not run its whole window)",
+            "incomplete when it was stopped early",
+        ):
+            self.assertIn(words, verdict)
+        self.assertNotIn("ran its whole window", verdict)
+
+    def test_the_live_procedure_checks_one_candidate_of_each_route_alone_before_the_others(self) -> None:
+        """The README's live steps: claude-haiku-5-5 alone, then one Gemini candidate alone, each read for client_error
+        before the next step, which a request that the API refused would fill on every case; every candidate of the
+        configuration is named exactly once."""
+        readme = (PACKAGE_DIRECTORY / "README.md").read_text(encoding="utf-8")
+        section = readme.split("## Run it live")[1].split("\n## ")[0]
+        commands = re.findall(r"`uv run [^`]* run [^`]*`", section)
+        runs = [re.findall(r"--candidate ([a-z0-9-]+)", command) for command in commands]
+        self.assertEqual(runs[0], ["claude-haiku-5-5"])
+        self.assertEqual(len(runs[1]), 1)
+        self.assertIn(runs[1][0], GEMINI)
+        self.assertEqual(sorted(name for run in runs for name in run), sorted(CANDIDATES))
+        words = " ".join(section.split())
+        self.assertEqual(words.count("`summary.outcomes` holds no `client_error` and every case was measured"), 2)
+        self.assertIn("A `client_error` on every case means that the request was refused", words)
 
     def test_each_row_names_its_route_its_request_style_and_its_effort_and_every_row_states_one_tool_rule(self) -> None:
         document = self.preregister()
@@ -685,6 +778,16 @@ class CliTest(OfflineTestCase):
         self.assertIn("enforced_spend_limit_reached", document["billing_stop_rule"])
         self.assertIn("stops the whole run at once", document["billing_stop_rule"])
         self.assertIn("is a billing stop", document["rate_limits"]["rule"])
+        self.assertIn("503 UNAVAILABLE", document["rate_limits"]["rule"])
+        for rule, words in (
+            ("local_error_rule", ("closed client", "never charged", "could not be read, charged at its bound")),
+            ("access_error_rule", ("API_KEY_INVALID", "never charged", "incomplete rather than fail")),
+            ("identity_lookup_rule", ("models.get", "transport error", "no marker or result is written")),
+        ):
+            for word in words:
+                self.assertIn(word, document[rule], rule)
+        self.assertIn("MAX_TOKENS or CONTINUATION", document["gate"]["stop_rule"])
+        self.assertIn("access error", document["gate"]["verdict_rule"])
 
     def test_a_run_needs_a_preregistration_that_matches_its_inputs(self) -> None:
         code, _, err = self.cli("run", environ=BOTH_KEYS)
@@ -729,7 +832,7 @@ class CliTest(OfflineTestCase):
             self.assertIn(REDACTED, text)
             document = self.result(candidate_id)
             summary = document["summary"]
-            self.assertEqual(document["schema"], "a4-a3-bakeoff-result/4")
+            self.assertEqual(document["schema"], "a4-a3-bakeoff-result/5")
             self.assertEqual((document["status"], document["preregistration"]["sha256"]), ("complete", digest))
             self.assertEqual((summary["billing_stop"], summary["cases_not_measured_billing_stop"]), (None, 0))
             self.assertEqual((summary["n"], summary["passes"], summary["required_passes"]), (50, 50, 48))
@@ -812,6 +915,37 @@ class CliTest(OfflineTestCase):
         identity = self.result(CLAUDE[0])["model_identity"]
         self.assertEqual(identity, {**IDENTITY, "read_at": "2026-11-20T12:00:00Z", "error": None})
         self.assertIn(f"[{CLAUDE[0]}] model identity read: claude-test-model, created at 2026-10-01T00:00:00Z", out)
+
+    def test_a_lookup_that_meets_an_access_error_a_transport_error_or_a_timeout_refuses_its_candidate(self) -> None:
+        """The API does not accept the key or the model, or cannot be reached: nothing is sent for the candidate, no
+        marker or result is written, so that it can run into this directory once the cause is fixed, and the run goes
+        on with the next candidate."""
+        self.preregister()
+        refusals: tuple[tuple[FailureKind, str], ...] = (
+            ("access_error", "does not accept the key or the model"),
+            ("transport_error", "could not be reached"),
+            ("timeout", "could not be reached"),
+        )
+        for kind, cause in refusals:
+            with self.subTest(kind):
+                events: list[str] = []
+                failure = ProviderError(kind, f"the lookup failed near {SENTINEL_ANTHROPIC}", 401)
+                self.client_for[CLAUDE[0]] = lambda: IdentifiedClient(self.clock, events, failure)  # noqa: B023
+                code, out, err = self.cli("run", "--candidate", CLAUDE[0], environ=BOTH_KEYS)
+                self.assertEqual(code, 1, out + err)
+                self.assertEqual(events, ["identity"])  # not one Messages request
+                self.assertIn(
+                    f"[{CLAUDE[0]}] refused: its Models API lookup failed with {kind}, so the API {cause}; no paid "
+                    "request is sent, no marker or result is written",
+                    out,
+                )
+                self.assertIn(f"[{CLAUDE[0]}] model identity not read: ProviderError: {kind}: ", out)
+                self.assertNotIn(SENTINEL_ANTHROPIC, out + err)
+                self.assertEqual(list(self.out_dir.glob(f"*{CLAUDE[0]}*")), [])  # no marker and no result
+        self.client_for.pop(CLAUDE[0])
+        code, out, err = self.cli("run", "--candidate", CLAUDE[0], environ=BOTH_KEYS)  # once the cause is fixed
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(self.result(CLAUDE[0])["status"], "complete")
 
     def test_a_failed_identity_lookup_is_recorded_and_the_cases_still_run(self) -> None:
         self.preregister()
@@ -1201,8 +1335,10 @@ class CliTest(OfflineTestCase):
         self.assertEqual(document["spend"]["reserved_worst_case_usd"], 0)
         self.assertFalse((self.out_dir / f"{CLAUDE[1]}.json").exists())
 
-    def test_custom_headers_record_the_claude_candidate_as_an_error_and_the_run_goes_on(self) -> None:
-        """The live builder of the run (build_client) refuses the Claude client; the Gemini candidate still runs."""
+    def test_custom_headers_refuse_the_claude_candidate_before_its_marker_and_the_run_goes_on(self) -> None:
+        """The live builder of the run (build_client) refuses the Claude client before any SDK client exists: the
+        candidate is refused with no marker and no result, so it can run into the same directory once the variable is
+        unset, and the Gemini candidate still runs."""
         self.preregister()
 
         def live_claude(candidate: Candidate, key: Secret, timeout: float, redact: Redactor) -> ModelClient:
@@ -1217,13 +1353,51 @@ class CliTest(OfflineTestCase):
             )
         self.assertEqual(code, 1, out + err)
         self.assertEqual([candidate_id for candidate_id, _ in self.built], [GEMINI[0], CLAUDE[0]])
-        claude = self.result(CLAUDE[0])
-        self.assertEqual((claude["status"], claude["summary"]["cases_run"]), ("error", 0))
-        self.assertTrue(
-            claude["error"].startswith("its client could not be built: ConfigError: ANTHROPIC_CUSTOM_HEADERS is set"),
-            claude["error"],
+        self.assertIn(
+            f"[{CLAUDE[0]}] refused: its client could not be built (RefusedEnvironmentError: "
+            "ANTHROPIC_CUSTOM_HEADERS is set",
+            out,
         )
+        self.assertIn(
+            "no marker or result is written, and it can run into this directory once the variable is unset", out
+        )
+        self.assertEqual(list(self.out_dir.glob(f"*{CLAUDE[0]}*")), [])  # no marker and no result
         self.assertEqual(self.result(GEMINI[0])["status"], "complete")
+        # The variable unset: the same candidate runs into the same directory (a canned client, so nothing goes out).
+        code, out, err = self.cli("run", "--candidate", CLAUDE[0], environ=BOTH_KEYS)
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(self.result(CLAUDE[0])["status"], "complete")
+        self.assertTrue((self.out_dir / f".{CLAUDE[0]}.started").exists(), out + err)
+
+    def test_the_run_goes_on_with_the_candidates_after_one_that_its_environment_refused(self) -> None:
+        """The candidate refused for an environment variable comes first in schedule order; every candidate after it
+        still runs its case phase and its measurement."""
+        self.preregister()
+
+        def refuse_first(candidate: Candidate, key: Secret, timeout: float, redact: Redactor) -> ModelClient:
+            if candidate.id == GEMINI[0]:
+                raise RefusedEnvironmentError("HTTPS_PROXY is set; unset it to run the Gemini candidates")
+            return self.factory(candidate, key, timeout, redact)
+
+        code, out, err = self.cli(
+            "run",
+            "--candidate",
+            GEMINI[0],
+            "--candidate",
+            GEMINI[1],
+            "--candidate",
+            CLAUDE[0],
+            environ=BOTH_KEYS,
+            factory=refuse_first,
+        )
+        self.assertEqual(code, 1, out + err)
+        self.assertIn(f"[{GEMINI[0]}] refused: its client could not be built (RefusedEnvironmentError: ", out)
+        self.assertEqual(list(self.out_dir.glob(f"*{GEMINI[0]}*")), [])
+        self.assertEqual([candidate_id for candidate_id, _ in self.built], [GEMINI[1], CLAUDE[0]])
+        for candidate_id in (GEMINI[1], CLAUDE[0]):
+            document = self.result(candidate_id)
+            self.assertEqual((document["status"], document["summary"]["cases_run"]), ("complete", 50))
+            self.assertIsNotNone(document["summary"]["sustained_requests_per_minute"])
 
     def test_an_interrupt_keeps_the_partial_result_and_exits_130(self) -> None:
         self.preregister()
@@ -2620,9 +2794,9 @@ class CliTest(OfflineTestCase):
         noted = self.guard_signals()
         original = cli_module.stop_run
 
-        def stop_run(*arguments: Any) -> int:
+        def stop_run(*arguments: Any) -> list[BaseException]:
             signal.raise_signal(signal.SIGTERM)
-            result: int = original(*arguments)
+            result: list[BaseException] = original(*arguments)
             return result
 
         stops: tuple[tuple[str, Callable[[], ModelClient], int, str], ...] = (
@@ -3282,6 +3456,109 @@ class CliTest(OfflineTestCase):
         assert lost is not None, err
         self.assertGreater(float(lost.group(1)), 0.0)
         self.assertEqual(json.loads(path.read_text(encoding="utf-8")), foreign)  # never overwritten
+
+    def closing_clients(self, *candidate_ids: str, events: list[tuple[str, str]] | None = None) -> None:
+        for candidate_id in candidate_ids:
+            result = self.out_dir / f"{candidate_id}.json"
+            self.client_for[candidate_id] = functools.partial(ClosingClient, self.clock, result, events=events)
+
+    def assert_closed_before(self, events: list[tuple[str, str]], closed: str, first: str, kind: str) -> None:
+        """closed's client was closed before first's client got its first request of the kind ("case" or "probe")."""
+        self.assertLess(events.index(("close", closed)), events.index((kind, first)), events)
+
+    def assert_closed_after_their_results(self, *candidate_ids: str) -> None:
+        for candidate_id in candidate_ids:
+            client = self.clients[candidate_id]
+            assert isinstance(client, ClosingClient)
+            self.assertTrue(client.closes, candidate_id)
+            self.assertTrue(all(client.closes), candidate_id)  # never before its result was written
+
+    def test_every_client_is_closed_once_its_candidate_is_done(self) -> None:
+        """The Gemini candidate's client serves its case phase and, after the Claude case phases, its measurement: it
+        is closed once its result is written, before the next candidate's measurement sends anything, and each
+        Claude client likewise; not only when the run ends."""
+        self.preregister()
+        events: list[tuple[str, str]] = []
+        self.closing_clients(GEMINI[0], CLAUDE[0], CLAUDE[1], events=events)
+        arguments = ("--candidate", GEMINI[0], "--candidate", CLAUDE[0], "--candidate", CLAUDE[1])
+        code, out, err = self.cli("run", *arguments, environ=BOTH_KEYS)
+        self.assertEqual(code, 0, out + err)
+        self.assert_closed_after_their_results(GEMINI[0], CLAUDE[0], CLAUDE[1])
+        gemini = self.clients[GEMINI[0]]
+        assert isinstance(gemini, ClosingClient)
+        self.assertEqual(len([request for request in gemini.received if request.max_output_tokens]), 5)
+        self.assertLess(events.index(("case", CLAUDE[1])), events.index(("probe", GEMINI[0])))  # the schedule
+        self.assert_closed_before(events, GEMINI[0], CLAUDE[0], "probe")
+        self.assert_closed_before(events, CLAUDE[0], CLAUDE[1], "probe")
+
+    def test_a_candidate_that_could_not_start_has_its_client_closed_before_the_next_one_sends(self) -> None:
+        """A candidate whose marker another run took, and one whose Models API lookup refused it, send nothing: each
+        client is closed at once, before the next candidate's first request, with no result written for it."""
+        self.preregister()
+        events: list[tuple[str, str]] = []
+        taken_result = self.out_dir / f"{GEMINI[0]}.json"
+
+        def taken() -> ModelClient:
+            marker_path(self.out_dir, GEMINI[0]).write_text("another run\n", encoding="ascii")  # after prepare checked
+            return ClosingClient(self.clock, taken_result, events=events)
+
+        self.client_for[GEMINI[0]] = taken
+        refused = ProviderError("access_error", f"403 PERMISSION_DENIED for {SENTINEL_GEMINI}", 403)
+        self.client_for[GEMINI[1]] = functools.partial(
+            ClosingLookupClient, self.clock, self.out_dir / f"{GEMINI[1]}.json", refused, events
+        )
+        self.closing_clients(CLAUDE[0], events=events)
+        arguments = ("--candidate", GEMINI[0], "--candidate", GEMINI[1], "--candidate", CLAUDE[0])
+        code, out, err = self.cli("run", *arguments, environ=BOTH_KEYS)
+        self.assertEqual(code, 1, out + err)
+        for candidate_id in GEMINI:
+            client = self.clients[candidate_id]
+            assert isinstance(client, ClosingClient)
+            self.assertEqual(client.closes[0], False)  # closed with no result written for it
+            self.assertNotIn(("case", candidate_id), events)
+            self.assertFalse((self.out_dir / f"{candidate_id}.json").exists())
+        self.assert_closed_before(events, GEMINI[0], GEMINI[1], "identity")
+        self.assert_closed_before(events, GEMINI[1], CLAUDE[0], "case")
+        self.assertIn(f"[{GEMINI[1]}] refused: its Models API lookup failed with access_error", out)
+        self.assertEqual(self.result(CLAUDE[0])["status"], "complete")
+
+    def test_a_client_whose_candidate_never_became_an_entry_is_closed_when_the_run_stops(self) -> None:
+        """An interrupt in the Models API lookup of the second candidate stops the run before that candidate has an
+        entry or a result: its client is closed all the same, by the run's one close at the end."""
+        self.preregister()
+        events: list[tuple[str, str]] = []
+        self.closing_clients(GEMINI[0], events=events)
+        self.client_for[CLAUDE[0]] = functools.partial(
+            ClosingLookupClient, self.clock, self.out_dir / f"{CLAUDE[0]}.json", KeyboardInterrupt(), events
+        )
+        code, out, err = self.cli_without_escape(
+            "run", "--candidate", GEMINI[0], "--candidate", CLAUDE[0], environ=BOTH_KEYS
+        )
+        self.assertEqual(code, 130, out + err)
+        self.assertEqual(self.result(GEMINI[0])["status"], "interrupted")
+        claude = self.clients[CLAUDE[0]]
+        assert isinstance(claude, ClosingClient)
+        self.assertEqual((claude.closes, events[-1]), ([False], ("close", CLAUDE[0])))
+        self.assertFalse((self.out_dir / f"{CLAUDE[0]}.json").exists())
+
+    def test_every_client_is_closed_when_a_stop_ends_the_run(self) -> None:
+        stops: tuple[tuple[str, BaseException, int], ...] = (
+            ("billing stop", billing_stop(), 1),
+            ("interrupt", KeyboardInterrupt(), 130),
+            ("error", RuntimeError("a bug of the client"), 1),
+        )
+        for name, failure, expected in stops:
+            with self.subTest(stop=name):
+                self.out_dir = self.root / name.replace(" ", "-")
+                self.preregister()
+                self.closing_clients(GEMINI[0])
+                result = self.out_dir / f"{CLAUDE[0]}.json"
+                self.client_for[CLAUDE[0]] = functools.partial(ClosingClient, self.clock, result, failure, 3)
+                code, out, err = self.cli_without_escape(
+                    "run", "--candidate", GEMINI[0], "--candidate", CLAUDE[0], environ=BOTH_KEYS
+                )
+                self.assertEqual(code, expected, out + err)
+                self.assert_closed_after_their_results(GEMINI[0], CLAUDE[0])
 
     def test_a_missing_required_option_is_a_usage_error(self) -> None:
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as caught:

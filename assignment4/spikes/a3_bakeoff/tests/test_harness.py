@@ -5,6 +5,8 @@ import contextlib
 import errno
 import inspect
 import json
+import math
+import re
 import signal
 import threading
 from collections.abc import Iterator
@@ -15,13 +17,14 @@ from typing import Any, cast, get_args, get_type_hints
 from unittest import mock
 
 from .. import harness as harness_module
-from ..budget import Rates, SpendMeter
+from ..budget import Rates, SpendMeter, worst_case_cost
 from ..cases import CLAUDE_STRICT, DEFAULT_CASES_PATH, PORTABLE, CaseFile, RequestStyle, build_request, load_cases
-from ..config import DEFAULT_CONFIG_PATH, Gate, SustainedRate, load_config
+from ..config import DEFAULT_CONFIG_PATH, PACKAGE_DIRECTORY, Gate, SustainedRate, load_config
 from ..grading import Grader
 from ..harness import (
     CandidateRun,
     Harness,
+    ProbeEnd,
     RateRecord,
     RunStop,
     Runtime,
@@ -33,8 +36,8 @@ from ..harness import (
 )
 from ..keys import REDACTED, Redactor, Secret
 from ..localpaths import LOCAL_PATH
-from ..providers import ClaudeClient, Halt, ModelReply, ModelRequest, ProviderError, Usage
-from ..results import gate_verdicts, key_tier, nearest_rank, required_passes, summarize
+from ..providers import NO_USAGE, ClaudeClient, Halt, ModelReply, ModelRequest, ProviderError, Usage
+from ..results import _rate_document, gate_verdicts, key_tier, nearest_rank, required_passes, summarize
 from .fakes import (
     SENTINEL_ANTHROPIC,
     VALID_OUTPUTS,
@@ -87,14 +90,16 @@ class HeldClient:
 
 
 class SignallingRedactor(Redactor):
-    """Test double of the redactor: sets released when it redacts a billing stop's reason, and redacts as usual."""
+    """Test double of the redactor: sets released when it redacts the reason of a stopping failure (a billing stop's by
+    default), which the harness does only after it set the measurement's stop, and redacts as usual."""
 
-    def __init__(self, released: threading.Event) -> None:
+    def __init__(self, released: threading.Event, cause: str = BILLING_CAUSE) -> None:
         super().__init__([Secret(SENTINEL_ANTHROPIC)])
         self._released = released
+        self._cause = cause
 
     def __call__(self, text: str) -> str:
-        if BILLING_CAUSE in text:
+        if self._cause in text:
             self._released.set()
         return super().__call__(text)
 
@@ -507,7 +512,8 @@ class BillingStopTest(HarnessTestCase):
 
     def test_a_measurement_that_a_billing_stop_ended_never_meets_the_threshold(self) -> None:
         """The usable replies before the stop are already twice what the threshold needs, so only the billing stop keeps
-        the measurement from meeting it: a measurement that did not run its whole window meets no threshold."""
+        the measurement from meeting it: a measurement that a billing stop ended early meets no threshold (one that
+        ended early because its request budget was used up can; ProbeRecordTest)."""
         needed = round(self.sustained.threshold_rpm * self.sustained.window_seconds / 60)
         usable = 2 * needed
         client = FakeModelClient(*[valid_search()] * (1 + usable), billing_stop(), valid_search(), clock=self.clock)
@@ -558,6 +564,28 @@ class ProbeArithmeticTest(OfflineTestCase):
         eight = config.sustained_rate.model_copy(update={"concurrency": 8})
         self.assertEqual(self.measure(40.0, eight).completed, 24)
         self.assertEqual(self.measure(48.0, eight).completed, 16)  # the earlier reason claimed 20 at 48 seconds
+
+    def test_the_workers_complete_what_the_settings_docstring_states(self) -> None:
+        """config.SustainedRate: workers whose replies each take L seconds complete min(max_requests, concurrency x
+        floor(window_seconds / L)); the request budget caps the count, so the rate never passes 40 usable replies, 20
+        per minute, with the shipped settings, as the docstring says."""
+        config, _ = load_config(DEFAULT_CONFIG_PATH)
+        settings = config.sustained_rate
+        for latency in (2.0, 12.0, 30.0, 31.0, 45.0, 60.0, 61.0, 120.0):
+            with self.subTest(latency=latency):
+                expected = min(
+                    settings.max_requests, settings.concurrency * math.floor(settings.window_seconds / latency)
+                )
+                rate = self.measure(latency)
+                self.assertEqual(rate.completed, expected)
+                self.assertLessEqual(rate.sustained_rpm, settings.max_requests / (settings.window_seconds / 60))
+        stated = " ".join((SustainedRate.__doc__ or "").split())
+        for words in (
+            "ends or when its request budget of max_requests is used up, whichever comes first",
+            "min(max_requests, concurrency x floor(window_seconds / L))",
+            "40 usable replies, 20 per minute",
+        ):
+            self.assertIn(words, stated)
 
 
 class MalformedReplyTest(HarnessTestCase):
@@ -1090,3 +1118,333 @@ class FigureTest(OfflineTestCase):
         gate = Gate(max_attempts=2, min_pass_fraction=0.95, retry_backoff_seconds=0.0)
         self.assertEqual(required_passes(gate, 50), 48)
         self.assertEqual(required_passes(gate, 20), 19)
+
+
+def local_error(detail: str = f"RuntimeError: Cannot send a request, near {SENTINEL_ANTHROPIC}") -> ProviderError:
+    """A local error as a route client raises one: the client failed before any answer arrived."""
+    return ProviderError("local_error", detail)
+
+
+class LocalErrorTest(HarnessTestCase):
+    """A local error is no measurement: no attempt, no cost, the phase ends at once with status error."""
+
+    def test_a_local_error_ends_the_case_phase_at_once_uncharged_and_the_verdict_is_incomplete(self) -> None:
+        client = FakeModelClient(valid_search(), local_error(), valid_search(), clock=self.clock)
+        meter = SpendMeter(None)
+        run = self.run_harness(client, case_file=self.case_file_with("R01", "R05", "S01"), meter=meter)
+        self.assertEqual((run.status, len(run.cases), len(client.requests)), ("error", 2, 2))
+        first, second = run.cases
+        self.assertEqual((first.passed, first.local_error), (True, None))
+        self.assertEqual((second.attempts, second.measured, second.passed), ((), False, False))
+        assert second.local_error is not None and run.error is not None
+        self.assertEqual(second.local_error, f"RuntimeError: Cannot send a request, near {REDACTED}")
+        self.assertIn("a local error ended the case phase at R05", run.error)
+        self.assertIn(second.local_error, run.error)
+        self.assertNotIn(SENTINEL_ANTHROPIC, run.error)
+        self.assertIsNone(run.probe_phase)  # an error is no phase that a measurement follows
+        self.assertAlmostEqual(meter.committed_usd(), first.attempts[0].cost_usd)  # the local error cost nothing
+        self.assertIn("R05 NOT MEASURED (local error) after 0 attempt(s)", self.logged[-1])
+        summary = summarize(run, self.gate, self.sustained, 3)
+        self.assertEqual(
+            (summary["pass_gate"], summary["sustained_rate_gate"], summary["a3_gate"]), ("incomplete",) * 3
+        )
+        self.assertEqual(
+            (summary["cases_not_measured_local_error"], summary["cases_not_run"], summary["local_error"]),
+            (1, 1, second.local_error),
+        )
+        self.assertEqual((summary["measured_failures"], summary["requests"]), (0, 1))
+
+    def test_a_local_error_on_a_second_attempt_keeps_the_first_and_leaves_the_case_unmeasured(self) -> None:
+        bad = tool_reply("search_contracts", json.dumps({"vendor_id": "V-42", "query": "unit price"}))
+        client = FakeModelClient(bad, local_error(), clock=self.clock)
+        run = self.run_harness(client)
+        (case,) = run.cases
+        self.assertEqual(
+            ([attempt.outcome for attempt in case.attempts], case.measured), (["invalid_arguments"], False)
+        )
+        self.assertEqual(gate_verdicts(run, self.gate, 1), ("incomplete", "incomplete", "incomplete"))
+
+    def test_a_local_error_ends_the_measurement_and_its_workers_send_nothing_more(self) -> None:
+        client = FakeModelClient(valid_search(), valid_search(), local_error(), valid_search(), clock=self.clock)
+        run = self.run_harness(client)
+        probe = run.probe_phase
+        assert probe is not None and probe.rate is not None and probe.error is not None
+        rate = probe.rate
+        self.assertEqual((probe.status, len(client.requests)), ("error", 3))  # the case, one usable probe, the error
+        self.assertIn("a local error ended the sustained-rate measurement", probe.error)
+        self.assertEqual(
+            (rate.local_error, rate.ended_by, rate.completed),
+            (f"RuntimeError: Cannot send a request, near {REDACTED}", "local_error", 1),
+        )
+        self.assertEqual(rate.failures_by_kind, {"local_error": 1})
+        assert rate.first_failure is not None
+        self.assertEqual((rate.first_failure["kind"], rate.first_failure["reason"]), ("local_error", rate.local_error))
+        self.assertFalse(rate.meets_threshold)
+        self.assertEqual(rate.cost_usd, PAID.cost(100, 20))  # the usable reply only
+        summary = summarize(run, self.gate, self.sustained, 1)
+        self.assertEqual((summary["pass_gate"], summary["sustained_rate_gate"]), ("pass", "incomplete"))
+        self.assertEqual(summary["local_error"], rate.local_error)
+
+
+class ProbeRecordTest(HarnessTestCase):
+    """What the result records of a measurement: how it ended, how long it ran and why its requests failed."""
+
+    def test_the_failures_of_a_measurement_are_counted_by_kind_with_the_first_reason(self) -> None:
+        client = FakeModelClient(
+            valid_search(),
+            ProviderError("server_error", f"503 near {SENTINEL_ANTHROPIC}", 503),
+            ProviderError("transport_error", "ConnectError: refused"),
+            rate_limited(),
+            valid_search(),
+            clock=self.clock,
+        )
+        rate = self.run_harness(client, sustained=self.sustained.model_copy(update={"max_requests": 6})).rate
+        assert rate is not None and rate.first_failure is not None
+        self.assertEqual(rate.failures_by_kind, {"server_error": 1, "transport_error": 1})
+        self.assertEqual((rate.failed, rate.rate_limited, rate.completed), (2, 1, 4))
+        self.assertEqual(
+            rate.first_failure, {"kind": "server_error", "at_seconds": 0.0, "reason": f"503 near {REDACTED}"}
+        )
+        self.assertEqual((rate.unusable, rate.unusable_by_kind, rate.first_unusable), (0, {}, None))
+
+    def test_a_probe_whose_every_reply_halts_at_the_bound_says_why(self) -> None:
+        """Every probe reply stops at max_tokens (a reply that thinks past the probe's output bound): the measurement
+        completes and fails its threshold, and its record says why, by cause and with the first reason."""
+        client = FakeModelClient(valid_search(), halted("max_tokens"), clock=self.clock)
+        run = self.run_harness(client, sustained=self.sustained.model_copy(update={"max_requests": 40}))
+        probe = run.probe_phase
+        assert probe is not None and probe.rate is not None
+        rate = probe.rate
+        self.assertEqual(
+            (probe.status, rate.ended_by, rate.completed, rate.failed), ("complete", "request_budget", 0, 0)
+        )
+        self.assertEqual((rate.unusable, rate.unusable_by_kind, rate.failures_by_kind), (40, {"max_tokens": 40}, {}))
+        self.assertEqual(
+            rate.first_unusable, {"kind": "max_tokens", "at_seconds": 0.0, "reason": "the reply halted: max_tokens"}
+        )
+        self.assertEqual(gate_verdicts(run, self.gate, 1)[1], "fail")
+        document = _rate_document(rate)
+        assert document is not None
+        self.assertEqual(
+            (document["unusable_by_kind"], document["first_unusable"]), ({"max_tokens": 40}, rate.first_unusable)
+        )
+
+    def test_the_unusable_replies_of_a_measurement_are_counted_by_cause_with_the_first_reason(self) -> None:
+        malformed = ModelReply((), "{}", "end_turn", None, usage(), (f"a problem near {SENTINEL_ANTHROPIC}",))
+        client = FakeModelClient(
+            valid_search(),
+            malformed,
+            text_reply("   "),
+            halted("refusal"),
+            halted("unexpected_stop"),
+            halted("max_tokens"),
+            valid_search(),
+            clock=self.clock,
+        )
+        rate = self.run_harness(client, sustained=self.sustained.model_copy(update={"max_requests": 6})).rate
+        assert rate is not None
+        self.assertEqual((rate.completed, rate.unusable), (1, 5))
+        self.assertEqual(
+            rate.unusable_by_kind,
+            {"empty_reply": 1, "malformed_reply": 1, "max_tokens": 1, "refusal": 1, "unexpected_stop": 1},
+        )
+        self.assertEqual(
+            rate.first_unusable,
+            {
+                "kind": "malformed_reply",
+                "at_seconds": 0.0,
+                "reason": f"the reply is malformed: a problem near {REDACTED}",
+            },
+        )
+
+    def test_the_first_unusable_reply_is_the_earliest_of_every_worker(self) -> None:
+        clock = PerThreadClock()
+        done = (60.0, valid_search())  # past the end of the window: the worker stops
+        client = PerWorkerClient(
+            clock,
+            [(10.0, valid_search()), (0.0, halted("refusal")), done],
+            [(4.0, valid_search()), (0.0, halted("max_tokens")), done],
+        )
+        sustained = self.sustained.model_copy(update={"concurrency": 2, "max_requests": 50})
+        harness = Harness(self.one_case, Grader(), self.gate, sustained, self.rate_limits, clock.runtime())
+        probe = harness.measure_sustained_rate(
+            Session(client, SpendMeter(None), PAID, self.redact, 512, self.logged.append)
+        )
+        rate = probe.rate
+        assert rate is not None
+        self.assertEqual(rate.unusable_by_kind, {"max_tokens": 1, "refusal": 1})
+        self.assertEqual(
+            rate.first_unusable, {"kind": "max_tokens", "at_seconds": 4.0, "reason": "the reply halted: max_tokens"}
+        )
+
+    def test_the_readme_names_every_way_a_measurement_can_end(self) -> None:
+        text = " ".join((PACKAGE_DIRECTORY / "README.md").read_text(encoding="utf-8").split())
+        listed = re.search(r"`sustained_rate\.ended_by`: (.*?)\. ", text)
+        assert listed is not None
+        self.assertEqual(set(re.findall(r"`([a-z_]+)`", listed.group(1))), set(get_args(ProbeEnd)))
+
+    def test_a_measurement_ends_when_its_window_ends_or_its_request_budget_is_used_up(self) -> None:
+        """Each fake request takes 1 s: 50 requests end the measurement after 50 s of its 60-second window; with a
+        budget of 100 the window ends it after 60 requests. Both ended normally, so both verdicts are pass or fail."""
+        for budget, ended_by, elapsed, completed in ((50, "request_budget", 50.0, 50), (100, "window", 60.0, 60)):
+            with self.subTest(budget=budget):
+                self.clock = FakeClock()
+                client = FakeModelClient(valid_search(), clock=self.clock)
+                run = self.run_harness(client, sustained=self.sustained.model_copy(update={"max_requests": budget}))
+                probe = run.probe_phase
+                assert probe is not None and probe.rate is not None
+                self.assertEqual(probe.status, "complete")
+                self.assertEqual((probe.rate.ended_by, probe.rate.elapsed_seconds), (ended_by, elapsed))
+                self.assertEqual((probe.rate.completed, probe.rate.failures_by_kind), (completed, {}))
+                summary = summarize(run, self.gate, self.sustained, 1)
+                self.assertEqual(summary["sustained_rate_gate"], "pass")
+                self.assertEqual(
+                    (summary["sustained_rate_ended_by"], summary["sustained_rate_elapsed_seconds"]), (ended_by, elapsed)
+                )
+
+    def test_the_spend_limit_ends_a_measurement_early_and_its_verdict_is_incomplete(self) -> None:
+        # A reply without usage is charged at its bound, so the meter fills as the bounds say.
+        unmetered = tool_reply("search_contracts", json.dumps(VALID_TOOL_ARGUMENTS["search_contracts"]), NO_USAGE)
+        client = FakeModelClient(unmetered, clock=self.clock)
+        case = build_request(self.one_case, self.one_case.case("R01"))
+        probe = build_request(
+            self.one_case, self.one_case.case("R01"), max_output_tokens=self.sustained.max_output_tokens
+        )
+        # Room for the case's request and two probe requests at their bounds.
+        limit = worst_case_cost(case, PAID, 512) + 2 * worst_case_cost(probe, PAID, 512)
+        run = self.run_harness(client, meter=SpendMeter(limit))
+        rate = run.rate
+        self.assertEqual(run.case_phase.status, "complete")
+        assert rate is not None
+        self.assertEqual(
+            (run.probe_phase.status if run.probe_phase else None, rate.ended_by), ("stopped_at_cap", "spend_limit")
+        )
+        self.assertEqual(gate_verdicts(run, self.gate, 1)[1], "incomplete")
+
+
+def access_error(detail: str = f"ClientError: 403 PERMISSION_DENIED near {SENTINEL_ANTHROPIC}") -> ProviderError:
+    """An access error as a route client raises one: the provider refused the key, its permission or the model."""
+    return ProviderError("access_error", detail, 403)
+
+
+class PerWorkerClient:
+    """Test double of a ModelClient for a measurement with several workers on a PerThreadClock: each worker's thread
+    takes the next script on its first request, and every worker's first request waits until each has sent one, so
+    that every worker runs in a thread of its own. A script item is the seconds the request takes on that thread's
+    clock and the reply or failure it gets; the last item repeats."""
+
+    def __init__(self, clock: PerThreadClock, *scripts: list[tuple[float, ModelReply | ProviderError]]) -> None:
+        self._clock = clock
+        self._scripts = [list(script) for script in scripts]
+        self._barrier = threading.Barrier(len(scripts), timeout=10)
+        self._lock = threading.Lock()
+        self._local = threading.local()
+        self.requests = 0
+
+    def send(self, request: ModelRequest) -> ModelReply:
+        script: list[tuple[float, ModelReply | ProviderError]] | None = getattr(self._local, "script", None)
+        with self._lock:
+            self.requests += 1
+            if script is None:
+                script = self._scripts.pop(0)
+                self._local.script = script
+                first = True
+            else:
+                first = False
+        if first:
+            self._barrier.wait()
+        seconds, item = script.pop(0) if len(script) > 1 else script[0]
+        self._clock.advance(seconds)
+        if isinstance(item, ProviderError):
+            raise item
+        return item
+
+
+class StoppingFailureTest(HarnessTestCase):
+    """A local error and an access error are no measurement of the model: either stops every worker of a measurement,
+    counts as a failure of it, and keeps it from meeting its threshold whatever its rate."""
+
+    def test_an_access_error_ends_the_case_phase_at_once_uncharged_and_the_verdict_is_incomplete(self) -> None:
+        client = FakeModelClient(valid_search(), access_error(), valid_search(), clock=self.clock)
+        meter = SpendMeter(None)
+        run = self.run_harness(client, case_file=self.case_file_with("R01", "R05", "S01"), meter=meter)
+        self.assertEqual((run.status, len(run.cases), len(client.requests)), ("error", 2, 2))
+        first, second = run.cases
+        self.assertEqual((first.passed, first.access_error), (True, None))
+        self.assertEqual((second.attempts, second.measured, second.local_error), ((), False, None))
+        assert second.access_error is not None and run.error is not None
+        self.assertEqual(second.access_error, f"ClientError: 403 PERMISSION_DENIED near {REDACTED}")
+        self.assertIn("an access error ended the case phase at R05", run.error)
+        self.assertIn("refused the key, its permission or the model", run.error)
+        self.assertEqual((run.access_error, run.local_error, run.probe_phase), (second.access_error, None, None))
+        self.assertAlmostEqual(meter.committed_usd(), first.attempts[0].cost_usd)  # the access error cost nothing
+        self.assertIn("R05 NOT MEASURED (access error) after 0 attempt(s)", self.logged[-1])
+        summary = summarize(run, self.gate, self.sustained, 3)
+        self.assertEqual(
+            (summary["pass_gate"], summary["sustained_rate_gate"], summary["a3_gate"]), ("incomplete",) * 3
+        )
+        self.assertEqual(
+            (summary["cases_not_measured_access_error"], summary["cases_not_run"], summary["access_error"]),
+            (1, 1, second.access_error),
+        )
+        self.assertEqual((summary["measured_failures"], summary["cases_not_measured_local_error"]), (0, 0))
+        self.assertIn("API_KEY_INVALID", summary["access_error_rule"])
+
+    def test_a_stopping_failure_of_one_worker_stops_every_worker_of_the_measurement(self) -> None:
+        """The other workers' first requests stay in flight until the harness records the failure's reason, which it
+        does after it set the stop; then they get their replies, and none of them may send another request."""
+        workers = 3
+        for kind, failure in (("local_error", local_error()), ("access_error", access_error())):
+            with self.subTest(kind):
+                released = threading.Event()
+                client = HeldClient(workers, failure, valid_search(), released)
+                sustained = self.sustained.model_copy(update={"concurrency": workers, "max_requests": 50})
+                harness = Harness(self.one_case, Grader(), self.gate, sustained, self.rate_limits, self.clock.runtime())
+                redact = SignallingRedactor(released, failure.detail.split(" near ")[0])
+                session = Session(client, SpendMeter(None), PAID, redact, 512, self.logged.append)
+                probe = harness.measure_sustained_rate(session)
+                rate = probe.rate
+                assert rate is not None and probe.error is not None
+                self.assertEqual((probe.status, client.requests), ("error", workers))  # nothing after the failure
+                self.assertEqual((rate.ended_by, rate.completed, rate.failed), (kind, workers - 1, 1))
+                self.assertEqual(rate.failures_by_kind, {kind: 1})
+                self.assertEqual(getattr(rate, kind), f"{failure.detail.split(' near ')[0]} near {REDACTED}")
+                self.assertFalse(rate.meets_threshold)
+
+    def test_a_measurement_that_a_stopping_failure_ended_never_meets_the_threshold(self) -> None:
+        """The usable replies before the failure are twice what the threshold needs: only the failure keeps the
+        measurement from meeting it, and the failure counts in failed and failures_by_kind."""
+        needed = round(self.sustained.threshold_rpm * self.sustained.window_seconds / 60)
+        usable = 2 * needed
+        for kind, failure in (("local_error", local_error()), ("access_error", access_error())):
+            with self.subTest(kind):
+                self.clock = FakeClock()
+                client = FakeModelClient(*[valid_search()] * (1 + usable), failure, valid_search(), clock=self.clock)
+                run = self.run_harness(client)
+                rate = run.rate
+                assert rate is not None
+                self.assertEqual(len(client.requests), 1 + usable + 1)
+                self.assertEqual((rate.completed, rate.failed, rate.failures_by_kind), (usable, 1, {kind: 1}))
+                self.assertGreaterEqual(rate.sustained_rpm, rate.threshold_rpm)  # the replies alone would meet it
+                self.assertFalse(rate.meets_threshold)
+                self.assertEqual(gate_verdicts(run, self.gate, 1), ("pass", "incomplete", "incomplete"))
+
+    def test_the_first_failure_is_the_earliest_of_every_worker(self) -> None:
+        """Two workers, each on a clock of its own: one fails at 10 s, the other at 4 s, so the first failure is the one
+        sent at 4 s, whichever worker's tally comes first."""
+        clock = PerThreadClock()
+        late = ProviderError("server_error", "a late failure", 500)
+        early = ProviderError("server_error", "an early failure", 500)
+        done = (60.0, valid_search())  # past the end of the window: the worker stops
+        client = PerWorkerClient(
+            clock, [(10.0, valid_search()), (0.0, late), done], [(4.0, valid_search()), (0.0, early), done]
+        )
+        sustained = self.sustained.model_copy(update={"concurrency": 2, "max_requests": 50})
+        harness = Harness(self.one_case, Grader(), self.gate, sustained, self.rate_limits, clock.runtime())
+        probe = harness.measure_sustained_rate(
+            Session(client, SpendMeter(None), PAID, self.redact, 512, self.logged.append)
+        )
+        rate = probe.rate
+        assert rate is not None
+        self.assertEqual((probe.status, rate.failed, rate.failures_by_kind), ("complete", 2, {"server_error": 2}))
+        self.assertEqual(rate.first_failure, {"kind": "server_error", "at_seconds": 4.0, "reason": "an early failure"})

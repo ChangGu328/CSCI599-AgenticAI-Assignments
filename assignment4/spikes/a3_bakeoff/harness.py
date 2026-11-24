@@ -22,6 +22,16 @@ request's wait, before anything about it is printed: it hands the lines that rep
 CasePhase.report, for the caller to print once its records are kept, so that a print that fails (a
 closed terminal, a dead pipe) cannot turn the billing stop into another stop.
 
+A local error (providers: the client failed before any answer arrived, such as a closed client) is not a
+measurement: it uses no attempt, is never charged, and ends the phase at once with status error and the
+redacted reason, decided before anything about it is printed (its case's line goes back in
+CasePhase.report). The case at which it came is not measured and the cases after it are not run, so the
+gate verdict reads incomplete, never fail; a measurement's workers send no further request. The command
+line goes on with the other candidates. An access error (providers.is_access_refusal: the provider refused
+the key, its permission or the model, such as a key that is not valid or a model that does not exist) is
+no measurement of the model either and ends the phase in exactly the same way: an error answer carries no
+tokens, so it is never charged.
+
 Before every request the spend meter must accept the request's worst-case cost, so a paid candidate
 stops before it can pass its limit. An answer outside the client contract fails its attempt, never
 the run. Every text the harness records is redacted and stripped of hidden reasoning, and the text
@@ -53,7 +63,7 @@ import re
 import signal
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import AbstractContextManager, nullcontext, suppress
 from dataclasses import dataclass, field, replace
@@ -223,8 +233,29 @@ class BillingStop:
 
 
 @dataclass(frozen=True)
+class LocalError:
+    """A failure of the client before any answer arrived; it uses no attempt, costs nothing and ends the phase."""
+
+    reason: str  # the client's exception, redacted and without local paths
+
+
+@dataclass(frozen=True)
+class AccessRefused:
+    """An answer that refused the key, its permission or the model; it uses no attempt, costs nothing and ends the
+    phase."""
+
+    reason: str  # the provider's answer, redacted
+
+
+# The failure kinds that end a phase at once and stop a measurement's workers: no further request is sent.
+STOPPING_KINDS = frozenset({"billing_stop", "local_error", "access_error"})
+
+
+@dataclass(frozen=True)
 class CaseRecord:
-    """One case. billing_stop is the reason when a billing stop answered its request, which leaves it unmeasured."""
+    """One case. billing_stop is the reason when a billing stop answered its request, local_error the reason when a
+    local error ended its request and access_error the reason when an access error answered it; each leaves it
+    unmeasured."""
 
     case_id: str
     mode: str
@@ -237,11 +268,19 @@ class CaseRecord:
     stopped_at_cap: bool
     not_measured_rate_limited: bool
     billing_stop: str | None = None
+    local_error: str | None = None
+    access_error: str | None = None
 
     @property
     def measured(self) -> bool:
         """Whether the case reached its own verdict: it passed, or it used every attempt it was allowed."""
-        return not self.stopped_at_cap and not self.not_measured_rate_limited and self.billing_stop is None
+        return (
+            not self.stopped_at_cap
+            and not self.not_measured_rate_limited
+            and self.billing_stop is None
+            and self.local_error is None
+            and self.access_error is None
+        )
 
     @property
     def expected_tool_called(self) -> bool | None:
@@ -252,11 +291,31 @@ class CaseRecord:
         return bool(calls) and calls[0].name == self.expected_tool
 
 
+ProbeEnd = Literal["window", "request_budget", "spend_limit", "billing_stop", "local_error", "access_error"]
+
+
 @dataclass(frozen=True)
 class RateRecord:
     """The sustained-rate measurement. completed counts only well-formed replies with a tool call or text.
 
-    billing_stop is the reason when a billing stop ended the measurement before its window did.
+    The measurement ends when its window ends or when its request budget (max_requests) is used up, whichever
+    comes first, or earlier at the spend limit, at a billing stop, at a local error or at an access error;
+    ended_by says which, and elapsed_seconds how long it actually ran, from its start until its last worker
+    returned. Its rate is the usable replies completed inside the window per minute of the whole window, so its
+    ceiling is max_requests per window: 40 usable replies, 20 per minute, with the shipped settings, however early
+    the budget runs out. It meets its threshold only when it ended normally (window or request budget).
+
+    failed counts the requests that ended without an answer (local errors and access errors included),
+    rate-limit answers and billing stops apart; failures_by_kind counts every request that ended without an
+    answer by its kind, rate-limit answers apart (they have rate_limited and rate_limit_events), and
+    first_failure is the first of them, across all workers, by the time it was sent: its kind, when (seconds from
+    the start) and its redacted reason. unusable counts the replies that arrived but do not count as completed;
+    unusable_by_kind counts them by cause (_unusable_cause): the halt's outcome (refusal, max_tokens or
+    unexpected_stop) for a reply that halted, malformed_reply for one whose client listed problems, and empty_reply
+    for one with neither a tool call nor text; first_unusable is the first of them, across all workers, by the time
+    it was sent: its kind, when and its redacted reason, such as the finish reason MAX_TOKENS of a reply that thought
+    past the probe's output bound. billing_stop is the reason when a billing stop ended the measurement,
+    local_error the reason when a local error did and access_error the reason when an access error did.
     """
 
     window_seconds: float
@@ -273,6 +332,14 @@ class RateRecord:
     cost_usd: float
     rate_limit_events: tuple[RateLimitEvent, ...]
     billing_stop: str | None = None
+    local_error: str | None = None
+    failures_by_kind: dict[str, int] = field(default_factory=dict)
+    first_failure: dict[str, str | float] | None = None
+    elapsed_seconds: float = 0.0
+    ended_by: ProbeEnd = "window"
+    access_error: str | None = None
+    unusable_by_kind: dict[str, int] = field(default_factory=dict)
+    first_unusable: dict[str, str | float] | None = None
 
     @property
     def sustained_rpm(self) -> float:
@@ -281,7 +348,14 @@ class RateRecord:
 
     @property
     def meets_threshold(self) -> bool:
-        return not self.stopped_at_cap and self.billing_stop is None and self.sustained_rpm >= self.threshold_rpm
+        """Whether the rate reached the threshold in a measurement that ended normally (window or request budget)."""
+        return (
+            not self.stopped_at_cap
+            and self.billing_stop is None
+            and self.local_error is None
+            and self.access_error is None
+            and self.sustained_rpm >= self.threshold_rpm
+        )
 
     @property
     def first_rate_limit_detail(self) -> str | None:
@@ -293,9 +367,9 @@ class CasePhase:
     """The case phase; exit_request is the exit request that cut it short, for the caller to raise again, and
     signum the signal that interrupted it.
 
-    report holds the lines that report the billing stop that ended the phase, empty otherwise: the billing stop is
-    decided before anything about it is printed, and the caller prints these lines, best effort, once the phase's
-    records are kept, so that a print that fails cannot turn the billing stop into another stop.
+    report holds the lines that report the billing stop, the local error or the access error that ended the phase,
+    empty otherwise: each is decided before anything about it is printed, and the caller prints these lines, best
+    effort, once the phase's records are kept, so that a print that fails cannot turn the stop into another one.
     """
 
     status: PhaseStatus
@@ -407,6 +481,22 @@ class CandidateRun:
     def rate(self) -> RateRecord | None:
         return self.probe_phase.rate if self.probe_phase is not None else None
 
+    @property
+    def local_error(self) -> str | None:
+        """The reason when a local error ended this candidate's case phase or its measurement, else None."""
+        for case in self.cases:
+            if case.local_error is not None:
+                return case.local_error
+        return self.rate.local_error if self.rate is not None else None
+
+    @property
+    def access_error(self) -> str | None:
+        """The reason when an access error ended this candidate's case phase or its measurement, else None."""
+        for case in self.cases:
+            if case.access_error is not None:
+                return case.access_error
+        return self.rate.access_error if self.rate is not None else None
+
 
 @dataclass(frozen=True)
 class Session:
@@ -440,6 +530,28 @@ class _Tally:
     events: list[RateLimitEvent] = field(default_factory=list)
     billing_stop: str | None = None
     billing_stop_at: float = 0.0  # when the request that met it was sent, from the start of the measurement
+    local_error: str | None = None
+    local_error_at: float = 0.0
+    access_error: str | None = None
+    access_error_at: float = 0.0
+    failures: dict[str, int] = field(default_factory=dict)  # requests that ended without an answer, by kind
+    first_failure: dict[str, str | float] | None = None
+    unusable_kinds: dict[str, int] = field(default_factory=dict)  # replies that do not count as completed, by cause
+    first_unusable: dict[str, str | float] | None = None
+    finished_at: float = 0.0  # the monotonic time at which the worker returned
+
+    def note_failure(self, kind: str, at_seconds: float, reason: str) -> None:
+        """Count a request that ended without an answer (not a rate-limit answer), and keep the first one."""
+        self.failures[kind] = self.failures.get(kind, 0) + 1
+        if self.first_failure is None:
+            self.first_failure = {"kind": kind, "at_seconds": round(at_seconds, 3), "reason": reason}
+
+    def note_unusable(self, kind: str, at_seconds: float, reason: str) -> None:
+        """Count a reply that arrived but does not count as completed, by its cause, and keep the first one."""
+        self.unusable += 1
+        self.unusable_kinds[kind] = self.unusable_kinds.get(kind, 0) + 1
+        if self.first_unusable is None:
+            self.first_unusable = {"kind": kind, "at_seconds": round(at_seconds, 3), "reason": reason}
 
 
 class _WorkersStoppedError(Exception):
@@ -475,6 +587,10 @@ class _Tickets:
         with self._lock:
             self._left += 1
 
+    def used_up(self) -> bool:
+        with self._lock:
+            return self._left <= 0
+
 
 class Harness:
     def __init__(
@@ -506,8 +622,9 @@ class Harness:
     ) -> CandidateRun:
         """Both phases back to back, for one candidate on its own; the command line interleaves candidates.
 
-        The lines that report a billing stop of the case phase (CasePhase.report) are printed once it returns, best
-        effort. An exit request that a phase hands back is raised again.
+        The lines that report a billing stop or a local error of the case phase (CasePhase.report) are printed once
+        it returns, best effort. An exit request that a phase hands back is raised again. The caller owns the client
+        and closes it.
         """
         session = Session(client, meter, rates, redact, max_output_tokens, log, style)
         case_phase = self.run_cases(session)
@@ -535,12 +652,14 @@ class Harness:
 
     def run_cases(self, session: Session) -> CasePhase:
         """Every case in order; the phase stops at the spend limit, at a case not measured for rate limiting, or at
-        once at a billing stop, whose reason becomes the phase's error.
+        once at a billing stop, whose reason becomes the phase's error, or at a local error or an access error,
+        which ends it with status error and the reason.
 
         A billing stop is decided as soon as its answer ends the request's wait, before anything about it is
         printed: the phase prints nothing more and hands the lines that report it (the stop's line and its case's
         line) back in report, for the caller to print once these records are kept. So a print that fails, as on a
-        closed terminal or into a dead pipe, cannot turn the billing stop into an error or an interrupt.
+        closed terminal or into a dead pipe, cannot turn the billing stop into an error or an interrupt. A local
+        error and an access error are decided in the same way, and the case's line goes back in report too.
 
         Whatever ends the phase, it returns its records: an exception is reported as its error, an
         exit request also comes back in exit_request, and an interrupt is named in the error and kept in
@@ -561,6 +680,14 @@ class Harness:
                 if record.billing_stop is not None:  # decided first; its lines go back to the caller to print
                     status, error = "stopped_by_billing", record.billing_stop
                     report = (_billing_line(record), _case_line(record))
+                    break
+                if record.local_error is not None:  # decided first, as a billing stop is; nothing was charged
+                    status, error = "error", _local_error_reason("the case phase", record.local_error, record.case_id)
+                    report = (_case_line(record),)
+                    break
+                if record.access_error is not None:  # decided first, as a local error is; nothing was charged
+                    reason = _access_error_reason("the case phase", record.access_error, record.case_id)
+                    status, error, report = "error", reason, (_case_line(record),)
                     break
                 session.log(_case_line(record))
                 if record.stopped_at_cap:
@@ -585,6 +712,10 @@ class Harness:
         signal's interrupt (_interrupting_signal), and an exit request among them still comes back in
         exit_request. What stops the workers is decided as it arrives, before the measurement waits for
         the requests in flight (_WorkersStoppedError), since a signal during that wait came after it.
+
+        It reads complete when it ended at the end of its window or when its request budget was used up (it need not
+        run its whole window), stopped_at_cap at the spend limit, stopped_by_billing at a billing stop, and error at a
+        local error or an access error (with the reason) or when it broke.
         """
         started = self._runtime.now()
         try:
@@ -602,6 +733,12 @@ class Harness:
             return ProbePhase("interrupted", error, started, self._runtime.now(), None, request, signum)
         if rate.billing_stop is not None:
             return ProbePhase("stopped_by_billing", rate.billing_stop, started, self._runtime.now(), rate)
+        if rate.local_error is not None:
+            error = _local_error_reason("the sustained-rate measurement", rate.local_error)
+            return ProbePhase("error", error, started, self._runtime.now(), rate)
+        if rate.access_error is not None:
+            error = _access_error_reason("the sustained-rate measurement", rate.access_error)
+            return ProbePhase("error", error, started, self._runtime.now(), rate)
         status: PhaseStatus = "stopped_at_cap" if rate.stopped_at_cap else "complete"
         return ProbePhase(status, None, started, self._runtime.now(), rate)
 
@@ -612,6 +749,8 @@ class Harness:
         stopped_at_cap = False
         not_measured = False
         billing_stop: str | None = None
+        local_error: str | None = None
+        access_error: str | None = None
         waited = 0.0
         bound = self._rate_limits.max_wait_per_case_seconds
         started = self._runtime.monotonic()
@@ -626,6 +765,12 @@ class Harness:
             result = self._attempt(session, case, request, number, worst, started)
             if isinstance(result, BillingStop):  # nothing printed: run_cases reports it once the stop is decided
                 billing_stop = result.reason
+                break
+            if isinstance(result, LocalError):  # no attempt, no cost: run_cases ends the phase and reports it
+                local_error = result.reason
+                break
+            if isinstance(result, AccessRefused):  # the same: no measurement of the model
+                access_error = result.reason
                 break
             if isinstance(result, RateLimitEvent):
                 wait = self._rate_limit_wait(result.retry_after_seconds, len(events))
@@ -664,6 +809,8 @@ class Harness:
             stopped_at_cap=stopped_at_cap,
             not_measured_rate_limited=not_measured,
             billing_stop=billing_stop,
+            local_error=local_error,
+            access_error=access_error,
         )
 
     def _rate_limit_wait(self, retry_after_seconds: float | None, earlier_answers: int) -> float:
@@ -674,7 +821,7 @@ class Harness:
 
     def _attempt(
         self, session: Session, case: Case, request: ModelRequest, number: int, worst: float, case_started: float
-    ) -> AttemptRecord | RateLimitEvent | BillingStop:
+    ) -> AttemptRecord | RateLimitEvent | BillingStop | LocalError | AccessRefused:
         redact = session.redact
         started = self._runtime.monotonic()
         sent = False
@@ -684,10 +831,14 @@ class Harness:
                 reply = session.client.send(request)
         except ProviderError as failure:
             latency = _milliseconds(self._runtime.monotonic() - started)
-            cost = failure_cost(failure.kind, worst)
+            cost = failure_cost(failure.kind, worst)  # nothing for a billing stop, a local error or an access error
             session.meter.settle(worst, cost)
             if failure.kind == "billing_stop":
                 return BillingStop(excerpt(failure.detail, redact, DETAIL_LIMIT))
+            if failure.kind == "local_error":
+                return LocalError(excerpt(failure.detail, redact, DETAIL_LIMIT))
+            if failure.kind == "access_error":
+                return AccessRefused(excerpt(failure.detail, redact, DETAIL_LIMIT))
             if failure.kind == "rate_limited":
                 return _rate_limit_event(failure, started - case_started, number, redact)
             return AttemptRecord(
@@ -737,10 +888,14 @@ class Harness:
             )
 
     def _measure(self, session: Session) -> RateRecord:
-        """Send the probe case from concurrency workers for window_seconds and count the usable replies inside it.
+        """Send the probe case from concurrency workers and count the usable replies inside the window.
 
-        Every probe request asks for at most the probe's own max_output_tokens. A billing stop stops
-        every worker: none sends a further request, and the first reason is kept. Whatever the thread that
+        The workers stop when the window ends or when the request budget (max_requests) is used up, whichever
+        comes first; a worker starts a request only before the window ends and while a request is left, so the
+        measurement can end long before its window does (RateRecord.ended_by, elapsed_seconds). Every probe
+        request asks for at most the probe's own max_output_tokens. A billing stop, a local error or an access
+        error stops every worker (STOPPING_KINDS): none sends a further request, and the first reason is kept.
+        Whatever the thread that
         submits the workers meets from the first submission on, an interrupt above all, stops every worker
         in the same way, and the signal it counts as is decided at once (_interrupting_signal); requests
         already in flight finish, and then it is raised again inside _WorkersStoppedError. The submissions and
@@ -766,25 +921,45 @@ class Harness:
 
         def worker() -> _Tally:
             tally = _Tally()
+            try:
+                work(tally)
+            finally:
+                tally.finished_at = self._runtime.monotonic()
+            return tally
+
+        def work(tally: _Tally) -> None:
             while not stop.is_set() and self._runtime.monotonic() < deadline and tickets.take():
                 if not session.meter.reserve(worst):
                     tally.stopped_at_cap = True
                     break
-                if stop.is_set():  # another worker met a billing stop while this one took its ticket
+                if stop.is_set():  # another worker met a stopping failure while this one took its ticket
                     session.meter.settle(worst, 0.0)
                     break
                 sent = self._runtime.monotonic()
                 try:
                     reply = session.client.send(request)
                 except ProviderError as failure:
-                    if failure.kind == "billing_stop":
+                    if failure.kind in STOPPING_KINDS:
                         stop.set()  # first: from here on no worker starts another request
-                    cost = failure_cost(failure.kind, worst)
+                    cost = failure_cost(failure.kind, worst)  # nothing for a billing stop, local or access error
                     session.meter.settle(worst, cost)
                     tally.cost_usd += cost
+                    reason = excerpt(failure.detail, session.redact, DETAIL_LIMIT)
+                    if failure.kind != "rate_limited":
+                        tally.note_failure(failure.kind, sent - start, reason)
                     if failure.kind == "billing_stop":
-                        tally.billing_stop = excerpt(failure.detail, session.redact, DETAIL_LIMIT)
+                        tally.billing_stop = reason
                         tally.billing_stop_at = sent - start
+                        break
+                    if failure.kind == "local_error":
+                        tally.failed += 1
+                        tally.local_error = reason
+                        tally.local_error_at = sent - start
+                        break
+                    if failure.kind == "access_error":
+                        tally.failed += 1
+                        tally.access_error = reason
+                        tally.access_error_at = sent - start
                         break
                     if failure.kind == "rate_limited":
                         tally.rate_limited += 1
@@ -802,13 +977,14 @@ class Harness:
                 input_tokens, output_tokens = _reply_tokens(reply)
                 tally.input_tokens += input_tokens
                 tally.output_tokens += output_tokens
-                if not _usable(reply):
-                    tally.unusable += 1
+                cause = _unusable_cause(reply)
+                if cause is not None:
+                    kind, why = cause
+                    tally.note_unusable(kind, sent - start, excerpt(why, session.redact, DETAIL_LIMIT))
                 elif self._runtime.monotonic() <= deadline:
                     tally.completed += 1
                 else:
                     tally.late += 1
-            return tally
 
         with ThreadPoolExecutor(max_workers=settings.concurrency) as pool:
             try:  # an interrupt can arrive while a worker is submitted, which waits for its thread to start
@@ -822,6 +998,24 @@ class Harness:
                 raise _WorkersStoppedError(failure, self._interrupting_signal(failure)) from failure
         events = sorted((event for tally in tallies for event in tally.events), key=lambda event: event.at_seconds)
         stopped = sorted((tally for tally in tallies if tally.billing_stop), key=lambda tally: tally.billing_stop_at)
+        broken = sorted((tally for tally in tallies if tally.local_error), key=lambda tally: tally.local_error_at)
+        refused = sorted((tally for tally in tallies if tally.access_error), key=lambda tally: tally.access_error_at)
+        failures = _merged_counts(tally.failures for tally in tallies)
+        first = _earliest(tally.first_failure for tally in tallies)
+        unusable_kinds = _merged_counts(tally.unusable_kinds for tally in tallies)
+        first_unusable = _earliest(tally.first_unusable for tally in tallies)
+        ended = max([tally.finished_at for tally in tallies] + [self._runtime.monotonic()])
+        ended_by: ProbeEnd
+        if stopped:
+            ended_by = "billing_stop"
+        elif broken:
+            ended_by = "local_error"
+        elif refused:
+            ended_by = "access_error"
+        elif any(tally.stopped_at_cap for tally in tallies):
+            ended_by = "spend_limit"
+        else:
+            ended_by = "request_budget" if tickets.used_up() else "window"
         return RateRecord(
             window_seconds=settings.window_seconds,
             concurrency=settings.concurrency,
@@ -837,7 +1031,50 @@ class Harness:
             cost_usd=sum(tally.cost_usd for tally in tallies),
             rate_limit_events=tuple(events),
             billing_stop=stopped[0].billing_stop if stopped else None,
+            local_error=broken[0].local_error if broken else None,
+            failures_by_kind=dict(sorted(failures.items())),
+            first_failure=first,
+            elapsed_seconds=round(max(ended - start, 0.0), 3),
+            ended_by=ended_by,
+            access_error=refused[0].access_error if refused else None,
+            unusable_by_kind=unusable_kinds,
+            first_unusable=first_unusable,
         )
+
+
+def _merged_counts(counts: Iterable[dict[str, int]]) -> dict[str, int]:
+    """The counts of every worker added up, by kind, in the order of the kinds' names."""
+    merged: dict[str, int] = {}
+    for items in counts:
+        for kind, count in items.items():
+            merged[kind] = merged.get(kind, 0) + count
+    return dict(sorted(merged.items()))
+
+
+def _earliest(firsts: Iterable[dict[str, str | float] | None]) -> dict[str, str | float] | None:
+    """The first record of every worker that was sent earliest (its at_seconds), or None when no worker has one."""
+    present = [first for first in firsts if first is not None]
+    return min(present, key=lambda first: float(first["at_seconds"])) if present else None
+
+
+def _limited(text: str) -> str:
+    return text if len(text) <= EXCERPT_LIMIT else text[: EXCERPT_LIMIT - 3] + "..."
+
+
+def _local_error_reason(phase: str, reason: str, case_id: str | None = None) -> str:
+    """The error of a phase that a local error ended: it is no measurement, and nothing was charged for it."""
+    where = f" at {case_id}" if case_id is not None else ""
+    return _limited(f"a local error ended {phase}{where}; it is no measurement and was not charged: {reason}")
+
+
+def _access_error_reason(phase: str, reason: str, case_id: str | None = None) -> str:
+    """The error of a phase that an access error ended: the provider refused the key, its permission or the model, so
+    it is no measurement of the model, and nothing was charged for it."""
+    where = f" at {case_id}" if case_id is not None else ""
+    return _limited(
+        f"an access error ended {phase}{where}: the provider refused the key, its permission or the model, so it is "
+        f"no measurement of the model and was not charged: {reason}"
+    )
 
 
 def _rate_limit_event(
@@ -914,14 +1151,25 @@ def _reply_tokens(reply: ModelReply) -> tuple[int, int]:
         return 0, 0
 
 
-def _usable(reply: ModelReply) -> bool:
-    """Whether a measurement reply counts as completed: well formed, not halted, with a tool call or non-empty text."""
+def _unusable_cause(reply: ModelReply) -> tuple[str, str] | None:
+    """Why a measurement reply does not count as completed, as its kind and its reason, or None when it does.
+
+    A reply counts when it is well formed, not halted and holds a tool call or non-empty text. Otherwise its kind is
+    malformed_reply when its client listed problems (or it is outside the client contract), the halt's outcome
+    (refusal, max_tokens or unexpected_stop) when it halted, and empty_reply when it holds neither; the reason is the
+    problems, the halt's reason (which names the finish or stop reason) or that it was empty, as the grader words
+    them.
+    """
     try:
-        if reply.problems or reply.halt is not None:
-            return False
-        return bool(reply.tool_calls) or bool(reply.text and reply.text.strip())
+        if reply.problems:
+            return "malformed_reply", f"the reply is malformed: {'; '.join(reply.problems)}"
+        if reply.halt is not None:
+            return render(reply.halt.outcome), render(reply.halt.reason)
+        if reply.tool_calls or (reply.text and reply.text.strip()):
+            return None
+        return "empty_reply", "the reply held no tool call and no text"
     except (AttributeError, TypeError):  # a reply outside the client contract
-        return False
+        return "malformed_reply", "the reply is outside the client contract"
 
 
 def _billing_line(record: CaseRecord) -> str:
@@ -935,6 +1183,10 @@ def _billing_line(record: CaseRecord) -> str:
 def _case_line(record: CaseRecord) -> str:
     if record.billing_stop is not None:
         verdict = "NOT MEASURED (billing stop)"
+    elif record.local_error is not None:
+        verdict = "NOT MEASURED (local error)"
+    elif record.access_error is not None:
+        verdict = "NOT MEASURED (access error)"
     elif record.not_measured_rate_limited:
         verdict = "NOT MEASURED (rate limited)"
     elif record.stopped_at_cap:

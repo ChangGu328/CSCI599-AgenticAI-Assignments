@@ -4,9 +4,23 @@ Both are written atomically (a temporary file renamed into place), as ASCII with
 without NaN or Infinity, so that a reviewed copy can serve as evidence under planning/evidence.
 
 A gate verdict is pass, fail or incomplete. The case gate is pass or fail only when every case
-reached its own verdict: a case not measured because of rate limiting or a billing stop, or not run
-at all, makes it incomplete. The sustained-rate gate is pass or fail only when the measurement ran
-its whole window. The A-3 gate is incomplete when either is, otherwise pass when both pass.
+reached its own verdict: a case not measured because of rate limiting, a billing stop, a local error
+or an access error, or not run at all, makes it incomplete. The sustained-rate gate is pass or fail
+only when the measurement ended normally, at the end of its window or when its request budget was used
+up (it need not run its whole window), and incomplete when it was stopped early or did not run. The
+A-3 gate is incomplete when either is, otherwise pass when both pass.
+
+Schema versions: the result is a4-a3-bakeoff-result/5 since round 5, which added the failure kinds
+local_error and access_error (a case's local_error and access_error, the summary's
+cases_not_measured_local_error, cases_not_measured_access_error, local_error, access_error and their
+rules), the sustained-rate record's local_error, access_error, failures_by_kind, first_failure,
+elapsed_seconds and ended_by, and the Gemini model identity of models.get. The preregistration is
+a4-a3-bakeoff-preregistration/5, because round 5 added its local_error_rule, access_error_rule,
+identity_lookup_rule and the gate's stop_rule, extended its rate-limit rule to the Gemini 503, and
+corrected the texts of its verdict rule and its probe scope. No live run and no recorded evidence has used
+either version 5 yet, so the fixes of round 5's reviews changed their content without another bump: the
+second review added the sustained-rate record's unusable_by_kind and first_unusable to the result, and the
+redirect and the unreadable error body to the access-error rule of both documents.
 """
 
 import hashlib
@@ -26,8 +40,8 @@ from .harness import CandidateRun, CasePhase, CaseRecord, ProbePhase, RateRecord
 from .providers import reported_tier
 
 PREREGISTRATION_NAME = "preregistration.json"
-PREREGISTRATION_SCHEMA = "a4-a3-bakeoff-preregistration/4"
-RESULT_SCHEMA = "a4-a3-bakeoff-result/4"
+PREREGISTRATION_SCHEMA = "a4-a3-bakeoff-preregistration/5"
+RESULT_SCHEMA = "a4-a3-bakeoff-result/5"
 # The name under which prior spend outside the approved routes is given; it counts against the cap only.
 OTHER_SPEND = "other"
 LATENCY_METHOD = (
@@ -36,16 +50,27 @@ LATENCY_METHOD = (
     "pauses and rate-limit waits included"
 )
 PROBE_SCOPE = (
-    "a short window only: the probe case sent by concurrency workers for window_seconds, at most max_requests "
-    "requests of at most max_output_tokens of output each, so the rate it can show is at most max_requests per "
-    "window; the measurement cannot see per-day or longer quotas or trial credits, so a met threshold says that "
-    "the route kept the rate during that window, not that it can carry the whole evaluation campaign"
+    "a short window only: concurrency workers send the probe case, at most max_requests requests of at most "
+    "max_output_tokens of output each, and the measurement ends when its window of window_seconds ends or when "
+    "its request budget is used up, whichever comes first, so it can end long before its window does "
+    "(elapsed_seconds and ended_by record how long it ran and why it ended); the rate is the usable replies "
+    "completed inside the window per minute of the whole window, so its ceiling is max_requests per window (40 "
+    "usable replies, 20 per minute, with the shipped settings); the measurement cannot see per-day or longer "
+    "quotas or trial credits, so a met threshold says that the route kept the rate during that window, not that "
+    "it can carry the whole evaluation campaign"
 )
 RATE_LIMIT_RULE = (
-    "a rate-limit answer (HTTP 429, and 529 overloaded from the Claude API) uses no attempt and counts as no model "
-    "failure; the request is sent again after the longer of the provider's Retry-After and the exponential backoff; "
-    "a case whose waits would pass max_wait_per_case_seconds is not measured, and its case phase stops; a Claude "
-    "spend-limit 429 (error_code enforced_spend_limit_reached) is not waited out but is a billing stop"
+    "a rate-limit answer (HTTP 429, from the Claude API also 529 overloaded and from the Gemini API also 503 "
+    "UNAVAILABLE, the model overloaded) uses no attempt and counts as no model failure; the request is sent again "
+    "after the longer of the provider's Retry-After and the exponential backoff; a case whose waits would pass "
+    "max_wait_per_case_seconds is not measured, and its case phase stops; a Claude spend-limit 429 (error_code "
+    "enforced_spend_limit_reached) is not waited out but is a billing stop"
+)
+STOP_RULE = (
+    "a reply's content is read only when it finished its turn: a Claude stop_reason end_turn or tool_use, a Gemini "
+    "finish reason STOP; any other stop fails its attempt unread, whatever the reply holds: a Claude refusal as "
+    "refusal, a reply cut at the output bound (Claude max_tokens, Gemini MAX_TOKENS or CONTINUATION) as max_tokens, "
+    "and any other stop, a Gemini safety stop or blocked prompt among them, as unexpected_stop"
 )
 BILLING_STOP_RULE = (
     "a Claude API answer that the account cannot pay for any further request stops the whole run at once, with the "
@@ -56,8 +81,39 @@ BILLING_STOP_RULE = (
 )
 VERDICT_RULE = (
     "pass_gate is pass or fail only when every case reached its own verdict, and incomplete otherwise (a case not "
-    "measured because of rate limiting or a billing stop, or not run); sustained_rate_gate is pass or fail only when "
-    "the measurement ran its whole window; a3_gate is incomplete when either is, otherwise pass when both pass"
+    "measured because of rate limiting, a billing stop, a local error or an access error, or not run); "
+    "sustained_rate_gate is pass or fail only when the measurement ended normally, at the end of its window or when "
+    "its request budget was used up (it need not run its whole window), and incomplete when it was stopped early "
+    "(the spend limit, a billing stop, a local error, an access error, an interrupt or an error) or did not run; "
+    "a3_gate is incomplete when either is, otherwise pass when both pass"
+)
+LOCAL_ERROR_RULE = (
+    "a local error is an exception that a route's client raised before any answer arrived and that is neither a "
+    "provider API error nor a transport or timeout error of the SDK's HTTP stack (such as a closed client, or a "
+    "TypeError or ValueError while the SDK builds the request); an exception raised after an answer arrived is an "
+    "answer that could not be read, charged at its bound; a local error is not a measurement: it uses no attempt, is "
+    "never charged, ends the candidate's case phase or its measurement at once with status error and the redacted "
+    "reason, makes the gate verdicts incomplete rather than fail, and the run goes on with the other candidates"
+)
+ACCESS_ERROR_RULE = (
+    "an access error is an answer that refuses the key, its permission or the model rather than the request's "
+    "content: HTTP 401, 403 or 404 from either API, and from the Gemini API also the statuses UNAUTHENTICATED, "
+    "PERMISSION_DENIED, NOT_FOUND and FAILED_PRECONDITION and a 400 whose ErrorInfo reason names the API key (such as "
+    "API_KEY_INVALID), or a redirect (HTTP 3xx), which the Gemini client never follows so that its key never leaves "
+    "the API's host; it is classified by its status also when its body cannot be read; it is not a measurement of "
+    "the model: it uses no attempt, is never charged (an error answer "
+    "carries no tokens), ends the candidate's case phase or its measurement at once with status error and the "
+    "redacted reason, makes the gate verdicts incomplete rather than fail, and the run goes on with the other "
+    "candidates; any other 400 stays a client error, a measured failure of its attempt"
+)
+IDENTITY_LOOKUP_RULE = (
+    "each candidate's model is read once from its provider's free Models API (models.retrieve of the Claude API, "
+    "models.get of the Gemini API) after its client is built and before its marker and its first paid request, and "
+    "is never counted as spend; a lookup that meets an access error, a transport error or a timeout refuses the "
+    "candidate, since the API does not accept the key or the model or cannot be reached: no paid request is sent and "
+    "no marker or result is written, so it can run into the same directory once the cause is fixed; a lookup that "
+    "meets a billing stop stops the run; any other failed lookup is recorded in the result's model_identity, and the "
+    "cases still run"
 )
 GateVerdict = Literal["pass", "fail", "incomplete"]
 
@@ -197,10 +253,14 @@ def preregistration_document(
             "pass_rule": "a case passes when it ends with a schema-valid tool call or structured output",
             "tool_pass_rule": TOOL_PASS_RULE,
             "tool_choice": TOOL_CHOICE_SCOPE,
+            "stop_rule": STOP_RULE,
             "verdict_rule": VERDICT_RULE,
         },
         "rate_limits": {**config.rate_limits.model_dump(mode="json"), "rule": RATE_LIMIT_RULE},
         "billing_stop_rule": BILLING_STOP_RULE,
+        "local_error_rule": LOCAL_ERROR_RULE,
+        "access_error_rule": ACCESS_ERROR_RULE,
+        "identity_lookup_rule": IDENTITY_LOOKUP_RULE,
         "request_timeout_seconds": config.request_timeout_seconds,
         "request_timeout_source": config.request_timeout_source,
         "sustained_rate": {**config.sustained_rate.model_dump(mode="json"), "scope": PROBE_SCOPE},
@@ -275,8 +335,14 @@ def summarize(run: CandidateRun, gate: Gate, sustained: SustainedRate, cases: in
         "cases_measured": sum(case.measured for case in run.cases),
         "cases_not_measured_rate_limited": sum(case.not_measured_rate_limited for case in run.cases),
         "cases_not_measured_billing_stop": sum(case.billing_stop is not None for case in run.cases),
+        "cases_not_measured_local_error": sum(case.local_error is not None for case in run.cases),
+        "cases_not_measured_access_error": sum(case.access_error is not None for case in run.cases),
         "cases_not_run": cases - len(run.cases),
         "billing_stop": run.billing_stop,
+        "local_error": run.local_error,
+        "local_error_rule": LOCAL_ERROR_RULE,
+        "access_error": run.access_error,
+        "access_error_rule": ACCESS_ERROR_RULE,
         "passes": passes,
         "first_attempt_passes": sum(1 for case in run.cases if case.attempts and case.attempts[0].passed),
         "required_passes": needed,
@@ -295,6 +361,8 @@ def summarize(run: CandidateRun, gate: Gate, sustained: SustainedRate, cases: in
         "rate_limit_answers": sum(len(case.rate_limit_events) for case in run.cases),
         "rate_limit_wait_seconds": round(sum(case.rate_limit_wait_seconds for case in run.cases), 3),
         "sustained_requests_per_minute": None if run.rate is None else round(run.rate.sustained_rpm, 2),
+        "sustained_rate_ended_by": None if run.rate is None else run.rate.ended_by,
+        "sustained_rate_elapsed_seconds": None if run.rate is None else run.rate.elapsed_seconds,
         "sustained_rate_threshold_rpm": sustained.threshold_rpm,
         "sustained_rate_gate": rate_gate,
         "sustained_rate_met": rate_gate == "pass",
@@ -361,7 +429,8 @@ def result_document(
     spend: dict[str, Any],
     model_identity: dict[str, Any] | None,
 ) -> dict[str, Any]:
-    """One candidate's result. model_identity is what the Models API said of a Claude model, or None when not read."""
+    """One candidate's result. model_identity is what the provider's Models API said of the model (models.retrieve of
+    the Claude API, models.get of the Gemini API), with when it was read or why it was not, or None when not read."""
     probe = run.probe_phase
     return {
         "schema": RESULT_SCHEMA,

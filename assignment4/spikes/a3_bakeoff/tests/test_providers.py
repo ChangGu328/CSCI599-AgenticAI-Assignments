@@ -7,10 +7,12 @@ locally from httpx2 requests and responses that never travel. Every key is a sen
 anthropic client is built where the environment holds no ANTHROPIC_ variable but those a test sets.
 """
 
+import base64
 import contextlib
 import copy
 import errno
 import json
+import ssl
 import tempfile
 from collections.abc import Iterator
 from pathlib import Path
@@ -33,15 +35,20 @@ from ..keys import Redactor, Secret
 from ..localpaths import LOCAL_PATH
 from ..providers import (
     DETAIL_LIMIT,
+    GEMINI_RESERVED_FIELDS,
+    NO_USAGE,
+    AnswerLog,
     ClaudeClient,
     GeminiClient,
     Halt,
     ModelReply,
     ModelRequest,
     ProviderError,
+    RefusedEnvironmentError,
     ToolCall,
     Usage,
     build_client,
+    check_request_options,
     claude_billing_stop,
     claude_sdk_client,
     claude_strict_schema,
@@ -63,12 +70,13 @@ from .fakes import (
     OfflineTestCase,
     anthropic_environment,
     claude_message,
+    gemini_environment,
     gemini_response,
     json_answer,
     message_body,
     raw_answer,
     real_claude_sdk,
-    real_gemini_generate,
+    real_gemini_client,
     scripted_transport,
 )
 
@@ -104,6 +112,59 @@ GEMINI_QUOTA_ANSWER = {
         ],
     }
 }
+
+
+# The answer of the Gemini API to a key that is not valid (a 400 INVALID_ARGUMENT whose ErrorInfo names the key).
+GEMINI_KEY_INVALID_ANSWER = {
+    "error": {
+        "code": 400,
+        "message": "API key not valid. Please pass a valid API key.",
+        "status": "INVALID_ARGUMENT",
+        "details": [
+            {
+                "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+                "reason": "API_KEY_INVALID",
+                "domain": "googleapis.com",
+                "metadata": {"service": "generativelanguage.googleapis.com"},
+            },
+            {
+                "@type": "type.googleapis.com/google.rpc.LocalizedMessage",
+                "locale": "en-US",
+                "message": "API key not valid. Please pass a valid API key.",
+            },
+        ],
+    }
+}
+
+
+def google_error(code: int, status: str, message: str) -> dict[str, Any]:
+    """The JSON body of an error answer of the Gemini API, a google.rpc.Status under "error"."""
+    return {"error": {"code": code, "message": message, "status": status}}
+
+
+# Answers of the Gemini API that refuse the key, its permission or the model (the troubleshooting page's table).
+GEMINI_ACCESS_ANSWERS: tuple[tuple[str, int, dict[str, Any]], ...] = (
+    ("400 API_KEY_INVALID", 400, GEMINI_KEY_INVALID_ANSWER),
+    (
+        "401 UNAUTHENTICATED",
+        401,
+        google_error(401, "UNAUTHENTICATED", "Request had invalid authentication credentials."),
+    ),
+    ("403 PERMISSION_DENIED", 403, google_error(403, "PERMISSION_DENIED", "The caller does not have permission.")),
+    (
+        "404 NOT_FOUND",
+        404,
+        google_error(404, "NOT_FOUND", "models/gemini-test is not found for API version v1."),
+    ),
+    (
+        "400 FAILED_PRECONDITION",
+        400,
+        google_error(400, "FAILED_PRECONDITION", "User location is not supported for the API use."),
+    ),
+)
+# An opaque value for a continuation of a Gemini reply, built at run time (base64 of plain words).
+RESUME = base64.b64encode(b"resume-of-the-test").decode("ascii")
+GEMINI_OVERLOADED_ANSWER = google_error(503, "UNAVAILABLE", "The model is overloaded. Please try again later.")
 
 
 def claude_candidate(**changes: Any) -> ClaudeCandidate:
@@ -407,7 +468,15 @@ class ClaudeFailureTest(ProviderTestCase):
             ),
             (anthropic.InternalServerError("busy", response=answer(500), body=None), "server_error", 500, None, ()),
             (anthropic.BadRequestError("bad schema", response=answer(400), body=None), "client_error", 400, None, ()),
-            (anthropic.NotFoundError("no such model", response=answer(404), body=None), "client_error", 404, None, ()),
+            (anthropic.NotFoundError("no such model", response=answer(404), body=None), "access_error", 404, None, ()),
+            (anthropic.AuthenticationError("bad key", response=answer(401), body=None), "access_error", 401, None, ()),
+            (
+                anthropic.PermissionDeniedError("no access", response=answer(403), body=None),
+                "access_error",
+                403,
+                None,
+                (),
+            ),
             (anthropic.APITimeoutError(request=request), "timeout", None, None, ()),
             (anthropic.APIConnectionError(request=request), "transport_error", None, None, ()),
         ]
@@ -424,12 +493,46 @@ class ClaudeFailureTest(ProviderTestCase):
                 self.assertLessEqual(len(error.detail), DETAIL_LIMIT)
 
     def test_a_failure_that_names_a_local_file_is_recorded_without_its_place(self) -> None:
+        """A missing file is a local error (no answer arrived and the HTTP stack raised nothing): its path is placed."""
         bundle = Path.home() / "certificates" / "bundle.pem"
         failure = FileNotFoundError(errno.ENOENT, "No such file or directory", str(bundle))
         with self.assertRaises(ProviderError) as caught:
             ClaudeClient(FakeCreate(failure), claude_candidate(), self.redact).send(self.claude_request("R01"))
         expected = f"FileNotFoundError: [Errno {errno.ENOENT}] No such file or directory: '{LOCAL_PATH}'"
-        self.assertEqual((caught.exception.kind, caught.exception.detail), ("transport_error", expected))
+        self.assertEqual((caught.exception.kind, caught.exception.detail), ("local_error", expected))
+
+    def test_a_connection_error_is_a_transport_error_only_when_its_cause_is_one(self) -> None:
+        """The anthropic SDK wraps whatever escapes httpx2's send in APIConnectionError; its cause decides."""
+        request = httpx2.Request("POST", f"{CLAUDE_URL}/v1/messages")
+        closed = RuntimeError("Cannot send a request, as the client has been closed.")
+        causes: list[tuple[BaseException | None, str, str]] = [
+            (None, "transport_error", "APIConnectionError: Connection error."),
+            (httpx2.ConnectError("refused"), "transport_error", "APIConnectionError: Connection error."),
+            (httpx2.RemoteProtocolError("closed early"), "transport_error", "APIConnectionError: Connection error."),
+            (ConnectionResetError("reset"), "transport_error", "APIConnectionError: Connection error."),
+            (TimeoutError("slow"), "timeout", "APIConnectionError: Connection error."),
+            (closed, "local_error", f"RuntimeError: {closed}"),
+            (TypeError("a bad argument"), "local_error", "TypeError: a bad argument"),
+        ]
+        for cause, kind, detail in causes:
+            with self.subTest(cause=type(cause).__name__):
+                failure = anthropic.APIConnectionError(request=request)
+                failure.__cause__ = cause
+                with self.assertRaises(ProviderError) as caught:
+                    ClaudeClient(FakeCreate(failure), claude_candidate(), self.redact).send(self.claude_request("R01"))
+                self.assertEqual((caught.exception.kind, caught.exception.detail), (kind, detail))
+
+    def test_an_exception_raised_before_the_request_is_sent_is_a_local_error(self) -> None:
+        for failure in (TypeError("unexpected keyword"), ValueError("bad value"), RuntimeError("no client")):
+            with self.subTest(failure=type(failure).__name__):
+                with self.assertRaises(ProviderError) as caught:
+                    ClaudeClient(FakeCreate(failure), claude_candidate(), self.redact).send(self.claude_request("R01"))
+                self.assertEqual(caught.exception.kind, "local_error")
+        unreadable = anthropic.APIResponseValidationError(
+            response=httpx2.Response(200, request=httpx2.Request("POST", f"{CLAUDE_URL}/v1/messages")), body={}
+        )
+        reply = ClaudeClient(FakeCreate(unreadable), claude_candidate(), self.redact).send(self.claude_request("R01"))
+        self.assertTrue(reply.problems[0].startswith("the reply could not be read (APIResponseValidationError"))
 
     def test_the_sdk_sends_each_request_once_and_429_and_529_are_rate_limit_answers(self) -> None:
         answers = (
@@ -566,7 +669,7 @@ class ClaudeCredentialTest(ProviderTestCase):
 
     def test_custom_headers_in_the_environment_refuse_the_client(self) -> None:
         injected = {"ANTHROPIC_CUSTOM_HEADERS": f"X-Api-Key: {SENTINEL_HEADER}\nanthropic-beta: sentinel-beta"}
-        with anthropic_environment(injected), self.assertRaises(ConfigError) as caught:
+        with anthropic_environment(injected), self.assertRaises(RefusedEnvironmentError) as caught:
             claude_sdk_client(Secret(SENTINEL_ANTHROPIC), 60.0)
         self.assertIn("ANTHROPIC_CUSTOM_HEADERS is set", str(caught.exception))
         self.assertNotIn(SENTINEL_HEADER, str(caught.exception))
@@ -593,19 +696,24 @@ class ClaudeCredentialTest(ProviderTestCase):
             api_key=SENTINEL_ANTHROPIC, base_url=CLAUDE_URL, timeout=300.0, max_retries=0, http_client=None
         )
         self.assertIsInstance(client, ClaudeClient)
+        assert isinstance(client, ClaudeClient)
+        client.close()  # the client holds the SDK client itself and closes it
+        sdk.return_value.close.assert_called_once_with()
 
 
 class ClaudeBuildClientTest(ProviderTestCase):
     """build_client as the live run calls it: through claude_sdk_client, the harness's own builder, whose SDK client
     runs over scripted_transport (a test double of the network)."""
 
-    def through_transport(self, seen: list[httpx2.Request], *answers: Answer) -> contextlib.AbstractContextManager[Any]:
+    def through_transport(
+        self, seen: list[httpx2.Request], *scripted: Answer
+    ) -> contextlib.AbstractContextManager[Any]:
         """Patch the builder that build_client calls, so that the real one builds its client over scripted_transport."""
         real = providers.claude_sdk_client
 
-        def build(key: Secret, timeout_seconds: float, *, http_client: httpx2.Client | None = None) -> Any:
-            transport = scripted_transport(*answers, seen=seen)
-            return real(key, timeout_seconds, http_client=httpx2.Client(transport=transport))
+        def build(key: Secret, timeout_seconds: float, *, answers: providers.AnswerLog | None = None, **_: Any) -> Any:
+            transport = scripted_transport(*scripted, seen=seen)
+            return real(key, timeout_seconds, http_client=httpx2.Client(transport=transport), answers=answers)
 
         return mock.patch.object(providers, "claude_sdk_client", side_effect=build)
 
@@ -648,7 +756,7 @@ class ClaudeBuildClientTest(ProviderTestCase):
 
     def test_custom_headers_in_the_environment_make_build_client_refuse_the_claude_client(self) -> None:
         injected = {"ANTHROPIC_CUSTOM_HEADERS": f"X-Api-Key: {SENTINEL_HEADER}\nanthropic-beta: sentinel-beta"}
-        with anthropic_environment(injected), self.assertRaises(ConfigError) as caught:
+        with anthropic_environment(injected), self.assertRaises(RefusedEnvironmentError) as caught:
             build_client(claude_candidate(), Secret(SENTINEL_ANTHROPIC), 300.0, self.redact)
         self.assertIn("ANTHROPIC_CUSTOM_HEADERS is set", str(caught.exception))
         self.assertNotIn(SENTINEL_HEADER, str(caught.exception))
@@ -771,7 +879,7 @@ class ClaudeModelIdentityTest(ProviderTestCase):
         client = ClaudeClient(sdk.messages.create, claude_candidate(), self.redact, sdk.models.retrieve)
         with self.assertRaises(ProviderError) as caught:
             client.model_identity()
-        self.assertEqual((caught.exception.kind, caught.exception.status), ("client_error", 404))
+        self.assertEqual((caught.exception.kind, caught.exception.status), ("access_error", 404))
         with self.assertRaises(ProviderError):
             ClaudeClient(FakeCreate(), claude_candidate(), self.redact).model_identity()
         odd = ClaudeClient(FakeCreate(), claude_candidate(), self.redact, lambda model: {"id": model})
@@ -879,7 +987,11 @@ class GeminiClientTest(ProviderTestCase):
             ),
             (httpx2.ReadTimeout("timed out"), "timeout"),
             (httpx.ReadTimeout("timed out"), "timeout"),
-            (ValueError("unreadable reply"), "transport_error"),
+            (httpx2.ConnectError("refused"), "transport_error"),
+            (httpx.RemoteProtocolError("closed early"), "transport_error"),
+            # Without an AnswerLog (a test double of the call) only the SDK's own reading errors are answers.
+            (ValueError(f"a value near {SENTINEL_GEMINI}"), "local_error"),
+            (RuntimeError("Cannot send a request, as the client has been closed."), "local_error"),
         ]
         for failure, kind in failures:
             with self.subTest(kind):
@@ -903,7 +1015,7 @@ class GeminiClientTest(ProviderTestCase):
         )
 
     def send(self, *answers: Any) -> ModelReply:
-        client = GeminiClient(real_gemini_generate(*answers), gemini_candidate(), self.redact)
+        client = real_gemini_client(*answers, candidate=gemini_candidate(), redact=self.redact)
         return client.send(build_request(self.case_file, self.case_file.case("R03")))
 
     def test_a_rate_limit_answer_carries_its_retry_delay_and_the_quota_it_names(self) -> None:
@@ -916,7 +1028,8 @@ class GeminiClientTest(ProviderTestCase):
             self.assertNotIn(SENTINEL_GEMINI, failure.detail)
 
     def test_a_function_call_without_a_name_is_a_problem(self) -> None:
-        body = {"candidates": [{"content": {"role": "model", "parts": [{"functionCall": {"args": {"a": 1}}}]}}]}
+        parts = [{"functionCall": {"args": {"a": 1}}}]
+        body = {"candidates": [{"content": {"role": "model", "parts": parts}, "finishReason": "STOP"}]}
         reply = self.send(json_answer(body))
         self.assertEqual(reply.problems, ("function call 1 has no name",))
         self.assertEqual(reply.tool_calls, (ToolCall("", '{"a": 1}'),))
@@ -937,10 +1050,218 @@ class GeminiClientTest(ProviderTestCase):
                 self.assertNotIn(SENTINEL_GEMINI, reply.problems[0])
 
     def test_the_gemini_client_is_built_for_the_gemini_api_without_retries(self) -> None:
-        with mock.patch("google.genai.Client") as sdk:
+        with gemini_environment(), mock.patch("google.genai.Client") as sdk:
             client = build_client(gemini_candidate(), Secret(SENTINEL_GEMINI), 60.0, self.redact)
         options = sdk.call_args.kwargs["http_options"]
         self.assertEqual(sdk.call_args.kwargs["api_key"], SENTINEL_GEMINI)
         self.assertIs(sdk.call_args.kwargs["vertexai"], False)
         self.assertEqual((options.timeout, options.retry_options), (60000, None))
+        self.assertEqual((options.base_url, options.api_version), ("https://generativelanguage.googleapis.com/", "v1"))
+        debug = sdk.call_args.kwargs["debug_config"]
+        self.assertEqual((debug.client_mode, debug.replays_directory, debug.replay_id), (None, None, None))
+        for arguments in (options.client_args, options.async_client_args):
+            self.assertIs(arguments["trust_env"], False)
+            self.assertIs(arguments["follow_redirects"], False)  # the key never follows a redirect to another host
+            self.assertIsInstance(arguments["verify"], ssl.SSLContext)
+        self.assertNotIn("transport", options.client_args)  # only tests put a transport under the client
         self.assertIsInstance(client, GeminiClient)
+
+    def test_automatic_continuation_is_off_and_no_candidate_may_turn_it_on(self) -> None:
+        """google-genai 3.3.0 follows a CONTINUATION stop with requests of its own unless the config turns it off."""
+        generate = FakeGenerate(gemini_response(function_calls=[("search_contracts", {})]))
+        GeminiClient(generate, gemini_candidate(), self.redact).send(
+            build_request(self.case_file, self.case_file.case("R05"))
+        )
+        self.assertIs(generate.calls[0]["config"].automatic_continuation, False)
+        with self.assertRaisesRegex(ConfigError, "automatic_continuation"):
+            GeminiClient(
+                FakeGenerate(), gemini_candidate(request_options={"automatic_continuation": True}), self.redact
+            )
+
+
+class GeminiAnswerTest(ProviderTestCase):
+    """How the Gemini client reads the answers that the real SDK parses from canned HTTP bodies."""
+
+    def send(self, *answers: Answer, seen: list[httpx2.Request] | None = None) -> ModelReply:
+        client = real_gemini_client(*answers, candidate=gemini_candidate(), redact=self.redact, seen=seen)
+        return client.send(build_request(self.case_file, self.case_file.case("R03")))
+
+    def test_an_answer_that_refuses_the_key_its_permission_or_the_model_is_an_access_error(self) -> None:
+        for label, status, body in GEMINI_ACCESS_ANSWERS:
+            with self.subTest(label), self.assertRaises(ProviderError) as caught:
+                self.send(json_answer(body, status))
+            self.assertEqual((caught.exception.kind, caught.exception.status), ("access_error", status))
+        invalid = google_error(400, "INVALID_ARGUMENT", "Invalid JSON payload received.")
+        with self.assertRaises(ProviderError) as caught:  # a request refused for its content stays a client error
+            self.send(json_answer(invalid, 400))
+        self.assertEqual((caught.exception.kind, caught.exception.status), ("client_error", 400))
+
+    def test_a_redirect_is_an_access_error_on_either_route(self) -> None:
+        """Neither API is documented to redirect, and a 3xx did not reach the model: the Gemini client stops at it
+        (it never follows one), and a Claude 3xx that reaches the SDK, one without a Location, is read alike."""
+        seen: list[httpx2.Request] = []
+        with self.assertRaises(ProviderError) as caught:
+            self.send(lambda: httpx2.Response(302, headers={"location": "https://elsewhere.invalid/"}), seen=seen)
+        self.assertEqual((caught.exception.kind, caught.exception.status, len(seen)), ("access_error", 302, 1))
+        claude = ClaudeClient.from_sdk(real_claude_sdk(lambda: httpx2.Response(303)), claude_candidate(), self.redact)
+        with self.assertRaises(ProviderError) as refused:
+            claude.send(self.claude_request("S01"))
+        self.assertEqual((refused.exception.kind, refused.exception.status), ("access_error", 303))
+        claude.close()
+
+    def test_a_503_unavailable_is_a_rate_limit_answer_as_the_claude_apis_529_is(self) -> None:
+        for headers, wait in ((None, None), ({"retry-after": "9"}, 9.0)):
+            with self.subTest(headers=headers), self.assertRaises(ProviderError) as caught:
+                self.send(json_answer(GEMINI_OVERLOADED_ANSWER, 503, headers))
+            failure = caught.exception
+            self.assertEqual((failure.kind, failure.status, failure.retry_after_seconds), ("rate_limited", 503, wait))
+        internal = google_error(500, "INTERNAL", "An internal error has occurred.")
+        with self.assertRaises(ProviderError) as caught:
+            self.send(json_answer(internal, 500))
+        self.assertEqual(caught.exception.kind, "server_error")
+
+    def test_only_a_reply_that_finished_its_turn_is_read(self) -> None:
+        """The Gemini route halts as the Claude route does: a complete function call that came with MAX_TOKENS or
+        CONTINUATION, or with any other finish reason than STOP, fails its attempt unread; the usage still counts.
+
+        The CONTINUATION reply carries its continuation token in its candidate, where google-genai 3.3.0 reads it, and
+        a finished reply is scripted next: automatic continuation, were it on, would send a second request and
+        return a merged STOP reply whose call passes."""
+        call = [{"functionCall": {"name": "open_section", "args": VALID_TOOL_ARGUMENTS["open_section"]}}]
+        usage = {"promptTokenCount": 700, "candidatesTokenCount": 30, "thoughtsTokenCount": 20}
+        finished = {
+            "candidates": [{"finishReason": "STOP", "index": 0, "content": {"role": "model", "parts": call}}],
+            "usageMetadata": usage,
+        }
+        rows: tuple[tuple[str, list[dict[str, Any]] | None, str | None], ...] = (
+            ("STOP", call, None),
+            ("MAX_TOKENS", call, "max_tokens"),
+            ("CONTINUATION", call, "max_tokens"),
+            ("SAFETY", None, "unexpected_stop"),
+            ("TOO_MANY_TOOL_CALLS", call, "unexpected_stop"),
+            ("MALFORMED_FUNCTION_CALL", [], "unexpected_stop"),
+            ("OTHER", call, "unexpected_stop"),
+        )
+        for finish, parts, outcome in rows:
+            with self.subTest(finish=finish):
+                candidate: dict[str, Any] = {"finishReason": finish, "index": 0}
+                if parts is not None:
+                    candidate["content"] = {"role": "model", "parts": parts}
+                if finish == "CONTINUATION":
+                    candidate["continuationToken"] = RESUME
+                body: dict[str, Any] = {"candidates": [candidate], "usageMetadata": usage}
+                seen: list[httpx2.Request] = []
+                reply = self.send(json_answer(body), json_answer(finished), seen=seen)
+                self.assertEqual(len(seen), 1)  # no automatic continuation follows a CONTINUATION stop
+                self.assertEqual((reply.finish_reason, reply.usage, reply.problems), (finish, Usage(700, 50, 20), ()))
+                verdict = Grader().grade(self.case_file.case("R03"), reply)
+                if outcome is None:
+                    self.assertEqual((reply.tool_calls[0].name, verdict.outcome), ("open_section", "valid"))
+                    continue
+                assert reply.halt is not None
+                self.assertEqual((reply.halt.outcome, reply.tool_calls, reply.text), (outcome, (), None))
+                self.assertIn(f"finish reason {finish}", reply.halt.reason)
+                self.assertEqual((verdict.passed, verdict.outcome), (False, outcome))
+
+    def test_a_blocked_prompt_halts_and_a_reply_without_a_finish_reason_or_a_candidate_is_malformed(self) -> None:
+        blocked = {"promptFeedback": {"blockReason": "PROHIBITED_CONTENT"}, "usageMetadata": {"promptTokenCount": 9}}
+        reply = self.send(json_answer(blocked))
+        assert reply.halt is not None
+        self.assertEqual(
+            (reply.halt.outcome, reply.finish_reason), ("unexpected_stop", "PROMPT_BLOCKED_PROHIBITED_CONTENT")
+        )
+        self.assertIn("block reason PROHIBITED_CONTENT", reply.halt.reason)
+        call = [{"functionCall": {"name": "open_section", "args": VALID_TOOL_ARGUMENTS["open_section"]}}]
+        unfinished = {"candidates": [{"content": {"role": "model", "parts": call}}]}
+        reply = self.send(json_answer(unfinished))
+        assert reply.halt is not None
+        self.assertEqual(
+            (reply.problems, reply.halt.outcome, reply.tool_calls),
+            (("the reply holds no finish reason",), "unexpected_stop", ()),
+        )
+        self.assertEqual(Grader().grade(self.case_file.case("R03"), reply).outcome, "malformed_reply")
+        empty = self.send(json_answer({"usageMetadata": {"promptTokenCount": 9}}))
+        self.assertEqual((empty.problems, empty.halt), (("the reply holds no candidate",), None))
+
+    def test_request_options_may_not_undo_a_pin_break_the_bound_or_let_another_model_answer(self) -> None:
+        """A per-request http_options would override the pinned base URL, headers and retry options, a candidate_count
+        above 1 would break the worst-case bound, and so on for every field that GEMINI_RESERVED_FIELDS lists."""
+        values: dict[str, Any] = {
+            "http_options": {"base_url": "https://elsewhere.invalid/", "retry_options": {"attempts": 3}},
+            "should_return_http_response": True,
+            "candidate_count": 3,
+            "service_tier": "flex",
+            "cached_content": "cachedContents/sentinel",
+            "response_modalities": ["AUDIO"],
+            "speech_config": {"voice_config": {"prebuilt_voice_config": {"voice_name": "sentinel"}}},
+            "image_config": {"aspect_ratio": "1:1"},
+            "routing_config": {"auto_mode": {}},
+            "model_selection_config": {"feature_selection_preference": "PRIORITIZE_QUALITY"},
+            "continuation_token": RESUME,
+            "generation_output_config": {},
+        }
+        self.assertLessEqual(set(values), GEMINI_RESERVED_FIELDS)
+        for name, value in values.items():
+            candidate = gemini_candidate(request_options={name: value})
+            with self.subTest(name), self.assertRaisesRegex(ConfigError, f"fields the harness controls: {name}"):
+                check_request_options(candidate)
+            with self.subTest(name), self.assertRaises(ConfigError):
+                GeminiClient(FakeGenerate(), candidate, self.redact)
+        self.assertLessEqual(GEMINI_RESERVED_FIELDS, set(genai_types.GenerateContentConfig.model_fields))
+
+
+class ClaudeAnswerLogTest(ProviderTestCase):
+    """The AnswerLog of the Claude route: an exception that the SDK lets escape raw after an answer arrived is an
+    unreadable reply, charged at its bound; one raised before any answer is a local error."""
+
+    def client(self, answer: Answer, seen: list[httpx2.Request], log: AnswerLog | None) -> ClaudeClient:
+        transport = scripted_transport(answer, seen=seen)
+        with anthropic_environment():
+            sdk = claude_sdk_client(
+                Secret(SENTINEL_ANTHROPIC), 60.0, http_client=httpx2.Client(transport=transport), answers=log
+            )
+        return ClaudeClient.from_sdk(sdk, claude_candidate(), self.redact, log)
+
+    def test_a_body_that_arrived_but_cannot_be_parsed_is_an_unreadable_reply(self) -> None:
+        bodies = {
+            "UnicodeDecodeError": b'{"id": "msg_\xff", "type": "message", "content": []}',
+            "RecursionError": b"[" * 100_000 + b"]" * 100_000,
+        }
+        for error, body in bodies.items():
+            with self.subTest(error):
+                seen: list[httpx2.Request] = []
+                client = self.client(raw_answer(body, "application/json"), seen, AnswerLog())
+                reply = client.send(self.claude_request("S01"))
+                self.assertTrue(reply.problems[0].startswith(f"the reply could not be read ({error}"), reply.problems)
+                self.assertEqual((reply.usage, len(seen)), (NO_USAGE, 1))  # answered once, charged at the bound
+                self.assertEqual(Grader().grade(self.case_file.case("S01"), reply).outcome, "malformed_reply")
+                with self.assertRaises(ProviderError) as caught:
+                    client.model_identity()
+                self.assertEqual(caught.exception.kind, "client_error")
+                self.assertIn("the Models API answer could not be read", caught.exception.detail)
+                # A control: without the AnswerLog the same exception would pass for a local error, never charged.
+                bare = self.client(raw_answer(body, "application/json"), [], None)
+                with self.assertRaises(ProviderError) as unread:
+                    bare.send(self.claude_request("S01"))
+                self.assertEqual(unread.exception.kind, "local_error")
+
+    def test_the_log_is_a_response_hook_of_the_sdks_own_client_and_changes_nothing_that_is_sent(self) -> None:
+        log = AnswerLog()
+        with anthropic_environment():
+            sdk = claude_sdk_client(Secret(SENTINEL_ANTHROPIC), 60.0, answers=log)
+            plain = claude_sdk_client(Secret(SENTINEL_ANTHROPIC), 60.0)
+        self.assertEqual(type(sdk._client), type(plain._client))  # the SDK built its own client, as without the log
+        self.assertEqual(sdk._client.event_hooks, {"request": [], "response": [log.note]})
+        self.assertEqual(plain._client.event_hooks, {"request": [], "response": []})
+        sdk.close()
+        plain.close()
+        seen: list[httpx2.Request] = []
+        client = self.client(json_answer(message_body(text="{}")), seen, log)
+        self.assertEqual(client.send(self.claude_request("S01")).text, "{}")
+        self.assertEqual(log.count(), 1)
+        control: list[httpx2.Request] = []
+        self.client(json_answer(message_body(text="{}")), control, None).send(self.claude_request("S01"))
+        self.assertEqual(
+            (seen[0].url, seen[0].content, sorted(seen[0].headers.items())),
+            (control[0].url, control[0].content, sorted(control[0].headers.items())),
+        )

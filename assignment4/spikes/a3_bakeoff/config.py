@@ -22,6 +22,11 @@ DEFAULT_CONFIG_PATH = PACKAGE_DIRECTORY / "bakeoff.json"
 ROUTES: dict[str, int] = {"gemini_api": 3, "claude_api": 4}
 # Where a Claude candidate's key may go. The SDK would otherwise take ANTHROPIC_BASE_URL from the environment.
 CLAUDE_API_BASE_URL = "https://api.anthropic.com"
+# Where a Gemini candidate's key may go, and the API version of its paths: the defaults of google-genai 3.3.0 for the
+# Gemini API, passed explicitly because the SDK would otherwise take GOOGLE_GEMINI_BASE_URL and
+# GOOGLE_GENAI_API_VERSION from the environment.
+GEMINI_API_BASE_URL = "https://generativelanguage.googleapis.com/"
+GEMINI_API_VERSION = "v1"
 Provider = Literal["gemini_api", "claude_api"]
 Effort = Literal["low", "medium", "high", "xhigh", "max"]
 
@@ -101,8 +106,12 @@ class SustainedRate(Strict):
 
     Every probe request asks for at most max_output_tokens, so that a measurement of throughput
     costs little; settings_source says why the window, the workers, the request bound, the output
-    bound and the probe case are what they are. Only replies that finish inside the window count, so
-    concurrency workers whose replies each take L seconds complete concurrency x floor(window / L).
+    bound and the probe case are what they are. The measurement ends when its window of window_seconds
+    ends or when its request budget of max_requests is used up, whichever comes first. Only replies that
+    finish inside the window count, so concurrency workers whose replies each take L seconds complete
+    min(max_requests, concurrency x floor(window_seconds / L)) replies, and the rate, per minute of the
+    whole window, can never pass max_requests per window: 40 usable replies, 20 per minute, with the
+    shipped settings (10 workers, at most 40 requests, 120 seconds), however early the budget runs out.
     """
 
     threshold_rpm: float = Field(gt=0)

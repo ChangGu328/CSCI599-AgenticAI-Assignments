@@ -5,9 +5,10 @@ Python cleanup (SIGKILL, power loss, an interpreter crash) or a result write tha
 that gap, and it decides which run writes a candidate's result. The command line creates it in the output
 directory with exclusive create (O_CREAT | O_EXCL): right before the candidate's first paid request (after its
 client is built and its admission is final), or right before it writes the result of a candidate that sends no
-paid request (one whose client cannot be built, or whose Models API lookup met a billing stop). Only the run that
-created a candidate's marker writes that candidate's result, so two runs into one directory never both record one
-candidate, and no run takes a result that another run wrote for its own. Once the marker's file exists, nothing
+paid request (one whose client cannot be built for a reason other than a refused environment variable, or whose
+Models API lookup met a billing stop). Only the run that created a candidate's marker writes that candidate's
+result, so two runs into one directory never both record one candidate, and no run takes a result that another
+run wrote for its own. Once the marker's file exists, nothing
 removes it, except an interrupt, an exit request or a failure other than an OSError during its write, after which
 the run writes nothing for that candidate. A later run refuses a candidate that has a marker but no result file,
 because an earlier run of it may have spent money that no result file records, and counts that candidate at its

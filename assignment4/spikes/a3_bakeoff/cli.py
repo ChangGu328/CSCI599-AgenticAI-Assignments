@@ -14,17 +14,25 @@ schemas and harness source. It runs the candidates chosen with --candidate, or a
 refuses (as a usage error) a candidate that the preregistration does not list; a listed candidate
 that the preregistration did not admit is refused too. One preregistration serves several runs into
 the same directory, so candidates can be run a few at a time. It reads only the keys of the selected
-candidates (ANTHROPIC_API_KEY, GEMINI_API_KEY), reads each Claude model's identity from the Models
-API once, runs the case phase of every admitted candidate before any sustained-rate measurement,
-pauses between two phases in a row that use the same key, and writes DIR/<candidate id>.json for
-every candidate it runs. A result file is never overwritten.
+candidates (ANTHROPIC_API_KEY, GEMINI_API_KEY), reads each model's identity from its provider's free
+Models API once (models.retrieve of the Claude API, models.get of the Gemini API), runs the case phase
+of every admitted candidate before any sustained-rate measurement, pauses between two phases in a row
+that use the same key, and writes DIR/<candidate id>.json for every candidate it runs. A result file is
+never overwritten. Each candidate's client, built once, serves its case phase and its measurement and is
+closed when the candidate is done (its result written, or it could not start), and, whatever stops the
+run, every client still open is closed before run_schedule reads the exit status. A local error (a failure
+of the client before any answer arrived, such as a closed client) or an access error (an answer that refuses
+the key, its permission or the model, or a redirect) ends that candidate's phase with status error, costs
+nothing, and the run goes on with the other candidates. A Models API lookup that meets an access error, a
+transport error or a timeout refuses its candidate before its marker: no paid request, no marker and no result.
 
 A candidate runs at most once into DIR. Right before its first paid request the run creates its
 marker, DIR/.<candidate id>.started, with exclusive create (markers.py); once the marker's file
 exists, nothing removes it, except a stop during its own write, after which the run writes nothing
 for the candidate. The run also creates the marker right before it writes the result of a candidate
-that sends no paid request (one whose client cannot be built, or whose Models API lookup met a
-billing stop), because only the run that holds a candidate's marker writes that candidate's result.
+that sends no paid request (one whose client cannot be built for a reason other than a refused
+environment variable, or whose Models API lookup met a billing stop), because only the run that
+holds a candidate's marker writes that candidate's result.
 Once the run holds a candidate's marker, it registers the candidate before anything else can stop
 the run, so that every stop that runs Python cleanup writes that candidate's result, with what it
 measured (possibly no case and no cost); only a stop that runs no Python cleanup, or a result write
@@ -48,58 +56,60 @@ preregistered worst case of every candidate that has a marker but no result, who
 Prior spend is given by route (claude_api, gemini_api), counted against that route's approval and
 the cap, or as other, counted against the cap only.
 
-A candidate whose client cannot be built is recorded as an error, in a result file of its own with
-the reason, and the run goes on with the other candidates. A billing stop (a Claude API answer that
-the account cannot pay for any further request) stops the whole run at once: no further case, no
-sustained-rate measurement and no other candidate. In a case phase or a Models API lookup it is decided
-as soon as its answer ends the wait for it, before anything about it is printed: the lines that report it
-are printed with the stop's lines before the final writes, so that a print that fails cannot turn the
-billing stop into another stop, and a stop signal that comes after that only sets the exit status.
-While the candidates run, SIGTERM and SIGHUP
-stop the run as SIGINT (Ctrl-C) does (StopSignals). The first stop signal raises an interrupt that
-names it, but only where that is safe: at once inside a wait (a request, a rate-limit wait, the pause
-after a failure without an answer, the pause between two phases on the same key, the measurement's
-submissions and its wait for its workers, building a client, a Models API lookup), and otherwise,
-pending until then, at the next wait or at the next checkpoint: the checkpoint before every attempt
-(before the attempt reserves or sends anything), the one at the start of each candidate and the one
-at the start of each sustained-rate measurement. So no bookkeeping between two waits is cut short.
-Whatever breaks a phase or reaches run_schedule while a stop signal is pending, a failure (a print
-that a closed terminal or a dead pipe fails, or any other exception raised between two waits), an
-exit request or another interrupt, is recorded as that signal's interrupt, by run_schedule and by
-the phases (Runtime.pending_signal, which StopSignals.take_pending answers): every result that the
-stop cut short reads interrupted with the signal named, as after a signal raised inside a wait, the
-run exits with 128 plus the signal's number, and an exit request among them is still raised again
-once the results are written. A failure that came before the signal keeps its own record, also when
-the signal comes while a measurement that the failure broke waits for its requests in flight, and so
-does a failure that the run handles where it happens (a marker that cannot be written whole, a
-client that cannot be built, a Models API lookup that fails); the pending signal then stops the run
-at the next checkpoint, if one follows, and decides the exit status. Every later stop signal,
-of any of the three, is held back until the run ends, so that a signal that arrives twice (under uv
-run, a signal to the job's process group reaches the Python process directly and again as uv
-forwards it) stops the run once. Whatever stops a run, a billing stop, an interrupt, any other
-exception or an exit request (SystemExit), the result of every candidate whose case phase ran is
-written, with what it measured and, when the stop kept its sustained-rate measurement from running,
-the reason. The stop is decided before anything more is printed, so an output stream that fails once
-the run stopped (a closed terminal answers every write with an error) changes neither the statuses
-nor the exit status, and by the rule above neither does one that fails while the signal is still
-pending. Each line and notice printed before the final writes, and each of these writes, is tried on its
-own: a line that cannot be printed is dropped, a result that cannot be written is reported with the cost
-it committed, and neither that nor a second signal or an exit request during the prints or the writes
-keeps the other results from being written. The previous signal handlers come back when the
-run returns. A recorded reason names a file by its path relative to the output directory and any
-other local path as [local path].
+A candidate whose client cannot be built is recorded as an error, in a result file of its own with the
+reason, and the run goes on with the other candidates; when an environment variable that the harness
+refuses kept it from being built (providers.RefusedEnvironmentError), it is refused instead, before its
+marker and with no result, so that it can run into the same directory once the variable is unset. A
+billing stop (a Claude API answer that the account cannot pay for any further request) stops the whole
+run at once: no further case, no sustained-rate measurement and no other candidate. In a case phase or a
+Models API lookup it is decided as soon as its answer ends the wait for it, before anything about it is
+printed: the lines that report it are printed with the stop's lines before the final writes, so that a
+print that fails cannot turn the billing stop into another stop, and a stop signal that comes after that
+only sets the exit status. While the candidates run, SIGTERM and SIGHUP stop the run as SIGINT (Ctrl-C)
+does (StopSignals). The first stop signal raises an interrupt that names it, but only where that is
+safe: at once inside a wait (a request, a rate-limit wait, the pause after a failure without an answer,
+the pause between two phases on the same key, the measurement's submissions and its wait for its
+workers, building a client, a Models API lookup), and otherwise, pending until then, at the next wait or
+at the next checkpoint: the checkpoint before every attempt (before the attempt reserves or sends
+anything), the one at the start of each candidate and the one at the start of each sustained-rate
+measurement. So no bookkeeping between two waits is cut short. Whatever breaks a phase or reaches
+run_schedule while a stop signal is pending, a failure (a print that a closed terminal or a dead pipe
+fails, or any other exception raised between two waits), an exit request or another interrupt, is
+recorded as that signal's interrupt, by run_schedule and by the phases (Runtime.pending_signal, which
+StopSignals.take_pending answers): every result that the stop cut short reads interrupted with the
+signal named, as after a signal raised inside a wait, the run exits with 128 plus the signal's number,
+and an exit request among them is still raised again once the results are written. A failure that came
+before the signal keeps its own record, also when the signal comes while a measurement that the failure
+broke waits for its requests in flight, and so does a failure that the run handles where it happens (a
+marker that cannot be written whole, a client that cannot be built, a Models API lookup that fails); the
+pending signal then stops the run at the next checkpoint, if one follows, and decides the exit status.
+Every later stop signal, of any of the three, is held back until the run ends, so that a signal that
+arrives twice (under uv run, a signal to the job's process group reaches the Python process directly and
+again as uv forwards it) stops the run once. Whatever stops a run, a billing stop, an interrupt, any
+other exception or an exit request (SystemExit), the result of every candidate whose case phase ran is
+written, with what it measured and, when the stop kept its sustained-rate measurement from running, the
+reason. The stop is decided before anything more is printed, so an output stream that fails once the run
+stopped (a closed terminal answers every write with an error) changes neither the statuses nor the exit
+status, and by the rule above neither does one that fails while the signal is still pending. Each line
+and notice printed before the final writes, and each of these writes, is tried on its own: a line that
+cannot be printed is dropped, a result that cannot be written is reported with the cost it committed,
+and neither that nor a second signal or an exit request during the prints or the writes keeps the other
+results from being written. The previous signal handlers come back when the run returns. A recorded
+reason names a file by its path relative to the output directory and any other local path as [local
+path].
 
-Exit status: 0 when every selected candidate ran to completion; 1 when the run degraded (a candidate
-was skipped for a missing key or an existing result, refused for its price, its projected cost, its
-preregistration, a marker without a result or a marker that another run holds or that cannot be
-created, recorded as an error because its client could not be built or its marker could not be
-written whole, or stopped early, also by a billing stop or an unexpected error); 2 for a usage or
-configuration error; 128 plus the signal's number after a signal (130 after SIGINT, 143 after
-SIGTERM, 129 after SIGHUP), also one held back during the final writes, one that came as the last
-phase ended and one that was pending when a failure arrived. An exit requested from inside the run
-goes on once the results are written. python -m spikes.a3_bakeoff runs process_main, which releases
-the standard streams before the interpreter exits, so that output which can no longer be written is
-dropped instead of turning the exit status into 120.
+Exit status: 0 when every selected candidate ran to completion; 1 when the run degraded (a candidate was
+skipped for a missing key or an existing result, refused for its price, its projected cost, its
+preregistration, a marker without a result, a marker that another run holds or that cannot be created, a
+Models API lookup that met an access error, a transport error or a timeout, or an environment variable
+that the harness refuses, recorded as an error because its client could not be built or its marker could
+not be written whole, or stopped early, also by a billing stop or an
+unexpected error); 2 for a usage or configuration error; 128 plus the signal's number after a signal
+(130 after SIGINT, 143 after SIGTERM, 129 after SIGHUP), also one held back during the final writes, one
+that came as the last phase ended and one that was pending when a failure arrived. An exit requested
+from inside the run goes on once the results are written. python -m spikes.a3_bakeoff runs process_main,
+which releases the standard streams before the interpreter exits, so that output which can no longer be
+written is dropped instead of turning the exit status into 120.
 """
 
 import argparse
@@ -146,7 +156,16 @@ from .harness import (
 )
 from .keys import FoundKey, Redactor, load_keys
 from .markers import IncompleteMarkerError, create_marker, has_marker, marker_path, marker_text
-from .providers import DETAIL_LIMIT, ClientFactory, ModelClient, ProviderError, build_client, check_request_options
+from .providers import (
+    DETAIL_LIMIT,
+    ClientFactory,
+    ModelClient,
+    ProviderError,
+    RefusedEnvironmentError,
+    build_client,
+    check_request_options,
+    close_client,
+)
 from .results import (
     OTHER_SPEND,
     PREREGISTRATION_NAME,
@@ -175,6 +194,8 @@ STOP_SIGNALS: tuple[int, ...] = tuple(
 )
 # Part of the reason recorded in each result whose sustained-rate measurement a stopped run kept from running.
 CUT_SHORT = "before this candidate's sustained-rate measurement ran"
+# The failure kinds of a Models API lookup that refuse its candidate before its marker (look_up_identity).
+LOOKUP_REFUSALS = frozenset({"access_error", "transport_error", "timeout"})
 Say = Callable[[str], None]
 SignalHandler = Callable[[int, FrameType | None], object]
 
@@ -576,8 +597,8 @@ class Entry:
     session is None for a candidate recorded without a case phase because its client could not be built or its
     marker could not be written whole (record_unstarted): it sent nothing and committed nothing. write_started turns
     True right before this entry's result is first written (finish), so that a file found at the result's path later
-    can be told from one that this entry wrote. model_identity is what the Models API said of a Claude model before
-    its cases ran, or None when not read.
+    can be told from one that this entry wrote. model_identity is what the provider's Models API said of the model
+    before its cases ran, or None when not read.
     """
 
     candidate: Candidate
@@ -600,11 +621,13 @@ class Entry:
 
 @dataclass
 class Progress:
-    """How far a run got: the step it was taking, every entry it registered and whether it degraded."""
+    """How far a run got: the step it was taking, every entry it registered, whether it degraded, and every client it
+    built, which run_schedule closes before it returns, whatever stopped the run."""
 
     step: str = "starting the run"
     entries: list[Entry] = field(default_factory=list)
     degraded: bool = False
+    clients: list[ModelClient] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -660,14 +683,15 @@ class Claim:
 
 @dataclass(frozen=True)
 class Unstarted:
-    """A candidate that its marker kept from starting: no paid request was sent and nothing reserved for it.
+    """A candidate that its marker or its Models API lookup kept from starting: no paid request was sent and nothing
+    reserved for it.
 
     record is True when this run holds the marker but could not write it whole: the candidate is then recorded
     as an error with no cost, as one whose client could not be built is. Otherwise another run holds the
-    marker or it could not be created, and this run writes no result for the candidate. billing_stop is the
-    reason when a billing stop answered the candidate's Models API lookup, which still stops the whole run,
-    and report the line that reports that lookup, which stop_run prints with the stop's lines.
-    model_identity is what the Models API said before, or None.
+    marker, it could not be created, or the lookup refused the candidate before its marker (Lookup.refusal), and
+    this run writes no result for the candidate. billing_stop is the reason when a billing stop answered the
+    candidate's Models API lookup, which still stops the whole run, and report the line that reports that lookup,
+    which stop_run prints with the stop's lines. model_identity is what the Models API said before, or None.
     """
 
     reason: str
@@ -683,12 +707,15 @@ class Lookup:
 
     identity is what the result records of it, None for a client without a Models API. billing_stop is the reason
     when a billing stop answered the lookup: the stop is then decided before anything about it is printed, and
-    report holds the line that reports the failed lookup, which the caller prints with the stop's lines.
+    report holds the line that reports the failed lookup, which the caller prints with the stop's lines. refusal
+    says why the candidate is refused when the lookup met an access error, a transport error or a timeout
+    (LOOKUP_REFUSALS): no paid request, no marker and no result.
     """
 
     identity: dict[str, Any] | None
     billing_stop: str | None = None
     report: tuple[str, ...] = ()
+    refusal: str | None = None
 
 
 class KeyPacer:
@@ -784,11 +811,13 @@ def run_schedule(context: RunContext, selected: Sequence[Candidate]) -> int:
     attempt, at the start of each candidate and at the start of each measurement), and every later one
     is held back until the run returns, also while the stop is decided and during the final writes. The
     previous handlers come back when it returns. Whatever stops the run, the result of every registered
-    entry is written (stop_run). After a signal the run exits with 128 plus its number: 130 after
-    SIGINT, 143 after SIGTERM, 129 after SIGHUP, also when the signal came as the last phase ended and so
-    stopped nothing. Whatever reaches this function while a stop signal is pending, a failure (a print
-    that a closed terminal or a dead pipe failed), an exit request or another interrupt, is recorded as
-    that signal's interrupt (stopped_by). A billing stop, and any other exception, is reported, recorded
+    entry is written (stop_run), and then every client the run built is closed, in one place, whatever
+    stopped the run or escaped, before the exit status is read (close_clients, exit_status). After a
+    signal the run exits with 128 plus its number: 130 after SIGINT, 143 after SIGTERM, 129 after
+    SIGHUP, also when the signal came as the last phase ended and so stopped nothing. Whatever reaches
+    this function while a stop signal is pending, a failure (a print that a closed terminal or a dead
+    pipe failed), an exit request or another interrupt, is recorded as that signal's interrupt
+    (stopped_by). A billing stop, and any other exception, is reported, recorded
     as the reason in each result whose measurement it kept from running, and the run exits 1, or 128
     plus the number of the first signal that came and was not raised; an exit requested from inside the
     run (SystemExit) is recorded the same way, or as the interrupt of a signal that was pending, and
@@ -797,15 +826,49 @@ def run_schedule(context: RunContext, selected: Sequence[Candidate]) -> int:
     progress = Progress()
     with signals_handled(context.signals):
         try:
-            stop = run_phases(context, selected, progress)
-        except BaseException as failure:  # recorded as the reason; an exit request is honoured after the writes
-            stop = stopped_by(context, progress.step, failure)
-        if stop is None:
-            arrived = context.signals.unraised()  # a signal that came as the last phase ended
-            if arrived:
-                return EXIT_SIGNAL_BASE + arrived[0]
-            return EXIT_DEGRADED if progress.degraded else EXIT_OK
-        return stop_run(context, progress.entries, stop)
+            try:
+                stop = run_phases(context, selected, progress)
+            except BaseException as failure:  # recorded as the reason; an exit request is honoured after the writes
+                stop = stopped_by(context, progress.step, failure)
+            noted = [] if stop is None else stop_run(context, progress.entries, stop)
+        finally:  # the one close of the run: whatever stopped it or escaped, before the exit status is read
+            close_clients(progress.clients)
+        return exit_status(context, stop, noted, progress.degraded)
+
+
+def close_clients(clients: Sequence[ModelClient]) -> None:
+    """Close every client the run built (providers.close_client), best effort; none of them sends anything more.
+
+    run_schedule calls this once, after the final writes and before it reads the exit status, so that a signal
+    that comes while a client closes still counts. A candidate's own client is closed earlier, once the candidate
+    is done (finish, or at once when it could not start); closing a client twice is harmless.
+    """
+    for client in clients:
+        close_client(client)
+
+
+def exit_status(context: RunContext, stop: Stop | None, noted: Sequence[BaseException], degraded: bool) -> int:
+    """End the run as its stop asks, once every result is written and every client closed.
+
+    Without a stop: 128 plus the number of a signal that came as the last phase ended, else 1 when the run
+    degraded and 0 when it did not. After a stop: an exit request that stopped the run or arrived during the
+    prints or the writes (noted) is raised again; otherwise the run exits with 128 plus the number of the signal
+    that stopped it or, when something else stopped it, of the first signal that came and was not raised, and with
+    1 when no signal came, after an error or a billing stop.
+    """
+    if stop is None:
+        arrived = context.signals.unraised()  # a signal that came as the last phase ended
+        if arrived:
+            return EXIT_SIGNAL_BASE + arrived[0]
+        return EXIT_DEGRADED if degraded else EXIT_OK
+    requests = [failure for failure in (stop.request, *noted) if failure is not None]
+    for failure in requests:
+        if not isinstance(failure, KeyboardInterrupt):
+            raise failure
+    signals = [] if stop.signum is None else [stop.signum]
+    signals += context.signals.unraised()
+    signals += [interrupt_signal(failure) for failure in requests if isinstance(failure, KeyboardInterrupt)]
+    return EXIT_SIGNAL_BASE + signals[0] if signals else EXIT_DEGRADED
 
 
 def run_phases(context: RunContext, selected: Sequence[Candidate], progress: Progress) -> Stop | None:
@@ -813,15 +876,21 @@ def run_phases(context: RunContext, selected: Sequence[Candidate], progress: Pro
     every phase ran.
 
     A candidate whose client cannot be built is recorded as an error once this run holds its marker, and
-    the run goes on; one whose marker this run created but could not write whole is recorded as an error
-    too. One whose marker another run holds, or whose marker cannot be created, is refused, and this run
+    the run goes on, except when an environment variable refused it (RefusedEnvironmentError): it is then
+    refused before its marker, with no result, so that it can run into the same directory once the variable
+    is unset. One whose marker this run created but could not write whole is recorded as an error too. One
+    whose marker another run holds, or whose marker cannot be created, is refused, and this run
     writes no result for it. Every candidate whose marker this run holds is registered in progress.entries
     before anything else can stop the run (begin, record_unstarted), so that stop_run writes its result
     whatever stops the run. A billing stop in a phase, or in a Claude model's identity lookup, ends the
-    run at once: no other case phase and no further measurement starts. The stop is decided before the
-    case-phase line is printed: that line then goes with the stop, which stop_run prints best effort, and
-    so do the lines that report a billing stop, which the phase or the lookup decided before printing
-    anything about it (CasePhase.report, Unstarted.report). An
+    run at once: no other case phase and no further measurement starts. A local error or an access error
+    ends only its own candidate's phase (status error), and the run goes on; a lookup that refused its
+    candidate (Lookup.refusal) leaves it unstarted, and the run goes on. Each candidate's client is
+    registered in progress.clients as soon as it is built and closed once the candidate is done (finish,
+    or at once when it could not start); run_schedule closes every one in any case. The stop is decided
+    before the case-phase line is printed: that line then goes with the stop, which stop_run prints best
+    effort, and so do the lines that report a billing stop, which the phase or the lookup decided before
+    printing anything about it (CasePhase.report, Unstarted.report). An
     exit request that a phase hands back is raised once its entry is registered, or, when the phase was
     interrupted by a signal that was pending when the exit request came, kept in the stop to be raised once
     the results are written. A pending stop signal stops the run before each candidate starts and before
@@ -843,9 +912,16 @@ def run_phases(context: RunContext, selected: Sequence[Candidate], progress: Pro
                 client = context.client_factory(
                     candidate, ready.found.secret, config.request_timeout_seconds, context.redact
                 )
+                progress.clients.append(client)  # closed when the candidate is done, or when the run stops
         except Exception as failure:  # degrade and report: nothing was sent or reserved, so the run goes on
             progress.degraded = True
             cause = failure_excerpt(failure, context.redact)
+            if isinstance(failure, RefusedEnvironmentError):  # no marker: it can run into this directory once unset
+                say(
+                    f"refused: its client could not be built ({cause}); no marker or result is written, and it can run "
+                    "into this directory once the variable is unset"
+                )
+                continue
             claimed = claim(context, candidate)  # only the run that holds its marker writes its result
             if claimed.holds:
                 record_unstarted(context, progress, candidate, f"its client could not be built: {cause}")
@@ -858,6 +934,7 @@ def run_phases(context: RunContext, selected: Sequence[Candidate], progress: Pro
         pause = pacer.before(candidate.key_variable, say)
         started = begin(context, candidate, ready, client, pause, say)
         if isinstance(started, Unstarted):  # its marker kept it from starting: no paid request, no reservation
+            close_client(client)  # it sends nothing more
             progress.degraded = True
             if started.billing_stop is not None:  # decided before anything is printed; stop_run prints the lines
                 stop = billing_stopped(candidate, started.billing_stop)
@@ -888,6 +965,9 @@ def run_phases(context: RunContext, selected: Sequence[Candidate], progress: Pro
             stop = billing_stopped(candidate, entry.case_phase.error)
             lines = (*entry.case_phase.report, line)
             return replace(stop, lines=tuple((candidate, text) for text in lines))
+        for text in entry.case_phase.report:  # a local error's case line: decided already, printed best effort
+            with contextlib.suppress(Exception):
+                say(text)
         say(line)
         if entry.case_phase.status not in MEASURABLE:
             progress.step = f"writing the result of {candidate.id}"
@@ -956,31 +1036,21 @@ def stopped_by(context: RunContext, step: str, failure: BaseException) -> Stop:
     )
 
 
-def stop_run(context: RunContext, entries: Sequence[Entry], stop: Stop) -> int:
-    """Print the stop's lines and notice, best effort, write the result of every entry that has none yet, then end
-    the run as its stop asks.
+def stop_run(context: RunContext, entries: Sequence[Entry], stop: Stop) -> list[BaseException]:
+    """Print the stop's lines and notice, best effort, and write the result of every entry that has none yet; returns
+    the interrupts and exit requests noted meanwhile, for exit_status to act on once every client is closed.
 
     A signal (SIGINT, SIGTERM or SIGHUP) that arrives meanwhile is held back until every result is
     written (the run's StopSignals raise none once the phases have ended), so a second signal never cuts
     these writes short. A line or a notice that cannot be printed is dropped, and an interrupt or an exit
     request raised while one is printed is noted (print_best_effort), as one raised during a write is
-    (finish_all), so that no print keeps a result from being written. Then an exit request that stopped
-    the run or arrived during the prints or the writes is raised again; otherwise the run exits with 128
-    plus the number of the signal that stopped it or, when something else stopped it, of the first signal
-    that came and was not raised, and with 1 when no signal came, after an error or a billing stop.
+    (finish_all), so that no print keeps a result from being written.
     """
     printed = [print_best_effort(context.speaker(candidate), message) for candidate, message in stop.lines]
     if stop.notice is not None:
         printed.append(print_best_effort(context.warn, stop.notice))
     arrived = finish_all(context, entries, stop.record)
-    requests = [failure for failure in (stop.request, *printed, *arrived) if failure is not None]
-    for failure in requests:
-        if not isinstance(failure, KeyboardInterrupt):
-            raise failure
-    signals = [] if stop.signum is None else [stop.signum]
-    signals += context.signals.unraised()
-    signals += [interrupt_signal(failure) for failure in requests if isinstance(failure, KeyboardInterrupt)]
-    return EXIT_SIGNAL_BASE + signals[0] if signals else EXIT_DEGRADED
+    return [failure for failure in (*printed, *arrived) if failure is not None]
 
 
 def print_best_effort(say: Say, message: str) -> BaseException | None:
@@ -1101,14 +1171,21 @@ def record_unstarted(
 def look_up_identity(context: RunContext, client: ModelClient, say: Say) -> Lookup:
     """The model's identity from its provider's Models API, read once before its cases, and a billing stop's reason.
 
-    The identity is None for a client without a Models API. Only a Claude client has one
-    (ClaudeClient.model_identity); its ids carry no date suffix, so the record keeps when the
-    identity was read and the release time the API reports. A failed lookup is recorded and
-    reported, and the cases still run, unless it failed with a billing stop. Then its reason comes
-    back, decided before anything about it is printed, with the line that reports the failed lookup
-    in report, for the caller to print with the stop's lines, so that a print that fails cannot turn
-    the billing stop into another stop. The lookup is a wait that a stop signal interrupts at once
-    (the interrupt is raised, not recorded).
+    The identity is None for a client without a Models API (test doubles). Both route clients have one,
+    and both lookups are free: ClaudeClient.model_identity (models.retrieve; Claude ids carry no date
+    suffix, so the record keeps the release time the API reports) and GeminiClient.model_identity
+    (models.get: the model's name, version and display name). The record keeps when the identity was
+    read. A failed lookup is recorded and reported, and the cases still run, unless it failed with a
+    billing stop (only the Claude API has one), an access error, a transport error or a timeout.
+    A billing stop's reason comes back, decided before anything about it is printed, with the line that
+    reports the failed lookup in report, for the caller to print with the stop's lines, so that a print
+    that fails cannot turn the billing stop into another stop. An access error (the API does not accept
+    the key or the model), a transport error or a timeout (the API cannot be reached, as from a machine
+    that needs a proxy) refuses the candidate (refusal) before its marker and its first paid request:
+    its cases could only repeat that failure, uncharged and unmeasured for an access error, and each
+    charged at its bound for a connection that never reached the API. Nothing was spent, so no marker or
+    result is written and the candidate can run into the same directory once the cause is fixed.
+    The lookup is a wait that a stop signal interrupts at once (the interrupt is raised, not recorded).
     """
     lookup = getattr(client, "model_identity", None)
     if not callable(lookup):
@@ -1117,16 +1194,30 @@ def look_up_identity(context: RunContext, client: ModelClient, say: Say) -> Look
     try:
         with context.runtime.waiting():
             identity = {str(name): value for name, value in lookup().items()}
-    except Exception as failure:  # degrade and report: the identity stays unread, the cases still run
+    except Exception as failure:  # degrade and report: the identity stays unread
         reason = failure_excerpt(failure, context.redact)
         unread = {"read_at": read_at, "error": reason}
         line = f"model identity not read: {reason}"
         if isinstance(failure, ProviderError) and failure.kind == "billing_stop":  # decided first, printed later
             return Lookup(unread, excerpt(failure.detail, context.redact, DETAIL_LIMIT), (line,))
+        kind = failure.kind if isinstance(failure, ProviderError) else None
         say(line)
-        return Lookup(unread)
+        if kind in LOOKUP_REFUSALS:  # nothing is sent, reserved or marked for the candidate
+            cause = "does not accept the key or the model" if kind == "access_error" else "could not be reached"
+            refusal = (
+                f"its Models API lookup failed with {kind}, so the API {cause}; no paid request is sent, no marker or "
+                "result is written, and it can run into this directory once the cause is fixed"
+            )
+            return Lookup(unread, refusal=refusal)
+        return Lookup(unread)  # the cases still run
     recorded = {name: None if value is None else excerpt(value, context.redact) for name, value in identity.items()}
-    say(f"model identity read: {recorded.get('id')}, created at {recorded.get('created_at')}")
+    if "id" in recorded:  # the Claude API: the id the alias resolves to and its release time
+        say(f"model identity read: {recorded.get('id')}, created at {recorded.get('created_at')}")
+    else:  # the Gemini API: the model's name, version and display name
+        say(
+            f"model identity read: {recorded.get('name')}, version {recorded.get('version')}, display name "
+            f"{recorded.get('display_name')}"
+        )
     return Lookup({**recorded, "read_at": read_at, "error": None})
 
 
@@ -1150,6 +1241,8 @@ def begin(
     entry is returned. The case phase returns however it ends (an exit request comes back inside it, and a
     stop signal is raised only inside a wait or at a checkpoint of the phase, StopSignals), so nothing
     stops the run before the caller registers the entry, and whatever stops the run then writes its result.
+    A lookup that met an access error, a transport error or a timeout returns Unstarted with Lookup.refusal
+    before its "running N cases" line is printed and before anything is marked or reserved.
     """
     config = context.inputs.config
     price = config.price_for(candidate)
@@ -1170,6 +1263,8 @@ def begin(
             )
             return Unstarted(reason, False, identity, lookup.billing_stop, lookup.report)
         return Entry(candidate, price, session, 0.0, spend, stopped, pause, model_identity=identity)
+    if lookup.refusal is not None:  # the API refused the key or the model, or could not be reached: nothing more
+        return Unstarted(lookup.refusal, False, identity)
     say(f"running {len(context.inputs.case_file.cases)} cases on {candidate.model}")  # before the marker
     reserved = ready.projected_usd if paid else 0.0
     limit = reserved + METER_SLACK_USD if paid else None
@@ -1249,7 +1344,11 @@ def report_result(say: Say, run: CandidateRun, path: Path, digest: str, summary:
 
 
 def finish(context: RunContext, entry: Entry, stop: RunStop | None = None) -> str:
-    """Write the entry's result file and give back the unused part of its reservation; returns its status.
+    """Write the entry's result file, give back the unused part of its reservation and close its client; returns its
+    status.
+
+    A result is written once the candidate is done: its phases ran, or the run stopped. So the candidate's client,
+    which its session holds, is closed once its result is written; run_schedule closes it in any case.
 
     stop is why the run stopped, when it stopped before the entry's phases were done. This run holds the
     candidate's marker, so it alone writes this result. A file already at the result's path counts as
@@ -1273,15 +1372,23 @@ def finish(context: RunContext, entry: Entry, stop: RunStop | None = None) -> st
         if not own:
             raise FileExistsError(errno.EEXIST, os.strerror(errno.EEXIST), str(result_path))
         entry.written = True
+        close_entry_client(entry)
         say(f"result already written: {result_path}")
         return run.status
     entry.write_started = True
     path, digest, summary = write_result(context, entry.candidate, entry.price, run, entry.spend, entry.model_identity)
     entry.written = True
+    close_entry_client(entry)
     if entry.reserved_usd:
         context.allowance.settle(entry.candidate.provider, entry.reserved_usd, run.committed_usd)
     report_result(say, run, path, digest, summary)
     return run.status
+
+
+def close_entry_client(entry: Entry) -> None:
+    """Close the client of a candidate whose result is written: it sends nothing more."""
+    if entry.session is not None:
+        close_client(entry.session.client)
 
 
 def finish_all(context: RunContext, entries: Sequence[Entry], stop: RunStop) -> list[BaseException]:

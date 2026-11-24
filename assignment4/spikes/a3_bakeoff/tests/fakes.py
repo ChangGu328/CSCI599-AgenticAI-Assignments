@@ -3,10 +3,12 @@
 Every double here says in its docstring that it is one. FakeModelClient, CannedClient and
 PacedClient answer ModelRequests; FakeClock and PerThreadClock stand in for the clock; FakeCreate
 and FakeGenerate stand in for the SDK calls and return real SDK response objects built from
-dictionaries; scripted_transport stands in for the network under the real SDK clients, so that the
-SDKs' own request building and parsing run on canned HTTP answers. The sentinel values stand in for
-keys: they match no secret pattern, and the tests assert that they never reach a record, an output
-or an error message.
+dictionaries; scripted_transport and answering_transport stand in for the network under the real SDK
+clients, so that the SDKs' own request building and parsing run on canned HTTP answers. Every real
+SDK client is built by the harness's own builder (claude_sdk_client, gemini_sdk_client) in an
+environment that holds none of that SDK's variables except those a test sets. The sentinel values
+stand in for keys: they match no secret pattern, and the tests assert that they never reach a record,
+an output or an error message.
 """
 
 import contextlib
@@ -27,9 +29,21 @@ from anthropic.types import Message
 from google import genai
 from google.genai import types as genai_types
 
+from ..config import GeminiCandidate
 from ..harness import Runtime
-from ..keys import Secret
-from ..providers import ModelReply, ModelRequest, ProviderError, ToolCall, Usage, claude_sdk_client
+from ..keys import Redactor, Secret
+from ..providers import (
+    PROXY_VARIABLES,
+    AnswerLog,
+    GeminiClient,
+    ModelReply,
+    ModelRequest,
+    ProviderError,
+    ToolCall,
+    Usage,
+    claude_sdk_client,
+    gemini_sdk_client,
+)
 
 SENTINEL_ANTHROPIC = "sentinel-sentinel-anthropic-value"
 SENTINEL_GEMINI = "sentinel-sentinel-gemini-value"
@@ -119,14 +133,24 @@ VALID_OUTPUTS: dict[str, dict[str, Any]] = {
 
 
 class OfflineTestCase(unittest.TestCase):
-    """Fails any test that tries to resolve a name or open a network connection."""
+    """Fails any test that tries to resolve a name or open a network connection.
+
+    The guard raises at the attempt, and it also fails the test afterwards, so that a test still fails when the
+    code under test catches the guard's error: an SDK wraps it in its own connection error, which the harness
+    then records as an outcome.
+    """
 
     def setUp(self) -> None:
         super().setUp()
+        self.network_attempts: list[str] = []
+        lock = threading.Lock()
 
-        def refuse(*_: object, **__: object) -> None:
+        def refuse(*arguments: object, **__: object) -> None:
+            with lock:
+                self.network_attempts.append(repr(arguments[:2])[:200])
             raise AssertionError("a bake-off test tried to use the network")
 
+        self.addCleanup(self.fail_on_network_attempts)
         for patcher in (
             mock.patch.object(socket.socket, "connect", side_effect=refuse),
             mock.patch.object(socket.socket, "connect_ex", side_effect=refuse),
@@ -134,6 +158,13 @@ class OfflineTestCase(unittest.TestCase):
         ):
             patcher.start()
             self.addCleanup(patcher.stop)
+
+    def fail_on_network_attempts(self) -> None:
+        if self.network_attempts:
+            self.fail(
+                f"the test tried to use the network {len(self.network_attempts)} time(s), even if the code under test "
+                f"caught the guard's error: {'; '.join(self.network_attempts[:3])}"
+            )
 
 
 class FakeClock:
@@ -342,16 +373,56 @@ def real_claude_sdk(*answers: Answer, seen: list[httpx2.Request] | None = None) 
         )
 
 
-def real_gemini_generate(*answers: Answer) -> Callable[..., genai_types.GenerateContentResponse]:
-    """The generate_content call of a real google-genai client whose network is scripted_transport (a test double)."""
-    sdk = genai.Client(
-        api_key=SENTINEL_GEMINI,
-        vertexai=False,
-        http_options=genai_types.HttpOptions(
-            timeout=60000, httpx_client=httpx2.Client(transport=scripted_transport(*answers))
-        ),
-    )
-    return sdk.models.generate_content
+def answering_transport(
+    answer: Callable[[httpx2.Request], httpx2.Response], seen: list[httpx2.Request] | None = None
+) -> httpx2.MockTransport:
+    """Test double of the network: answers each request with what answer makes of it, from any thread.
+
+    seen, when given, receives every request as the SDK built it, its body read.
+    """
+    lock = threading.Lock()
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        request.read()
+        if seen is not None:
+            with lock:
+                seen.append(request)
+        return answer(request)
+
+    return httpx2.MockTransport(handle)
+
+
+def is_google_variable(name: str) -> bool:
+    """Whether a variable of the environment can reach a google-genai client: its own, a proxy or a TLS setting."""
+    return name.startswith(("GOOGLE_", "GEMINI_", "SSL_CERT_")) or name.lower() in (*PROXY_VARIABLES, "no_proxy")
+
+
+@contextlib.contextmanager
+def gemini_environment(variables: Mapping[str, str] | None = None) -> Iterator[None]:
+    """The process environment without any variable that can reach a google-genai client except the given ones.
+
+    So that no variable of the machine that runs the tests, and no real key, can reach a client.
+    """
+    kept = {name: value for name, value in os.environ.items() if not is_google_variable(name)}
+    with mock.patch.dict(os.environ, {**kept, **(variables or {})}, clear=True):
+        yield
+
+
+def real_gemini_sdk(
+    transport: httpx2.BaseTransport, answers: AnswerLog | None = None, timeout_seconds: float = 60.0
+) -> genai.Client:
+    """A client from gemini_sdk_client, the harness's own builder, over a transport that is a test double."""
+    with gemini_environment():
+        return gemini_sdk_client(Secret(SENTINEL_GEMINI), timeout_seconds, answers=answers, transport=transport)
+
+
+def real_gemini_client(
+    *answers: Answer, candidate: GeminiCandidate, redact: Redactor, seen: list[httpx2.Request] | None = None
+) -> GeminiClient:
+    """A GeminiClient over real_gemini_sdk with scripted_transport (a test double), as build_client makes one."""
+    log = AnswerLog()
+    sdk = real_gemini_sdk(scripted_transport(*answers, seen=seen), log)
+    return GeminiClient.from_sdk(sdk, candidate, redact, log)
 
 
 def message_body(

@@ -1,9 +1,32 @@
 # Spike A-3: model bake-off harness
 
 Spike code of milestone M1. It is not part of the application and not part of the
-submission archive (ADR 0016, ADR 0034). Nothing here has been run against a provider yet:
-the live run is a separate step that the coordinator takes with the owner's keys and within
-the spend the owner approved for each paid route.
+submission archive (ADR 0016, ADR 0034). A live run is a separate step that the coordinator
+takes with the owner's keys and within the spend the owner approved for each paid route.
+
+The first live run (2026-11-21, under the preregistration with SHA-256 `a8640778...`) completed
+the three Claude candidates, but no Gemini request reached Google: `build_client` kept only the
+bound method `models.generate_content` of the google-genai client, the `Client` object itself was
+collected when `build_client` returned, and google-genai 3.3.0's `Client.__del__` closed the HTTP
+client that the method uses, so every Gemini request failed at once with "Cannot send a request,
+as the client has been closed." and was charged as a transport error. Round 5 (this version)
+holds every SDK client for its whole candidate run, pins every setting of the Gemini client that
+the environment could change, records a failure of the client itself as a local error that is
+never charged, checks patterns as ECMA-262 does, and records why a sustained-rate measurement
+ended. Its review added: an answer that refuses the key, its permission or the model is an
+access error, no measurement of the model, and a free Models API lookup that meets one, or that
+cannot reach the API, refuses its candidate before any paid request; both routes read only a
+reply that finished its turn (a Gemini `MAX_TOKENS`, `CONTINUATION` or safety stop halts its
+attempt as a Claude `max_tokens` or refusal does); a Gemini 503 `UNAVAILABLE` is a rate-limit
+answer, as the Claude 529 is; the Claude route tells an answer that could not be read from a
+local error as the Gemini route does; and a Gemini candidate's `request_options` may not set a
+field that would undo a pin, break the worst-case bound or let another model answer. Its second
+review added: the Gemini client never follows a redirect, which is an access error; a Gemini error
+answer whose body cannot be read is classified by its status; the sustained-rate record explains its
+unusable replies by cause; the grader also refuses the pattern forms whose meaning depends on
+ECMA-262's `u` flag; and the live procedure runs one Gemini candidate alone before the others. Its
+harness digest differs from that preregistration's, so a run of this version needs a new
+preregistration in a new directory.
 
 ## Assumption
 
@@ -43,26 +66,39 @@ case now names its tool, the choice of a tool without a named tool is no longer 
 1 measured it on the Gemini route only); `expected_tool_called`, whether the last reply's first
 call was the named tool, stays in the result as a diagnostic.
 
-The sustained-rate probe measures a short window only: 10 workers send the probe case for 120
-seconds, at most 40 requests of at most 2048 output tokens each. Only replies that finish inside
-the window count, and a worker starts a request only before the window ends, so a worker whose
-replies each take L seconds completes floor(120 / L) replies inside the window. 10 workers
-therefore reach the 20 replies of the threshold (10 per minute) while a reply takes at most 60
-seconds (10 x floor(120/60) = 20), and complete 10 replies (5 per minute) while a reply takes
-more than 60 and at most 120 seconds; the most the probe can show is 40 replies, 20 per minute,
-twice the threshold. It cannot see per-day quotas, longer
-quotas or credits, so a met threshold says that the route kept the rate during that window, not
-that it can carry the whole evaluation campaign. The key's tier is recorded as unknown unless
-the provider reports it (a Gemini rate-limit answer can name a free-tier quota).
+The sustained-rate probe measures a short window only: 10 workers send the probe case, at most
+40 requests of at most 2048 output tokens each, and the measurement ends when its window of 120
+seconds ends or when its request budget of 40 requests is used up, whichever comes first. Only
+replies that finish inside the window count, and a worker starts a request only before the
+window ends and while a request is left, so a worker whose replies each take L seconds completes
+at most floor(120 / L) replies inside the window, and 10 workers complete
+min(40, 10 x floor(120 / L)). 10 workers therefore reach the 20 replies of the
+threshold (10 per minute) while a reply takes at most 60 seconds (10 x floor(120/60) = 20), and
+complete 10 replies (5 per minute) while a reply takes more than 60 and at most 120 seconds.
+The rate is the usable replies inside the window per minute of the whole window, so 40 usable
+replies, 20 per minute, twice the threshold, is the probe's ceiling, however early the budget
+runs out: with replies of a few seconds the 40 requests are used up long before the window ends
+(the Haiku probe of 2026-11-21 used them in about 6 seconds and recorded 20 per minute). The
+result records how long the measurement actually ran, `sustained_rate.elapsed_seconds` (from
+its start until its last worker returned; the phase's `started_at` and `finished_at` give the
+same to the second), and why it ended, `sustained_rate.ended_by`: `window`, `request_budget`,
+`spend_limit`, `billing_stop`, `local_error` or `access_error`. It cannot see per-day quotas, longer quotas or
+credits, so a met threshold says that the route kept the rate during that window, not that it
+can carry the whole evaluation campaign. The key's tier is recorded as unknown unless the
+provider reports it (a Gemini rate-limit answer can name a free-tier quota).
 
 A result file reports three verdicts, each `pass`, `fail` or `incomplete`:
 `pass_gate` (48 or more of the 50 cases), `sustained_rate_gate` and `a3_gate` (both). A
 verdict is pass or fail only when it was fully measured: a case not measured because of
-rate limiting or a billing stop, or not run, makes `pass_gate` incomplete; a measurement that
-did not run its whole window makes `sustained_rate_gate` incomplete; `a3_gate` is incomplete
-when either is. The booleans `pass_gate_met`, `sustained_rate_met` and `a3_gate_met` are true
-only for a pass. The M1 decision record that pins the primary model and the fallback
-(T-LLM-01) reads these files; this spike does not write that record.
+rate limiting, a billing stop, a local error or an access error, or not run, makes `pass_gate`
+incomplete; a measurement that was stopped early (the spend limit, a billing stop, a local error,
+an access error, an interrupt or an error) or did not run makes `sustained_rate_gate` incomplete,
+while one that
+ended normally, at the end of its window or when its request budget was used up, reads pass or
+fail (it need not run its whole window); `a3_gate` is incomplete when either is. The booleans
+`pass_gate_met`, `sustained_rate_met` and `a3_gate_met` are true only for a pass. The M1
+decision record that pins the primary model and the fallback (T-LLM-01) reads these files;
+this spike does not write that record.
 
 ## What the harness does
 
@@ -112,25 +148,141 @@ only for a pass. The M1 decision record that pins the primary model and the fall
   identity variables (`ANTHROPIC_IDENTITY_TOKEN[_FILE]`, `ANTHROPIC_FEDERATION_RULE_ID`,
   `ANTHROPIC_ORGANIZATION_ID`). The base URL is pinned to `https://api.anthropic.com`, so
   `ANTHROPIC_BASE_URL` cannot send the key elsewhere, and a set `ANTHROPIC_CUSTOM_HEADERS`, whose
-  headers the SDK would add to every request after the key's, refuses the client (the candidates
-  are then recorded as errors and the run goes on). Tests set every one of these variables to a
+  headers the SDK would add to every request after the key's, refuses the client (each Claude
+  candidate is then refused before its marker, with the reason printed and no result written,
+  and the run goes on; once the variable is unset, it can run into the same directory). Tests set every one of these variables to a
   sentinel and read the requests that leave the SDK through a fake transport, also through
   `build_client`, the builder the live run uses, for a message and the Models API lookup.
+- **The Gemini client and the environment** (`providers.gemini_sdk_client`): the Gemini key read
+  from `GEMINI_API_KEY` is passed to google-genai explicitly, with `vertexai=False`. An audit of
+  google-genai 3.3.0 (and of httpx2, its HTTP library) found these variables that could change
+  the endpoint, the credentials, the headers or the transport of such a client, and each is
+  neutralized or refused:
+
+  | Variable | What it would do | Here |
+  | --- | --- | --- |
+  | `GOOGLE_API_KEY`, `GEMINI_API_KEY` | credential when no key is given | neutralized: the explicit key wins |
+  | `GOOGLE_GENAI_USE_VERTEXAI`, `GOOGLE_GENAI_USE_ENTERPRISE` | switch to Vertex AI | neutralized: read only when `vertexai` is not given |
+  | `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` | Vertex AI project and region | read into the client but used only on the Vertex AI path; a test shows they reach no request |
+  | `GOOGLE_APPLICATION_CREDENTIALS`, `GOOGLE_API_USE_CLIENT_CERTIFICATE`, `GOOGLE_API_USE_MTLS_ENDPOINT` | credentials and mutual TLS of google-auth | used only on the Vertex AI path |
+  | `GOOGLE_GEMINI_BASE_URL`, `GOOGLE_VERTEX_BASE_URL` | base URL | neutralized: `https://generativelanguage.googleapis.com/` is passed |
+  | `GOOGLE_GENAI_API_VERSION` | API version of every path | neutralized: `v1`, the SDK's default, is passed |
+  | `GOOGLE_GENAI_CLIENT_MODE`, `GOOGLE_GENAI_REPLAYS_DIRECTORY`, `GOOGLE_GENAI_REPLAY_ID` | record or replay requests (a replay client) | neutralized: a debug configuration without a client mode is passed |
+  | `GOOGLE_GENAI_HTTP_CLIENT` | HTTP library (httpx2 or httpx) | refused unless blank, `auto` or `httpx2` |
+  | `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` (any letter case) | route requests through a proxy | refused; `trust_env=False` also ignores them and the system's proxy settings, which urllib reads on macOS |
+  | `SSL_CERT_FILE`, `SSL_CERT_DIR` | trust store of TLS | neutralized: an explicit TLS context with the default trust store (`trust_env=False`) |
+  | `GOOGLE_GENAI_API_KEY`, `GOOGLE_GENAI_ACCESS_TOKEN`, `GOOGLE_GENAI_DEFAULT_HEADERS`, `GOOGLE_GENAI_USER_PROJECT`, `GOOGLE_GENAI_DEBUG` | credentials, headers, a quota project and request logging of the generated client (`google/genai/_gaos`) | never read here: google-genai builds that client only on first use of its newer surfaces (interactions, webhooks, agents and the like), which the harness never calls; a test sets them to sentinels and shows that no request carries them and that the generated client is never built |
+
+  The client also never follows a redirect (`follow_redirects=False`, which google-genai would
+  otherwise set to `True`): httpx2 drops only the `Authorization` header on a redirect to another
+  host, and google-genai sends the key in `x-goog-api-key`, which would follow it. A redirect, which
+  the Gemini API is not documented to send, comes back as an access error (see Access errors). The
+  Claude client keeps the SDK's own setting, since it sends its key in `Authorization`.
+
+  A refused variable makes the client unbuildable: each Gemini candidate is refused with the
+  reason before its marker, nothing is sent and no result is written, and the run goes on, as with
+  `ANTHROPIC_CUSTOM_HEADERS` on the Claude route; once the variable is unset, the candidate can run
+  into the same directory. Because the client ignores every proxy, a machine that reaches the Gemini API only
+  through a proxy cannot run the Gemini candidates: their free Models API lookup then fails with a
+  transport error and refuses each candidate before its marker and its first paid request (see
+  Schedule), so no request is charged at its bound for a connection that was never made. No retry
+  options are passed, so the SDK sends each request once; automatic function calling and
+  automatic continuation are off (google-genai 3.3.0 would otherwise follow a reply that stops
+  with finish reason `CONTINUATION` by requests of its own that no attempt, reservation or
+  latency would see; neither setting is sent to the API). A Gemini candidate's `request_options`
+  may not set a field that the harness sets (the instructions, the output bound, the
+  temperature, the tools, the response schema, automatic function calling and continuation), nor
+  one that would undo a pin or change what a call returns (`http_options`, which can carry another
+  base URL, headers or retry options, and `should_return_http_response`), break the worst-case
+  bound or the price basis (`candidate_count`, `service_tier`, `cached_content`,
+  `response_modalities`, `speech_config`, `image_config`), let another model answer
+  (`routing_config`, `model_selection_config`), resume another reply (`continuation_token`) or
+  write the output elsewhere (`generation_output_config`); both shipped candidates set none.
+  Tests build the real client through `build_client` with every one of these variables set to a
+  sentinel and read the requests over a fake transport, which the SDK's supported
+  `HttpOptions.client_args` puts under the httpx2 client that the SDK owns; a control shows that
+  each variable would take effect without the pins.
+- **Client lifetime**: each route client holds its SDK client object itself (`from_sdk`) for its
+  whole candidate run, the case phase and the sustained-rate measurement's worker threads alike,
+  which share that one client, and `run` closes it once the candidate is done (its result
+  written, or it could not start) and, whatever stops the run, once more in one place at its
+  end, after the final writes and before it reads the exit status. This keeps a
+  google-genai client from being collected, and from closing its HTTP client, while it is still
+  in use (the defect of 2026-11-21). The Claude client is held and closed in the same way; what it
+  sends is unchanged.
 - **Schedule**: `run` runs the case phase of every admitted candidate, in configuration
   order, before any sustained-rate measurement, and then the measurements in the same
   order, so that the load of a measurement never reaches a case. Two phases in a row that
   use the same key are separated by a pause (`rate_limits.pause_between_same_key_seconds`,
-  60 seconds). Before the case phase of a Claude candidate, `run` reads the model from the
-  Models API once (`models.retrieve`): Claude model ids carry no date suffix, so the result
-  records the id the alias resolves to, its release time (`created_at`) and when it was read. A
-  failed lookup is recorded and the cases still run. `preregister` makes no such call.
+  60 seconds). Before the case phase of every candidate, after its client is built and before
+  its marker and its first paid request, `run` reads the model from its provider's free Models
+  API once: for a Claude candidate `models.retrieve` (Claude model ids carry no date suffix, so
+  the result records the id the alias resolves to, its release time `created_at`, its display
+  name and lifecycle), for a Gemini candidate `models.get` (its `name`, `version` and
+  `display_name`); the result's `model_identity` also records when it was read, or the error of
+  a failed lookup. A lookup that meets an access error (the API does not accept the key or the
+  model), a transport error or a timeout (the API cannot be reached) refuses the candidate: no
+  paid request is sent, no marker and no result are written, the run goes on with the other
+  candidates and exits 1, and the candidate can run into the same directory once the cause is
+  fixed. Before this rule a key that was not valid made all 50 cases fail on both attempts, at
+  cost 0, and every gate read fail although no model had answered; a proxy that the Gemini client
+  ignores would have charged every request at its bound. A billing stop in the lookup stops the
+  run; any other failed lookup is recorded and the cases still run. The lookup is never counted
+  as spend. `preregister` makes no such call.
 - **Attempts**: at most 2 per case, one case at a time. After a rejected, malformed or halted
   reply the second attempt carries a note with the reason; after a failure without an answer
   (server error, timeout, broken connection) the same request is sent again after a pause.
   Both SDK clients are built with their own retries off (`max_retries=0` for the Claude
-  client), so no hidden retry adds to a latency and the harness sees every answer.
-- **Rate limits**: a rate-limit answer (HTTP 429, the SDK's rate-limit error, and from the
-  Claude API 529 overloaded) uses no attempt and never counts as a model failure. The same
+  client, no retry options for the Gemini client), so no hidden retry adds to a latency and the
+  harness sees every answer.
+- **Local errors**: an exception that a route's client raises before any answer arrived and that
+  is neither a provider API error nor a transport or timeout error of the SDK's HTTP stack is a
+  local error (failure kind `local_error`), not a measurement of the provider. From both SDKs'
+  exception hierarchies (`providers.py` states them): API errors are `anthropic.APIStatusError`
+  and `google.genai.errors.APIError`; errors of the HTTP stack are `httpx.RequestError` and
+  `httpx2.RequestError` (timeouts, network, protocol and proxy errors, decoding errors, too many
+  redirects), the built-in `TimeoutError` and `ConnectionError`, and `anthropic.APIConnectionError`
+  whose cause is one of these or which has none (the anthropic SDK wraps anything that escapes
+  httpx2's send in it, so a closed client's `RuntimeError` arrives as its cause); an answer that
+  arrived but could not be read is a malformed reply, never raised, and charged at its bound. On
+  both routes a response hook on the SDK's httpx2 client (`providers.AnswerLog`: on the Claude
+  route added to the client that the SDK builds after it is built, on the Gemini route passed
+  through `HttpOptions.client_args` when the client is built; on neither does anything that is
+  sent change) tells an
+  exception raised after an answer arrived from one raised before: both SDKs parse a body outside
+  what they wrap, so a 200 body that is not UTF-8 (`UnicodeDecodeError`), JSON nested too deep
+  (`RecursionError`) or an integer too long (`ValueError`) escapes raw after its answer arrived,
+  and is an unreadable reply. An error answer is not: google-genai 3.3.0 catches only
+  `json.JSONDecodeError` around the body of an error answer, so a 503, 429 or 403 whose body is not
+  UTF-8 (a Latin-1 page of an intermediary, for example) would escape the same way; the Gemini client
+  then reads the status of the answer that the `AnswerLog` noted last and classifies it as if its body
+  had been read (a rate-limit answer, an access error, a client or a server error, none charged). The
+  anthropic SDK reads an error body leniently, so the Claude route never meets this. Everything
+  else, such as a closed client, a `TypeError` or
+  `ValueError` while the SDK builds the request or a missing file, is a local error. It uses no
+  attempt and is never charged; it ends the candidate's case phase at once (or its measurement)
+  with status `error` and the redacted reason; the case at which it came is not measured and the cases after it are
+  not run, so the gate verdicts read incomplete, never fail; and the run goes on with the other
+  candidates. A Models API lookup that fails with a local error is recorded, and the cases still
+  run; a client that is broken for good then ends its case phase at the first case, uncharged.
+- **Access errors**: an answer that refuses the key, its permission or the model rather than the
+  request's content (`providers.is_access_refusal`) is an access error (failure kind
+  `access_error`): HTTP 401, 403 or 404 from either API (the Claude errors
+  `authentication_error`, `permission_error` and `not_found_error`), and from the Gemini API also
+  the statuses `UNAUTHENTICATED`, `PERMISSION_DENIED`, `NOT_FOUND` and `FAILED_PRECONDITION`
+  (the 400 that its troubleshooting page names for a country where the free tier is not
+  available and billing is off) and a 400 whose `google.rpc.ErrorInfo` reason names the API key,
+  such as `API_KEY_INVALID`. A redirect (HTTP 3xx) is an access error too: the request did not
+  reach the model, and the Gemini client does not follow it. It is no measurement of the model and is handled as a local error
+  is: no attempt, never charged (an error answer carries no tokens), the case phase or the
+  measurement ends at once with status `error` and the redacted reason, the verdicts read
+  incomplete, and the run goes on. Any other 400, such as a schema that the API refuses, stays a
+  client error, a measured failure of its attempt. In a Models API lookup an access error refuses
+  the candidate before any paid request (see Schedule).
+- **Rate limits**: a rate-limit answer (HTTP 429, the SDK's rate-limit error, from the Claude API
+  529 overloaded and from the Gemini API 503 `UNAVAILABLE`, the model overloaded) uses no attempt
+  and never counts as a model failure, so a burst of overload answers waits on both routes alike
+  instead of failing cases on one of them. The same
   request is sent again after the longer of the provider's Retry-After (a `retry-after` or
   `retry-after-ms` header, or the `retryDelay` of a Gemini error) and an exponential backoff
   (5 seconds, doubled per answer, at most 60). The waits of a case are bounded
@@ -167,19 +319,69 @@ only for a pass. The M1 decision record that pins the primary model and the fall
   not a JSON object, a missing name or stop reason, a usage count that is not a count) and an
   answer that the SDK could not read come back with their problems listed; the grader fails that
   attempt with them as the reason. Such a reply never ends the candidate's run.
+- **Gemini replies**: the Gemini route reads the finish reason before the content, as the Claude
+  route reads its stop reason, and records it (`STOP`, `MAX_TOKENS`, `CONTINUATION`, `SAFETY` and
+  the others, or `PROMPT_BLOCKED_<reason>` when the prompt was blocked and no candidate came back).
+  Only a reply that finished its turn, finish reason `STOP`, has its content read and graded.
+  Every other stop fails its attempt unread, whatever the reply holds: a reply cut at the output
+  bound, `MAX_TOKENS` or `CONTINUATION` (which the SDK documents as cut at the per-request token
+  limit with generation not complete, and which its automatic continuation, off here, would have
+  followed), fails as `max_tokens`, as a Claude `max_tokens` stop does, also when it holds a
+  complete function call; any other finish reason (`SAFETY`, `MALFORMED_FUNCTION_CALL`,
+  `TOO_MANY_TOOL_CALLS`, `OTHER` and the rest) and a blocked prompt fail as `unexpected_stop`; a
+  candidate without a finish reason is a malformed reply, as a Claude reply without a stop reason
+  is. Its usage is `promptTokenCount` (plus `toolUsePromptTokenCount`) as input and
+  `candidatesTokenCount` plus `thoughtsTokenCount` as output, thinking at the output price, halted
+  or not; a reply without `promptTokenCount` is charged at its bound. A 429 `RESOURCE_EXHAUSTED`
+  and a 503 `UNAVAILABLE` are rate-limit answers (their Retry-After or `retryDelay` and quotas
+  recorded, no attempt used, nothing charged), an access error ends the candidate's phase, and a
+  400 `INVALID_ARGUMENT` that does not name the key is a client error (the attempt fails with the
+  API's message, nothing charged). Tests send realistic bodies of each kind through
+  `build_client` and the harness. Such a client error is a measured failure of its attempt, but a
+  `client_error` on every case (with `summary.outcomes` holding nothing else) means that API version
+  `v1` refused the harness's own request, a field or a schema keyword of the portable copies, not
+  that the model was measured: the gates then read fail although no model answered. No Gemini
+  request has reached the API yet with these requests (`parameters_json_schema` and
+  `responseJsonSchema` on `v1`), so the live procedure runs one Gemini candidate alone first and
+  goes on only when its result holds no `client_error` (step 4 below).
 - **Pass rule** (`grading.py`): a tool case is held to the one rule of both routes: the reply
   holds at least one tool call, every call names an offered tool, every call's arguments are one
   JSON document that satisfies the full draft schema, and one call is the expected tool, which
   the request named; a structured case passes when the reply text is one JSON document that
   satisfies the full draft schema. NaN, Infinity and repeated keys are refused, and dates must
   be real dates. Strict mode cannot enforce patterns, so the grader still can fail a Claude call.
-- **Sustained rate**: `concurrency` workers send the probe case for `window_seconds`, at
-  most `max_requests` requests of at most `max_output_tokens` each, pausing after a failure for
-  `backoff_seconds` or, after a rate-limit answer, for the provider's Retry-After when that is
-  longer. A rate-limit answer carries no tokens and gives its request back. The rate is the
-  usable replies completed inside the window per minute of the window; a usable reply is well
-  formed, not halted, and holds a tool call or non-empty text. Unusable replies, rate-limited and
-  failed requests are counted apart, and the first rate-limit detail is kept.
+  Every `pattern` of the drafts is checked as JSON Schema defines it, with ECMA-262 regular
+  expressions: jsonschema's own check uses Python's `re.search`, whose `$` also matches right
+  before a final newline, so `"V-0042\n"` would pass `^V-[0-9]{4}$`; the grader anchors `$` at
+  the true end of the string (and reads `\d` and `\w` as ASCII), for tool arguments and structured
+  outputs alike. A test refuses a trailing newline in every pattern family of the drafts. The
+  grader accepts only a subset of the syntax whose meaning it has checked to be the same in
+  Python and in ECMA-262, read with the `u` flag (code points; JSON Schema 2020-12 recommends it)
+  or without it (UTF-16 code units): anchors, literal characters, ASCII classes and ranges that are
+  not negated, escaped punctuation, `\d`, `\w`, groups, alternation and quantifiers. Every atom of
+  that subset matches ASCII characters only, which are one unit in both readings. It refuses at
+  once a draft that uses anything else, such as `.`, `\s`, `[]`, `{,n}`, a negated class (`[^...]`,
+  `[^]` among them), `\D` or `\W` (without the `u` flag each would match half of a character outside
+  the Basic Multilingual Plane, such as an emoji, where Python matches the whole character) or `\-`
+  outside a class (a syntax error with the `u` flag), or that has `patternProperties` or
+  `propertyNames`. So a future draft can never be matched with Python's meaning where either
+  reading of ECMA-262 differs. None of the 13 draft patterns uses a refused form.
+- **Sustained rate**: `concurrency` workers send the probe case, at most `max_requests` requests
+  of at most `max_output_tokens` each, until the window of `window_seconds` ends or the request
+  budget is used up, whichever comes first, pausing after a failure for `backoff_seconds` or,
+  after a rate-limit answer, for the provider's Retry-After when that is longer. A rate-limit
+  answer carries no tokens and gives its request back. The rate is the usable replies completed
+  inside the window per minute of the whole window; a usable reply is well formed, not halted,
+  and holds a tool call or non-empty text. Unusable replies, rate-limited and failed requests are
+  counted apart, and the first rate-limit detail is kept. So that a probe that fails is explained,
+  the record also holds `failures_by_kind` (every request that ended without an answer, by kind;
+  rate-limit answers apart), `first_failure` (the first of them: its kind, when it was sent and its
+  redacted reason), `unusable_by_kind` (every reply that arrived but is unusable, by cause: the
+  halt's outcome `refusal`, `max_tokens` or `unexpected_stop`, `malformed_reply`, or `empty_reply`
+  for one with neither a tool call nor text), `first_unusable` (the first of them: its kind, when it
+  was sent and its redacted reason, which names the finish or stop reason, such as `MAX_TOKENS` for a
+  reply that thought past the probe's output bound), `elapsed_seconds` and `ended_by`. A local
+  error, an access error or a billing stop stops every worker at once.
 - **Cost, the approvals and the cap**: list prices come from the price table in
   `bakeoff.json`, each entry with its source page, the date it was read and a status; a
   candidate whose price is unconfirmed is refused, and so is one whose largest request could pass
@@ -287,6 +489,10 @@ Not confirmed, and recorded as such where it applies:
 - that the Claude API accepts every strict tool schema and response schema of the harness: they
   are the SDK's own transform of the drafts, but no request has been sent; the live run checks
   it with `claude-haiku-5-5` first, with no separate paid pre-flight (step 3 below);
+- that the Gemini API version `v1` accepts every request of the portable style
+  (`parameters_json_schema`, `responseJsonSchema` and the portable schema copies): no Gemini
+  request has reached the API yet (the run of 2026-11-21 sent none); the live run checks it with
+  `gemini-3-1-flash-lite` alone (step 4 below);
 - whether the credit that the owner mentioned can pay for calls made with an API key (open in
   the prompt record of ADR 0036): the harness meters list price only.
 
@@ -302,9 +508,19 @@ uv run --locked --no-sync python -m spikes.a3_bakeoff preregister --out-dir .art
 
 The unit tests use test doubles only (fake model clients, fake clocks, fake SDK calls that
 return real SDK response objects, and the real SDK clients over a scripted mock transport that
-never opens a socket); a guard fails any test that resolves a name or opens a connection.
-Every key in them is a sentinel, and every real anthropic client in them is built where the
-environment holds no `ANTHROPIC_` variable except those the test sets. Some tests send a real
+never opens a socket); a guard fails any test that resolves a name or opens a connection, also
+when the code under test catches the guard's error.
+Every key in them is a sentinel, every real anthropic client in them is built where the
+environment holds no `ANTHROPIC_` variable except those the test sets, and every real
+google-genai client is built by the harness's own builder, except the controls that build an
+unpinned client on purpose to show what each pin prevents, where the environment holds no
+`GOOGLE_`, `GEMINI_`, `SSL_CERT_` or proxy variable except those the test sets.
+`test_live_wiring.py` runs both routes as the live run wires them, through `build_client`: it
+collects garbage between `build_client` and the first request, and three changes each fail one
+of its tests: dropping the reference to the google-genai `Client`, not pinning the base URL, and
+a candidate whose client is built outside `build_client` (the end-to-end test runs the command
+line with its own client factory and checks that the patched builder built every client); so
+does a live client of either route that `build_client` builds without its `AnswerLog`. Some tests send a real
 SIGINT, SIGTERM or SIGHUP to their own process, at a chosen point of a run (from a fake client, a
 fake clock reading, a fake output stream or a wrapper of a function of the command line), so that
 no test depends on timing, some of them together with a fake output stream that then fails as a
@@ -317,7 +533,7 @@ to both of its standard streams; no test sends a signal to any other process.
 schemas, prints every candidate's worst-case cost and each route's total against what is left of
 its approval and of the cap, and writes the preregistration.
 
-## Run it live (coordinator, later)
+## Run it live (coordinator)
 
 1. Owner prerequisites (plan Section 14, ADR 0036): a Claude API key and a Gemini API key, in
    a dotenv-style file kept outside the repository or in the environment. Before any paid run,
@@ -325,13 +541,19 @@ its approval and of the cap, and writes the preregistration.
    that `preregister` prints; the current approvals, USD 25 for route 4 and USD 3 for route 3,
    cover every candidate. For more, the coordinator raises that route's `approved_spend` entry
    after the owner approves it and notes the new approval in its `source`. Leave
-   `ANTHROPIC_CUSTOM_HEADERS` unset and SDK debug logging (`ANTHROPIC_LOG`) off.
+   `ANTHROPIC_CUSTOM_HEADERS` unset and SDK debug logging (`ANTHROPIC_LOG`) off, and for the
+   Gemini candidates leave `GOOGLE_GENAI_HTTP_CLIENT` and the proxy variables unset (the
+   table above); the Gemini client connects to the Gemini API directly, so confirm before the run
+   that the run machine reaches `generativelanguage.googleapis.com` without a proxy (otherwise
+   each Gemini candidate is refused at its free lookup, with nothing spent). A run of this version
+   needs a new preregistration, into a new directory, with all the spend so far given as prior
+   spend (step 2).
 2. Preregister once, into a new directory, for example under the ignored `.artifacts/`:
    `uv run --locked --no-sync python -m spikes.a3_bakeoff preregister --out-dir .artifacts/a3-bakeoff/<run> [--prior-spend-usd ROUTE=USD ...]`.
    ROUTE is `claude_api` or `gemini_api` (spend of that route, counted against its approval
    and the cap) or `other` (other paid model spend of the project, counted against the cap
    only). To show that the threshold precedes the run, record the preregistration as evidence
-   before step 3. Steps 3 and 4 run under this one preregistration, into the same directory.
+   before step 3. Steps 3 to 5 run under this one preregistration, into the same directory.
 3. Run `claude-haiku-5-5` first, alone:
    `uv run --locked --no-sync python -m spikes.a3_bakeoff run --out-dir .artifacts/a3-bakeoff/<run> --env-file <file> --candidate claude-haiku-5-5`.
    It is the cheapest check that the Claude API accepts every strict tool schema and every
@@ -342,12 +564,25 @@ its approval and of the cap, and writes the preregistration.
    `summary.outcomes` holds no `client_error` and every case was measured. A refused schema means
    a change to `schemas.py`, which changes the harness digest, so the run after it needs a new
    preregistration and the coordinator's review.
-4. Then the other four candidates, in the same directory:
-   `uv run --locked --no-sync python -m spikes.a3_bakeoff run --out-dir .artifacts/a3-bakeoff/<run> --env-file <file> --candidate gemini-3-5-flash-lite --candidate gemini-3-1-flash-lite --candidate claude-sonnet-5-5 --candidate claude-opus-5-5`.
-   This invocation counts the cost that Haiku's result file records against route 4's approval
-   and the cap, and prints what is left before it starts. Naming the four keeps the exit status
-   0 when they all complete; without `--candidate` the run would also select Haiku, skip it for
-   its existing result and read degraded.
+4. Then `gemini-3-1-flash-lite` alone, the cheaper Gemini candidate (its worst case is USD
+   0.5260), in the same directory:
+   `uv run --locked --no-sync python -m spikes.a3_bakeoff run --out-dir .artifacts/a3-bakeoff/<run> --env-file <file> --candidate gemini-3-1-flash-lite`.
+   It is the first check that the Gemini API accepts the portable requests: its 50 cases send all
+   ten function declarations (`parameters_json_schema`) and all five response schemas
+   (`responseJsonSchema`) on API version `v1`. Read its result before step 5, as for step 3: a field
+   or a schema keyword that `v1` refuses comes back as a 400 `INVALID_ARGUMENT` and is recorded as
+   the outcome `client_error`, with the API's message in the attempt's `reason`, at cost 0. A
+   `client_error` on every case means that the request was refused, not that the model was
+   measured, although `pass_gate` then reads fail. Go on only when `summary.outcomes` holds no
+   `client_error` and every case was measured. A refused request means a change to `providers.py`
+   or `schemas.py`, which changes the harness digest, so the run after it needs a new
+   preregistration and the coordinator's review.
+5. Then the other three candidates, in the same directory:
+   `uv run --locked --no-sync python -m spikes.a3_bakeoff run --out-dir .artifacts/a3-bakeoff/<run> --env-file <file> --candidate gemini-3-5-flash-lite --candidate claude-sonnet-5-5 --candidate claude-opus-5-5`.
+   This invocation counts the cost that the result files of steps 3 and 4 record against each
+   route's approval and the cap, and prints what is left before it starts. Naming the three keeps
+   the exit status 0 when they all complete; without `--candidate` the run would also select the
+   two candidates that have results, skip them and read degraded.
 
 A run may name any subset of the preregistered candidates, as often as needed: each run counts,
 by route, the spend that the result files already in the directory record and the worst case of
@@ -359,12 +594,12 @@ candidate, preregister again into a new directory, with all the spend so far giv
 spend.
 
 A candidate runs at most once into one directory, and a marker enforces it. Right before a
-candidate's first paid request, after its client is built, its admission is final and, for a
-Claude candidate, its free Models API lookup is done, the run creates the marker
+candidate's first paid request, after its client is built, its admission is final and its free
+Models API lookup is done, the run creates the marker
 `.<candidate id>.started` in the directory with exclusive create and syncs it (fsync of the file
 and of the directory). It also creates the marker right before it writes the result of a
-candidate that sends no paid request (one whose client cannot be built, or whose Models API lookup
-met a billing stop), because only the run that holds a candidate's marker writes that candidate's
+candidate that sends no paid request (one whose client cannot be built for a reason other than a
+refused environment variable, or whose Models API lookup met a billing stop), because only the run that holds a candidate's marker writes that candidate's
 result: two runs into one directory never both record one candidate, and no run takes a result
 that another run wrote for its own. Once the marker's file exists, nothing removes it, except an
 interrupt, an exit request or a failure other than an OS error during its write, after which the
@@ -393,8 +628,12 @@ recorded or printed text is redacted against the values; a test checks this with
 values. A missing key skips that route's candidates with a message, and the run goes on with
 the others.
 
-A candidate whose client cannot be built (its SDK client raises while it is created, or
-`ANTHROPIC_CUSTOM_HEADERS` is set) is recorded as an error, and the run goes on with the other
+A candidate whose client cannot be built because `ANTHROPIC_CUSTOM_HEADERS`, a
+`GOOGLE_GENAI_HTTP_CLIENT` other than httpx2 or a proxy variable is set is refused before its
+marker, with the reason printed and no result written, and the run goes on; once the variable is
+unset, the candidate can run into the same directory, since nothing was sent. A candidate whose
+client cannot be built for any other reason (its SDK client raises while it is created) is
+recorded as an error, and the run goes on with the other
 candidates, which run as if it had not been selected: nothing was sent or reserved for it and
 no same-key pause is taken for it. The run first creates its marker; its result file then has
 `status` `error`, the redacted reason in `error`, no case run and no cost. When another run holds
@@ -499,8 +738,8 @@ the first has interrupted the run already or is still pending: while the phase t
 stopped hands back its records, while the stop is decided and during the final writes. A stop
 signal that comes after the last phase, or after a stop of another kind,
 is never raised, because no wait or checkpoint follows; it only decides the exit status. The first
-one that came is the one that interrupts the run. This matters for the commands of steps 3 and
-4, which run under `uv run`: uv forwards to the Python process the SIGINT, SIGTERM or SIGHUP that it
+one that came is the one that interrupts the run. This matters for the commands of steps 3 to
+5, which run under `uv run`: uv forwards to the Python process the SIGINT, SIGTERM or SIGHUP that it
 receives (checked with uv 0.12.18), and that process stays in uv's process group, so a signal to
 the job's process group (a closed terminal, a dropped SSH session, `kill %1`) reaches it twice,
 microseconds apart. The run stops once, writes the result of every candidate whose case phase ran
@@ -530,10 +769,11 @@ nowhere.
 
 Exit status: 0 when every selected candidate ran to completion; 1 when the run degraded (a
 candidate skipped for a missing key or an existing result, refused for its price, its cost, its
-preregistration, a marker without a result or a marker that another run holds or that cannot be
-created, recorded as an error because its client could not be built or its marker could not be
-written whole, stopped early, stopped by rate limiting or stopped with the whole run by a billing
-stop) or an unexpected error stopped it, with the result of every started candidate written; 2
+preregistration, a marker without a result, a marker that another run holds or that cannot be
+created, a Models API lookup that met an access error, a transport error or a timeout, or an
+environment variable that the harness refuses, recorded as an error because its client could not be built or its marker could not be written
+whole, stopped early (also by a local error or an access error), stopped by rate limiting or
+stopped with the whole run by a billing stop) or an unexpected error stopped it, with the result of every started candidate written; 2
 for a usage or configuration error, including a candidate that the preregistration does not list
 and a configuration, case file, schema or harness source that changed since the preregistration;
 128 plus the signal's number after a signal, that is 130 after SIGINT (Ctrl-C), 143 after SIGTERM
@@ -554,43 +794,65 @@ and exit with status 120 in place of the run's own.
 
 Everything goes to the directory given with `--out-dir`; nothing is written elsewhere.
 
-- `preregistration.json` (schema `a4-a3-bakeoff-preregistration/4`), written before any model
+- `preregistration.json` (schema `a4-a3-bakeoff-preregistration/5`), written before any model
   call: the digests of the configuration, the cases, the schemas and the harness source; the
   gate (50 cases, 2 attempts, 48 passes needed), the one tool rule of both routes, the statement
-  that tool choice without a named tool is not measured, and the verdict rule; the rate-limit
-  settings and rule; the billing-stop rule; the request timeout and why; the sustained-rate
+  that tool choice without a named tool is not measured, the stop rule (which stops let a
+  reply's content be read) and the verdict rule; the rate-limit settings and rule; the
+  billing-stop rule; the local-error rule; the access-error rule; the identity-lookup rule; the
+  request timeout and why; the sustained-rate
   settings with the threshold, the probe's output bound, the reasons for the settings and the
   probe's scope; the cap, each route's approval with its source, the prior spend by route, the
   remaining cap and, per route, the remaining approval and the worst-case total of its paid
   candidates, and the total of every paid candidate; and per candidate its route, request style
   and tool rule, effort and `max_tokens`, price status, worst-case cost and admission.
-- `<candidate id>.json` (schema `a4-a3-bakeoff-result/4`), one per candidate run, never
+- `<candidate id>.json` (schema `a4-a3-bakeoff-result/5`), one per candidate run, never
   overwritten: the candidate (its effort included) and its price entry, its request style (what
   its route is sent, that the expected tool is named, the one tool rule and the tool-choice
-  statement), the model identity that the Models API gave for a Claude candidate (id, display
-  name, lifecycle, `created_at`, when it was read, or the error of a failed lookup), the
+  statement), the model identity that the provider's Models API gave (for a Claude candidate
+  its id, display name, lifecycle and `created_at`, for a Gemini candidate its name, version and
+  display name; when it was read, or the error of a failed lookup), the
   preregistration's digest, the status and the error (that of a phase that broke or the signal
   that interrupted it, why its client could not be built or its marker could not be written, a
-  billing stop's reason, or what stopped the run before its measurement; without key values or
+  billing stop's reason, a local error's or an access error's reason, or what stopped the run
+  before its measurement;
+  without key values or
   local paths), both phases (status, times, error, the pause before each), the spend it ran under
   (its route, the route's approval and both remainders at its start, its reserved worst case, its
   meter limit), and a `summary` with `n`, `passes`, `required_passes`,
   the three verdicts and their rule, the measured failures and those without any answer, the
-  cases not measured (for rate limiting or a billing stop) or not run, the billing stop's reason
-  or null, `p95_latency_ms` (nearest rank over every attempt), `median_latency_ms`,
+  cases not measured (for rate limiting, a billing stop, a local error or an access error) or not
+  run, the billing stop's reason or null, the local error's and the access error's reasons or null
+  and the rules of both,
+  `p95_latency_ms` (nearest rank over every attempt), `median_latency_ms`,
   `p95_case_latency_ms`, the rate-limit answers and waits of the case phase,
-  `sustained_requests_per_minute` with its threshold and scope, the key's tier, input, output and
+  `sustained_requests_per_minute` with its threshold and scope and why and after how long the
+  measurement ended, the key's tier, input, output and
   reasoning token counts, the list-price cost and its basis, the outcome counts (refusals and
   stops at `max_tokens` among them) and the model versions the provider reported; then the
-  sustained-rate counts with their rate-limit answers and any billing stop, and, per case, every
-  attempt with its latency, outcome, reason, stop reason, the `stop_details` of a refusal, tool
-  names, argument and output excerpts (at most 500 characters, redacted, hidden reasoning
-  removed), tokens and cost, every rate-limit answer and any billing stop. Hidden reasoning is
-  never read from a reply.
+  sustained-rate counts with their rate-limit answers, any billing stop, local error or access
+  error, the
+  failures by kind with the first one's redacted reason, the unusable replies by cause with the
+  first one's redacted reason, `elapsed_seconds` and `ended_by`, and,
+  per case, every attempt with its latency, outcome, reason, stop reason, the `stop_details` of a
+  refusal, tool names, argument and output excerpts (at most 500 characters, redacted, hidden
+  reasoning removed), tokens and cost, every rate-limit answer and any billing stop, local error
+  or access error. Hidden reasoning is never read from a reply. Round 5 raised both schemas from
+  4 to 5: the result gained the failure kinds `local_error` and `access_error` and their fields,
+  the sustained-rate record's new fields and the Gemini model identity; the preregistration
+  gained `local_error_rule`, `access_error_rule`, `identity_lookup_rule` and the gate's
+  `stop_rule`, a rate-limit rule that names the Gemini 503, and corrected texts of its verdict
+  rule and its probe scope. The fixes of round 5's two reviews changed what version 5 holds
+  without another bump, because no live run and no recorded evidence has used version 5 yet (the
+  run of 2026-11-21 wrote version 4): the second review added the sustained-rate record's
+  `unusable_by_kind` and `first_unusable`, and the redirect and the error answer whose body cannot
+  be read to the access-error rule that both documents carry. The configuration schema (`a4-a3-bakeoff-config/3`) and the case
+  schema (`a4-a3-bakeoff-cases/1`) are unchanged.
 - `.<candidate id>.started`, one marker per candidate that a run took into the directory: created
   with exclusive create (`O_CREAT | O_EXCL`) and synced right before the candidate's first paid
   request, or right before the result of a candidate that sends none is written (its client could
-  not be built, or its Models API lookup met a billing stop), because only the run that holds a
+  not be built for a reason other than a refused environment variable, or its Models API lookup
+  met a billing stop), because only the run that holds a
   candidate's marker writes its result. Once its file exists it is never removed or overwritten,
   except after an interrupt, an exit request or a failure other than an OS error during its own
   write (the run then writes nothing for that candidate); a marker whose write failed with an OS

@@ -86,7 +86,11 @@ def reply_cost(usage: Usage, rates: Rates, worst_case: float) -> tuple[float, bo
 
 
 def failure_cost(kind: FailureKind, worst_case: float) -> float:
-    """An HTTP error response carries no tokens; a timeout or a broken connection is charged at the bound."""
+    """An HTTP error response carries no tokens; a timeout or a broken connection is charged at the bound.
+
+    A rate-limit answer, a billing stop and an access error cost nothing, being error answers, and so does a local
+    error: the client failed before any answer arrived, so the provider billed nothing.
+    """
     return worst_case if kind in POSSIBLY_BILLED else 0.0
 
 
