@@ -67,6 +67,7 @@ record's status cell names the later record and the part it changes.
 | [0033](decisions/0033-what-the-a2-redelivered-resume-gate-counts.md) | What the A-2 gate on a redelivered resume counts | accepted; agent decision under the owner's instruction to start M1 |
 | [0041](decisions/0041-test-set-specification-draft-and-its-decisions.md) | The test-set specification draft of M2 and its decisions | accepted; agent decisions under the owner's instruction to start M2 |
 | [0042](decisions/0042-design-of-m2-world-generator-schema-and-oracles.md) | Design of M2: world, generator, schema and oracles | accepted; agent decision under the owner's instruction to start M2 |
+| [0043](decisions/0043-generator-rulings-d1-to-d79-for-the-m2-world.md) | Generator rulings D1 to D79 for the M2 world | accepted; agent decisions under the owner's instruction to start M2 |
 
 ## Routine commands
 

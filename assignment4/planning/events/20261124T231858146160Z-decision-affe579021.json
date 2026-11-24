@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0043-generator-rulings-d1-to-d79-for-the-m2-world.md",
+      "sha256": "e9dbf16444986f72f850e8e9b9f0a3c7b4577a6c9c07aa89a5c77bc2750f88b2"
+    }
+  ],
+  "git": {
+    "branch": "a4/m2-world-and-oracles",
+    "dirty": true,
+    "revision": "32f8fa04f8e7edf24570a7a94103e34a79865046"
+  },
+  "id": "20261124T231858146160Z-decision-affe579021",
+  "kind": "decision",
+  "previous": [
+    "20261124T213526919721Z-prompt-3b5a8df267"
+  ],
+  "recorded_at_utc": "2026-11-24T23:18:58.146160Z",
+  "schema": "a4-ledger/1",
+  "seal": "e8dd24247131ded09d67b26d469735da6a8c403d9248f0816f66138b08191a09",
+  "summary": "ADR 0043: generator rulings D1 to D79 for the M2 world"
+}
