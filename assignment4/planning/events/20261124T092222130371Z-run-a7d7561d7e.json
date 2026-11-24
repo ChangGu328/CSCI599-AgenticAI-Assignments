@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "97937b1774e33daa99510ebfe63bad1095272250"
+  },
+  "id": "20261124T092222130371Z-run-a7d7561d7e",
+  "kind": "run",
+  "previous": [
+    "20261124T092221898222Z-run-1006e706d7"
+  ],
+  "recorded_at_utc": "2026-11-24T09:22:22.130371Z",
+  "run": {
+    "duration_seconds": 0.079,
+    "exit_code": 0,
+    "label": "m3-ruff-check"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "b72230fb8041a6db346680dcc6dd503036b1dcc58b8f2096ffdd6f28610f98d9",
+  "summary": "Run 'm3-ruff-check' exited with status 0"
+}

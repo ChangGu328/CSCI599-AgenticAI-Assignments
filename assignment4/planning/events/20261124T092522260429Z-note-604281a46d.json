@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-progress-before-m2-20261124.json",
+      "sha256": "2977e052b8d74f9414ed42272cb03c16d761ebd3a38ebba1141a74e2cba3227b"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "97937b1774e33daa99510ebfe63bad1095272250"
+  },
+  "id": "20261124T092522260429Z-note-604281a46d",
+  "kind": "note",
+  "previous": [
+    "20261124T092430278132Z-run-5fe67e3716"
+  ],
+  "recorded_at_utc": "2026-11-24T09:25:22.260429Z",
+  "schema": "a4-ledger/1",
+  "seal": "93437c724446d0752b75aeb59f1a1c29f936b955ab1b080618f781f2bd7fd75b",
+  "summary": "M3 progress before M2 merges: the M2-independent parts are built and verified offline at 97937b1; nothing of M3 is claimed complete; the list of what waits for M2 and for the owner is in the record"
+}
