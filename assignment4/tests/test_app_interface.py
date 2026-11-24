@@ -15,12 +15,12 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from app_clients import healthy_network, sign_in
-from app_doubles import FIXTURE_PASSWORD, FakeUsers, MemorySink, MemoryTraceReader, sample_facts, service_env, writer
 from langgraph.checkpoint.memory import InMemorySaver
 from starlette.testclient import TestClient
 
 import app_path
+from app_clients import healthy_network, sign_in
+from app_doubles import FIXTURE_PASSWORD, FakeUsers, MemorySink, MemoryTraceReader, sample_facts, service_env, writer
 from desk import app as desk_app
 from desk.checkpoint import checkpoint_serializer
 from desk.graph import compile_case_graph, thread_config

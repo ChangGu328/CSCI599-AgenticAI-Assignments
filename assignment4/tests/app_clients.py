@@ -9,10 +9,10 @@ from contextlib import contextmanager
 from typing import Any
 from unittest import mock
 
-from app_doubles import FakeUsers, MemorySink, service_env
 from starlette.testclient import TestClient
 
 import app_path  # noqa: F401
+from app_doubles import FakeUsers, MemorySink, service_env
 from desk import app as desk_app
 from gate import app as gate_app
 from servicekit.config import static_dependency

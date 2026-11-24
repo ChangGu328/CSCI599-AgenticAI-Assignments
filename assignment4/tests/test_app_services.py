@@ -15,11 +15,11 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from app_clients import desk_client, gate_client, healthy_network, sign_in
-from app_doubles import EDGE_SECRET_RESUME, EDGE_SECRET_TICK, FIXTURE_PASSWORD, FakeUsers, service_env
 from starlette.testclient import TestClient
 
 import app_path
+from app_clients import desk_client, gate_client, healthy_network, sign_in
+from app_doubles import EDGE_SECRET_RESUME, EDGE_SECRET_TICK, FIXTURE_PASSWORD, FakeUsers, service_env
 from desk import app as desk_app
 from servicekit.identity import EDGE_TOKEN_HEADER, EdgeRefusedError, GoogleIdentityVerifier
 

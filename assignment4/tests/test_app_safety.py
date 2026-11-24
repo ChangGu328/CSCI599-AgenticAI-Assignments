@@ -15,10 +15,10 @@ from collections.abc import Callable
 from typing import Any
 from unittest import mock
 
-from app_doubles import SENTINEL_SECRET, MemorySink, sample_facts, writer
 from pydantic import BaseModel, ConfigDict, Field
 
 import app_path  # noqa: F401
+from app_doubles import SENTINEL_SECRET, MemorySink, sample_facts, writer
 from desk import state
 from desk.checkpoint import checkpoint_serializer
 from desk.safety import allowlist, tool_policy

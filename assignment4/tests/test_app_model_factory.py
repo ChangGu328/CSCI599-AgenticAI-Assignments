@@ -15,9 +15,8 @@ import uuid
 from decimal import Decimal
 from pathlib import Path
 
-from app_doubles import TEST_BUILD_ID, FailingSink, MemorySink, StubProvider, writer
-
 import app_path
+from app_doubles import TEST_BUILD_ID, FailingSink, MemorySink, StubProvider, writer
 from desk import model_factory
 from desk.model_factory import (
     ClaudeAdapter,
