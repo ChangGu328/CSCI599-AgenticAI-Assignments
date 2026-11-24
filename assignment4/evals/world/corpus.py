@@ -26,11 +26,21 @@ under a stored rule and threshold) and contract Section 6.1 (corpus manifest).
   of the first countersigned document of its chain; a decoy has no registry
   row. Every chain ends and names no document twice.
 - The resolver answers which documents of a vendor govern on a date, which
-  section states a term in force on a date (between documents in force, the
-  later effective_from wins, as the payables policy states), and which section
-  a typed reference resolves to on a date. The build refuses a contract in
-  which two documents in force state one term with the same effective date, so
-  every term has one governing section (specification F1).
+  section states a term in force on a date, and which section a typed
+  reference resolves to on a date. The governing text of a term on a date is
+  a statement in a document that governs on that date, unless an amendment
+  that governs on that date replaces it (specification 3.4.3, P50: a section
+  that declares what it replaces, such as the lines of an ItemPriceChange or
+  the agreement section of a terms change, replaces the statements of those
+  terms within that family that took effect before it). The build refuses a
+  contract in which two governing texts would state one term on some date,
+  so every term has at most one governing section on every date and no rule
+  of precedence between governing texts is needed (specification F1, 4.8).
+- A section that states terms for line references only ("Line C-1: ...")
+  names no item: the corpus finds each line's item through the definitions
+  of the agreement's price-basis clause (Section 4.2), the only text that
+  names it, and refuses a line reference that no governing clause defines
+  (specification 4.6, Construction; F2).
 - Typed references with their resolution per date range, the reference-search
   tags per section (world-and-gold 4.8), the decoys and the near-duplicate rule
   and pairs go only into the evaluation-side corpus manifest, never into a kb
@@ -50,8 +60,10 @@ from evals.world.constants import WorldConstants
 from evals.world.contracts import (
     ContractPlan,
     DraftAmendmentDecoy,
+    PriceListDecoy,
     PriceRow,
     ScheduleReplacement,
+    StageIDocument,
     Term,
     TermValue,
 )
@@ -89,15 +101,21 @@ NEAR_DUPLICATE_RULE = (
     "a vendor name, of the company name or of a vendor part-number prefix becomes '@'."
 )
 NEAR_DUPLICATE_SCOPE = (
-    "Pairs of sections of two different vendors' documents, registered or decoy, where both sections carry a "
-    "reference-search tag."
+    "Every pair of sections of two different vendors' documents, registered or decoy, whatever their search groups, "
+    "whose similarity reaches the threshold, and no other pair; the payables policy is no vendor's document. Each "
+    "pair is listed once: first is the section whose document id sorts first, second the other section, and "
+    "intersection and union are the sizes of the intersection and of the union of their two token sets. The pairs "
+    "are sorted by first and then by second, each by document id and then by the section's position in its document."
 )
 SEARCH_TAG_RULE = (
     "A section of a vendor document carries pricing:<item> when its heading or body names the item's number, "
     "description or vendor part number, and for every item of the vendor when it is an agreement price section "
     "(Section 4). Topic tags come from the clause heading: payment_terms, delivery, tax, and policy:<topic> for the "
-    "payables policy. A section that replaces a schedule or an agreement section by reference carries no tag; it is "
-    "reached through a typed reference."
+    "payables policy. A section that replaces a schedule or an agreement section by reference, and a section of an "
+    "amendment that restates a payment-terms or freight-terms schedule, carries no tag; it is reached through a typed "
+    "reference. A line reference such as C-1 names no item: a section that identifies an item only by its line "
+    "reference carries no pricing tag for it, and the agreement's price-basis clause (Section 4.2), which defines the "
+    "line and names the item, is reached instead."
 )
 COMPANY_PATH = "company"
 SEARCH_TOPICS = frozenset(
@@ -126,7 +144,13 @@ class SectionRef:
 
 @dataclass(frozen=True)
 class TermStatement:
-    """A section of a registered document that states a term, with the value it states."""
+    """A section of a registered document that states a term, with the value it states.
+
+    via is the section that defines the line reference by which the section
+    states the term (the agreement's Section 4.2), or None when the section
+    names the item itself or the term names no item. replacing is True for a
+    section that replaces text of another document without superseding it.
+    """
 
     term: Term
     value: TermValue
@@ -134,10 +158,33 @@ class TermStatement:
     document: Document
     section: Section
     effective_from: date
+    via: Section | None = None
+    replacing: bool = False
 
     @property
     def ref(self) -> SectionRef:
         return SectionRef(self.document.document_id, self.document.version_hash, self.section.section_number)
+
+
+@dataclass(frozen=True)
+class _Replacing:
+    """A section that replaces the statements of terms within a family (P50), with its document and date."""
+
+    vendor_code: str
+    section: Section
+    document_id: str
+    effective_from: date
+    family: str
+    terms: frozenset[Term]
+
+
+@dataclass(frozen=True)
+class _Definition:
+    """A line reference that a registered section defines: its family, its item and the defining section."""
+
+    family: str
+    item_number: str
+    section: Section
 
 
 @dataclass(frozen=True)
@@ -248,6 +295,59 @@ def reaches_threshold(intersection: int, union: int) -> bool:
     return intersection * NEAR_DUPLICATE_DENOMINATOR >= NEAR_DUPLICATE_NUMERATOR * union
 
 
+def similar_pairs(token_sets: Sequence[frozenset[str]], owners: Sequence[str]) -> list[tuple[int, int, int, int]]:
+    """Every pair of non-empty token sets of two different owners that reaches the threshold.
+
+    Returns (i, j, intersection, union) with i < j, indexes into token_sets,
+    in no stated order. Exact, with two filters that never drop a pair that
+    reaches the threshold t:
+
+    - size: the Jaccard similarity of two sets is at most the smaller size over
+      the larger, so a pair needs smaller * denominator >= numerator * larger;
+    - prefix (the prefix filter of "Scaling Up All Pairs Similarity Search",
+      WWW 2007): with every set's tokens sorted in one global order,
+      rarest first, a set of size s keeps a prefix of its first
+      s - ceil(t * s) + 1 tokens. If J(x, y) >= t, the first common token w in
+      that order is followed in x by every common token, so its position in x
+      is at most |x| - |x & y| + 1 <= |x| - ceil(t * |x|) + 1, and the same
+      holds in y: w lies in both prefixes. An inverted index of the prefixes
+      gives the candidates, and each candidate is verified exactly.
+    """
+    if len(token_sets) != len(owners):
+        raise ValueError("every token set needs its owner")
+    frequency: dict[str, int] = {}
+    for tokens in token_sets:
+        for token in tokens:
+            frequency[token] = frequency.get(token, 0) + 1
+    rank = {token: index for index, token in enumerate(sorted(frequency, key=lambda token: (frequency[token], token)))}
+    inverted: dict[int, list[int]] = {}
+    found: list[tuple[int, int, int, int]] = []
+    for current in sorted(range(len(token_sets)), key=lambda entry: (len(token_sets[entry]), entry)):
+        tokens = token_sets[current]
+        size = len(tokens)
+        if size == 0:
+            continue
+        # ceil(t * size) in integers; the prefix holds the rarest size - ceil(t * size) + 1 tokens.
+        needed = -(-NEAR_DUPLICATE_NUMERATOR * size // NEAR_DUPLICATE_DENOMINATOR)
+        prefix = sorted(rank[token] for token in tokens)[: size - needed + 1]
+        candidates: set[int] = set()
+        for ranked in prefix:
+            postings = inverted.setdefault(ranked, [])
+            for other in postings:
+                # Every earlier entry is at most as large as this one: the size filter needs the earlier one only.
+                if owners[other] != owners[current] and (
+                    len(token_sets[other]) * NEAR_DUPLICATE_DENOMINATOR >= NEAR_DUPLICATE_NUMERATOR * size
+                ):
+                    candidates.add(other)
+            postings.append(current)
+        for other in candidates:
+            shared = len(tokens & token_sets[other])
+            union = size + len(token_sets[other]) - shared
+            if reaches_threshold(shared, union):
+                found.append((min(current, other), max(current, other), shared, union))
+    return found
+
+
 def _mention_pattern(phrase: str) -> re.Pattern[str]:
     return re.compile(rf"(?<![A-Za-z0-9]){re.escape(phrase)}(?![A-Za-z0-9])")
 
@@ -262,6 +362,8 @@ class CorpusBuilder:
         self._pending: list[_Pending] = []
         self._plans: dict[str, ContractPlan] = {}
         self._supersessions: list[tuple[str, str, str]] = []
+        # Stage I's documents, numbered in build() after every other document (contracts.StageIDocument).
+        self._stage_i: list[tuple[ContractPlan, StageIDocument, Stream]] = []
 
     def add_policy(self, effective_from: date, stream: Stream) -> None:
         """The company's payables policy, registered and countersigned from effective_from."""
@@ -318,10 +420,10 @@ class CorpusBuilder:
         )
         for schedule in plan.schedules:
             add(
-                "price_schedule",
+                "terms_schedule" if schedule.is_terms_schedule else "price_schedule",
                 schedule_label(schedule.letter),
                 schedule_title(plan, schedule),
-                schedule_sections(plan, schedule, stream.child(f"schedule/{schedule.letter}")),
+                schedule_sections(plan, schedule, company, stream.child(f"schedule/{schedule.letter}")),
                 registration=(True, schedule.effective_from),
             )
         for amendment in plan.amendments:
@@ -333,7 +435,9 @@ class CorpusBuilder:
                 registration=(amendment.countersigned, amendment.effective_from),
             )
         for decoy in plan.decoys:
-            if isinstance(decoy, DraftAmendmentDecoy):
+            if isinstance(decoy, StageIDocument):
+                self._stage_i.append((plan, decoy, stream.child(f"document-number/{decoy.label}")))
+            elif isinstance(decoy, DraftAmendmentDecoy):
                 add(
                     "amendment",
                     amendment_label(decoy.number),
@@ -341,7 +445,7 @@ class CorpusBuilder:
                     draft_decoy_sections(plan, decoy, company, stream.child(f"decoy/amendment/{decoy.number}")),
                     decoy_rows=decoy.rows,
                 )
-            else:
+            elif isinstance(decoy, PriceListDecoy):
                 add(
                     "price_list",
                     price_list_label(decoy.year),
@@ -386,7 +490,7 @@ class CorpusBuilder:
         registrations: dict[str, tuple[bool, date]] = {}
         keys: dict[tuple[str | None, str], str] = {}
         decoy_rows: dict[str, tuple[PriceRow, ...]] = {}
-        for pending in self._pending:
+        for pending in [*self._pending, *self._stage_i_pending()]:
             document, drafts = self._document(pending)
             if (pending.vendor_code, pending.label) in keys:
                 raise ValueError(f"two documents of {pending.vendor_code} are labelled {pending.label}")
@@ -412,6 +516,37 @@ class CorpusBuilder:
             company_name=self._constants.company_name,
             namespace=self._namespace,
         )
+
+    def _stage_i_pending(self) -> list[_Pending]:
+        """Stage I's documents, numbered after every document of the contract plans, late ones last.
+
+        Each draws its document number from its own stream (document-number/<label>
+        under the vendor's corpus stream) only after every other document has
+        drawn its own, so no other document's number depends on them; its
+        sections are its text and topic tags alone (no term or line term).
+        """
+        pending = []
+        for plan, document, stream in sorted(self._stage_i, key=lambda entry: entry[1].late):
+            number = self._numbers.draw(DOCUMENT_NUMBER, stream, document_number)
+            drafts = tuple(
+                SectionDraft(number_, heading, body, topics=topics)
+                for number_, heading, body, topics in document.sections
+            )
+            party = plan.party
+            pending.append(
+                _Pending(
+                    document.doc_kind,
+                    document.label,
+                    number,
+                    document.title,
+                    party.vendor_code,
+                    party.vendor_id,
+                    drafts,
+                    None,
+                    document.rows,
+                )
+            )
+        return pending
 
     def _vendor_code(self, document: Document) -> str | None:
         if document.vendor_id is None:
@@ -501,13 +636,17 @@ class Corpus:
         self._plans = plans
         self._decoy_rows = decoy_rows
         self.chunks = tuple(self._chunks())
+        self._definitions = self._collect_definitions()
+        self._section_terms: dict[str, tuple[Term, ...]] = {}
         self._statements = self._collect_statements()
+        self._replacing = self._collect_replacing()
         self.references = self._collect_references()
         self._boundaries = self._collect_boundaries()
         self._check_one_statement_per_term()
         name_words = self._name_words(company_name)
         self._tags = self._collect_tags()
         self.near_duplicate_pairs = self._find_near_duplicates(name_words)
+        self._near_duplicate_index: dict[str, tuple[Section, ...]] | None = None
 
     # kb rows ----------------------------------------------------------------
 
@@ -595,13 +734,43 @@ class Corpus:
             if self._vendor_codes[document.document_id] == vendor_code and self.governs(document.document_id, day)
         )
 
-    def _latest(self, statements: Iterable[TermStatement], day: date) -> TermStatement | None:
-        candidates = [statement for statement in statements if self.governs(statement.document.document_id, day)]
-        return max(candidates, key=lambda statement: statement.effective_from, default=None)
+    def replaced(self, statement: TermStatement, day: date) -> bool:
+        """True when an amendment that governs on day replaces the statement's text (SPEC 3.4.3, P50).
+
+        A replacing section replaces the statements of its terms within its
+        family that took effect before it; a statement of a replacing section
+        is never itself replaced, so two replacements of one text that both
+        govern on a date are two governing texts, which the build refuses.
+        """
+        if statement.replacing:
+            return False
+        vendor_code = self._vendor_codes[statement.document.document_id]
+        return any(
+            item.family == statement.family
+            and statement.term in item.terms
+            and statement.effective_from < item.effective_from
+            and self.governs(item.document_id, day)
+            for item in self._replacing.get(vendor_code or "", ())
+        )
+
+    def in_force(self, statements: Iterable[TermStatement], day: date) -> list[TermStatement]:
+        """The statements that are governing text on day: in a document that governs then, and not replaced then."""
+        return [
+            statement
+            for statement in statements
+            if self.governs(statement.document.document_id, day) and not self.replaced(statement, day)
+        ]
+
+    def governing_statements(self, vendor_code: str, term: Term, day: date) -> tuple[TermStatement, ...]:
+        """Every governing text of a vendor's term on day; the build refuses a contract where it holds two."""
+        return tuple(self.in_force(self._statements.get(vendor_code, {}).get(term, ()), day))
 
     def term_in_force(self, vendor_code: str, term: Term, day: date) -> TermStatement | None:
-        """The section that states a vendor's term in force on day, with its value."""
-        return self._latest(self._statements.get(vendor_code, {}).get(term, ()), day)
+        """The one section that states a vendor's term as governing text on day, with its value; None when none does."""
+        found = self.governing_statements(vendor_code, term, day)
+        if len(found) > 1:
+            raise ValueError(f"{vendor_code}: {len(found)} governing texts state {term.key} on {day}")
+        return found[0] if found else None
 
     def statements(self, vendor_code: str, term: Term) -> tuple[TermStatement, ...]:
         """Every registered statement of a vendor's term, in force or not."""
@@ -618,11 +787,17 @@ class Corpus:
         return tuple(reference for reference in self.references if reference.source == section)
 
     def resolve_reference(self, reference: TypedReference, day: date, term: Term) -> TermStatement | None:
-        """The section a typed reference resolves to on day, for one of its terms."""
+        """The section a typed reference resolves to on day, for one of its terms.
+
+        It is the governing text of the term on day when that text lies in
+        the reference's family (the document it names, the amendments that
+        restated it, or an amendment that replaces one of its lines or the
+        section it names); None otherwise.
+        """
         if term not in reference.terms:
             raise ValueError(f"the reference {reference.phrase!r} does not cover {term.key}")
-        statements = self._statements.get(reference.vendor_code, {}).get(term, ())
-        return self._latest((statement for statement in statements if statement.family == reference.family), day)
+        statement = self.term_in_force(reference.vendor_code, term, day)
+        return statement if statement is not None and statement.family == reference.family else None
 
     def reference_document(self, reference: TypedReference, day: date) -> Document | None:
         """The registry-level target on day: the document of the base's superseded-by chain that governs then."""
@@ -634,11 +809,15 @@ class Corpus:
         return None
 
     def terms_of(self, section: Section) -> tuple[Term, ...]:
-        """The terms a section states (the generator's record of its text)."""
-        for candidate, draft in self._drafts[section.document_id]:
-            if candidate == section:
-                return tuple(term for term, _ in draft.terms)
-        raise KeyError(f"no section {section.section_id}")
+        """The terms a section states (the generator's record of its text), line terms resolved to their items."""
+        if section.section_id not in self._section_terms:
+            raise KeyError(f"no section {section.section_id}")
+        return self._section_terms[section.section_id]
+
+    def line_definition(self, vendor_code: str, reference: str) -> tuple[str, Section] | None:
+        """The item a vendor's line reference names and the section that defines it, or None when none does."""
+        definition = self._definitions.get(vendor_code, {}).get(reference)
+        return None if definition is None else (definition.item_number, definition.section)
 
     def sections_tagged(self, group: str, vendor_code: str | None) -> tuple[Section, ...]:
         """The reference search of a need group: tagged sections of a vendor's documents, decoys included."""
@@ -650,35 +829,93 @@ class Corpus:
         )
 
     def near_duplicates_of(self, section: Section) -> tuple[Section, ...]:
-        """The sections of other vendors that near-duplicate this one."""
-        found = []
-        for pair in self.near_duplicate_pairs:
-            if pair.first == section:
-                found.append(pair.second)
-            elif pair.second == section:
-                found.append(pair.first)
-        return tuple(found)
+        """The sections of other vendors that near-duplicate this one, in the order of the stored pairs."""
+        if self._near_duplicate_index is None:
+            index: dict[str, list[Section]] = {}
+            for pair in self.near_duplicate_pairs:
+                index.setdefault(pair.first.section_id, []).append(pair.second)
+                index.setdefault(pair.second.section_id, []).append(pair.first)
+            self._near_duplicate_index = {key: tuple(value) for key, value in index.items()}
+        return self._near_duplicate_index.get(section.section_id, ())
 
     # Construction steps ------------------------------------------------------------
 
+    def _collect_definitions(self) -> dict[str, dict[str, _Definition]]:
+        """The line references each vendor's registered documents define (the agreement's Section 4.2)."""
+        definitions: dict[str, dict[str, _Definition]] = {}
+        for document in self.documents:
+            vendor_code = self._vendor_codes[document.document_id]
+            if document.document_id not in self.registry or vendor_code is None:
+                continue
+            for section, draft in self._drafts[document.document_id]:
+                for line in draft.line_definitions:
+                    found = _Definition(line.family, line.item_number, section)
+                    known = definitions.setdefault(vendor_code, {}).setdefault(line.reference, found)
+                    if (known.family, known.item_number) != (found.family, found.item_number):
+                        raise ValueError(f"{vendor_code}: line {line.reference} is defined as two different lines")
+        return definitions
+
     def _collect_statements(self) -> dict[str, dict[Term, list[TermStatement]]]:
+        """Every registered statement of a term; line terms reach their items through the line definitions.
+
+        It also records the terms of every section, decoys included, which
+        terms_of returns.
+        """
         statements: dict[str, dict[Term, list[TermStatement]]] = {}
+        for document in self.documents:
+            entry = self.registry.get(document.document_id)
+            vendor_code = self._vendor_codes[document.document_id]
+            for section, draft in self._drafts[document.document_id]:
+                where = f"section {section.section_number} of {vendor_code} {document.label}"
+                stated: list[tuple[Term, TermValue, Section | None]] = [
+                    (term, value, None) for term, value in draft.terms
+                ]
+                for line in draft.line_terms:
+                    definition = self._definitions.get(vendor_code or "", {}).get(line.reference)
+                    if definition is None or definition.family != draft.family:
+                        raise ValueError(f"{where}: line {line.reference} is defined by no clause of its contract")
+                    stated.append((Term(line.kind, definition.item_number), line.value, definition.section))
+                terms = [term for term, _, _ in stated]
+                if len(set(terms)) != len(terms):
+                    raise ValueError(f"{where} states a term twice")
+                self._section_terms[section.section_id] = tuple(terms)
+                if entry is None or vendor_code is None:
+                    continue
+                for term, value, via in stated:
+                    statement = TermStatement(
+                        term,
+                        value,
+                        draft.family,
+                        document,
+                        section,
+                        entry.effective_from,
+                        via=via,
+                        replacing=bool(draft.replaces),
+                    )
+                    statements.setdefault(vendor_code, {}).setdefault(term, []).append(statement)
+        return statements
+
+    def _collect_replacing(self) -> dict[str, tuple[_Replacing, ...]]:
+        """The sections of registered documents that replace text without superseding it (P50), per vendor."""
+        replacing: dict[str, list[_Replacing]] = {}
         for document in self.documents:
             entry = self.registry.get(document.document_id)
             vendor_code = self._vendor_codes[document.document_id]
             if entry is None or vendor_code is None:
                 continue
             for section, draft in self._drafts[document.document_id]:
-                seen: set[Term] = set()
-                for term, value in draft.terms:
-                    if term in seen:
-                        raise ValueError(
-                            f"section {section.section_number} of {document.label} states {term.key} twice"
+                for replacement in draft.replaces:
+                    replacing.setdefault(vendor_code, []).append(
+                        _Replacing(
+                            vendor_code,
+                            section,
+                            document.document_id,
+                            entry.effective_from,
+                            replacement.family,
+                            frozenset(replacement.terms),
                         )
-                    seen.add(term)
-                    statement = TermStatement(term, value, draft.family, document, section, entry.effective_from)
-                    statements.setdefault(vendor_code, {}).setdefault(term, []).append(statement)
-        return statements
+                    )
+        return {vendor_code: tuple(items) for vendor_code, items in replacing.items()}
 
     def _collect_references(self) -> tuple[TypedReference, ...]:
         references = []
@@ -713,14 +950,31 @@ class Corpus:
         return {vendor_code: sorted(days) for vendor_code, days in boundaries.items()}
 
     def _check_one_statement_per_term(self) -> None:
-        """Refuse two statements in force with one effective date: a term needs one governing section."""
+        """Refuse a contract in which two governing texts state one term on some date (SPEC 3.4.3, F1).
+
+        Governing text changes only on the registry's effective dates, so the
+        check runs on each of them. Every governing statement by line
+        reference must also have its defining clause governing on that date
+        (F2: the item of the line is read in governing text).
+        """
         for vendor_code, terms in self._statements.items():
             for term, statements in terms.items():
                 for day in self._boundaries[vendor_code]:
-                    governing = [item for item in statements if self.governs(item.document.document_id, day)]
-                    dates = sorted((item.effective_from for item in governing), reverse=True)
-                    if len(dates) > 1 and dates[0] == dates[1]:
-                        raise ValueError(f"{vendor_code}: two documents in force state {term.key} on {day}")
+                    governing = self.in_force(statements, day)
+                    if len(governing) > 1:
+                        texts = ", ".join(
+                            f"{item.document.label} section {item.section.section_number}" for item in governing
+                        )
+                        raise ValueError(
+                            f"{vendor_code}: two documents in force state {term.key} on {day} ({texts}); at most one "
+                            "governing text may state a term"
+                        )
+                    for item in governing:
+                        if item.via is not None and not self.governs(item.via.document_id, day):
+                            raise ValueError(
+                                f"{vendor_code}: {item.document.label} section {item.section.section_number} governs "
+                                f"{term.key} on {day} by a line reference whose defining clause does not govern then"
+                            )
 
     def _name_words(self, company_name: str) -> frozenset[str]:
         """The words masked as names: company and vendor names, and part-number prefixes."""
@@ -751,27 +1005,24 @@ class Corpus:
         return tags
 
     def _find_near_duplicates(self, name_words: frozenset[str]) -> tuple[NearDuplicatePair, ...]:
-        candidates = []
-        for section in self.sections:
-            vendor = self._vendor_codes[section.document_id]
-            if vendor is not None and section.section_id in self._tags:
-                tokens = masked_tokens(f"{section.heading}\n{section.body}", name_words)
-                candidates.append((len(tokens), section.section_id, vendor, section, tokens))
-        # Sorted by size, a pair can reach the threshold only while the smaller
-        # set holds at least the threshold's share of the larger one.
-        candidates.sort(key=lambda candidate: (candidate[0], candidate[1]))
+        """Every pair of NEAR_DUPLICATE_SCOPE: sections of two vendors' documents, registered or decoy.
+
+        Search groups play no part: a section that a typed reference reaches,
+        such as a replacement by reference, carries none by construction and
+        can still be a gold section (test-set specification H4).
+        """
+        scoped = [
+            (section, vendor)
+            for section in self.sections
+            if (vendor := self._vendor_codes[section.document_id]) is not None
+        ]
+        token_sets = [masked_tokens(f"{section.heading}\n{section.body}", name_words) for section, _ in scoped]
         pairs = []
-        for index, (size, _, vendor, section, tokens) in enumerate(candidates):
-            for other_size, _, other_vendor, other, other_tokens in candidates[index + 1 :]:
-                if size * NEAR_DUPLICATE_DENOMINATOR < NEAR_DUPLICATE_NUMERATOR * other_size:
-                    break
-                if vendor == other_vendor:
-                    continue
-                shared = len(tokens & other_tokens)
-                union = size + other_size - shared
-                if reaches_threshold(shared, union):
-                    first, second = sorted((section, other), key=lambda item: (item.document_id, item.ordinal))
-                    pairs.append(NearDuplicatePair(first, second, shared, union))
+        for left, right, shared, union in similar_pairs(token_sets, [vendor for _, vendor in scoped]):
+            first, second = sorted(
+                (scoped[left][0], scoped[right][0]), key=lambda item: (item.document_id, item.ordinal)
+            )
+            pairs.append(NearDuplicatePair(first, second, shared, union))
         pairs.sort(
             key=lambda pair: (pair.first.document_id, pair.first.ordinal, pair.second.document_id, pair.second.ordinal)
         )

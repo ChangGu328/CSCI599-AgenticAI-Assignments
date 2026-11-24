@@ -8,25 +8,31 @@ UUID from the row's natural key, so the class layer adds its task records with
 the same calls the background world uses. Beyond the schema's checks it
 refuses a line of another order, goods the vendor does not sell, a receipt
 before its order, a delivery line that is not positive or a return line that
-is not negative, an invoice whose arithmetic fails, a second payment of an
-invoice, a payment of an invoice that is not posted as paid, a paid invoice
-without its payment, and a payment to an account that was not the vendor's
-account of record on the payment date. The schema version 2 records (bank-
-detail change records, scheduled deliveries, receipt kinds, the delivered-in-
-full flag, lines closed for receiving, invoice status and service periods)
-have their own arguments and calls.
+is not negative, an invoice whose arithmetic fails, an invoice line that names
+a delivery note of no delivery of the ledger or of a delivery that does not
+count the order line it bills (a posted line lists the delivery-note numbers
+of the deliveries it bills, erp.invoice_lines.delivery_note_numbers), a
+second payment of an invoice, a payment of an invoice that is not posted as
+paid, a paid invoice without its payment, and a payment to an account that
+was not the vendor's account of record on the payment date. The schema
+version 2 records (bank-detail change records, scheduled deliveries, receipt
+kinds, the delivered-in-full flag, lines closed for receiving, invoice status
+and service periods) have their own arguments and calls.
 
 Service items (test-set specification 3.4.3, P51; vocab.SERVICE_UNITS) are
 received only by service confirmations: a delivery whose service_period
-states the period it confirms, which counts only service items. An invoice
-line of a service item states the service period it bills, and only such a
-line states one. The builder refuses every other combination, so a service
-line in the ledger is always a line for a service item with a stated period.
+states the period it confirms, which counts only service items. A purchase-
+order line of a service item states the service period it orders, and an
+invoice line of a service item the service period it bills; only such lines
+state one. The builder refuses every other combination, so a service line in
+the ledger, on an order or on an invoice, is always a line for a service item
+with a stated period. A confirmation, and a posted service line that names
+its order line, cover a period inside the period that order line orders.
 """
 
 import uuid
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from evals.world import vocab
@@ -55,13 +61,18 @@ from evals.world.model import (
 
 @dataclass(frozen=True)
 class OrderLine:
-    """A purchase-order line to add: item, quantity, unit, unit price and whether it is closed for receiving."""
+    """A purchase-order line to add: item, quantity, unit, unit price and whether it is closed for receiving.
+
+    service_period (start, end) is the period of service a service item's line
+    orders: set for a service item's line, None for every other line.
+    """
 
     item: Item
     quantity: int
     uom: str
     unit_price_cents: int
     closed_for_receiving: bool = False
+    service_period: tuple[date, date] | None = None
 
 
 @dataclass(frozen=True)
@@ -87,7 +98,12 @@ class GoodsReceiptRecord:
 
 @dataclass(frozen=True)
 class BilledLine:
-    """An invoice line to add. Goods lines name an item, quantity, unit and price."""
+    """An invoice line to add. Goods lines name an item, quantity, unit and price.
+
+    delivery_note_numbers names the deliveries the line bills (goods receipts
+    of kind delivery, service confirmations included), in received-date
+    order, ties by number; a freight or tax line names none.
+    """
 
     kind: str
     description: str
@@ -97,7 +113,7 @@ class BilledLine:
     uom: str | None = None
     unit_price_cents: int | None = None
     po_line: PurchaseOrderLine | None = None
-    delivery_note_number: str | None = None
+    delivery_note_numbers: tuple[str, ...] = ()
     service_period: tuple[date, date] | None = None
 
     @classmethod
@@ -109,7 +125,7 @@ class BilledLine:
         unit_price_cents: int,
         *,
         po_line: PurchaseOrderLine | None,
-        delivery_note_number: str | None,
+        delivery_note_numbers: Sequence[str],
         service_period: tuple[date, date] | None = None,
     ) -> "BilledLine":
         """A goods line, or a service line when it states a service period; amount = quantity * unit price."""
@@ -122,7 +138,7 @@ class BilledLine:
             uom,
             unit_price_cents,
             po_line,
-            delivery_note_number,
+            tuple(delivery_note_numbers),
             service_period,
         )
 
@@ -140,6 +156,11 @@ class InvoiceRecord:
     lines: tuple[InvoiceLine, ...]
 
 
+def _within(period: tuple[date, date], ordered: tuple[date, date] | None) -> bool:
+    """True when a service period lies inside the period an order line orders (both ends included)."""
+    return ordered is not None and ordered[0] <= period[0] and period[1] <= ordered[1]
+
+
 class LedgerBuilder:
     """Collects the rows of schema erp for one world."""
 
@@ -152,8 +173,9 @@ class LedgerBuilder:
         self._items: dict[str, Item] = {}
         self._items_by_id: dict[str, Item] = {}
         self._vendor_items: dict[tuple[str, str], VendorItem] = {}
-        self._conversions: dict[tuple[str, str | None, str, str], UnitConversion] = {}
+        self._conversions: dict[tuple[str, str, str, str], UnitConversion] = {}
         self._orders: dict[str, PurchaseOrderRecord] = {}
+        self._order_lines: dict[str, PurchaseOrderLine] = {}
         self._receipts: dict[str, GoodsReceiptRecord] = {}
         self._scheduled: list[ScheduledDelivery] = []
         self._invoices: dict[tuple[str, str], InvoiceRecord] = {}
@@ -255,6 +277,28 @@ class LedgerBuilder:
             raise ValueError(f"{vendor.vendor_code} has {len(found)} accounts of record on {day}")
         return found[0]
 
+    def retire_account(self, account: VendorBankAccount, valid_to: date) -> VendorBankAccount:
+        """End an open-ended account of record on a day: from valid_to on it is retired.
+
+        This records a bank-detail change that was applied before a date of the
+        world (near miss N6 of test-set specification 6.1): the account the
+        vendor master held ends on valid_to, and the account that
+        add_bank_account then adds from valid_to on is the account of record.
+        No payment may go to the retired account on or after valid_to.
+        """
+        if account not in self._accounts:
+            raise ValueError(f"account {account.account_number} is not an account of this ledger")
+        if account.valid_to is not None or valid_to <= account.valid_from:
+            raise ValueError("only an open-ended account is retired, on a day after it opened")
+        if any(
+            payment.account_id == account.account_id and payment.paid_on >= valid_to
+            for payment in self._payments.values()
+        ):
+            raise ValueError(f"account {account.account_number} has a payment on or after {valid_to}")
+        retired = replace(account, status="retired", valid_to=valid_to)
+        self._accounts[self._accounts.index(account)] = retired
+        return retired
+
     def add_item(self, catalog_item: CatalogItem) -> Item:
         number = catalog_item.item_number
         if number in self._items:
@@ -287,18 +331,18 @@ class LedgerBuilder:
         return row
 
     def add_unit_conversion(
-        self, item: Item, vendor: Vendor | None, from_uom: str, to_uom: str, factor: int
+        self, item: Item, vendor: Vendor, from_uom: str, to_uom: str, factor: int
     ) -> UnitConversion:
-        """A ledger conversion row: one from_uom is factor to_uom (vendor None: any vendor)."""
-        vendor_id = None if vendor is None else vendor.vendor_id
-        key = (item.item_id, vendor_id, from_uom, to_uom)
+        """A ledger conversion row of one vendor and item: one from_uom is factor to_uom (SPEC 3.4.2, source 4)."""
+        key = (item.item_id, vendor.vendor_id, from_uom, to_uom)
         if key in self._conversions:
-            raise ValueError(f"item {item.item_number} already converts {from_uom} to {to_uom}")
-        owner = "any" if vendor is None else vendor.vendor_code
+            raise ValueError(
+                f"item {item.item_number} already converts {from_uom} to {to_uom} for {vendor.vendor_code}"
+            )
         conversion = UnitConversion(
-            self._uuid(f"erp.unit_conversions/{item.item_number}/{owner}/{from_uom}/{to_uom}"),
+            self._uuid(f"erp.unit_conversions/{item.item_number}/{vendor.vendor_code}/{from_uom}/{to_uom}"),
             item.item_id,
-            vendor_id,
+            vendor.vendor_id,
             from_uom,
             to_uom,
             factor,
@@ -326,6 +370,10 @@ class LedgerBuilder:
         for line_no, line in enumerate(lines, start=1):
             if (vendor.vendor_id, line.item.item_id) not in self._vendor_items:
                 raise ValueError(f"{vendor.vendor_code} does not sell item {line.item.item_number}")
+            if line.item.is_service != (line.service_period is not None):
+                raise ValueError(
+                    "an order line of a service item states the service period it orders, and only such a line does"
+                )
             rows.append(
                 PurchaseOrderLine(
                     self._uuid(f"erp.purchase_order_lines/{po_number}/{line_no}"),
@@ -336,11 +384,18 @@ class LedgerBuilder:
                     line.uom,
                     line.unit_price_cents,
                     line.closed_for_receiving,
+                    service_period_start=None if line.service_period is None else line.service_period[0],
+                    service_period_end=None if line.service_period is None else line.service_period[1],
                 )
             )
         record = PurchaseOrderRecord(order, tuple(rows))
         self._orders[po_number] = record
+        self._order_lines.update((row.po_line_id, row) for row in rows)
         return record
+
+    def order_line(self, po_line_id: str) -> PurchaseOrderLine:
+        """The purchase-order line with this id; KeyError when the ledger has none."""
+        return self._order_lines[po_line_id]
 
     def add_goods_receipt(
         self,
@@ -358,7 +413,8 @@ class LedgerBuilder:
         A delivery counts positive quantities and may be flagged as delivered
         in full; a return counts negative quantities. A service confirmation
         is a delivery with a service_period (start, end): it counts service
-        items only, and a service item is received by no other receipt.
+        items only, a service item is received by no other receipt, and the
+        period lies inside the service period each of its order lines orders.
         """
         if delivery_note_number in self._receipts:
             raise ValueError(f"delivery note {delivery_note_number} is already received")
@@ -375,6 +431,9 @@ class LedgerBuilder:
             raise ValueError("a service confirmation is a delivery that counts service items only")
         if service_period is None and any(services):
             raise ValueError("a service item is received only by a service confirmation that states its period")
+        ordered = [line.po_line.service_period for line in lines]
+        if service_period is not None and not all(_within(service_period, period) for period in ordered):
+            raise ValueError("a service confirmation confirms a period inside the service period its order line orders")
         start, end = (None, None) if service_period is None else service_period
         receipt_id = self._uuid(f"erp.goods_receipts/{delivery_note_number}")
         receipt = GoodsReceipt(
@@ -451,6 +510,15 @@ class LedgerBuilder:
                 raise ValueError("an invoice line refers to an order line of its own vendor")
             if line.item is not None and line.item.is_service != (line.service_period is not None):
                 raise ValueError("a line of a service item states its service period, and only such a line does")
+            billed, order_line = line.service_period, line.po_line
+            if billed is not None and order_line is not None and not _within(billed, order_line.service_period):
+                raise ValueError("a service line bills a period inside the service period its order line orders")
+            for note in line.delivery_note_numbers:
+                named = self._receipts.get(note)
+                if named is None or named.receipt.receipt_kind != "delivery":
+                    raise ValueError(f"an invoice line names delivery note {note}, which is no delivery of this ledger")
+                if order_line is not None and all(row.po_line_id != order_line.po_line_id for row in named.lines):
+                    raise ValueError(f"delivery note {note} does not count the order line its invoice line bills")
             rows.append(
                 InvoiceLine(
                     invoice_line_id=self._uuid(
@@ -461,7 +529,7 @@ class LedgerBuilder:
                     line_kind=line.kind,
                     po_line_id=None if line.po_line is None else line.po_line.po_line_id,
                     item_id=None if line.item is None else line.item.item_id,
-                    delivery_note_number=line.delivery_note_number,
+                    delivery_note_numbers=line.delivery_note_numbers,
                     description=line.description,
                     quantity=line.quantity,
                     uom=line.uom,

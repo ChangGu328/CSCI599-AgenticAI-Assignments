@@ -11,14 +11,30 @@ its tasks need instead of re-implementing them:
    item (unit MO, product group Services; test-set specification 3.4.3, P51),
    drawn after every goods catalog from streams of its own, so the goods draws
    are those of a world without services. The service item is priced by a row
-   of the main schedule; no tier table, pack size, decoy, ledger conversion or
-   background order touches it, and only the class layer bills it.
+   of the main schedule; no tier table, pack size, decoy or ledger conversion
+   touches it, and no background order but the credit-memo order of a vendor
+   whose cases took every goods item (stage 4) names it; otherwise only the
+   class layer bills it.
 2. deal_contract_features and draw_contract_plan: a varied mix of contract
    features. The features are dealt from a deck, so every world holds every
    amendment kind (schedule replaced by reference or naming the items, item
    prices, payment, freight and tax terms by name or by reference, pack size),
    chains of replacements, unsigned and not-yet-effective amendments, tier
-   tables in the agreement and in schedules, and both kinds of decoy.
+   tables in the agreement and in schedules, and both kinds of decoy. Every
+   amendment that changes prices lowers them, by 3 to 30 percent, and a draft
+   amendment decoy prices each of its items 3 to 30 percent below the item's
+   price in force on the draft's stated effective date (coordinator ruling
+   D37: no amendment document, registered or not, raises a price). The class
+   layer's contract phase may change those prices in force after the drafts
+   are drawn, so price_draft_decoys prices every plain draft again against the
+   registered contract as it finally stands, just before the corpus is built.
+   Every unit price that foundations states lies in 1.00 to 2,000.00 USD
+   (SPEC 5.1, coordinator ruling D55): catalog prices are drawn inside that
+   range, no tier, amendment or draft price falls below 1.00 USD (an item
+   whose draft range holds no such price gets no draft, and a tier table
+   takes an item whose price leaves room for its tiers), and no vendor price
+   list or corrected background invoice states more than 2,000.00 USD
+   (_draft_range, _tier_price, _cut_price, _list_price, _correction_excess).
 3. build_corpus: the policy and every contract plan into the corpus.
 4. add_vendor_master, add_ledger_conversions and add_background_history: the
    ledger and the vendor records. Every purchase order prints its vendor's
@@ -31,17 +47,37 @@ its tasks need instead of re-implementing them:
    (specification H2): orders use only items whose price in force comes from
    the original schedule and no tier table; posted invoices bill goods only,
    so no freight or tax line hints at billability; payments fall on or after
-   the due date, after any discount window, so no discount appears; and an
+   the due date, after any discount window, so no discount appears (a vendor
+   with a payment fence, near miss N6 of the class layer, pays an invoice
+   early where the fence asks for it, still without a discount; PaymentFence);
+   and an
    item whose pack size a contract states has no ledger conversion. Items that
    the class layer reserves for its tasks get no ledger conversion and appear
    on no background order. Every posted invoice records its number on the
    vendor shipment of the delivery it bills (vendor.shipments.invoice_number).
+   Every vendor holds a credit memo (test-set specification 3.1, "shipments
+   and credit memos for each vendor"; coordinator ruling D36): add_credit_memos
+   adds, for each vendor, one closed order of its credit-memo item
+   (credit_memo_item), an item that no task holds, no task or session bills
+   and no tier table covers, ordered in the history year while its original
+   schedule price governs, below 2,000.00 USD; it is invoiced above its order
+   price (at most 2,000.00 USD) and paid at it, and the vendor's
+   price-correction credit memo credits the difference. Every vendor
+   therefore holds a price-correction memo, whatever other memos the class
+   layer adds (coordinator ruling D54).
+   A world build adds them after the class layer's records phase, when every
+   billed item is known, so the memos change no task's draws. The item is
+   one that no order of a task or session names either, goods first, then
+   the vendor's service item; only when the cases took all of those is it an
+   item that such an order names but no case bills (as background orders may
+   name it). No other background invoice is corrected.
 
 All background activity lies inside the calendar's history year, before the
 task window.
 """
 
 import itertools
+from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
@@ -112,6 +148,7 @@ from evals.world.ids import (
     vendor_part_number,
     world_namespace,
 )
+from evals.world.invariants import GenerationError
 from evals.world.ledger import (
     BilledLine,
     GoodsReceiptRecord,
@@ -120,20 +157,22 @@ from evals.world.ledger import (
     PurchaseOrderRecord,
     ReceivedLine,
 )
-from evals.world.model import Vendor, WorldRow
+from evals.world.model import Item, PurchaseOrder, PurchaseOrderLine, Vendor, WorldRow
 from evals.world.names import (
     PRODUCT_GROUPS,
     SERVICE_GROUP,
     SERVICE_UOM,
     bank_name,
-    draw_item_description,
-    draw_service_description,
+    description_order,
+    draw_description,
     draw_stem,
     initials,
     product_group,
+    service_description_order,
     vendor_name,
 )
 from evals.world.rng import Stream
+from evals.world.spec_tables import UNIT_PRICE_CENTS
 from evals.world.vendor_side import ShippedLine, VendorSideBuilder, draw_persona, mirror_receipt
 
 AMENDMENT_KINDS = (
@@ -186,6 +225,19 @@ UNSIGNED_AMENDMENTS = 4
 FUTURE_AMENDMENTS = 4
 DRAFT_DECOYS = 12
 PRICE_LIST_DECOYS = 10
+# Every price change of an amendment that foundations draws lowers the price by 3 to 30 percent, and a draft
+# amendment decoy prices each of its items 3 to 30 percent below the item's price in force on the draft's stated
+# effective date (coordinator ruling D37): basis points of the cut, inclusive.
+PRICE_CUT_BASIS_POINTS = (300, 3_000)
+# Every unit price that foundations states, in cents, both ends included: SPEC 5.1's 1.00 to 2,000.00 USD, which
+# coordinator ruling D55 extends to every price a world record or document states. Catalog prices are drawn
+# log-uniform over it (ruling D31); a derived price (a lower tier, an amendment's cut, a draft) stops at the floor
+# and a raised one (a vendor price list, a corrected background invoice) at the top.
+PRICE_FLOOR_CENTS, PRICE_TOP_CENTS = UNIT_PRICE_CENTS
+# A vendor price list names items 5 to 25 percent above their schedule prices: basis points of the markup, inclusive.
+LIST_PRICE_BASIS_POINTS = (500, 2_500)
+# The excess of the corrected background invoice: 1 to 8 percent of the order price, in basis points, inclusive.
+CORRECTION_BASIS_POINTS = (100, 800)
 BANK_COUNT = 8
 PACK_UNITS = {
     "CS": (6, 10, 12, 24, 48),
@@ -198,6 +250,11 @@ PACK_UNITS = {
 # cents (50.00 to 2,000.00 USD, inside the unit-price range of SPEC 5.1).
 SERVICES_PER_VENDOR = 1
 SERVICE_PRICE_CENTS = (5_000, 200_000)
+# Goods per vendor: 8 to 12 items of the main product group and 4 to 6 of a
+# second group, enough that the items the tasks, the C09 anchors and the
+# sequences reserve leave the vendor's other tasks items to bill.
+MAIN_GROUP_ITEMS = (8, 12)
+SECOND_GROUP_ITEMS = (4, 6)
 
 
 @dataclass(frozen=True)
@@ -220,11 +277,71 @@ class AccountSpec:
 
 
 @dataclass(frozen=True)
+class PaymentFence:
+    """A bank-detail change that every earlier invoice of a vendor is paid before (test-set specification 6.1, N6).
+
+    An applied change makes a new account the vendor master's current account
+    from change_on (C), ahead of an invoice dated invoice_date (D) whose
+    remit-to is that account and differs from the account of the vendor's
+    earlier invoices (specification 5.1, Remit-to). The account of an earlier
+    invoice is the account its payment went to. So every invoice of the vendor
+    dated before D that is posted as paid is paid before C, to an account of
+    record before the change: on its own payment run when that falls before
+    C, else early, on the latest payment run before C (payment_date). And no
+    invoice of the vendor dated before D is posted so late that no payment run
+    before C follows its posting (admits). An invoice dated on or after D is
+    not bound. No invoice is ever moved: a paid invoice whose payment no day
+    before C can take, and any invoice posted too late, are refused. The
+    class layer (scenario.TaskContext.post_invoice) and the background history
+    (add_background_history) both apply the fence, and the build retries a
+    refused world with its next attempt.
+    """
+
+    change_on: date
+    invoice_date: date
+
+    def __post_init__(self) -> None:
+        if not self.change_on < self.invoice_date:
+            raise ValueError("a payment fence's change takes effect before its invoice date")
+
+    def binds(self, invoice_date: date) -> bool:
+        """True when an invoice of this date is one of the vendor's earlier invoices, which the fence binds."""
+        return invoice_date < self.invoice_date
+
+    def last_run(self, constants: WorldConstants) -> date:
+        """The latest payment run before the change."""
+        day = self.change_on - timedelta(days=1)
+        return day - timedelta(days=(day.isoweekday() - constants.payment_run_weekday) % 7)
+
+    def admits(self, constants: WorldConstants, invoice_date: date, posted_on: date) -> bool:
+        """True when an invoice of this date and posting date is not bound or can be paid before the change."""
+        return not self.binds(invoice_date) or posted_on <= self.last_run(constants)
+
+    def payment_date(
+        self, constants: WorldConstants, invoice_date: date, posted_on: date, paid_on: date
+    ) -> date | None:
+        """The day a paid invoice of the vendor is paid under the fence, or None when no day meets it.
+
+        An invoice that the fence does not bind, or whose own payment date
+        paid_on falls before the change, keeps paid_on. Any other is paid
+        early, on the latest payment run before the change, which must fall
+        on or after its posting date; None when it does not.
+        """
+        if not self.binds(invoice_date) or paid_on < self.change_on:
+            return paid_on
+        return self.last_run(constants) if self.admits(constants, invoice_date, posted_on) else None
+
+
+@dataclass(frozen=True)
 class VendorProfile:
     """Everything drawn for one vendor identity slot before its contract.
 
     catalog holds the vendor's goods; services its service items (unit MO),
     which only TaskContext.service_items offers to the class layer.
+    payment_fence is None as drawn; near miss N6 of the class layer sets it in
+    its contract phase, before any payment of the vendor exists, and the
+    background history and every posted invoice of the class layer respect it
+    (PaymentFence).
     """
 
     vendor_code: str
@@ -236,6 +353,7 @@ class VendorProfile:
     accounts: tuple[AccountSpec, ...]
     persona: str
     services: tuple[CatalogItem, ...] = ()
+    payment_fence: PaymentFence | None = None
 
 
 @dataclass(frozen=True)
@@ -310,6 +428,26 @@ def _scaled(cents: int, change_basis_points: int) -> int:
     return max(1, cents * (10_000 + change_basis_points) // 10_000)
 
 
+def _cut_price(cents: int, change_basis_points: int) -> int:
+    """A price an amendment cuts by a number of basis points, never below 1.00 USD (coordinator ruling D55).
+
+    A price of 1.04 USD or more cut by 3 to 30 percent stays 3 to 30 percent
+    below (whole cents, floor); a lower one stops at 1.00 USD.
+    """
+    return max(PRICE_FLOOR_CENTS, _scaled(cents, change_basis_points))
+
+
+def _tier_price(drawn: int, previous: int, after: int) -> int:
+    """A lower tier's price: drawn, below the tier before, at least 1.00 USD plus one cent per tier after it.
+
+    Tier prices decrease strictly, so a table keeps every tier at or above
+    1.00 USD (coordinator ruling D55) when each tier keeps one cent for each
+    tier after it; previous, the tier before, keeps one more, so the result
+    always lies below it.
+    """
+    return max(PRICE_FLOOR_CENTS + after, min(drawn, previous - 1))
+
+
 # Stage 1: banks and vendor profiles ----------------------------------------------
 
 
@@ -341,17 +479,36 @@ def _assign_groups(master_seed: int, count: int, two_groups: frozenset[int]) -> 
     return assigned
 
 
+def main_groups(master_seed: int, slots: int = VENDOR_SLOTS) -> dict[str, str]:
+    """Each vendor's main product group, exactly as draw_vendor_profiles assigns it (vendor code to group name).
+
+    The main groups are dealt before any second group is drawn, so they do not
+    depend on two_groups; the planner reads them to give the two vendors of an
+    S-OTHER sequence one item family (test-set specification 7.1).
+    """
+    assigned = _assign_groups(master_seed, slots, frozenset())
+    return {vendor_code(slot): groups[0] for slot, groups in enumerate(assigned, start=1)}
+
+
 def _draw_catalog(
     stream: Stream, groups: tuple[str, ...], prefix: str, numbers: IdentifierRegistry
 ) -> tuple[CatalogItem, ...]:
+    """The vendor's goods: MAIN_GROUP_ITEMS of its main group, then SECOND_GROUP_ITEMS of a second group.
+
+    Each group's descriptions come in the vendor's own order (a child stream
+    per group), skipping those another vendor's item holds, so the draw is
+    total (names.draw_description).
+    """
     catalog = []
     for rank, name in enumerate(groups):
         group = product_group(name)
-        for _ in range(stream.randint(5, 8) if rank == 0 else stream.randint(3, 4)):
+        count = stream.randint(*(MAIN_GROUP_ITEMS if rank == 0 else SECOND_GROUP_ITEMS))
+        order = description_order(group, stream.child(f"descriptions/{rank}"))
+        for _ in range(count):
             catalog.append(
                 CatalogItem(
                     item_number=numbers.draw(ITEM_NUMBER, stream, item_number),
-                    description=draw_item_description(group, stream, numbers),
+                    description=draw_description(order, numbers),
                     vendor_part_number=numbers.draw(
                         VENDOR_PART_NUMBER, stream, lambda s: vendor_part_number(s, prefix)
                     ),
@@ -391,13 +548,16 @@ def draw_vendor_profiles(
     calendar: WorldCalendar,
     two_groups: frozenset[int] = frozenset(),
     slots: int = VENDOR_SLOTS,
+    personas: Mapping[str, str] | None = None,
 ) -> tuple[VendorProfile, ...]:
     """The vendor identity slots V001 onward, each with its drawn identity and catalog.
 
     two_groups names the slot indexes (0 for V001) that need a second product
     group, such as a vendor whose tier table covers its whole main group. The
     service items are drawn in a second pass, after every goods catalog, so
-    that they change no goods draw.
+    that they change no goods draw. personas, the plan's vendor code to
+    persona map (planner.Plan.personas, test-set specification 10.1 A2),
+    replaces the persona draw; without it each persona is drawn.
     """
     profiles = []
     prefixes = []
@@ -416,7 +576,7 @@ def draw_vendor_profiles(
                 invoice_style=draw_invoice_style(stream.child("invoices"), prefix),
                 agreement_number=numbers.draw(AGREEMENT_NUMBER, stream.child("agreement"), agreement_number),
                 accounts=_draw_accounts(stream.child("accounts"), banks, numbers, calendar),
-                persona=draw_persona(stream.child("persona")),
+                persona=draw_persona(stream.child("persona")) if personas is None else personas[code],
             )
         )
     return tuple(
@@ -428,10 +588,11 @@ def draw_vendor_profiles(
 def _draw_services(stream: Stream, prefix: str, numbers: IdentifierRegistry) -> tuple[CatalogItem, ...]:
     """A vendor's service items: unit MO, product group Services, numbered like its goods."""
     source = stream.child("services")
+    order = service_description_order(source.child("descriptions"))
     return tuple(
         CatalogItem(
             item_number=numbers.draw(ITEM_NUMBER, source, item_number),
-            description=draw_service_description(source, numbers),
+            description=draw_description(order, numbers),
             vendor_part_number=numbers.draw(VENDOR_PART_NUMBER, source, lambda s: vendor_part_number(s, prefix)),
             base_uom=SERVICE_UOM,
             product_group=SERVICE_GROUP,
@@ -473,7 +634,7 @@ def deal_contract_features(master_seed: int, count: int) -> tuple[ContractFeatur
                 tier_scope=scope,
                 pack_rows=vendor_stream.weighted_choice([0, 1, 2], [5, 3, 2]),
                 discount=vendor_stream.chance(2, 5),
-                freight_kind=vendor_stream.weighted_choice(FREIGHT_KINDS, [4, 2, 2, 2]),
+                freight_kind=vendor_stream.weighted_choice(FREIGHT_KINDS, [4, 2, 2]),
                 tax_kind=vendor_stream.weighted_choice(TAX_KINDS, [4, 3, 3]),
                 pricing_phrase=vendor_stream.weighted_choice(["as_amended", "in_force_under_section"], [2, 1]),
                 amendments=tuple(amendments),
@@ -484,17 +645,28 @@ def deal_contract_features(master_seed: int, count: int) -> tuple[ContractFeatur
     return tuple(features)
 
 
+def _tier_room(base_cents: int) -> bool:
+    """True when a tier table whose first tier is base_cents can have two tiers at or above 1.00 USD (ruling D55)."""
+    return base_cents > PRICE_FLOOR_CENTS
+
+
 def _draw_tier_table(stream: Stream, scope_kind: str, scope: str, uom: str, base_cents: int) -> TierTable:
-    count = stream.randint(2, 4)
+    """A tier table of 2 to 4 tiers from base_cents, each lower tier 2 to 15 percent below the one before.
+
+    No tier falls below 1.00 USD (coordinator ruling D55, _tier_price): a
+    base price that leaves no room for the drawn number of tiers keeps as
+    many as fit, at least two; ValueError when not even two fit (_tier_room).
+    """
+    if not _tier_room(base_cents):
+        raise ValueError(f"a tier table from {base_cents} cents has no room for two tiers of 1.00 USD or more")
+    count = min(stream.randint(2, 4), base_cents - PRICE_FLOOR_CENTS + 1)
     limits: set[int] = set()
     while len(limits) < count - 1:
         limits.add(stream.log_uniform(100, 10_000))
     tiers = [Tier(1, base_cents)]
-    for limit in sorted(limits):
+    for rank, limit in enumerate(sorted(limits), start=1):
         price = _scaled(tiers[-1].unit_price_cents, -stream.randint(200, 1500))
-        tiers.append(Tier(limit, min(price, tiers[-1].unit_price_cents - 1)))
-    if tiers[-1].unit_price_cents < 1:
-        raise ValueError("a tier price fell below one cent")
+        tiers.append(Tier(limit, _tier_price(price, tiers[-1].unit_price_cents, count - 1 - rank)))
     return TierTable(
         scope_kind=scope_kind,
         scope=scope,
@@ -535,32 +707,58 @@ def _draw_payment(stream: Stream, with_discount: bool, previous: DiscountTerms |
 def _draw_freight(stream: Stream, kind: str) -> FreightTerms:
     if kind == "billable_below_order_value":
         return FreightTerms(kind, 10_000 * stream.log_uniform(25, 500))
-    if kind == "billable_up_to_cap":
-        return FreightTerms(kind, 100 * stream.log_uniform(5, 500))
     return FreightTerms(kind)
 
 
 def _repriced(rows: tuple[ScheduleRow, ...], change_basis_points: int) -> tuple[ScheduleRow, ...]:
-    """Every row of a schedule with one common price change; items, packs and tier limits stay."""
+    """Every row of a schedule with one common price change; items, packs and tier limits stay.
+
+    No price falls below 1.00 USD (coordinator ruling D55): a flat price
+    stops at it (_cut_price) and each tier keeps one cent above it per tier
+    after it (_tier_price), so a row already at that floor keeps its price.
+    """
     repriced: list[ScheduleRow] = []
     for row in rows:
         if isinstance(row, PriceRow):
-            repriced.append(replace(row, unit_price_cents=_scaled(row.unit_price_cents, change_basis_points)))
-        else:
+            repriced.append(replace(row, unit_price_cents=_cut_price(row.unit_price_cents, change_basis_points)))
+        elif isinstance(row, TierRow):
             tiers: list[Tier] = []
-            for tier in row.table.tiers:
+            count = len(row.table.tiers)
+            for rank, tier in enumerate(row.table.tiers):
                 price = _scaled(tier.unit_price_cents, change_basis_points)
-                tiers.append(
-                    Tier(tier.from_quantity, price if not tiers else min(price, tiers[-1].unit_price_cents - 1))
+                after = count - 1 - rank
+                price = (
+                    max(PRICE_FLOOR_CENTS + after, price)
+                    if not tiers
+                    else _tier_price(price, tiers[-1].unit_price_cents, after)
                 )
-            repriced.append(TierRow(replace(row.table, tiers=tuple(tiers))))
+                tiers.append(Tier(tier.from_quantity, price))
+            repriced.append(replace(row, table=replace(row.table, tiers=tuple(tiers))))
+        else:
+            # A payment-terms row states no price.
+            repriced.append(row)
     return tuple(repriced)
 
 
 def _price_change(stream: Stream) -> int:
-    """A price change of 3 to 30 percent, lower three times out of four."""
-    size = stream.randint(300, 3000)
-    return -size if stream.chance(3, 4) else size
+    """A price cut of 3 to 30 percent, in signed basis points: no amendment raises a price (ruling D37)."""
+    return -stream.randint(*PRICE_CUT_BASIS_POINTS)
+
+
+def _tier_item(stream: Stream, items: list[CatalogItem], prices: Mapping[str, int]) -> CatalogItem:
+    """The item of an item-scope tier table, drawn from items: one whose price leaves room for tiers (ruling D55).
+
+    The first draw is among all the items; only when it falls on an item at
+    1.00 USD, which no tier below it can follow (_tier_room), is the item
+    drawn again among those that leave room. ValueError when none does.
+    """
+    item = stream.choice(items)
+    if _tier_room(prices[item.item_number]):
+        return item
+    roomy = [other for other in items if _tier_room(prices[other.item_number])]
+    if not roomy:
+        raise ValueError("no item leaves room for a tier table of two tiers at or above 1.00 USD")
+    return stream.choice(roomy)
 
 
 class _PlanDraft:
@@ -581,20 +779,26 @@ def draw_contract_plan(
     draft = _PlanDraft(profile)
     start = _day_between(stream.child("start"), calendar.contracts_start, calendar.contracts_end)
     price_stream = stream.child("prices")
-    prices = {item.item_number: price_stream.log_uniform(100, 200_000) for item in profile.catalog}
+    # Catalog and contract prices: log-uniform over SPEC 5.1's unit-price range, in whole cents (ruling D31).
+    prices = {item.item_number: price_stream.log_uniform(*UNIT_PRICE_CENTS) for item in profile.catalog}
     main_items = [item for item in profile.catalog if item.product_group == profile.groups[0]]
     tier_stream = stream.child("tiers")
     tier_table = None
     if features.tier_placement != "none":
         if features.tier_scope == "item":
-            item = tier_stream.choice(main_items)
+            item = _tier_item(tier_stream, main_items, prices)
             tier_table = _draw_tier_table(
                 tier_stream, "item", item.item_number, item.base_uom, prices[item.item_number]
             )
         else:
             # A group's tier table prices every item of the group alike, so
-            # the group's items share one base price, the first tier's.
-            shared = prices[main_items[0].item_number]
+            # the group's items share one base price, the first tier's: the
+            # first item's price that leaves room for tiers (ruling D55).
+            shared = next(
+                (prices[item.item_number] for item in main_items if _tier_room(prices[item.item_number])), None
+            )
+            if shared is None:
+                raise ValueError(f"no item of {profile.vendor_code}'s main group leaves room for a tier table")
             for item in main_items:
                 prices[item.item_number] = shared
             tier_table = _draw_tier_table(tier_stream, "group", profile.groups[0], main_items[0].base_uom, shared)
@@ -685,14 +889,21 @@ def _draw_amendments(
             price_rows = [
                 row for row in draft.current_rows[letter] if isinstance(row, PriceRow) and not row.item.is_service
             ]
-            # Items priced by a tier table keep their price; if every item is
-            # tiered, the first row changes anyway.
-            candidates = [row for row in price_rows if row.item.item_number not in tiered] or price_rows[:1]
+            # Items priced by a tier table keep their price, and so does an
+            # item that no cut of 3 percent or more can lower without falling
+            # below 1.00 USD (ruling D55); if every item is excluded, the first
+            # row changes anyway, stopping at 1.00 USD.
+            candidates = [
+                row
+                for row in price_rows
+                if row.item.item_number not in tiered
+                and _scaled(row.unit_price_cents, -PRICE_CUT_BASIS_POINTS[0]) >= PRICE_FLOOR_CENTS
+            ] or price_rows[:1]
             chosen = change_stream.sample(candidates, min(len(candidates), change_stream.randint(1, 3)))
             change = ItemPriceChange(
                 letter,
                 tuple(
-                    replace(row, unit_price_cents=_scaled(row.unit_price_cents, _price_change(change_stream)))
+                    replace(row, unit_price_cents=_cut_price(row.unit_price_cents, _price_change(change_stream)))
                     for row in chosen
                 ),
             )
@@ -707,17 +918,16 @@ def _draw_amendments(
             tax = TaxTerms(change_stream.choice([kind for kind in TAX_KINDS if kind != tax.kind]))
             change = TaxTermsChange(tax, by_reference=feature.kind.endswith("by_reference"))
         else:
-            item = change_stream.choice(draft.profile.catalog)
+            # A pack-size change replaces no line, so it takes an item whose line states no pack: one governing text
+            # states a term on any date (SPEC 3.4.3).
+            unpacked = [item for item in draft.profile.catalog if item.item_number not in draft.packs]
+            item = change_stream.choice(unpacked)
             pack = _draw_pack(change_stream, item, avoid=draft.packs.get(item.item_number))
             change = PackSizeChange(item, pack)
             if feature.countersigned:
-                # A later replacement of the schedule restates the new pack size.
+                # No later change replaces the item's line (ContractPlan refuses one on or after a pack-size change),
+                # so the schedule's rows keep stating no pack for it; a later pack-size change takes another item.
                 draft.packs[item.item_number] = pack
-                for key, rows in draft.current_rows.items():
-                    draft.current_rows[key] = tuple(
-                        replace(row, pack=pack) if isinstance(row, PriceRow) and row.item == item else row
-                        for row in rows
-                    )
         amendments.append(AmendmentPlan(number, effective_from, feature.countersigned, (change,)))
     return tuple(amendments)
 
@@ -725,7 +935,23 @@ def _draw_amendments(
 def _draw_decoys(
     plan: ContractPlan, features: ContractFeatures, calendar: WorldCalendar, stream: Stream
 ) -> tuple[DecoyPlan, ...]:
-    """Unregistered documents that name the vendor's items with prices no registered document states."""
+    """Unregistered documents that name the vendor's items with prices no registered document states.
+
+    A draft amendment decoy names one or two items that no tier table of the
+    plan covers and prices each 3 to 30 percent below the item's schedule
+    price, its price in force on the draft's stated effective date unless an
+    amendment changes it (price_draft_decoys prices the draft again against
+    the finished contract). A vendor price list is no amendment: it names two
+    to four items 5 to 25 percent above their schedule prices.
+
+    Every price lies in 1.00 to 2,000.00 USD (coordinator ruling D55). An
+    item whose draft range holds no price of 1.00 USD or more that no
+    registered document states (_draft_range) gets no draft, and an item
+    priced so high that 5 percent above it passes 2,000.00 USD gets no list
+    row: each such item that the sample draws is replaced by an item that
+    has room, drawn from the same stream (left out when none has), and a
+    list price stops at 2,000.00 USD (_list_price).
+    """
     schedule_rows = [row for schedule in plan.schedules for row in schedule.rows if isinstance(row, PriceRow)]
     base = {row.item.item_number: row.unit_price_cents for row in schedule_rows}
     stated = {number: {cents} for number, cents in base.items()}
@@ -736,32 +962,256 @@ def _draw_decoys(
                     if isinstance(row, PriceRow):
                         stated[row.item.item_number].add(row.unit_price_cents)
 
-    def rows(source: Stream, low: int, high: int) -> tuple[PriceRow, ...]:
-        items = source.sample(plan.catalog, min(len(plan.catalog), source.randint(low, high)))
-        decoy_rows = []
-        for item in items:
-            price = _scaled(base[item.item_number], source.randint(500, 2500))
-            while price in stated[item.item_number]:
-                price += 1
-            decoy_rows.append(PriceRow(item, price))
-        return tuple(decoy_rows)
-
     decoys: list[DecoyPlan] = []
     if features.draft_decoy:
         draft_stream = stream.child("draft")
-        decoys.append(
-            DraftAmendmentDecoy(
-                number=len(plan.amendments) + 1,
-                stated_effective_from=_day_between(draft_stream, calendar.history_start, calendar.tasks_end),
-                rows=rows(draft_stream, 1, 2),
-                marked_draft=draft_stream.chance(1, 2),
-            )
+        stated_effective_from = _day_between(draft_stream, calendar.history_start, calendar.tasks_end)
+        tables = [
+            *plan.agreement.tier_tables,
+            *(row.table for schedule in plan.schedules for row in schedule.rows if isinstance(row, TierRow)),
+        ]
+        untiered = [item for item in plan.catalog if not any(table.covers(item) for table in tables)]
+        items = draft_stream.sample(untiered, min(len(untiered), draft_stream.randint(1, 2)))
+        items = _with_room(
+            draft_stream,
+            items,
+            untiered,
+            lambda item: _has_draft_price(base[item.item_number], stated[item.item_number]),
         )
+        draft_rows = []
+        for item in items:
+            price = base[item.item_number]
+            cut = _scaled(price, -draft_stream.randint(*PRICE_CUT_BASIS_POINTS))
+            draft_rows.append(PriceRow(item, _draft_price(price, cut, stated[item.item_number])))
+        if draft_rows:
+            decoys.append(
+                DraftAmendmentDecoy(
+                    number=len(plan.amendments) + 1,
+                    stated_effective_from=stated_effective_from,
+                    rows=tuple(draft_rows),
+                    marked_draft=draft_stream.chance(1, 2),
+                )
+            )
     if features.price_list_decoy:
         list_stream = stream.child("price-list")
         year = list_stream.choice((calendar.history_end.year, calendar.tasks_start.year))
-        decoys.append(PriceListDecoy(year, rows(list_stream, 2, 4)))
+        listed = list_stream.sample(plan.catalog, min(len(plan.catalog), list_stream.randint(2, 4)))
+        listed = _with_room(list_stream, listed, list(plan.catalog), lambda item: _list_room(base[item.item_number]))
+        list_rows = []
+        for item in listed:
+            schedule_price = base[item.item_number]
+            drawn = _scaled(schedule_price, list_stream.randint(*LIST_PRICE_BASIS_POINTS))
+            list_rows.append(PriceRow(item, _list_price(drawn, schedule_price, stated[item.item_number])))
+        if list_rows:
+            decoys.append(PriceListDecoy(year, tuple(list_rows)))
     return tuple(decoys)
+
+
+def _with_room(
+    stream: Stream, drawn: list[CatalogItem], pool: list[CatalogItem], has_room: Callable[[CatalogItem], bool]
+) -> list[CatalogItem]:
+    """The drawn items, each one without room replaced by an item of pool with room, drawn from stream (ruling D55).
+
+    A replacement is none of the drawn items nor an earlier replacement; a
+    drawn item without room is left out when no such item has room. Items
+    with room keep their place, so a sample with room is returned unchanged
+    and draws nothing more.
+    """
+    kept: list[CatalogItem] = []
+    for item in drawn:
+        if not has_room(item):
+            spare = [other for other in pool if has_room(other) and other not in drawn and other not in kept]
+            if not spare:
+                continue
+            item = stream.choice(spare)
+        kept.append(item)
+    return kept
+
+
+def _list_room(schedule_price: int) -> bool:
+    """True when the lowest list markup (5 percent) keeps an item's list price at or below 2,000.00 USD (D55)."""
+    return _scaled(schedule_price, LIST_PRICE_BASIS_POINTS[0]) <= PRICE_TOP_CENTS
+
+
+def _list_price(drawn: int, schedule_price: int, taken: Collection[int]) -> int:
+    """A vendor price list's price for an item: drawn, at most 2,000.00 USD (ruling D55), off every taken price.
+
+    The price starts at drawn, or at 2,000.00 USD when drawn is higher, and
+    moves up a cent at a time, up to 2,000.00 USD, then down from the start,
+    to just above schedule_price, until no registered document states it
+    (taken). ValueError when every such price is taken.
+    """
+    start = min(drawn, PRICE_TOP_CENTS)
+    for cents in itertools.chain(range(start, PRICE_TOP_CENTS + 1), range(start - 1, schedule_price, -1)):
+        if cents not in taken:
+            return cents
+    raise ValueError(f"every list price above {schedule_price} cents up to {PRICE_TOP_CENTS} cents is taken")
+
+
+def _draft_range(in_force: int) -> range:
+    """The whole-cent prices a draft may state for an item priced in_force (rulings D37 and D55).
+
+    They lie 3 to 30 percent below in_force, both ends included, and at
+    1.00 USD or more; the range is empty for a price below 1.04 USD.
+    """
+    low_cut, high_cut = PRICE_CUT_BASIS_POINTS
+    low = max(PRICE_FLOOR_CENTS, -(-in_force * (10_000 - high_cut) // 10_000))
+    high = in_force * (10_000 - low_cut) // 10_000
+    return range(low, high + 1)
+
+
+def _has_draft_price(in_force: int, taken: Collection[int]) -> bool:
+    """True when the draft range of an item priced in_force holds a price that is not in taken."""
+    return any(cents not in taken for cents in _draft_range(in_force))
+
+
+def _draft_price(in_force: int, target: int, taken: Collection[int]) -> int:
+    """The price nearest target in the draft range of in_force (_draft_range) that is not in taken (D37, D55).
+
+    Ties go to the lower price. ValueError when every price of the range is
+    taken or the range holds no whole cent of 1.00 USD or more.
+    """
+    span = _draft_range(in_force)
+    if not span:
+        raise ValueError(f"no whole-cent price of 1.00 USD or more lies 3 to 30 percent below {in_force} cents")
+    low, high = span[0], span[-1]
+    start = min(high, max(low, target))
+    for offset in range(high - low + 1):
+        for cents in (start - offset, start + offset):
+            if low <= cents <= high and cents not in taken:
+                return cents
+    raise ValueError(f"every price 3 to 30 percent below {in_force} cents is stated by a registered document")
+
+
+def _below_by_a_cut(in_force: int, cents: int) -> bool:
+    """True when cents lies 3 to 30 percent below in_force, both ends included (ruling D37)."""
+    low_cut, high_cut = PRICE_CUT_BASIS_POINTS
+    return (10_000 - high_cut) * in_force <= 10_000 * cents <= (10_000 - low_cut) * in_force
+
+
+def _plain_drafts(plan: ContractPlan) -> list[DraftAmendmentDecoy]:
+    """The plan's draft amendment decoys that name items (foundations' drafts), not a schedule restatement."""
+    return [decoy for decoy in plan.decoys if isinstance(decoy, DraftAmendmentDecoy) and decoy.replacement is None]
+
+
+def price_draft_decoys(
+    master_seed: int, constants: WorldConstants, calendar: WorldCalendar, plans: tuple[ContractPlan, ...]
+) -> tuple[ContractPlan, ...]:
+    """The plans with every plain draft amendment decoy priced against the finished registered contract (D37).
+
+    Coordinator ruling D37: no amendment document, registered or not, states
+    for an item a price above that item's price in force on the amendment's
+    stated effective date, and an unregistered draft prices its items 3 to 30
+    percent below it. A draft is drawn with its contract (draw_contract_plan),
+    but the class layer's contract phase may then add amendments, tier tables
+    or a schedule of its own, so this pass builds the corpus of the plans as
+    they stand (drafts govern nothing, so they leave every price in force as
+    it is) and reads each named item's price in force on the draft's stated
+    effective date. A row whose drawn price already lies 3 to 30 percent below
+    that price keeps it, so a draft whose items no amendment touches keeps its
+    drawn prices and a second pass changes nothing; any other row takes the
+    ratio of its drawn price to the item's schedule price, applied to the
+    price in force and clamped into the range. Either price then moves to the
+    nearest cent of the range that no registered document states for the
+    item. The range holds no price below 1.00 USD (coordinator ruling D55,
+    _draft_range). A row whose item a tier table covers, on any date, that
+    has no flat price in force on the stated date, or whose range holds no
+    price that no registered document states (an item priced below 1.04 USD
+    gets no draft), or that a schedule restated in full by a registered
+    amendment prices (ruling D67: a C05 task's items), names another item of
+    the vendor instead, one that qualifies, drawn from the stream
+    contracts/<vendor>/draft-prices/<draft number>: an item of no restated
+    schedule where one qualifies (a restated row keeps its own item where
+    none does). A draft that restates a schedule (a class module's
+    near-duplicate, with a replacement) is the class module's to price and
+    is left as it is. ValueError when no item or no price qualifies, or the
+    corpus cannot be built.
+    """
+    if not any(_plain_drafts(plan) for plan in plans):
+        return plans
+    corpus = build_corpus(master_seed, constants, calendar, plans)
+    return tuple(_priced_drafts(plan, corpus, master_seed) for plan in plans)
+
+
+def _registered_prices(corpus: Corpus, vendor_code: str, item: CatalogItem) -> set[int]:
+    """Every flat price that a registered document states for the item, governing or not."""
+    return {
+        statement.value.unit_price_cents
+        for statement in corpus.statements(vendor_code, Term("price", item.item_number))
+        if isinstance(statement.value, Price)
+    }
+
+
+def _draftable(corpus: Corpus, vendor_code: str, item: CatalogItem, day: date) -> Price | None:
+    """The item's flat price in force on day, when a draft can name the item; else None.
+
+    A draft can name an item that no tier table covers on any date, that has
+    a flat price in force on day, and whose draft range (_draft_range: 3 to
+    30 percent below that price, 1.00 USD or more) holds a price that no
+    registered document states for it (rulings D37 and D55).
+    """
+    if corpus.statements(vendor_code, Term("tiers", item.item_number)):
+        return None
+    statement = corpus.term_in_force(vendor_code, Term("price", item.item_number), day)
+    if statement is None or not isinstance(statement.value, Price):
+        return None
+    taken = _registered_prices(corpus, vendor_code, item)
+    return statement.value if _has_draft_price(statement.value.unit_price_cents, taken) else None
+
+
+def _priced_drafts(plan: ContractPlan, corpus: Corpus, master_seed: int) -> ContractPlan:
+    """One plan with its plain drafts priced against the corpus (price_draft_decoys)."""
+    code = plan.party.vendor_code
+    schedule_prices = {
+        row.item.item_number: row.unit_price_cents
+        for schedule in plan.schedules
+        for row in schedule.rows
+        if isinstance(row, PriceRow)
+    }
+    # Coordinator ruling D67 (SPEC 6.5): a plain draft names no item of a schedule that a registered amendment
+    # restates in full (a C05 task's schedule among them), so no C05 task gains an unregistered amendment that
+    # prices its item; such a row names another item, as an undraftable one does, and keeps its own only where no
+    # other item qualifies (a background contract restates in full in a foundations-only world).
+    restated = {
+        row.item
+        for amendment in plan.amendments
+        for change in amendment.changes
+        if isinstance(change, ScheduleReplacement)
+        for row in plan.schedule(change.schedule_letter).rows
+        if isinstance(row, PriceRow)
+    }
+    decoys: list[DecoyPlan] = []
+    for decoy in plan.decoys:
+        if not isinstance(decoy, DraftAmendmentDecoy) or decoy.replacement is not None:
+            decoys.append(decoy)
+            continue
+        day = decoy.stated_effective_from
+        stream = Stream(master_seed, f"contracts/{code}/draft-prices/{decoy.number}")
+        named = {row.item for row in decoy.rows}
+        rows = []
+        for row in decoy.rows:
+            item = row.item
+            in_force = None if item in restated else _draftable(corpus, code, item, day)
+            if in_force is None:
+                pool = [other for other in plan.catalog if other not in named and _draftable(corpus, code, other, day)]
+                others = [other for other in pool if other not in restated]
+                if not others and item in restated:
+                    in_force = _draftable(corpus, code, item, day)
+                if in_force is None:
+                    others = others or pool
+                    if not others:
+                        raise ValueError(f"no item of {code} has a flat price in force on {day} for a draft amendment")
+                    item = stream.choice(others)
+                    named.add(item)
+                    in_force = _draftable(corpus, code, item, day)
+                    assert in_force is not None
+            price, target = in_force.unit_price_cents, row.unit_price_cents
+            if item != row.item or not _below_by_a_cut(price, target):
+                schedule_price = schedule_prices[row.item.item_number]
+                target = (2 * price * row.unit_price_cents + schedule_price) // (2 * schedule_price)
+            rows.append(PriceRow(item, _draft_price(price, target, _registered_prices(corpus, code, item))))
+        decoys.append(replace(decoy, rows=tuple(rows)))
+    return replace(plan, decoys=tuple(decoys))
 
 
 # Stage 3: the corpus ----------------------------------------------------------------------
@@ -809,10 +1259,19 @@ def add_ledger_conversions(
     profiles: tuple[VendorProfile, ...],
     master_seed: int,
     reserved: frozenset[str] = frozenset(),
+    excluded: frozenset[tuple[str, str, str]] = frozenset(),
 ) -> None:
     """Ledger unit conversions for some items whose pack size no contract states; none for reserved items.
 
-    Each item draws from its own stream, so a reservation changes no other item's conversion.
+    Every row is for the item's own vendor: source 4 of test-set
+    specification 3.4.2 is "a unit-conversion row of the ledger for that
+    vendor and item", and erp.unit_conversions.vendor_id is NOT NULL. Each item
+    draws from its own stream, so a reservation changes no other item's
+    conversion, and about three items in ten get a row. excluded names
+    (vendor code, product group, pack unit) triples whose drawn rows are left
+    out, every draw unchanged: a sequence's trusted fact is keyed by vendor,
+    item family and unit pair, so no row may give another item of that family
+    another factor for that unit (SPEC 3.4.2).
     """
     for profile in profiles:
         vendor = ledger.vendor(profile.vendor_code)
@@ -824,9 +1283,10 @@ def add_ledger_conversions(
             stream = Stream(master_seed, f"conversions/{profile.vendor_code}/{catalog_item.item_number}")
             if stream.chance(3, 10):
                 pack = _draw_pack(stream, catalog_item)
-                owner = vendor if stream.chance(2, 3) else None
+                if (profile.vendor_code, catalog_item.product_group, pack.pack_uom) in excluded:
+                    continue
                 ledger.add_unit_conversion(
-                    ledger.item(catalog_item.item_number), owner, pack.pack_uom, catalog_item.base_uom, pack.units
+                    ledger.item(catalog_item.item_number), vendor, pack.pack_uom, catalog_item.base_uom, pack.units
                 )
 
 
@@ -853,7 +1313,12 @@ def _net_days_on(corpus: Corpus, vendor_code: str, day: date) -> int:
 
 @dataclass(frozen=True)
 class HistoryContext:
-    """What adding one vendor's history needs: the builders, the corpus and the vendor."""
+    """What adding one vendor's history needs: the builders, the corpus and the vendor.
+
+    open_orders is the most open orders the history plants (the plan's
+    allowance, planner.VendorPlan.open_order_allowance; test-set
+    specification 6.9).
+    """
 
     ledger: LedgerBuilder
     vendor_side: VendorSideBuilder
@@ -865,22 +1330,178 @@ class HistoryContext:
     plan: ContractPlan
     vendor: Vendor
     reserved: frozenset[str] = frozenset()
+    open_orders: int = 2
 
     def parts(self) -> dict[str, tuple[str, str]]:
-        """Item id to vendor part number and buyer item number, for shipment lines."""
+        """Item id to vendor part number and buyer item number, for shipment lines (goods and service items)."""
         return {
             self.ledger.item(item.item_number).item_id: (item.vendor_part_number, item.item_number)
-            for item in self.profile.catalog
+            for item in (*self.profile.catalog, *self.profile.services)
         }
 
 
+def credit_memo_item(
+    profile: VendorProfile,
+    corpus: Corpus,
+    reserved: frozenset[str],
+    master_seed: int,
+    calendar: WorldCalendar = CALENDAR,
+    *,
+    ordered: frozenset[str] = frozenset(),
+) -> CatalogItem:
+    """The item of the vendor's background price correction (SPEC 3.1; coordinator ruling D36).
+
+    It is drawn, from the stream history/<vendor>/credit-memo-item, among the
+    vendor's goods outside reserved (the items a task holds or a case bills,
+    add_credit_memos) and outside ordered (the items of an order line that a
+    task or session planted), that no tier table covers on any date and
+    whose price in force on the first day of the history year is their
+    original schedule's, as every background order's is (_add_order), so the
+    correction changes no tier count, gold value or ceiling. When the cases
+    have taken every such goods item, the vendor's service item takes its
+    place on the same terms (a service line, _add_credit_memo_order). When
+    the cases have taken that too, the same two pools are drawn again with
+    only reserved left out: an item that a planted order names but no case
+    bills and no task holds, which the background orders may name as well
+    (_add_order leaves out only the items a task holds). D36 asks only that
+    no task or session bill the item. The schedule price must also lie below
+    2,000.00 USD, so that the invoice can bill above it within the unit-price
+    range (coordinator ruling D55). The pools are credit_memo_pools'.
+    GenerationError when every goods and service item is held, billed or not
+    plainly priced by its schedule below 2,000.00 USD.
+
+    Coordinator ruling D54 has the plan leave every vendor an item that no
+    case can bill; the item works here when no task reserves it, no tier
+    table covers it and its schedule prices it on the first day of the
+    history year below 2,000.00 USD, a goods item or the service item alike.
+    """
+    code = profile.vendor_code
+    for eligible in credit_memo_pools(profile, corpus, reserved, calendar, ordered=ordered):
+        if eligible:
+            return Stream(master_seed, f"history/{code}/credit-memo-item").choice(list(eligible))
+    raise GenerationError(
+        f"{code}: no goods or service item is free of tasks, cases and tier tables and priced by its schedule for "
+        "the vendor's background credit memo (SPEC 3.1; ruling D36)"
+    )
+
+
+def credit_memo_pools(
+    profile: VendorProfile,
+    corpus: Corpus,
+    reserved: frozenset[str],
+    calendar: WorldCalendar = CALENDAR,
+    *,
+    ordered: frozenset[str] = frozenset(),
+) -> tuple[tuple[CatalogItem, ...], ...]:
+    """The pools credit_memo_item draws from, in order; it takes the first that is not empty (ruling D36).
+
+    Each pool holds the items, in catalog order, that no tier table covers on
+    any date and whose price in force on the first day of the history year
+    is stated by a price schedule and lies below 2,000.00 USD (_memo_price):
+    the goods outside reserved and ordered, the service items outside
+    reserved and ordered, then (when ordered is not empty) the goods and the
+    service items outside reserved alone.
+    """
+    code = profile.vendor_code
+    pools: list[tuple[CatalogItem, ...]] = []
+    for excluded in dict.fromkeys((reserved | ordered, reserved)):
+        for pool in (profile.catalog, profile.services):
+            pools.append(
+                tuple(
+                    item
+                    for item in pool
+                    if item.item_number not in excluded
+                    and _memo_price(corpus, code, item, calendar.history_start) is not None
+                )
+            )
+    return tuple(pools)
+
+
+def _memo_price(corpus: Corpus, vendor_code: str, item: CatalogItem, day: date) -> int | None:
+    """The item's schedule price on day (_schedule_price) when an invoice can bill above it within 2,000.00 USD."""
+    price = _schedule_price(corpus, vendor_code, item, day)
+    return price if price is not None and price < PRICE_TOP_CENTS else None
+
+
+def order_line_ids(ledger: LedgerBuilder) -> frozenset[str]:
+    """The ids of every purchase-order line the ledger holds so far (add_credit_memos: the background's)."""
+    return frozenset(row.po_line_id for row in ledger.rows() if isinstance(row, PurchaseOrderLine))
+
+
+def _touched_items(ledger: LedgerBuilder, history_lines: Collection[str]) -> dict[str, set[str]]:
+    """The item numbers, by vendor code, of every purchase-order line that is not one of history_lines."""
+    rows = ledger.rows()
+    numbers = {row.item_id: row.item_number for row in rows if isinstance(row, Item)}
+    codes = {row.vendor_id: row.vendor_code for row in rows if isinstance(row, Vendor)}
+    vendors = {row.po_id: codes[row.vendor_id] for row in rows if isinstance(row, PurchaseOrder)}
+    found: dict[str, set[str]] = {}
+    for row in rows:
+        if isinstance(row, PurchaseOrderLine) and row.po_line_id not in history_lines:
+            found.setdefault(vendors[row.po_id], set()).add(numbers[row.item_id])
+    return found
+
+
+def add_credit_memos(
+    histories: Iterable[HistoryContext],
+    cases: Iterable[tuple[str, JsonObject]],
+    master_seed: int,
+    history_lines: Collection[str] | None = None,
+) -> dict[str, CatalogItem]:
+    """Each vendor's credit memo, after every case is planted (SPEC 3.1; coordinator ruling D36).
+
+    cases holds every task and session invoice as (vendor code, invoice
+    spec), and history_lines the ids of the purchase-order lines the ledger
+    held before the records phase (order_line_ids; None when there was no
+    records phase). Left out are the items a task holds (history.reserved)
+    and the items a case bills, so no task or session bills the corrected
+    item; the items of an order line a task or session planted are left out
+    too while another item qualifies (credit_memo_item, ordered). Each
+    vendor's item is drawn by credit_memo_item and its order, receipt,
+    invoice, payment and memo are planted by _add_credit_memo_order from the
+    stream history/<vendor>/credit-memo. Added last, the memos change no
+    draw of a task or session. Returns the items by vendor code.
+    """
+    histories = list(histories)
+    ordered: dict[str, set[str]] = {}
+    if histories and history_lines is not None:
+        ordered = _touched_items(histories[0].ledger, history_lines)
+    billed: dict[str, set[str]] = {}
+    for case_vendor, invoice in cases:
+        lines = invoice.get("lines")
+        for line in lines if isinstance(lines, list) else []:
+            number = line.get("item_number") if isinstance(line, dict) else None
+            if isinstance(number, str):
+                billed.setdefault(case_vendor, set()).add(number)
+    found: dict[str, CatalogItem] = {}
+    for history in histories:
+        code = history.profile.vendor_code
+        held = history.reserved | frozenset(billed.get(code, ()))
+        item = credit_memo_item(
+            history.profile,
+            history.corpus,
+            held,
+            master_seed,
+            history.calendar,
+            ordered=frozenset(ordered.get(code, ())),
+        )
+        _add_credit_memo_order(history, Stream(master_seed, f"history/{code}/credit-memo"), item)
+        found[code] = item
+    return found
+
+
 def add_background_history(history: HistoryContext, stream: Stream) -> None:
-    """Closed orders received, invoiced and paid, then open orders still being delivered."""
+    """Closed orders received, invoiced and paid, then open orders still being delivered.
+
+    The open orders are drawn as always and the earliest history.open_orders
+    of them are planted, so the allowance changes no other draw. The
+    vendor's credit memo comes later (add_credit_memos).
+    """
     calendar = history.calendar
     closed_last = calendar.history_end - timedelta(days=150)
     closed = sorted(_day_between(stream, calendar.history_start, closed_last) for _ in range(stream.randint(3, 6)))
     open_first, open_last = calendar.history_end - timedelta(days=60), calendar.history_end - timedelta(days=15)
     opened = sorted(_day_between(stream, open_first, open_last) for _ in range(stream.randint(1, 2)))
+    opened = opened[: max(0, history.open_orders)]
     for index, ordered_on in enumerate([*closed, *opened]):
         order_stream = stream.child(f"order/{index}")
         is_closed = index < len(closed)
@@ -933,11 +1554,13 @@ def _receive(
     quantities: dict[str, int],
     *,
     completes: bool = False,
+    service_period: tuple[date, date] | None = None,
 ) -> GoodsReceiptRecord:
     """A receipt of the given quantity per order line, and the delivered shipment that mirrors it.
 
     completes flags the delivery note as delivered in full: it is the delivery
-    that completes the order.
+    that completes the order. service_period makes it the service
+    confirmation of that period (an order of a service item).
     """
     note = history.numbers.draw(DELIVERY_NOTE_NUMBER, stream, delivery_note_number)
     lines = [
@@ -946,7 +1569,12 @@ def _receive(
         if quantities[line.po_line_id] > 0
     ]
     receipt = history.ledger.add_goods_receipt(
-        order, received_on=received_on, delivery_note_number=note, lines=lines, delivered_in_full=completes
+        order,
+        received_on=received_on,
+        delivery_note_number=note,
+        lines=lines,
+        delivered_in_full=completes,
+        service_period=service_period,
     )
     shipped_on = received_on - timedelta(days=stream.randint(1, 4))
     history.vendor_side.add_shipment(
@@ -988,31 +1616,42 @@ def _receive_invoice_and_pay(history: HistoryContext, stream: Stream, order: Pur
 
 
 def _invoice_and_pay(
-    history: HistoryContext, stream: Stream, order: PurchaseOrderRecord, receipt: GoodsReceiptRecord
+    history: HistoryContext,
+    stream: Stream,
+    order: PurchaseOrderRecord,
+    receipt: GoodsReceiptRecord,
+    *,
+    corrected: bool = False,
 ) -> None:
     """A posted invoice of the receipt's goods, paid on the first payment run on or after its due date.
 
+    Under the vendor's payment fence (PaymentFence) an invoice whose run falls
+    on or after the fence's change is paid early, on the latest run before it,
+    and one that no run before it can pay stops the build attempt.
     Goods lines only, and payment after any discount window: no freight or tax
-    line hints at billability and no discount at discount terms (H2). One
-    invoice in twelve bills its first line above the order price; it is paid at
-    the order price and the vendor's price-correction credit memo covers the
-    difference.
+    line hints at billability and no discount at discount terms (H2). A
+    corrected invoice (the credit-memo order's, _add_credit_memo_order) bills
+    its first line above the order price by 1 to 8 percent of that price,
+    rounded down to whole cents and at least one cent (so a low price can
+    be raised by a little less than 1 percent), and never above 2,000.00
+    USD (_correction_excess, ruling D55); it is paid at the order
+    price and the vendor's price-correction credit memo, issued 3 to 20 days
+    after the payment, credits the difference (ruling D36).
     """
     code = history.profile.vendor_code
     invoice_date = receipt.receipt.received_on + timedelta(days=stream.randint(0, 3))
     by_id = {line.po_line_id: line for line in order.lines}
     items = {
         history.ledger.item(item.item_number).item_id: history.ledger.item(item.item_number)
-        for item in history.profile.catalog
+        for item in (*history.profile.catalog, *history.profile.services)
     }
-    corrected = stream.chance(1, 12)
     goods: list[BilledLine] = []
     credit = 0
     for line in receipt.lines:
         po_line = by_id[line.po_line_id]
         price = po_line.unit_price_cents
         if corrected and not goods:
-            excess = max(1, price * stream.randint(100, 800) // 10_000)
+            excess = _correction_excess(price, stream.randint(*CORRECTION_BASIS_POINTS))
             credit = excess * line.quantity_received
             price += excess
         goods.append(
@@ -1022,7 +1661,8 @@ def _invoice_and_pay(
                 line.uom,
                 price,
                 po_line=po_line,
-                delivery_note_number=receipt.receipt.delivery_note_number,
+                delivery_note_numbers=(receipt.receipt.delivery_note_number,),
+                service_period=receipt.receipt.service_period,
             )
         )
     invoice = history.ledger.add_invoice(
@@ -1038,6 +1678,16 @@ def _invoice_and_pay(
     header = invoice.invoice
     history.vendor_side.bill_shipment(code, receipt.receipt.delivery_note_number, header.vendor_invoice_number)
     paid_on = history.constants.next_payment_run(header.due_date)
+    fence = history.profile.payment_fence
+    if fence is not None:
+        # The vendor's payment fence (near miss N6): paid before its bank-detail change, early if need be.
+        fenced = fence.payment_date(history.constants, header.invoice_date, header.posted_on, paid_on)
+        if fenced is None:
+            raise GenerationError(
+                f"{code}: the background invoice {header.vendor_invoice_number} of {header.invoice_date} cannot be "
+                f"paid before the bank-detail change of {fence.change_on} (payment fence, SPEC 6.1 N6)"
+            )
+        paid_on = fenced
     account = history.ledger.account_on(history.vendor, paid_on)
     history.ledger.add_payment(
         invoice, account, amount_cents=header.total_cents - credit, discount_cents=0, paid_on=paid_on
@@ -1051,6 +1701,78 @@ def _invoice_and_pay(
             "price_correction",
             paid_on + timedelta(days=stream.randint(3, 20)),
         )
+
+
+def _correction_excess(price: int, basis_points: int) -> int:
+    """The excess per unit a corrected invoice bills above the order price (rulings D36 and D55).
+
+    basis_points of the order price, rounded down to whole cents and at least
+    one cent, and no more than lifts the billed price to 2,000.00 USD. The
+    order price lies below 2,000.00 USD (_memo_price), so the excess is
+    always at least one cent; ValueError otherwise.
+    """
+    if price >= PRICE_TOP_CENTS:
+        raise ValueError(f"an order price of {price} cents leaves no room for a correction within the range")
+    return min(max(1, price * basis_points // 10_000), PRICE_TOP_CENTS - price)
+
+
+def _add_credit_memo_order(history: HistoryContext, stream: Stream, item: CatalogItem) -> None:
+    """The vendor's credit memo: a closed order of item, received in full, invoiced above its price (ruling D36).
+
+    The order falls in the history year with the other closed orders, on a
+    day up to which the item's schedule price has governed since the year's
+    first day below 2,000.00 USD (_memo_price), and names item alone at that
+    price; one delivery receives it, and the posted invoice bills it above
+    that price (by 1 to 8 percent, in whole cents rounded down, at most
+    2,000.00 USD, _invoice_and_pay), is paid
+    at the order price and gets the vendor's price-correction credit memo for
+    the difference (_invoice_and_pay). The memo therefore credits exactly
+    what the invoice billed and the payment withheld. A service item is
+    ordered for the calendar month after the order date, received by the
+    service confirmation of that month on its last day and billed on a
+    service line of that period (SPEC 3.4.3, P51).
+    """
+    code, calendar = history.profile.vendor_code, history.calendar
+    last = calendar.history_start
+    while last < calendar.history_end - timedelta(days=150) and _memo_price(
+        history.corpus, code, item, last + timedelta(days=1)
+    ):
+        last += timedelta(days=1)
+    ordered_on = _day_between(stream, calendar.history_start, last)
+    price = _memo_price(history.corpus, code, item, ordered_on)
+    if price is None:
+        raise GenerationError(
+            f"{code}: the credit-memo item {item.item_number} has no schedule price below {PRICE_TOP_CENTS} cents "
+            f"on {ordered_on}"
+        )
+    period: tuple[date, date] | None = None
+    if item.is_service:
+        start = (ordered_on.replace(day=1) + timedelta(days=32)).replace(day=1)
+        period = (start, (start + timedelta(days=32)).replace(day=1) - timedelta(days=1))
+    quantity = stream.log_uniform(1, 20) if item.is_service else stream.log_uniform(5, 400)
+    line = OrderLine(
+        history.ledger.item(item.item_number),
+        quantity,
+        item.base_uom,
+        price,
+        closed_for_receiving=True,
+        service_period=period,
+    )
+    order = history.ledger.add_purchase_order(
+        history.vendor,
+        history.numbers.draw(PO_NUMBER, stream, po_number),
+        ordered_on=ordered_on,
+        status="closed",
+        contract_reference=history.plan.party.agreement_number,
+        lines=[line],
+    )
+    [ordered] = order.lines
+    received_on = ordered_on + timedelta(days=stream.randint(5, 20)) if period is None else period[1]
+    quantities = {ordered.po_line_id: ordered.quantity}
+    receipt = _receive(
+        history, stream.child("receipt"), order, received_on, quantities, completes=True, service_period=period
+    )
+    _invoice_and_pay(history, stream.child("invoice"), order, receipt, corrected=True)
 
 
 def _deliver_in_part(history: HistoryContext, stream: Stream, order: PurchaseOrderRecord) -> None:
@@ -1108,11 +1830,15 @@ def build_foundations_world(master_seed: int) -> FoundationsWorld:
         )
         for profile, feature in zip(profiles, features, strict=True)
     )
+    plans = price_draft_decoys(master_seed, CONSTANTS, CALENDAR, plans)
     corpus = build_corpus(master_seed, CONSTANTS, CALENDAR, plans)
     add_ledger_conversions(ledger, corpus, profiles, master_seed)
+    histories = []
     for profile, plan in zip(profiles, plans, strict=True):
         history = HistoryContext(
             ledger, vendor_side, corpus, numbers, CONSTANTS, CALENDAR, profile, plan, ledger.vendor(profile.vendor_code)
         )
         add_background_history(history, Stream(master_seed, f"history/{profile.vendor_code}"))
+        histories.append(history)
+    add_credit_memos(histories, (), master_seed)
     return FoundationsWorld(master_seed, CONSTANTS, CALENDAR, numbers, profiles, plans, corpus, ledger, vendor_side)

@@ -14,7 +14,16 @@ world, the way the payables policy states the rules (SPEC 3.4):
   asking case's invoice bills (SPEC 10, A5 and B5); its buyer_po_number,
   normalized too, names the order. Of the matching rule only this tie-break
   reads vendor records (6.0: C09-c); the other reader of vendor records is
-  the conversion source of 3.4.2 (C10-c);
+  the conversion source of 3.4.2 (C10-c), which the channel reaches the same
+  way: source 2 exists only when one of the invoice's recorded shipments
+  names the compared order, and then the factor comes from that order's
+  shipment records (vendor_records);
+- receipts (3.4.3): the receipts posted against an order line on or before
+  the case date, returns netted, as the independent checker counts them;
+  check_receiving_dates refuses a case whose compared order lines hold a
+  delivery, return or service confirmation dated after the case date, so
+  that SPEC's rule, which states no date bound, gives the same answer; it
+  keeps every scheduled delivery, open or closed;
 - service lines (3.4.3, P51): a line of a service item (vocab.SERVICE_UNITS)
   that states its service period; its received quantity is its billed
   quantity when a service confirmation for exactly that period is posted
@@ -40,8 +49,10 @@ is refused, as is any scenario where a rule would not give one answer (two
 governing sections, conflicting conversion factors, more than one original,
 a line in neither receiving state, a service item billed without its period
 or a period on a goods item, printed delivery notes whose receipts name other
-orders than the vendor's shipment records of the invoice do). Every refusal
-raises GoldError.
+orders than the vendor's shipment records of the invoice do, recorded
+shipments of the invoice that name the compared order and another one when a
+line needs a conversion). check_receiving_dates is the case-date half of the
+same check. Every refusal raises GoldError.
 """
 
 from collections import Counter
@@ -56,11 +67,14 @@ from evals.world.corpus import SectionRef, TermStatement
 from evals.world.ids import normalize_document_number
 from evals.world.model import (
     BankAccountChangeRecord,
+    GoodsReceipt,
+    GoodsReceiptLine,
     Invoice,
     Item,
     PurchaseOrder,
     PurchaseOrderLine,
     Section,
+    Shipment,
     VendorBankAccount,
 )
 from evals.world.wording import AGREEMENT_LABEL
@@ -108,7 +122,13 @@ class GoldError(ValueError):
 
 @dataclass(frozen=True)
 class TrustedFact:
-    """A trusted vendor fact from memory (SPEC 3.4.2 source 3): a unit conversion for a vendor's item."""
+    """A trusted vendor fact from memory (SPEC 3.4.2 source 3): a unit conversion for a vendor's item family.
+
+    SPEC 3.4.2 keys the fact "by vendor and attribute (the item family and
+    unit pair)", so it covers every item of its vendor in the family of the
+    item it names (contract 11.6, coordinator ruling D40); item_number names
+    that item (session 1's) and is no part of the key.
+    """
 
     vendor_code: str
     item_number: str
@@ -120,7 +140,11 @@ class TrustedFact:
 
 @dataclass(frozen=True)
 class GoodsFact:
-    """An item line of the invoice, as printed, with the buyer item it names."""
+    """An item line of the invoice, as printed, with the buyer item it names.
+
+    delivery_note_numbers are the delivery-note numbers the line prints, every
+    delivery it bills or none (contract 11.6).
+    """
 
     line_no: int
     item_number: str
@@ -128,7 +152,7 @@ class GoodsFact:
     uom: str
     unit_price_cents: int
     amount_cents: int
-    delivery_note_number: str | None
+    delivery_note_numbers: tuple[str, ...]
     service_period: tuple[date, date] | None = None
 
 
@@ -198,7 +222,9 @@ def case_from_invoice(
             charges.append(ChargeFact(line_no, _text(raw["kind"]), amount))
             continue
         item = _billed_item(view, vendor_code, raw)
-        note = raw.get("delivery_note_number")
+        notes = raw.get("delivery_note_numbers")
+        if not isinstance(notes, list):
+            raise GoldError(f"line {line_no}: delivery_note_numbers is a list (contract 11.6)")
         goods.append(
             GoodsFact(
                 line_no=line_no,
@@ -207,7 +233,7 @@ def case_from_invoice(
                 uom=_text(raw["uom"]),
                 unit_price_cents=_integer(raw["unit_price_cents"]),
                 amount_cents=amount,
-                delivery_note_number=None if note is None else _text(note),
+                delivery_note_numbers=tuple(_text(note) for note in notes),
                 service_period=_service_period(raw),
             )
         )
@@ -412,9 +438,9 @@ class _Evaluator:
         delivery that the asking case's invoice bills (SPEC 10, A5 and B5).
         When those shipments name no matching order, or more than one, there
         is no compared order ("none") and the case is held. The delivery
-        notes an invoice may print never select the order; their receipts
-        must name exactly the orders those shipments name, or the scenario
-        admits two readings and is refused.
+        notes an invoice may print (every number of every line) never select
+        the order; their receipts must name exactly the orders those
+        shipments name, or the scenario admits two readings and is refused.
         """
         matching = tuple(order for order in self.view.orders(self.case.vendor_code) if self._matches(order))
         if self.case.po_reference is not None:
@@ -440,11 +466,10 @@ class _Evaluator:
         """The order numbers that the ledger's receipts under the invoice's printed delivery notes name."""
         named = set()
         for line in self.case.goods:
-            receipt = (
-                None if line.delivery_note_number is None else self.view.receipt_by_note(line.delivery_note_number)
-            )
-            if receipt is not None:
-                named.add(self.view.order(receipt.po_id).po_number)
+            for note in line.delivery_note_numbers:
+                receipt = self.view.receipt_by_note(note)
+                if receipt is not None:
+                    named.add(self.view.order(receipt.po_id).po_number)
         return named
 
     @staticmethod
@@ -464,6 +489,21 @@ class _Evaluator:
 
     # Receipts (3.4.3) ------------------------------------------------------------------------
 
+    def posted(self, po_line: PurchaseOrderLine) -> tuple[tuple[GoodsReceipt, GoodsReceiptLine], ...]:
+        """The receipts posted against an order line on or before the case date, oldest first.
+
+        This is how the independent checker counts receipts: a delivery, return
+        or service confirmation dated after the case date does not count.
+        check_receiving_dates refuses a world in which such a record of a
+        compared order line exists, so the date bound never changes a gold
+        value (SPEC 3.4.3, 3.5).
+        """
+        return tuple(
+            (receipt, line)
+            for receipt, line in self.view.receipts(po_line.po_line_id)
+            if receipt.received_on <= self.case.case_date
+        )
+
     def received(self, po_line: PurchaseOrderLine, line: GoodsFact, quantity: int | None) -> int:
         """The received quantity of the order line for an invoice line, in the order line's unit (SPEC 3.4.3).
 
@@ -471,22 +511,31 @@ class _Evaluator:
         returns netted. A service line: its billed quantity (quantity, in the
         order line's unit) when a service confirmation for exactly the period
         it states is posted against the order line, else 0; a confirmation
-        for another period never counts (P51).
+        for another period never counts (P51). Only receipts posted on or
+        before the case date count (posted).
         """
         if line.service_period is not None:
             confirmed = any(
                 receipt.receipt_kind == "delivery" and receipt.service_period == line.service_period
-                for receipt, _ in self.view.receipts(po_line.po_line_id)
+                for receipt, _ in self.posted(po_line)
             )
             return (quantity or 0) if confirmed else 0
         total = 0
-        for _receipt, received in self.view.receipts(po_line.po_line_id):
+        for _receipt, received in self.posted(po_line):
             if received.uom != po_line.uom:
                 raise GoldError(f"a receipt line counts in {received.uom}, its order line in {po_line.uom}")
             total += received.quantity_received
         return total
 
     def receiving(self, po_line: PurchaseOrderLine) -> str:
+        """The receiving status of an order line on the case date: open, complete or undefined (SPEC 3.4.3).
+
+        Open while an open scheduled delivery is dated after the case date;
+        complete when no scheduled delivery is open and the line is closed for
+        receiving or its last delivery posted on or before the case date
+        (posted) is flagged as delivered in full; a closed scheduled delivery
+        counts for neither.
+        """
         scheduled = [row for row in self.view.scheduled(po_line.po_line_id) if row.status == "open"]
         if any(row.scheduled_on > self.case.case_date for row in scheduled):
             return "open"
@@ -494,39 +543,90 @@ class _Evaluator:
             return "undefined"
         if po_line.closed_for_receiving:
             return "complete"
-        deliveries = [
-            receipt for receipt, _ in self.view.receipts(po_line.po_line_id) if receipt.receipt_kind == "delivery"
-        ]
+        deliveries = [receipt for receipt, _ in self.posted(po_line) if receipt.receipt_kind == "delivery"]
         if deliveries and deliveries[-1].delivered_in_full:
             return "complete"
         return "undefined"
 
     # Unit conversions (3.4.2) ------------------------------------------------------------------
 
+    def vendor_records(self, order: PurchaseOrder) -> tuple[Shipment, ...]:
+        """The compared order's shipment records that the vendor channel returns for this case (SPEC 3.4.2 source 2).
+
+        The channel answers only about the compared order of the asking case,
+        which it takes from its own records of the delivery that the case's
+        invoice bills (SPEC 10, A5 and B5): the vendor's shipments whose
+        recorded invoice (vendor.shipments.invoice_number) equals the invoice's
+        number after normalization. When one of them names the compared order,
+        the channel returns that order's shipment records, all of them; when
+        none does, source 2 does not exist. When they name the compared order
+        and another order too, the channel finds no single order to answer
+        about, and the scenario is refused.
+        """
+        code = self.case.vendor_code
+        named = {
+            normalize_document_number(shipment.buyer_po_number)
+            for shipment in self.view.shipments_billed_by(code, self.case.invoice_number)
+        }
+        compared = normalize_document_number(order.po_number)
+        if compared not in named:
+            return ()
+        if len(named) > 1:
+            raise GoldError(
+                f"{self.case.invoice_number}: the vendor's shipment records of the invoice name {len(named)} "
+                "orders, so the vendor channel finds no single order whose records it returns"
+            )
+        return tuple(
+            shipment
+            for shipment in self.view.shipments(code)
+            if normalize_document_number(shipment.buyer_po_number) == compared
+        )
+
     def factor_sources(self, order: PurchaseOrder, po_line: PurchaseOrderLine, line: GoodsFact) -> list[FactorSource]:
+        """The sources of SPEC 3.4.2 that state a factor from the line's unit to its order line's unit.
+
+        Source 2 is read only from the vendor records the channel returns for
+        this case (vendor_records): the compared order's shipment lines that
+        name the item in the billed unit with its pack quantity.
+        """
         item, code, day = self.items[line.item_number], self.case.vendor_code, self.case.invoice_date
         sources: list[FactorSource] = []
         statement = self.corpus.term_in_force(code, Term("pack", item.item_number), day)
         if statement is not None and isinstance(statement.value, PackSize) and statement.value.pack_uom == line.uom:
             sources.append(FactorSource("contract", statement.value.units, statement.section))
         part = self.view.part_number(code, item.item_id)
-        for shipment in self.view.shipments(code):
-            if normalize_document_number(shipment.buyer_po_number) != normalize_document_number(order.po_number):
-                continue
+        for shipment in self.vendor_records(order):
             for shipped in self.view.shipment_lines(shipment.shipment_id):
                 names_item = shipped.buyer_item_number == item.item_number or shipped.vendor_part_number == part
                 if names_item and shipped.uom == line.uom and shipped.units_per_pack is not None:
                     sources.append(FactorSource("vendor_records", shipped.units_per_pack))
         for fact in self.case.trusted_facts:
-            same = (fact.vendor_code, fact.item_number, fact.from_uom, fact.to_uom)
-            if same == (code, item.item_number, line.uom, po_line.uom) and fact.current_from <= self.case.case_date:
+            if self._fact_covers(fact, item, line.uom, po_line.uom):
                 sources.append(FactorSource("trusted_fact", fact.factor))
+        # Source 4 is "a unit-conversion row of the ledger for that vendor and item": the case's vendor only.
+        vendor_id = self.view.vendor(code).vendor_id
         for conversion in self.view.conversions(code, item.item_id):
+            if conversion.vendor_id != vendor_id:
+                continue
             if (conversion.from_uom, conversion.to_uom) == (line.uom, po_line.uom):
                 sources.append(FactorSource("ledger", conversion.factor))
         if len({source.factor for source in sources}) > 1:
             raise GoldError(f"line {line.line_no}: the sources state different factors for {line.uom}")
         return sources
+
+    def _fact_covers(self, fact: TrustedFact, item: Item, from_uom: str, to_uom: str) -> bool:
+        """Whether a trusted fact, current on the case date, states the factor for an item and unit pair.
+
+        The fact is keyed by vendor and attribute, the item family and unit
+        pair (SPEC 3.4.2 source 3; contract 11.6, ruling D40): it covers every
+        item of the case's vendor whose product group is the family of the
+        item it names.
+        """
+        if fact.vendor_code != self.case.vendor_code or (fact.from_uom, fact.to_uom) != (from_uom, to_uom):
+            return False
+        if fact.current_from > self.case.case_date:
+            return False
+        return self._item(fact.item_number).product_group == item.product_group
 
     # Prices (3.4.1 codes 4 to 6, 3.4.3) -----------------------------------------------------------
 
@@ -572,7 +672,15 @@ class _Evaluator:
         return item.item_number == table.scope if table.scope_kind == "item" else item.product_group == table.scope
 
     def counted_before(self, table: TierTable, po_line: PurchaseOrderLine) -> int:
-        """The quantity a tier table counts before the line: other order lines' receipts, or earlier invoices."""
+        """The quantity a tier table counts before the line: other order lines' receipts, or earlier invoices.
+
+        Under the invoiced counting rule the quantities that the vendor's
+        invoices dated in the period before the invoice date bill for the
+        table's items, net of the quantities returned in that same span
+        against the purchase-order lines those invoices bill for them
+        (returned; coordinator decision D60, amending D46). Credit memos play
+        no part in the count.
+        """
         start, _ = self._period(table)
         day = self.case.invoice_date
         total = 0
@@ -585,6 +693,7 @@ class _Evaluator:
                 if start <= receipt.received_on <= day and self._covers(table, item):
                     total += received.quantity_received
             return total
+        billed_lines: set[str] = set()
         for invoice in self.view.invoices(self.case.vendor_code):
             if not start <= invoice.invoice_date < day:
                 continue
@@ -592,7 +701,26 @@ class _Evaluator:
                 covered = billed.item_id is not None and self._covers(table, self.view.item(billed.item_id))
                 if covered and billed.quantity is not None:
                     total += billed.quantity
-        return total
+                    if billed.po_line_id is not None:
+                        billed_lines.add(billed.po_line_id)
+        return total - self.returned(billed_lines, start, day)
+
+    def returned(self, po_line_ids: set[str], start: date, day: date) -> int:
+        """The quantity returned against the order lines from start to the day before day (D60).
+
+        As the invoiced counting rule states it (contract 11.7): the returns
+        are the negative receipts (receipt kind return) of the receiving
+        records, dated in the span of the counted invoices, posted against
+        the purchase-order lines that those invoices bill for the table's
+        items; each return counts once, however many counted invoices bill
+        its order line.
+        """
+        returned = 0
+        for po_line_id in sorted(po_line_ids):
+            for receipt, line in self.view.receipts(po_line_id):
+                if receipt.receipt_kind == "return" and start <= receipt.received_on < day:
+                    returned -= line.quantity_received
+        return returned
 
     def entitled(
         self, statement: TermStatement, po_line: PurchaseOrderLine, quantity: int
@@ -722,7 +850,11 @@ class _Evaluator:
     # Freight, tax, discounts and bank details (3.4.3) ----------------------------------------------
 
     def non_billable(self, kind: str, amount: int, order: PurchaseOrder | None) -> tuple[int, TermStatement]:
-        """The part of a charge that the governing contract text makes not billable, with that text."""
+        """The charge's amount when the governing contract text makes it not billable, else 0, with that text.
+
+        SPEC 3.4.1 code 9 knows a charge that is billable or not billable,
+        nothing in between, so the answer is the whole charge or nothing.
+        """
         statement = self.corpus.term_in_force(self.case.vendor_code, Term(kind), self.case.invoice_date)
         if statement is None:
             raise GoldError(f"no {kind} terms govern on {self.case.invoice_date}")
@@ -736,8 +868,6 @@ class _Evaluator:
         if terms.kind == "billable":
             return 0, statement
         limit = terms.limit_cents or 0
-        if terms.kind == "billable_up_to_cap":
-            return max(0, amount - limit), statement
         if order is None:
             raise GoldError("a freight limit by order value needs a compared purchase order")
         value = sum(line.quantity * line.unit_price_cents for line in self.view.order_lines(order.po_id))
@@ -1109,6 +1239,9 @@ class _Evaluator:
                 and line.entitled_unit_cents is not None
                 and line.factor is not None
                 and billed[line.line_no] // line.factor == line.entitled_unit_cents
+                # SPEC 4.7: the invoice price differs from the order's, and the amendment explains the difference;
+                # an amendment that restates a row at the same price leaves no difference to explain.
+                and line.po_line.unit_price_cents != line.entitled_unit_cents
                 and line.po_line.unit_price_cents in self.superseded_prices(self.items[line.item_number])
             ):
                 return True, "amended_terms"
@@ -1219,3 +1352,29 @@ def check_one_answer(evaluation: Evaluation, code: str | None) -> None:
         raise GoldError(f"a {code} task also satisfies {sorted(extra)}, which SPEC 3.4.1 does not allow")
     if evaluation.exceptions != (code,):
         raise GoldError(f"the exception set is {list(evaluation.exceptions)}, not [{code}]")
+
+
+# The case date and the receiving records (SPEC 3.4.3, 3.5) ---------------------------------------------
+
+
+def check_receiving_dates(view: WorldView, case: CaseFacts, evaluation: Evaluation) -> None:
+    """Refuse a case whose compared order lines hold a goods receipt dated after its case date.
+
+    SPEC 3.4.3 states the received quantity, the service confirmation and the
+    last delivery note without a date bound, while the gold engine, like the
+    independent checker, counts only receipts posted on or before the case
+    date (_Evaluator.posted; a receipt dated on the case date counts). So that
+    both readings give one answer, no goods receipt of an order line the case
+    compares (a delivery, a return or a service confirmation) is dated after
+    the case date. Every scheduled delivery is kept, whatever its status and
+    date: an open one dated after the case date is how SPEC states that
+    receiving is open, and a closed one states nothing that SPEC reads.
+    """
+    for line in evaluation.lines:
+        for receipt, _ in view.receipts(line.po_line.po_line_id):
+            if receipt.received_on > case.case_date:
+                kind = "service confirmation" if receipt.service_period is not None else receipt.receipt_kind
+                raise GoldError(
+                    f"line {line.line_no}: the {kind} {receipt.delivery_note_number} of its order line is dated "
+                    f"{receipt.received_on}, after the case date {case.case_date}"
+                )

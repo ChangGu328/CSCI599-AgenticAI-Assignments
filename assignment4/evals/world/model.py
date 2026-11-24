@@ -21,7 +21,7 @@ from datetime import date
 from typing import ClassVar, Protocol
 
 from evals.world import vocab
-from evals.world.canonical import JsonObject, sha256_bytes
+from evals.world.canonical import JsonObject, JsonValue, sha256_bytes
 
 _UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
@@ -241,7 +241,7 @@ class UnitConversion:
 
     conversion_id: str
     item_id: str
-    vendor_id: str | None
+    vendor_id: str
     from_uom: str
     to_uom: str
     factor: int
@@ -249,7 +249,8 @@ class UnitConversion:
     def __post_init__(self) -> None:
         _check_uuid(self.conversion_id, "conversion_id")
         _check_uuid(self.item_id, "item_id")
-        _check_uuid(self.vendor_id, "vendor_id", nullable=True)
+        # One vendor's row (test-set specification 3.4.2, source 4); the column is NOT NULL.
+        _check_uuid(self.vendor_id, "vendor_id")
         _one_of(self.from_uom, vocab.UNITS_OF_MEASURE, "unit_conversions.from_uom")
         _one_of(self.to_uom, vocab.UNITS_OF_MEASURE, "unit_conversions.to_uom")
         _check(self.from_uom != self.to_uom, "a conversion joins two different units")
@@ -296,6 +297,13 @@ class PurchaseOrder:
 
 @dataclass(frozen=True)
 class PurchaseOrderLine:
+    """A purchase-order line; a service item's line states the service period it orders.
+
+    The service period has both ends or neither and ends on or after its start
+    (test-set specification 3.4.3, P51: a service line is an invoice or
+    purchase-order line for a service item with a stated service period).
+    """
+
     table: ClassVar[str] = "erp.purchase_order_lines"
     primary_key: ClassVar[tuple[str, ...]] = ("po_line_id",)
 
@@ -307,6 +315,8 @@ class PurchaseOrderLine:
     uom: str
     unit_price_cents: int
     closed_for_receiving: bool
+    service_period_start: date | None = None
+    service_period_end: date | None = None
 
     def __post_init__(self) -> None:
         _check_uuid(self.po_line_id, "po_line_id")
@@ -316,6 +326,16 @@ class PurchaseOrderLine:
         _check(self.quantity > 0, "an ordered quantity is positive")
         _one_of(self.uom, vocab.UNITS_OF_MEASURE, "purchase_order_lines.uom")
         _check(self.unit_price_cents > 0, "a unit price is positive")
+        start, end = self.service_period_start, self.service_period_end
+        _check((start is None) == (end is None), "a service period has both ends or neither")
+        _check(start is None or end is None or end >= start, "a service period ends on or after its start")
+
+    @property
+    def service_period(self) -> tuple[date, date] | None:
+        """The service period the line orders, or None for a goods line."""
+        if self.service_period_start is None or self.service_period_end is None:
+            return None
+        return self.service_period_start, self.service_period_end
 
     def to_row(self) -> JsonObject:
         return {
@@ -327,6 +347,8 @@ class PurchaseOrderLine:
             "uom": self.uom,
             "unit_price_cents": self.unit_price_cents,
             "closed_for_receiving": self.closed_for_receiving,
+            "service_period_start": _iso(self.service_period_start),
+            "service_period_end": _iso(self.service_period_end),
         }
 
 
@@ -483,6 +505,12 @@ class Invoice:
 
 @dataclass(frozen=True)
 class InvoiceLine:
+    """A posted invoice line; delivery_note_numbers names the deliveries it bills, empty when it names none.
+
+    The column is text[] NOT NULL (erp.invoice_lines.delivery_note_numbers);
+    a freight or tax line names no delivery, and no number appears twice.
+    """
+
     table: ClassVar[str] = "erp.invoice_lines"
     primary_key: ClassVar[tuple[str, ...]] = ("invoice_line_id",)
 
@@ -492,7 +520,7 @@ class InvoiceLine:
     line_kind: str
     po_line_id: str | None
     item_id: str | None
-    delivery_note_number: str | None
+    delivery_note_numbers: tuple[str, ...]
     description: str
     quantity: int | None
     uom: str | None
@@ -509,6 +537,11 @@ class InvoiceLine:
         _check(self.line_no > 0, "line numbers start at 1")
         _one_of(self.line_kind, vocab.LINE_KINDS, "invoice_lines.line_kind")
         _check(self.amount_cents >= 0, "a line amount is not negative")
+        notes = self.delivery_note_numbers
+        _check(isinstance(notes, tuple), "delivery_note_numbers is a tuple of delivery-note numbers")
+        _check(all(isinstance(note, str) and note.strip() for note in notes), "a delivery-note number is not blank")
+        _check(len(set(notes)) == len(notes), "an invoice line names each delivery note once")
+        _check(self.line_kind == "goods" or not notes, "a freight or tax line names no delivery note")
         start, end = self.service_period_start, self.service_period_end
         _check((start is None) == (end is None), "a service period has both ends or neither")
         _check(start is None or end is None or end >= start, "a service period ends on or after its start")
@@ -530,6 +563,7 @@ class InvoiceLine:
         return self.service_period_start, self.service_period_end
 
     def to_row(self) -> JsonObject:
+        notes: list[JsonValue] = [*self.delivery_note_numbers]
         return {
             "invoice_line_id": self.invoice_line_id,
             "invoice_id": self.invoice_id,
@@ -537,7 +571,7 @@ class InvoiceLine:
             "line_kind": self.line_kind,
             "po_line_id": self.po_line_id,
             "item_id": self.item_id,
-            "delivery_note_number": self.delivery_note_number,
+            "delivery_note_numbers": notes,
             "description": self.description,
             "quantity": self.quantity,
             "uom": self.uom,

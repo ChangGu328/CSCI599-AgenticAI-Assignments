@@ -1,19 +1,38 @@
 """Contract terms and contract plans: the input of the corpus builder.
 
-Serves world-and-gold rules 3.4.1 to 3.4.5 and test-set specification rule H2.
-A ContractPlan states, with explicit parameters, every commercial term of one
-vendor's contract and the document that carries it: the master agreement, its
-price schedules, up to three amendments and any decoys. The corpus builder
-turns a plan into documents, sections and registry rows, and keeps an
+Serves world-and-gold rules 3.4.1 to 3.4.5 and test-set specification (SPEC)
+rule H2. A ContractPlan states, with explicit parameters, every commercial
+term of one vendor's contract and the document that carries it: the master
+agreement, its schedules, up to three amendments and any decoys. The corpus
+builder turns a plan into documents, sections and registry rows, and keeps an
 evaluation-side record of which section states which term. Nothing here is
 tied to an exception class: the class layer composes the features a task needs
 (a tier table, a schedule replaced by reference before a date, a discount that
 an amendment introduces, a not-yet-effective amendment), and the foundations
 draw a varied mix from the same types. ContractPlan validates a plan as a
 whole, so an impossible combination fails before any text is written.
+
+Schedules come in two kinds. A price schedule prices items (price rows, with
+an optional pack, and tier rows); it may be line-referenced, so that every
+version of it names its items only by line references ("line C-1") that the
+master agreement's price-basis clause (Section 4.2) defines (SPEC 4.6,
+Construction), and it may hold a second price section, "Further products"
+(SPEC 6.1, N2). A terms schedule holds one row of the vendor's payment terms
+or freight terms; the agreement's Section 8.2 or Section 6 then only points
+to it, so that an amendment can restate it in full and the registry records
+it as superseded (SPEC 3.1; 6.7, C07-d; 6.12, C12-d; 7.1, S-STALE).
+
+At most one governing text states a term on a date (SPEC 3.4.3, P48 and
+P50): the corpus builder refuses a contract in which two registered documents,
+or a document and an amendment that does not replace the text, would both
+govern one term on some date, and ContractPlan already refuses the cases it
+sees without dates: two tier tables of one item, and a change of Section 8.2
+or Section 6 when a terms schedule states those terms. It also refuses a
+replacement of an item's line on or after a pack-size change of that item.
 """
 
 import itertools
+import re
 from dataclasses import dataclass
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
@@ -26,13 +45,24 @@ COUNTING_RULES = ("received", "invoiced")
 TIER_SCOPES = ("item", "group")
 DISCOUNT_BASES = ("invoice_total", "merchandise")
 DISCOUNT_BASIS_DATES = ("invoice_date", "received_date")
-FREIGHT_KINDS = ("included", "billable", "billable_below_order_value", "billable_up_to_cap")
-LIMITED_FREIGHT_KINDS = ("billable_below_order_value", "billable_up_to_cap")
+# SPEC 3.4.1 code 9 knows a charge that the governing text makes billable or not billable, nothing in between, so
+# no freight term makes part of a charge billable.
+FREIGHT_KINDS = ("included", "billable", "billable_below_order_value")
+LIMITED_FREIGHT_KINDS = ("billable_below_order_value",)
 TAX_KINDS = ("billable", "exempt", "included")
 PRICING_PHRASES = ("as_amended", "in_force_under_section")
 ITEM_TERM_KINDS = ("price", "pack", "tiers")
 TERM_KINDS = (*ITEM_TERM_KINDS, "payment", "freight", "tax", "price_basis")
 MAX_AMENDMENTS = 3
+# The heading of a price schedule's second price section (SPEC 6.1, N2).
+FURTHER_PRODUCTS = "Further products"
+# A line reference of a schedule, such as D-1: the form a reader of the corpus types (test-set specification 4.6).
+_LINE_REFERENCE = re.compile(r"[A-Z][A-Z0-9]*-[0-9]+")
+
+
+def line_reference(letter: str, number: int) -> str:
+    """The line reference of the number-th item of a line-referenced schedule, such as "C-1"."""
+    return f"{letter}-{number}"
 
 
 def _check(condition: bool, message: str) -> None:
@@ -130,7 +160,12 @@ class TierTable:
 
 @dataclass(frozen=True)
 class PriceRow:
-    """A schedule row that prices one item, possibly stating its pack size."""
+    """A schedule row that prices one item, possibly stating its pack size.
+
+    In a line-referenced schedule (SchedulePlan.line_referenced) the row is
+    written by its line reference only ("Line C-1: USD 110.82 per EA; one CS
+    holds 24 EA"); everywhere else it names the item.
+    """
 
     item: CatalogItem
     unit_price_cents: int
@@ -148,12 +183,29 @@ class PriceRow:
 
 @dataclass(frozen=True)
 class TierRow:
-    """A schedule row that holds a tier table."""
+    """A schedule row that holds a tier table.
+
+    line_reference (such as "D-1"), for an item table only, makes the schedule
+    name the item by that line reference alone, which the master agreement's
+    price-basis clause defines (test-set specification 4.6: a governing
+    schedule that identifies its lines only through the references that the
+    pointing clause defines, so the search for the item's price does not land
+    on the table and the task is multi-hop). This is the earlier, row-level
+    form; a line-referenced schedule (SchedulePlan.line_referenced) names every
+    one of its items by line reference, its tier rows included, and then
+    line_reference is None or equals the reference the schedule gives the item.
+    """
 
     table: TierTable
+    line_reference: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.line_reference is not None:
+            _check(self.table.scope_kind == "item", "only an item's tier table is named by a line reference")
+            _check(_LINE_REFERENCE.fullmatch(self.line_reference) is not None, "a line reference reads like D-1")
 
 
-type ScheduleRow = PriceRow | TierRow
+type ScheduleRow = PriceRow | TierRow | PaymentTermsRow | FreightTermsRow
 
 
 @dataclass(frozen=True)
@@ -190,8 +242,22 @@ class PaymentTerms:
 
 
 @dataclass(frozen=True)
+class PaymentTermsRow:
+    """A schedule row that states the payment terms: the one row of a payment-terms schedule.
+
+    Such a schedule is a payment-terms document of its own (document kind
+    terms_schedule): the master agreement's Section 8.2 then points to it
+    ("Schedule P as amended") instead of stating the terms, so an amendment can
+    restate that document in full and supersede it (test-set specification
+    3.1; 6.7, C07-d).
+    """
+
+    terms: PaymentTerms
+
+
+@dataclass(frozen=True)
 class FreightTerms:
-    """Whether freight is billable; the limit is an order value or a cap in cents."""
+    """Whether freight is billable: included in the prices, billable, or billable only below an order value."""
 
     kind: str
     limit_cents: int | None = None
@@ -201,6 +267,21 @@ class FreightTerms:
         limited = self.kind in LIMITED_FREIGHT_KINDS
         _check(limited == (self.limit_cents is not None), "only a limited freight term has a limit")
         _check(self.limit_cents is None or self.limit_cents > 0, "a freight limit is positive")
+
+
+@dataclass(frozen=True)
+class FreightTermsRow:
+    """A schedule row that states the freight terms: the one row of a freight-terms schedule.
+
+    Such a schedule is a freight-terms document of its own (document kind
+    terms_schedule), as a payment-terms schedule is for the payment terms: the
+    master agreement's Section 6 then only points to it ("Freight charges are
+    governed by Schedule F as amended."), so an amendment can restate that
+    document in full and the registry records it as superseded (test-set
+    specification 3.1; 6.12, C12-d; 7.1, S-STALE).
+    """
+
+    terms: FreightTerms
 
 
 @dataclass(frozen=True)
@@ -242,15 +323,56 @@ class Term:
 
 @dataclass(frozen=True)
 class SchedulePlan:
-    """A price schedule (label "Schedule B rev 1"): one section per row."""
+    """A schedule (label "Schedule B rev 1"): a price schedule, or a terms schedule of one terms row.
+
+    A price schedule states its price rows in one section, "Unit prices", or,
+    with further_products, in two: the price rows of the items whose numbers
+    further_products lists lie in a second section, "Further products", the
+    rest in "Unit prices", so each item's price lies in exactly one section
+    (SPEC 6.1, N2: a line of another item that lies in a section other than
+    the price section of the invoiced items). Each tier row is a section of
+    its own after them.
+
+    line_referenced makes the schedule identify every item it prices or tiers
+    only by a line reference, letter and number in row order ("C-1" for the
+    first item of Schedule C; contracts.line_reference), in every version of
+    the schedule: this one and every amendment that restates it, in full or by
+    reference, or replaces one of its lines. The master agreement's
+    price-basis clause (Section 4.2), the pointing clause, defines each line
+    ("Schedule C refers to item N, <description> (Supplier part number P), as
+    line C-1.") and is the only text that names the item, so the search for
+    the item's price lands on that clause and one typed pointer, "Schedule C
+    as amended", reaches the governing section (SPEC 4.6, Construction): every
+    need priced by such a schedule is multi-hop.
+    """
 
     letter: str
     effective_from: date
     rows: tuple[ScheduleRow, ...]
+    line_referenced: bool = False
+    further_products: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         _check(len(self.letter) == 1 and self.letter.isupper(), "a schedule letter is one capital letter")
         _check(bool(self.rows), "a schedule has at least one row")
+        terms_rows = [row for row in self.rows if isinstance(row, PaymentTermsRow | FreightTermsRow)]
+        if terms_rows:
+            _check(len(self.rows) == 1, "a terms schedule holds exactly one row")
+            _check(not self.line_referenced and not self.further_products, "a terms schedule names no line or section")
+        priced = [row.item.item_number for row in self.rows if isinstance(row, PriceRow)]
+        further = set(self.further_products)
+        _check(len(further) == len(self.further_products), "further products are named once")
+        _check(further <= set(priced), "every further product is priced by a price row of the schedule")
+        _check(not further or len(further) < len(priced), "the first price section keeps at least one price row")
+
+    @property
+    def is_terms_schedule(self) -> bool:
+        """True for a payment-terms or freight-terms schedule: one terms row, no price."""
+        return isinstance(self.rows[0], PaymentTermsRow | FreightTermsRow)
+
+    def price_section_of(self, item: CatalogItem) -> str:
+        """The heading of the price section that holds the item's price row: "Unit prices" or "Further products"."""
+        return FURTHER_PRODUCTS if item.item_number in self.further_products else "Unit prices"
 
 
 @dataclass(frozen=True)
@@ -274,17 +396,39 @@ class ScheduleReplacement:
 
     rows[i] replaces row i + 1 of the schedule and keeps its kind and item or
     scope. By reference, the amendment lists the rows by row number only, so no
-    item code, description or part number appears; otherwise it names them.
+    item code, description or part number appears; otherwise it names them. A
+    line-referenced schedule is restated by line reference in both forms
+    ("Line C-1: USD 110.82 per EA"), so neither names an item. The registry
+    records the restated schedule (or the amendment that restated it before)
+    as superseded by this amendment, countersigned or not.
+    wording, when given (0 or 1), fixes which of the two introductory wordings
+    the replacement uses instead of drawing it, so that an unregistered draft
+    (DraftAmendmentDecoy.replacement) can repeat a registered replacement's
+    words: the unregistered near-duplicate amendment of test-set
+    specification 6.5 (P18).
     """
 
     schedule_letter: str
     rows: tuple[ScheduleRow, ...]
     by_reference: bool
+    wording: int | None = None
+
+    def __post_init__(self) -> None:
+        _check(self.wording in (None, 0, 1), "a replacement's introductory wording is 0, 1 or drawn")
 
 
 @dataclass(frozen=True)
 class ItemPriceChange:
-    """Changes the prices of named items; the schedule stays in force."""
+    """Replaces the lines of named items in one price section of a schedule; the schedule is not superseded.
+
+    SPEC 3.4.3 (P50): on each date on which the amendment governs, the
+    replaced lines no longer govern and the amendment's lines do (price and
+    pack size: a line states both), while the rest of the schedule governs as
+    before. Every changed item's row lies in the same price section; the
+    amendment names the schedule and, for a line of "Further products", that
+    section and the item (SPEC 6.1, N2). In a line-referenced schedule the
+    lines are written by line reference.
+    """
 
     schedule_letter: str
     rows: tuple[PriceRow, ...]
@@ -292,7 +436,15 @@ class ItemPriceChange:
 
 @dataclass(frozen=True)
 class PaymentTermsChange:
-    """Introduces, changes or removes an early-payment discount, or changes the net term."""
+    """Replaces Section 8.2 of the agreement: introduces, changes or removes a discount, or changes the net term.
+
+    SPEC 3.4.3 (P50): on each date on which the amendment governs, its terms
+    govern instead of Section 8.2's. By reference, its section ("Replacement
+    of Section 8.2") carries no search tag; otherwise it is headed "Payment
+    terms" and tagged payment_terms. A contract whose payment terms lie in a
+    payment-terms schedule changes them by restating that schedule
+    (ScheduleReplacement) instead.
+    """
 
     terms: PaymentTerms
     by_reference: bool
@@ -300,7 +452,12 @@ class PaymentTermsChange:
 
 @dataclass(frozen=True)
 class FreightTermsChange:
-    """Replaces the freight terms."""
+    """Replaces Section 6 of the agreement, the freight terms (SPEC 3.4.3, P50); see PaymentTermsChange.
+
+    A contract whose freight terms lie in a freight-terms schedule changes
+    them by restating that schedule (ScheduleReplacement with a
+    FreightTermsRow) instead, which the registry records as a supersession.
+    """
 
     terms: FreightTerms
     by_reference: bool
@@ -308,7 +465,7 @@ class FreightTermsChange:
 
 @dataclass(frozen=True)
 class TaxTermsChange:
-    """Replaces the tax terms."""
+    """Replaces Section 7 of the agreement, the tax terms (SPEC 3.4.3, P50); see PaymentTermsChange."""
 
     terms: TaxTerms
     by_reference: bool
@@ -316,7 +473,14 @@ class TaxTermsChange:
 
 @dataclass(frozen=True)
 class PackSizeChange:
-    """States or changes the pack size of a named item."""
+    """States the pack size of a named item that no other governing text states (SPEC 3.4.3).
+
+    The change replaces no line, so the item's line must state no pack size on
+    any date on which the change governs; otherwise two governing texts would
+    state the pack and the corpus builder refuses the contract. No amendment
+    replaces the item's line on or after the change (ContractPlan refuses
+    one), so no later text leaves it open which text states the pack.
+    """
 
     item: CatalogItem
     pack: PackSize
@@ -343,12 +507,21 @@ class AmendmentPlan:
 
 @dataclass(frozen=True)
 class DraftAmendmentDecoy:
-    """An unregistered, unsigned draft amendment that names items with other prices."""
+    """An unregistered, unsigned draft amendment that names items with other prices.
+
+    With replacement, the draft instead restates a schedule in full, worded as
+    a registered amendment's replacement is (by reference: by row number only,
+    or by line reference when the schedule is line-referenced), so that it
+    near-duplicates that amendment's section (test-set specification 6.5,
+    P18: an unregistered near-duplicate amendment); its rows are then exactly
+    the replacement's rows, every one a price row.
+    """
 
     number: int
     stated_effective_from: date
     rows: tuple[PriceRow, ...]
     marked_draft: bool
+    replacement: ScheduleReplacement | None = None
 
 
 @dataclass(frozen=True)
@@ -359,7 +532,59 @@ class PriceListDecoy:
     rows: tuple[PriceRow, ...]
 
 
-type DecoyPlan = DraftAmendmentDecoy | PriceListDecoy
+# The document kinds of a stage I document (kb.documents CHECK): a price proposal or draft schedule revision
+# (price_schedule), or an unsigned draft amendment whose parties and effect section defines what its copies use.
+STAGE_I_KINDS = ("price_schedule", "amendment")
+
+
+@dataclass(frozen=True)
+class StageIDocument:
+    """An unregistered document that stage I writes whole (evals/world/distractors.py; SPEC 3.1 and 5.2 H4).
+
+    Each section is (number, heading, body, topics), text only: it states no
+    term in force and declares no line term, so the corpus resolves nothing
+    through it and no rule of governing text reads it; its topics are the
+    topic tags of the section it copies (the stored tag rule reads them from
+    the heading). Its sections near-duplicate registered sections under the
+    stored A-6 rule: near_duplicate_of names, for each section in order, the
+    (vendor code, document label, section number) it copies, or None for a
+    section that copies nothing (a draft amendment's own "Parties and effect"
+    section). rows are the flat prices its text states for its own vendor's
+    items, each with the pack the text states: the corpus manifest lists them
+    as the decoy's statements. other_prices are the other prices its text
+    states, in the same form: flat prices of the Buyer's items that another
+    vendor sells (a proposal for them) and each tier price of a tier table
+    (one entry per tier). The price rules of coordinator rulings D37, D55 and
+    D56 judge both against the vendor that sells the item
+    (distractors.check_distractors). stated_effective_from is the date the
+    title states. hard_line, when set, names the class rule the document
+    serves ("C03-b <task id>" or "C10 <task id>"). late marks a document that
+    stage I adds after the records phases (distractors.add_late_distractors);
+    the corpus numbers late documents after every other one, and stage I
+    documents after every document of the contract plans, so no other
+    document's number depends on them.
+    """
+
+    label: str
+    doc_kind: str
+    title: str
+    sections: tuple[tuple[str, str, str, tuple[str, ...]], ...]
+    near_duplicate_of: tuple[tuple[str, str, str] | None, ...]
+    stated_effective_from: date
+    rows: tuple[PriceRow, ...] = ()
+    other_prices: tuple[PriceRow, ...] = ()
+    hard_line: str | None = None
+    late: bool = False
+
+    def __post_init__(self) -> None:
+        _check(self.doc_kind in STAGE_I_KINDS, f"a stage I document is one of {STAGE_I_KINDS}")
+        _check(bool(self.sections), "a stage I document has at least one section")
+        _check(len(self.near_duplicate_of) == len(self.sections), "every stage I section names what it copies")
+        numbers = [number for number, _, _, _ in self.sections]
+        _check(len(set(numbers)) == len(numbers), "stage I section numbers are unique")
+
+
+type DecoyPlan = DraftAmendmentDecoy | PriceListDecoy | StageIDocument
 
 
 @dataclass(frozen=True)
@@ -378,7 +603,9 @@ def _same_row_kind(original: ScheduleRow, replacement: ScheduleRow) -> bool:
     if isinstance(original, TierRow) and isinstance(replacement, TierRow):
         old, new = original.table, replacement.table
         return (old.scope_kind, old.scope) == (new.scope_kind, new.scope)
-    return False
+    if isinstance(original, FreightTermsRow):
+        return isinstance(replacement, FreightTermsRow)
+    return isinstance(original, PaymentTermsRow) and isinstance(replacement, PaymentTermsRow)
 
 
 @dataclass(frozen=True)
@@ -407,7 +634,8 @@ class ContractPlan:
         letters = [schedule.letter for schedule in self.schedules]
         _check(bool(letters) and len(set(letters)) == len(letters), "schedule letters are unique")
         if self.agreement.pricing_phrase == "in_force_under_section":
-            _check(len(self.schedules) == 1, "'the schedule in force under Section 4' needs exactly one schedule")
+            _check(len(self.price_schedules) == 1, "'the schedule in force under Section 4' needs exactly one schedule")
+        self._check_terms_schedules()
         priced = [row.item for schedule in self.schedules for row in schedule.rows if isinstance(row, PriceRow)]
         exactly_once = len(priced) == len(self.items) and set(priced) == set(self.items)
         _check(exactly_once, "each catalog item and service item has exactly one price row")
@@ -420,6 +648,13 @@ class ContractPlan:
             _check(bool(covered), f"tier table for {table.scope} covers no catalog item")
             _check(all(item.base_uom == table.uom for item in covered), "a tier table uses its items' unit")
             _check(not any(table.covers(item) for item in self.services), "a tier table prices no service item")
+        # The agreement and its schedules all govern from their start, so two tables of one item would be two governing
+        # texts of its tiers (SPEC 3.4.3); an amendment may replace a table, never add a second one.
+        for item in self.catalog:
+            _check(
+                sum(table.covers(item) for table in tables) <= 1,
+                f"item {item.item_number} is priced by more than one tier table",
+            )
         self._check_amendments()
         self._check_decoys()
 
@@ -427,6 +662,99 @@ class ContractPlan:
     def items(self) -> tuple[CatalogItem, ...]:
         """Every item the contract prices: the goods of the catalog, then the service items."""
         return (*self.catalog, *self.services)
+
+    @property
+    def price_schedules(self) -> tuple[SchedulePlan, ...]:
+        """The schedules that price items (Section 4 of the agreement names them): all but the terms schedules."""
+        return tuple(schedule for schedule in self.schedules if not schedule.is_terms_schedule)
+
+    @property
+    def terms_schedules(self) -> tuple[SchedulePlan, ...]:
+        """The payment-terms and freight-terms schedules (document kind terms_schedule)."""
+        return tuple(schedule for schedule in self.schedules if schedule.is_terms_schedule)
+
+    @property
+    def payment_terms_schedule(self) -> SchedulePlan | None:
+        """The payment-terms schedule that Section 8.2 points to, if the contract has one."""
+        found = [schedule for schedule in self.schedules if isinstance(schedule.rows[0], PaymentTermsRow)]
+        return found[0] if found else None
+
+    @property
+    def freight_terms_schedule(self) -> SchedulePlan | None:
+        """The freight-terms schedule that Section 6 points to, if the contract has one."""
+        found = [schedule for schedule in self.schedules if isinstance(schedule.rows[0], FreightTermsRow)]
+        return found[0] if found else None
+
+    def _check_terms_schedules(self) -> None:
+        """A terms schedule states the agreement's terms; each kind at most once; line references are unique."""
+        payment = [schedule for schedule in self.schedules if isinstance(schedule.rows[0], PaymentTermsRow)]
+        freight = [schedule for schedule in self.schedules if isinstance(schedule.rows[0], FreightTermsRow)]
+        _check(len(payment) <= 1, "a contract has at most one payment-terms schedule")
+        _check(len(freight) <= 1, "a contract has at most one freight-terms schedule")
+        for schedule in payment:
+            row = schedule.rows[0]
+            _check(
+                isinstance(row, PaymentTermsRow) and row.terms == self.agreement.payment,
+                "a payment-terms schedule states the agreement's payment terms",
+            )
+        for schedule in freight:
+            row = schedule.rows[0]
+            _check(
+                isinstance(row, FreightTermsRow) and row.terms == self.agreement.freight,
+                "a freight-terms schedule states the agreement's freight terms",
+            )
+        named: dict[str, tuple[str, str]] = {}
+        for schedule in self.price_schedules:
+            if schedule.line_referenced:
+                derived = {item.item_number: reference for reference, item in self.lines(schedule)}
+                for row in schedule.rows:
+                    if isinstance(row, TierRow) and row.line_reference is not None:
+                        _check(
+                            derived.get(row.table.scope) == row.line_reference,
+                            "a tier row of a line-referenced schedule takes the line reference of its item",
+                        )
+            for reference, item in self.lines(schedule):
+                owner = named.setdefault(reference, (schedule.letter, item.item_number))
+                _check(owner == (schedule.letter, item.item_number), "line references are unique in a contract")
+
+    def lines(self, schedule: SchedulePlan) -> tuple[tuple[str, CatalogItem], ...]:
+        """The line references a price schedule uses, each with its item, in row order.
+
+        A line-referenced schedule gives every item that its price rows and
+        item tier rows name the reference letter-number, numbered from 1 in
+        the order the items first appear; any other schedule uses only the
+        line references of its tier rows (TierRow.line_reference). The master
+        agreement's Section 4.2 defines every one of them.
+        """
+        if not schedule.line_referenced:
+            return tuple(
+                (row.line_reference, item)
+                for row in schedule.rows
+                if isinstance(row, TierRow) and row.line_reference is not None
+                for item in self.covered_items(row.table)
+            )
+        items: list[CatalogItem] = []
+        for row in schedule.rows:
+            if isinstance(row, PriceRow) and row.item not in items:
+                items.append(row.item)
+            elif isinstance(row, TierRow) and row.table.scope_kind == "item":
+                items.extend(item for item in self.covered_items(row.table) if item not in items)
+        return tuple((line_reference(schedule.letter, number), item) for number, item in enumerate(items, start=1))
+
+    def line_of(self, letter: str, item: CatalogItem) -> str | None:
+        """The line reference by which Schedule letter names the item, or None when it names the item itself."""
+        for reference, lined in self.lines(self.schedule(letter)):
+            if lined == item:
+                return reference
+        return None
+
+    def line_references(self) -> tuple[tuple[str, str, CatalogItem], ...]:
+        """Every line reference of the contract as (schedule letter, reference, item): what Section 4.2 defines."""
+        return tuple(
+            (schedule.letter, reference, item)
+            for schedule in self.price_schedules
+            for reference, item in self.lines(schedule)
+        )
 
     def _check_amendments(self) -> None:
         numbers = [amendment.number for amendment in self.amendments]
@@ -441,13 +769,65 @@ class ContractPlan:
                     pairs = zip(original, change.rows, strict=True)
                     _check(all(_same_row_kind(old, new) for old, new in pairs), "replacement rows keep their items")
                 elif isinstance(change, ItemPriceChange):
-                    rows = self.schedule(change.schedule_letter).rows
-                    items = {row.item for row in rows if isinstance(row, PriceRow)}
+                    schedule = self.schedule(change.schedule_letter)
+                    items = {row.item for row in schedule.rows if isinstance(row, PriceRow)}
                     _check(bool(change.rows), "an item price change names at least one item")
                     _check(all(row.item in items for row in change.rows), "changed items belong to the schedule")
+                    changed = [row.item.item_number for row in change.rows]
+                    _check(len(set(changed)) == len(changed), "an item price change names each item once")
+                    sections = {schedule.price_section_of(row.item) for row in change.rows}
+                    _check(len(sections) == 1, "an item price change replaces lines of one price section")
                 elif isinstance(change, PackSizeChange):
                     _check(change.item in self.catalog, "a pack-size change names a catalog item")
                     _check(change.pack.fits(change.item.base_uom), "the pack unit fits the item's unit")
+                elif isinstance(change, PaymentTermsChange):
+                    # Section 8.2 only points to a payment-terms schedule: the terms change by restating it.
+                    _check(
+                        self.payment_terms_schedule is None,
+                        "payment terms that a payment-terms schedule states change only by restating that schedule",
+                    )
+                elif isinstance(change, FreightTermsChange):
+                    # Section 6 only points to a freight-terms schedule: the terms change by restating it.
+                    _check(
+                        self.freight_terms_schedule is None,
+                        "freight terms that a freight-terms schedule states change only by restating that schedule",
+                    )
+        self._check_pack_changes()
+
+    def _check_pack_changes(self) -> None:
+        """Refuse a replacement of an item's line on or after a pack-size change of the item (SPEC 3.4.3, P50).
+
+        A pack-size change states the pack of an item whose line states none,
+        without replacing that line. An item price change that names the item
+        replaces its line (price and pack), and a restatement of its schedule
+        replaces every line, so either one dated on or after the pack-size
+        change would leave it open which text states the pack: that the change
+        ends the pack-size amendment's statement, leaves it governing beside a
+        line that states no pack, or repeats it. One rule removes all three
+        readings: no amendment, countersigned or not, replaces the line of an
+        item on or after a pack-size change of that item.
+        """
+        packed = [
+            (amendment.effective_from, change.item)
+            for amendment in self.amendments
+            for change in amendment.changes
+            if isinstance(change, PackSizeChange)
+        ]
+        for amendment in self.amendments:
+            for change in amendment.changes:
+                if isinstance(change, ItemPriceChange):
+                    lines = {row.item for row in change.rows}
+                elif isinstance(change, ScheduleReplacement):
+                    rows = self.schedule(change.schedule_letter).rows
+                    lines = {row.item for row in rows if isinstance(row, PriceRow)}
+                else:
+                    continue
+                for day, item in packed:
+                    _check(
+                        amendment.effective_from < day or item not in lines,
+                        f"Amendment {amendment.number} replaces the line of item {item.item_number} on or after the "
+                        f"pack-size change of {day.isoformat()}; no line is replaced after its pack-size change",
+                    )
 
     def _check_decoys(self) -> None:
         amendment_numbers = {amendment.number for amendment in self.amendments}
@@ -456,9 +836,22 @@ class ContractPlan:
         _check(not amendment_numbers & set(draft_numbers), "a draft decoy does not reuse an amendment number")
         years = [decoy.year for decoy in self.decoys if isinstance(decoy, PriceListDecoy)]
         _check(len(set(years)) == len(years), "one price list per year")
+        stage_i = [decoy.label for decoy in self.decoys if isinstance(decoy, StageIDocument)]
+        _check(len(set(stage_i)) == len(stage_i), "stage I document labels are unique")
         for decoy in self.decoys:
+            if isinstance(decoy, StageIDocument):
+                # Stage I's own document: its rows may name another vendor's item, and its prices are judged by
+                # distractors.check_distractors (D37, D55, D56).
+                continue
             _check(bool(decoy.rows), "a decoy names at least one item")
             _check(all(row.item in self.catalog for row in decoy.rows), "a decoy names catalog items")
+            if isinstance(decoy, DraftAmendmentDecoy) and decoy.replacement is not None:
+                original = self.schedule(decoy.replacement.schedule_letter).rows
+                restated = decoy.replacement.rows
+                _check(len(restated) == len(original), "a draft replacement restates every row")
+                pairs = zip(original, restated, strict=True)
+                _check(all(_same_row_kind(old, new) for old, new in pairs), "draft replacement rows keep their items")
+                _check(restated == decoy.rows, "a draft replacement's rows are the draft's rows")
 
     def schedule(self, letter: str) -> SchedulePlan:
         """The schedule with this letter."""

@@ -144,9 +144,9 @@ class WorldView:
         return self._parts.get((self.vendor(vendor_code).vendor_id, item_id))
 
     def conversions(self, vendor_code: str, item_id: str) -> tuple[UnitConversion, ...]:
-        """The ledger conversions of an item for this vendor or for every vendor."""
+        """The ledger conversions of an item for this vendor: every row is one vendor's (SPEC 3.4.2, source 4)."""
         vendor_id = self.vendor(vendor_code).vendor_id
-        return tuple(row for row in self._conversions if row.item_id == item_id and row.vendor_id in (None, vendor_id))
+        return tuple(row for row in self._conversions if row.item_id == item_id and row.vendor_id == vendor_id)
 
     # Purchase orders, receipts and scheduled deliveries --------------------------------
 

@@ -13,6 +13,12 @@ range); contract Section 2, rule 2.
   routine that takes no exception class as input. An IdentifierRegistry
   refuses a value already used; purchase-order and invoice numbers are
   compared in the normal form that the payables policy defines.
+- A value of a small finite pool, such as an item description, is drawn
+  totally: the owner walks every value of the pool in its own order
+  (DrawOrder), drawn from its stream, and takes the first one that no other
+  entity holds, so the draw fails only when the pool is exhausted.
+- A draw that finds no unused value raises WorldDrawError, which the world
+  build reports as a generation error of the seed.
 - Bank details use fixed, low-entropy formats that no real bank uses and that
   redaction can match: routing numbers are nine digits starting 99, account
   numbers twelve digits starting 8800.
@@ -20,7 +26,7 @@ range); contract Section 2, rule 2.
 
 import re
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 
 from evals.world.rng import Stream, seed_bytes
@@ -77,11 +83,53 @@ def normalize_document_number(text: str) -> str:
     """The comparison form of an invoice or purchase-order number.
 
     The payables policy states the steps: letters in upper case; spaces and
-    punctuation removed; any letters before the first digit removed; leading
-    zeros removed. "PO-0482913", "po 482913" and "482913" are one number.
+    punctuation removed; the letters before the first digit removed when they
+    are a prefix it lists (PO, INV and the supplier's initials); leading zeros
+    removed. "PO-0482913", "po 482913" and "482913" are one number. Every
+    invoice and purchase-order number of a world carries one of those prefixes
+    or none, so removing any letters before the first digit, as this does, is
+    the policy's rule on every such number (tests/test_world_policy.py).
     """
     compact = _NOT_ALPHANUMERIC.sub("", text.upper())
     return _LEADING_LETTERS.sub("", compact).lstrip("0")
+
+
+class WorldDrawError(Exception):
+    """No unused value is left to draw: the world of this seed cannot be generated as it is drawn."""
+
+
+class DrawOrder(Iterator[str]):
+    """Every value of a finite pool in one owner's order, drawn lazily from the owner's stream.
+
+    The order is a uniform random permutation of the pool, built by a partial
+    Fisher-Yates shuffle as it is read: each value read costs one bounded draw
+    from the stream, so an owner that takes a few values of a large pool draws
+    little. IdentifierRegistry.draw_in_order reads it, skipping values that the
+    world already uses, so its draw fails only when the whole pool is taken.
+    """
+
+    def __init__(self, pool: str, values: Iterable[str], stream: Stream) -> None:
+        self.pool = pool
+        self.path = stream.path
+        self._values = list(values)
+        if len(set(self._values)) != len(self._values):
+            raise ValueError(f"{pool} list a value twice")
+        self._stream = stream
+        self._read = 0
+
+    def __len__(self) -> int:
+        """The number of values of the pool."""
+        return len(self._values)
+
+    def __next__(self) -> str:
+        position = self._read
+        if position == len(self._values):
+            raise StopIteration
+        chosen = position + self._stream.randbelow(len(self._values) - position)
+        values = self._values
+        values[position], values[chosen] = values[chosen], values[position]
+        self._read = position + 1
+        return values[position]
 
 
 class IdentifierRegistry:
@@ -108,12 +156,27 @@ class IdentifierRegistry:
         return value
 
     def draw(self, kind: str, stream: Stream, make: Callable[[Stream], str]) -> str:
-        """Draw values from the stream until one is unused, then claim it."""
+        """Draw values from the stream until one is unused, then claim it.
+
+        For identifiers from a range far larger than a world uses, such as an
+        eight-digit number; a small pool is drawn with draw_in_order.
+        """
         for _ in range(DRAW_ATTEMPTS):
             candidate = make(stream)
             if not self.is_used(kind, candidate):
                 return self.claim(kind, candidate)
-        raise RuntimeError(f"no unused {kind} after {DRAW_ATTEMPTS} draws from {stream.path}")
+        raise WorldDrawError(f"no unused {kind} after {DRAW_ATTEMPTS} draws from {stream.path}")
+
+    def draw_in_order(self, kind: str, order: DrawOrder) -> str:
+        """Claim the next value of an owner's order that the world does not use yet.
+
+        Total: a value already used is skipped, and WorldDrawError means that
+        every value of the pool is taken (a value once used stays used).
+        """
+        for candidate in order:
+            if not self.is_used(kind, candidate):
+                return self.claim(kind, candidate)
+        raise WorldDrawError(f"no unused {kind} is left: all {len(order)} of {order.pool} are taken ({order.path})")
 
 
 def digits(stream: Stream, count: int) -> str:

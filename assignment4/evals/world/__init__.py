@@ -23,17 +23,27 @@ layer builds on them:
 - ledger, vendor_side: builders for the rows of schemas erp and vendor.
 - foundations: the background world (vendors, contracts, history).
 - package: the world package and seed-run record writers.
-- spec_tables: the tables of SPEC 6.0 and 7.1 and the set-level parameters.
-- planner: the task plan (quotas, parameters, vendors, batches, sequences).
+- spec_tables: the tables of SPEC 6.0 and 7.1, the set-level parameters and
+  the class cues.
+- planner: the task plan (quotas, parameters, vendors, personas, batches,
+  sequences).
 - worldview: a read-only view of a finished world for the gold engine.
 - gold: the gold engine (exception evaluator, decision, payable, route,
   ledger rows, needs, rounds, flags, ceiling, one-answer check).
-- scenario: the class-module interface and the helpers it plants records with.
+- scenario: the class-module interface, the helpers it plants records with and
+  the date mover of fewest days (coordinator decision D51).
+- spread, distractors: stage I's hooks (construct base rates; near-duplicates
+  and decoys, SPEC H4), called once the contract plans are final.
 - classes: one module per exception class and the sequence module.
-- build: the world build, phase by phase; emit: the output files.
+- invariants: the set-level and cross-task rules checked on the finished
+  world.
+- build: the world build, phase by phase, in up to eight deterministic
+  attempts; emit: the output files.
+- demo: the demo cases' recorded seed constraints (evals/constraints/demo.json,
+  SPEC 9 D5) and the checks of T-EVAL-17 on a generated demo world.
 """
 
-GENERATOR_VERSION = "a4-world 0.2.0 (class layer)"
+GENERATOR_VERSION = "a4-world 0.4.0 (all classes)"
 
 # The test-set specification the generator implements: version 4 of the
 # draft (2026-11-21), which carries the coordinator's decisions on versions 2

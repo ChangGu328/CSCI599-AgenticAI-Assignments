@@ -1,0 +1,33 @@
+{
+  "cases": [
+    {
+      "class": "C10",
+      "task_id": "demo-1",
+      "variant": "C10-c",
+      "vendor_code": "V001"
+    },
+    {
+      "class": "C05",
+      "task_id": "demo-2",
+      "variant": "C05-a",
+      "vendor_code": "V002"
+    },
+    {
+      "class": "C01",
+      "near_miss": "N6",
+      "task_id": "demo-3",
+      "total_band": "above",
+      "variant": "C01-c",
+      "vendor_code": "V003"
+    }
+  ],
+  "description": "Recorded seed constraints of the demo cases (test-set specification 9, rule D5; check T-EVAL-17). demo-1 is the unit-conversion case: the conversion lies only in the vendor-side records of its purchase order, so the dispute is needed. demo-2 is the amended-schedule case: an amendment restates the price schedule and is reached through a typed reference, so the second retrieval round is needed. demo-3 is a clean near miss whose remit-to account a recent, applied change made current; it goes to individual approval. V001, the vendor of the dispute, is cooperative.",
+  "personas": {
+    "V001": "cooperative"
+  },
+  "roles": {
+    "amended_schedule": "demo-2",
+    "unit_conversion": "demo-1"
+  },
+  "schema": "a4-demo-constraints/1"
+}

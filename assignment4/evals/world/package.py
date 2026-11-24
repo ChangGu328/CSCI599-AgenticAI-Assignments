@@ -7,15 +7,17 @@ item 12; world-and-gold 10.1). A world package holds:
   key, keys exactly the table's columns (an empty table is an empty file);
 - corpus_manifest.json, the evaluation-side corpus facts, never loaded;
 - any file the class layer adds before the manifest, such as invoices;
-- manifest.json: the generator inputs, the classes a development run was
-  limited to (null for a complete world), the row count of every table and
-  the SHA-256 of every other file of the package and of the world's task,
-  metadata, gold, sequence and batch-plan files, as a sorted list of objects
-  with path and sha256.
+- manifest.json: the generator inputs, the classes C01 to C12 whose tasks
+  were built (null for a world without the class layer), the sequence kinds
+  that were built and the build attempt that made the world with every
+  earlier attempt's error (both written by the class layer only), the row
+  count of every table and the SHA-256 of every other file of the package and
+  of the world's task, metadata, gold, sequence and batch-plan files, as a
+  sorted list of objects with path and sha256.
 
 The seed-run record (seed, purpose, profile, generator version, SPEC version,
-the classes of a limited run, manifest digest) is evidence for the
-coordinator. It is written by its own command from
+the built classes and sequence kinds, the build attempt, manifest digest) is
+evidence for the coordinator. It is written by its own command from
 a finished package, so generation itself writes only under its output
 directory.
 """
@@ -37,7 +39,14 @@ TABLES_DIRECTORY = "tables"
 
 @dataclass(frozen=True)
 class PackageMeta:
-    """The inputs the manifest records: profile, seed, constraints and versions."""
+    """The inputs the manifest records: profile, seed, constraints and versions.
+
+    classes and sequence_kinds are the classes and the sequence kinds that
+    the class layer built, and generation how it built the world (the build
+    attempt, its seed and the earlier attempts' errors); a world without the
+    class layer leaves them None, and the manifest then has no
+    sequence_kinds and no generation key.
+    """
 
     profile: str
     master_seed: int
@@ -46,6 +55,8 @@ class PackageMeta:
     spec_version: str
     spec_sha256: str
     classes: tuple[str, ...] | None = None
+    sequence_kinds: tuple[str, ...] | None = None
+    generation: JsonObject | None = None
 
 
 def table_path(out_dir: Path, table: str) -> Path:
@@ -86,6 +97,10 @@ def write_manifest(
         "counts": dict(counts),
         "files": files,
     }
+    if meta.sequence_kinds is not None:
+        document["sequence_kinds"] = list(meta.sequence_kinds)
+    if meta.generation is not None:
+        document["generation"] = meta.generation
     return write_json(out_dir / MANIFEST_NAME, document)
 
 
@@ -103,9 +118,18 @@ def write_world_package(
 
 
 def write_seed_run_record(path: Path, world_dir: Path, purpose: str) -> str:
-    """The seed-run record of a generated package, for the seed register; returns its SHA-256."""
+    """The seed-run record of a generated package, for the seed register; returns its SHA-256.
+
+    seed is the run's master seed, never the seed of a later build attempt.
+    Next to classes (the classes C01 to C12 that were built) stand
+    sequence_kinds (the sequence kinds that were built) and attempt (the
+    build attempt that made the world), so a run limited to the twelve
+    classes without sequences differs from a complete run. A package without
+    the class layer records null for all three.
+    """
     manifest_bytes = (world_dir / MANIFEST_NAME).read_bytes()
     manifest = json.loads(manifest_bytes)
+    generation = manifest.get("generation")
     record: JsonObject = {
         "schema": SEED_RUN_SCHEMA,
         "seed": manifest["master_seed"],
@@ -114,6 +138,8 @@ def write_seed_run_record(path: Path, world_dir: Path, purpose: str) -> str:
         "generator_version": manifest["generator_version"],
         "spec": manifest.get("spec"),
         "classes": manifest.get("classes"),
+        "sequence_kinds": manifest.get("sequence_kinds"),
+        "attempt": generation.get("attempt") if isinstance(generation, dict) else None,
         "output_manifest_sha256": sha256_bytes(manifest_bytes),
     }
     return write_json(path, record)

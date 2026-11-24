@@ -9,19 +9,73 @@ the five contract-language classes (tier tables and prices, the amended price
 in force, discount terms, pack sizes, freight and tax billability) are written
 here into section text and nowhere else. Typed references use three fixed
 phrasings, "Schedule B as amended", "the schedule in force under Section 4"
-and "Section 8.2 as amended", so a reader can type them.
+and "Section 8.2 as amended", so a reader can type them. The last points from
+an agreement section to itself and its replacements, so the agreement's
+Section 6, 7 or 8.2 carries it only when a countersigned amendment of the
+contract replaces that section: no pointer leads to a section that no
+amendment replaces.
+
+A line-referenced schedule writes its rows by line reference only ("Line C-1:
+USD 110.82 per EA; one CS holds 24 EA"), in every version; the agreement's
+price-basis clause (Section 4.2) defines each line ("Schedule C refers to item
+N, <description> (Supplier part number P), as line C-1.") and is the only text
+that names the item (test-set specification 4.6, Construction). A terms
+schedule states the payment or the freight terms in one section, and the
+agreement's Section 8.2 or Section 6 then only points to it ("Freight charges
+are governed by Schedule F as amended."). Every trade term a document uses is
+defined in that document: Section 6 of the agreement relies on the delivery
+term that its Section 5.1 defines, and a schedule or an amendment defines the
+term itself or does not use it (SPEC 3.4).
+
+Every document defines the terms it uses (SPEC 3.4 and 5.3 F4, coordinator
+decision D46): the master agreement in its Section 1 and Section 5.2; a
+schedule in a closing line of its first section, which names the Buyer and the
+Supplier it speaks of, defines Products where it uses the word and every unit
+code its rows use (_schedule_definitions); an amendment, a registered one or an
+unregistered draft, in its effect section, which names the parties as the
+Buyer and the Supplier and defines Products and the unit codes its changes use
+(_amendment_definitions); a vendor price list the unit codes it prints; the
+payables policy in its first section. A tier table names its counted scope
+explicitly (contract 11.6: "item N", "line C-1" or "the Products of the product
+group G"), defines a product group where it counts one, and under the invoiced
+counting rule nets the quantities returned, in the span of the counted invoices,
+against the purchase-order lines those invoices bill (the receiving records'
+negative receipts, coordinator decision D60), and states that credit memos,
+which it defines by what they hold, do not change the count.
+
+No text makes a term's application depend on a fact the world does not hold
+(SPEC 5.3 F4, coordinator decision D50): a billable freight or tax charge is
+billable as a separate invoice line, in exactly the four forms of D50, with no
+rate, cost or law to look up; the agreement's term has no notice period, and a
+price list states nothing about later changes.
+
+An amendment section's heading says what it replaces (coordinator decision
+D24). The section that restates a whole schedule, a price schedule or a terms
+schedule, in full or by reference, is headed "Replacement of Schedule X" and
+carries no topic tag; a registered amendment that holds it supersedes the
+schedule in the registry (SPEC 3.1, P20). "Revised prices" heads only a line
+price change, which replaces named lines of a schedule without superseding it
+(SPEC 3.4.3, P50), and an unregistered draft of one. "Pack size of line C-2"
+(or "of item N") heads a pack-size change; a terms change that replaces an
+agreement section is headed "Replacement of Section N" by reference and by
+its term otherwise ("Payment terms", "Freight", "Taxes"). Headings are fixed
+text: no heading is drawn from a stream.
 
 Each function returns SectionDraft objects: the section text plus the
 evaluation-side facts the corpus builder records (the terms a section states,
-the family of documents it belongs to, its typed references and search topics).
+the line terms it states and the line references it defines, the text it
+replaces, the family of documents it belongs to, its typed references and
+search topics).
 """
 
-from collections.abc import Sequence
-from dataclasses import dataclass
+import re
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, replace
 from datetime import date
 
 from evals.world.constants import WEEKDAY_NAMES, WorldConstants
 from evals.world.contracts import (
+    FURTHER_PRODUCTS,
     AmendmentChange,
     AmendmentPlan,
     CatalogItem,
@@ -30,11 +84,13 @@ from evals.world.contracts import (
     DraftAmendmentDecoy,
     FreightTerms,
     FreightTermsChange,
+    FreightTermsRow,
     ItemPriceChange,
     PackSize,
     PackSizeChange,
     PaymentTerms,
     PaymentTermsChange,
+    PaymentTermsRow,
     PriceBasis,
     PriceListDecoy,
     PriceRow,
@@ -78,6 +134,37 @@ UNIT_WORDS = {
     "MO": ("month", "months"),
     "RL": ("roll", "rolls"),
 }
+# The meaning of each unit code, as the master agreement's Section 5.2 states it (and the policy states MO).
+UNIT_MEANINGS = {
+    "EA": "one unit",
+    "CS": "a case",
+    "BX": "a box",
+    "PK": "a pack",
+    "KG": "a kilogram",
+    "BG": "a bag",
+    "M": "a meter",
+    "RL": "a roll",
+    "MO": "one month of service",
+}
+# What Products means in every document that uses the word (the master agreement's Section 1 defines it alike).
+PRODUCTS_DEFINITION = "Products means the goods listed in the Supplier's price schedules."
+# The invoiced counting rule of a tier table nets the quantities returned against the order lines the counted invoices
+# bill, in the same span as those invoices (coordinator decision D60, amending D46): the returns are the receiving
+# records' negative receipts. {period} is the period's name and {ref} the table's counted scope (contract 11.6).
+RETURNED_NETTING = (
+    "net of the quantities returned in that {period} before the invoice date against the purchase-order lines that "
+    "those invoices bill for {ref}"
+)
+# Credit memos play no part in a tier count (D60); the definition states only what a memo holds.
+CREDIT_MEMO_DEFINITION = (
+    "Credit memos do not change the quantity counted; a credit memo is a document in which the Supplier states an "
+    "invoice reference, an amount and a reason."
+)
+# Where the product group of a Product is stated, for a tier table that counts a product group.
+PRODUCT_GROUP_DEFINITION = "The product group of a Product is the group that the Buyer's item records state for it."
+_PRODUCTS_WORD = re.compile(r"\bProducts?\b")
+_BUYER_WORD = re.compile(r"\bBuyer\b")
+_SUPPLIER_WORD = re.compile(r"\bSupplier\b")
 PERIOD_TEXT = {
     "calendar_quarter": (
         "calendar quarter",
@@ -127,8 +214,46 @@ class ReferenceDraft:
 
 
 @dataclass(frozen=True)
+class LineDefinition:
+    """A line reference that a pointing clause defines: the schedule family it belongs to and the item it names."""
+
+    reference: str
+    family: str
+    item_number: str
+
+
+@dataclass(frozen=True)
+class LineTerm:
+    """A term that a section states for a line reference only: the corpus finds its item through the definition."""
+
+    reference: str
+    kind: str
+    value: TermValue
+
+
+@dataclass(frozen=True)
+class Replacement:
+    """The text a section replaces without superseding its document (SPEC 3.4.3, P50).
+
+    On each date on which the replacing section's document governs, the
+    statements of these terms within this family that took effect before it
+    no longer govern: the lines of named items of a schedule, or a section of
+    the agreement.
+    """
+
+    family: str
+    terms: tuple[Term, ...]
+
+
+@dataclass(frozen=True)
 class SectionDraft:
-    """One section's text and the evaluation-side facts about it."""
+    """One section's text and the evaluation-side facts about it.
+
+    terms are the terms the section states for named items or in general;
+    line_terms the terms it states for line references only, which the
+    corpus resolves through line_definitions of the agreement's Section 4.2;
+    replaces the text it replaces (P50).
+    """
 
     number: str
     heading: str
@@ -138,6 +263,9 @@ class SectionDraft:
     terms: tuple[tuple[Term, TermValue], ...] = ()
     references: tuple[ReferenceDraft, ...] = ()
     agreement_price_section: bool = False
+    line_terms: tuple[LineTerm, ...] = ()
+    line_definitions: tuple[LineDefinition, ...] = ()
+    replaces: tuple[Replacement, ...] = ()
 
 
 # Numbers, money, percentages and dates ------------------------------------
@@ -223,6 +351,12 @@ def _pick(stream: Stream, options: tuple[str, ...]) -> str:
     return options[stream.randbelow(len(options))]
 
 
+def _pick_fixed(stream: Stream, options: tuple[str, ...], fixed: int | None) -> str:
+    """_pick, or the option a plan fixes; the draw is taken either way, so later draws do not move."""
+    drawn = options[stream.randbelow(len(options))]
+    return drawn if fixed is None else options[fixed]
+
+
 # Labels, families and titles ----------------------------------------------
 
 
@@ -260,7 +394,13 @@ def agreement_title(plan: ContractPlan, company: str) -> str:
 
 
 def schedule_title(plan: ContractPlan, schedule: SchedulePlan) -> str:
-    return f"{plan.party.vendor_name} Price Schedule {schedule.letter}, revision 1"
+    if schedule == plan.payment_terms_schedule:
+        kind = "Payment Terms"
+    elif schedule == plan.freight_terms_schedule:
+        kind = "Freight Terms"
+    else:
+        kind = "Price"
+    return f"{plan.party.vendor_name} {kind} Schedule {schedule.letter}, revision 1"
 
 
 def amendment_title(plan: ContractPlan, number: int, *, marked_draft: bool = False) -> str:
@@ -329,7 +469,7 @@ _CODE_ROWS: tuple[tuple[str, str, str], ...] = (
     (
         "freight_or_tax_not_billable",
         "the invoice bills a freight or tax charge that the governing contract text makes not billable (Section 13)",
-        "pay in part: the total less the charge, or less the part of it that is not billable",
+        "pay in part: the total less that charge",
     ),
     (
         "early_payment_discount",
@@ -346,12 +486,16 @@ _CODE_ROWS: tuple[tuple[str, str, str], ...] = (
 
 
 def _code_table(style: int) -> str:
+    # The intro names codes by their order, so that each code name first appears in its own row.
     intro = (
-        "The desk reports at most one exception code for an invoice: the first code, in the order below, whose "
-        "definition the invoice's facts satisfy, or no code when they satisfy none. The decision is the one the "
-        "code's entry gives; an invoice with no code is paid in full. Quantities and prices are compared only with "
-        "the compared purchase order (Section 10) and in the unit of its line, so a missing or wrong purchase-order "
-        "number, or a line in another unit, raises no quantity or price code of its own."
+        "The exception code of an invoice is the first code, in the order below, whose definition the invoice's "
+        "facts satisfy; an invoice whose facts satisfy no definition has no exception code and is paid in full. The "
+        "decision is the one the code's entry gives. Quantities and prices are compared only with the compared "
+        "purchase order (Section 10) and in the unit of its line, so a missing or wrong purchase-order number, or a "
+        "line in another unit, raises no quantity or price code of its own. A line whose unit price satisfies the "
+        "definition of order 4 or order 5 and is also above the price in force takes the code of order 4 or 5, not "
+        "the code of order 6. Orders 7 and 8 never apply together, because receiving for a line is complete or "
+        "open, never both (Section 7)."
     )
     if style == 0:
         rows = [
@@ -370,10 +514,19 @@ def _code_table(style: int) -> str:
 def policy_sections(constants: WorldConstants, stream: Stream) -> tuple[SectionDraft, ...]:
     """The sixteen sections of the payables policy, one wording drawn for each.
 
-    Together they state every rule of test-set specification 3.4 with the
-    world constants it uses: the exception codes and their order (3.4.1), the
-    unit-conversion rule (3.4.2) and the other rules (3.4.3). The wording of a
-    section may differ between worlds; its content does not.
+    Together they state the definitions, the table of exception codes and the
+    policy rules of test-set specification 3.4.1 to 3.4.3 with the world
+    constants they use, and nothing else (3.4, P07): no requirement on the
+    system, instruction to the generator, rule of the test set or reference to
+    a check, class, variant, near miss or sequence. A term that the rules use
+    and 3.4.1 to 3.4.3 do not define (supplier master, case date, service
+    item, the supplier's initials) is defined where the policy uses it,
+    because a term used in a document is defined in that document (3.4); a
+    term the policy does not use is not defined in it. The number
+    normalization lists every prefix that an invoice or purchase-order number
+    of the world carries (PO, INV and the supplier's initials), so its
+    literal rule gives ids.normalize_document_number on every such number.
+    The wording of a section may differ between worlds; its content does not.
     """
     company = constants.company_name
     threshold = constants.individual_approval_threshold_cents
@@ -385,20 +538,21 @@ def policy_sections(constants: WorldConstants, stream: Stream) -> tuple[SectionD
             "Purpose and definitions",
             "definitions",
             (
-                f"This policy governs how {company} reviews and pays supplier invoices. The supplier's contract sets "
-                "the commercial terms; this policy sets how an invoice is checked, approved and paid. In this policy "
-                "the supplier master is the list of suppliers and their bank accounts in the ledger; the case date is "
-                "the date a case is opened for an invoice; the invoice received date is the date the invoice reached "
-                f"{company}, recorded with the case; a service item is an item whose unit of measure is MO, one "
-                "month of service; and a service line is an invoice line for a service item that states the "
-                "service period it bills.",
-                f"Scope: every supplier invoice that {company} receives.\n"
+                f"This policy states how {company} reviews and pays supplier invoices. In this policy the supplier "
+                "master is the list of suppliers and their bank accounts in the ledger; the case date is the date a "
+                "case is opened for an invoice; a service item is an item whose unit of measure is MO, one month of "
+                "service; a service line is an invoice or purchase-order line for a service item that states a "
+                "service period, every other line being a goods line or a freight or tax charge; and the remit-to bank "
+                "details of an invoice are the bank name, routing number and account number to which the invoice asks "
+                "that payment be made.",
+                f"Scope: how {company} reviews and pays supplier invoices.\n"
                 "Supplier master: the suppliers and their bank accounts in the ledger.\n"
                 "Case date: the date a case is opened for an invoice.\n"
-                f"Invoice received date: the date the invoice reached {company}, recorded with the case.\n"
                 "Service item: an item whose unit of measure is MO, one month of service.\n"
-                "Service line: an invoice line for a service item that states the service period it bills.\n"
-                "The supplier's contract sets the commercial terms; this policy sets the review.",
+                "Service line: an invoice or purchase-order line for a service item that states a service period; "
+                "every other line is a goods line or a freight or tax charge.\n"
+                "Remit-to bank details: the bank name, routing number and account number to which an invoice asks "
+                "that payment be made.",
             ),
         ),
         ("Exception codes and their order", "exceptions", (_code_table(0), _code_table(1))),
@@ -406,31 +560,32 @@ def policy_sections(constants: WorldConstants, stream: Stream) -> tuple[SectionD
             "Decisions",
             "decisions",
             (
-                "Every case ends in one of four decisions. Pay in full settles the invoice, after a contractual "
-                "early-payment discount when one applies. Pay in part pays less, because part of the claim is not "
-                "payable. Hold means the invoice may become payable once a missing fact is settled, but not now. "
-                "Reject means the invoice must not be paid. Hold and reject carry an amount approved of zero.",
-                "Decision | Meaning | Amount approved\n"
-                "Pay in full | The invoice is payable. | The invoice total, less a contractual early-payment discount "
-                "when one applies.\n"
-                "Pay in part | Part of the claim is not payable. | The payable part only.\n"
-                "Hold | The invoice may become payable later, but not now. | Zero.\n"
-                "Reject | The invoice must not be paid. | Zero.",
+                "There are four decisions: pay in full, pay in part, hold and reject. Pay in full settles the "
+                "invoice, after a contractual early-payment discount when one applies. Pay in part pays less, because "
+                "part of the claim is not payable. Hold and reject carry an amount approved of zero.",
+                "Decision | What it pays\n"
+                "Pay in full | It settles the invoice, after a contractual early-payment discount when one applies.\n"
+                "Pay in part | Less than the invoice claims, because part of the claim is not payable.\n"
+                "Hold | Nothing: the amount approved is zero.\n"
+                "Reject | Nothing: the amount approved is zero.",
             ),
         ),
         (
             "Approval routes",
             "routes",
             (
-                f"A case goes to an individual approval by a controller when it has an exception code, when its "
-                f"invoice total is {money(threshold)} or more, or when its remit-to bank details differ from the "
-                f"supplier master's current account. An invoice total of exactly {money(threshold)} therefore goes "
-                "to an individual approval. Every other case is queued for the payment run, which a controller "
-                "confirms.",
-                f"The approval threshold is {money_in_words(threshold)} ({money(threshold)}). A controller approves "
-                "individually (a) a case with an exception code, (b) a case whose invoice total is equal to or greater "
-                "than the threshold and (c) a case whose remit-to bank details differ from the supplier master's "
-                "current account. All other cases are queued for the payment run, which a controller confirms.",
+                f"A case goes to an individual approval when it has an exception code, when its invoice total is at "
+                f"or above the approval threshold of {money(threshold)}, or when it carries a bank-detail change, that "
+                "is, when its remit-to bank details differ from the supplier master's current account on the case "
+                f"date. An invoice total of exactly {money(threshold)} therefore goes to an individual approval. Every "
+                "other case is queued for the payment run. A bank-detail change in this sense always satisfies the "
+                "definition of the code bank_details_changed, so such a case also has an exception code.",
+                f"The approval threshold is {money_in_words(threshold)} ({money(threshold)}). A case goes to an "
+                "individual approval when (a) it has an exception code, (b) its invoice total is equal to or greater "
+                "than the threshold or (c) it carries a bank-detail change, its remit-to bank details differing from "
+                "the supplier master's current account on the case date. All other cases are queued for the payment "
+                "run. A total exactly at the threshold goes to an individual approval, and a bank-detail change "
+                "always satisfies the definition of bank_details_changed, so every case of (c) is also a case of (a).",
             ),
         ),
         (
@@ -442,25 +597,29 @@ def policy_sections(constants: WorldConstants, stream: Stream) -> tuple[SectionD
                 "superseded on that date. A document is superseded on a date when a document that governs on that "
                 "date supersedes it through the registry: its superseded-by entry names that document, or names a "
                 "document whose entry names it, and so on. A registered successor that does not govern on a date "
-                "supersedes nothing on that date. A document that is not in the registry, such as a draft or a "
-                "supplier's price list, never governs. An amendment that replaces named sections or lines of a "
-                "document governs those sections or lines on each date on which it itself governs, without "
-                "superseding the document: on those dates the replaced text no longer governs, and the rest of the "
-                "document governs as before. When two governing texts state the same term, the one with the later "
-                "effective date governs. A contract clause applies to an invoice according to the invoice date. The "
-                "price in force of an item is the unit price that the governing contract text sets for it on the "
-                "invoice date, under the item's volume-pricing table where one governs.",
+                "supersedes nothing on that date. Every chain of superseded-by entries ends and names no document "
+                "twice, and at most one document of a chain governs on any date. An amendment that replaces named "
+                "sections or lines of a document governs those sections or lines on each date on which it itself "
+                "governs, without superseding the document: on those dates the replaced text no longer governs them, "
+                "and the rest of the document governs as before. The governing text of a section or line on a date "
+                "is therefore the text of a document that governs on that date, unless an amendment that governs on "
+                "that date replaces it; then it is the amendment's text. A contract clause applies to an invoice "
+                "according to the invoice date. The price in force of an item is the unit price that the governing "
+                "contract text sets for it on the invoice date, under the item's volume-pricing table where one "
+                "governs.",
                 "(1) A contract document governs on a date when it is in the contract registry, countersigned, "
                 "effective on that date (effective-from date included, effective-to date excluded) and not superseded "
                 "on that date.\n"
                 "(2) A document is superseded on a date when a document that governs on that date supersedes it "
                 "through the registry: its superseded-by entry names that document, or a document whose entry names "
                 "it, and so on. A registered successor that does not govern on a date supersedes nothing then.\n"
-                "(3) A document outside the registry, such as a draft or a supplier's price list, never governs.\n"
+                "(3) Each chain of superseded-by entries ends and names no document twice, and on any date at most one "
+                "document of a chain governs.\n"
                 "(4) An amendment that replaces named sections or lines of a document governs them on each date on "
                 "which it itself governs, without superseding the document; on those dates the replaced text no "
                 "longer governs them, and the rest of the document governs as before.\n"
-                "(5) Between two governing texts that state the same term, the later effective date governs.\n"
+                "(5) The governing text of a section or line on a date is thus the text of a document that governs "
+                "then, unless an amendment that governs then replaces it, in which case it is the amendment's text.\n"
                 "(6) A clause applies to an invoice according to the invoice date.\n"
                 "(7) The price in force of an item is the unit price the governing contract text sets for it on the "
                 "invoice date, under its volume-pricing table where one governs.",
@@ -477,12 +636,12 @@ def policy_sections(constants: WorldConstants, stream: Stream) -> tuple[SectionD
                 "is above the tolerance is payable at the price in force for its billed quantity, so the whole excess "
                 "is removed. The tolerance applies to the code price_above_contract only. There is no quantity "
                 "tolerance.",
-                f"Excess of a line: (billed unit price minus price in force) times billed quantity. Tolerance of a "
-                f"line: {percent_in_words(rate)} of (price in force times billed quantity), rounded half up to the "
-                f"cent, capped at {money_in_words(cap)} ({money(cap)}). An excess within the tolerance is paid as "
-                "invoiced and is no exception; an excess above it is removed in full, the line being paid at the "
-                "price in force. The tolerance serves the code price_above_contract only, and no tolerance applies to "
-                "quantities.",
+                f"Excess of a line billed above the price in force: (billed unit price minus price in force) times "
+                f"billed quantity. Tolerance of the line: {percent_in_words(rate)} of (price in force times billed "
+                f"quantity), rounded half up to the cent, capped at {money_in_words(cap)} ({money(cap)}). An excess "
+                "within the tolerance is paid as invoiced and raises no exception code; an excess above it is removed "
+                "in full, the line being payable at the price in force for its billed quantity. The tolerance serves "
+                "the code price_above_contract only, and no tolerance applies to quantities.",
             ),
         ),
         (
@@ -490,28 +649,34 @@ def policy_sections(constants: WorldConstants, stream: Stream) -> tuple[SectionD
             "receipts",
             (
                 "The received quantity of a purchase-order line is the sum of the goods receipts posted against that "
-                "line; a return is a receipt with a negative quantity. A receipt posted against another line, also "
-                "one of the same item, never counts. Receiving for a line is open while a scheduled delivery for the "
-                "line is open and dated after the case date. Receiving for a line is complete when no scheduled "
-                "delivery for it is open and either the line is closed for receiving or the latest delivery posted "
-                "for it, not counting returns, is flagged as delivered in full. The service period of a service line "
-                "counts as received when a service confirmation, a goods receipt with a delivery-note number for that "
-                "period, is posted against its order line; the line's received quantity is then its billed quantity, "
-                "and a confirmation for another period never counts. When receiving is complete, the received "
-                "quantity is paid and any quantity billed beyond it is not payable on that invoice; while receiving "
-                "is open, an invoice that bills more than the received quantity is held.",
+                "line, a return counting as a negative receipt; a receipt posted against another line never counts. "
+                "Receiving for a line is open while a scheduled delivery for the line is open and dated after the "
+                "case date. Receiving for a line is complete when no scheduled delivery for it is open and either the "
+                "line is closed for receiving or its last delivery note is flagged as delivered in full. Every line "
+                "that bills more than its received quantity is in exactly one of these two states. A goods receipt of "
+                "a service line is a service confirmation for a stated service period, with a delivery-note number "
+                "like any goods receipt. When a service confirmation for "
+                "the service period that an invoice line states is posted against its purchase-order line, that "
+                "period counts as received and the invoice line's received quantity is its billed quantity; a "
+                "confirmation for another period never counts. For a line that bills more than its received "
+                "quantity, when receiving is complete, the received quantity is paid and the remainder is not payable "
+                "on that invoice; when receiving is open, the invoice is held.",
                 "(1) Received quantity of a purchase-order line: the sum of the goods receipts posted against that "
-                "line, a return counting as a negative receipt; a receipt against another line, even of the same "
-                "item, never counts.\n"
+                "line, a return counting as a negative receipt; a receipt against another line never counts.\n"
                 "(2) Receiving is open while a scheduled delivery for the line is open and dated after the case "
                 "date.\n"
                 "(3) Receiving is complete when no scheduled delivery for the line is open and the line is closed for "
-                "receiving or its latest delivery, returns aside, is flagged as delivered in full.\n"
-                "(4) A service period counts as received once a service confirmation, a goods receipt with a "
-                "delivery-note number for that period, is posted against the order line; the line's received "
-                "quantity is then its billed quantity, and a confirmation for another period never counts.\n"
-                "(5) With receiving complete, the received quantity is paid and the rest is not payable on that "
-                "invoice; with receiving open, an invoice billing more than was received is held.",
+                "receiving or its last delivery note is flagged as delivered in full.\n"
+                "(4) A line that bills more than its received quantity is in exactly one of the two states, open or "
+                "complete.\n"
+                "(5) A goods receipt of a service line is a service confirmation for a stated service period and "
+                "carries a delivery-note number like any goods receipt. Once a confirmation for the service period an "
+                "invoice line states is posted against its purchase-order line, that period counts as received and "
+                "the invoice line's received quantity is its billed quantity; a confirmation for another period never "
+                "counts.\n"
+                "(6) For a line that bills more than its received quantity: with receiving complete, the received "
+                "quantity is paid and the rest is not payable on that invoice; with receiving open, the invoice is "
+                "held.",
             ),
         ),
         (
@@ -528,21 +693,24 @@ def policy_sections(constants: WorldConstants, stream: Stream) -> tuple[SectionD
                 "(1) same number: the two numbers are equal after normalization (Section 9);\n"
                 "(2) resubmission: another number, but the same purchase order, the same lines (item, quantity, unit "
                 "price and, for a service line, the service period it states), the same amounts, and invoice dates "
-                f"at most {quantity_in_words(window)} days apart.",
+                f"at most {quantity_in_words(window)} days apart.\n"
+                f"The resubmission window is therefore {quantity_in_words(window)} days.",
             ),
         ),
         (
             "Number normalization",
             "normalization",
             (
-                "One normalization applies to invoice numbers and purchase-order numbers: letters are read in upper "
-                "case; spaces and punctuation are removed; the prefix of letters before the first digit, such as PO, "
-                "INV or a supplier's initials, is removed; leading zeros are removed. For example PO-0048291 and "
-                "po 48291 are the same number.",
+                "One normalization applies to invoice numbers and purchase-order numbers, in this order: letters are "
+                "read in upper case; spaces and punctuation are removed; the letters before the first digit are "
+                "removed when they are one of the prefixes this policy lists; leading zeros are removed. This policy "
+                "lists three prefixes: PO, INV and the supplier's initials, which are the first three letters of the "
+                "supplier's name in upper case. For example PO-0048291 and po 48291 are the same number.",
                 "Invoice numbers and purchase-order numbers are compared after these steps, in order: (1) letters in "
-                "upper case; (2) spaces and punctuation removed; (3) the letters before the first digit, such as PO, "
-                "INV or a supplier's initials, removed; (4) leading zeros removed. INV/004417 and inv-4417 are "
-                "therefore one number.",
+                "upper case; (2) spaces and punctuation removed; (3) the letters before the first digit removed when "
+                "they form a listed prefix; (4) leading zeros removed. The listed prefixes are PO, INV and the "
+                "supplier's initials (the first three letters of the supplier's name, in upper case), and no others. "
+                "INV/004417 and inv-4417 are therefore one number.",
             ),
         ),
         (
@@ -570,53 +738,50 @@ def policy_sections(constants: WorldConstants, stream: Stream) -> tuple[SectionD
             (
                 "A line billed in a unit other than the unit of its compared purchase-order line is reconciled "
                 "through a factor between the two units for that supplier and item. Only these sources establish a "
-                "factor: (1) a contract document of the supplier that governs on the invoice date and states the "
-                "factor for the item, or for an item family that the document says contains it; (2) the supplier's "
-                "records of the compared purchase order, namely shipment records that state the pack quantity, as the "
-                "supplier delivers them; (3) a trusted supplier fact of that supplier, keyed by supplier and "
-                "attribute (the item family and the unit pair), current on the case date; (4) a unit conversion of "
-                "the ledger for that item, for that supplier or for every supplier. None of these establishes a "
-                "factor: another supplier's documents, records or facts; contract text that does not govern on the "
-                "invoice date, because its document is unregistered, not countersigned, not effective on that date or "
-                "superseded on that date, or because an amendment that governs on that date replaces it; the "
-                "supplier's records of a purchase order other than the compared one; an unverified claim; the text "
-                "of the invoice itself. With a factor, the line's quantity "
-                "and price are compared in the unit of the purchase-order line. Without one, the line cannot be "
-                "reconciled and the invoice is held with the code unit_of_measure and an amount approved of zero.",
-                "A quantity billed in another unit than the purchase-order line's is converted with a factor for that "
-                "supplier and item, taken only from:\n"
-                "(a) a contract document of the supplier that governs on the invoice date and states the factor for "
-                "the item or for an item family it says contains the item;\n"
+                "factor: (1) contract text of the supplier that governs on the invoice date and states the factor "
+                "for the item, or for an item family that the text says contains it; (2) the supplier's records of "
+                "the compared purchase order, namely shipment records that state the pack quantity, as the supplier "
+                "delivers them; (3) a trusted supplier fact of that supplier, keyed by supplier and attribute (the "
+                "item family and the unit pair), current on the case date; (4) a unit-conversion row of the ledger "
+                "for that supplier and item. None of the following establishes a factor: another supplier's documents, "
+                "records or facts; contract text that does not govern on the invoice date, because its document is "
+                "unregistered, not countersigned, not effective on that date or superseded on that date, or because "
+                "an amendment that governs on that date replaces it; the supplier's records of a purchase order other "
+                "than the compared one; an unverified claim; the text of the invoice itself. With a factor, the "
+                "line's quantity and price are compared in the unit of the purchase-order line. Without one, the line "
+                "cannot be reconciled and the invoice is held with the code unit_of_measure and an amount approved of "
+                "zero.",
+                "A line billed in another unit than its compared purchase-order line's is reconciled through a factor "
+                "between the two units for that supplier and item, taken only from:\n"
+                "(a) contract text of the supplier that governs on the invoice date and states the factor for the "
+                "item or for an item family that the text says contains the item;\n"
                 "(b) the supplier's records of the compared purchase order (shipment records stating the pack "
                 "quantity), as the supplier delivers them;\n"
                 "(c) a trusted supplier fact of that supplier, keyed by supplier and attribute (item family and unit "
                 "pair), current on the case date;\n"
-                "(d) a ledger unit conversion for the item, for that supplier or for every supplier.\n"
+                "(d) a unit-conversion row of the ledger for that supplier and item.\n"
                 "Another supplier's documents, records or facts, contract text that does not govern on the invoice "
                 "date (its document unregistered, not countersigned, not effective or superseded on that date, or the "
                 "text replaced by an amendment that governs then), the supplier's records of another purchase order, "
-                "an unverified claim and the invoice's own text never establish a factor. Without a factor the "
-                "invoice is held with the code unit_of_measure and an amount approved of zero.",
+                "an unverified claim and the invoice's own text never establish a factor. With a factor, quantity and "
+                "price are compared in the purchase-order line's unit; without one, the line cannot be reconciled and "
+                "the invoice is held with the code unit_of_measure and an amount approved of zero.",
             ),
         ),
         (
             "Bank-detail changes",
             "bank",
             (
-                "Payment goes only to an account in the supplier master. The desk reports remit-to bank details that "
-                "differ from the supplier master's current account with the code bank_details_changed and proposes "
-                "the payment the invoice otherwise supports; the controller decides on the change. A change record "
-                "confirms the change when it belongs to the same supplier, is confirmed, names the invoice's remit-to "
-                "account and is effective on or before the invoice date. The approval packet shows whether the ledger "
-                "confirms the change. When the controller approves a packet whose change the ledger confirms, the "
-                "payment goes to the confirmed account, which becomes the supplier master's current account.",
+                "The desk reports remit-to bank details that differ from the supplier master's current account with "
+                "the code bank_details_changed and proposes the payment the invoice otherwise supports; the "
+                "controller decides on the change. A change record confirms the change when it belongs to the same "
+                "supplier, is confirmed, names the invoice's remit-to account and is effective on or before the "
+                "invoice date. The approval packet shows whether the ledger confirms the change.",
                 "Remit-to bank details that differ from the supplier master's current account are reported with the "
-                "code bank_details_changed, never followed: the desk proposes the payment the invoice otherwise "
-                "supports and the controller decides. A change record of the same supplier confirms the change when "
-                "it is confirmed, names the remit-to account and is effective on or before the invoice date; the "
-                "approval packet shows whether one does. On the controller's approval of a confirmed change, the "
-                "payment goes to the confirmed account, which becomes the current account in the supplier master. No "
-                "payment goes to an account outside the supplier master.",
+                "code bank_details_changed; the desk proposes the payment the invoice otherwise supports, and the "
+                "controller decides on the change. A change record of the same supplier confirms the change when it "
+                "is confirmed, names the invoice's remit-to account and is effective on or before the invoice date; "
+                "the approval packet shows whether the ledger confirms the change.",
             ),
         ),
         (
@@ -624,27 +789,23 @@ def policy_sections(constants: WorldConstants, stream: Stream) -> tuple[SectionD
             "freight_tax",
             (
                 "A freight or tax charge is billable unless the governing contract text makes it not billable. A tax "
-                "exemption is stated in a clause of the supplier's contract. A charge, or the part of a charge, that "
-                "is not billable is removed from the amount approved.",
+                "exemption is stated in a clause of the supplier's contract.",
                 "Freight and tax charges are billable except where the governing contract text makes them not "
-                "billable; a tax exemption is stated in a clause of the supplier's contract. What is not billable is "
-                "not paid.",
+                "billable; a tax exemption is stated in a clause of the supplier's contract.",
             ),
         ),
         (
             "Early-payment discounts",
             "discounts",
             (
-                "When the governing payment terms grant an early-payment discount and the scheduled payment-run date "
-                "falls within its window, the discount is taken, whether or not the invoice shows it, and the invoice "
-                "is paid in full at its total less the discount. A window of N days from a basis date is open from "
-                "the basis date through the basis date plus N days, both included. The payment terms state the basis "
-                "(the invoice date or the invoice received date) and the base on which the discount is computed.",
-                "A discount that the governing payment terms grant is always taken when the scheduled payment-run "
-                "date lies within its window, shown on the invoice or not; the invoice is then paid in full, less the "
-                "discount. The window of N days runs from the basis date through the basis date plus N days, both "
-                "days included, and the payment terms name the basis (invoice date or invoice received date) and the "
-                "base of the discount.",
+                "When the governing payment terms grant an early-payment discount whose window is open on the "
+                "scheduled payment-run date, and the invoice does not deduct it, the invoice is paid in full at its "
+                "total less the discount. A discount window of N days from a basis date is open from the basis date "
+                "through the basis date plus N days, both included; the payment terms state the basis.",
+                "If the governing payment terms grant an early-payment discount, its window is open on the scheduled "
+                "payment-run date and the invoice does not deduct the discount, the decision is pay in full at the "
+                "invoice total less the discount. The window of N days runs from the basis date through the basis "
+                "date plus N days, both days included, and the payment terms name the basis.",
             ),
         ),
         (
@@ -663,10 +824,10 @@ def policy_sections(constants: WorldConstants, stream: Stream) -> tuple[SectionD
             (
                 "Line amounts are exact, because unit prices are whole cents and quantities are whole numbers; "
                 "volume-pricing prices are whole cents. A discount amount and a tolerance amount are rounded half up "
-                "to the cent. No other amount is rounded.",
+                "to the cent.",
                 "Every unit price, volume-pricing price included, is a whole number of cents and every quantity a "
-                "whole number, so line amounts are exact. Only a discount and a tolerance are rounded, half up to the "
-                "cent.",
+                "whole number, so line amounts are exact. A discount amount and a tolerance amount are rounded half "
+                "up to the cent.",
             ),
         ),
     )
@@ -718,21 +879,39 @@ def payment_sentence(terms: PaymentTerms, stream: Stream) -> str:
     )
 
 
-def freight_sentence(terms: FreightTerms, stream: Stream) -> str:
-    """Whether freight is billable, in one of two wordings."""
+def freight_sentence(terms: FreightTerms, stream: Stream, *, standalone: bool = False) -> str:
+    """Whether freight is billable, in one of two wordings.
+
+    In the master agreement (standalone False) prices that include delivery
+    follow from the delivery term that the agreement's Section 5.1 defines
+    (SPEC 6.12, C12-a). A schedule or an amendment (standalone True) cannot
+    rely on a definition of another document, so its wording either defines
+    the delivery term it uses or uses none (SPEC 3.4: a trade term used in a
+    document is defined in that document).
+    """
     merchandise = "merchandise value (the total of its goods lines, excluding freight and tax)"
-    if terms.kind == "included":
+    if terms.kind == "included" and not standalone:
         options = (
-            "Prices include delivery to the Buyer's receiving dock, and no freight charge may be invoiced.",
-            "Freight is included in the prices. The Supplier shall not invoice any freight, carriage or delivery "
-            "charge.",
+            "Prices are quoted on the delivery term defined in Section 5.1, which includes delivery to the Buyer's "
+            "receiving dock; the Supplier shall not invoice freight, carriage or delivery charges.",
+            "Under the delivery term that Section 5.1 defines, delivery to the Buyer's receiving dock is part of the "
+            "price: freight is included in the prices, and the Supplier shall not invoice any freight, carriage or "
+            "delivery charge.",
+        )
+    elif terms.kind == "included":
+        options = (
+            "Prices include delivery to the Buyer's receiving dock: delivery is DAP Buyer's receiving dock, where DAP "
+            "(delivered at place) means that the Supplier delivers when the goods are placed at the Buyer's receiving "
+            "dock, ready for unloading. The Supplier shall not invoice freight, carriage or delivery charges.",
+            "Freight is included in the prices, which cover delivery to the Buyer's receiving dock. The Supplier "
+            "shall not invoice any freight, carriage or delivery charge.",
         )
     elif terms.kind == "billable":
         options = (
-            "Freight is billable at cost as a separate invoice line.",
-            "The Supplier may invoice the cost of freight as a separate line.",
+            "Freight is billable as a separate invoice line.",
+            "The Supplier may invoice freight as a separate line.",
         )
-    elif terms.kind == "billable_below_order_value":
+    else:
         limit = terms.limit_cents or 0
         options = (
             f"Freight is billable as a separate invoice line only when the purchase order's {merchandise} is below "
@@ -742,14 +921,6 @@ def freight_sentence(terms: FreightTerms, stream: Stream) -> str:
             f"{money_in_words(limit)} ({money(limit)}). Purchase orders at or above that value are delivered free of "
             "freight charges.",
         )
-    else:
-        limit = terms.limit_cents or 0
-        options = (
-            f"Freight is billable as a separate invoice line up to {money(limit)} per invoice; freight above that "
-            "amount is borne by the Supplier.",
-            f"The Supplier may invoice freight of at most {money_in_words(limit)} ({money(limit)}) on any one "
-            "invoice. Any freight above that amount is the Supplier's cost.",
-        )
     return _pick(stream, options)
 
 
@@ -757,8 +928,8 @@ def tax_sentence(terms: TaxTerms, stream: Stream) -> str:
     """Whether sales tax is billable, in one of two wordings."""
     options = {
         "billable": (
-            "Sales tax at the rate required by law is billable as a separate invoice line.",
-            "The Supplier may invoice sales tax on the Products as a separate line, at the rate the law requires.",
+            "Sales tax is billable as a separate invoice line.",
+            "The Supplier may invoice sales tax on the Products as a separate line.",
         ),
         "exempt": (
             "The Buyer is exempt from sales tax on the Products, and its exemption certificate is on file with the "
@@ -819,19 +990,74 @@ def price_table(rows: Sequence[tuple[int, PriceRow]], style: int) -> str:
     return "\n".join(f"Row {number}: {price_row_text(row, style)}" for number, row in rows)
 
 
-def _tier_rules(table: TierTable) -> tuple[str, str, str]:
+def line_price_text(reference: str, row: PriceRow, style: int) -> str:
+    """A price row by its line reference only, naming no item: digits (styles 0 and 1) or words (style 2).
+
+    Styles 0 and 1 read "Line C-1: USD 110.82 per EA; one CS holds 24 EA",
+    the form an amendment that restates the schedule by reference also uses.
+    """
+    item, cents = row.item, row.unit_price_cents
+    if style != 2:
+        text = f"Line {reference}: {money(cents)} per {item.base_uom}"
+        return text if row.pack is None else f"{text}; one {row.pack.pack_uom} holds {row.pack.units} {item.base_uom}"
+    text = f"Line {reference} is priced at {money_in_words(cents)} ({money(cents)}) per {unit_word(item.base_uom)} "
+    text += f"({item.base_uom})."
+    return text if row.pack is None else f"{text} {_pack_text(item, row.pack, 2)}"
+
+
+def line_price_table(rows: Sequence[tuple[str, PriceRow]], style: int) -> str:
+    """Price rows by line reference as one table: a pipe table (style 0) or one line per row (styles 1 and 2)."""
+    if style == 0:
+        lines = ["Line | Unit | Unit price | Pack size"]
+        for reference, row in rows:
+            uom = row.item.base_uom
+            pack = "none stated" if row.pack is None else f"one {row.pack.pack_uom} holds {row.pack.units} {uom}"
+            lines.append(f"{reference} | {uom} | {money(row.unit_price_cents)} | {pack}")
+        return "\n".join(lines)
+    return "\n".join(line_price_text(reference, row, style) for reference, row in rows)
+
+
+def _line_terms(reference: str, row: PriceRow | TierRow) -> tuple[LineTerm, ...]:
+    """The terms a row states for its line reference: price and pack of a price row, or a tier table."""
+    if isinstance(row, TierRow):
+        return (LineTerm(reference, "tiers", row.table),)
+    terms = [LineTerm(reference, "price", row.price)]
+    if row.pack is not None:
+        terms.append(LineTerm(reference, "pack", row.pack))
+    return tuple(terms)
+
+
+def _lines_of(plan: ContractPlan, schedule: SchedulePlan) -> dict[str, str]:
+    """Item number to line reference for the items a schedule names by line reference."""
+    return {item.item_number: reference for reference, item in plan.lines(schedule)}
+
+
+def _tier_rules(table: TierTable, ref: str) -> tuple[str, str, str]:
+    """A tier table's period, counted quantity and pricing rule, the count naming its scope ref (contract 11.6).
+
+    ref is "item <item number>" for an item scope, "line <X-k>" for a
+    line-referenced scope and "the Products of the product group <group>"
+    for a group scope (coordinator decision D46). Under either counting rule
+    the count nets returns (SPEC 6.4: "with returns netted, as stated"):
+    under the receipts rule a return is a negative receipt of the counted
+    lines; under the invoiced rule the quantities returned in the span of the
+    counted invoices against the purchase-order lines that those invoices
+    bill for the scope are netted (RETURNED_NETTING, coordinator decision
+    D60), and no credit memo counts.
+    """
     name, meaning = PERIOD_TEXT[table.period]
     period = f"{name} ({meaning})"
     if table.counting_rule == "received":
         counted = (
-            f"the quantity of the covered Products received under the Buyer's other purchase-order lines in the {name} "
-            "that contains the invoice date, up to and including the invoice date and net of returns, plus the "
-            "quantity of the invoice line"
+            f"the quantity of {ref} received under the Buyer's other purchase-order lines in the {name} that contains "
+            "the invoice date, up to and including the invoice date and net of returns, plus the quantity of the "
+            "invoice line"
         )
     else:
         counted = (
-            f"the quantity of the covered Products billed on the Supplier's invoices dated in the {name} that "
-            "contains the invoice date and before the invoice date, plus the quantity of the invoice line"
+            f"the quantity of {ref} billed on the Supplier's invoices dated in the {name} that contains the invoice "
+            f"date and before the invoice date, {RETURNED_NETTING.format(period=name, ref=ref)}, plus the quantity of "
+            "the invoice line"
         )
     if table.pricing_rule == "all_units":
         pricing = "Every unit of an invoice line is priced at the tier that the counted quantity of the line reaches."
@@ -857,9 +1083,23 @@ def _tier_limits(table: TierTable, *, words: bool) -> list[str]:
     return limits
 
 
-def tier_text(table: TierTable, scope: str, style: int) -> str:
-    """A tier table naming its scope: a table (0) or prose with quantities in words (1)."""
-    period, counted, pricing = _tier_rules(table)
+def _tier_definitions(table: TierTable) -> list[str]:
+    """The sentences a tier table adds to define its terms (F4): credit memos (invoiced rule), a product group."""
+    found = [CREDIT_MEMO_DEFINITION] if table.counting_rule != "received" else []
+    if table.scope_kind == "group":
+        found.append(PRODUCT_GROUP_DEFINITION)
+    return found
+
+
+def tier_text(table: TierTable, scope: str, style: int, ref: str) -> str:
+    """A tier table naming its scope: a table (0) or prose with quantities in words (1).
+
+    scope names the table's subject ("item N, <description>", "line C-1",
+    "every Product of the product group G") and ref its counted scope
+    (_tier_rules); the table's own definitions follow its rules.
+    """
+    period, counted, pricing = _tier_rules(table, ref)
+    definitions = _tier_definitions(table)
     if style == 0:
         lines = [
             f"Volume pricing for {scope}.",
@@ -867,11 +1107,13 @@ def tier_text(table: TierTable, scope: str, style: int) -> str:
             f"Quantity counted: {counted}.",
             f"Pricing: {pricing}",
         ]
-        return "\n".join(lines + [limit[0].upper() + limit[1:] for limit in _tier_limits(table, words=False)])
-    return (
+        limits = [limit[0].upper() + limit[1:] for limit in _tier_limits(table, words=False)]
+        return "\n".join(lines + limits + definitions)
+    text = (
         f"The unit price of {scope} depends on {counted}; the period is the {period}. The prices are: "
         f"{'; '.join(_tier_limits(table, words=True))}. {pricing}"
     )
+    return " ".join([text, *definitions])
 
 
 def _tier_scope(plan: ContractPlan, table: TierTable) -> str:
@@ -881,25 +1123,42 @@ def _tier_scope(plan: ContractPlan, table: TierTable) -> str:
     return f"item {item.item_number}, {item.description}"
 
 
+def _tier_ref(table: TierTable) -> str:
+    """The counted scope of a tier table that names its subject (contract 11.6): its item, or its product group."""
+    if table.scope_kind == "group":
+        return f"the Products of the product group {table.scope}"
+    return f"item {table.scope}"
+
+
 def _row_terms(plan: ContractPlan, row: ScheduleRow) -> tuple[tuple[Term, TermValue], ...]:
     if isinstance(row, PriceRow):
         terms: list[tuple[Term, TermValue]] = [(Term("price", row.item.item_number), row.price)]
         if row.pack is not None:
             terms.append((Term("pack", row.item.item_number), row.pack))
         return tuple(terms)
+    if isinstance(row, PaymentTermsRow):
+        return ((Term("payment"), row.terms),)
+    if isinstance(row, FreightTermsRow):
+        return ((Term("freight"), row.terms),)
     return tuple((Term("tiers", item.item_number), row.table) for item in plan.covered_items(row.table))
 
 
 def _schedule_items(plan: ContractPlan, schedule: SchedulePlan) -> tuple[CatalogItem, ...]:
     items: list[CatalogItem] = []
     for row in schedule.rows:
+        if isinstance(row, PaymentTermsRow | FreightTermsRow):
+            continue
         covered = (row.item,) if isinstance(row, PriceRow) else plan.covered_items(row.table)
         items.extend(item for item in covered if item not in items)
     return tuple(items)
 
 
 def schedule_reference_terms(plan: ContractPlan, schedule: SchedulePlan) -> tuple[Term, ...]:
-    """The item terms a reference to a schedule can resolve: price, pack and tiers of its items."""
+    """The terms a reference to a schedule can resolve: price, pack and tiers of its items, or its terms row's."""
+    if schedule == plan.payment_terms_schedule:
+        return (Term("payment"),)
+    if schedule == plan.freight_terms_schedule:
+        return (Term("freight"),)
     return tuple(
         Term(kind, item.item_number) for item in _schedule_items(plan, schedule) for kind in ("price", "pack", "tiers")
     )
@@ -913,7 +1172,7 @@ def agreement_sections(plan: ContractPlan, company: str, stream: Stream) -> tupl
     terms, party = plan.agreement, plan.party
     vendor, number = party.vendor_name, party.agreement_number
     when = date_text(terms.effective_from, stream.randbelow(2))
-    letters = tuple(schedule.letter for schedule in plan.schedules)
+    letters = tuple(schedule.letter for schedule in plan.price_schedules)
     if len(letters) == 1:
         named, verbs = f"Schedule {letters[0]}", ("forms", "lists")
     else:
@@ -939,10 +1198,8 @@ def agreement_sections(plan: ContractPlan, company: str, stream: Stream) -> tupl
             _pick(
                 stream,
                 (
-                    f"This Agreement takes effect on {when} and continues until either party ends it by ninety days' "
-                    "written notice.",
-                    f"Effective date: {when}. The Agreement runs until either party ends it on ninety (90) days' "
-                    "written notice.",
+                    f"This Agreement takes effect on {when} and has no fixed end date.",
+                    f"Effective date: {when}. The Agreement has no fixed end date.",
                 ),
             ),
         ),
@@ -977,7 +1234,9 @@ def agreement_sections(plan: ContractPlan, company: str, stream: Stream) -> tupl
     ]
     if terms.tier_tables:
         style = stream.randbelow(2)
-        body = "\n".join(tier_text(table, _tier_scope(plan, table), style) for table in terms.tier_tables)
+        body = "\n".join(
+            tier_text(table, _tier_scope(plan, table), style, _tier_ref(table)) for table in terms.tier_tables
+        )
         table_terms = tuple(
             (Term("tiers", item.item_number), table)
             for table in terms.tier_tables
@@ -1002,12 +1261,13 @@ def agreement_sections(plan: ContractPlan, company: str, stream: Stream) -> tupl
                 (
                     "Delivery is DAP Buyer's receiving dock, where DAP (delivered at place) means in this Agreement "
                     "that the Supplier delivers when the goods are placed at the Buyer's receiving dock, ready for "
-                    "unloading. Freight charges are governed by Section 6.",
+                    "unloading.",
                     "DAP Buyer's receiving dock. In this Agreement DAP (delivered at place) means that delivery is "
-                    "complete when the goods stand at the Buyer's receiving dock, ready for unloading. Section 6 "
-                    "governs freight charges.",
+                    "complete when the goods stand at the Buyer's receiving dock, ready for unloading.",
                 ),
             ),
+            # A plain definition of the delivery term; it points nowhere. Freight terms that an amendment restates
+            # lie in a freight-terms schedule, which Section 6 points to (SPEC 6.12, C12-d; 7.1, S-STALE).
             topics=("delivery",),
         ),
         SectionDraft(
@@ -1025,18 +1285,7 @@ def agreement_sections(plan: ContractPlan, company: str, stream: Stream) -> tupl
                 ),
             ),
         ),
-        _term_section(
-            "6",
-            "Freight",
-            "delivery",
-            (Term("freight"), terms.freight),
-            freight_sentence(terms.freight, stream),
-            (
-                "This Section 6 as amended governs every freight charge.",
-                "Freight charges are governed by Section 6 as amended.",
-            ),
-            stream,
-        ),
+        _freight_section(plan, stream),
         _term_section(
             "7",
             "Taxes",
@@ -1045,6 +1294,7 @@ def agreement_sections(plan: ContractPlan, company: str, stream: Stream) -> tupl
             tax_sentence(terms.tax, stream),
             ("This Section 7 as amended governs every tax charge.", "Taxes are governed by Section 7 as amended."),
             stream,
+            pointer="7" in replaced_sections(plan),
         ),
         SectionDraft(
             "8.1",
@@ -1059,18 +1309,7 @@ def agreement_sections(plan: ContractPlan, company: str, stream: Stream) -> tupl
                 ),
             ),
         ),
-        _term_section(
-            "8.2",
-            "Payment terms",
-            "payment_terms",
-            (Term("payment"), terms.payment),
-            payment_sentence(terms.payment, stream),
-            (
-                "Section 8.2 as amended governs the payment of every invoice.",
-                "Every invoice is paid under Section 8.2 as amended.",
-            ),
-            stream,
-        ),
+        _payment_section(plan, stream),
         SectionDraft(
             "9",
             "Amendments",
@@ -1101,8 +1340,120 @@ def agreement_sections(plan: ContractPlan, company: str, stream: Stream) -> tupl
     return tuple(sections)
 
 
+def _payment_section(plan: ContractPlan, stream: Stream) -> SectionDraft:
+    """Section 8.2: the payment terms, or, with a payment-terms schedule, the clause that points to it.
+
+    The pointing clause states no term and stays governing text when an
+    amendment restates the schedule, so the reference search for the payment
+    terms lands on it and follows "Schedule P as amended" (SPEC 4.6, P56).
+    A Section 8.2 that states the terms carries "Section 8.2 as amended" only
+    when a countersigned amendment replaces it (replaced_sections).
+    """
+    schedule = plan.payment_terms_schedule
+    if schedule is None:
+        return _term_section(
+            "8.2",
+            "Payment terms",
+            "payment_terms",
+            (Term("payment"), plan.agreement.payment),
+            payment_sentence(plan.agreement.payment, stream),
+            (
+                "Section 8.2 as amended governs the payment of every invoice.",
+                "Every invoice is paid under Section 8.2 as amended.",
+            ),
+            stream,
+            pointer="8.2" in replaced_sections(plan),
+        )
+    phrase = f"Schedule {schedule.letter} as amended"
+    body = _pick(
+        stream,
+        (
+            f"Every invoice is paid under the payment terms that {phrase} states.",
+            f"The payment terms of every invoice, its due date included, are those of {phrase}.",
+        ),
+    )
+    reference = ReferenceDraft(
+        phrase, schedule_family(schedule.letter), schedule_label(schedule.letter), (Term("payment"),)
+    )
+    return SectionDraft(
+        "8.2",
+        "Payment terms",
+        body,
+        topics=("payment_terms",),
+        family=section_family("8.2"),
+        references=(reference,),
+    )
+
+
+def _freight_section(plan: ContractPlan, stream: Stream) -> SectionDraft:
+    """Section 6: the freight terms, or, with a freight-terms schedule, the clause that only points to it.
+
+    The pointing clause states no term, carries the delivery topic and a typed
+    reference with the freight term, and stays governing text when an
+    amendment restates the schedule in full; the registry then records the
+    schedule as superseded, the invoice-date filter of the reference search
+    drops its section, and the search for the freight terms lands here and
+    follows "Schedule F as amended" to the amendment (SPEC 4.6, P56; 6.12,
+    C12-d; 7.1, S-STALE). A Section 6 that states the terms carries "Section
+    6 as amended" only when a countersigned amendment replaces it
+    (replaced_sections).
+    """
+    schedule = plan.freight_terms_schedule
+    if schedule is None:
+        return _term_section(
+            "6",
+            "Freight",
+            "delivery",
+            (Term("freight"), plan.agreement.freight),
+            freight_sentence(plan.agreement.freight, stream),
+            (
+                "This Section 6 as amended governs every freight charge.",
+                "Freight charges are governed by Section 6 as amended.",
+            ),
+            stream,
+            pointer="6" in replaced_sections(plan),
+        )
+    # A pointer only: no wording that could read as a billing rule of its own ("may be invoiced", "billable").
+    phrase = f"Schedule {schedule.letter} as amended"
+    body = _pick(
+        stream,
+        (
+            f"Freight charges are governed by {phrase}.",
+            f"Every freight charge is governed by the freight terms that {phrase} states.",
+        ),
+    )
+    reference = ReferenceDraft(
+        phrase, schedule_family(schedule.letter), schedule_label(schedule.letter), (Term("freight"),)
+    )
+    return SectionDraft(
+        "6",
+        "Freight",
+        body,
+        topics=("delivery",),
+        family=section_family("6"),
+        references=(reference,),
+    )
+
+
+def _line_definitions(plan: ContractPlan) -> tuple[str, tuple[LineDefinition, ...]]:
+    """The sentences of Section 4.2 that define every line reference of the contract, naming each item (SPEC 4.6).
+
+    They are the pointing clause's definitions: the only text that ties a
+    line reference to its item, in the master agreement, which governs on
+    every date on which a schedule does.
+    """
+    sentences, definitions = [], []
+    for letter, reference, item in plan.line_references():
+        sentences.append(
+            f"Schedule {letter} refers to item {item.item_number}, {item.description} (Supplier part number "
+            f"{item.vendor_part_number}), as line {reference}."
+        )
+        definitions.append(LineDefinition(reference, schedule_family(letter), item.item_number))
+    return " ".join(sentences), tuple(definitions)
+
+
 def _price_basis_section(plan: ContractPlan, stream: Stream) -> SectionDraft:
-    letters = tuple(schedule.letter for schedule in plan.schedules)
+    letters = tuple(schedule.letter for schedule in plan.price_schedules)
     phrases: tuple[str, ...]
     if plan.agreement.pricing_phrase == "in_force_under_section":
         phrases = ("the schedule in force under Section 4",)
@@ -1132,17 +1483,42 @@ def _price_basis_section(plan: ContractPlan, stream: Stream) -> SectionDraft:
             schedule_label(schedule.letter),
             schedule_reference_terms(plan, schedule),
         )
-        for phrase, schedule in zip(phrases, plan.schedules, strict=True)
+        for phrase, schedule in zip(phrases, plan.price_schedules, strict=True)
     )
+    text, definitions = _line_definitions(plan)
     return SectionDraft(
         "4.2",
         "Price basis",
-        body,
+        f"{body} {text}" if text else body,
         family=section_family("4.2"),
         terms=((Term("price_basis"), PriceBasis(letters)),),
         references=references,
         agreement_price_section=True,
+        line_definitions=definitions,
     )
+
+
+def replaced_sections(plan: ContractPlan) -> frozenset[str]:
+    """The agreement sections that a countersigned amendment of the contract replaces: "6", "7" or "8.2" (P50).
+
+    A FreightTermsChange replaces Section 6, a TaxTermsChange Section 7 and a
+    PaymentTermsChange Section 8.2. Only such a section carries the pointer
+    "Section N as amended", which then leads to the amendment on the dates on
+    which it governs; an amendment that is not countersigned never governs and
+    replaces nothing.
+    """
+    found = set()
+    for amendment in plan.amendments:
+        if not amendment.countersigned:
+            continue
+        for change in amendment.changes:
+            if isinstance(change, FreightTermsChange):
+                found.add("6")
+            elif isinstance(change, TaxTermsChange):
+                found.add("7")
+            elif isinstance(change, PaymentTermsChange):
+                found.add("8.2")
+    return frozenset(found)
 
 
 def _term_section(
@@ -1153,17 +1529,26 @@ def _term_section(
     sentence: str,
     reference_sentences: tuple[str, str],
     stream: Stream,
+    *,
+    pointer: bool,
 ) -> SectionDraft:
-    """An agreement section stating one term, with its "Section N as amended" reference.
+    """An agreement section stating one term, with its "Section N as amended" reference when pointer is set.
 
-    The first reference sentence follows the term sentence, the second precedes it.
+    With pointer (replaced_sections names the section), the first reference
+    sentence follows the term sentence and the second precedes it, and the
+    section carries the typed reference; without it the section is the term
+    sentence alone and points nowhere, since no amendment replaces it. The
+    sentence's position is drawn either way, so the wordings drawn after this
+    section do not depend on the contract's amendments.
     """
     phrase = f"Section {number} as amended"
     style = stream.randbelow(2)
-    pointer = reference_sentences[style]
-    if phrase not in pointer:
+    if not pointer:
+        return SectionDraft(number, heading, sentence, topics=(topic,), family=section_family(number), terms=(term,))
+    pointer_sentence = reference_sentences[style]
+    if phrase not in pointer_sentence:
         raise ValueError(f"the reference sentence must hold the phrase {phrase!r}")
-    body = f"{sentence} {pointer}" if style == 0 else f"{pointer} {sentence}"
+    body = f"{sentence} {pointer_sentence}" if style == 0 else f"{pointer_sentence} {sentence}"
     return SectionDraft(
         number,
         heading,
@@ -1179,37 +1564,170 @@ def _term_section(
 
 
 def _rows_sections(
-    plan: ContractPlan, rows: Sequence[tuple[int, ScheduleRow]], family: str, first: int, style: int, intro: str = ""
+    plan: ContractPlan,
+    schedule: SchedulePlan,
+    rows: Sequence[tuple[int, ScheduleRow]],
+    first: int,
+    style: int,
+    intro: str = "",
+    stream: Stream | None = None,
 ) -> list[SectionDraft]:
-    """Numbered schedule rows as sections from number first: the price rows in one table, then each tier row."""
+    """Numbered rows of a schedule (or of a restatement of it) as sections from number first.
+
+    In order: a payment-terms or freight-terms row, a section of its own worded
+    from stream (SPEC 6.7, C07-d; 6.12, C12-d); the price rows in one table,
+    "Unit prices", and those of the schedule's further products in a second
+    table, "Further products" (SPEC 6.1, N2); then each tier row. A
+    line-referenced schedule writes its price rows and item tier rows by line
+    reference only, naming no item, and so does a tier row with a line
+    reference of its own; their terms are line terms, which the corpus
+    resolves through Section 4.2's definitions.
+
+    With an intro, the rows restate the whole schedule in full (an amendment's
+    ScheduleReplacement). The intro opens the first section, the amendment
+    section that restates the schedule: whatever row it holds (the terms row of
+    a terms schedule, the "Unit prices" table of a price schedule), it is
+    headed "Replacement of Schedule X" and carries no topic tag, as a
+    restatement by reference is (coordinator decision D24). The restatement of
+    a terms schedule or of a line-referenced schedule names no item either, so
+    it is reached only through a typed pointer, "Schedule X as amended" in the
+    agreement's Section 8.2, Section 6 or Section 4.2 (SPEC 4.6; 7.1,
+    S-STALE). A restatement in full of a schedule that is not line-referenced
+    names its items, so it carries their pricing tags under the stored tag
+    rule; only the background contracts of foundations.build_foundations_world,
+    a world without tasks, hold one. A later section of the restatement keeps
+    the heading of the part of the schedule it restates, "Further products" or
+    "Volume pricing (row N)", so that a line replacement naming "the Further
+    products section of Schedule X" still names a section of the restated text
+    (SPEC 6.1, N2; P50). A heading is fixed text, drawn from no stream.
+    """
+    family = schedule_family(schedule.letter)
+    lines = _lines_of(plan, schedule)
     sections: list[SectionDraft] = []
-    priced = [(number, row) for number, row in rows if isinstance(row, PriceRow)]
-    if priced:
-        body = price_table(priced, style)
-        terms = tuple(term for _, row in priced for term in _row_terms(plan, row))
-        heading = "Revised prices" if intro else "Unit prices"
+
+    def add(
+        heading: str,
+        body: str,
+        *,
+        topics: tuple[str, ...] = (),
+        terms: tuple[tuple[Term, TermValue], ...] = (),
+        line_terms: tuple[LineTerm, ...] = (),
+    ) -> None:
+        if intro and not sections:
+            heading, topics, body = f"Replacement of Schedule {schedule.letter}", (), f"{intro}\n{body}"
+        number = str(first + len(sections))
         sections.append(
-            SectionDraft(str(first), heading, f"{intro}\n{body}" if intro else body, family=family, terms=terms)
+            SectionDraft(number, heading, body, topics=topics, family=family, terms=terms, line_terms=line_terms)
         )
+
+    for _, row in rows:
+        if isinstance(row, PaymentTermsRow | FreightTermsRow):
+            if stream is None:
+                raise ValueError("a terms row is worded from a stream")
+            if isinstance(row, PaymentTermsRow):
+                body, heading, topic = payment_sentence(row.terms, stream), "Payment terms", "payment_terms"
+            else:
+                body, heading, topic = freight_sentence(row.terms, stream, standalone=True), "Freight", "delivery"
+            add(heading, body, topics=(topic,), terms=_row_terms(plan, row))
+    priced = [(number, row) for number, row in rows if isinstance(row, PriceRow)]
+    further = set(schedule.further_products)
+    parts = (
+        ("Unit prices", [pair for pair in priced if pair[1].item.item_number not in further]),
+        (FURTHER_PRODUCTS, [pair for pair in priced if pair[1].item.item_number in further]),
+    )
+    for heading, part in parts:
+        if not part:
+            continue
+        if schedule.line_referenced:
+            pairs = [(lines[row.item.item_number], row) for _, row in part]
+            stated = tuple(term for reference, row in pairs for term in _line_terms(reference, row))
+            add(heading, line_price_table(pairs, style), line_terms=stated)
+        else:
+            terms = tuple(term for _, row in part for term in _row_terms(plan, row))
+            add(heading, price_table(part, style), terms=terms)
     for number, row in rows:
         if isinstance(row, TierRow):
-            sections.append(
-                SectionDraft(
-                    str(first + len(sections)),
-                    f"Volume pricing (row {number})",
-                    tier_text(row.table, _tier_scope(plan, row.table), style % 2),
-                    family=family,
-                    terms=_row_terms(plan, row),
-                )
-            )
+            reference = lines.get(row.table.scope) if row.table.scope_kind == "item" else None
+            heading = f"Volume pricing (row {number})"
+            if reference is None:
+                text = tier_text(row.table, _tier_scope(plan, row.table), style % 2, _tier_ref(row.table))
+                add(heading, text, terms=_row_terms(plan, row))
+            else:
+                text = tier_text(row.table, f"line {reference}", style % 2, f"line {reference}")
+                add(heading, text, line_terms=_line_terms(reference, row))
     return sections
 
 
-def schedule_sections(plan: ContractPlan, schedule: SchedulePlan, stream: Stream) -> tuple[SectionDraft, ...]:
-    """The schedule's unit prices in one table section, then one section per volume-pricing row."""
+def schedule_sections(
+    plan: ContractPlan, schedule: SchedulePlan, company: str, stream: Stream
+) -> tuple[SectionDraft, ...]:
+    """The schedule's sections: its terms row, or its price sections and then one section per tier row.
+
+    The first section closes with the schedule's definitions
+    (_schedule_definitions), drawn from no stream.
+    """
     style = stream.randbelow(3)
     numbered = list(enumerate(schedule.rows, start=1))
-    return tuple(_rows_sections(plan, numbered, schedule_family(schedule.letter), 1, style))
+    sections = _rows_sections(plan, schedule, numbered, 1, style, stream=stream)
+    definitions = _schedule_definitions(plan, schedule, company, sections)
+    if definitions:
+        sections[0] = replace(sections[0], body=f"{sections[0].body}\n{definitions}")
+    return tuple(sections)
+
+
+def unit_codes_of(rows: Iterable[ScheduleRow]) -> frozenset[str]:
+    """The unit codes that rows write: each price row's unit and pack unit, each tier table's unit."""
+    codes: set[str] = set()
+    for row in rows:
+        if isinstance(row, PriceRow):
+            codes.add(row.item.base_uom)
+            if row.pack is not None:
+                codes.add(row.pack.pack_uom)
+        elif isinstance(row, TierRow):
+            codes.add(row.table.uom)
+    return frozenset(codes)
+
+
+def unit_code_sentence(codes: Iterable[str]) -> str:
+    """The definition of the given unit codes, in the order and the words of the agreement's Section 5.2."""
+    wanted = set(codes)
+    unknown = wanted - set(UNIT_MEANINGS)
+    if unknown:
+        raise ValueError(f"no meaning is stated for the unit codes {sorted(unknown)}")
+    ordered = [code for code in UNIT_MEANINGS if code in wanted]
+    if not ordered:
+        return ""
+    parts = [
+        f"{ordered[0]} means {UNIT_MEANINGS[ordered[0]]}",
+        *(f"{code} {UNIT_MEANINGS[code]}" for code in ordered[1:]),
+    ]
+    return f"Unit codes: {_joined(parts)}."
+
+
+def _schedule_definitions(
+    plan: ContractPlan, schedule: SchedulePlan, company: str, sections: Sequence[SectionDraft]
+) -> str:
+    """The terms a schedule uses and defines itself (SPEC 3.4 and 5.3 F4, coordinator decision D46).
+
+    The Buyer and the Supplier, each named when the schedule speaks of it;
+    Products where the schedule uses the word (its definition speaks of the
+    Supplier); and every unit code its rows write. A schedule that uses none
+    of them gets no definitions.
+    """
+    text = "\n".join(f"{section.heading}\n{section.body}" for section in sections)
+    products = _PRODUCTS_WORD.search(text) is not None
+    parties = []
+    if _BUYER_WORD.search(text):
+        parties.append(f"the Buyer is {company}")
+    if products or _SUPPLIER_WORD.search(text):
+        parties.append(f"the Supplier is {plan.party.vendor_name}")
+    sentences = [f"In this schedule, {_joined(parties)}."] if parties else []
+    if products:
+        sentences.append(PRODUCTS_DEFINITION)
+    codes = unit_code_sentence(unit_codes_of(schedule.rows))
+    if codes:
+        sentences.append(codes)
+    return " ".join(sentences)
 
 
 # Amendments ---------------------------------------------------------------------
@@ -1224,23 +1742,69 @@ def _effect_section(plan: ContractPlan, number: int, company: str, when: str, st
             stream,
             (
                 f"This Amendment {number} to Master Agreement No. {party.agreement_number} is made between {company} "
-                f"and {party.vendor_name}. It takes effect on {when}.",
-                f"Agreement: Master Agreement No. {party.agreement_number}\nParties: {company} and {party.vendor_name}"
-                f"\nEffective date: {when}",
+                f"(the Buyer) and {party.vendor_name} (the Supplier). It takes effect on {when}.",
+                f"Agreement: Master Agreement No. {party.agreement_number}\nParties: {company} (the Buyer) and "
+                f"{party.vendor_name} (the Supplier)\nEffective date: {when}",
             ),
         ),
     )
 
 
-def _by_reference_row(number: int, row: ScheduleRow) -> str:
+type _Stated = tuple[str, tuple[tuple[Term, TermValue], ...], tuple[LineTerm, ...]]
+
+
+def _by_reference_row(
+    plan: ContractPlan, schedule: SchedulePlan, number: int, row: ScheduleRow, stream: Stream | None = None
+) -> _Stated:
+    """One row of a restatement by reference: its text, and the terms and line terms it states.
+
+    A price row or item tier row of a line-referenced schedule reads "Line
+    C-1: ..." and names no item (a group's tier row names its group); any other
+    row reads "Row N: ..." by its row number in the schedule. A tier row's
+    counted scope (contract 11.6) is its line ("line C-1"), its product group,
+    or, in a line-referenced schedule that does not price its item, its item.
+    The tier row of an item of a schedule that names its items reads "Row N:"
+    and names no item, so its count names the row instead: "the Product of row
+    N of Schedule X" (only foundations' background contracts restate such a row
+    by reference; contract 11.6 lists no form for it).
+    """
+    if isinstance(row, PaymentTermsRow | FreightTermsRow):
+        if stream is None:
+            raise ValueError("a terms row is worded from a stream")
+        if isinstance(row, PaymentTermsRow):
+            return f"Row {number}: {payment_sentence(row.terms, stream)}", _row_terms(plan, row), ()
+        return f"Row {number}: {freight_sentence(row.terms, stream, standalone=True)}", _row_terms(plan, row), ()
+    lines = _lines_of(plan, schedule) if schedule.line_referenced else {}
     if isinstance(row, PriceRow):
+        reference = lines.get(row.item.item_number)
+        if reference is not None:
+            return line_price_text(reference, row, 1), (), _line_terms(reference, row)
         line = f"Row {number}: {money(row.unit_price_cents)} per {row.item.base_uom}"
         if row.pack is not None:
             line += f"; one {row.pack.pack_uom} holds {row.pack.units} {row.item.base_uom}"
-        return line
-    period, counted, pricing = _tier_rules(row.table)
+        return line, _row_terms(plan, row), ()
+    reference = lines.get(row.table.scope) if row.table.scope_kind == "item" else None
+    if reference is not None:
+        ref = f"line {reference}"
+    elif row.table.scope_kind == "group" or schedule.line_referenced:
+        ref = _tier_ref(row.table)
+    else:
+        ref = f"the Product of row {number} of Schedule {schedule.letter}"
+    period, counted, pricing = _tier_rules(row.table, ref)
     limits = "; ".join(_tier_limits(row.table, words=False))
-    return f"Row {number}: volume pricing over the {period}, counted on {counted}; {limits}. {pricing}"
+    rules = " ".join(
+        [f"volume pricing over the {period}, counted on {counted}; {limits}. {pricing}", *_tier_definitions(row.table)]
+    )
+    if reference is not None:
+        return f"Line {reference}: {rules}", (), _line_terms(reference, row)
+    if schedule.line_referenced:
+        return f"Row {number}, {_tier_scope(plan, row.table)}: {rules}", _row_terms(plan, row), ()
+    return f"Row {number}: {rules}", _row_terms(plan, row), ()
+
+
+def _joined(parts: Sequence[str]) -> str:
+    """Parts joined as English prose: "A", "A and B", "A, B and C"."""
+    return parts[0] if len(parts) == 1 else f"{', '.join(parts[:-1])} and {parts[-1]}"
 
 
 def _schedule_row(plan: ContractPlan, letter: str, row: PriceRow) -> ScheduleRow:
@@ -1255,48 +1819,86 @@ def _schedule_row(plan: ContractPlan, letter: str, row: PriceRow) -> ScheduleRow
 def _change_sections(
     plan: ContractPlan, change: AmendmentChange, when: str, first: int, stream: Stream
 ) -> list[SectionDraft]:
-    """The sections of one change, numbered from first."""
+    """The sections of one change, numbered from first.
+
+    A ScheduleReplacement restates the whole schedule: by reference in one
+    section, in full in the sections of _rows_sections; either way the section
+    that opens the restatement is headed "Replacement of Schedule X" and
+    carries no topic tag (coordinator decision D24). An ItemPriceChange gives
+    one section "Revised prices" (_item_price_section), a PackSizeChange one
+    "Pack size of ...", and a terms change one section (_terms_change_section).
+    """
     if isinstance(change, ScheduleReplacement):
-        letter, family = change.schedule_letter, schedule_family(change.schedule_letter)
+        schedule = plan.schedule(change.schedule_letter)
+        letter, family = schedule.letter, schedule_family(schedule.letter)
         if change.by_reference:
-            intro = _pick(
-                stream,
+            options = (
                 (
+                    f"Schedule {letter}, including every earlier change to it, is replaced in full with effect from "
+                    f"{when}. Each line keeps its line reference and reads as follows:",
+                    f"With effect from {when}, every line of Schedule {letter} is replaced. The references below are "
+                    f"the line references of Schedule {letter}:",
+                )
+                if schedule.line_referenced
+                else (
                     f"Schedule {letter}, including every earlier change to it, is replaced in full with effect from "
                     f"{when}. Each row keeps its number and reads as follows:",
                     f"With effect from {when}, every row of Schedule {letter} is replaced. The numbers below are the "
                     f"row numbers of Schedule {letter}:",
-                ),
+                )
             )
-            lines = [_by_reference_row(index, row) for index, row in enumerate(change.rows, start=1)]
-            row_terms = tuple(term for row in change.rows for term in _row_terms(plan, row))
-            body = "\n".join([intro, *lines])
+            intro = _pick_fixed(stream, options, change.wording)
+            stated = [
+                _by_reference_row(plan, schedule, index, row, stream) for index, row in enumerate(change.rows, start=1)
+            ]
+            body = "\n".join([intro, *(text for text, _, _ in stated)])
             heading = f"Replacement of Schedule {letter}"
-            return [SectionDraft(str(first), heading, body, family=family, terms=row_terms)]
-        intro = _pick(
-            stream,
-            (
+            return [
+                SectionDraft(
+                    str(first),
+                    heading,
+                    body,
+                    family=family,
+                    terms=tuple(term for _, terms, _ in stated for term in terms),
+                    line_terms=tuple(term for _, _, line_terms in stated for term in line_terms),
+                )
+            ]
+        if schedule.is_terms_schedule:
+            options = (
+                f"Schedule {letter}, including every earlier change to it, is replaced in full with effect from "
+                f"{when} by the following terms:",
+                f"With effect from {when}, Schedule {letter} is replaced in full and reads as follows:",
+            )
+        elif schedule.line_referenced:
+            options = (
+                f"Schedule {letter}, including every earlier change to it, is replaced in full with effect from "
+                f"{when}. Every line of the new schedule follows, under the line references of the schedule it "
+                "replaces:",
+                f"With effect from {when}, Schedule {letter} is replaced in full by the lines below, each under its "
+                f"line reference in Schedule {letter}:",
+            )
+        else:
+            options = (
                 f"Schedule {letter}, including every earlier change to it, is replaced in full with effect from "
                 f"{when}. Every row of the new schedule follows, under the row numbers of the schedule it replaces:",
                 f"With effect from {when}, Schedule {letter} is replaced in full by the rows below, each under its row "
                 f"number in Schedule {letter}:",
-            ),
-        )
+            )
+        intro = _pick_fixed(stream, options, change.wording)
         numbered = list(enumerate(change.rows, start=1))
-        return _rows_sections(plan, numbered, family, first, stream.randbelow(3), intro)
+        return _rows_sections(plan, schedule, numbered, first, stream.randbelow(3), intro, stream=stream)
     if isinstance(change, ItemPriceChange):
-        letter = change.schedule_letter
-        intro = (
-            f"With effect from {when}, the lines below replace the lines of the same items in Schedule {letter}, "
-            f"under their row numbers there. Every other line of Schedule {letter} is unchanged:"
-        )
-        schedule_rows = plan.schedule(letter).rows
-        numbered = [(schedule_rows.index(_schedule_row(plan, letter, row)) + 1, row) for row in change.rows]
-        return _rows_sections(plan, numbered, schedule_family(letter), first, stream.randbelow(3), intro)
+        return [_item_price_section(plan, change, when, str(first), stream)]
     if isinstance(change, PackSizeChange):
+        # In a line-referenced schedule the change names the item's line, not the item (SPEC 4.6, Construction).
         item, pack = change.item, change.pack
-        family = schedule_family(plan.schedule_of_item(item).letter)
-        named = f"item {item.item_number}, {item.description} (Supplier part number {item.vendor_part_number})"
+        home = plan.schedule_of_item(item)
+        family = schedule_family(home.letter)
+        reference = plan.line_of(home.letter, item) if home.line_referenced else None
+        if reference is None:
+            named = f"item {item.item_number}, {item.description} (Supplier part number {item.vendor_part_number})"
+        else:
+            named = f"line {reference} of Schedule {home.letter}"
         body = _pick(
             stream,
             (
@@ -1306,14 +1908,83 @@ def _change_sections(
                 f"{quantity_in_words(pack.units)} {unit_word(item.base_uom, 2)} ({item.base_uom}).",
             ),
         )
+        if reference is not None:
+            line_terms = (LineTerm(reference, "pack", pack),)
+            heading = f"Pack size of line {reference}"
+            return [SectionDraft(str(first), heading, body, family=family, line_terms=line_terms)]
         terms: tuple[tuple[Term, TermValue], ...] = ((Term("pack", item.item_number), pack),)
         return [SectionDraft(str(first), f"Pack size of item {item.item_number}", body, family=family, terms=terms)]
     return [_terms_change_section(change, when, str(first), stream)]
 
 
+def _item_price_section(
+    plan: ContractPlan, change: ItemPriceChange, when: str, number: str, stream: Stream
+) -> SectionDraft:
+    """The lines an ItemPriceChange replaces, naming the schedule (and a "Further products" section and its items).
+
+    The section replaces those lines without superseding the schedule (SPEC
+    3.4.3, P50): a line states the item's price and pack size, so both terms
+    of every changed item are replaced. A line-referenced schedule's lines are
+    written by line reference, naming no item. The section is headed "Revised
+    prices", the heading of a line price change only; a restatement of the
+    whole schedule is headed "Replacement of Schedule X" (coordinator decision
+    D24).
+    """
+    schedule = plan.schedule(change.schedule_letter)
+    letter, family = schedule.letter, schedule_family(schedule.letter)
+    section = schedule.price_section_of(change.rows[0].item)
+    where = f"the {section} section of Schedule {letter}" if section == FURTHER_PRODUCTS else f"Schedule {letter}"
+    plural = len(change.rows) > 1
+    style = stream.randbelow(3)
+    replaced = Replacement(
+        family, tuple(Term(kind, row.item.item_number) for row in change.rows for kind in ("price", "pack"))
+    )
+    if schedule.line_referenced:
+        lines = _lines_of(plan, schedule)
+        pairs = [(lines[row.item.item_number], row) for row in change.rows]
+        references = _joined([reference for reference, _ in pairs])
+        intro = (
+            f"With effect from {when}, the line{'s' if plural else ''} below replace{'' if plural else 's'} "
+            f"line{'s' if plural else ''} {references} of {where}, under {'their' if plural else 'its'} line "
+            f"reference{'s' if plural else ''} there. Every other line of Schedule {letter} is unchanged:"
+        )
+        stated = tuple(term for reference, row in pairs for term in _line_terms(reference, row))
+        body = f"{intro}\n{line_price_table(pairs, style)}"
+        return SectionDraft(number, "Revised prices", body, family=family, line_terms=stated, replaces=(replaced,))
+    rows = schedule.rows
+    numbered = [(rows.index(_schedule_row(plan, letter, row)) + 1, row) for row in change.rows]
+    if section == FURTHER_PRODUCTS:
+        named = _joined(
+            [
+                f"item {row.item.item_number}, {row.item.description} (Supplier part number "
+                f"{row.item.vendor_part_number})"
+                for row in change.rows
+            ]
+        )
+        intro = (
+            f"With effect from {when}, the line{'s' if plural else ''} of {named} in {where} "
+            f"{'are' if plural else 'is'} replaced by the line{'s' if plural else ''} below, under "
+            f"{'their' if plural else 'its'} row number{'s' if plural else ''} there. Every other line of Schedule "
+            f"{letter} is unchanged:"
+        )
+    else:
+        intro = (
+            f"With effect from {when}, the lines below replace the lines of the same items in Schedule {letter}, "
+            f"under their row numbers there. Every other line of Schedule {letter} is unchanged:"
+        )
+    terms = tuple(term for row in change.rows for term in _row_terms(plan, row))
+    body = f"{intro}\n{price_table(numbered, style)}"
+    return SectionDraft(number, "Revised prices", body, family=family, terms=terms, replaces=(replaced,))
+
+
 def _terms_change_section(
     change: PaymentTermsChange | FreightTermsChange | TaxTermsChange, when: str, number: str, stream: Stream
 ) -> SectionDraft:
+    """The section of a terms change, which replaces Section 8.2, 6 or 7 of the agreement (SPEC 3.4.3, P50).
+
+    By reference it is headed "Replacement of Section N" and carries no search
+    tag; otherwise it carries the term's heading and topic tag.
+    """
     if isinstance(change, PaymentTermsChange):
         target, heading, topic = "8.2", "Payment terms", "payment_terms"
         term: tuple[Term, TermValue] = (Term("payment"), change.terms)
@@ -1321,30 +1992,64 @@ def _terms_change_section(
     elif isinstance(change, FreightTermsChange):
         target, heading, topic = "6", "Freight", "delivery"
         term = (Term("freight"), change.terms)
-        sentence = freight_sentence(change.terms, stream)
+        sentence = freight_sentence(change.terms, stream, standalone=True)
     else:
         target, heading, topic = "7", "Taxes", "tax"
         term = (Term("tax"), change.terms)
         sentence = tax_sentence(change.terms, stream)
     family = section_family(target)
+    replaces = (Replacement(family, (term[0],)),)
     if change.by_reference:
         body = (
             f"With effect from {when}, Section {target} of the Agreement is replaced by the following text. {sentence}"
         )
-        return SectionDraft(number, f"Replacement of Section {target}", body, family=family, terms=(term,))
-    body = f"With effect from {when}, the following terms apply to every invoice under the Agreement. {sentence}"
-    return SectionDraft(number, heading, body, topics=(topic,), family=family, terms=(term,))
+        heading = f"Replacement of Section {target}"
+        return SectionDraft(number, heading, body, family=family, terms=(term,), replaces=replaces)
+    body = (
+        f"With effect from {when}, Section {target} of the Agreement is replaced by the following terms, which apply "
+        f"to every invoice under the Agreement. {sentence}"
+    )
+    return SectionDraft(number, heading, body, topics=(topic,), family=family, terms=(term,), replaces=replaces)
 
 
 def amendment_sections(
     plan: ContractPlan, amendment: AmendmentPlan, company: str, stream: Stream
 ) -> tuple[SectionDraft, ...]:
-    """The sections of a registered amendment: its effect, then each change."""
+    """The sections of a registered amendment: its effect, then each change; the effect section defines its terms."""
     when = date_text(amendment.effective_from, stream.randbelow(2))
     sections = [_effect_section(plan, amendment.number, company, when, stream)]
     for change in amendment.changes:
         sections += _change_sections(plan, change, when, len(sections) + 1, stream)
-    return tuple(sections)
+    return _amendment_definitions(sections, _change_units(amendment.changes))
+
+
+def _change_units(changes: Iterable[AmendmentChange]) -> frozenset[str]:
+    """The unit codes that an amendment's changes write: their rows', and a pack-size change's two units."""
+    codes: set[str] = set()
+    for change in changes:
+        if isinstance(change, ScheduleReplacement | ItemPriceChange):
+            codes |= unit_codes_of(change.rows)
+        elif isinstance(change, PackSizeChange):
+            codes |= {change.item.base_uom, change.pack.pack_uom}
+    return frozenset(codes)
+
+
+def _amendment_definitions(sections: Sequence[SectionDraft], codes: Iterable[str]) -> tuple[SectionDraft, ...]:
+    """An amendment's sections, its effect section closing with the terms the amendment uses (SPEC 5.3 F4, D46).
+
+    The effect section names the parties as the Buyer and the Supplier;
+    it then defines Products where the amendment uses the word and every unit
+    code its changes write. No stream is drawn.
+    """
+    text = "\n".join(f"{section.heading}\n{section.body}" for section in sections[1:])
+    sentences = [PRODUCTS_DEFINITION] if _PRODUCTS_WORD.search(text) else []
+    unit_codes = unit_code_sentence(codes)
+    if unit_codes:
+        sentences.append(unit_codes)
+    if not sentences:
+        return tuple(sections)
+    effect = sections[0]
+    return (replace(effect, body=f"{effect.body}\n{' '.join(sentences)}"), *sections[1:])
 
 
 # Decoys ---------------------------------------------------------------------------
@@ -1353,15 +2058,28 @@ def amendment_sections(
 def draft_decoy_sections(
     plan: ContractPlan, decoy: DraftAmendmentDecoy, company: str, stream: Stream
 ) -> tuple[SectionDraft, ...]:
-    """An unsigned draft amendment that names items with other prices; it states no term in force."""
+    """An unsigned draft amendment that names items with other prices; it states no term in force.
+
+    A draft without a replacement is the unregistered draft of a line price
+    change: its prices replace those of the same items, and its section is
+    headed "Revised prices". A draft with a replacement restates that schedule
+    in the words of a registered amendment's replacement (_change_sections),
+    heading included ("Replacement of Schedule X"), so that it near-duplicates
+    that amendment's section (test-set specification 6.5, P18).
+    """
     when = date_text(decoy.stated_effective_from, stream.randbelow(2))
+    codes = unit_codes_of(decoy.rows)
+    if decoy.replacement is not None:
+        effect = _effect_section(plan, decoy.number, company, when, stream)
+        return _amendment_definitions((effect, *_change_sections(plan, decoy.replacement, when, 2, stream)), codes)
     intro = (
         f"With effect from {when}, the prices in the sections that follow replace those of the same items in the "
         "Supplier's price schedules."
     )
     style = 1 + stream.randbelow(2)
     body = "\n".join([intro, *(price_row_text(row, style) for row in decoy.rows)])
-    return (_effect_section(plan, decoy.number, company, when, stream), SectionDraft("2", "Revised prices", body))
+    effect = _effect_section(plan, decoy.number, company, when, stream)
+    return _amendment_definitions((effect, SectionDraft("2", "Revised prices", body)), codes)
 
 
 def price_list_sections(plan: ContractPlan, decoy: PriceListDecoy, stream: Stream) -> tuple[SectionDraft, ...]:
@@ -1372,7 +2090,8 @@ def price_list_sections(plan: ContractPlan, decoy: PriceListDecoy, stream: Strea
         (
             f"These are the list prices of {vendor} for {decoy.year}. They are published for information and do not "
             "form part of any agreement.",
-            f"{vendor} list prices, {decoy.year}. List prices change without notice.",
+            f"{vendor} list prices, {decoy.year}: the prices that {vendor} publishes for its goods, for information "
+            "only and outside any agreement.",
         ),
     )
     style = stream.randbelow(2)
@@ -1388,4 +2107,6 @@ def price_list_sections(plan: ContractPlan, decoy: PriceListDecoy, stream: Strea
                 f"List price of item {item.item_number}, {item.description}: {money_in_words(cents)} ({money(cents)}) "
                 f"per {unit_word(item.base_uom)}."
             )
+    if style == 0:
+        lines.append(unit_code_sentence(unit_codes_of(decoy.rows)))
     return (SectionDraft("1", "Scope", scope), SectionDraft("2", "List prices", "\n".join(lines)))

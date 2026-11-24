@@ -14,7 +14,8 @@ allowed list.
 A shipment also records the vendor's own invoice that billed it
 (vendor.shipments.invoice_number). bill_shipment writes it when an invoice
 bills the delivery: every posted history invoice, and every task invoice for
-the deliveries its lines bill, printed delivery note or not. The first
+every delivery its lines bill (each line names all of them, contract 11.6),
+printed delivery notes or not. A return is no shipment. The first
 invoice that bills a shipment is the one recorded, so a resubmission (a
 duplicate) leaves the original's number in place. This is the vendor's
 record that names the order of the invoiced delivery when several open

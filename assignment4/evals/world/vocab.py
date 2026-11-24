@@ -28,7 +28,8 @@ LINE_KINDS = ("goods", "freight", "tax")
 CHARGE_KINDS = ("freight", "tax")
 
 # Corpus (db/kb.sql).
-DOCUMENT_KINDS = ("master_agreement", "price_schedule", "amendment", "payables_policy", "price_list")
+# A terms_schedule holds the vendor's payment terms or freight terms in one row, which the master agreement points to.
+DOCUMENT_KINDS = ("master_agreement", "price_schedule", "terms_schedule", "amendment", "payables_policy", "price_list")
 
 # Vendor side (db/vendor.sql).
 PERSONAS = ("cooperative", "stubborn", "hostile")

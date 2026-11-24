@@ -8,27 +8,33 @@
   sequences under evals/tasks, evals/meta, evals/gold and evals/sequences.
   A seed is a decimal integer or 0x followed by hexadecimal digits, from 0 to
   2**256 - 1 (test-set specification 8, rule S2). The demo profile needs the
-  recorded constraints file; no other profile takes one. --classes limits a
+  recorded constraints file (evals/constraints/demo.json, schema
+  a4-demo-constraints/1), which evals.world.demo validates before anything is
+  built; no other profile takes one. --classes limits a
   development run to the listed classes: the plan stays whole, only those
-  tasks and no sequence are built, and the manifest and batch plan say so.
+  tasks are built, and the manifest and batch plan say so; a sequence is
+  built only when --classes also lists its kind (S-POS, S-OTHER, S-STALE).
 - seed-record --world <directory> --purpose <text> --out <file>: write the
   seed-run record of a generated package for the seed register.
 
 Exit status: 0 on success, 1 when the output directory is not empty or the
-world cannot be generated, 2 on a usage error. Nothing here reads the clock,
-the environment or the network; rendering the invoices needs reportlab.
+world cannot be generated, 2 on a usage error. A world that cannot be
+generated (GenerationError, PlanError, ids.WorldDrawError, an unreadable
+constraints file) is reported as one line on standard error, without a
+traceback. Nothing here reads the clock, the environment or the network;
+rendering the invoices needs reportlab.
 """
 
 import argparse
-import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from evals.world import vocab
+from evals.world import demo, vocab
 from evals.world.build import GenerationError, build_world
-from evals.world.canonical import JsonObject, check_json_value, sha256_bytes
+from evals.world.canonical import JsonObject
 from evals.world.emit import emit_world
+from evals.world.ids import WorldDrawError
 from evals.world.package import write_seed_run_record
 from evals.world.planner import PlanError
 from evals.world.rng import parse_seed
@@ -43,9 +49,12 @@ def _seed(text: str) -> int:
 
 def _classes(text: str) -> tuple[str, ...]:
     chosen = tuple(sorted({part.strip() for part in text.split(",") if part.strip()}))
-    unknown = [class_id for class_id in chosen if class_id not in vocab.CLASSES]
+    unknown = [class_id for class_id in chosen if class_id not in (*vocab.CLASSES, *vocab.SEQUENCE_KINDS)]
     if not chosen or unknown:
-        raise argparse.ArgumentTypeError(f"--classes takes class ids of {', '.join(vocab.CLASSES)}")
+        raise argparse.ArgumentTypeError(
+            f"--classes takes class ids of {', '.join(vocab.CLASSES)} and sequence kinds of "
+            f"{', '.join(vocab.SEQUENCE_KINDS)}"
+        )
     return chosen
 
 
@@ -65,13 +74,10 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _constraints(path: Path) -> tuple[JsonObject, str]:
-    data = path.read_bytes()
-    document = json.loads(data)
-    check_json_value(document)
-    if not isinstance(document, dict):
-        raise GenerationError(f"{path} holds no JSON object")
-    return document, sha256_bytes(data)
+def _demo_constraints(path: Path) -> tuple[JsonObject, str]:
+    """The demo profile's recorded constraints, validated by evals.world.demo (SPEC 9, D5)."""
+    recorded = demo.read_constraints(path)
+    return recorded.document, recorded.sha256
 
 
 def generate(
@@ -85,17 +91,22 @@ def generate(
         print("refused: the demo profile needs --constraints, and no other profile takes it", file=sys.stderr)
         return 2
     try:
-        document, digest = _constraints(constraints) if constraints is not None else (None, None)
+        document, digest = _demo_constraints(constraints) if constraints is not None else (None, None)
         generated = build_world(profile, seed, constraints=document, classes=classes)
         emitted = emit_world(generated, out, constraints_sha256=digest)
-    except (GenerationError, PlanError, OSError, ValueError) as error:
-        print(f"the world cannot be generated: {error}", file=sys.stderr)
+    except (GenerationError, PlanError, WorldDrawError, OSError, ValueError) as error:
+        print(f"the world cannot be generated: {_one_line(error)}", file=sys.stderr)
         return 1
     print(
-        f"wrote the {profile} world of seed {seed}: {len(generated.tasks)} tasks, {len(generated.sequences)} "
-        f"sequences, manifest sha256 {emitted.manifest_sha256}"
+        f"wrote the {profile} world of seed {seed} (build attempt {generated.attempt}): {len(generated.tasks)} "
+        f"tasks, {len(generated.sequences)} sequences, manifest sha256 {emitted.manifest_sha256}"
     )
     return 0
+
+
+def _one_line(error: BaseException) -> str:
+    """An error's message on one line: every run of white space, line breaks included, as one space."""
+    return " ".join(str(error).split()) or type(error).__name__
 
 
 def main(argv: Sequence[str] | None = None) -> int:

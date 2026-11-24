@@ -533,7 +533,8 @@ class SampleGoldTests(unittest.TestCase):
         self.assertEqual(invoice["remarks"], "")
         self.assertNotIn("cover_note", invoice)
         for line in invoice["lines"]:
-            self.assertIn("delivery_note_number", line)
+            self.assertEqual(line["delivery_note_numbers"], [])
+            self.assertNotIn("delivery_note_number", line)
 
 
 class BuilderTests(unittest.TestCase):
