@@ -347,13 +347,15 @@ class CaseState(TypedDict, total=False):
     """The state of one case in the graph. Every key is optional because nodes return partial updates.
 
     Its collections are lists, not tuples: a checkpoint stores a top-level tuple as a list, and the
-    state must come back from a checkpoint equal to what went in (check T-SAFE-02). Inside the
-    closed records, tuples survive, because each record is validated again when it is loaded.
+    state must come back from a checkpoint equal to what went in (check T-SAFE-02). A top-level
+    value of a str subclass would come back as a plain str, so the state holds LedgerCode and
+    CodeText only inside closed records, where the round-trip test shows them surviving; requester
+    is the signed-in user name, set by code from the session.
     """
 
     case_id: UUID
     run_id: str
-    requester: LedgerCode
+    requester: str
     facts: InvoiceFacts
     held_for_packet: list[UntrustedText]
     memory_refs: list[UUID]
@@ -373,11 +375,10 @@ class CaseState(TypedDict, total=False):
 
 CASE_STATE_ADAPTER: TypeAdapter[CaseState] = TypeAdapter(CaseState)
 
-# The record classes a checkpoint may hold; the checkpoint serializer admits these and nothing else
-# besides the serializer's own safe types (desk.checkpoint).
+# The record and enumeration classes a checkpoint may hold; the checkpoint serializer admits these and
+# nothing else besides its own safe types (desk.checkpoint). LedgerCode and CodeText are str
+# subclasses, which a checkpoint stores as plain text; inside a record they are validated again.
 CHECKPOINT_TYPES: tuple[type, ...] = (
-    LedgerCode,
-    CodeText,
     LedgerRef,
     InvoiceLine,
     InvoiceFacts,

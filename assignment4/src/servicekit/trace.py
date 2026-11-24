@@ -17,6 +17,8 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
+from pydantic import ValidationError
+
 from .redaction import Redactor
 from .trace_schema import TRACE_EVENT_ADAPTER, ServiceName, TraceEvent
 
@@ -71,11 +73,15 @@ class TraceWriter:
             **fields,
             "kind": kind,
         }
-        plain = TRACE_EVENT_ADAPTER.dump_python(TRACE_EVENT_ADAPTER.validate_python(raw), mode="json")
+        # Dumped in Python mode, so numbers, times and ids stay typed and only text is redacted.
+        plain = TRACE_EVENT_ADAPTER.dump_python(TRACE_EVENT_ADAPTER.validate_python(raw), mode="python")
         redacted = {
             key: value if key in IDENTITY_FIELDS else self._redactor.redact(value) for key, value in plain.items()
         }
-        event = TRACE_EVENT_ADAPTER.validate_python(redacted)
+        try:
+            event = TRACE_EVENT_ADAPTER.validate_python(redacted)
+        except ValidationError:
+            raise TraceUnavailableError("the redacted event no longer fits the trace schema") from None
         if self._sink is None:
             raise TraceUnavailableError("no trace sink is configured")
         try:

@@ -172,17 +172,45 @@ class ProviderReply:
 
 
 class ProviderFailureError(Exception):
-    def __init__(self, outcome: ModelCallOutcome, detail: str, *, retryable: bool) -> None:
+    """A failed attempt; a reply that arrived but cannot be used carries its billed tokens and model id."""
+
+    def __init__(
+        self,
+        outcome: ModelCallOutcome,
+        detail: str,
+        *,
+        retryable: bool,
+        input_tokens: int = 0,
+        output_tokens: int = 0,
+        model_reported: str | None = None,
+    ) -> None:
         super().__init__(detail)
         self.outcome = outcome
         self.detail = detail
         self.retryable = retryable
+        self.input_tokens = input_tokens
+        self.output_tokens = output_tokens
+        self.model_reported = model_reported
 
 
 class ProviderAdapter(Protocol):
     provider: str
 
     def send(self, route: Route, request: ModelRequest) -> ProviderReply: ...
+
+
+def _billed(
+    outcome: ModelCallOutcome, detail: str, input_tokens: int, output_tokens: int, model_reported: str | None
+) -> ProviderFailureError:
+    """A reply that arrived and was billed but cannot be used; its tokens are metered (check T-EVAL-06)."""
+    return ProviderFailureError(
+        outcome,
+        detail,
+        retryable=False,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        model_reported=model_reported,
+    )
 
 
 def _status_failure(status: int, detail: str) -> ProviderFailureError:
@@ -260,9 +288,21 @@ class ClaudeAdapter:
             stop=message.stop_reason,
         )
         if message.stop_reason == "refusal":
-            raise ProviderFailureError(ModelCallOutcome.REFUSED, "the model refused", retryable=False)
+            raise _billed(
+                ModelCallOutcome.REFUSED,
+                "the model refused",
+                reply.input_tokens,
+                reply.output_tokens,
+                reply.model_reported,
+            )
         if message.stop_reason == "max_tokens":
-            raise ProviderFailureError(ModelCallOutcome.CUT_AT_BOUND, "cut at max_tokens", retryable=False)
+            raise _billed(
+                ModelCallOutcome.CUT_AT_BOUND,
+                "cut at max_tokens",
+                reply.input_tokens,
+                reply.output_tokens,
+                reply.model_reported,
+            )
         return reply
 
 
@@ -312,18 +352,44 @@ class GeminiAdapter:
             outcome = ModelCallOutcome.TIMEOUT if timed_out else ModelCallOutcome.UNREACHABLE
             raise ProviderFailureError(outcome, type(error).__name__, retryable=True) from None
         usage = response.usage_metadata
+        model_reported = (response.model_version or "").removeprefix("models/") or None
+        input_tokens = int(getattr(usage, "prompt_token_count", 0) or 0)
+        output_tokens = int(getattr(usage, "candidates_token_count", 0) or 0) + int(
+            getattr(usage, "thoughts_token_count", 0) or 0
+        )
+        feedback = getattr(response, "prompt_feedback", None)
+        if feedback is not None and getattr(feedback, "block_reason", None):
+            raise _billed(
+                ModelCallOutcome.REFUSED, "the prompt was blocked", input_tokens, output_tokens, model_reported
+            )
+        candidates = response.candidates or []
+        finish = str(getattr(candidates[0], "finish_reason", "") or "") if candidates else ""
+        finish = finish.rsplit(".", 1)[-1]
+        if finish == "MAX_TOKENS":
+            raise _billed(
+                ModelCallOutcome.CUT_AT_BOUND, "cut at the output bound", input_tokens, output_tokens, model_reported
+            )
+        if finish in GEMINI_REFUSALS:
+            raise _billed(
+                ModelCallOutcome.REFUSED, f"finished with {finish}", input_tokens, output_tokens, model_reported
+            )
         calls = tuple(
             ToolCallRequest(call.name or "", dict(call.args or {})) for call in (response.function_calls or [])
         )
         return ProviderReply(
-            model_reported=(response.model_version or "").removeprefix("models/") or None,
+            model_reported=model_reported,
             text=response.text if not calls else None,
             tool_calls=calls,
-            input_tokens=int(getattr(usage, "prompt_token_count", 0) or 0),
-            output_tokens=int(getattr(usage, "candidates_token_count", 0) or 0)
-            + int(getattr(usage, "thoughts_token_count", 0) or 0),
-            stop=None,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            stop=finish or None,
         )
+
+
+# Gemini finish reasons that end a reply without a usable answer.
+GEMINI_REFUSALS = frozenset(
+    {"SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "IMAGE_SAFETY", "MALFORMED_FUNCTION_CALL"}
+)
 
 
 ADAPTER_CLASSES: dict[str, Callable[[Secret], ProviderAdapter]] = {
@@ -432,9 +498,9 @@ class ModelFactory:
                         run_id,
                         attempt,
                         failure.outcome,
-                        None,
-                        0,
-                        0,
+                        failure.model_reported,
+                        failure.input_tokens,
+                        failure.output_tokens,
                         latency,
                         None,
                         failure.detail,

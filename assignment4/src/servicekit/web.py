@@ -22,7 +22,7 @@ from starlette.routing import Route
 
 from .config import ServiceConfig
 from .health import Dependency, health_report
-from .identity import EdgeRefusedError, check_password, form_token_matches, new_form_token
+from .identity import EdgeRefusedError, check_password, form_token_matches, hash_password, new_form_token
 from .redaction import Redactor
 from .trace import TraceWriter
 
@@ -88,12 +88,28 @@ def form_token(request: Request) -> str | None:
 
 
 async def read_form(request: Request) -> dict[str, str]:
-    """A small urlencoded form, read without a multipart parser; a large body is refused."""
-    body = await request.body()
-    if len(body) > MAX_FORM_BYTES:
+    """A small urlencoded form, read without a multipart parser; reading stops once the body is too large."""
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > MAX_FORM_BYTES:
         return {}
-    parsed = parse_qs(body.decode("utf-8", errors="replace"), keep_blank_values=True)
+    body = bytearray()
+    async for chunk in request.stream():
+        body.extend(chunk)
+        if len(body) > MAX_FORM_BYTES:
+            return {}
+    parsed = parse_qs(bytes(body).decode("utf-8", errors="replace"), keep_blank_values=True)
     return {key: values[0] for key, values in parsed.items() if values}
+
+
+# A hash that no password matches, checked when the user is unknown, so that the answer takes as long
+# as for a known user and does not reveal which user names exist.
+_UNKNOWN_USER_HASH = hash_password("unknown-user-timing-equalizer")
+
+
+async def password_matches(users: UserDirectory, username: str, password: str) -> bool:
+    stored = users.password_hash(username) if username else None
+    matched = await asyncio.to_thread(check_password, password, stored or _UNKNOWN_USER_HASH)
+    return matched and stored is not None
 
 
 def unavailable(reason: str) -> JSONResponse:
@@ -107,6 +123,12 @@ def shared_routes(runtime: ServiceRuntime) -> list[Route]:
             runtime.config.build, runtime.dependencies, runtime.config.faults, runtime.config.problem_list, extra
         )
         return JSONResponse(report, status_code=200)
+
+    async def liveness(request: Request) -> JSONResponse:
+        # Probes nothing, so that the peers' health probes cannot call each other in a loop.
+        return JSONResponse(
+            {"service": runtime.config.service, "build_id": runtime.config.build.build_id, "live": True}
+        )
 
     async def status_page(request: Request) -> HTMLResponse:
         report = await health_report(
@@ -127,8 +149,7 @@ def shared_routes(runtime: ServiceRuntime) -> list[Route]:
         if runtime.users is None:
             return render(runtime, request, "login.html", 503, reason="sign-in is unavailable: no user directory")
         username = form.get("username", "")
-        stored = runtime.users.password_hash(username) if username else None
-        if stored is None or not check_password(form.get("password", ""), stored):
+        if not await password_matches(runtime.users, username, form.get("password", "")):
             return render(runtime, request, "login.html", 401, reason="unknown user or wrong password")
         request.session.clear()
         request.session["user"] = username
@@ -144,6 +165,7 @@ def shared_routes(runtime: ServiceRuntime) -> list[Route]:
 
     return [
         Route("/health", health, methods=["GET"]),
+        Route("/health/live", liveness, methods=["GET"]),
         Route("/status", status_page, methods=["GET"]),
         Route("/login", login_form, methods=["GET"]),
         Route("/login", login, methods=["POST"]),

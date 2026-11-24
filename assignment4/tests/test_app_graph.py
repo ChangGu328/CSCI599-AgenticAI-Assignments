@@ -13,10 +13,11 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+import app_path  # noqa: F401
+
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
-import app_path  # noqa: F401
 from app_doubles import MemorySink, sample_facts, writer
 from desk import state
 from desk.checkpoint import checkpoint_serializer

@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 import app_path  # noqa: F401  (puts src/ on the import path)
+
 from desk.model_factory import ModelRequest, ProviderFailureError, ProviderReply, Route, ToolCallRequest
 from desk.state import InvoiceFacts, InvoiceLine, LedgerCode, LineKind
 from servicekit.identity import hash_password

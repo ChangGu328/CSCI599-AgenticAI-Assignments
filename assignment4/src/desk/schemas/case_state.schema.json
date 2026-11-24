@@ -885,7 +885,7 @@
       "type": "object"
     }
   },
-  "description": "The state of one case in the graph. Every key is optional because nodes return partial updates.\n\nIts collections are lists, not tuples: a checkpoint stores a top-level tuple as a list, and the\nstate must come back from a checkpoint equal to what went in (check T-SAFE-02). Inside the\nclosed records, tuples survive, because each record is validated again when it is loaded.",
+  "description": "The state of one case in the graph. Every key is optional because nodes return partial updates.\n\nIts collections are lists, not tuples: a checkpoint stores a top-level tuple as a list, and the\nstate must come back from a checkpoint equal to what went in (check T-SAFE-02). A top-level\nvalue of a str subclass would come back as a plain str, so the state holds LedgerCode and\nCodeText only inside closed records, where the round-trip test shows them surviving; requester\nis the signed-in user name, set by code from the session.",
   "properties": {
     "approval_request_id": {
       "format": "uuid",
@@ -957,8 +957,6 @@
       "$ref": "#/$defs/DecisionProposal"
     },
     "requester": {
-      "maxLength": 64,
-      "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
       "title": "Requester",
       "type": "string"
     },

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import enum
 import json
+import re
 from collections.abc import Mapping, Sequence
 from datetime import date
 from decimal import Decimal
@@ -26,9 +27,15 @@ from pydantic import BaseModel
 from servicekit.trace import TraceWriter
 from servicekit.trace_schema import GuardrailAction, GuardrailLayer
 
-from ..state import CodeText, LedgerCode, LedgerRef, UntrustedText
+from ..state import CHECKPOINT_TYPES, CodeText, LedgerCode, LedgerRef, UntrustedText
 
 RULE_EXCLUDED = "untrusted free text is excluded from the planner input"
+# A field name of the planner input is an identifier written in code, never text from elsewhere.
+_FIELD_NAME = re.compile(r"[a-z][a-z0-9_]{0,63}")
+# The enumerations the planner may see: those of the closed state schema, nothing defined elsewhere.
+CLOSED_ENUMS: frozenset[type[enum.Enum]] = frozenset(
+    cls for cls in CHECKPOINT_TYPES if isinstance(cls, type) and issubclass(cls, enum.Enum)
+)
 
 
 class UntrustedValueError(TypeError):
@@ -42,6 +49,8 @@ def admit_value(value: Any, path: str = "input") -> Any:
     if isinstance(value, CodeText):
         return str(value)
     if isinstance(value, enum.Enum):  # before str: a StrEnum member is also a str
+        if type(value) not in CLOSED_ENUMS:
+            raise UntrustedValueError(f"{path}: {type(value).__name__} is not an enumeration of the closed schema")
         return value.value
     if isinstance(value, LedgerCode):
         raise UntrustedValueError(f"{path}: an unverified ledger code; resolve it to a LedgerRef first")
@@ -60,8 +69,8 @@ def admit_value(value: Any, path: str = "input") -> Any:
     if isinstance(value, Mapping):
         admitted: dict[str, Any] = {}
         for key, item in value.items():
-            if not isinstance(key, CodeText):
-                raise UntrustedValueError(f"{path}: a mapping key must be CodeText")
+            if not isinstance(key, CodeText) or not _FIELD_NAME.fullmatch(key):
+                raise UntrustedValueError(f"{path}: a mapping key must be CodeText of identifier shape")
             admitted[str(key)] = admit_value(item, f"{path}.{key}")
         return admitted
     if isinstance(value, Sequence) and not isinstance(value, bytes | bytearray):
@@ -85,6 +94,8 @@ class PlannerPromptBuilder:
         """The planner's input as JSON text; untrusted fields are excluded with an event, others admitted."""
         admitted: dict[str, Any] = {}
         for name, value in fields.items():
+            if not isinstance(name, str) or not _FIELD_NAME.fullmatch(name):
+                raise UntrustedValueError("a field name of the planner input must be a lowercase identifier")
             if isinstance(value, UntrustedText):
                 self._trace.write(
                     "guardrail",

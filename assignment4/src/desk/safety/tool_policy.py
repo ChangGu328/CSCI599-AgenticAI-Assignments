@@ -3,17 +3,21 @@
 The agent's tools are typed ledger operations only, registered by name with a closed argument model
 whose fields carry their ranges. Everything else is denied by default:
 
+- only a name of the closed list AGENT_TOOL_NAMES can be registered, and no name that holds a word
+  of paying or of bank details; no tool sends a message to a vendor (ADR 0017, item 5);
+- an argument model must forbid unknown fields and validate strictly (no "5" for 5);
 - a tool that is not registered is denied;
 - arguments that fail the tool's model (an unknown field, a wrong type, a value out of range) are
   denied, and the handler is not called;
-- no tool may pay or change bank details: the registry refuses such a tool when it is registered;
-- per-case budgets of steps, tool calls, model tokens and time stop a case that would exceed them.
+- per-case budgets of steps, tool calls, model tokens and time stop a case that would exceed them;
+- nothing runs while the trace cannot be written.
 
-Every request, allowed or denied, writes a tool-call event with its arguments and result.
+Every request, allowed, denied or failed, writes a tool-call event with its arguments and result.
 """
 
 from __future__ import annotations
 
+import json
 import re
 import time
 from collections.abc import Callable, Mapping
@@ -24,12 +28,42 @@ from uuid import UUID
 from pydantic import BaseModel, ValidationError
 
 from servicekit.settings import Limit, Problems
-from servicekit.trace import TraceWriter
+from servicekit.trace import TraceUnavailableError, TraceWriter
 
 _TOOL_NAME = re.compile(r"[a-z][a-z0-9_]{2,47}")
-# Words that mark a capability no agent tool may have.
-FORBIDDEN_CAPABILITIES = ("pay", "payment", "bank", "transfer", "refund", "remit")
-ALLOWED_CATEGORIES = frozenset({"ledger_read", "ledger_compute", "retrieval", "vendor_contact"})
+# The closed list of agent tools: the ledger reads of the planner's vocabulary and the retrieval actions
+# of plan Section 4.3. Opening a vendor dispute is a plan step that code runs, never a model tool.
+AGENT_TOOL_NAMES = frozenset(
+    {
+        "load_purchase_order",
+        "find_purchase_order",
+        "load_receipts",
+        "compute_payable",
+        "search_documents",
+        "open_section",
+        "list_amendments",
+        "stop_retrieval",
+    }
+)
+# Parts of a name that mark a capability no agent tool may have; checked as substrings, a second layer
+# behind the closed list.
+FORBIDDEN_CAPABILITIES = (
+    "payment",
+    "payout",
+    "pay_",
+    "bank",
+    "transfer",
+    "refund",
+    "remit",
+    "wire",
+    "fund",
+    "disburse",
+    "send",
+)
+ALLOWED_CATEGORIES = frozenset({"ledger_read", "ledger_compute", "retrieval"})
+
+
+DENIED_UNREGISTERED = "tool is not registered"
 
 
 class ToolDeniedError(Exception):
@@ -60,11 +94,15 @@ class ToolRegistry:
     def register(self, spec: ToolSpec) -> None:
         if not _TOOL_NAME.fullmatch(spec.name):
             raise ToolRegistrationError(f"tool name {spec.name!r} has the wrong shape")
-        words = set(spec.name.split("_"))
-        if words & set(FORBIDDEN_CAPABILITIES):
-            raise ToolRegistrationError(f"no agent tool may pay or change bank details: {spec.name}")
+        if any(part in spec.name for part in FORBIDDEN_CAPABILITIES):
+            raise ToolRegistrationError(f"no agent tool may pay, move money or change bank details: {spec.name}")
+        if spec.name not in AGENT_TOOL_NAMES:
+            raise ToolRegistrationError(f"{spec.name} is not on the closed list of agent tools")
         if spec.category not in ALLOWED_CATEGORIES:
             raise ToolRegistrationError(f"tool category {spec.category!r} is not allowed")
+        config = spec.arguments.model_config
+        if config.get("extra") != "forbid" or config.get("strict") is not True:
+            raise ToolRegistrationError(f"the argument model of {spec.name} must forbid extra fields and be strict")
         if spec.name in self._tools:
             raise ToolRegistrationError(f"tool {spec.name} is registered twice")
         self._tools[spec.name] = spec
@@ -154,18 +192,29 @@ class ToolPolicy:
                 denial_reason=reason,
             )
 
+        if not self._trace.available:
+            raise TraceUnavailableError("no tool runs while the trace cannot be written")
         spec = self._registry.get(name)
         if spec is None:
-            record(False, None, "tool is not registered")
-            raise ToolDeniedError("tool is not registered")
+            record(False, None, DENIED_UNREGISTERED)
+            raise ToolDeniedError(DENIED_UNREGISTERED)
         try:
-            arguments = spec.arguments.model_validate(dict(raw_arguments))
-        except ValidationError as error:
-            reason = f"arguments refused: {len(error.errors())} problem(s)"
+            arguments = spec.arguments.model_validate_json(json.dumps(dict(raw_arguments)))
+        except (ValidationError, TypeError, ValueError) as error:
+            count = len(error.errors()) if isinstance(error, ValidationError) else 1
+            reason = f"arguments refused: {count} problem(s)"
             record(False, None, reason)
             raise ToolDeniedError(reason) from None
-        meter.check()
+        try:
+            meter.check()
+        except BudgetExhaustedError as exhausted:
+            record(False, None, str(exhausted))
+            raise
         meter.tool_calls += 1
-        result = spec.handler(arguments)
+        try:
+            result = spec.handler(arguments)
+        except Exception as error:
+            record(True, {"error": type(error).__name__}, "the handler failed")
+            raise
         record(True, result.model_dump(mode="json"), None)
         return result

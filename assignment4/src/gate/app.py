@@ -18,6 +18,7 @@ from starlette.routing import Route
 from servicekit.config import (
     ServiceConfig,
     database_dependency,
+    edges_configured,
     load_config,
     peer_dependency,
     secret_dependency,
@@ -61,20 +62,12 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
     )
     redactor = Redactor(config.secrets)
     trace = TraceWriter(ports.trace_sink, redactor, service=ServiceName.GATE, build_id=config.build.build_id)
-    edge_ok = (
-        bool(config.verifiers)
-        and config.credentials is not None
-        and not any(
-            "A4_EDGE_SECRET" in p or "A4_ALLOWED_CALLERS" in p or "A4_SELF_URL" in p or "A4_IDENTITY_MODE" in p
-            for p in config.problem_list
-        )
-    )
     dependencies = (
         database_dependency(config.database),
         peer_dependency("desk", config.peer_url),
         static_dependency("trace", OK if trace.available else degraded(f"no trace store; {WAITS_FOR_M2}")),
         secret_dependency("secret:session", config.session_secret is not None, "absent or malformed"),
-        secret_dependency("secret:edge", edge_ok, "absent or malformed"),
+        secret_dependency("secret:edge", edges_configured(config, outbound=True), "absent or malformed"),
         secret_dependency("secret:database", config.database is not None, "absent or malformed"),
     )
     runtime = ServiceRuntime(

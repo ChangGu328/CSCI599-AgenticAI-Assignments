@@ -3,8 +3,8 @@
 PostgreSQL is the only system of record (ADR 0007): the graph is compiled with the PostgreSQL
 checkpointer and never with an in-memory one (check T-DEP-08). The serializer deserializes only the
 serializer's own safe types and the closed record classes of desk.state (CHECKPOINT_TYPES), so a
-checkpoint cannot bring back an object of any other class, and the closed types survive a round
-trip with their types (check T-SAFE-02).
+checkpoint cannot bring back an object of any other class (it comes back as plain data), and the
+closed types survive a round trip with their types (check T-SAFE-02, round-trip test).
 """
 
 from __future__ import annotations

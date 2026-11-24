@@ -1292,8 +1292,24 @@ class RealTreeTests(unittest.TestCase):
         finally:
             sys.path[:] = saved
         self.assertEqual(loader.errors, [])
+        skipped = [test.id() for test in _flatten(suite) if test.id().startswith("unittest.loader.ModuleSkipped.")]
+        if skipped:
+            # A module that raises SkipTest at import (the application tests on an interpreter without the
+            # locked packages) counts as one skipped test here, so the counts can be compared only where
+            # every module imports; the locked environment runs this comparison in full.
+            self.skipTest(f"{len(skipped)} test module(s) skipped at import on this interpreter")
         document, _ = check_map.build_map([tests], ASSIGNMENT_ROOT / "planning" / "TEST_PLAN.md")
         self.assertEqual(cast(dict[str, Any], document["roots"])["tests"]["test_count"], suite.countTestCases())
+
+
+def _flatten(suite: unittest.TestSuite) -> list[unittest.TestCase]:
+    tests: list[unittest.TestCase] = []
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            tests.extend(_flatten(item))
+        else:
+            tests.append(item)
+    return tests
 
 
 if __name__ == "__main__":

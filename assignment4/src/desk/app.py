@@ -9,6 +9,7 @@ health endpoint reports each as degraded until it is configured.
 
 from __future__ import annotations
 
+import asyncio
 import os
 import uuid
 from collections.abc import Mapping, Sequence
@@ -26,6 +27,7 @@ from starlette.routing import Route
 from servicekit.config import (
     ServiceConfig,
     database_dependency,
+    edges_configured,
     load_config,
     peer_dependency,
     secret_dependency,
@@ -55,6 +57,8 @@ DEPENDENCIES = frozenset(
     {"database", "model_provider", "gate", "trace", "secret:session", "secret:edge", "secret:database"}
 )
 WAITS_FOR_M2 = "waits for the ledger schema of M2"
+# Room for the multipart boundaries and headers around the file itself.
+MULTIPART_OVERHEAD = 16_384
 
 
 @dataclass
@@ -103,7 +107,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
         peer_dependency("gate", config.peer_url),
         static_dependency("trace", OK if trace.available else degraded(f"no trace store; {WAITS_FOR_M2}")),
         secret_dependency("secret:session", config.session_secret is not None, "absent or malformed"),
-        secret_dependency("secret:edge", bool(config.verifiers) and not _edge_problems(config), "absent or malformed"),
+        secret_dependency("secret:edge", edges_configured(config, outbound=False), "absent or malformed"),
         secret_dependency("secret:database", config.database is not None, "absent or malformed"),
     )
     runtime = ServiceRuntime(
@@ -118,21 +122,31 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
     async def queue(request: Request) -> HTMLResponse:
         return render(runtime, request, "queue.html", cases=[], reason=f"The case store {WAITS_FOR_M2}.")
 
-    def case_columns(case_id: uuid.UUID) -> dict[str, Any] | None:
+    async def case_columns(case_id: uuid.UUID) -> dict[str, Any] | None:
+        """The panel's columns, or None when the trace store is absent or failing (the caller answers 503)."""
         if ports.trace_reader is None:
             return None
-        events: Sequence[Any] = ports.trace_reader.events_for(case_id)
+        try:
+            events: Sequence[Any] = await asyncio.to_thread(ports.trace_reader.events_for, case_id)
+        except Exception:
+            return None
         return panel_columns(events)
 
     async def case_page(request: Request) -> HTMLResponse | JSONResponse:
         case_id = _case_id(request)
         if case_id is None:
             return JSONResponse({"error": "not found"}, status_code=404)
-        columns = case_columns(case_id)
+        columns = await case_columns(case_id)
         if columns is None:
             empty = panel_columns([])
             return render(
-                runtime, request, "case.html", 503, case_id=case_id, reason=f"The trace store {WAITS_FOR_M2}.", **empty
+                runtime,
+                request,
+                "case.html",
+                503,
+                case_id=case_id,
+                reason=f"The trace store is unavailable or {WAITS_FOR_M2}.",
+                **empty,
             )
         return render(runtime, request, "case.html", case_id=case_id, reason=None, **columns)
 
@@ -140,17 +154,27 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
         case_id = _case_id(request)
         if case_id is None:
             return JSONResponse({"error": "not found"}, status_code=404)
-        columns = case_columns(case_id)
-        return unavailable(f"the trace store {WAITS_FOR_M2}") if columns is None else JSONResponse(columns)
+        columns = await case_columns(case_id)
+        return (
+            unavailable(f"the trace store is unavailable or {WAITS_FOR_M2}")
+            if columns is None
+            else JSONResponse(columns)
+        )
 
     async def intake(request: Request) -> JSONResponse:
+        # The size is refused from the declared length before any of the body is read.
+        declared = request.headers.get("content-length", "")
+        if not declared.isdigit():
+            return JSONResponse({"error": "refused", "reason": "the upload must declare its length"}, status_code=411)
+        if int(declared) > limits.max_bytes + MULTIPART_OVERHEAD:
+            return JSONResponse({"error": "refused", "reason": "the upload is too large"}, status_code=413)
         form = await request.form(max_files=1, max_fields=4)
         upload = form.get("invoice")
         if upload is None or isinstance(upload, str):
             return JSONResponse({"error": "refused", "reason": "no invoice file"}, status_code=400)
         data = await upload.read(limits.max_bytes + 1)
         try:
-            pages = validate_upload(data, limits)
+            pages = await asyncio.to_thread(validate_upload, data, limits)
         except UploadRefusedError as refusal:
             return JSONResponse({"error": "refused", "reason": str(refusal)}, status_code=422)
         return unavailable(f"the upload passed its limits ({pages} pages); parsing and the case store {WAITS_FOR_M2}")
@@ -187,16 +211,6 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
     app.state.runtime = runtime
     app.state.model_factory = factory
     return app
-
-
-def _edge_problems(config: ServiceConfig) -> bool:
-    return any(
-        "A4_EDGE_SECRET" in problem
-        or "A4_ALLOWED_CALLERS" in problem
-        or "A4_SELF_URL" in problem
-        or "A4_IDENTITY_MODE" in problem
-        for problem in config.problem_list
-    )
 
 
 def _case_id(request: Request) -> uuid.UUID | None:

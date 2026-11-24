@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from typing import Any
 
 from .buildinfo import BuildInfo
 from .faults import FaultPlan
@@ -27,6 +28,9 @@ from .settings import Limit, Problems, Secret, read_secret
 
 SESSION_SECRET_MIN_LENGTH = 32
 EDGE_SECRET_MIN_LENGTH = 32
+# The redactor searches for registered secrets of eight characters or more; database passwords are
+# generated far longer, and a shorter one is refused as malformed.
+DB_PASSWORD_MIN_LENGTH = 12
 DB_PORT = Limit("A4_DB_PORT", 5432, 1, 65535)
 
 
@@ -47,7 +51,7 @@ class DatabaseSettings:
 
 def database_from_env(env: Mapping[str, str], problems: Problems) -> DatabaseSettings | None:
     user = env.get("A4_DB_USER", "").strip()
-    password = read_secret(env, "A4_DB_PASSWORD", problems)
+    password = read_secret(env, "A4_DB_PASSWORD", problems, min_length=DB_PASSWORD_MIN_LENGTH)
     if not user:
         problems.add("A4_DB_USER is absent")
     if not user or password is None:
@@ -119,13 +123,15 @@ def load_config(
         if secret is not None:
             config.secrets.append(secret)
     if mode == "google":
-        allowed = frozenset(item.strip() for item in env.get("A4_ALLOWED_CALLERS", "").split(",") if item.strip())
         audience = env.get("A4_SELF_URL", "").strip().rstrip("/") or None
-        if not allowed:
-            problems.add("A4_ALLOWED_CALLERS is absent; every internal call is refused")
         if audience is None:
             problems.add("A4_SELF_URL is absent; every internal call is refused")
         for edge in inbound_edges:
+            # Each edge has its own allowed callers: the scheduler's account opens the tick, never the resume.
+            variable = f"A4_ALLOWED_CALLERS_{edge.upper()}"
+            allowed = frozenset(item.strip() for item in env.get(variable, "").split(",") if item.strip())
+            if not allowed:
+                problems.add(f"{variable} is absent; every call on the {edge} edge is refused")
             config.verifiers[edge] = GoogleIdentityVerifier(audience, allowed)
         if outbound:
             config.credentials = GoogleIdentityCredentials()
@@ -141,6 +147,16 @@ def load_config(
             if secret is not None:
                 config.secrets.append(secret)
     return config
+
+
+EDGE_VARIABLES = ("A4_EDGE_SECRET", "A4_ALLOWED_CALLERS", "A4_SELF_URL", "A4_IDENTITY_MODE")
+
+
+def edges_configured(config: ServiceConfig, *, outbound: bool) -> bool:
+    """Whether every internal edge of the service has its credential configuration."""
+    if not config.verifiers or (outbound and config.credentials is None):
+        return False
+    return not any(variable in problem for problem in config.problem_list for variable in EDGE_VARIABLES)
 
 
 def static_dependency(name: str, status: DependencyStatus) -> Dependency:
@@ -173,16 +189,17 @@ def database_dependency(settings: DatabaseSettings | None) -> Dependency:
     return Dependency(name="database", probe=probe, network=True)
 
 
-def peer_dependency(name: str, url: str | None) -> Dependency:
-    """Reads the peer's health endpoint; any HTTP answer below 500 means the peer is up."""
+def peer_dependency(name: str, url: str | None, transport: Any = None) -> Dependency:
+    """Reads the peer's liveness endpoint, which probes nothing (a probe of the peer's full health endpoint
+    would call back into this service's health endpoint without end); an answer below 500 means up."""
 
     async def probe() -> DependencyStatus:
         import httpx
 
         if url is None:
             return degraded("not configured")
-        async with httpx.AsyncClient(timeout=1.5) as client:
-            answer = await client.get(f"{url}/health")
+        async with httpx.AsyncClient(timeout=1.5, transport=transport) as client:
+            answer = await client.get(f"{url}/health/live")
         return OK if answer.status_code < 500 else degraded(f"answered HTTP {answer.status_code}")
 
     return Dependency(name=name, probe=probe, network=True)

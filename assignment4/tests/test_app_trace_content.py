@@ -1,6 +1,6 @@
 """The append-only trace holds what the agent saw and did, redacted, never metadata alone.
 
-Check T-ADV-20 is an integration test on Docker Compose with a model double; these tests implement
+The check T-ADV-20 is an integration test on Docker Compose with a model double; these tests implement
 its offline parts on the trace writer and the model factory (ADR 0040, item 5).
 
 Checks: T-ADV-20
@@ -11,9 +11,10 @@ from __future__ import annotations
 import unittest
 import uuid
 
+import app_path  # noqa: F401
+
 from pydantic import ValidationError
 
-import app_path  # noqa: F401
 from app_doubles import SENTINEL_SECRET, MemorySink, StubProvider, writer
 from desk.model_factory import ModelFactory, ModelRequest, load_routes
 from servicekit.redaction import Redactor

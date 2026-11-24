@@ -15,12 +15,14 @@ import unittest
 from pathlib import Path
 from typing import Any
 
+import app_path
+
 from starlette.testclient import TestClient
 
-import app_path
 from app_clients import desk_client, gate_client, healthy_network, sign_in
 from app_doubles import EDGE_SECRET_RESUME, EDGE_SECRET_TICK, FIXTURE_PASSWORD, FakeUsers, service_env
 from desk import app as desk_app
+from gate import app as gate_app
 from servicekit.identity import EDGE_TOKEN_HEADER, EdgeRefusedError, GoogleIdentityVerifier
 
 DESK_DEPENDENCIES: tuple[str, ...] = (
@@ -251,6 +253,105 @@ class TickTest(unittest.TestCase):
                 answer = client.post("/internal/tick", headers={EDGE_TOKEN_HEADER: EDGE_SECRET_TICK})
                 self.assertEqual(answer.status_code, 200)
                 self.assertIsInstance(answer.json()["items"], list)
+
+
+class PeerProbeTest(unittest.TestCase):
+    """The peer probe reads the peer's liveness endpoint, which probes nothing, so two services that
+    probe each other cannot call each other in a loop.
+
+    Checks: T-GATE-36
+    """
+
+    def test_desk_probes_gate_liveness_without_reaching_gate_dependencies(self) -> None:
+        import asyncio
+
+        import httpx
+
+        from servicekit.config import peer_dependency
+        from servicekit.faults import FaultPlan
+        from servicekit.health import run_probe
+
+        gate = gate_app.create_app(service_env(A4_DB_USER="gate_rw", A4_FAULTS="database=hang,desk=hang"))
+        transport = httpx.ASGITransport(app=gate)
+        probe = peer_dependency("gate", "http://gate.test", transport=transport)
+        status = asyncio.run(run_probe(probe, FaultPlan()))
+        self.assertEqual(status.state.value, "ok")
+
+
+class GoogleEdgeConfigurationTest(unittest.TestCase):
+    """In google mode each internal edge accepts only its own callers: the scheduler opens the tick, not
+    the resume.
+
+    Checks: T-GATE-40
+    """
+
+    def test_the_scheduler_is_refused_on_the_resume_edge(self) -> None:
+        from servicekit.config import load_config
+        from servicekit.identity import EdgeRefusedError
+
+        env = service_env(
+            A4_IDENTITY_MODE="google",
+            A4_SELF_URL="https://desk.example.test",
+            A4_ALLOWED_CALLERS_RESUME="gate@example.test",
+            A4_ALLOWED_CALLERS_TICK="sched@example.test",
+        )
+        config = load_config(
+            "desk",
+            env,
+            inbound_edges=("resume", "tick"),
+            outbound=False,
+            peer_variable="A4_GATE_URL",
+            known_dependencies=frozenset(),
+        )
+
+        def claims(email: str) -> Any:
+            def verify(token: str, audience: str) -> dict[str, Any]:  # TEST DOUBLE of google-auth
+                return {"iss": "https://accounts.google.com", "email": email, "email_verified": True}
+
+            return verify
+
+        for edge, email, accepted in (
+            ("resume", "gate@example.test", True),
+            ("resume", "sched@example.test", False),
+            ("tick", "sched@example.test", True),
+            ("tick", "gate@example.test", False),
+        ):
+            verifier = config.verifiers[edge]
+            assert isinstance(verifier, GoogleIdentityVerifier)
+            verifier._verify = claims(email)
+            with self.subTest(edge=edge, email=email):
+                if accepted:
+                    self.assertEqual(verifier.verify({"authorization": "Bearer t"}).identity, email)
+                else:
+                    with self.assertRaises(EdgeRefusedError):
+                        verifier.verify({"authorization": "Bearer t"})
+
+
+class RequestLimitsTest(unittest.TestCase):
+    """Bodies are refused by their declared size before they are read, and a failing trace reader answers 503.
+
+    Checks: T-GATE-37
+    """
+
+    def test_intake_needs_a_declared_length_within_the_limit(self) -> None:
+        with healthy_network():
+            client = desk_client(A4_UPLOAD_MAX_BYTES="10000")
+            sign_in(client, "clerk.fixture", FIXTURE_PASSWORD)
+            too_large = client.post("/intake", content=b"x" * 40_000, headers={"content-type": "multipart/form-data"})
+            self.assertEqual(too_large.status_code, 413)
+
+    def test_a_failing_trace_reader_answers_503_with_a_reason(self) -> None:
+        class BrokenReader:  # TEST DOUBLE
+            def events_for(self, case_id: Any) -> Any:
+                raise OSError("trace store down")
+
+        with healthy_network():
+            ports = desk_app.DeskPorts(trace_reader=BrokenReader(), users=FakeUsers())
+            client = TestClient(desk_app.create_app(service_env(), ports))
+            sign_in(client, "clerk.fixture", FIXTURE_PASSWORD)
+            answer = client.get("/cases/00000000-0000-0000-0000-000000000001/trace.json")
+            self.assertEqual(answer.status_code, 503)
+            self.assertIn("reason", answer.json())
 
 
 class ImportBoundaryTest(unittest.TestCase):

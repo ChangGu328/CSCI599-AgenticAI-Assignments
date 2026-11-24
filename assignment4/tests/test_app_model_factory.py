@@ -14,12 +14,16 @@ import unittest
 import uuid
 from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
 
 import app_path
+
 from app_doubles import TEST_BUILD_ID, FailingSink, MemorySink, StubProvider, writer
 from desk import model_factory
 from desk.model_factory import (
     ClaudeAdapter,
+    GeminiAdapter,
     ModelFactory,
     ModelRequest,
     ModelUnavailableError,
@@ -168,6 +172,59 @@ class RoutingTest(unittest.TestCase):
         with self.assertRaises(ModelUnavailableError):
             models.call(request())
         self.assertEqual(models.health.last, {"primary": "rate_limited", "fallback": "rate_limited"})
+
+
+class BilledFailureTest(unittest.TestCase):
+    """A reply that arrives but cannot be used is still metered with its billed tokens.
+
+    Checks: T-EVAL-06
+    """
+
+    def test_a_refusal_is_recorded_with_its_tokens_and_cost(self) -> None:
+        sink = MemorySink()
+        refusal = ProviderFailureError(
+            ModelCallOutcome.REFUSED,
+            "the model refused",
+            retryable=False,
+            input_tokens=900,
+            output_tokens=40,
+            model_reported="claude-haiku-5-5",
+        )
+        with self.assertRaises(ModelUnavailableError):
+            factory(sink, StubProvider(failures=[refusal])).call(request())
+        record = next(e for e in sink.events if isinstance(e, ModelCallEvent))
+        self.assertEqual(
+            (record.outcome, record.input_tokens, record.output_tokens), (ModelCallOutcome.REFUSED, 900, 40)
+        )
+        self.assertEqual(record.cost_usd, Decimal("0.00011"))
+
+    def fake_gemini(self, finish: str) -> Any:
+        """TEST DOUBLE of a google-genai client whose reply ends with the given finish reason."""
+        usage = SimpleNamespace(prompt_token_count=100, candidates_token_count=20, thoughts_token_count=5)
+        response = SimpleNamespace(
+            usage_metadata=usage,
+            model_version="gemini-3.5-flash-lite",
+            prompt_feedback=None,
+            candidates=[SimpleNamespace(finish_reason=finish)],
+            function_calls=None,
+            text='{"ok": true}',
+        )
+        return SimpleNamespace(models=SimpleNamespace(generate_content=lambda **kwargs: response))
+
+    def test_the_gemini_adapter_reads_the_finish_reason(self) -> None:
+        fallback = routes().fallback
+        assert fallback is not None
+        adapter = GeminiAdapter(Secret("fixture-gemini-not-a-key"))
+        adapter._client = self.fake_gemini("STOP")
+        reply = adapter.send(fallback, request())
+        self.assertEqual(
+            (reply.input_tokens, reply.output_tokens, reply.model_reported), (100, 25, "gemini-3.5-flash-lite")
+        )
+        for finish, outcome in (("MAX_TOKENS", ModelCallOutcome.CUT_AT_BOUND), ("SAFETY", ModelCallOutcome.REFUSED)):
+            adapter._client = self.fake_gemini(f"FinishReason.{finish}")
+            with self.subTest(finish=finish), self.assertRaises(ProviderFailureError) as raised:
+                adapter.send(fallback, request())
+            self.assertEqual((raised.exception.outcome, raised.exception.output_tokens), (outcome, 25))
 
 
 class ConfigurationTest(unittest.TestCase):
