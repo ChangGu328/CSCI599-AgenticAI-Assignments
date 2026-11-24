@@ -1,0 +1,156 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2350897,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "c1c4a0dd-8153-5094-bf49-b885e952c0f3",
+      "section_number": "2",
+      "version_hash": "62ca4f7a795b673d0340298043dbdc8aef5c4ef8c2ed17e6283c0d9fd98fb083"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "c1c4a0dd-8153-5094-bf49-b885e952c0f3",
+        "section_number": "2",
+        "version_hash": "62ca4f7a795b673d0340298043dbdc8aef5c4ef8c2ed17e6283c0d9fd98fb083"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-03-22",
+        "item_number": "1400780"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-05-21",
+    "invoice_date": "2026-03-22",
+    "invoice_number": "JOR768422",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 20268,
+        "delivery_note_numbers": [],
+        "description": "Garden hose 19 mm grey",
+        "item_number": "4184627",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 36,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 563,
+        "uom": "M",
+        "vendor_part_number": "JOR-49142B"
+      },
+      {
+        "amount_cents": 1440,
+        "delivery_note_numbers": [],
+        "description": "Silicone tubing 8 mm green",
+        "item_number": "9986706",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 360,
+        "uom": "M",
+        "vendor_part_number": "JOR-38849A"
+      },
+      {
+        "amount_cents": 2037237,
+        "delivery_note_numbers": [],
+        "description": "Ceramic fuse 1 A yellow",
+        "item_number": "1400780",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 57,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 35741,
+        "uom": "EA",
+        "vendor_part_number": "JOR-53502B"
+      },
+      {
+        "amount_cents": 32044,
+        "delivery_note_numbers": [],
+        "description": "Garden hose 13 mm clear",
+        "item_number": "8615668",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 8011,
+        "uom": "M",
+        "vendor_part_number": "JOR-44599C"
+      },
+      {
+        "amount_cents": 124533,
+        "delivery_note_numbers": [],
+        "description": "Copper wire 1 mm2 grey",
+        "item_number": "7896848",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 124533,
+        "uom": "M",
+        "vendor_part_number": "JOR-52631A"
+      }
+    ],
+    "po_reference": "PO-50248234",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880046544745",
+      "bank_name": "Greskarrick Commerce Bank",
+      "routing_number": "992053096"
+    },
+    "subtotal_cents": 2215522,
+    "total_cents": 2215522,
+    "vendor_code": "V020",
+    "vendor_name": "Jorvendale Cable Goods"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880046544745",
+        "amount_cents": 2215522,
+        "invoice_number": "JOR768422",
+        "vendor_code": "V020"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 2215522,
+  "persona": "cooperative",
+  "revision_kind": "amended_terms",
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-018",
+  "variant": "C05-c",
+  "vendor_evidence": []
+}

@@ -1,0 +1,130 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 510281,
+  "class": "C09",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "10",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "10",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "po_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "purchase_orders"
+      }
+    }
+  ],
+  "exceptions": [
+    "po_reference"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-10-28",
+    "invoice_date": "2026-09-28",
+    "invoice_number": "ORV-8644361",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 440625,
+        "delivery_note_numbers": [],
+        "description": "Disinfectant wipes 15 x 20 cm lavender",
+        "item_number": "4024588",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 375,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1175,
+        "uom": "EA",
+        "vendor_part_number": "ORV-59452B"
+      },
+      {
+        "amount_cents": 43580,
+        "delivery_note_numbers": [],
+        "description": "Mop head 400 g lavender",
+        "item_number": "1965541",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 10895,
+        "uom": "EA",
+        "vendor_part_number": "ORV-70333C"
+      },
+      {
+        "amount_cents": 26076,
+        "delivery_note_numbers": [],
+        "description": "Bleach solution 1 L concentrated",
+        "item_number": "5811372",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 12,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2173,
+        "uom": "EA",
+        "vendor_part_number": "ORV-74008A"
+      }
+    ],
+    "po_reference": "PO-39287733",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880063695083",
+      "bank_name": "Jorveford Savings Bank",
+      "routing_number": "991600236"
+    },
+    "subtotal_cents": 510281,
+    "total_cents": 510281,
+    "vendor_code": "V031",
+    "vendor_name": "Orvenby Janitorial Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880063695083",
+        "amount_cents": 510281,
+        "invoice_number": "ORV-8644361",
+        "vendor_code": "V031"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 510281,
+  "persona": "cooperative",
+  "revision_kind": "another_purchase_order",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "po_reference"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-011",
+  "variant": "C09-b",
+  "vendor_evidence": []
+}

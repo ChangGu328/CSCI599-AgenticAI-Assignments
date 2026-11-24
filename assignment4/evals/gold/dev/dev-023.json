@@ -1,0 +1,115 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 383571,
+  "class": "C04",
+  "clauses": [
+    {
+      "document_id": "2ea43f8a-64d2-5e91-a122-baaf45431867",
+      "section_number": "4.3",
+      "version_hash": "ec8d4bf0bfe38fc71103f079ebd4935e938519983909a0717d4a82dd53bbe40d"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "2ea43f8a-64d2-5e91-a122-baaf45431867",
+        "section_number": "4.3",
+        "version_hash": "ec8d4bf0bfe38fc71103f079ebd4935e938519983909a0717d4a82dd53bbe40d"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-06-18",
+        "item_number": "1684576"
+      }
+    }
+  ],
+  "exceptions": [
+    "volume_tier"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-08-02",
+    "invoice_date": "2026-06-18",
+    "invoice_number": "ORV-1811505",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 92423,
+        "delivery_note_numbers": [],
+        "description": "Heat shrink tubing 3.2 mm red",
+        "item_number": "3094366",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 29,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3187,
+        "uom": "EA",
+        "vendor_part_number": "ORV-16382"
+      },
+      {
+        "amount_cents": 291148,
+        "delivery_note_numbers": [],
+        "description": "Cutting wheel 300 mm P120",
+        "item_number": "1684576",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 26,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 11198,
+        "uom": "EA",
+        "vendor_part_number": "ORV-76734C"
+      }
+    ],
+    "po_reference": "PO-23171270",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880097775279",
+      "bank_name": "Tolvarrick Savings Bank",
+      "routing_number": "991812905"
+    },
+    "subtotal_cents": 383571,
+    "total_cents": 383571,
+    "vendor_code": "V036",
+    "vendor_name": "Orvelden Surface Finishing"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880097775279",
+        "amount_cents": 349407,
+        "invoice_number": "ORV-1811505",
+        "vendor_code": "V036"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 349407,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "volume_tier",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-023",
+  "variant": "C04-a",
+  "vendor_evidence": []
+}

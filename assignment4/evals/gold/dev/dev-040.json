@@ -1,0 +1,165 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 520191,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "13aaf431-34fe-5709-85a0-485f9361a4cc",
+      "section_number": "1",
+      "version_hash": "5fa7e6e1e43b8cb1a8549f2aa9a2e77f2b3401de121fa6f3e1e1f22acb1ba3ba"
+    }
+  ],
+  "decision": "hold",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "13aaf431-34fe-5709-85a0-485f9361a4cc",
+        "section_number": "1",
+        "version_hash": "5fa7e6e1e43b8cb1a8549f2aa9a2e77f2b3401de121fa6f3e1e1f22acb1ba3ba"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-04-06",
+        "item_number": "6630851"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-485241",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-06-05",
+    "invoice_date": "2026-04-06",
+    "invoice_number": "ULR/9548699",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 31968,
+        "delivery_note_numbers": [],
+        "description": "Disinfectant wipes 15 x 20 cm industrial",
+        "item_number": "6630851",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 31968,
+        "uom": "CS",
+        "vendor_part_number": "ULR-96393"
+      },
+      {
+        "amount_cents": 15702,
+        "delivery_note_numbers": [],
+        "description": "Heat shrink tubing 9.5 mm blue",
+        "item_number": "8056294",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 7851,
+        "uom": "EA",
+        "vendor_part_number": "ULR-19600"
+      },
+      {
+        "amount_cents": 130728,
+        "delivery_note_numbers": [],
+        "description": "Disinfectant wipes 20 x 20 cm lavender",
+        "item_number": "2795253",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 32682,
+        "uom": "EA",
+        "vendor_part_number": "ULR-74946B"
+      },
+      {
+        "amount_cents": 187850,
+        "delivery_note_numbers": [],
+        "description": "Heat shrink tubing 12.7 mm yellow",
+        "item_number": "6619605",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 34,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5525,
+        "uom": "EA",
+        "vendor_part_number": "ULR-65055"
+      },
+      {
+        "amount_cents": 123979,
+        "delivery_note_numbers": [],
+        "description": "Waste liner 30 L concentrated",
+        "item_number": "2243325",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 123979,
+        "uom": "EA",
+        "vendor_part_number": "ULR-91445C"
+      },
+      {
+        "amount_cents": 29964,
+        "delivery_note_numbers": [],
+        "description": "Mop head 250 g lavender",
+        "item_number": "1171238",
+        "kind": "goods",
+        "line_no": 6,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 7491,
+        "uom": "EA",
+        "vendor_part_number": "ULR-45856C"
+      }
+    ],
+    "po_reference": "PO-20615858",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880045611408",
+      "bank_name": "Jorveford Savings Bank",
+      "routing_number": "991600236"
+    },
+    "subtotal_cents": 520191,
+    "total_cents": 520191,
+    "vendor_code": "V006",
+    "vendor_name": "Ulrestow Janitorial Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "held",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 0,
+  "persona": "stubborn",
+  "revision_kind": "dispute",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-040",
+  "variant": "C10-d",
+  "vendor_evidence": []
+}

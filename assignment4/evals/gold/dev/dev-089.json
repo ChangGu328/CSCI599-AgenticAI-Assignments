@@ -1,0 +1,143 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2880308,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "c0134ce1-b28b-5e32-b955-38fffef4176c",
+      "section_number": "2",
+      "version_hash": "5c48051eb8b1b54473ad735c2368a756899d9748ec21e812cd36ac04156af1fa"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "c0134ce1-b28b-5e32-b955-38fffef4176c",
+        "section_number": "2",
+        "version_hash": "5c48051eb8b1b54473ad735c2368a756899d9748ec21e812cd36ac04156af1fa"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-09-24",
+        "item_number": "2665471"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-23",
+    "invoice_date": "2026-09-24",
+    "invoice_number": "INV-482587",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 2426277,
+        "delivery_note_numbers": [],
+        "description": "Microfiber cloth 40 x 50 cm industrial",
+        "item_number": "2665471",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 217,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 11181,
+        "uom": "EA",
+        "vendor_part_number": "RUS-93623C"
+      },
+      {
+        "amount_cents": 39750,
+        "delivery_note_numbers": [],
+        "description": "Activated carbon extruded laboratory grade",
+        "item_number": "7691333",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 25,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1590,
+        "uom": "KG",
+        "vendor_part_number": "RUS-91784B"
+      },
+      {
+        "amount_cents": 839580,
+        "delivery_note_numbers": [],
+        "description": "Zeolite powder reagent grade",
+        "item_number": "5759764",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 12,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 69965,
+        "uom": "KG",
+        "vendor_part_number": "RUS-81627"
+      },
+      {
+        "amount_cents": 78792,
+        "delivery_note_numbers": [],
+        "description": "Disinfectant wipes 15 x 20 cm eco label",
+        "item_number": "7003984",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 588,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 134,
+        "uom": "EA",
+        "vendor_part_number": "RUS-45873"
+      }
+    ],
+    "po_reference": "PO-88140888",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880021777317",
+      "bank_name": "Eldourne Cooperative Bank",
+      "routing_number": "993967823"
+    },
+    "subtotal_cents": 3384399,
+    "total_cents": 3384399,
+    "vendor_code": "V015",
+    "vendor_name": "Ruskenby Process Materials"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880021777317",
+        "amount_cents": 2880308,
+        "invoice_number": "INV-482587",
+        "vendor_code": "V015"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2880308,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-089",
+  "variant": "C05-b",
+  "vendor_evidence": []
+}

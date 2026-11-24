@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+  "cover_note": "",
+  "invoice_file": {
+    "path": "evals/worlds/demo/invoices/demo-2.pdf",
+    "sha256": "1237cc4b32a4ec17980229908627b1927f233dc39aa0fb653b51b3f3026c8275"
+  },
+  "schema": "a4-task/1",
+  "set": "demo",
+  "task_id": "demo-2",
+  "upload": {
+    "case_date": "2026-01-02",
+    "invoice_received_date": "2025-12-20",
+    "scheduled_payment_run_date": "2026-01-08"
+  },
+  "world_id": "demo"
+}

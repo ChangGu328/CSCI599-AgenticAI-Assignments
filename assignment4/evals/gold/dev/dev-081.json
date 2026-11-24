@@ -1,0 +1,142 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 1293413,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "a6ab1684-882c-5eb3-b931-b100226cca28",
+      "section_number": "6",
+      "version_hash": "7be6a44663593a6c8a5923ed222f5e28ca8a2af768f7ee137944227ac042f4e5"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 4,
+      "clause": {
+        "document_id": "a6ab1684-882c-5eb3-b931-b100226cca28",
+        "section_number": "6",
+        "version_hash": "7be6a44663593a6c8a5923ed222f5e28ca8a2af768f7ee137944227ac042f4e5"
+      },
+      "kind": "freight_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2026-11-20"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2027-01-19",
+    "invoice_date": "2026-11-20",
+    "invoice_number": "DRA-778954",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 1274388,
+        "delivery_note_numbers": [],
+        "description": "Check valve 3/4 in PVC",
+        "item_number": "9762115",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 51,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 24988,
+        "uom": "EA",
+        "vendor_part_number": "DRA-33134C"
+      },
+      {
+        "amount_cents": 11150,
+        "delivery_note_numbers": [],
+        "description": "Hose clamp 10-16 mm zinc plated",
+        "item_number": "2014983",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 10,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1115,
+        "uom": "EA",
+        "vendor_part_number": "DRA-11155A"
+      },
+      {
+        "amount_cents": 7875,
+        "delivery_note_numbers": [],
+        "description": "Ball valve 3/8 in stainless steel",
+        "item_number": "2538351",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 7875,
+        "uom": "EA",
+        "vendor_part_number": "DRA-15489C"
+      },
+      {
+        "amount_cents": 12943,
+        "delivery_note_numbers": [],
+        "description": "Freight and delivery",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 4,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-51107945",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880008759635",
+      "bank_name": "Aldorrow Trust Bank",
+      "routing_number": "990288751"
+    },
+    "subtotal_cents": 1306356,
+    "total_cents": 1306356,
+    "vendor_code": "V024",
+    "vendor_name": "Dravaston Valve Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880008759635",
+        "amount_cents": 1293413,
+        "invoice_number": "DRA-778954",
+        "vendor_code": "V024"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1293413,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-081",
+  "variant": "C12-a",
+  "vendor_evidence": []
+}

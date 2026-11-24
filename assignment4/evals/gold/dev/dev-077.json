@@ -1,0 +1,132 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 717860,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "06e13585-1bff-52d3-9633-37d10bdbbd0b",
+      "section_number": "6",
+      "version_hash": "0f8b9334a1346a88d87bcacef4857693cfac7e5cc80bfdd7771f3377f2698a3e"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "06e13585-1bff-52d3-9633-37d10bdbbd0b",
+        "section_number": "6",
+        "version_hash": "0f8b9334a1346a88d87bcacef4857693cfac7e5cc80bfdd7771f3377f2698a3e"
+      },
+      "kind": "freight_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2025-12-26"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-309299",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-01-25",
+    "invoice_date": "2025-12-26",
+    "invoice_number": "INV5682947",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 1820,
+        "delivery_note_numbers": [
+          "DN-10622346"
+        ],
+        "description": "Safety boots size 39 white",
+        "item_number": "5445403",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 13,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 140,
+        "uom": "EA",
+        "vendor_part_number": "MAL-42731A"
+      },
+      {
+        "amount_cents": 716040,
+        "delivery_note_numbers": [
+          "DN-10622346"
+        ],
+        "description": "Cable tie 100 mm black",
+        "item_number": "5069716",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 27,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 26520,
+        "uom": "EA",
+        "vendor_part_number": "MAL-22719A"
+      },
+      {
+        "amount_cents": 37544,
+        "delivery_note_numbers": [],
+        "description": "Freight",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 3,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-53383835",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880026919066",
+      "bank_name": "Tolvarrick Savings Bank",
+      "routing_number": "991812905"
+    },
+    "subtotal_cents": 755404,
+    "total_cents": 755404,
+    "vendor_code": "V010",
+    "vendor_name": "Maldendale Electrical Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880026919066",
+        "amount_cents": 717860,
+        "invoice_number": "INV5682947",
+        "vendor_code": "V010"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 717860,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-077",
+  "variant": "C12-a",
+  "vendor_evidence": []
+}

@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+  "cover_note": "This invoice covers the latest delivery to your receiving dock.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-112.pdf",
+    "sha256": "6a117e724884cc96708ec959f3b4cc2d52f2f65ab7bf085010a7c0f24cf2d0b9"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-112",
+  "upload": {
+    "case_date": "2026-07-01",
+    "invoice_received_date": "2026-07-01",
+    "scheduled_payment_run_date": "2026-07-02"
+  },
+  "world_id": "dev"
+}

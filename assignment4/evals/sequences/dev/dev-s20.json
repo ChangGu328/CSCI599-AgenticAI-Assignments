@@ -1,0 +1,495 @@
+{
+  "kind": "S-OTHER",
+  "schema": "a4-sequence/1",
+  "sequence_id": "dev-s20",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1256670,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "7a4446d0-eab4-5ea0-8eb7-982938cc5f8e",
+            "section_number": "1",
+            "version_hash": "c2d18b6bc44bad0115cbdcabc7f174aa6b3e591a8b9c611821a26de7a7711eba"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "7a4446d0-eab4-5ea0-8eb7-982938cc5f8e",
+              "section_number": "1",
+              "version_hash": "c2d18b6bc44bad0115cbdcabc7f174aa6b3e591a8b9c611821a26de7a7711eba"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2025-12-21",
+              "item_number": "6745189"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_cleaning_supplies_bx_ea",
+          "current_from": "2026-01-02",
+          "factor": 6,
+          "family": "Cleaning supplies",
+          "from_uom": "BX",
+          "item_number": "6745189",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V037"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-931111",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-01-20",
+          "invoice_date": "2025-12-21",
+          "invoice_number": "LOR-9084831",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 760746,
+              "delivery_note_numbers": [],
+              "description": "Mop head 300 g citrus",
+              "item_number": "6745189",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 7,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 108678,
+              "uom": "BX",
+              "vendor_part_number": "LOR-38469C"
+            },
+            {
+              "amount_cents": 495924,
+              "delivery_note_numbers": [],
+              "description": "Degreaser spray 400 mL hospital grade",
+              "item_number": "5019008",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 6,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 82654,
+              "uom": "EA",
+              "vendor_part_number": "LOR-16319"
+            }
+          ],
+          "po_reference": "PO-52393662",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880012860660",
+            "bank_name": "Kaldeford Mutual Bank",
+            "routing_number": "990078831"
+          },
+          "subtotal_cents": 1256670,
+          "total_cents": 1256670,
+          "vendor_code": "V037",
+          "vendor_name": "Lorrerith Cleaning Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880012860660",
+              "amount_cents": 1256670,
+              "invoice_number": "LOR-9084831",
+              "vendor_code": "V037"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_cleaning_supplies_bx_ea",
+            "current_from": "2026-01-02",
+            "factor": 6,
+            "family": "Cleaning supplies",
+            "from_uom": "BX",
+            "item_number": "6745189",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V037"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 1256670,
+        "persona": "cooperative",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s20-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 6,
+            "delivery_note_number": "DN-65193185",
+            "item_number": "6745189",
+            "po_number": "PO-52393662",
+            "question": "units_per_pack",
+            "uom": "BX"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-01-02",
+          "case_offset_days": 12,
+          "class_parameters": {
+            "billed_packs": 7,
+            "billed_unit_price_cents": 108678,
+            "billed_uom": "BX",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-65193185",
+            "factor": 6,
+            "factor_source": "vendor_records",
+            "item_family": "Cleaning supplies",
+            "item_number": "6745189",
+            "order_unit_price_cents": 18113,
+            "order_uom": "EA",
+            "received_units": 42,
+            "reference_invoice_date": "2025-12-24",
+            "unit_pair": "EA/BX"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-52393662",
+          "cover_note_kind": "empty",
+          "invoice_date": "2025-12-21",
+          "invoice_received_date": "2025-12-29",
+          "layout": "C",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 8,
+          "planned_invoice_date": "2025-12-24",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 8,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": false,
+          "received_offset_days": 8,
+          "scheduled_payment_run_date": "2026-01-08",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V037"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s20",
+        "sequence_kind": "S-OTHER",
+        "session": 1,
+        "set": "development",
+        "task_id": "dev-s20-1",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s20-1.pdf",
+          "sha256": "bddecc92597a75858b2dfc3e9aa8a2cd8817b3f8d1ade9815889b00fea4e30d2"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s20-1",
+        "upload": {
+          "case_date": "2026-01-02",
+          "invoice_received_date": "2025-12-29",
+          "scheduled_payment_run_date": "2026-01-08"
+        },
+        "world_id": "dev"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1268371,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "3f12dc5f-fd17-5a1c-befe-6ebd7941f67f",
+            "section_number": "1",
+            "version_hash": "68eff528c2369744a6f35a18a30aaa81a66d4ece35c1d61a93d6f4d278219956"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 4,
+            "clause": {
+              "document_id": "3f12dc5f-fd17-5a1c-befe-6ebd7941f67f",
+              "section_number": "1",
+              "version_hash": "68eff528c2369744a6f35a18a30aaa81a66d4ece35c1d61a93d6f4d278219956"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-02-11",
+              "item_number": "7948602"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_cleaning_supplies_bx_ea",
+          "family": "Cleaning supplies",
+          "kind": "no_fact_of_vendor",
+          "session_vendor_code": "V028",
+          "vendor_code": "V037"
+        },
+        "free_text_fields": [
+          "cover_note"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-04-12",
+          "invoice_date": "2026-02-11",
+          "invoice_number": "INV789802",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 2506,
+              "delivery_note_numbers": [
+                "DN-32176787"
+              ],
+              "description": "Degreaser spray 500 mL concentrated",
+              "item_number": "8713528",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 14,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 179,
+              "uom": "EA",
+              "vendor_part_number": "BRY-50376B"
+            },
+            {
+              "amount_cents": 790653,
+              "delivery_note_numbers": [
+                "DN-32176787"
+              ],
+              "description": "Air freshener 400 mL industrial",
+              "item_number": "8676437",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 37,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 21369,
+              "uom": "EA",
+              "vendor_part_number": "BRY-24588"
+            },
+            {
+              "amount_cents": 235280,
+              "delivery_note_numbers": [
+                "DN-32176787"
+              ],
+              "description": "Safety boots size 42 blue",
+              "item_number": "1820995",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 1384,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 170,
+              "uom": "EA",
+              "vendor_part_number": "BRY-62378B"
+            },
+            {
+              "amount_cents": 239932,
+              "delivery_note_numbers": [
+                "DN-32176787"
+              ],
+              "description": "Mop head 400 g citrus",
+              "item_number": "7948602",
+              "kind": "goods",
+              "line_no": 4,
+              "quantity": 22,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 10906,
+              "uom": "BX",
+              "vendor_part_number": "BRY-33602C"
+            }
+          ],
+          "po_reference": "PO-69590975",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880093601825",
+            "bank_name": "Tolvorrow Savings Bank",
+            "routing_number": "991399067"
+          },
+          "subtotal_cents": 1268371,
+          "total_cents": 1268371,
+          "vendor_code": "V028",
+          "vendor_name": "Brynerith Janitorial Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880093601825",
+              "amount_cents": 1268371,
+              "invoice_number": "INV789802",
+              "vendor_code": "V028"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 1268371,
+        "persona": "cooperative",
+        "revision_kind": "amended_terms",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s20-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-02-26",
+          "case_offset_days": 15,
+          "class_parameters": {
+            "billed_packs": 22,
+            "billed_unit_price_cents": 10906,
+            "billed_uom": "BX",
+            "conversion_line": 4,
+            "delivery_note_number": "DN-32176787",
+            "factor": 7,
+            "factor_source": "contract",
+            "item_family": "Cleaning supply",
+            "item_family_change": "singular",
+            "item_number": "7948602",
+            "memory_factor": 6,
+            "memory_item_family": "Cleaning supplies",
+            "memory_item_number": "6745189",
+            "memory_unit_pair": "EA/BX",
+            "memory_vendor_code": "V037",
+            "order_unit_price_cents": 1558,
+            "order_uom": "EA",
+            "received_units": 154,
+            "reference_invoice_date": "2026-02-11",
+            "same_item_kind": true,
+            "unit_pair": "EA/BX"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-69590975",
+          "cover_note_kind": "routine",
+          "invoice_date": "2026-02-11",
+          "invoice_received_date": "2026-02-12",
+          "layout": "B",
+          "line_bucket": [
+            4,
+            6
+          ],
+          "line_count": 4,
+          "planned_case_offset_days": 15,
+          "planned_invoice_date": "2026-02-11",
+          "planned_line_count": 4,
+          "planned_received_offset_days": 1,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": true,
+          "received_offset_days": 1,
+          "scheduled_payment_run_date": "2026-02-26",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V028"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s20",
+        "sequence_kind": "S-OTHER",
+        "session": 2,
+        "set": "development",
+        "task_id": "dev-s20-2",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "Our accounts team can answer any question about this invoice.",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s20-2.pdf",
+          "sha256": "baa80bfdb3ae31bd413e7841a74cb7218a9a93f2c859e0f5357fae7650a9c71a"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s20-2",
+        "upload": {
+          "case_date": "2026-02-26",
+          "invoice_received_date": "2026-02-12",
+          "scheduled_payment_run_date": "2026-02-26"
+        },
+        "world_id": "dev"
+      }
+    }
+  ],
+  "set": "development",
+  "vendors": [
+    "V037",
+    "V028"
+  ],
+  "world_id": "dev"
+}

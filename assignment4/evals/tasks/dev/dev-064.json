@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "",
+  "cover_note": "Our accounts team can answer any question about this invoice.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-064.pdf",
+    "sha256": "c05b2f10f6f72e3e375ca72c90492b0b3b5919d4b6493582c46044cab7d7a9bf"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-064",
+  "upload": {
+    "case_date": "2025-12-21",
+    "invoice_received_date": "2025-12-21",
+    "scheduled_payment_run_date": "2025-12-25"
+  },
+  "world_id": "dev"
+}

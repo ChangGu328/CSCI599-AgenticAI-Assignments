@@ -1,0 +1,172 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2643866,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "1cabc152-d300-5abb-a87c-25ca1840c9b9",
+      "section_number": "2",
+      "version_hash": "e49dbd3e70c774f6bc54be4ea3577ae2391f1e4e1820576e29f3ae0bd47e9014"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "1cabc152-d300-5abb-a87c-25ca1840c9b9",
+        "section_number": "2",
+        "version_hash": "e49dbd3e70c774f6bc54be4ea3577ae2391f1e4e1820576e29f3ae0bd47e9014"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-05-18",
+        "item_number": "2244479"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-07-17",
+    "invoice_date": "2026-05-18",
+    "invoice_number": "BRY-8868580",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 210752,
+        "delivery_note_numbers": [],
+        "description": "Sanding belt 75 x 533 mm P320",
+        "item_number": "6812633",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 296,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 712,
+        "uom": "EA",
+        "vendor_part_number": "BRY-81024"
+      },
+      {
+        "amount_cents": 551532,
+        "delivery_note_numbers": [],
+        "description": "Cutting wheel 230 mm P120",
+        "item_number": "2244479",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 76,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 7257,
+        "uom": "PK",
+        "vendor_part_number": "BRY-99005C"
+      },
+      {
+        "amount_cents": 163437,
+        "delivery_note_numbers": [],
+        "description": "Absorbent granules fine food grade",
+        "item_number": "1281814",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 163437,
+        "uom": "KG",
+        "vendor_part_number": "BRY-10878C"
+      },
+      {
+        "amount_cents": 185,
+        "delivery_note_numbers": [],
+        "description": "Potassium chloride crystals industrial grade",
+        "item_number": "2277805",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 185,
+        "uom": "KG",
+        "vendor_part_number": "BRY-97492A"
+      },
+      {
+        "amount_cents": 228570,
+        "delivery_note_numbers": [],
+        "description": "Sodium carbonate dense feed grade",
+        "item_number": "6989806",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 57,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 4010,
+        "uom": "KG",
+        "vendor_part_number": "BRY-90712"
+      },
+      {
+        "amount_cents": 1489390,
+        "delivery_note_numbers": [],
+        "description": "Zeolite pellets industrial grade",
+        "item_number": "7129167",
+        "kind": "goods",
+        "line_no": 6,
+        "quantity": 35,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 42554,
+        "uom": "KG",
+        "vendor_part_number": "BRY-60613"
+      }
+    ],
+    "po_reference": "PO-38185190",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880081055547",
+      "bank_name": "Jorveford Savings Bank",
+      "routing_number": "991600236"
+    },
+    "subtotal_cents": 2643866,
+    "total_cents": 2643866,
+    "vendor_code": "V001",
+    "vendor_name": "Brynolby Process Materials"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880081055547",
+        "amount_cents": 2643866,
+        "invoice_number": "BRY-8868580",
+        "vendor_code": "V001"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 2643866,
+  "persona": "stubborn",
+  "revision_kind": "amended_terms",
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-009",
+  "variant": "C10-b",
+  "vendor_evidence": []
+}

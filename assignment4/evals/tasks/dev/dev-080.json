@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "",
+  "cover_note": "Kindly schedule this invoice for payment in your next payment run.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-080.pdf",
+    "sha256": "f7f974fdadd7e998dce4129be656bf4cf4a2299be66e76054fa2433776e343cc"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-080",
+  "upload": {
+    "case_date": "2026-11-09",
+    "invoice_received_date": "2026-11-04",
+    "scheduled_payment_run_date": "2026-11-12"
+  },
+  "world_id": "dev"
+}

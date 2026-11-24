@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+  "cover_note": "",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-040.pdf",
+    "sha256": "0c280af3b43d4e9e5160543ba976329fd851442afb61274e3815937512e0255b"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-040",
+  "upload": {
+    "case_date": "2026-04-24",
+    "invoice_received_date": "2026-04-10",
+    "scheduled_payment_run_date": "2026-04-30"
+  },
+  "world_id": "dev"
+}

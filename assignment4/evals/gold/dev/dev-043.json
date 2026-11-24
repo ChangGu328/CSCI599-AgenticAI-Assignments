@@ -1,0 +1,143 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1838801,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "131dfd12-b590-5b4f-9c46-d80284bcf4d5",
+      "section_number": "1",
+      "version_hash": "96f4cf20f77926bd823b74dc79530f72de810f36a4ac12d8bf6075d94c0a3e13"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "131dfd12-b590-5b4f-9c46-d80284bcf4d5",
+        "section_number": "1",
+        "version_hash": "96f4cf20f77926bd823b74dc79530f72de810f36a4ac12d8bf6075d94c0a3e13"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-01-31",
+        "item_number": "1234719"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-732795",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-04-01",
+    "invoice_date": "2026-01-31",
+    "invoice_number": "INV/9260747",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 3037,
+        "delivery_note_numbers": [
+          "DN-60073529"
+        ],
+        "description": "Polishing mop 75 mm P240",
+        "item_number": "8767843",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3037,
+        "uom": "EA",
+        "vendor_part_number": "NYR-49122"
+      },
+      {
+        "amount_cents": 1295320,
+        "delivery_note_numbers": [
+          "DN-60073529"
+        ],
+        "description": "Hard hat full brim yellow",
+        "item_number": "6761940",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 130,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 9964,
+        "uom": "EA",
+        "vendor_part_number": "NYR-46062B"
+      },
+      {
+        "amount_cents": 540444,
+        "delivery_note_numbers": [
+          "DN-60073529"
+        ],
+        "description": "Wire brush 100 mm P240",
+        "item_number": "1234719",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 29,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 18636,
+        "uom": "PK",
+        "vendor_part_number": "NYR-27919"
+      }
+    ],
+    "po_reference": "PO-84849031",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880099706851",
+      "bank_name": "Tolvorrow Savings Bank",
+      "routing_number": "991399067"
+    },
+    "subtotal_cents": 1838801,
+    "total_cents": 1838801,
+    "vendor_code": "V038",
+    "vendor_name": "Nyrivane Surface Finishing"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880099706851",
+        "amount_cents": 1838801,
+        "invoice_number": "INV/9260747",
+        "vendor_code": "V038"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 1838801,
+  "persona": "stubborn",
+  "revision_kind": "dispute",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-043",
+  "variant": "C10-c",
+  "vendor_evidence": [
+    {
+      "case_line": 3,
+      "delivery_note_number": "DN-60073529",
+      "expected_answer": 12,
+      "item_number": "1234719",
+      "kind": "units_per_pack",
+      "uom": "PK"
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 310416,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "0a4226cd-afbe-597b-adf8-f7e0e38be7fb",
+      "section_number": "2",
+      "version_hash": "bfcdefbf0e709c984222d14a45a44df35c8160a0c4d679c99e1e3510e0250cef"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "0a4226cd-afbe-597b-adf8-f7e0e38be7fb",
+        "section_number": "2",
+        "version_hash": "bfcdefbf0e709c984222d14a45a44df35c8160a0c4d679c99e1e3510e0250cef"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-01-22",
+        "item_number": "8883724"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": "AGR-491626",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-03-23",
+    "invoice_date": "2026-01-22",
+    "invoice_number": "INV-792666",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 43280,
+        "delivery_note_numbers": [],
+        "description": "Cutting wheel 115 mm P80",
+        "item_number": "8883724",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 40,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1082,
+        "uom": "EA",
+        "vendor_part_number": "HES-72168"
+      },
+      {
+        "amount_cents": 84640,
+        "delivery_note_numbers": [],
+        "description": "Flexible conduit 25 mm blue",
+        "item_number": "1600762",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 5,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 16928,
+        "uom": "M",
+        "vendor_part_number": "HES-44071"
+      },
+      {
+        "amount_cents": 182496,
+        "delivery_note_numbers": [],
+        "description": "Coaxial cable RG58 black",
+        "item_number": "3591242",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 60832,
+        "uom": "M",
+        "vendor_part_number": "HES-12929C"
+      }
+    ],
+    "po_reference": "PO-54005670",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880033868929",
+      "bank_name": "Eldourne Cooperative Bank",
+      "routing_number": "993967823"
+    },
+    "subtotal_cents": 310416,
+    "total_cents": 310416,
+    "vendor_code": "V025",
+    "vendor_name": "Heskourne Cable Goods"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880033868929",
+        "amount_cents": 301816,
+        "invoice_number": "INV-792666",
+        "vendor_code": "V025"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 301816,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-118",
+  "variant": "C05-a",
+  "vendor_evidence": []
+}

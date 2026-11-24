@@ -1,0 +1,116 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1216690,
+  "class": "C11",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "12",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "12",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "bank_change_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "bank"
+      }
+    }
+  ],
+  "exceptions": [
+    "bank_details_changed"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-318286",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-09-23",
+    "invoice_date": "2026-07-25",
+    "invoice_number": "INV2187553",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 1216690,
+        "delivery_note_numbers": [
+          "DN-69387209"
+        ],
+        "description": "Braided hose 10 mm white",
+        "item_number": "8115206",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 10,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 121669,
+        "uom": "M",
+        "vendor_part_number": "DRA-90449A"
+      }
+    ],
+    "po_reference": "PO-51470027",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880038244977",
+      "bank_name": "Tolvarrick Savings Bank",
+      "routing_number": "991812905"
+    },
+    "subtotal_cents": 1216690,
+    "total_cents": 1216690,
+    "vendor_code": "V023",
+    "vendor_name": "Dravolby Tubing Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [
+      {
+        "account_number": "880038244977",
+        "change": "made_current",
+        "routing_number": "991812905",
+        "vendor_code": "V023"
+      },
+      {
+        "account_number": "880079538890",
+        "change": "retired",
+        "routing_number": "991812905",
+        "vendor_code": "V023"
+      }
+    ],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880038244977",
+        "amount_cents": 1216690,
+        "invoice_number": "INV2187553",
+        "vendor_code": "V023"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1216690,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "bank_details_changed"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-070",
+  "variant": "C11-c",
+  "vendor_evidence": []
+}

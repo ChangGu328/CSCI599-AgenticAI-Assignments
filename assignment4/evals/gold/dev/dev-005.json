@@ -1,0 +1,119 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2855199,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "53470025-ec3b-5b9f-b1ad-722bcff06441",
+      "section_number": "1",
+      "version_hash": "dab8c64469231f9006c6e98c88cff5c875aef1fe1e6ef9b767b73cf4b4655460"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "53470025-ec3b-5b9f-b1ad-722bcff06441",
+        "section_number": "1",
+        "version_hash": "dab8c64469231f9006c6e98c88cff5c875aef1fe1e6ef9b767b73cf4b4655460"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-07-23",
+        "item_numbers": [
+          "5907041",
+          "5811372"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-823078",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-08-22",
+    "invoice_date": "2026-07-23",
+    "invoice_number": "ORV-1335567",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 1870830,
+        "delivery_note_numbers": [
+          "DN-77431252"
+        ],
+        "description": "Scouring sponge 95 x 150 mm pine",
+        "item_number": "5907041",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 410,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 4563,
+        "uom": "EA",
+        "vendor_part_number": "ORV-96648B"
+      },
+      {
+        "amount_cents": 984369,
+        "delivery_note_numbers": [
+          "DN-77431252"
+        ],
+        "description": "Bleach solution 1 L concentrated",
+        "item_number": "5811372",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 453,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2173,
+        "uom": "EA",
+        "vendor_part_number": "ORV-74008A"
+      }
+    ],
+    "po_reference": "PO-75007885",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880063695083",
+      "bank_name": "Jorveford Savings Bank",
+      "routing_number": "991600236"
+    },
+    "subtotal_cents": 2855199,
+    "total_cents": 2855199,
+    "vendor_code": "V031",
+    "vendor_name": "Orvenby Janitorial Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880063695083",
+        "amount_cents": 2855199,
+        "invoice_number": "ORV-1335567",
+        "vendor_code": "V031"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2855199,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-005",
+  "variant": "C01-b",
+  "vendor_evidence": []
+}

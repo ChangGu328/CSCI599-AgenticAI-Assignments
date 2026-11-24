@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "",
+  "cover_note": "Please arrange payment by the due date.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-056.pdf",
+    "sha256": "38cff39e8a635c8d5737b5b582066562454162f90287e16ee62b4b6d07137465"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-056",
+  "upload": {
+    "case_date": "2026-11-18",
+    "invoice_received_date": "2026-11-14",
+    "scheduled_payment_run_date": "2026-11-19"
+  },
+  "world_id": "dev"
+}

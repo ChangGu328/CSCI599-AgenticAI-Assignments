@@ -1,0 +1,144 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 774300,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "87549aa1-c846-5844-95b4-250a7493279c",
+      "section_number": "1",
+      "version_hash": "c4868ba9723ff2456dd9c6880cce604d66765e9f8062e9c891db11d273ae25f3"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "87549aa1-c846-5844-95b4-250a7493279c",
+        "section_number": "1",
+        "version_hash": "c4868ba9723ff2456dd9c6880cce604d66765e9f8062e9c891db11d273ae25f3"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-03-01",
+        "item_number": "9471268"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-344746",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-04-15",
+    "invoice_date": "2026-03-01",
+    "invoice_number": "INV/9752699",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 41228,
+        "delivery_note_numbers": [],
+        "description": "Packing tape 48 mm clear",
+        "item_number": "8736758",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 41228,
+        "uom": "EA",
+        "vendor_part_number": "ALD-38571A"
+      },
+      {
+        "amount_cents": 469420,
+        "delivery_note_numbers": [],
+        "description": "Check valve 1/2 in nickel plated",
+        "item_number": "5528687",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 117355,
+        "uom": "EA",
+        "vendor_part_number": "ALD-62601C"
+      },
+      {
+        "amount_cents": 169592,
+        "delivery_note_numbers": [],
+        "description": "Edge protector 50 x 50 mm clear",
+        "item_number": "9471268",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1247,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 136,
+        "uom": "EA",
+        "vendor_part_number": "ALD-38409B"
+      },
+      {
+        "amount_cents": 126482,
+        "delivery_note_numbers": [],
+        "description": "Edge protector 60 x 60 mm clear",
+        "item_number": "7584302",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 126482,
+        "uom": "EA",
+        "vendor_part_number": "ALD-48535"
+      }
+    ],
+    "po_reference": "PO-53537081",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880057449177",
+      "bank_name": "Eldourne Cooperative Bank",
+      "routing_number": "993967823"
+    },
+    "subtotal_cents": 806722,
+    "total_cents": 806722,
+    "vendor_code": "V026",
+    "vendor_name": "Aldewick Carton Works"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880057449177",
+        "amount_cents": 774300,
+        "invoice_number": "INV/9752699",
+        "vendor_code": "V026"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 774300,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-095",
+  "variant": "C03-a",
+  "vendor_evidence": []
+}

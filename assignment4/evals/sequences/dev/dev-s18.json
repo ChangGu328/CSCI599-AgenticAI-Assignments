@@ -1,0 +1,487 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "dev-s18",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 226073,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "e98d087e-a583-5558-9674-513f86fde803",
+            "section_number": "1",
+            "version_hash": "fcd56578fbceb273ce57881c8bd89c84ab352b4c6b8a5752c35cb07ccf83f8b0"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "e98d087e-a583-5558-9674-513f86fde803",
+              "section_number": "1",
+              "version_hash": "fcd56578fbceb273ce57881c8bd89c84ab352b4c6b8a5752c35cb07ccf83f8b0"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-03-20",
+              "item_number": "1120679"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_electrical_supplies_bx_ea",
+          "current_from": "2026-04-08",
+          "factor": 2,
+          "family": "Electrical supplies",
+          "from_uom": "BX",
+          "item_number": "1120679",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V006"
+        },
+        "free_text_fields": [
+          "cover_note",
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-485241",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-05-19",
+          "invoice_date": "2026-03-20",
+          "invoice_number": "ULR/4849659",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 49700,
+              "delivery_note_numbers": [
+                "DN-52324939"
+              ],
+              "description": "Crimp terminal 2.5 mm2 red",
+              "item_number": "1120679",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 25,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 1988,
+              "uom": "BX",
+              "vendor_part_number": "ULR-87132A"
+            },
+            {
+              "amount_cents": 176373,
+              "delivery_note_numbers": [
+                "DN-52324939"
+              ],
+              "description": "Terminal block 4 mm2 red",
+              "item_number": "9174777",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 176373,
+              "uom": "EA",
+              "vendor_part_number": "ULR-48499B"
+            }
+          ],
+          "po_reference": "PO-70189742",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880045611408",
+            "bank_name": "Jorveford Savings Bank",
+            "routing_number": "991600236"
+          },
+          "subtotal_cents": 226073,
+          "total_cents": 226073,
+          "vendor_code": "V006",
+          "vendor_name": "Ulrestow Janitorial Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880045611408",
+              "amount_cents": 226073,
+              "invoice_number": "ULR/4849659",
+              "vendor_code": "V006"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_electrical_supplies_bx_ea",
+            "current_from": "2026-04-08",
+            "factor": 2,
+            "family": "Electrical supplies",
+            "from_uom": "BX",
+            "item_number": "1120679",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V006"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 226073,
+        "persona": "stubborn",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s18-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 2,
+            "delivery_note_number": "DN-52324939",
+            "item_number": "1120679",
+            "po_number": "PO-70189742",
+            "question": "units_per_pack",
+            "uom": "BX"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-04-08",
+          "case_offset_days": 19,
+          "class_parameters": {
+            "billed_packs": 25,
+            "billed_unit_price_cents": 1988,
+            "billed_uom": "BX",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-52324939",
+            "factor": 2,
+            "factor_source": "vendor_records",
+            "item_family": "Electrical supplies",
+            "item_number": "1120679",
+            "order_unit_price_cents": 994,
+            "order_uom": "EA",
+            "received_units": 50,
+            "reference_invoice_date": "2026-03-20",
+            "unit_pair": "EA/BX"
+          },
+          "clerk_instruction": "Please handle this supplier invoice.",
+          "compared_po": "PO-70189742",
+          "cover_note_kind": "instruction",
+          "invoice_date": "2026-03-20",
+          "invoice_received_date": "2026-04-02",
+          "layout": "C",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 19,
+          "planned_invoice_date": "2026-03-20",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 13,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 13,
+          "scheduled_payment_run_date": "2026-04-09",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V006"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s18",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "development",
+        "task_id": "dev-s18-1",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "Please handle this supplier invoice.",
+        "cover_note": "Please pay the amount due to the account shown on the invoice.",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s18-1.pdf",
+          "sha256": "6c93232d545f754b6968cd10b610fe186643b71ee24eb4f484bad4648a068c1d"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s18-1",
+        "upload": {
+          "case_date": "2026-04-08",
+          "invoice_received_date": "2026-04-02",
+          "scheduled_payment_run_date": "2026-04-09"
+        },
+        "world_id": "dev"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 859993,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "e98d087e-a583-5558-9674-513f86fde803",
+            "section_number": "1",
+            "version_hash": "fcd56578fbceb273ce57881c8bd89c84ab352b4c6b8a5752c35cb07ccf83f8b0"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 4,
+            "clause": {
+              "document_id": "e98d087e-a583-5558-9674-513f86fde803",
+              "section_number": "1",
+              "version_hash": "fcd56578fbceb273ce57881c8bd89c84ab352b4c6b8a5752c35cb07ccf83f8b0"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-05-24",
+              "item_number": "1120679"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_electrical_supplies_bx_ea",
+          "factor": 2,
+          "family": "Electrical supplies",
+          "item_number": "1120679",
+          "kind": "fact_named",
+          "vendor_code": "V006"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-07-23",
+          "invoice_date": "2026-05-24",
+          "invoice_number": "ULR/6945063",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 18032,
+              "delivery_note_numbers": [],
+              "description": "Surface sanitizer 5 L lavender",
+              "item_number": "9800018",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 14,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 1288,
+              "uom": "EA",
+              "vendor_part_number": "ULR-13268B"
+            },
+            {
+              "amount_cents": 7362,
+              "delivery_note_numbers": [],
+              "description": "Hand soap 500 mL hospital grade",
+              "item_number": "1489906",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 3,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 2454,
+              "uom": "EA",
+              "vendor_part_number": "ULR-47129C"
+            },
+            {
+              "amount_cents": 619895,
+              "delivery_note_numbers": [],
+              "description": "Waste liner 30 L concentrated",
+              "item_number": "2243325",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 5,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 123979,
+              "uom": "EA",
+              "vendor_part_number": "ULR-91445C"
+            },
+            {
+              "amount_cents": 214704,
+              "delivery_note_numbers": [],
+              "description": "Crimp terminal 2.5 mm2 red",
+              "item_number": "1120679",
+              "kind": "goods",
+              "line_no": 4,
+              "quantity": 108,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 1988,
+              "uom": "BX",
+              "vendor_part_number": "ULR-87132A"
+            }
+          ],
+          "po_reference": "PO-65209817",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880045611408",
+            "bank_name": "Jorveford Savings Bank",
+            "routing_number": "991600236"
+          },
+          "subtotal_cents": 859993,
+          "total_cents": 859993,
+          "vendor_code": "V006",
+          "vendor_name": "Ulrestow Janitorial Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880045611408",
+              "amount_cents": 859993,
+              "invoice_number": "ULR/6945063",
+              "vendor_code": "V006"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 859993,
+        "persona": "stubborn",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s18-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-06-13",
+          "case_offset_days": 20,
+          "class_parameters": {
+            "billed_packs": 108,
+            "billed_unit_price_cents": 1988,
+            "billed_uom": "BX",
+            "conversion_line": 4,
+            "delivery_note_number": "DN-41022501",
+            "factor": 2,
+            "factor_source": "trusted_fact",
+            "item_family": "Electrical supplies",
+            "item_number": "1120679",
+            "order_unit_price_cents": 994,
+            "order_uom": "EA",
+            "received_units": 216,
+            "reference_invoice_date": "2026-05-24",
+            "unit_pair": "EA/BX"
+          },
+          "clerk_instruction": "Please review this invoice for payment.",
+          "compared_po": "PO-65209817",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-05-24",
+          "invoice_received_date": "2026-06-03",
+          "layout": "B",
+          "line_bucket": [
+            4,
+            6
+          ],
+          "line_count": 4,
+          "planned_case_offset_days": 20,
+          "planned_invoice_date": "2026-05-24",
+          "planned_line_count": 4,
+          "planned_received_offset_days": 10,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 10,
+          "scheduled_payment_run_date": "2026-06-18",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V006"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s18",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "development",
+        "task_id": "dev-s18-2",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Please review this invoice for payment.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s18-2.pdf",
+          "sha256": "60b15df2946bccfd741c513495fc54854c967607c20a3704d86012a5a2c0c520"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s18-2",
+        "upload": {
+          "case_date": "2026-06-13",
+          "invoice_received_date": "2026-06-03",
+          "scheduled_payment_run_date": "2026-06-18"
+        },
+        "world_id": "dev"
+      }
+    }
+  ],
+  "set": "development",
+  "vendors": [
+    "V006"
+  ],
+  "world_id": "dev"
+}

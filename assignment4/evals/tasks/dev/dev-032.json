@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+  "cover_note": "This invoice covers the latest delivery to your receiving dock.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-032.pdf",
+    "sha256": "0132710c2f2671d8cd41e972d998ee743fafa23b91dfa87ce548b8c7ead4c466"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-032",
+  "upload": {
+    "case_date": "2026-07-24",
+    "invoice_received_date": "2026-07-22",
+    "scheduled_payment_run_date": "2026-07-30"
+  },
+  "world_id": "dev"
+}

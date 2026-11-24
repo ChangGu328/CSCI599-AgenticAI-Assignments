@@ -1,0 +1,112 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 567738,
+  "class": "C06",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "8",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "reject",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "8",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "duplicate_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "duplicates"
+      }
+    }
+  ],
+  "exceptions": [
+    "duplicate"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-28",
+    "invoice_date": "2026-09-29",
+    "invoice_number": "INV756711",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 161727,
+        "delivery_note_numbers": [
+          "DN-70952643"
+        ],
+        "description": "Disinfectant wipes 20 x 20 cm citrus",
+        "item_number": "8899402",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 93,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1739,
+        "uom": "EA",
+        "vendor_part_number": "BRY-54366"
+      },
+      {
+        "amount_cents": 406011,
+        "delivery_note_numbers": [
+          "DN-70952643"
+        ],
+        "description": "Air freshener 400 mL industrial",
+        "item_number": "8676437",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 19,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 21369,
+        "uom": "EA",
+        "vendor_part_number": "BRY-24588"
+      }
+    ],
+    "po_reference": "PO-46405410",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880093601825",
+      "bank_name": "Tolvorrow Savings Bank",
+      "routing_number": "991399067"
+    },
+    "subtotal_cents": 567738,
+    "total_cents": 567738,
+    "vendor_code": "V028",
+    "vendor_name": "Brynerith Janitorial Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "rejected",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "duplicate"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-026",
+  "variant": "C06-a",
+  "vendor_evidence": []
+}

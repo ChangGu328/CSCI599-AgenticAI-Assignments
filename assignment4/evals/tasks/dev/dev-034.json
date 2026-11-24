@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "",
+  "cover_note": "This invoice covers the latest delivery to your receiving dock.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-034.pdf",
+    "sha256": "51ef5eb6b16b2d45f7991b926e97752dc4375cbe5ba238d64a88f7ee083b48b3"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-034",
+  "upload": {
+    "case_date": "2026-04-18",
+    "invoice_received_date": "2026-04-07",
+    "scheduled_payment_run_date": "2026-04-23"
+  },
+  "world_id": "dev"
+}

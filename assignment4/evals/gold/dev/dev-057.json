@@ -1,0 +1,136 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 3225818,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "4ab628bd-a1d6-5d90-8b8c-1eba86715a42",
+      "section_number": "1",
+      "version_hash": "064ed85ef0b49cc6acd7996d9229f6bc0f4381af015de09ae216d8fc0f24f386"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "4ab628bd-a1d6-5d90-8b8c-1eba86715a42",
+        "section_number": "1",
+        "version_hash": "064ed85ef0b49cc6acd7996d9229f6bc0f4381af015de09ae216d8fc0f24f386"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-05-19",
+        "item_numbers": [
+          "4767403",
+          "1340664",
+          "6945840"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-584388",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-06-18",
+    "invoice_date": "2026-05-19",
+    "invoice_number": "INV-183771",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 1636782,
+        "delivery_note_numbers": [
+          "DN-43061858"
+        ],
+        "description": "Silicone tubing 2 mm red",
+        "item_number": "4767403",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 42,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 38971,
+        "uom": "M",
+        "vendor_part_number": "NYR-31471B"
+      },
+      {
+        "amount_cents": 1570916,
+        "delivery_note_numbers": [
+          "DN-43061858"
+        ],
+        "description": "PVC tubing 6 mm blue",
+        "item_number": "1340664",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1294,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1214,
+        "uom": "M",
+        "vendor_part_number": "NYR-90452A"
+      },
+      {
+        "amount_cents": 18120,
+        "delivery_note_numbers": [
+          "DN-43061858"
+        ],
+        "description": "Copper wire 4 mm2 yellow",
+        "item_number": "6945840",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 60,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 302,
+        "uom": "M",
+        "vendor_part_number": "NYR-88579"
+      }
+    ],
+    "po_reference": "PO-19186557",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880063356370",
+      "bank_name": "Kaldeford Mutual Bank",
+      "routing_number": "990078831"
+    },
+    "subtotal_cents": 3225818,
+    "total_cents": 3225818,
+    "vendor_code": "V022",
+    "vendor_name": "Nyranor Tubing Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880063356370",
+        "amount_cents": 3225818,
+        "invoice_number": "INV-183771",
+        "vendor_code": "V022"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 3225818,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-057",
+  "variant": "C01-b",
+  "vendor_evidence": []
+}

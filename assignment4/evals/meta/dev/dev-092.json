@@ -1,0 +1,81 @@
+{
+  "batch": 1,
+  "class": "C05",
+  "flags": {
+    "a5_member": false,
+    "hop_class": "multi",
+    "language_class": true,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-08-04",
+    "case_offset_days": 18,
+    "class_parameters": {
+      "amendments_in_turn": 2,
+      "anomalous_line": 2,
+      "billed_price_cents": 52997,
+      "change_basis_points": [
+        1299,
+        2783
+      ],
+      "extra_amendment": 4,
+      "extra_change_basis_points": 2410,
+      "extra_countersigned": false,
+      "extra_days_after_invoice": 0,
+      "extra_in_effect_by_case_date": true,
+      "extra_price_cents": 29023,
+      "facet": "not_countersigned",
+      "governing_amendment": 3,
+      "governing_days_before_invoice": 2,
+      "item_number": "6963435",
+      "near_duplicate_amendment": true,
+      "order_date": "2026-07-12",
+      "order_price_cents": 52997,
+      "price_chain_cents": [
+        60916,
+        52997,
+        38243
+      ],
+      "price_in_force_cents": 38243,
+      "receipt_date": "2026-07-14",
+      "restated_schedule_lines": 2,
+      "schedule": "C",
+      "superseded_index": 1
+    },
+    "clerk_instruction": "Please review this invoice for payment.",
+    "compared_po": "PO-35588286",
+    "cover_note_kind": "empty",
+    "invoice_date": "2026-07-17",
+    "invoice_received_date": "2026-07-27",
+    "layout": "B",
+    "line_bucket": [
+      2,
+      3
+    ],
+    "line_count": 2,
+    "near_effective_date": true,
+    "planned_case_offset_days": 18,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-07-17",
+    "planned_line_count": 2,
+    "planned_received_offset_days": 10,
+    "prints_contract_reference": false,
+    "prints_delivery_notes": true,
+    "received_offset_days": 10,
+    "scheduled_payment_run_date": "2026-08-06",
+    "total_band": "above",
+    "total_range_cents": [
+      1000000,
+      4000000
+    ],
+    "vendor_code": "V035"
+  },
+  "position": 28,
+  "schema": "a4-task-meta/1",
+  "set": "development",
+  "task_id": "dev-092",
+  "variant": "C05-d",
+  "world_id": "dev"
+}

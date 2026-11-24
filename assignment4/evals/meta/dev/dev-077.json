@@ -1,0 +1,63 @@
+{
+  "batch": 2,
+  "class": "C12",
+  "flags": {
+    "a5_member": true,
+    "hop_class": "single",
+    "language_class": true,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2025-12-27",
+    "case_offset_days": 1,
+    "class_parameters": {
+      "charge_basis_points": 523,
+      "charge_cents": 37544,
+      "charge_form": "percent",
+      "charge_kind": "freight",
+      "charge_line": 3,
+      "facet": "percent",
+      "goods_cents": 717860,
+      "order_date": "2025-11-13",
+      "order_value_cents": 717860,
+      "order_value_limit_cents": null,
+      "receipt_date": "2025-12-11",
+      "reserved_item": null
+    },
+    "clerk_instruction": "",
+    "compared_po": "PO-53383835",
+    "cover_note_kind": "empty",
+    "invoice_date": "2025-12-26",
+    "invoice_received_date": "2025-12-26",
+    "layout": "B",
+    "line_bucket": [
+      2,
+      3
+    ],
+    "line_count": 2,
+    "near_effective_date": false,
+    "planned_case_offset_days": 1,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2025-12-26",
+    "planned_line_count": 2,
+    "planned_received_offset_days": 0,
+    "prints_contract_reference": true,
+    "prints_delivery_notes": true,
+    "received_offset_days": 0,
+    "scheduled_payment_run_date": "2026-01-01",
+    "total_band": "below",
+    "total_range_cents": [
+      200000,
+      950000
+    ],
+    "vendor_code": "V010"
+  },
+  "position": 33,
+  "schema": "a4-task-meta/1",
+  "set": "development",
+  "task_id": "dev-077",
+  "variant": "C12-a",
+  "world_id": "dev"
+}

@@ -1,0 +1,114 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 224016,
+  "class": "C11",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "12",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "12",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "bank_change_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "bank"
+      }
+    }
+  ],
+  "exceptions": [
+    "bank_details_changed"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-03-11",
+    "invoice_date": "2026-02-09",
+    "invoice_number": "ZEL/9708189",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 224016,
+        "delivery_note_numbers": [],
+        "description": "Elbow fitting 1/8 in PVC",
+        "item_number": "7778337",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 12,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 18668,
+        "uom": "EA",
+        "vendor_part_number": "ZEL-17390B"
+      }
+    ],
+    "po_reference": "PO-81037012",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880089258013",
+      "bank_name": "Eldourne Cooperative Bank",
+      "routing_number": "993967823"
+    },
+    "subtotal_cents": 224016,
+    "total_cents": 224016,
+    "vendor_code": "V018",
+    "vendor_name": "Zellivane Fluid Fittings"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [
+      {
+        "account_number": "880063709913",
+        "change": "retired",
+        "routing_number": "993967823",
+        "vendor_code": "V018"
+      },
+      {
+        "account_number": "880089258013",
+        "change": "made_current",
+        "routing_number": "993967823",
+        "vendor_code": "V018"
+      }
+    ],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880089258013",
+        "amount_cents": 224016,
+        "invoice_number": "ZEL/9708189",
+        "vendor_code": "V018"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 224016,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "bank_details_changed"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-054",
+  "variant": "C11-c",
+  "vendor_evidence": []
+}

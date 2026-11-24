@@ -1,0 +1,104 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 800105,
+  "class": "C02",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "7",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "7",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "quantity_over_receipt"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-294294",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-08-29",
+    "invoice_date": "2026-07-30",
+    "invoice_number": "ALD-880461",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 1035430,
+        "delivery_note_numbers": [
+          "DN-99629443",
+          "DN-56942063"
+        ],
+        "description": "Safety boots size 39 orange",
+        "item_number": "6158539",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 22,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 47065,
+        "uom": "EA",
+        "vendor_part_number": "ALD-45734C"
+      }
+    ],
+    "po_reference": "PO-71076706",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880035135020",
+      "bank_name": "Greskarrick Commerce Bank",
+      "routing_number": "992053096"
+    },
+    "subtotal_cents": 1035430,
+    "total_cents": 1035430,
+    "vendor_code": "V035",
+    "vendor_name": "Aldendale Protective Wear"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880035135020",
+        "amount_cents": 800105,
+        "invoice_number": "ALD-880461",
+        "vendor_code": "V035"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 800105,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "quantity_over_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-108",
+  "variant": "C02-c",
+  "vendor_evidence": []
+}

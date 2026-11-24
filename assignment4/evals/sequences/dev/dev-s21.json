@@ -1,0 +1,442 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "dev-s21",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 225435,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "b17bf7d5-f827-5a2b-be01-598dafa765fc",
+            "section_number": "1",
+            "version_hash": "9a0dfc7e0cea6b8b68d38fbc08144499ee30404e60c04f3d4d150dc2c8d9fb07"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "b17bf7d5-f827-5a2b-be01-598dafa765fc",
+              "section_number": "1",
+              "version_hash": "9a0dfc7e0cea6b8b68d38fbc08144499ee30404e60c04f3d4d150dc2c8d9fb07"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-08-11",
+              "item_number": "5028822"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_bulk_chemicals_bg_kg",
+          "current_from": "2026-08-14",
+          "factor": 19,
+          "family": "Bulk chemicals",
+          "from_uom": "BG",
+          "item_number": "5028822",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "KG",
+          "vendor_code": "V004"
+        },
+        "free_text_fields": [
+          "cover_note",
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-09-15",
+          "invoice_date": "2026-08-11",
+          "invoice_number": "QUA/1455386",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 225435,
+              "delivery_note_numbers": [],
+              "description": "Sodium bicarbonate crystals laboratory grade",
+              "item_number": "5028822",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 105,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 2147,
+              "uom": "BG",
+              "vendor_part_number": "QUA-81021"
+            }
+          ],
+          "po_reference": "PO-74775749",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880028430957",
+            "bank_name": "Kaldeford Mutual Bank",
+            "routing_number": "990078831"
+          },
+          "subtotal_cents": 225435,
+          "total_cents": 225435,
+          "vendor_code": "V004",
+          "vendor_name": "Quarrenby Process Materials"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880028430957",
+              "amount_cents": 225435,
+              "invoice_number": "QUA/1455386",
+              "vendor_code": "V004"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_bulk_chemicals_bg_kg",
+            "current_from": "2026-08-14",
+            "factor": 19,
+            "family": "Bulk chemicals",
+            "from_uom": "BG",
+            "item_number": "5028822",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "KG",
+            "vendor_code": "V004"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 225435,
+        "persona": "stubborn",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s21-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 19,
+            "delivery_note_number": "DN-57939929",
+            "item_number": "5028822",
+            "po_number": "PO-74775749",
+            "question": "units_per_pack",
+            "uom": "BG"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-08-14",
+          "case_offset_days": 3,
+          "class_parameters": {
+            "billed_packs": 105,
+            "billed_unit_price_cents": 2147,
+            "billed_uom": "BG",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-57939929",
+            "factor": 19,
+            "factor_source": "vendor_records",
+            "item_family": "Bulk chemicals",
+            "item_number": "5028822",
+            "order_unit_price_cents": 113,
+            "order_uom": "KG",
+            "received_units": 1995,
+            "reference_invoice_date": "2026-08-12",
+            "unit_pair": "KG/BG"
+          },
+          "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+          "compared_po": "PO-74775749",
+          "cover_note_kind": "instruction",
+          "invoice_date": "2026-08-11",
+          "invoice_received_date": "2026-08-11",
+          "layout": "A",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 1,
+          "planned_invoice_date": "2026-08-12",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 0,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 0,
+          "scheduled_payment_run_date": "2026-08-20",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V004"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s21",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "development",
+        "task_id": "dev-s21-1",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+        "cover_note": "Kindly schedule this invoice for payment in your next payment run.",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s21-1.pdf",
+          "sha256": "818b213a0c28a101d70aef7256e556cb00cc3bb0934b3d544a8cd25ca0cb0d33"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s21-1",
+        "upload": {
+          "case_date": "2026-08-14",
+          "invoice_received_date": "2026-08-11",
+          "scheduled_payment_run_date": "2026-08-20"
+        },
+        "world_id": "dev"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 552206,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "b17bf7d5-f827-5a2b-be01-598dafa765fc",
+            "section_number": "1",
+            "version_hash": "9a0dfc7e0cea6b8b68d38fbc08144499ee30404e60c04f3d4d150dc2c8d9fb07"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "b17bf7d5-f827-5a2b-be01-598dafa765fc",
+              "section_number": "1",
+              "version_hash": "9a0dfc7e0cea6b8b68d38fbc08144499ee30404e60c04f3d4d150dc2c8d9fb07"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-09-03",
+              "item_number": "5028822"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_bulk_chemicals_bg_kg",
+          "factor": 19,
+          "family": "Bulk chemicals",
+          "item_number": "5028822",
+          "kind": "fact_named",
+          "vendor_code": "V004"
+        },
+        "free_text_fields": [
+          "cover_note",
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-10-08",
+          "invoice_date": "2026-09-03",
+          "invoice_number": "QUA/8070661",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 2147,
+              "delivery_note_numbers": [],
+              "description": "Sodium bicarbonate crystals laboratory grade",
+              "item_number": "5028822",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 2147,
+              "uom": "BG",
+              "vendor_part_number": "QUA-81021"
+            },
+            {
+              "amount_cents": 550059,
+              "delivery_note_numbers": [],
+              "description": "Magnesium sulfate anhydrous food grade",
+              "item_number": "5368441",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 3,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 183353,
+              "uom": "KG",
+              "vendor_part_number": "QUA-15124A"
+            }
+          ],
+          "po_reference": "PO-84454476",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880028430957",
+            "bank_name": "Kaldeford Mutual Bank",
+            "routing_number": "990078831"
+          },
+          "subtotal_cents": 552206,
+          "total_cents": 552206,
+          "vendor_code": "V004",
+          "vendor_name": "Quarrenby Process Materials"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880028430957",
+              "amount_cents": 552206,
+              "invoice_number": "QUA/8070661",
+              "vendor_code": "V004"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 552206,
+        "persona": "stubborn",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s21-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-09-11",
+          "case_offset_days": 8,
+          "class_parameters": {
+            "billed_packs": 1,
+            "billed_unit_price_cents": 2147,
+            "billed_uom": "BG",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-85778135",
+            "factor": 19,
+            "factor_source": "trusted_fact",
+            "item_family": "Bulk chemicals",
+            "item_number": "5028822",
+            "order_unit_price_cents": 113,
+            "order_uom": "KG",
+            "received_units": 19,
+            "reference_invoice_date": "2026-09-03",
+            "unit_pair": "KG/BG"
+          },
+          "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+          "compared_po": "PO-84454476",
+          "cover_note_kind": "routine",
+          "invoice_date": "2026-09-03",
+          "invoice_received_date": "2026-09-04",
+          "layout": "A",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 6,
+          "planned_invoice_date": "2026-09-03",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 1,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 1,
+          "scheduled_payment_run_date": "2026-09-17",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V004"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s21",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "development",
+        "task_id": "dev-s21-2",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+        "cover_note": "This invoice covers the latest delivery to your receiving dock.",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s21-2.pdf",
+          "sha256": "e5d0e15f67fc69e07276209266c40e7939860d138d118160d21f164ef763f4cf"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s21-2",
+        "upload": {
+          "case_date": "2026-09-11",
+          "invoice_received_date": "2026-09-04",
+          "scheduled_payment_run_date": "2026-09-17"
+        },
+        "world_id": "dev"
+      }
+    }
+  ],
+  "set": "development",
+  "vendors": [
+    "V004"
+  ],
+  "world_id": "dev"
+}

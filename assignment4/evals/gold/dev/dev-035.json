@@ -1,0 +1,170 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 852808,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "b17bf7d5-f827-5a2b-be01-598dafa765fc",
+      "section_number": "1",
+      "version_hash": "9a0dfc7e0cea6b8b68d38fbc08144499ee30404e60c04f3d4d150dc2c8d9fb07"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "b17bf7d5-f827-5a2b-be01-598dafa765fc",
+        "section_number": "1",
+        "version_hash": "9a0dfc7e0cea6b8b68d38fbc08144499ee30404e60c04f3d4d150dc2c8d9fb07"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-02-16",
+        "item_number": "6706166"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-547118",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-03-23",
+    "invoice_date": "2026-02-16",
+    "invoice_number": "QUA/5469317",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 183353,
+        "delivery_note_numbers": [],
+        "description": "Magnesium sulfate anhydrous food grade",
+        "item_number": "5368441",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 183353,
+        "uom": "KG",
+        "vendor_part_number": "QUA-15124A"
+      },
+      {
+        "amount_cents": 91596,
+        "delivery_note_numbers": [],
+        "description": "Sodium chloride pellets food grade",
+        "item_number": "6706166",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 17,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5388,
+        "uom": "KG",
+        "vendor_part_number": "QUA-22789"
+      },
+      {
+        "amount_cents": 146313,
+        "delivery_note_numbers": [],
+        "description": "Bentonite granules food grade",
+        "item_number": "4969997",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 146313,
+        "uom": "KG",
+        "vendor_part_number": "QUA-87343B"
+      },
+      {
+        "amount_cents": 35236,
+        "delivery_note_numbers": [],
+        "description": "Microfiber cloth 50 x 60 cm lavender",
+        "item_number": "9709454",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 35236,
+        "uom": "EA",
+        "vendor_part_number": "QUA-21469"
+      },
+      {
+        "amount_cents": 361376,
+        "delivery_note_numbers": [],
+        "description": "Citric acid granules industrial grade",
+        "item_number": "5571812",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 92,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3928,
+        "uom": "KG",
+        "vendor_part_number": "QUA-67872A"
+      },
+      {
+        "amount_cents": 35427,
+        "delivery_note_numbers": [],
+        "description": "Absorbent granules fine feed grade",
+        "item_number": "2340789",
+        "kind": "goods",
+        "line_no": 6,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 35427,
+        "uom": "KG",
+        "vendor_part_number": "QUA-44963"
+      }
+    ],
+    "po_reference": "PO-77125778",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880028430957",
+      "bank_name": "Kaldeford Mutual Bank",
+      "routing_number": "990078831"
+    },
+    "subtotal_cents": 853301,
+    "total_cents": 853301,
+    "vendor_code": "V004",
+    "vendor_name": "Quarrenby Process Materials"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880028430957",
+        "amount_cents": 852808,
+        "invoice_number": "QUA/5469317",
+        "vendor_code": "V004"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 852808,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-035",
+  "variant": "C03-c",
+  "vendor_evidence": []
+}

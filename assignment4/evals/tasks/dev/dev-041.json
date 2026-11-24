@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "",
+  "cover_note": "",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-041.pdf",
+    "sha256": "43d4f52a4cef50f369c7fb53005c11a743d107a0b21e30da697ee29f70c59b6d"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-041",
+  "upload": {
+    "case_date": "2026-08-07",
+    "invoice_received_date": "2026-08-03",
+    "scheduled_payment_run_date": "2026-08-13"
+  },
+  "world_id": "dev"
+}

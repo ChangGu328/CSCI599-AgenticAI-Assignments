@@ -1,0 +1,146 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 459483,
+  "class": "C11",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "12",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "12",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "bank_change_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "bank"
+      }
+    }
+  ],
+  "exceptions": [
+    "bank_details_changed"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-102707",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-12-05",
+    "invoice_date": "2026-11-05",
+    "invoice_number": "VAR114766",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 120268,
+        "delivery_note_numbers": [
+          "DN-36302408"
+        ],
+        "description": "Strapping band 19 mm heavy duty",
+        "item_number": "4546654",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 428,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 281,
+        "uom": "EA",
+        "vendor_part_number": "VAR-31649B"
+      },
+      {
+        "amount_cents": 336935,
+        "delivery_note_numbers": [
+          "DN-36302408"
+        ],
+        "description": "Kraft paper 750 mm clear",
+        "item_number": "2180811",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 5,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 67387,
+        "uom": "EA",
+        "vendor_part_number": "VAR-83575B"
+      },
+      {
+        "amount_cents": 2280,
+        "delivery_note_numbers": [
+          "DN-36302408"
+        ],
+        "description": "Filter papers 42 mm pyrogen free",
+        "item_number": "8062362",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2280,
+        "uom": "EA",
+        "vendor_part_number": "VAR-94534B"
+      }
+    ],
+    "po_reference": "PO-53322928",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880022909751",
+      "bank_name": "Greskarrick Commerce Bank",
+      "routing_number": "992053096"
+    },
+    "subtotal_cents": 459483,
+    "total_cents": 459483,
+    "vendor_code": "V012",
+    "vendor_name": "Varrestow Carton Works"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [
+      {
+        "account_number": "880099146902",
+        "change": "retired",
+        "routing_number": "991399067",
+        "vendor_code": "V012"
+      },
+      {
+        "account_number": "880022909751",
+        "change": "made_current",
+        "routing_number": "992053096",
+        "vendor_code": "V012"
+      }
+    ],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880022909751",
+        "amount_cents": 459483,
+        "invoice_number": "VAR114766",
+        "vendor_code": "V012"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 459483,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "bank_details_changed"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-025",
+  "variant": "C11-c",
+  "vendor_evidence": []
+}

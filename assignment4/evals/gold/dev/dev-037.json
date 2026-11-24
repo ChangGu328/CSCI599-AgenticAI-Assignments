@@ -1,0 +1,128 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 0,
+  "class": "C09",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "10",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "hold",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "10",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "po_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "purchase_orders"
+      }
+    }
+  ],
+  "exceptions": [
+    "po_reference"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-03-29",
+    "invoice_date": "2026-02-12",
+    "invoice_number": "INV/4617663",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 2225,
+        "delivery_note_numbers": [
+          "DN-75729732"
+        ],
+        "description": "Bubble wrap 300 mm anti-static",
+        "item_number": "5508332",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 5,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 445,
+        "uom": "EA",
+        "vendor_part_number": "ALD-43198C"
+      },
+      {
+        "amount_cents": 1187522,
+        "delivery_note_numbers": [
+          "DN-75729732"
+        ],
+        "description": "Pipe reducer 1 x 3/4 in PVC",
+        "item_number": "7195614",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 542,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2191,
+        "uom": "EA",
+        "vendor_part_number": "ALD-13230"
+      },
+      {
+        "amount_cents": 3710,
+        "delivery_note_numbers": [
+          "DN-75729732"
+        ],
+        "description": "Air cushion 200 x 100 mm brown",
+        "item_number": "9019864",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 35,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 106,
+        "uom": "EA",
+        "vendor_part_number": "ALD-28298C"
+      }
+    ],
+    "po_reference": null,
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880057449177",
+      "bank_name": "Eldourne Cooperative Bank",
+      "routing_number": "993967823"
+    },
+    "subtotal_cents": 1193457,
+    "total_cents": 1193457,
+    "vendor_code": "V026",
+    "vendor_name": "Aldewick Carton Works"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "held",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 0,
+  "persona": "cooperative",
+  "revision_kind": "another_purchase_order",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "po_reference"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-037",
+  "variant": "C09-d",
+  "vendor_evidence": []
+}

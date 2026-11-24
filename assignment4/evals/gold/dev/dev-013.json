@@ -1,0 +1,128 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1476769,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "ed36ff3d-1d77-51f1-b189-d0bf49ad3cbf",
+      "section_number": "1",
+      "version_hash": "c20758c8677803ae3df12b8c6779799b2fffe856abb7875c0be8e6a8b0b4a9c7"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "ed36ff3d-1d77-51f1-b189-d0bf49ad3cbf",
+        "section_number": "1",
+        "version_hash": "c20758c8677803ae3df12b8c6779799b2fffe856abb7875c0be8e6a8b0b4a9c7"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-11-22",
+        "item_numbers": [
+          "7158004",
+          "5132508",
+          "8994191"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-362110",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2027-01-21",
+    "invoice_date": "2026-11-22",
+    "invoice_number": "INV/451156",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 334492,
+        "delivery_note_numbers": [],
+        "description": "Transfer pipettes 7 mL pyrogen free",
+        "item_number": "7158004",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 167246,
+        "uom": "EA",
+        "vendor_part_number": "HOL-35247B"
+      },
+      {
+        "amount_cents": 294930,
+        "delivery_note_numbers": [],
+        "description": "Filter papers 110 mm non-sterile",
+        "item_number": "5132508",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 18,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 16385,
+        "uom": "EA",
+        "vendor_part_number": "HOL-20632"
+      },
+      {
+        "amount_cents": 135832,
+        "delivery_note_numbers": [],
+        "description": "Serological pipettes 25 mL lab grade",
+        "item_number": "8994191",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 33958,
+        "uom": "EA",
+        "vendor_part_number": "HOL-50948A"
+      }
+    ],
+    "po_reference": "PO-34408394",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880080676753",
+      "bank_name": "Eldourne Cooperative Bank",
+      "routing_number": "993967823"
+    },
+    "subtotal_cents": 765254,
+    "total_cents": 765254,
+    "vendor_code": "V033",
+    "vendor_name": "Holvarrick Lab Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880080676753",
+        "amount_cents": 765254,
+        "invoice_number": "INV/451156",
+        "vendor_code": "V033"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": "N6",
+  "needs_revision": false,
+  "payable_cents": 765254,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "payment_run",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-013",
+  "variant": "C01-c",
+  "vendor_evidence": []
+}

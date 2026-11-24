@@ -1,0 +1,216 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 249208,
+  "class": "C07",
+  "clauses": [
+    {
+      "document_id": "1ce20e73-004b-5fd5-a09e-2208c90af17d",
+      "section_number": "6",
+      "version_hash": "8e457ac0a4cdc57dfa42022def19842a1257f606c0c5eda5395a72dab1a4bc11"
+    },
+    {
+      "document_id": "1ce20e73-004b-5fd5-a09e-2208c90af17d",
+      "section_number": "8.2",
+      "version_hash": "8e457ac0a4cdc57dfa42022def19842a1257f606c0c5eda5395a72dab1a4bc11"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "1ce20e73-004b-5fd5-a09e-2208c90af17d",
+        "section_number": "8.2",
+        "version_hash": "8e457ac0a4cdc57dfa42022def19842a1257f606c0c5eda5395a72dab1a4bc11"
+      },
+      "kind": "discount_terms",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-01-22"
+      }
+    },
+    {
+      "case_line": 7,
+      "clause": {
+        "document_id": "1ce20e73-004b-5fd5-a09e-2208c90af17d",
+        "section_number": "6",
+        "version_hash": "8e457ac0a4cdc57dfa42022def19842a1257f606c0c5eda5395a72dab1a4bc11"
+      },
+      "kind": "freight_terms",
+      "need_id": "N2",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2026-01-22"
+      }
+    }
+  ],
+  "exceptions": [
+    "early_payment_discount"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-954984",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-02-21",
+    "invoice_date": "2026-01-22",
+    "invoice_number": "INV9214667",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 28182,
+        "delivery_note_numbers": [
+          "DN-69513792"
+        ],
+        "description": "Hose barb 8 mm bronze",
+        "item_number": "3524977",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 122,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 231,
+        "uom": "EA",
+        "vendor_part_number": "PEL-24567A"
+      },
+      {
+        "amount_cents": 35349,
+        "delivery_note_numbers": [
+          "DN-69513792"
+        ],
+        "description": "Flap disc 115 mm P60",
+        "item_number": "2622996",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 35349,
+        "uom": "EA",
+        "vendor_part_number": "PEL-16367A"
+      },
+      {
+        "amount_cents": 24413,
+        "delivery_note_numbers": [
+          "DN-69513792"
+        ],
+        "description": "Polishing mop 150 mm P240",
+        "item_number": "4015042",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 24413,
+        "uom": "EA",
+        "vendor_part_number": "PEL-71664A"
+      },
+      {
+        "amount_cents": 122685,
+        "delivery_note_numbers": [
+          "DN-69513792"
+        ],
+        "description": "Wire brush 100 mm P60",
+        "item_number": "5978671",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 40895,
+        "uom": "EA",
+        "vendor_part_number": "PEL-77237A"
+      },
+      {
+        "amount_cents": 1485,
+        "delivery_note_numbers": [
+          "DN-69513792"
+        ],
+        "description": "Cutting wheel 230 mm P180",
+        "item_number": "5600517",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 11,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 135,
+        "uom": "EA",
+        "vendor_part_number": "PEL-68996A"
+      },
+      {
+        "amount_cents": 14944,
+        "delivery_note_numbers": [
+          "DN-69513792"
+        ],
+        "description": "Elbow fitting 3/8 in galvanized steel",
+        "item_number": "7828650",
+        "kind": "goods",
+        "line_no": 6,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 14944,
+        "uom": "EA",
+        "vendor_part_number": "PEL-31950"
+      },
+      {
+        "amount_cents": 22150,
+        "delivery_note_numbers": [],
+        "description": "Freight",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 7,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-97891265",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880069842121",
+      "bank_name": "Eldourne Cooperative Bank",
+      "routing_number": "993967823"
+    },
+    "subtotal_cents": 249208,
+    "total_cents": 249208,
+    "vendor_code": "V029",
+    "vendor_name": "Pelleford Surface Finishing"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880069842121",
+        "amount_cents": 248073,
+        "invoice_number": "INV9214667",
+        "vendor_code": "V029"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 248073,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "early_payment_discount"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-105",
+  "variant": "C07-b",
+  "vendor_evidence": []
+}

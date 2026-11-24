@@ -1,0 +1,127 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 3146943,
+  "class": "C07",
+  "clauses": [
+    {
+      "document_id": "b8bca4c9-ef57-5aa5-a0c2-d6ed91457e06",
+      "section_number": "2",
+      "version_hash": "7d8551810134481c5ef56459b841fe1548ad1de4bcec84783bbca82f214360c7"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "b8bca4c9-ef57-5aa5-a0c2-d6ed91457e06",
+        "section_number": "2",
+        "version_hash": "7d8551810134481c5ef56459b841fe1548ad1de4bcec84783bbca82f214360c7"
+      },
+      "kind": "discount_terms",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-04-12"
+      }
+    }
+  ],
+  "exceptions": [
+    "early_payment_discount"
+  ],
+  "free_text_fields": [],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-06-06",
+    "invoice_date": "2026-04-12",
+    "invoice_number": "SAR/2321288",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 15843,
+        "delivery_note_numbers": [],
+        "description": "Spring washer M12 hot-dip galvanized",
+        "item_number": "7632685",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 15843,
+        "uom": "EA",
+        "vendor_part_number": "SAR-23855B"
+      },
+      {
+        "amount_cents": 67914,
+        "delivery_note_numbers": [],
+        "description": "Nylon lock nut M6 yellow zinc",
+        "item_number": "6360936",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 198,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 343,
+        "uom": "EA",
+        "vendor_part_number": "SAR-77663B"
+      },
+      {
+        "amount_cents": 3063186,
+        "delivery_note_numbers": [],
+        "description": "Flat washer M6 stainless A4",
+        "item_number": "2319839",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 882,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3473,
+        "uom": "EA",
+        "vendor_part_number": "SAR-43545"
+      }
+    ],
+    "po_reference": "PO-68161159",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880061481266",
+      "bank_name": "Jorveford Savings Bank",
+      "routing_number": "991600236"
+    },
+    "subtotal_cents": 3146943,
+    "total_cents": 3146943,
+    "vendor_code": "V032",
+    "vendor_name": "Sarnevale Fasteners"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880061481266",
+        "amount_cents": 3084004,
+        "invoice_number": "SAR/2321288",
+        "vendor_code": "V032"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 3084004,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "early_payment_discount"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-046",
+  "variant": "C07-d",
+  "vendor_evidence": []
+}

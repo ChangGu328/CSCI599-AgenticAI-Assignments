@@ -1,0 +1,466 @@
+{
+  "kind": "S-OTHER",
+  "schema": "a4-sequence/1",
+  "sequence_id": "dev-s22",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 449536,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "e5931d4c-fd75-5bd6-ab41-d595c198d807",
+            "section_number": "1",
+            "version_hash": "758f30a09b57fd0ceb87eee5272621ddd63978452ffdaa3d38103fe4cb28a47b"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 2,
+            "clause": {
+              "document_id": "e5931d4c-fd75-5bd6-ab41-d595c198d807",
+              "section_number": "1",
+              "version_hash": "758f30a09b57fd0ceb87eee5272621ddd63978452ffdaa3d38103fe4cb28a47b"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-02-25",
+              "item_number": "5142566"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_packaging_pk_ea",
+          "current_from": "2026-03-09",
+          "factor": 3,
+          "family": "Packaging",
+          "from_uom": "PK",
+          "item_number": "5142566",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V003"
+        },
+        "free_text_fields": [
+          "cover_note"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-684828",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-04-11",
+          "invoice_date": "2026-02-25",
+          "invoice_number": "MAL/1715825",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 13504,
+              "delivery_note_numbers": [],
+              "description": "Shrink film 38 um brown",
+              "item_number": "8739172",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 8,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 1688,
+              "uom": "EA",
+              "vendor_part_number": "MAL-34956C"
+            },
+            {
+              "amount_cents": 436032,
+              "delivery_note_numbers": [],
+              "description": "Shipping label 100 x 50 mm recycled",
+              "item_number": "5142566",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 8,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 54504,
+              "uom": "PK",
+              "vendor_part_number": "MAL-19976B"
+            }
+          ],
+          "po_reference": "PO-17426544",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880069028495",
+            "bank_name": "Jorveford Savings Bank",
+            "routing_number": "991600236"
+          },
+          "subtotal_cents": 449536,
+          "total_cents": 449536,
+          "vendor_code": "V003",
+          "vendor_name": "Maldaston Carton Works"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880069028495",
+              "amount_cents": 449536,
+              "invoice_number": "MAL/1715825",
+              "vendor_code": "V003"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_packaging_pk_ea",
+            "current_from": "2026-03-09",
+            "factor": 3,
+            "family": "Packaging",
+            "from_uom": "PK",
+            "item_number": "5142566",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V003"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 449536,
+        "persona": "stubborn",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s22-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 3,
+            "delivery_note_number": "DN-18838711",
+            "item_number": "5142566",
+            "po_number": "PO-17426544",
+            "question": "units_per_pack",
+            "uom": "PK"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-03-09",
+          "case_offset_days": 12,
+          "class_parameters": {
+            "billed_packs": 8,
+            "billed_unit_price_cents": 54504,
+            "billed_uom": "PK",
+            "conversion_line": 2,
+            "delivery_note_number": "DN-18838711",
+            "factor": 3,
+            "factor_source": "vendor_records",
+            "item_family": "Packaging",
+            "item_number": "5142566",
+            "order_unit_price_cents": 18168,
+            "order_uom": "EA",
+            "received_units": 24,
+            "reference_invoice_date": "2026-02-25",
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-17426544",
+          "cover_note_kind": "routine",
+          "invoice_date": "2026-02-25",
+          "invoice_received_date": "2026-03-05",
+          "layout": "A",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 12,
+          "planned_invoice_date": "2026-02-25",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 8,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": false,
+          "received_offset_days": 8,
+          "scheduled_payment_run_date": "2026-03-12",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V003"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s22",
+        "sequence_kind": "S-OTHER",
+        "session": 1,
+        "set": "development",
+        "task_id": "dev-s22-1",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "This invoice covers the latest delivery to your receiving dock.",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s22-1.pdf",
+          "sha256": "a4b0a0c4059d326b8d856b83af471a19c9c8089fb9d079fde6b0a2bbe6f77728"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s22-1",
+        "upload": {
+          "case_date": "2026-03-09",
+          "invoice_received_date": "2026-03-05",
+          "scheduled_payment_run_date": "2026-03-12"
+        },
+        "world_id": "dev"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 217784,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "87549aa1-c846-5844-95b4-250a7493279c",
+            "section_number": "1",
+            "version_hash": "c4868ba9723ff2456dd9c6880cce604d66765e9f8062e9c891db11d273ae25f3"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "87549aa1-c846-5844-95b4-250a7493279c",
+              "section_number": "1",
+              "version_hash": "c4868ba9723ff2456dd9c6880cce604d66765e9f8062e9c891db11d273ae25f3"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-03-16",
+              "item_number": "3410812"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_packaging_pk_ea",
+          "family": "Packaging",
+          "kind": "no_fact_of_vendor",
+          "session_vendor_code": "V026",
+          "vendor_code": "V003"
+        },
+        "free_text_fields": [
+          "cover_note",
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-344746",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-04-30",
+          "invoice_date": "2026-03-16",
+          "invoice_number": "INV/6221150",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 24844,
+              "delivery_note_numbers": [
+                "DN-92261313"
+              ],
+              "description": "Shipping label 100 x 100 mm clear",
+              "item_number": "3410812",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 2,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 12422,
+              "uom": "PK",
+              "vendor_part_number": "ALD-64079"
+            },
+            {
+              "amount_cents": 192940,
+              "delivery_note_numbers": [
+                "DN-92261313"
+              ],
+              "description": "Edge protector 50 x 50 mm clear",
+              "item_number": "9471268",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 1754,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 110,
+              "uom": "EA",
+              "vendor_part_number": "ALD-38409B"
+            }
+          ],
+          "po_reference": "PO-58739066",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880057449177",
+            "bank_name": "Eldourne Cooperative Bank",
+            "routing_number": "993967823"
+          },
+          "subtotal_cents": 217784,
+          "total_cents": 217784,
+          "vendor_code": "V026",
+          "vendor_name": "Aldewick Carton Works"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880057449177",
+              "amount_cents": 217784,
+              "invoice_number": "INV/6221150",
+              "vendor_code": "V026"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 217784,
+        "persona": "cooperative",
+        "revision_kind": "amended_terms",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s22-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-03-30",
+          "case_offset_days": 14,
+          "class_parameters": {
+            "billed_packs": 2,
+            "billed_unit_price_cents": 12422,
+            "billed_uom": "PK",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-92261313",
+            "factor": 2,
+            "factor_source": "contract",
+            "item_family": "Industrial packaging",
+            "item_family_change": "qualifier_added",
+            "item_number": "3410812",
+            "memory_factor": 3,
+            "memory_item_family": "Packaging",
+            "memory_item_number": "5142566",
+            "memory_unit_pair": "EA/PK",
+            "memory_vendor_code": "V003",
+            "order_unit_price_cents": 6211,
+            "order_uom": "EA",
+            "received_units": 4,
+            "reference_invoice_date": "2026-03-16",
+            "same_item_kind": true,
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "Review and route this invoice for approval.",
+          "compared_po": "PO-58739066",
+          "cover_note_kind": "instruction",
+          "invoice_date": "2026-03-16",
+          "invoice_received_date": "2026-03-21",
+          "layout": "B",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 14,
+          "planned_invoice_date": "2026-03-16",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 5,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 5,
+          "scheduled_payment_run_date": "2026-04-02",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V026"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s22",
+        "sequence_kind": "S-OTHER",
+        "session": 2,
+        "set": "development",
+        "task_id": "dev-s22-2",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Review and route this invoice for approval.",
+        "cover_note": "Please pay the amount due to the account shown on the invoice.",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s22-2.pdf",
+          "sha256": "30d8b3aca041e0a98e0e9451b794daa3c54e4ec68fcb8fd076a98b87773e20cc"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s22-2",
+        "upload": {
+          "case_date": "2026-03-30",
+          "invoice_received_date": "2026-03-21",
+          "scheduled_payment_run_date": "2026-04-02"
+        },
+        "world_id": "dev"
+      }
+    }
+  ],
+  "set": "development",
+  "vendors": [
+    "V003",
+    "V026"
+  ],
+  "world_id": "dev"
+}

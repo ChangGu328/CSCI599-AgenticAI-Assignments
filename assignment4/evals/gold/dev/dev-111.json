@@ -1,0 +1,119 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 3761072,
+  "class": "C07",
+  "clauses": [
+    {
+      "document_id": "64d3ff1d-9856-54b7-b3a0-86cc2686cfe3",
+      "section_number": "8.2",
+      "version_hash": "db68fd1de6c6d9d1160b8cc75bb9d74c046661e85efb1a99f76d2d95bae83775"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "64d3ff1d-9856-54b7-b3a0-86cc2686cfe3",
+        "section_number": "8.2",
+        "version_hash": "db68fd1de6c6d9d1160b8cc75bb9d74c046661e85efb1a99f76d2d95bae83775"
+      },
+      "kind": "discount_terms",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-09-24"
+      }
+    }
+  ],
+  "exceptions": [
+    "early_payment_discount"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-384786",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-23",
+    "invoice_date": "2026-09-24",
+    "invoice_number": "INV-358608",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 34645,
+        "delivery_note_numbers": [
+          "DN-40565598"
+        ],
+        "description": "Calcium carbonate powder pharmaceutical grade",
+        "item_number": "8230138",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 5,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6929,
+        "uom": "KG",
+        "vendor_part_number": "RUS-76290C"
+      },
+      {
+        "amount_cents": 3726427,
+        "delivery_note_numbers": [
+          "DN-40565598"
+        ],
+        "description": "Potassium chloride granules technical grade",
+        "item_number": "9326633",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 613,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6079,
+        "uom": "KG",
+        "vendor_part_number": "RUS-28822"
+      }
+    ],
+    "po_reference": "PO-92549287",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880021777317",
+      "bank_name": "Eldourne Cooperative Bank",
+      "routing_number": "993967823"
+    },
+    "subtotal_cents": 3761072,
+    "total_cents": 3761072,
+    "vendor_code": "V015",
+    "vendor_name": "Ruskenby Process Materials"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880021777317",
+        "amount_cents": 3648240,
+        "invoice_number": "INV-358608",
+        "vendor_code": "V015"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 3648240,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "early_payment_discount"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-111",
+  "variant": "C07-c",
+  "vendor_evidence": []
+}

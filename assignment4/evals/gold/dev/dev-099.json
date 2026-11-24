@@ -1,0 +1,117 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 508856,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "50e2266d-cf47-5a2a-a418-583ff9684d9a",
+      "section_number": "1",
+      "version_hash": "20d4010adbde68f8de6e7869e2d8812a9363a6016beac8aa2138f351b627a7d9"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "50e2266d-cf47-5a2a-a418-583ff9684d9a",
+        "section_number": "1",
+        "version_hash": "20d4010adbde68f8de6e7869e2d8812a9363a6016beac8aa2138f351b627a7d9"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-06-16",
+        "item_number": "6670033"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-328711",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-07-21",
+    "invoice_date": "2026-06-16",
+    "invoice_number": "HOL/5169100",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 173264,
+        "delivery_note_numbers": [],
+        "description": "Abrasive sheet 70 x 125 mm P180",
+        "item_number": "6670033",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 182,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 952,
+        "uom": "PK",
+        "vendor_part_number": "HOL-53784"
+      },
+      {
+        "amount_cents": 335592,
+        "delivery_note_numbers": [],
+        "description": "Safety glasses anti-fog lens white",
+        "item_number": "8836092",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 167796,
+        "uom": "EA",
+        "vendor_part_number": "HOL-55467A"
+      }
+    ],
+    "po_reference": "PO-27593639",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880033446990",
+      "bank_name": "Kaldeford Mutual Bank",
+      "routing_number": "990078831"
+    },
+    "subtotal_cents": 508856,
+    "total_cents": 508856,
+    "vendor_code": "V034",
+    "vendor_name": "Holvivane Protective Wear"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880033446990",
+        "amount_cents": 508856,
+        "invoice_number": "HOL/5169100",
+        "vendor_code": "V034"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 508856,
+  "persona": "cooperative",
+  "revision_kind": "amended_terms",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-099",
+  "variant": "C10-a",
+  "vendor_evidence": []
+}

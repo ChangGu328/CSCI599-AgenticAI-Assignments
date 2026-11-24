@@ -1,0 +1,71 @@
+{
+  "batch": 2,
+  "class": "C01",
+  "flags": {
+    "a5_member": false,
+    "hop_class": "single",
+    "language_class": false,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": "N5",
+  "parameters": {
+    "case_date": "2026-10-12",
+    "case_offset_days": 20,
+    "class_parameters": {
+      "billed_period": [
+        "2026-08-01",
+        "2026-08-31"
+      ],
+      "days_since_paid_invoice": 51,
+      "goods_lines": 1,
+      "paid_invoice": "ZEL/4799714",
+      "paid_invoice_date": "2026-08-02",
+      "paid_invoice_paid_on": "2026-08-06",
+      "paid_period": [
+        "2026-07-01",
+        "2026-07-31"
+      ],
+      "price_section": "Schedule B rev 1, section 1",
+      "service_item": "3621297",
+      "service_quantity": 5,
+      "service_term": [
+        "2026-06-01",
+        "2027-05-31"
+      ]
+    },
+    "clerk_instruction": "",
+    "compared_po": "PO-75589689",
+    "cover_note_kind": "empty",
+    "invoice_date": "2026-09-22",
+    "invoice_received_date": "2026-10-06",
+    "layout": "B",
+    "line_bucket": [
+      1,
+      1
+    ],
+    "line_count": 1,
+    "near_effective_date": false,
+    "planned_case_offset_days": 20,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-09-22",
+    "planned_line_count": 1,
+    "planned_received_offset_days": 14,
+    "prints_contract_reference": true,
+    "prints_delivery_notes": false,
+    "received_offset_days": 14,
+    "scheduled_payment_run_date": "2026-10-15",
+    "total_band": "below",
+    "total_range_cents": [
+      200000,
+      950000
+    ],
+    "vendor_code": "V018"
+  },
+  "position": 22,
+  "schema": "a4-task-meta/1",
+  "set": "development",
+  "task_id": "dev-053",
+  "variant": "C01-c",
+  "world_id": "dev"
+}

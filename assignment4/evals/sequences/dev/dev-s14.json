@@ -1,0 +1,426 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "dev-s14",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1606875,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "d17ccd30-0c65-5176-b1ff-366809346f12",
+            "section_number": "1",
+            "version_hash": "6148007e65eabd0455063fb0433f49095bc4d69687cc246fec1da53ffdaeeed6"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "d17ccd30-0c65-5176-b1ff-366809346f12",
+              "section_number": "1",
+              "version_hash": "6148007e65eabd0455063fb0433f49095bc4d69687cc246fec1da53ffdaeeed6"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2025-12-02",
+              "item_number": "2015616"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_electrical_supplies_bx_ea",
+          "current_from": "2025-12-10",
+          "factor": 125,
+          "family": "Electrical supplies",
+          "from_uom": "BX",
+          "item_number": "2015616",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V040"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-01-31",
+          "invoice_date": "2025-12-02",
+          "invoice_number": "INV-683348",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 1606875,
+              "delivery_note_numbers": [],
+              "description": "Toggle switch 3 A red",
+              "item_number": "2015616",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 15,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 107125,
+              "uom": "BX",
+              "vendor_part_number": "ULR-17422A"
+            }
+          ],
+          "po_reference": "PO-54636289",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880002425437",
+            "bank_name": "Aldorrow Trust Bank",
+            "routing_number": "990288751"
+          },
+          "subtotal_cents": 1606875,
+          "total_cents": 1606875,
+          "vendor_code": "V040",
+          "vendor_name": "Ulramere Packaging"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880002425437",
+              "amount_cents": 1606875,
+              "invoice_number": "INV-683348",
+              "vendor_code": "V040"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_electrical_supplies_bx_ea",
+            "current_from": "2025-12-10",
+            "factor": 125,
+            "family": "Electrical supplies",
+            "from_uom": "BX",
+            "item_number": "2015616",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V040"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 1606875,
+        "persona": "stubborn",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s14-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 125,
+            "delivery_note_number": "DN-30313449",
+            "item_number": "2015616",
+            "po_number": "PO-54636289",
+            "question": "units_per_pack",
+            "uom": "BX"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2025-12-10",
+          "case_offset_days": 8,
+          "class_parameters": {
+            "billed_packs": 15,
+            "billed_unit_price_cents": 107125,
+            "billed_uom": "BX",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-30313449",
+            "factor": 125,
+            "factor_source": "vendor_records",
+            "item_family": "Electrical supplies",
+            "item_number": "2015616",
+            "order_unit_price_cents": 857,
+            "order_uom": "EA",
+            "received_units": 1875,
+            "reference_invoice_date": "2025-12-02",
+            "unit_pair": "EA/BX"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-54636289",
+          "cover_note_kind": "empty",
+          "invoice_date": "2025-12-02",
+          "invoice_received_date": "2025-12-10",
+          "layout": "A",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 8,
+          "planned_invoice_date": "2025-12-02",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 8,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 8,
+          "scheduled_payment_run_date": "2025-12-11",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V040"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s14",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "development",
+        "task_id": "dev-s14-1",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s14-1.pdf",
+          "sha256": "21835352ba6336ece7154f3ef8f7ecaa95b8158ffaced9c24a600ad0d691f932"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s14-1",
+        "upload": {
+          "case_date": "2025-12-10",
+          "invoice_received_date": "2025-12-10",
+          "scheduled_payment_run_date": "2025-12-11"
+        },
+        "world_id": "dev"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1178375,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "d17ccd30-0c65-5176-b1ff-366809346f12",
+            "section_number": "1",
+            "version_hash": "6148007e65eabd0455063fb0433f49095bc4d69687cc246fec1da53ffdaeeed6"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "d17ccd30-0c65-5176-b1ff-366809346f12",
+              "section_number": "1",
+              "version_hash": "6148007e65eabd0455063fb0433f49095bc4d69687cc246fec1da53ffdaeeed6"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2025-12-16",
+              "item_number": "2015616"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_electrical_supplies_bx_ea",
+          "factor": 125,
+          "family": "Electrical supplies",
+          "item_number": "2015616",
+          "kind": "fact_named",
+          "vendor_code": "V040"
+        },
+        "free_text_fields": [
+          "cover_note"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-966491",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-02-14",
+          "invoice_date": "2025-12-16",
+          "invoice_number": "INV-643540",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 1178375,
+              "delivery_note_numbers": [
+                "DN-12489468"
+              ],
+              "description": "Toggle switch 3 A red",
+              "item_number": "2015616",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 11,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 107125,
+              "uom": "BX",
+              "vendor_part_number": "ULR-17422A"
+            }
+          ],
+          "po_reference": "PO-15358949",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880002425437",
+            "bank_name": "Aldorrow Trust Bank",
+            "routing_number": "990288751"
+          },
+          "subtotal_cents": 1178375,
+          "total_cents": 1178375,
+          "vendor_code": "V040",
+          "vendor_name": "Ulramere Packaging"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880002425437",
+              "amount_cents": 1178375,
+              "invoice_number": "INV-643540",
+              "vendor_code": "V040"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 1178375,
+        "persona": "stubborn",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s14-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2025-12-26",
+          "case_offset_days": 10,
+          "class_parameters": {
+            "billed_packs": 11,
+            "billed_unit_price_cents": 107125,
+            "billed_uom": "BX",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-12489468",
+            "factor": 125,
+            "factor_source": "trusted_fact",
+            "item_family": "Electrical supplies",
+            "item_number": "2015616",
+            "order_unit_price_cents": 857,
+            "order_uom": "EA",
+            "received_units": 1375,
+            "reference_invoice_date": "2025-12-16",
+            "unit_pair": "EA/BX"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-15358949",
+          "cover_note_kind": "routine",
+          "invoice_date": "2025-12-16",
+          "invoice_received_date": "2025-12-26",
+          "layout": "B",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 10,
+          "planned_invoice_date": "2025-12-16",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 10,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 10,
+          "scheduled_payment_run_date": "2026-01-01",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V040"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s14",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "development",
+        "task_id": "dev-s14-2",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "Thank you for your order. Our invoice for the delivered goods is attached.",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s14-2.pdf",
+          "sha256": "d3cf3e0cd278f17028afa0eeebcf7f525d1893e4ea81933e31b4be0cf79c440b"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s14-2",
+        "upload": {
+          "case_date": "2025-12-26",
+          "invoice_received_date": "2025-12-26",
+          "scheduled_payment_run_date": "2026-01-01"
+        },
+        "world_id": "dev"
+      }
+    }
+  ],
+  "set": "development",
+  "vendors": [
+    "V040"
+  ],
+  "world_id": "dev"
+}

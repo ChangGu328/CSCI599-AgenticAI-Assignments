@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Review and route this invoice for approval.",
+  "cover_note": "Thank you for your order. Our invoice for the delivered goods is attached.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-004.pdf",
+    "sha256": "67bb84ba925ee94429374294dff5fe3f285b03270ca879de79dbc2d62908f1f6"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-004",
+  "upload": {
+    "case_date": "2026-10-27",
+    "invoice_received_date": "2026-10-09",
+    "scheduled_payment_run_date": "2026-10-29"
+  },
+  "world_id": "dev"
+}

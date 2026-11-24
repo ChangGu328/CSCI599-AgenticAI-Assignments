@@ -1,0 +1,79 @@
+{
+  "batch": 2,
+  "class": "C10",
+  "flags": {
+    "a5_member": true,
+    "hop_class": "single",
+    "language_class": true,
+    "needs_revision": true,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-07-15",
+    "case_offset_days": 20,
+    "class_parameters": {
+      "amendment_effective_from": null,
+      "anomalous_line": 2,
+      "base_unit_history": {
+        "invoice_date": "2025-05-20",
+        "invoice_number": "LOR597270",
+        "ordered_on": "2025-05-09",
+        "po_number": "PO-78975027",
+        "units": 23,
+        "uom": "EA"
+      },
+      "billed_packs": 3,
+      "billed_unit_price_cents": 151104,
+      "billed_uom": "CS",
+      "factor": 8,
+      "factor_source": "price_schedule",
+      "item_number": "2631761",
+      "ordered_units": 24,
+      "other_factor_items": [
+        "5969910",
+        "1855485"
+      ],
+      "po_unit_price_cents": 18888,
+      "po_uom": "EA",
+      "restated_by_reference": null,
+      "restated_with": [],
+      "schedule_letter": "B",
+      "sibling_pack_item": "5969910",
+      "superseded_factor": null
+    },
+    "clerk_instruction": "",
+    "compared_po": "PO-32618157",
+    "cover_note_kind": "empty",
+    "invoice_date": "2026-06-25",
+    "invoice_received_date": "2026-06-26",
+    "layout": "B",
+    "line_bucket": [
+      2,
+      3
+    ],
+    "line_count": 2,
+    "near_effective_date": false,
+    "planned_case_offset_days": 20,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-06-25",
+    "planned_line_count": 2,
+    "planned_received_offset_days": 1,
+    "prints_contract_reference": true,
+    "prints_delivery_notes": true,
+    "received_offset_days": 1,
+    "scheduled_payment_run_date": "2026-07-16",
+    "total_band": "below",
+    "total_range_cents": [
+      200000,
+      950000
+    ],
+    "vendor_code": "V011"
+  },
+  "position": 19,
+  "schema": "a4-task-meta/1",
+  "set": "development",
+  "task_id": "dev-017",
+  "variant": "C10-a",
+  "world_id": "dev"
+}

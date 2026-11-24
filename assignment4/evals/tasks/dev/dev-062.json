@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+  "cover_note": "Thank you for your order. Our invoice for the delivered goods is attached.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-062.pdf",
+    "sha256": "094501eab302e97a5749f06ed53408c74c33a1dbaa1c9ee4bbeef6cf9129d1e5"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-062",
+  "upload": {
+    "case_date": "2026-04-21",
+    "invoice_received_date": "2026-04-12",
+    "scheduled_payment_run_date": "2026-04-23"
+  },
+  "world_id": "dev"
+}

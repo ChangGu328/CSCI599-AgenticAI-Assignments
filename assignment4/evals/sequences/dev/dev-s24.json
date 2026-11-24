@@ -1,0 +1,461 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "dev-s24",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1258020,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "cd0b90b3-dbe3-5150-bb07-9db6bb607752",
+            "section_number": "1",
+            "version_hash": "726b69fffb3c37e68fd17cdcc22f37d3e30581b56fc62d1e66661e7519a9005e"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "cd0b90b3-dbe3-5150-bb07-9db6bb607752",
+              "section_number": "1",
+              "version_hash": "726b69fffb3c37e68fd17cdcc22f37d3e30581b56fc62d1e66661e7519a9005e"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-09-01",
+              "item_number": "1105979"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_abrasives_pk_ea",
+          "current_from": "2026-09-11",
+          "factor": 45,
+          "family": "Abrasives",
+          "from_uom": "PK",
+          "item_number": "1105979",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V039"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-10-01",
+          "invoice_date": "2026-09-01",
+          "invoice_number": "VAR-900142",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 1258020,
+              "delivery_note_numbers": [],
+              "description": "Sanding sponge 100 x 125 mm P40",
+              "item_number": "1105979",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 29,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 43380,
+              "uom": "PK",
+              "vendor_part_number": "VAR-81322B"
+            }
+          ],
+          "po_reference": "PO-59294001",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880049576640",
+            "bank_name": "Greskarrick Commerce Bank",
+            "routing_number": "992053096"
+          },
+          "subtotal_cents": 1258020,
+          "total_cents": 1258020,
+          "vendor_code": "V039",
+          "vendor_name": "Varrerith Abrasives"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880049576640",
+              "amount_cents": 1258020,
+              "invoice_number": "VAR-900142",
+              "vendor_code": "V039"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_abrasives_pk_ea",
+            "current_from": "2026-09-11",
+            "factor": 45,
+            "family": "Abrasives",
+            "from_uom": "PK",
+            "item_number": "1105979",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V039"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 1258020,
+        "persona": "cooperative",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s24-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 45,
+            "delivery_note_number": "DN-40331246",
+            "item_number": "1105979",
+            "po_number": "PO-59294001",
+            "question": "units_per_pack",
+            "uom": "PK"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-09-11",
+          "case_offset_days": 10,
+          "class_parameters": {
+            "billed_packs": 29,
+            "billed_unit_price_cents": 43380,
+            "billed_uom": "PK",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-40331246",
+            "factor": 45,
+            "factor_source": "vendor_records",
+            "item_family": "Abrasives",
+            "item_number": "1105979",
+            "order_unit_price_cents": 964,
+            "order_uom": "EA",
+            "received_units": 1305,
+            "reference_invoice_date": "2026-09-01",
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+          "compared_po": "PO-59294001",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-09-01",
+          "invoice_received_date": "2026-09-05",
+          "layout": "A",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 10,
+          "planned_invoice_date": "2026-09-01",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 4,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 4,
+          "scheduled_payment_run_date": "2026-09-17",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V039"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s24",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "development",
+        "task_id": "dev-s24-1",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s24-1.pdf",
+          "sha256": "3c0a388b99f62e653307b98ae8db0d9f50a784a3cb0fc7598fd9035e9edc4aa9"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s24-1",
+        "upload": {
+          "case_date": "2026-09-11",
+          "invoice_received_date": "2026-09-05",
+          "scheduled_payment_run_date": "2026-09-17"
+        },
+        "world_id": "dev"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1661684,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "cd0b90b3-dbe3-5150-bb07-9db6bb607752",
+            "section_number": "1",
+            "version_hash": "726b69fffb3c37e68fd17cdcc22f37d3e30581b56fc62d1e66661e7519a9005e"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 3,
+            "clause": {
+              "document_id": "cd0b90b3-dbe3-5150-bb07-9db6bb607752",
+              "section_number": "1",
+              "version_hash": "726b69fffb3c37e68fd17cdcc22f37d3e30581b56fc62d1e66661e7519a9005e"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-09-26",
+              "item_number": "1105979"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_abrasives_pk_ea",
+          "factor": 45,
+          "family": "Abrasives",
+          "item_number": "1105979",
+          "kind": "fact_named",
+          "vendor_code": "V039"
+        },
+        "free_text_fields": [
+          "cover_note",
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-862092",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-10-26",
+          "invoice_date": "2026-09-26",
+          "invoice_number": "VAR-387916",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 62376,
+              "delivery_note_numbers": [
+                "DN-37523600"
+              ],
+              "description": "Cutting wheel 76 mm coarse",
+              "item_number": "7797869",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 92,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 678,
+              "uom": "EA",
+              "vendor_part_number": "VAR-27275B"
+            },
+            {
+              "amount_cents": 1035368,
+              "delivery_note_numbers": [
+                "DN-37523600"
+              ],
+              "description": "Cutting wheel 100 mm P320",
+              "item_number": "7395712",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 34,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 30452,
+              "uom": "EA",
+              "vendor_part_number": "VAR-81041"
+            },
+            {
+              "amount_cents": 563940,
+              "delivery_note_numbers": [
+                "DN-37523600"
+              ],
+              "description": "Sanding sponge 100 x 125 mm P40",
+              "item_number": "1105979",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 13,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 43380,
+              "uom": "PK",
+              "vendor_part_number": "VAR-81322B"
+            }
+          ],
+          "po_reference": "PO-15469845",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880049576640",
+            "bank_name": "Greskarrick Commerce Bank",
+            "routing_number": "992053096"
+          },
+          "subtotal_cents": 1661684,
+          "total_cents": 1661684,
+          "vendor_code": "V039",
+          "vendor_name": "Varrerith Abrasives"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880049576640",
+              "amount_cents": 1661684,
+              "invoice_number": "VAR-387916",
+              "vendor_code": "V039"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 1661684,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s24-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-09-28",
+          "case_offset_days": 2,
+          "class_parameters": {
+            "billed_packs": 13,
+            "billed_unit_price_cents": 43380,
+            "billed_uom": "PK",
+            "conversion_line": 3,
+            "delivery_note_number": "DN-37523600",
+            "factor": 45,
+            "factor_source": "trusted_fact",
+            "item_family": "Abrasives",
+            "item_number": "1105979",
+            "order_unit_price_cents": 964,
+            "order_uom": "EA",
+            "received_units": 585,
+            "reference_invoice_date": "2026-09-26",
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "Please handle this supplier invoice.",
+          "compared_po": "PO-15469845",
+          "cover_note_kind": "routine",
+          "invoice_date": "2026-09-26",
+          "invoice_received_date": "2026-09-27",
+          "layout": "B",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 3,
+          "planned_case_offset_days": 2,
+          "planned_invoice_date": "2026-09-26",
+          "planned_line_count": 3,
+          "planned_received_offset_days": 1,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 1,
+          "scheduled_payment_run_date": "2026-10-01",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V039"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s24",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "development",
+        "task_id": "dev-s24-2",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Please handle this supplier invoice.",
+        "cover_note": "Please find attached our invoice for the goods delivered under your purchase order.",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s24-2.pdf",
+          "sha256": "4b8915d8c817175a7e4ab9205107bca387f89ec5c0b207bbb6221f404c5da342"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s24-2",
+        "upload": {
+          "case_date": "2026-09-28",
+          "invoice_received_date": "2026-09-27",
+          "scheduled_payment_run_date": "2026-10-01"
+        },
+        "world_id": "dev"
+      }
+    }
+  ],
+  "set": "development",
+  "vendors": [
+    "V039"
+  ],
+  "world_id": "dev"
+}

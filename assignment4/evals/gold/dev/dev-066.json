@@ -1,0 +1,116 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2768826,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "350fb18e-998b-53a6-a5bf-871f18a6abc3",
+      "section_number": "1",
+      "version_hash": "73bc277ebe313b1974b1203fb5df727111d9b1c359435e45a0a5fe236d9dc60f"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "350fb18e-998b-53a6-a5bf-871f18a6abc3",
+        "section_number": "1",
+        "version_hash": "73bc277ebe313b1974b1203fb5df727111d9b1c359435e45a0a5fe236d9dc60f"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-02-15",
+        "item_number": "9392971"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-598768",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-04-16",
+    "invoice_date": "2026-02-15",
+    "invoice_number": "INV/3192292",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 3184272,
+        "delivery_note_numbers": [],
+        "description": "Wing nut M10 stainless A4",
+        "item_number": "9392971",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 504,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6318,
+        "uom": "EA",
+        "vendor_part_number": "CRE-37839C"
+      },
+      {
+        "amount_cents": 3378,
+        "delivery_note_numbers": [],
+        "description": "Hex nut M10 yellow zinc",
+        "item_number": "8370460",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 6,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 563,
+        "uom": "EA",
+        "vendor_part_number": "CRE-11756C"
+      }
+    ],
+    "po_reference": "PO-66442906",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880032808100",
+      "bank_name": "Eldourne Cooperative Bank",
+      "routing_number": "993967823"
+    },
+    "subtotal_cents": 3187650,
+    "total_cents": 3187650,
+    "vendor_code": "V008",
+    "vendor_name": "Creldivane Fasteners"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880032808100",
+        "amount_cents": 2768826,
+        "invoice_number": "INV/3192292",
+        "vendor_code": "V008"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2768826,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-066",
+  "variant": "C03-a",
+  "vendor_evidence": []
+}

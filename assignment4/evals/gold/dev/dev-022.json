@@ -1,0 +1,173 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 712595,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "cb32a4dd-4e26-5f99-be55-f65edb0a4bd1",
+      "section_number": "1",
+      "version_hash": "b1570ce96a962e72726ec73c52397764bb1e668847c65580550f0efd06544a0f"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "cb32a4dd-4e26-5f99-be55-f65edb0a4bd1",
+        "section_number": "1",
+        "version_hash": "b1570ce96a962e72726ec73c52397764bb1e668847c65580550f0efd06544a0f"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-04-04",
+        "item_number": "7097281"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-06-03",
+    "invoice_date": "2026-04-04",
+    "invoice_number": "INV-107849",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 12556,
+        "delivery_note_numbers": [],
+        "description": "Foam sheet 10 mm clear",
+        "item_number": "6370283",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6278,
+        "uom": "EA",
+        "vendor_part_number": "ULR-28554C"
+      },
+      {
+        "amount_cents": 23536,
+        "delivery_note_numbers": [],
+        "description": "Packing tape 75 mm black",
+        "item_number": "7097281",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5884,
+        "uom": "EA",
+        "vendor_part_number": "ULR-90897C"
+      },
+      {
+        "amount_cents": 35700,
+        "delivery_note_numbers": [],
+        "description": "Circuit breaker 16 A black",
+        "item_number": "1410534",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 85,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 420,
+        "uom": "EA",
+        "vendor_part_number": "ULR-94430B"
+      },
+      {
+        "amount_cents": 21777,
+        "delivery_note_numbers": [],
+        "description": "Kraft paper 750 mm white",
+        "item_number": "2913868",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 21777,
+        "uom": "EA",
+        "vendor_part_number": "ULR-66083C"
+      },
+      {
+        "amount_cents": 24867,
+        "delivery_note_numbers": [],
+        "description": "Kraft paper 1200 mm printed",
+        "item_number": "7321915",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 9,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2763,
+        "uom": "EA",
+        "vendor_part_number": "ULR-87933"
+      },
+      {
+        "amount_cents": 594159,
+        "delivery_note_numbers": [],
+        "description": "Stretch film 30 um anti-static",
+        "item_number": "6693671",
+        "kind": "goods",
+        "line_no": 6,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 198053,
+        "uom": "EA",
+        "vendor_part_number": "ULR-65705"
+      }
+    ],
+    "po_reference": "PO-18685975",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880002425437",
+      "bank_name": "Aldorrow Trust Bank",
+      "routing_number": "990288751"
+    },
+    "subtotal_cents": 712595,
+    "total_cents": 712595,
+    "vendor_code": "V040",
+    "vendor_name": "Ulramere Packaging"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880002425437",
+        "amount_cents": 711483,
+        "invoice_number": "INV-107849",
+        "vendor_code": "V040"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 711483,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-022",
+  "variant": "C03-b",
+  "vendor_evidence": []
+}
