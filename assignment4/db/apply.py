@@ -252,7 +252,12 @@ def _pinned_table_files(world_dir: Path) -> dict[str, str]:
 
 
 def _rows(data: bytes, where: str) -> tuple[Mapping[str, object], ...]:
-    """Parse JSON Lines: one object per line, values strings, integers, booleans or null."""
+    """Parse JSON Lines: one object per line, values strings, integers, booleans, null or arrays of strings.
+
+    An array of strings is the value of a text[] column, such as
+    erp.invoice_lines.delivery_note_numbers (contract 11.6); COPY loads it as
+    a PostgreSQL array.
+    """
     if not data.isascii():
         raise ApplyError(f"{where} is not ASCII")
     text = data.decode("ascii")
@@ -267,10 +272,11 @@ def _rows(data: bytes, where: str) -> tuple[Mapping[str, object], ...]:
         if not isinstance(row, dict):
             raise ApplyError(f"{where}:{number}: a row is a JSON object")
         for column, value in row.items():
-            if value is not None and not isinstance(value, str | int):
+            strings = isinstance(value, list) and all(isinstance(item, str) for item in value)
+            if value is not None and not isinstance(value, str | int) and not strings:
                 raise ApplyError(
                     f"{where}:{number}: {column} holds a {type(value).__name__}; "
-                    "values are strings, integers, booleans or null"
+                    "values are strings, integers, booleans, null or arrays of strings"
                 )
         rows.append(row)
     return tuple(rows)

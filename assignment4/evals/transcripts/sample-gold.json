@@ -61,7 +61,7 @@
     "lines": [
       {
         "amount_cents": 165000,
-        "delivery_note_number": null,
+        "delivery_note_numbers": [],
         "description": "Hex bolt M8 x 40 mm, zinc plated (synthetic item)",
         "item_number": "4410",
         "kind": "goods",

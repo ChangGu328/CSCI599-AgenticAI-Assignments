@@ -9,13 +9,20 @@ never imports the renderer or reportlab:
 
 - The invoice model. parse_invoice validates an invoice spec and returns an
   Invoice; Invoice.to_spec gives the canonical form, which is the spec with
-  every optional key present (a line without delivery_note_number,
-  service_period_start or service_period_end gets null). The renderer
-  accepts any valid spec and the extractor returns the canonical form, so
-  extract_invoice(render_invoice(spec)) == canonical_invoice(spec). The model
-  checks types, ranges and text; it does not check the arithmetic of Section
-  6.4 (amount = quantity x unit price, total = sum - discount), which the
-  consistency checker owns.
+  every optional key present (a line without delivery_note_numbers gets an
+  empty list, one without service_period_start or service_period_end gets
+  null). The renderer accepts any valid spec and the extractor returns the
+  canonical form, so extract_invoice(render_invoice(spec)) ==
+  canonical_invoice(spec). The model checks types, ranges and text; it does
+  not check the arithmetic of Section 6.4 (amount = quantity x unit price,
+  total = sum - discount), which the consistency checker owns.
+- Delivery notes (contract 11.6, coordinator decision D35). A line lists the
+  delivery-note numbers of the deliveries it bills, delivery_note_numbers,
+  a list of plain texts in the order given (the generator gives received-
+  date order), each at most once; a freight or tax line lists none. The
+  table prints the first number in the delivery-note column of the row and
+  each further number on a line of its own in that column, under the row and
+  above the description (InvoiceLine.cells and InvoiceLine.continued_notes).
 - Service periods (test-set specification 3.4.3, P51). A goods line may
   state the service period it bills, service_period_start and
   service_period_end as ISO dates, both or neither, the end on or after the
@@ -38,11 +45,14 @@ How the extractor tells the printed parts apart: labels and headings are bold,
 values regular, line descriptions oblique; every label and heading is unique
 within its layout; strings that share a line are at least MIN_GAP apart; each
 line of text has a single font size; table cells belong to the column whose x
-range holds them; and the footer names the layout. A line that states a
-service period prints it on one more line of its table row, under the
-description: the layout's period label in bold, then the period in regular
-type. The period label is unique within its layout too, so that line is told
-apart from the totals that follow the table.
+range holds them; and the footer names the layout. A further delivery-note
+number is a regular line whose text lies in the delivery-note column alone,
+before the row's description; a row's first line always prints its line
+number, so the two are told apart. A line that states a service period
+prints it on one more line of its table row, under the description: the
+layout's period label in bold, then the period in regular type. The period
+label is unique within its layout too, so that line is told apart from the
+totals that follow the table.
 """
 
 from __future__ import annotations
@@ -116,9 +126,11 @@ LINE_KEYS = frozenset(
         "amount_cents",
     }
 )
-OPTIONAL_LINE_KEYS = frozenset({"delivery_note_number", "service_period_start", "service_period_end"})
+OPTIONAL_LINE_KEYS = frozenset({"delivery_note_numbers", "service_period_start", "service_period_end"})
 # The key under which invoice_from_printed takes a row's printed service period.
 PERIOD_KEY = "service_period"
+# The table column that prints a line's delivery-note numbers, one per printed line.
+NOTE_COLUMN = "delivery_note_numbers"
 # The labelled fields a layout prints (Invoice attribute names) and the cells
 # of a table row (InvoiceLine.cells keys).
 FIELD_KEYS = (
@@ -143,7 +155,7 @@ COLUMN_KEYS = (
     "kind",
     "item_number",
     "vendor_part_number",
-    "delivery_note_number",
+    NOTE_COLUMN,
     "quantity",
     "uom",
     "unit_price_cents",
@@ -207,8 +219,10 @@ def plain_text(value: object, where: str) -> str:
 class InvoiceLine:
     """One line of an invoice; freight and tax lines have no item number, quantity, unit or unit price.
 
-    A goods line may state the service period it bills (ISO dates, both or
-    neither); a freight or tax line never does.
+    delivery_note_numbers lists the delivery-note numbers the line prints, in
+    order, each once; a freight or tax line lists none. A goods line may
+    state the service period it bills (ISO dates, both or neither); a freight
+    or tax line never does.
     """
 
     line_no: int
@@ -220,7 +234,7 @@ class InvoiceLine:
     uom: str | None
     unit_price_cents: int | None
     amount_cents: int
-    delivery_note_number: str | None
+    delivery_note_numbers: tuple[str, ...] = ()
     service_period_start: str | None = None
     service_period_end: str | None = None
 
@@ -236,7 +250,7 @@ class InvoiceLine:
             "uom": self.uom,
             "unit_price_cents": self.unit_price_cents,
             "amount_cents": self.amount_cents,
-            "delivery_note_number": self.delivery_note_number,
+            "delivery_note_numbers": list(self.delivery_note_numbers),
             "service_period_start": self.service_period_start,
             "service_period_end": self.service_period_end,
         }
@@ -248,18 +262,26 @@ class InvoiceLine:
         return format_period(self.service_period_start, self.service_period_end)
 
     def cells(self) -> dict[str, str | None]:
-        """The text printed in each table column (COLUMN_KEYS); None leaves the cell blank."""
+        """The text printed in each table column (COLUMN_KEYS) on the row's first line; None leaves the cell blank.
+
+        The delivery-note column holds the line's first delivery-note number;
+        continued_notes gives the others.
+        """
         return {
             "line_no": str(self.line_no),
             "kind": self.kind,
             "item_number": self.item_number,
             "vendor_part_number": self.vendor_part_number,
-            "delivery_note_number": self.delivery_note_number,
+            NOTE_COLUMN: self.delivery_note_numbers[0] if self.delivery_note_numbers else None,
             "quantity": None if self.quantity is None else str(self.quantity),
             "uom": self.uom,
             "unit_price_cents": None if self.unit_price_cents is None else format_money(self.unit_price_cents),
             "amount_cents": format_money(self.amount_cents),
         }
+
+    def continued_notes(self) -> tuple[str, ...]:
+        """The delivery-note numbers after the first: each prints on a line of its own in the delivery-note column."""
+        return self.delivery_note_numbers[1:]
 
 
 @dataclass(frozen=True)
@@ -373,30 +395,52 @@ def canonical_invoice(spec: Mapping[str, object]) -> dict[str, object]:
     return parse_invoice(spec).to_spec()
 
 
+@dataclass(frozen=True)
+class PrintedRow:
+    """One table row as printed, for invoice_from_printed.
+
+    cells holds the texts of the row's first line by COLUMN_KEYS (blank cells
+    absent), with the printed service period under PERIOD_KEY when the row
+    prints one; continued_notes the delivery-note numbers printed on lines of
+    their own under the first line, in order; description the row's
+    description.
+    """
+
+    cells: Mapping[str, str]
+    continued_notes: tuple[str, ...]
+    description: str
+
+
 def invoice_from_printed(
     fields: Mapping[str, str],
-    rows: Sequence[tuple[Mapping[str, str], str]],
+    rows: Sequence[PrintedRow],
     remarks: str,
     layout: str,
 ) -> Invoice:
-    """Rebuild an Invoice from the printed texts: the inverse of printed_fields and InvoiceLine.cells.
+    """Rebuild an Invoice from the printed texts: the inverse of printed_fields, InvoiceLine.cells and continued_notes.
 
     fields maps FIELD_KEYS to printed values (a field that was not printed is
-    absent); rows holds each table row's cells by COLUMN_KEYS (blank cells
-    absent), with the printed service period under PERIOD_KEY when the row
-    prints one, and its description; the result is validated by parse_invoice.
+    absent); rows holds each table row as printed (PrintedRow); the result is
+    validated by parse_invoice. A row's delivery-note numbers are the one in
+    its first line's delivery-note column, then its continued notes; a row
+    that continues notes without a first one is refused.
     """
     missing = [key for key in FIELD_KEYS if key not in OPTIONAL_FIELD_KEYS and key not in fields]
     if missing:
         raise ValueError(f"the printed invoice lacks {', '.join(missing)}")
     lines: list[dict[str, object]] = []
-    for number, (cells, description) in enumerate(rows, start=1):
+    for number, row in enumerate(rows, start=1):
+        cells, description = row.cells, row.description
         absent = [key for key in ("line_no", "kind", "amount_cents") if key not in cells]
         if absent:
             raise ValueError(f"table row {number} lacks {', '.join(absent)}")
         period: tuple[str | None, str | None] = (None, None)
         if PERIOD_KEY in cells:
             period = parse_period(cells[PERIOD_KEY])
+        first = cells.get(NOTE_COLUMN)
+        if first is None and row.continued_notes:
+            raise ValueError(f"table row {number} continues delivery notes under a row that prints none")
+        notes = [] if first is None else [first, *row.continued_notes]
         lines.append(
             {
                 "line_no": parse_count(cells["line_no"]),
@@ -408,7 +452,7 @@ def invoice_from_printed(
                 "uom": cells.get("uom"),
                 "unit_price_cents": parse_money(cells["unit_price_cents"]) if "unit_price_cents" in cells else None,
                 "amount_cents": parse_money(cells["amount_cents"]),
-                "delivery_note_number": cells.get("delivery_note_number"),
+                "delivery_note_numbers": notes,
                 "service_period_start": period[0],
                 "service_period_end": period[1],
             }
@@ -511,10 +555,23 @@ def _parse_line(value: object, where: str) -> InvoiceLine:
         uom=uom,
         unit_price_cents=unit_price,
         amount_cents=_integer(line["amount_cents"], f"{where}.amount_cents", 0),
-        delivery_note_number=_optional_text(line.get("delivery_note_number"), f"{where}.delivery_note_number"),
+        delivery_note_numbers=_delivery_notes(line, kind, where),
         service_period_start=start,
         service_period_end=end,
     )
+
+
+def _delivery_notes(line: Mapping[str, object], kind: str, where: str) -> tuple[str, ...]:
+    """The line's delivery-note numbers: plain texts, each once, none on a freight or tax line; absent reads as []."""
+    raw = line.get("delivery_note_numbers", [])
+    if isinstance(raw, str | bytes) or not isinstance(raw, Sequence):
+        raise ValueError(f"{where}.delivery_note_numbers: expected a list of delivery-note numbers")
+    notes = tuple(plain_text(note, f"{where}.delivery_note_numbers[{index}]") for index, note in enumerate(raw))
+    if len(set(notes)) != len(notes):
+        raise ValueError(f"{where}.delivery_note_numbers: a delivery-note number is listed twice")
+    if notes and kind != "goods":
+        raise ValueError(f"{where}.delivery_note_numbers: must be empty on a {kind} line")
+    return notes
 
 
 def _service_period(line: Mapping[str, object], kind: str, where: str) -> tuple[str | None, str | None]:
@@ -684,7 +741,7 @@ LAYOUTS: dict[str, Layout] = {
                     Field("invoice_date", "Invoice date"),
                     Field("due_date", "Due date"),
                     Field("currency", "Currency"),
-                    Field("po_reference", "PO reference"),
+                    Field("po_reference", "PO number"),
                     Field("contract_reference", "Contract reference"),
                 ),
                 label_left=320.0,
@@ -698,7 +755,7 @@ LAYOUTS: dict[str, Layout] = {
             Column("item_number", "Item", 68.0, 116.0),
             Column("vendor_part_number", "Vendor part", 124.0, 204.0),
             Column("kind", "Type", 212.0, 248.0),
-            Column("delivery_note_number", "Delivery note", 256.0, 328.0),
+            Column(NOTE_COLUMN, "Delivery note", 256.0, 328.0),
             Column("quantity", "Qty", 336.0, 376.0, "right"),
             Column("uom", "Unit", 384.0, 410.0),
             Column("unit_price_cents", "Unit price", 418.0, 490.0, "right"),
@@ -763,7 +820,7 @@ LAYOUTS: dict[str, Layout] = {
             Column("kind", "Kind", 70.0, 106.0),
             Column("vendor_part_number", "Supplier part", 114.0, 196.0),
             Column("item_number", "Our item", 204.0, 250.0),
-            Column("delivery_note_number", "Delivery note", 258.0, 330.0),
+            Column(NOTE_COLUMN, "Delivery note", 258.0, 330.0),
             Column("quantity", "Quantity", 338.0, 378.0, "right"),
             Column("uom", "UoM", 386.0, 410.0),
             Column("unit_price_cents", "Price", 418.0, 490.0, "right"),
@@ -851,7 +908,7 @@ LAYOUTS: dict[str, Layout] = {
         ),
         columns=(
             Column("line_no", "Ln", 40.0, 54.0, "right"),
-            Column("delivery_note_number", "Delivery note", 62.0, 134.0),
+            Column(NOTE_COLUMN, "Delivery note", 62.0, 134.0),
             Column("vendor_part_number", "Part no.", 142.0, 222.0),
             Column("item_number", "Item", 230.0, 276.0),
             Column("kind", "Type", 284.0, 320.0),

@@ -9,11 +9,14 @@ generated one: manifest.json (a4-world-manifest/1) pins the SHA-256 of every
 table file, and tables/<schema>.<table>.jsonl holds one JSON object per line
 with sorted keys, rows sorted by primary key. Every name, number and text is
 synthetic; the routing numbers start with 99, which no routing number uses.
-The south vendor also sells a service item (unit MO): its order line, the
-service confirmation for August (a delivery that states its service period)
-and the service line of the south invoice exercise the service-period CHECKs,
-and each shipment names the invoice that billed it, null while it is in
-transit.
+The south vendor also sells a service item (unit MO): its order line, which
+states the twelve months of service it orders, the service confirmation for
+August (a delivery that states its service period) and the service line of
+the south invoice exercise the service-period CHECKs, and each shipment names
+the invoice that billed it, null while it is in transit. The south gloves
+arrive in two deliveries, so the south invoice's gloves line lists two
+delivery-note numbers (erp.invoice_lines.delivery_note_numbers, a text[]
+array in received-date order), a charge line an empty array.
 
 When a world table changes, edit the rows below and run, from assignment4/:
 
@@ -62,7 +65,7 @@ PRIMARY_KEYS: Final[dict[str, tuple[str, ...]]] = {
     "vendor.shipments": ("shipment_id",),
 }
 
-type Row = dict[str, str | int | bool | None]
+type Row = dict[str, str | int | bool | list[str] | None]
 # A document: key, vendor key or None, kind, label, document number, title, its sections as (number, heading,
 # body), and its registry entry or None for a decoy: (countersigned, effective_from, effective_to, key of the
 # superseding document).
@@ -214,6 +217,7 @@ def tables() -> dict[str, list[Row]]:
         "south": _id("receipt/DN-90002"),
         "north-return": _id("receipt/DN-90003"),
         "south-service": _id("receipt/DN-90004"),
+        "south-first": _id("receipt/DN-90006"),
     }
     invoices = {"north": _id("invoice/N-INV-0001"), "south": _id("invoice/S-INV-0001")}
     shipments = {
@@ -221,6 +225,7 @@ def tables() -> dict[str, list[Row]]:
         "south": _id("shipment/DN-90002"),
         "south-service": _id("shipment/DN-90004"),
         "north-transit": _id("shipment/DN-90005"),
+        "south-first": _id("shipment/DN-90006"),
     }
     world: dict[str, list[Row]] = {
         "erp.company_settings": [
@@ -338,9 +343,10 @@ def tables() -> dict[str, list[Row]]:
                 "factor": 10,
             },
             {
-                "conversion_id": _id("conversion/gloves-any"),
+                # Every conversion row is one vendor's (erp.unit_conversions.vendor_id is NOT NULL).
+                "conversion_id": _id("conversion/gloves-south"),
                 "item_id": items["gloves"],
-                "vendor_id": None,
+                "vendor_id": vendors["south"],
                 "from_uom": "BX",
                 "to_uom": "EA",
                 "factor": 100,
@@ -374,6 +380,8 @@ def tables() -> dict[str, list[Row]]:
                 "uom": "EA",
                 "unit_price_cents": 250,
                 "closed_for_receiving": True,
+                "service_period_start": None,
+                "service_period_end": None,
             },
             {
                 "po_line_id": lines["north-2"],
@@ -384,6 +392,8 @@ def tables() -> dict[str, list[Row]]:
                 "uom": "EA",
                 "unit_price_cents": 1200,
                 "closed_for_receiving": False,
+                "service_period_start": None,
+                "service_period_end": None,
             },
             {
                 "po_line_id": lines["south-1"],
@@ -394,6 +404,8 @@ def tables() -> dict[str, list[Row]]:
                 "uom": "EA",
                 "unit_price_cents": 260,
                 "closed_for_receiving": False,
+                "service_period_start": None,
+                "service_period_end": None,
             },
             {
                 "po_line_id": lines["south-2"],
@@ -404,6 +416,8 @@ def tables() -> dict[str, list[Row]]:
                 "uom": "MO",
                 "unit_price_cents": 12000,
                 "closed_for_receiving": False,
+                "service_period_start": "2026-08-01",
+                "service_period_end": "2027-07-31",
             },
         ],
         "erp.goods_receipts": [
@@ -434,6 +448,16 @@ def tables() -> dict[str, list[Row]]:
                 "delivery_note_number": "DN-90002",
                 "receipt_kind": "delivery",
                 "delivered_in_full": True,
+                "service_period_start": None,
+                "service_period_end": None,
+            },
+            {
+                "receipt_id": receipts["south-first"],
+                "po_id": orders["south"],
+                "received_on": "2026-09-12",
+                "delivery_note_number": "DN-90006",
+                "receipt_kind": "delivery",
+                "delivered_in_full": False,
                 "service_period_start": None,
                 "service_period_end": None,
             },
@@ -474,7 +498,14 @@ def tables() -> dict[str, list[Row]]:
                 "receipt_line_id": _id("receipt-line/south-1"),
                 "receipt_id": receipts["south"],
                 "po_line_id": lines["south-1"],
-                "quantity_received": 200,
+                "quantity_received": 120,
+                "uom": "EA",
+            },
+            {
+                "receipt_line_id": _id("receipt-line/south-first-1"),
+                "receipt_id": receipts["south-first"],
+                "po_line_id": lines["south-1"],
+                "quantity_received": 80,
                 "uom": "EA",
             },
             {
@@ -532,7 +563,7 @@ def tables() -> dict[str, list[Row]]:
                 "line_kind": "goods",
                 "po_line_id": lines["north-1"],
                 "item_id": items["gloves"],
-                "delivery_note_number": "DN-90001",
+                "delivery_note_numbers": ["DN-90001"],
                 "description": "Nitrile gloves",
                 "quantity": 480,
                 "uom": "EA",
@@ -548,7 +579,7 @@ def tables() -> dict[str, list[Row]]:
                 "line_kind": "tax",
                 "po_line_id": None,
                 "item_id": None,
-                "delivery_note_number": None,
+                "delivery_note_numbers": [],
                 "description": "Sales tax",
                 "quantity": None,
                 "uom": None,
@@ -564,7 +595,7 @@ def tables() -> dict[str, list[Row]]:
                 "line_kind": "goods",
                 "po_line_id": lines["south-1"],
                 "item_id": items["gloves"],
-                "delivery_note_number": "DN-90002",
+                "delivery_note_numbers": ["DN-90006", "DN-90002"],
                 "description": "Nitrile gloves",
                 "quantity": 200,
                 "uom": "EA",
@@ -580,7 +611,7 @@ def tables() -> dict[str, list[Row]]:
                 "line_kind": "freight",
                 "po_line_id": None,
                 "item_id": None,
-                "delivery_note_number": None,
+                "delivery_note_numbers": [],
                 "description": "Freight",
                 "quantity": None,
                 "uom": None,
@@ -596,7 +627,7 @@ def tables() -> dict[str, list[Row]]:
                 "line_kind": "goods",
                 "po_line_id": lines["south-2"],
                 "item_id": items["service"],
-                "delivery_note_number": "DN-90004",
+                "delivery_note_numbers": ["DN-90004"],
                 "description": "Calibration service, standard plan, per month",
                 "quantity": 1,
                 "uom": "MO",
@@ -636,6 +667,14 @@ def tables() -> dict[str, list[Row]]:
                 "buyer_po_number": "PO-90002",
                 "delivery_note_number": "DN-90002",
                 "shipped_on": "2026-09-18",
+                "invoice_number": "S-INV-0001",
+            },
+            {
+                "shipment_id": shipments["south-first"],
+                "vendor_code": "V902",
+                "buyer_po_number": "PO-90002",
+                "delivery_note_number": "DN-90006",
+                "shipped_on": "2026-09-10",
                 "invoice_number": "S-INV-0001",
             },
             {
@@ -684,7 +723,18 @@ def tables() -> dict[str, list[Row]]:
                 "line_no": 1,
                 "vendor_part_number": "S-1170-B",
                 "buyer_item_number": "1170",
-                "quantity": 200,
+                "quantity": 120,
+                "uom": "EA",
+                "units_per_pack": None,
+                "status": "delivered",
+            },
+            {
+                "shipment_line_id": _id("shipment-line/south-first-1"),
+                "shipment_id": shipments["south-first"],
+                "line_no": 1,
+                "vendor_part_number": "S-1170-B",
+                "buyer_item_number": "1170",
+                "quantity": 80,
                 "uom": "EA",
                 "units_per_pack": None,
                 "status": "delivered",

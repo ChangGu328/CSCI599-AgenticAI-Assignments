@@ -39,12 +39,19 @@ BEGIN
 END;
 $$;
 
--- A confirmed fact about a vendor, for example the units per pack of an item.
--- Exactly one current fact per vendor, attribute and item (T-MEM-10). To
--- replace a fact, gate first marks the old row superseded by the new row's
--- identifier and then inserts the new row, so superseded_by is deferred. The
--- other foreign keys are deferred too, so that the boundary probe of M3 can
--- tell a grant failure from a missing referenced row.
+-- A confirmed fact about a vendor. A unit-conversion fact is keyed by vendor
+-- and attribute, the attribute naming the item family and the unit pair
+-- (coordinator decision D40, contract 11.6): conversion_<family>_<from>_<to>,
+-- lowercased, each run of other characters one underscore, for example
+-- conversion_bulk_chemicals_bg_kg, with the factor in value_integer. It
+-- applies to every item of the family, so its item_id is NULL; item_id names
+-- an item only for a fact about one item. Exactly one current fact per
+-- vendor, attribute and item_id, a NULL item_id counting as one value
+-- (vendor_facts_one_current, NULLS NOT DISTINCT; T-MEM-10). To replace a
+-- fact, gate first marks the old row superseded by the new row's identifier
+-- and then inserts the new row, so superseded_by is deferred. The other
+-- foreign keys are deferred too, so that the boundary probe of M3 can tell a
+-- grant failure from a missing referenced row.
 CREATE TABLE memory.vendor_facts (
     fact_id uuid PRIMARY KEY,
     vendor_id uuid NOT NULL REFERENCES erp.vendors (vendor_id) DEFERRABLE INITIALLY DEFERRED,

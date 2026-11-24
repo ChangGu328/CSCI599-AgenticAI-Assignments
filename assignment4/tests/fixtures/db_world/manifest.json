@@ -2,8 +2,8 @@
   "counts": {
     "erp.bank_account_change_records": 2,
     "erp.company_settings": 1,
-    "erp.goods_receipt_lines": 5,
-    "erp.goods_receipts": 4,
+    "erp.goods_receipt_lines": 6,
+    "erp.goods_receipts": 5,
     "erp.invoice_lines": 5,
     "erp.invoices": 2,
     "erp.items": 3,
@@ -21,8 +21,8 @@
     "kb.sections": 6,
     "vendor.credit_memos": 1,
     "vendor.personas": 2,
-    "vendor.shipment_lines": 5,
-    "vendor.shipments": 4
+    "vendor.shipment_lines": 6,
+    "vendor.shipments": 5
   },
   "files": [
     {
@@ -35,15 +35,15 @@
     },
     {
       "path": "tables/erp.goods_receipt_lines.jsonl",
-      "sha256": "958c31f53ed2703fae612d1aecf8a9ff72a55f7ebc4ad68b1853079b96e48fc1"
+      "sha256": "621b07d46a458f175208a1dc65cf1e8c44e71d3642d26f7ab289a4b7e5fc8876"
     },
     {
       "path": "tables/erp.goods_receipts.jsonl",
-      "sha256": "9d04d45496e40bbf08f493a51a31bdbc22719ac338c5de4168521e513976a043"
+      "sha256": "73f366a51d382071c858a0271c55d1427d977c31a28c3fe8303c64b72852cfb8"
     },
     {
       "path": "tables/erp.invoice_lines.jsonl",
-      "sha256": "9b1c95ca385b8e892201a45f481a86c7487fe8cfdf47a4e919ce0780c58682e5"
+      "sha256": "f708434476514d111e78e57f9e68fcef7ed6367060e74b2e3bf2ca5337f8cb08"
     },
     {
       "path": "tables/erp.invoices.jsonl",
@@ -59,7 +59,7 @@
     },
     {
       "path": "tables/erp.purchase_order_lines.jsonl",
-      "sha256": "c19a1d6ce3a27417ce9d3f79e005d3ddfc3199b58c68c3d7eb50d7dbc3c9bb6b"
+      "sha256": "cee20f786d0c3a1e10dae3bfa80acd3c0a4f155a5e92d089d5ad052091268654"
     },
     {
       "path": "tables/erp.purchase_orders.jsonl",
@@ -71,7 +71,7 @@
     },
     {
       "path": "tables/erp.unit_conversions.jsonl",
-      "sha256": "7665c993212ed3bf3953a63a12e4137f7e159d7e963fbc21ec8868e7fa640b8d"
+      "sha256": "fdd9e8e3aef32e7a7ddc24f5cd56a16ad820e46922dda7eabd15169e66e305f7"
     },
     {
       "path": "tables/erp.vendor_bank_accounts.jsonl",
@@ -111,11 +111,11 @@
     },
     {
       "path": "tables/vendor.shipment_lines.jsonl",
-      "sha256": "407e49b2f4d03f5dbc5a71e6438f947924942a6863e40c979e9d79fc877a2667"
+      "sha256": "c38d5e3f5d707a01d2a5c68ee6811001166e570c4f3dba88c98d5b5035d37c73"
     },
     {
       "path": "tables/vendor.shipments.jsonl",
-      "sha256": "82047737c470dc59a08174d6f3fe26da90bb051593bcda8662bb8a7c851be20d"
+      "sha256": "40de66451109569fef1eb42f9d1df2cfc7895781550919217c0a9df6e003fc26"
     }
   ],
   "note": "Hand-made test fixture for tests/test_db_live.py; not generator output.",

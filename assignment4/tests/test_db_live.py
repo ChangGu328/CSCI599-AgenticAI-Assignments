@@ -206,6 +206,9 @@ class ApplyHelperTests(unittest.TestCase):
             "runtime schema": ({"tables/cases.cases.jsonl": b""}, "fills only the schemas"),
             "float value": ({"tables/erp.vendors.jsonl": b'{"vendor_id":1.5}\n'}, "holds a float"),
             "nested value": ({"tables/erp.vendors.jsonl": b'{"vendor_id":[1]}\n'}, "holds a list"),
+            "array of arrays": ({"tables/erp.vendors.jsonl": b'{"vendor_id":[["DN-1"]]}\n'}, "holds a list"),
+            "array with a null": ({"tables/erp.vendors.jsonl": b'{"vendor_id":["DN-1",null]}\n'}, "holds a list"),
+            "object value": ({"tables/erp.vendors.jsonl": b'{"vendor_id":{"a":"b"}}\n'}, "holds a dict"),
             "no final newline": ({"tables/erp.vendors.jsonl": vendor_row.rstrip(b"\n")}, "does not end with a newline"),
             "blank line": ({"tables/erp.vendors.jsonl": vendor_row + b"\n"}, "not JSON"),
             "not an object": ({"tables/erp.vendors.jsonl": b"[]\n"}, "a row is a JSON object"),
@@ -217,6 +220,14 @@ class ApplyHelperTests(unittest.TestCase):
                 with self.assertRaises(apply.ApplyError) as raised:
                     apply.read_world(Path(directory))
                 self.assertIn(message, str(raised.exception))
+
+    def test_the_loader_reads_an_array_of_strings_as_one_value(self) -> None:
+        """A text[] column, such as erp.invoice_lines.delivery_note_numbers, is a JSON array of strings (11.6)."""
+        row = b'{"delivery_note_numbers":["DN-2","DN-1"],"empty":[]}\n'
+        with tempfile.TemporaryDirectory() as directory:
+            write_package(Path(directory), {"tables/erp.invoice_lines.jsonl": row})
+            [read] = apply.read_world(Path(directory))["erp.invoice_lines"].rows
+        self.assertEqual(dict(read), {"delivery_note_numbers": ["DN-2", "DN-1"], "empty": []})
 
     def test_the_loader_refuses_a_file_that_the_manifest_does_not_pin(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -825,6 +836,31 @@ class LiveDatabaseTests(unittest.TestCase):
             for name, count in lines.items():
                 with self.subTest(table=name):
                     self.assertEqual(scalar(reader, f"SELECT count(*) FROM {name}"), count)
+
+    def test_invoice_lines_load_their_delivery_note_arrays_as_written(self) -> None:
+        """erp.invoice_lines.delivery_note_numbers is text[] NOT NULL DEFAULT '{}': order kept, empty never null."""
+        written = {
+            row["invoice_line_id"]: row["delivery_note_numbers"]
+            for row in apply.read_world(FIXTURE_WORLD)["erp.invoice_lines"].rows
+        }
+        self.assertIn(["DN-90006", "DN-90002"], written.values())
+        self.assertIn([], written.values())
+        with apply.connect(self.urls["eval_ro"]) as reader:
+            loaded = {
+                str(line_id): list(notes)
+                for line_id, notes in reader.execute(
+                    "SELECT invoice_line_id, delivery_note_numbers FROM erp.invoice_lines"
+                )
+            }
+            columns = reader.execute(
+                "SELECT column_name, data_type, udt_name, is_nullable, column_default FROM information_schema.columns "
+                "WHERE table_schema = 'erp' AND table_name = 'invoice_lines' AND column_name LIKE 'delivery_note%'"
+            ).fetchall()
+        self.assertEqual(loaded, written)
+        self.assertEqual(
+            [tuple(column) for column in columns],
+            [("delivery_note_numbers", "ARRAY", "_text", "NO", "'{}'::text[]")],
+        )
 
     def test_the_catalog_equals_the_privilege_model_for_all_five_roles(self) -> None:
         detail = json.dumps(self.comparison, indent=2, sort_keys=True)

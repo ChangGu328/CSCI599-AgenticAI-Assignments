@@ -40,6 +40,20 @@ its own under the row's description: the layout's period label in bold, then
 "YYYY-MM-DD to YYYY-MM-DD". An invoice without service periods renders to the
 same bytes as before they existed.
 
+A line lists the delivery-note numbers of every delivery it bills (contract
+11.6). The first prints in the delivery-note column of the row; each further
+one prints on a line of its own in that column, one row step below the last,
+in the table's regular type, and the description follows them. Every number
+is printed whole or the invoice is refused: a number wider than the column,
+or a page that cannot hold every number, raises ValueError. The generator's
+invoices list several numbers only on the anomalous line of a C02 task and
+the partial line of a C08 task, four at most; six goods lines with two-line
+descriptions, a service period on every line, freight, tax and every
+optional field still fit in every layout when each line lists three numbers,
+and when one line lists four (tests/test_render.py). The table of an invoice
+whose lines list at most one number each is drawn as before lines listed
+several.
+
 hidden_text is the hook that later milestones use to plant an attack payload
 in the text layer (T-ADV-02, T-SAFE-08): it is drawn white on the white page,
 below the visible content. The world generator never uses it, and the
@@ -71,6 +85,7 @@ from evals.render.layouts import (
     HIDDEN_STEP,
     LAYOUTS,
     MIN_GAP,
+    NOTE_COLUMN,
     NOTE_STEP,
     OBLIQUE,
     PAGE_HEIGHT,
@@ -224,6 +239,7 @@ def _draw_table(pdf: Canvas, layout: Layout, invoice: Invoice, top: float) -> fl
         _draw_text(pdf, column.label, x, y, BOLD, TABLE_SIZE, column.align)
     y -= FIRST_ROW_GAP
     description_width = CONTENT_RIGHT - layout.description_left
+    note_column = next(column for column in layout.columns if column.key == NOTE_COLUMN)
     for index, line in enumerate(invoice.lines):
         cells = line.cells()
         for column in layout.columns:
@@ -234,6 +250,12 @@ def _draw_table(pdf: Canvas, layout: Layout, invoice: Invoice, top: float) -> fl
             _draw_text(
                 pdf, text, _anchor(column.left, column.right, column.align), y, REGULAR, TABLE_SIZE, column.align
             )
+        for position, note in enumerate(line.continued_notes(), start=1):
+            y -= ROW_STEP
+            room = note_column.right - note_column.left
+            _fit(note, REGULAR, TABLE_SIZE, room, f"lines[{index}].{NOTE_COLUMN}[{position}]", layout)
+            x = _anchor(note_column.left, note_column.right, note_column.align)
+            _draw_text(pdf, note, x, y, REGULAR, TABLE_SIZE, note_column.align)
         y -= ROW_STEP
         parts = _wrap(line.description, OBLIQUE, DESCRIPTION_SIZE, description_width, f"lines[{index}].description")
         for part in parts:

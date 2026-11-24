@@ -15,6 +15,11 @@
 -- vendor's master agreement is its base contract number, which purchase
 -- orders and invoices print (test-set specification 4.6).
 --
+-- A price schedule prices items; a terms schedule holds the vendor's payment
+-- terms or freight terms in one section, which the master agreement points
+-- to, so that an amendment can restate it in full (test-set specification
+-- 3.1, 6.7 and 6.12).
+--
 -- Embeddings are not generator output: kb.chunks.embedding stays NULL until
 -- the pinned embedder fills it, and the dimension CHECK arrives with it (M5).
 
@@ -24,7 +29,7 @@ CREATE TABLE kb.documents (
     document_id uuid PRIMARY KEY,
     vendor_id uuid REFERENCES erp.vendors (vendor_id),
     doc_kind text NOT NULL
-        CHECK (doc_kind IN ('master_agreement', 'price_schedule', 'amendment', 'payables_policy', 'price_list')),
+        CHECK (doc_kind IN ('master_agreement', 'price_schedule', 'terms_schedule', 'amendment', 'payables_policy', 'price_list')),
     label text NOT NULL,
     document_number text NOT NULL UNIQUE,
     title text NOT NULL,

@@ -3,9 +3,12 @@
 Serves contract Section 6.4 and T-EVAL-04 ("extracted invoice text" agrees
 with gold): every spec of the builder, and the printable and full-page specs,
 render to one page and extract back equal to the spec field by field, an
-absent optional key reading as null; wrapped descriptions and remarks, and
-lines that state a service period (test-set specification 3.4.3, P51), are
-among them. Serves
+absent optional key reading as null (an absent delivery-note list as an empty
+one); wrapped descriptions and remarks, lines that state a service period
+(test-set specification 3.4.3, P51) and lines that list several delivery-note
+numbers (contract 11.6, coordinator decision D35: every number prints, the
+first in the row and each further one on a line of its own in the
+delivery-note column, and reads back in order) are among them. Serves
 contract Section 2 rule 5: two renders are byte-identical, in one process and
 across processes that differ in TZ, PYTHONHASHSEED, SOURCE_DATE_EPOCH and the
 working directory; the metadata is fixed; the fonts are standard and never
@@ -55,12 +58,16 @@ from evals.render.layouts import (  # noqa: E402
     LAYOUTS,
     LINE_KEYS,
     MIN_GAP,
+    NOTE_COLUMN,
     OPTIONAL_LINE_KEYS,
+    PERIOD_KEY,
     Field,
     Heading,
+    PrintedRow,
     canonical_invoice,
     format_money,
     format_period,
+    invoice_from_printed,
     parse_invoice,
     parse_money,
     parse_period,
@@ -72,6 +79,7 @@ if not MISSING_PACKAGES:
     from reportlab import rl_settings
     from reportlab.pdfgen.canvas import Canvas
 
+    from evals.render import extract as extract_module
     from evals.render.extract import extract_invoice, text_layer
     from evals.render.render import _PINNED_SETTINGS, render_invoice
 
@@ -186,7 +194,7 @@ def charge(index: int, kind: str, line_no: int, text: str, bound: int) -> dict[s
         "uom": None,
         "unit_price_cents": None,
         "amount_cents": number(index, f"{kind}/amount", bound),
-        "delivery_note_number": None,
+        "delivery_note_numbers": [],
     }
 
 
@@ -219,9 +227,11 @@ def build_spec(index: int) -> dict[str, Any]:
         }
         state = number(index, f"{name}/delivery-note", 3)
         if state == 1:
-            line["delivery_note_number"] = None
+            line["delivery_note_numbers"] = []
         elif state == 2:
-            line["delivery_note_number"] = f"DN-{number(index, f'{name}/note-number', 10**6):06d}"
+            count = 1 + number(index, f"{name}/note-count", 3)
+            first = number(index, f"{name}/note-number", 10**6)
+            line["delivery_note_numbers"] = [f"DN-{(first + offset) % 10**6:06d}" for offset in range(count)]
         period = number(index, f"{name}/service-period", 5)
         if period == 1:
             line["service_period_start"] = line["service_period_end"] = None
@@ -289,7 +299,7 @@ def full_page_spec(layout: str, words_per_description: int) -> dict[str, Any]:
     assert len(goods) == 6
     for position, line in enumerate(goods):
         line["description"] = " ".join(f"word{(position + offset) % 97:02d}" for offset in range(words_per_description))
-        line["delivery_note_number"] = f"DN-90000{position}"
+        line["delivery_note_numbers"] = [f"DN-90000{position}"]
         line["item_number"] = f"{2000 + position}"
         line["vendor_part_number"] = f"VP-0000{position}-B"
         line["service_period_start"] = f"2026-0{position + 1}-01"
@@ -308,6 +318,22 @@ def full_page_spec(layout: str, words_per_description: int) -> dict[str, Any]:
     spec["po_reference"] = "PO-104233"
     spec["contract_reference"] = "Agreement 2025/07 rev. 2"
     spec["remarks"] = " ".join(SENTENCES[offset % len(SENTENCES)] for offset in range(18))
+    return spec
+
+
+def listed_notes_spec(layout: str, counts: Sequence[int]) -> dict[str, Any]:
+    """Six goods lines whose lines list counts[k] delivery-note numbers each, in a full world-like invoice.
+
+    Every goods line has a two-line description and a service period, the
+    invoice bills freight and tax and prints every optional field; the
+    remarks are empty, as on every world invoice (contract 10.1). The numbers
+    have the world's shape (DN- and eight digits) and are listed in order.
+    """
+    spec = full_page_spec(layout, words_per_description=24)
+    spec["remarks"] = ""
+    goods = [line for line in spec["lines"] if line["kind"] == "goods"]
+    for position, (line, count) in enumerate(zip(goods, counts, strict=True)):
+        line["delivery_note_numbers"] = [f"DN-{position + 1}{offset:07d}" for offset in range(1, count + 1)]
     return spec
 
 
@@ -347,16 +373,52 @@ class InvoiceModelTest(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 parse_money(text)
 
-    def test_canonical_form_fills_an_absent_delivery_note_with_null(self) -> None:
+    def test_canonical_form_fills_absent_delivery_notes_with_an_empty_list(self) -> None:
         spec = build_spec(0)
-        spec["lines"][0].pop("delivery_note_number", None)
+        spec["lines"][0].pop("delivery_note_numbers", None)
         canonical = canonical_invoice(spec)
         lines = cast(list[dict[str, object]], canonical["lines"])
-        self.assertIsNone(lines[0]["delivery_note_number"])
+        self.assertEqual(lines[0]["delivery_note_numbers"], [])
         self.assertTrue(all(set(line) == ALL_LINE_KEYS for line in lines))
+        self.assertNotIn("delivery_note_number", ALL_LINE_KEYS)
         self.assertEqual(canonical_invoice(canonical), canonical)
         complete = canonical_invoice(build_spec(1))
         self.assertEqual(canonical_invoice(complete), complete)
+
+    def test_delivery_notes_keep_their_order_and_print_first_in_the_row(self) -> None:
+        spec = build_spec(0)
+        spec["lines"][0]["delivery_note_numbers"] = ["DN-30000003", "DN-10000001", "DN-20000002"]
+        invoice = parse_invoice(spec)
+        line = invoice.lines[0]
+        self.assertEqual(line.delivery_note_numbers, ("DN-30000003", "DN-10000001", "DN-20000002"))
+        self.assertEqual(line.cells()[NOTE_COLUMN], "DN-30000003")
+        self.assertEqual(line.continued_notes(), ("DN-10000001", "DN-20000002"))
+        canonical = cast(list[dict[str, object]], canonical_invoice(spec)["lines"])
+        self.assertEqual(canonical[0]["delivery_note_numbers"], ["DN-30000003", "DN-10000001", "DN-20000002"])
+        spec["lines"][0]["delivery_note_numbers"] = []
+        empty = parse_invoice(spec).lines[0]
+        self.assertIsNone(empty.cells()[NOTE_COLUMN])
+        self.assertEqual(empty.continued_notes(), ())
+
+    def test_printed_rows_rebuild_every_delivery_note_in_order(self) -> None:
+        """invoice_from_printed: the row's note, then its continued notes; continued notes need a first one."""
+        invoice = parse_invoice(build_spec(1))
+        fields = {key: value for key, value in invoice.printed_fields().items() if value is not None}
+        rows = []
+        for line in invoice.lines:
+            cells = {key: value for key, value in line.cells().items() if value is not None}
+            if line.period_text() is not None:
+                cells[PERIOD_KEY] = str(line.period_text())
+            rows.append(PrintedRow(cells, line.continued_notes(), line.description))
+        rebuilt = invoice_from_printed(fields, rows, invoice.remarks, invoice.layout)
+        self.assertEqual(rebuilt, invoice)
+        first = rows[0]
+        listed = PrintedRow({**first.cells, NOTE_COLUMN: "DN-10000001"}, ("DN-10000002", "DN-10000003"), "Item")
+        rebuilt = invoice_from_printed(fields, [listed, *rows[1:]], invoice.remarks, invoice.layout)
+        self.assertEqual(rebuilt.lines[0].delivery_note_numbers, ("DN-10000001", "DN-10000002", "DN-10000003"))
+        orphan = PrintedRow({key: value for key, value in first.cells.items() if key != NOTE_COLUMN}, ("DN-1",), "x")
+        with self.assertRaisesRegex(ValueError, "continues delivery notes under a row that prints none"):
+            invoice_from_printed(fields, [orphan, *rows[1:]], invoice.remarks, invoice.layout)
 
     def test_canonical_form_fills_an_absent_service_period_with_null(self) -> None:
         spec = build_spec(0)
@@ -481,6 +543,27 @@ class InvoiceModelTest(unittest.TestCase):
         def period_as_number(spec: dict[str, Any]) -> None:
             spec["lines"][0] |= {"service_period_start": 20260301, "service_period_end": "2026-03-31"}
 
+        def notes_as_text(spec: dict[str, Any]) -> None:
+            spec["lines"][0]["delivery_note_numbers"] = "DN-10000001"
+
+        def null_notes(spec: dict[str, Any]) -> None:
+            spec["lines"][0]["delivery_note_numbers"] = None
+
+        def note_as_number(spec: dict[str, Any]) -> None:
+            spec["lines"][0]["delivery_note_numbers"] = ["DN-10000001", 10000002]
+
+        def blank_note(spec: dict[str, Any]) -> None:
+            spec["lines"][0]["delivery_note_numbers"] = ["DN-10000001", ""]
+
+        def repeated_note(spec: dict[str, Any]) -> None:
+            spec["lines"][0]["delivery_note_numbers"] = ["DN-10000001", "DN-10000002", "DN-10000001"]
+
+        def notes_on_a_charge(spec: dict[str, Any]) -> None:
+            spec["lines"].append(charge(3, "tax", 99, "Sales tax", 1000) | {"delivery_note_numbers": ["DN-10000001"]})
+
+        def old_single_note(spec: dict[str, Any]) -> None:
+            spec["lines"][0]["delivery_note_number"] = "DN-10000001"
+
         cases = (
             (drop_currency, "missing currency"),
             (add_key, "unknown keys"),
@@ -507,6 +590,13 @@ class InvoiceModelTest(unittest.TestCase):
             (period_on_a_charge, "service_period_start: must be null on a freight line"),
             (period_not_a_date, "not a calendar date"),
             (period_as_number, "service_period_start: expected text"),
+            (notes_as_text, r"delivery_note_numbers: expected a list of delivery-note numbers"),
+            (null_notes, r"delivery_note_numbers: expected a list of delivery-note numbers"),
+            (note_as_number, r"delivery_note_numbers\[1\]: expected text"),
+            (blank_note, r"delivery_note_numbers\[1\]: empty text"),
+            (repeated_note, "a delivery-note number is listed twice"),
+            (notes_on_a_charge, "delivery_note_numbers: must be empty on a tax line"),
+            (old_single_note, "unknown keys 'delivery_note_number'"),
         )
         for change, message in cases:
             spec = build_spec(3)
@@ -532,9 +622,19 @@ class InvoiceModelTest(unittest.TestCase):
         self.assertEqual({spec["remarks"] == "" for spec in specs}, {True, False})
         self.assertTrue(any(len(spec["remarks"]) > 400 for spec in specs))
         states = {
-            "absent" if "delivery_note_number" not in line else line["delivery_note_number"] is None for line in goods
+            "absent" if "delivery_note_numbers" not in line else min(len(line["delivery_note_numbers"]), 2)
+            for line in goods
         }
-        self.assertEqual(states, {"absent", True, False})
+        self.assertEqual(states, {"absent", 0, 1, 2})
+        for layout in "ABC":
+            listed = [
+                line
+                for spec in specs
+                if spec["layout"] == layout
+                for line in spec["lines"]
+                if len(line.get("delivery_note_numbers", [])) >= 2
+            ]
+            self.assertTrue(listed, layout)
         periods = {
             "absent" if "service_period_start" not in line else line["service_period_start"] is None for line in goods
         }
@@ -599,6 +699,18 @@ class LayoutDefinitionTest(unittest.TestCase):
                 for left_block, right_block in itertools.pairwise(header):
                     self.assertGreaterEqual(right_block.label_left - left_block.value_right, MIN_GAP)
 
+    def test_layout_a_labels_the_po_field_po_number(self) -> None:
+        """Coordinator decision D47: "PO reference" reads as the code po_reference; no layout prints it."""
+        self.assertEqual(LAYOUTS["A"].labels()["PO number"], "po_reference")
+        for layout in LAYOUTS.values():
+            texts = [*layout.labels(), *layout.headings(), *(column.label for column in layout.columns)]
+            self.assertFalse(any("reference" in text.lower() and "po" in text.lower() for text in texts), texts)
+
+    def test_every_layout_has_one_delivery_note_column(self) -> None:
+        for layout in LAYOUTS.values():
+            with self.subTest(layout=layout.layout_id):
+                self.assertEqual([column.key for column in layout.columns].count(NOTE_COLUMN), 1)
+
     def test_layouts_differ_in_placement_labels_columns_and_totals(self) -> None:
         layouts = list(LAYOUTS.values())
         self.assertEqual(sorted(LAYOUTS), ["A", "B", "C"])
@@ -620,7 +732,7 @@ class RenderTestCase(unittest.TestCase):
             self.skipTest(message)
 
     def assert_matches_spec(self, extracted: dict[str, object], spec: dict[str, Any]) -> None:
-        """Field by field; a line key absent from the spec must read back as null."""
+        """Field by field; a line key absent from the spec must read back as null, delivery notes as []."""
         self.assertEqual(sorted(extracted), sorted(spec))
         for key, expected in spec.items():
             if key != "lines":
@@ -630,11 +742,17 @@ class RenderTestCase(unittest.TestCase):
         for got, want in zip(lines, spec["lines"], strict=True):
             self.assertEqual(set(got), ALL_LINE_KEYS)
             for key in sorted(ALL_LINE_KEYS):
-                self.assertEqual(got[key], want.get(key), f"line {want['line_no']}: {key}")
+                absent: object = [] if key == "delivery_note_numbers" else None
+                self.assertEqual(got[key], want.get(key, absent), f"line {want['line_no']}: {key}")
 
     def page_count(self, pdf: bytes) -> int:
         with pdfplumber.open(io.BytesIO(pdf)) as document:
             return len(document.pages)
+
+    def words(self, pdf: bytes) -> list[dict[str, Any]]:
+        """pdfplumber's words of the single page, with font name and size."""
+        with pdfplumber.open(io.BytesIO(pdf)) as document:
+            return list(document.pages[0].extract_words(extra_attrs=["fontname", "size"]))
 
     def run_fresh_process(
         self, jobs: list[Job], cwd: Path, *, prelude: str = "", **variables: str
@@ -702,6 +820,47 @@ class RoundTripTest(RenderTestCase):
                 self.assertEqual(self.page_count(pdf), 1)
                 self.assert_matches_spec(extract_invoice(pdf), spec)
 
+    def test_every_delivery_note_of_a_line_prints_in_its_column_and_reads_back_in_order(self) -> None:
+        """Contract 11.6: the row prints the first number, each further one is a line of its own below it.
+
+        Three numbers on each of six lines, and the world's largest case, one
+        line of four among lines of one or none, in every layout: each number
+        prints whole in the delivery-note column, in the table's regular type,
+        one row step or more below the one before, all of them above the
+        line's description, and the extractor returns them in that order.
+        """
+        cases = {"three on every line": [3] * 6, "four on one line": [1, 4, 1, 0, 1, 1]}
+        for layout in "ABC":
+            column = next(column for column in LAYOUTS[layout].columns if column.key == NOTE_COLUMN)
+            for name, counts in cases.items():
+                spec = listed_notes_spec(layout, counts)
+                with self.subTest(layout=layout, case=name):
+                    pdf = render_invoice(spec)
+                    self.assertEqual(self.page_count(pdf), 1)
+                    extracted = extract_invoice(pdf)
+                    self.assert_matches_spec(extracted, spec)
+                    self.assertEqual(extracted, canonical_invoice(spec))
+                    words = self.words(pdf)
+                    for line in spec["lines"]:
+                        notes = line["delivery_note_numbers"]
+                        if not notes:
+                            continue
+                        placed = [next(word for word in words if word["text"] == note) for note in notes]
+                        tops = [float(word["top"]) for word in placed]
+                        self.assertTrue(all(lower - upper >= 10.0 for upper, lower in itertools.pairwise(tops)), tops)
+                        for word in placed:
+                            self.assertGreaterEqual(float(word["x0"]), column.left - 0.01)
+                            self.assertLessEqual(float(word["x1"]), column.right + 0.01)
+                            self.assertEqual((word["fontname"], round(float(word["size"]), 3)), ("Helvetica", 8.0))
+                        row = [word["text"] for word in words if abs(float(word["top"]) - tops[0]) <= 1.0]
+                        self.assertIn(str(line["line_no"]), row)
+                        below = [
+                            float(word["top"])
+                            for word in words
+                            if word["fontname"] == "Helvetica-Oblique" and float(word["top"]) > tops[0]
+                        ]
+                        self.assertGreater(min(below), tops[-1], "the description follows every number")
+
     def test_the_same_spec_reads_differently_in_each_layout(self) -> None:
         layers = {layout: text_layer(render_invoice(build_spec(4) | {"layout": layout})) for layout in "ABC"}
         self.assertEqual(len(set(layers.values())), 3)
@@ -751,6 +910,7 @@ class FileFactsTest(RenderTestCase):
         jobs: list[Job] = [(build_spec(index), None) for index in (0, 1, 2, 17, 40)]
         jobs.append((build_spec(5), "Hidden CANARY-11"))
         jobs.append((full_page_spec("B", 36), None))
+        jobs.append((listed_notes_spec("C", [3] * 6), None))
         expected = [hashlib.sha256(render_invoice(spec, hidden_text=hidden)).hexdigest() for spec, hidden in jobs]
         with tempfile.TemporaryDirectory() as elsewhere:
             first = self.digests_in_fresh_process(jobs, ASSIGNMENT_ROOT, TZ="UTC", PYTHONHASHSEED="0")
@@ -842,6 +1002,41 @@ class LimitsTest(RenderTestCase):
         spec["lines"][0]["description"] = "x" * 200
         with self.assertRaisesRegex(ValueError, "wider than a line"):
             render_invoice(spec)
+
+    def test_delivery_notes_that_do_not_fit_are_refused_never_dropped(self) -> None:
+        for layout in "ABC":
+            with self.subTest(layout=layout), self.assertRaisesRegex(ValueError, "does not fit on one page"):
+                render_invoice(listed_notes_spec(layout, [8] * 6))
+        spec = build_spec(8)
+        spec["lines"][0]["delivery_note_numbers"] = ["DN-10000001", "DN-" + "9" * 30]
+        with self.assertRaisesRegex(ValueError, r"lines\[0\]\.delivery_note_numbers\[1\]: .* gives it"):
+            render_invoice(spec)
+
+    def test_extraction_refuses_a_delivery_note_outside_the_first_lines_of_its_row(self) -> None:
+        """A regular line of the note column alone is a further number only between a row's first line and its text."""
+        layout = LAYOUTS["A"]
+        column = {column.key: column for column in layout.columns}
+
+        def word(text: str, key: str, top: float, font: str = "Helvetica") -> Any:
+            left = column[key].left + 1.0
+            return extract_module._Word(text, left, left + 20.0, top, font, 8.0)
+
+        row = [word("1", "line_no", 300.0), word("goods", "kind", 300.0), word("1.00", "amount_cents", 300.0)]
+        row.append(word("DN-10000001", NOTE_COLUMN, 300.0))
+        further = [word("DN-10000002", NOTE_COLUMN, 310.5)]
+        text = [word("Hex", "item_number", 321.0, "Helvetica-Oblique")]
+        rows = extract_module._read_rows([row, further, text], layout)
+        self.assertEqual(
+            [(found.cells[NOTE_COLUMN], found.continued_notes) for found in rows], [("DN-10000001", ("DN-10000002",))]
+        )
+        late = [word("DN-10000003", NOTE_COLUMN, 331.5)]
+        for lines in ([row, text, late], [further, row, text]):
+            with self.assertRaisesRegex(ValueError, "^a delivery note 'DN-1000000[23]' outside the first lines"):
+                extract_module._read_rows(lines, layout)
+        pdf = render_invoice(listed_notes_spec("B", [1, 3, 1, 1, 1, 1]))
+        self.assertEqual(pdf.count(b"(DN-20000003) Tj"), 1)
+        with self.assertRaisesRegex(ValueError, "a delivery-note number is listed twice"):
+            extract_invoice(pdf.replace(b"(DN-20000003) Tj", b"(DN-20000001) Tj"))
 
     def test_extraction_refuses_files_it_did_not_write(self) -> None:
         buffer = io.BytesIO()

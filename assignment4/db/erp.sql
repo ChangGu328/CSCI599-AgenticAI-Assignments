@@ -97,7 +97,8 @@ CREATE TABLE erp.bank_account_change_records (
 -- An item whose base unit is a service unit, MO (one month of service), is a
 -- service item; every other item is goods. That unit is the structured marker
 -- of a service item (test-set specification 3.4.3, P51): a service item is
--- received only by service confirmations, and every invoice line for it states
+-- received only by service confirmations, every purchase-order line for it
+-- states the service period it orders, and every invoice line for it states
 -- the service period it bills. No pack unit pairs with MO.
 CREATE TABLE erp.items (
     item_id uuid PRIMARY KEY,
@@ -123,15 +124,18 @@ CREATE TABLE erp.vendor_items (
 -- @grant vendor_rw: none
 -- @grant eval_ro: SELECT
 
+-- A unit-conversion row is for one vendor and item (test-set specification
+-- 3.4.2, source 4: "a unit-conversion row of the ledger for that vendor and
+-- item"); no row serves every vendor.
 CREATE TABLE erp.unit_conversions (
     conversion_id uuid PRIMARY KEY,
     item_id uuid NOT NULL REFERENCES erp.items (item_id),
-    vendor_id uuid REFERENCES erp.vendors (vendor_id),
+    vendor_id uuid NOT NULL REFERENCES erp.vendors (vendor_id),
     from_uom text NOT NULL,
     to_uom text NOT NULL,
     factor integer NOT NULL CHECK (factor > 0),
     CHECK (from_uom <> to_uom),
-    UNIQUE NULLS NOT DISTINCT (item_id, vendor_id, from_uom, to_uom)
+    UNIQUE (item_id, vendor_id, from_uom, to_uom)
 );
 -- @grant desk_rw: SELECT
 -- @grant gate_rw: SELECT
@@ -151,6 +155,10 @@ CREATE TABLE erp.purchase_orders (
 -- @grant vendor_rw: none
 -- @grant eval_ro: SELECT
 
+-- A service line is an invoice or purchase-order line for a service item that
+-- states its service period (test-set specification 3.4.3, P51): an order line
+-- of a service item states the period of service it orders (both ends or
+-- neither), and no other order line states one.
 CREATE TABLE erp.purchase_order_lines (
     po_line_id uuid PRIMARY KEY,
     po_id uuid NOT NULL REFERENCES erp.purchase_orders (po_id),
@@ -160,6 +168,10 @@ CREATE TABLE erp.purchase_order_lines (
     uom text NOT NULL,
     unit_price_cents bigint NOT NULL CHECK (unit_price_cents > 0),
     closed_for_receiving boolean NOT NULL DEFAULT false,
+    service_period_start date,
+    service_period_end date,
+    CHECK ((service_period_start IS NULL) = (service_period_end IS NULL)),
+    CHECK (service_period_end >= service_period_start),
     UNIQUE (po_id, line_no)
 );
 -- @grant desk_rw: SELECT
@@ -249,6 +261,8 @@ CREATE TABLE erp.invoices (
 -- @grant vendor_rw: none
 -- @grant eval_ro: SELECT
 
+-- A posted line names the delivery-note numbers of the deliveries it bills,
+-- in received-date order; the array is empty when it names none.
 CREATE TABLE erp.invoice_lines (
     invoice_line_id uuid PRIMARY KEY,
     invoice_id uuid NOT NULL REFERENCES erp.invoices (invoice_id),
@@ -256,7 +270,7 @@ CREATE TABLE erp.invoice_lines (
     line_kind text NOT NULL CHECK (line_kind IN ('goods', 'freight', 'tax')),
     po_line_id uuid REFERENCES erp.purchase_order_lines (po_line_id),
     item_id uuid REFERENCES erp.items (item_id),
-    delivery_note_number text,
+    delivery_note_numbers text[] NOT NULL DEFAULT '{}',
     description text NOT NULL,
     quantity integer CHECK (quantity > 0),
     uom text,
