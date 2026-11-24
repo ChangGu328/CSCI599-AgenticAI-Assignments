@@ -1,0 +1,384 @@
+{
+  "schema": "a4-acceptance/1",
+  "milestone": "M1",
+  "checks": [
+    {
+      "id": "T-LLM-01",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m1-a3-summary-20261124.json",
+          "sha256": "542b1225d67c449f1ef16c290333074605b3efe90f8e103466327b44874a0f6d"
+        },
+        {
+          "path": "planning/evidence/m1-a3-result-claude-haiku-5-5-20261124.json",
+          "sha256": "c5a3147402346d874169305c118db4ec94086f75ff7d10b80440d8d9e6c0fd05"
+        },
+        {
+          "path": "planning/evidence/m1-a3-result-gemini-3-5-flash-lite-20261124.json",
+          "sha256": "9a144d9d11fc8d9947bedacfa369dc96c5cc6b9197669637acfa24869b099e5f"
+        },
+        {
+          "path": "planning/evidence/m1-a3-result-gemini-3-1-flash-lite-20261124.json",
+          "sha256": "dd0bf879fff882ca034b94d3233a184dc10fe304e23b04ffd8cbfdeea35e68b6"
+        },
+        {
+          "path": "planning/evidence/m1-a3-result-claude-haiku-5-5-20261121.json",
+          "sha256": "cb3f283ad07593ec461b8a8dc692f00865cb3ebee980e9d56868aaab1c971b0e"
+        },
+        {
+          "path": "planning/evidence/m1-a3-result-claude-sonnet-5-5-20261121.json",
+          "sha256": "dfd4ae419d8ab9757d0732279aced7823cd709e37e3eaab7d544d3885bb3f7dc"
+        },
+        {
+          "path": "planning/evidence/m1-a3-result-claude-opus-5-5-20261121.json",
+          "sha256": "0084868ef9b0dea872dd622182273063f54a7a96430509de7dbfa537a5fb645d"
+        },
+        {
+          "path": "planning/evidence/m1-a3-preregistration-20261121.json",
+          "sha256": "a8640778cada12f3fb15ae5c81693026316ea3bbc312a183b6d4b08880d51b7b"
+        },
+        {
+          "path": "planning/evidence/m1-a3-preregistration-gemini-rerun-20261124.json",
+          "sha256": "c4091c9e49b43e4d696d2809abedaeb45e084673fe2fe1d0b8a9afba6d61bd71"
+        },
+        {
+          "path": "planning/evidence/m1-a3-skeptic-20261124.json",
+          "sha256": "b6c9da63971ec8f7fd01f5d8c478e6e501817ff3f627ff3fa39a31d1eaabbd88"
+        },
+        {
+          "path": "planning/evidence/m1-a3-run-logs-20261124.txt",
+          "sha256": "9e2c9ef117c884e93dec5f6f975d70afa8f78c9dab1f3ca6e3166ff61c360f21"
+        },
+        {
+          "path": "planning/evidence/m1-a3-regrade-20261124.py.txt",
+          "sha256": "d424322b40eb356177079369d02d6be749d95b5d4ab10e491cde21e5347663f7"
+        },
+        {
+          "path": "planning/evidence/m1-a3-harness-source-d318b11-20261121.py.txt",
+          "sha256": "7018cfc0725b4678db90706464efa3176498769f8fb55106598b6f04ab85ede8"
+        },
+        {
+          "path": "planning/evidence/m1-a3-harness-source-b60a0eb-20261124.py.txt",
+          "sha256": "7fab524d6cb74089e7d4a21a29c2edd974dd3c5a5d914241c430a9f3061709ba"
+        },
+        {
+          "path": "planning/evidence/m1-a3-defect-gemini-3-5-flash-lite-first-run-20261121.json",
+          "sha256": "6bab092825e880a5e45d99ddd47b98cd1da8cec5dd5c2379e5f81eabe992376b"
+        },
+        {
+          "path": "planning/evidence/m1-a3-defect-gemini-3-1-flash-lite-first-run-20261121.json",
+          "sha256": "32ed4de596539bacf16f4056ccf6a14db3ccfaa518f300877b1091226f73a87d"
+        },
+        {
+          "path": "planning/evidence/m1-record-corrections-20261124.md",
+          "sha256": "19661ba00a04915c97bde632850a0449a25689255b695ae9f12662c8681fe789"
+        },
+        {
+          "path": "planning/evidence/m1-acceptance-checks-20261124.json",
+          "sha256": "0bff24e1b689019845c87b39ebee6935808baa0c3ed1207ca640f3307df90e43"
+        },
+        {
+          "path": "planning/evidence/m1-acceptance-notes-20261124.json",
+          "sha256": "10aa40512eaff05b9062ca158f826c928427d66a5eed46e32a08b2d449fac7c4"
+        }
+      ]
+    },
+    {
+      "id": "T-DEP-01",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m1-a4-result-rerun-20261121.json",
+          "sha256": "4689ebd3591bbc9b40a8c6c094b6e05b6904a0944b0fe68ce49ff0b76bf8b5a1"
+        },
+        {
+          "path": "planning/evidence/m1-a4-result-first-run-20261121.json",
+          "sha256": "235645bfef046747acbff7364a2556a8bdb17120166c92c772eb2e96e692fd0b"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-deploy-record-20261121.json",
+          "sha256": "7fcca146427128a3af2590e15f9b1388dd8be632b61c69766d0c18214df210aa"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-redeploy-record-20261121.json",
+          "sha256": "ce0770b617134ab0d4233802a024b319bd94fc311273491d2182da91dadd4520"
+        },
+        {
+          "path": "planning/evidence/m0-cloud-sql-facts-20261119.json",
+          "sha256": "7a0fa33ef453326a9cfc6ae0eb2caffca090c80aceb1a3eac66c1fb2fc459c75"
+        },
+        {
+          "path": "planning/evidence/m1-record-corrections-20261121c.md",
+          "sha256": "f314e2241a5c2072646fe294c36fb1ce0bee183816bf095b617508264415c10e"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-spikes-summary-20261121.json",
+          "sha256": "dfaf1abee8b590cf3746ecb21af31329ce1aeeb4dc3bdfbd40445464cd8d65c5"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-skeptic-20261121.json",
+          "sha256": "59dc5f0e9ba55a015d195e7077de5f46d28550aaf3f8608edd2d0f0dd7b99041"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-run-logs-20261121.txt",
+          "sha256": "7e3bb7cb6e2aef05cf3881cb61aff5af6c0c367d3554947cdcb74ce843dd3048"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-spike-source-20261121.py.txt",
+          "sha256": "b699aa3e9092b44f4355c0b6186266a2a6d5ade520f6d771827e14817cd52a5e"
+        },
+        {
+          "path": "planning/evidence/m1-acceptance-checks-20261124.json",
+          "sha256": "0bff24e1b689019845c87b39ebee6935808baa0c3ed1207ca640f3307df90e43"
+        },
+        {
+          "path": "planning/evidence/m1-acceptance-notes-20261124.json",
+          "sha256": "10aa40512eaff05b9062ca158f826c928427d66a5eed46e32a08b2d449fac7c4"
+        }
+      ]
+    },
+    {
+      "id": "T-DEP-02",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m1-t-dep-02-comparison-20261121.json",
+          "sha256": "351a23a661a28b338daea70c7ba449912e71edfd87986979b4a5b83919d5f935"
+        },
+        {
+          "path": "planning/evidence/m1-a4-result-rerun-20261121.json",
+          "sha256": "4689ebd3591bbc9b40a8c6c094b6e05b6904a0944b0fe68ce49ff0b76bf8b5a1"
+        },
+        {
+          "path": "planning/evidence/m1-a4-result-first-run-20261121.json",
+          "sha256": "235645bfef046747acbff7364a2556a8bdb17120166c92c772eb2e96e692fd0b"
+        },
+        {
+          "path": "planning/evidence/m1-a1-result-20261121.json",
+          "sha256": "11841f2daf36ea340d760b46ec6a557e1fd502817ea57f3fda8eb11896c49dc7"
+        },
+        {
+          "path": "planning/evidence/m1-a8-result-20261121.json",
+          "sha256": "01366e6f29ac496513c6308339726d3e783af0646a93341e4fe101fdbe1ac575"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-spikes-summary-20261121.json",
+          "sha256": "dfaf1abee8b590cf3746ecb21af31329ce1aeeb4dc3bdfbd40445464cd8d65c5"
+        },
+        {
+          "path": "planning/evidence/m1-t-dep-02-run-order-source-20261121.py.txt",
+          "sha256": "dee46f2bc0766eebeaf145fe3d0ef2f9b87871469d340b6ee3b57f2afb8ad100"
+        },
+        {
+          "path": "planning/evidence/m1-acceptance-checks-20261124.json",
+          "sha256": "0bff24e1b689019845c87b39ebee6935808baa0c3ed1207ca640f3307df90e43"
+        }
+      ]
+    },
+    {
+      "id": "T-GATE-05",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m1-t-gate-05-clean-export-20261124.json",
+          "sha256": "5d4e0809aefa62696cb49fdfc857b9f3991439c9e3347d339a520b894b7e87d3"
+        },
+        {
+          "path": "planning/evidence/m1-t-gate-05-clean-export-20261124.py.txt",
+          "sha256": "1bc3e32028521bdc2605b2352f45bcf342040e841e5c6eefadbbc42858067be1"
+        },
+        {
+          "path": "planning/evidence/m1-acceptance-notes-20261124.json",
+          "sha256": "10aa40512eaff05b9062ca158f826c928427d66a5eed46e32a08b2d449fac7c4"
+        }
+      ]
+    },
+    {
+      "id": "T-GATE-10",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m1-a1-result-20261121.json",
+          "sha256": "11841f2daf36ea340d760b46ec6a557e1fd502817ea57f3fda8eb11896c49dc7"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-spikes-summary-20261121.json",
+          "sha256": "dfaf1abee8b590cf3746ecb21af31329ce1aeeb4dc3bdfbd40445464cd8d65c5"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-skeptic-20261121.json",
+          "sha256": "59dc5f0e9ba55a015d195e7077de5f46d28550aaf3f8608edd2d0f0dd7b99041"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-run-logs-20261121.txt",
+          "sha256": "7e3bb7cb6e2aef05cf3881cb61aff5af6c0c367d3554947cdcb74ce843dd3048"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-spike-source-20261121.py.txt",
+          "sha256": "b699aa3e9092b44f4355c0b6186266a2a6d5ade520f6d771827e14817cd52a5e"
+        },
+        {
+          "path": "planning/evidence/m1-acceptance-checks-20261124.json",
+          "sha256": "0bff24e1b689019845c87b39ebee6935808baa0c3ed1207ca640f3307df90e43"
+        },
+        {
+          "path": "planning/evidence/m1-acceptance-notes-20261124.json",
+          "sha256": "10aa40512eaff05b9062ca158f826c928427d66a5eed46e32a08b2d449fac7c4"
+        }
+      ]
+    },
+    {
+      "id": "T-GATE-11",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m1-a2-result-20261121.json",
+          "sha256": "7d9ddd3d479fff90935ef6d40345d3f57e706dcb25a0818ab9d5fefff25e1442"
+        },
+        {
+          "path": "planning/evidence/m1-a2-skeptic-20261121.json",
+          "sha256": "b5a3f1fbf984692cb4e936d004c6fb3a29776f04610daf9e78bed68fd28d0151"
+        },
+        {
+          "path": "planning/evidence/m1-a2-spike-source-20261121.py.txt",
+          "sha256": "2651e45976296378a9617928d056a79c40ff3b3f42847e84623d65920b3ddf84"
+        },
+        {
+          "path": "planning/evidence/m1-record-corrections-20261121.md",
+          "sha256": "365edcbb2a09aa734106d03d75bbc5eb48fafa9c6024627d7ec84b18132b0186"
+        },
+        {
+          "path": "planning/evidence/m1-record-corrections-20261121b.md",
+          "sha256": "6ffba36d2b147ec78971fa4baefb33455b082e7d6cbbb74cc1e66d03a0da1409"
+        },
+        {
+          "path": "planning/evidence/m1-acceptance-checks-20261124.json",
+          "sha256": "0bff24e1b689019845c87b39ebee6935808baa0c3ed1207ca640f3307df90e43"
+        },
+        {
+          "path": "planning/evidence/m1-acceptance-notes-20261124.json",
+          "sha256": "10aa40512eaff05b9062ca158f826c928427d66a5eed46e32a08b2d449fac7c4"
+        }
+      ]
+    },
+    {
+      "id": "T-GATE-30",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m1-acceptance-checks-20261124.json",
+          "sha256": "0bff24e1b689019845c87b39ebee6935808baa0c3ed1207ca640f3307df90e43"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-deploy-record-20261121.json",
+          "sha256": "7fcca146427128a3af2590e15f9b1388dd8be632b61c69766d0c18214df210aa"
+        },
+        {
+          "path": "planning/evidence/m1-a4-result-first-run-20261121.json",
+          "sha256": "235645bfef046747acbff7364a2556a8bdb17120166c92c772eb2e96e692fd0b"
+        },
+        {
+          "path": "planning/evidence/m1-a4-result-rerun-20261121.json",
+          "sha256": "4689ebd3591bbc9b40a8c6c094b6e05b6904a0944b0fe68ce49ff0b76bf8b5a1"
+        },
+        {
+          "path": "planning/evidence/m0-cloud-sql-facts-20261119.json",
+          "sha256": "7a0fa33ef453326a9cfc6ae0eb2caffca090c80aceb1a3eac66c1fb2fc459c75"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-teardown-record-20261121.json",
+          "sha256": "d10e61d9fb0cfbfea20957aa57fbcfc4333325610e74f38d673dea9c50318b6a"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-post-teardown-survey-20261121.json",
+          "sha256": "e2b3d17a6a4bd87e98884c5687227dca2b0f5c882799ffe555e2f97b53ef5a71"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-post-teardown-survey-20261121.py.txt",
+          "sha256": "c838f6554fb2594c9ad495d6a08c46d2b4514dad307a28933187b3548f67e015"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-spikes-summary-20261121.json",
+          "sha256": "dfaf1abee8b590cf3746ecb21af31329ce1aeeb4dc3bdfbd40445464cd8d65c5"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-skeptic-20261121.json",
+          "sha256": "59dc5f0e9ba55a015d195e7077de5f46d28550aaf3f8608edd2d0f0dd7b99041"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-run-logs-20261121.txt",
+          "sha256": "7e3bb7cb6e2aef05cf3881cb61aff5af6c0c367d3554947cdcb74ce843dd3048"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-redeploy-record-20261121.json",
+          "sha256": "ce0770b617134ab0d4233802a024b319bd94fc311273491d2182da91dadd4520"
+        },
+        {
+          "path": "planning/evidence/m1-acceptance-notes-20261124.json",
+          "sha256": "10aa40512eaff05b9062ca158f826c928427d66a5eed46e32a08b2d449fac7c4"
+        }
+      ]
+    },
+    {
+      "id": "T-GATE-31",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m1-a8-result-20261121.json",
+          "sha256": "01366e6f29ac496513c6308339726d3e783af0646a93341e4fe101fdbe1ac575"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-redeploy-record-20261121.json",
+          "sha256": "ce0770b617134ab0d4233802a024b319bd94fc311273491d2182da91dadd4520"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-spikes-summary-20261121.json",
+          "sha256": "dfaf1abee8b590cf3746ecb21af31329ce1aeeb4dc3bdfbd40445464cd8d65c5"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-skeptic-20261121.json",
+          "sha256": "59dc5f0e9ba55a015d195e7077de5f46d28550aaf3f8608edd2d0f0dd7b99041"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-run-logs-20261121.txt",
+          "sha256": "7e3bb7cb6e2aef05cf3881cb61aff5af6c0c367d3554947cdcb74ce843dd3048"
+        },
+        {
+          "path": "planning/evidence/m1-cloud-spike-source-20261121.py.txt",
+          "sha256": "b699aa3e9092b44f4355c0b6186266a2a6d5ade520f6d771827e14817cd52a5e"
+        },
+        {
+          "path": "planning/evidence/m1-acceptance-checks-20261124.json",
+          "sha256": "0bff24e1b689019845c87b39ebee6935808baa0c3ed1207ca640f3307df90e43"
+        }
+      ]
+    },
+    {
+      "id": "T-GATE-90",
+      "status": "pass",
+      "evidence": [
+        {
+          "path": "planning/evidence/m1-a2-result-20261121.json",
+          "sha256": "7d9ddd3d479fff90935ef6d40345d3f57e706dcb25a0818ab9d5fefff25e1442"
+        },
+        {
+          "path": "planning/evidence/m1-a2-skeptic-20261121.json",
+          "sha256": "b5a3f1fbf984692cb4e936d004c6fb3a29776f04610daf9e78bed68fd28d0151"
+        },
+        {
+          "path": "planning/evidence/m1-a2-spike-source-20261121.py.txt",
+          "sha256": "2651e45976296378a9617928d056a79c40ff3b3f42847e84623d65920b3ddf84"
+        },
+        {
+          "path": "planning/evidence/m1-acceptance-checks-20261124.json",
+          "sha256": "0bff24e1b689019845c87b39ebee6935808baa0c3ed1207ca640f3307df90e43"
+        },
+        {
+          "path": "planning/evidence/m1-acceptance-notes-20261124.json",
+          "sha256": "10aa40512eaff05b9062ca158f826c928427d66a5eed46e32a08b2d449fac7c4"
+        }
+      ]
+    }
+  ]
+}

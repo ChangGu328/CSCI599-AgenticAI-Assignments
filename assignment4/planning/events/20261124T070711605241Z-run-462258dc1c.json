@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "c0142b98a338643e22bcd0966b7010c7251c86e7"
+  },
+  "id": "20261124T070711605241Z-run-462258dc1c",
+  "kind": "run",
+  "previous": [
+    "20261124T070710650079Z-run-b7abd24494"
+  ],
+  "recorded_at_utc": "2026-11-24T07:07:11.605241Z",
+  "run": {
+    "duration_seconds": 0.59,
+    "exit_code": 0,
+    "label": "M1 exit check T-GATE-05: ruff check (clean export, network denied)"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "2db442690ca2bd66f7c8e178788564830faba9d2c979f0ef79d07468e3807a70",
+  "summary": "Run 'M1 exit check T-GATE-05: ruff check (clean export, network denied)' exited with status 0"
+}

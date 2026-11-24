@@ -1,0 +1,158 @@
+{
+  "schema": "a4-a3-bakeoff-config/3",
+  "spend_cap": {
+    "usd": 45.0,
+    "source": "ADR 0006, item 5: suggested cap of USD 45 for every paid model call of the project, read as adopted by ADR 0015, which also says the cap is confirmed again before the first paid run; ADR 0036, item 6, keeps it until the owner changes it."
+  },
+  "approved_spend": [
+    {
+      "route": 3,
+      "provider": "gemini_api",
+      "usd": 3.0,
+      "source": "The owner's approval record planning/prompts/2026-11-21T012312Z-owner-allows-agent-generated-db-passwords-and-gemini-spend-up-to-usd-3.md (ADR 0035, item 2): up to USD 3 for the Gemini part of this bake-off, for both Gemini models, inside the project cap. Only the coordinator changes it, after the owner approves more."
+    },
+    {
+      "route": 4,
+      "provider": "claude_api",
+      "usd": 25.0,
+      "source": "The owner's approval record planning/prompts/2026-11-21T040800Z-owner-approves-anthropic-lock-pr-and-claude-spend-up-to-usd-25.md: up to USD 25 for the Claude part of this bake-off, for the three Claude models claude-haiku-5-5, claude-sonnet-5-5 and claude-opus-5-5, on top of the USD 3 for Gemini and inside the USD 45 cap (ADR 0036). Only the coordinator changes it, after the owner approves more."
+    }
+  ],
+  "gate": {
+    "max_attempts": 2,
+    "min_pass_fraction": 0.95,
+    "retry_backoff_seconds": 5.0
+  },
+  "rate_limits": {
+    "initial_backoff_seconds": 5.0,
+    "max_backoff_seconds": 60.0,
+    "max_wait_per_case_seconds": 300.0,
+    "pause_between_same_key_seconds": 60.0
+  },
+  "request_timeout_seconds": 300.0,
+  "request_timeout_source": "Chosen by the implementing agent on 2026-11-20 when the Claude candidates were added: a reply that uses its whole output bound of 6144 tokens (thinking included) must not be cut off by the client, and 300 seconds allows for about 20 output tokens per second. It was 60 seconds while the largest output bound was 2048 tokens. A timeout fails its attempt and is charged at the attempt's bound.",
+  "sustained_rate": {
+    "threshold_rpm": 10.0,
+    "threshold_source": "Proposed by the implementing agent and confirmed by the M1 coordinator on 2026-11-20 as the threshold logged before the bake-off; not an owner decision. The M11 campaign of plan Section 7 is estimated at about 1,500 case runs of about 10 model calls each, about 15,000 calls; finishing them within 2 days (plan Section 13, A-7) needs about 5.2 requests per minute on average, and the threshold is about twice that. The probe measures a short window only and cannot see per-day quotas or trial credits. It is fixed by the preregistration before any model call.",
+    "window_seconds": 120.0,
+    "concurrency": 10,
+    "max_requests": 40,
+    "max_output_tokens": 2048,
+    "backoff_seconds": 5.0,
+    "probe_case_id": "R05",
+    "settings_source": "Chosen by the implementing agent on 2026-11-20 so that the worst cases fit the approvals of ADR 0036, and changed on 2026-11-21 by the M1 coordinator's decision to 10 workers (from 8) and an output bound of 2048 tokens (from 1024); the threshold, the window and the request bound are unchanged. The probe measures throughput, so it sends the smallest request of the 50 cases, R05 (a retrieval tool case: the smallest in the portable style, whose tool cases now name their tool too, and within 1 percent of the smallest in the Claude style), with an output bound of 2048 tokens, twice the room for thinking before the one tool call that 1024 tokens left (a reply that thinks past the bound halts at max_tokens and counts as unusable). At most 40 requests in the 120-second window can show at most 20 requests per minute, twice the threshold; a rate-limit answer gives its request back. Only replies that finish inside the window count, and a worker starts a request only before the window ends, so a worker whose replies each take L seconds completes floor(window / L) replies inside the window. 10 workers therefore complete 10 x floor(120 / L) replies: while a reply takes at most 60 seconds that is at least 10 x floor(120/60) = 20 replies, the threshold of 10 per minute, and while a reply takes more than 60 and at most 120 seconds it is 10 x 1 = 10 replies, 5 per minute. The earlier statement that 8 workers reach the threshold while a request takes up to 48 seconds was wrong: 8 x floor(120/48) = 16 replies, and 8 workers reached 20 replies only while a reply took at most 40 seconds (8 x floor(120/40) = 24). The earlier settings, 4 workers and at most 200 requests at each candidate's own output bound, would have put a worst case of about USD 22 on the probe of claude-opus-5-5 alone."
+  },
+  "candidates": [
+    {
+      "id": "gemini-3-5-flash-lite",
+      "provider": "gemini_api",
+      "route": 3,
+      "model": "gemini-3.5-flash-lite",
+      "key_variable": "GEMINI_API_KEY",
+      "max_output_tokens": 2048,
+      "request_options": {},
+      "notes": "Stable model code; function calling and structured outputs supported per https://aistudio.google.com/docs/models/gemini-3.5-flash-lite.md.txt (read 2026-11-20). Default thinking level minimal per https://aistudio.google.com/docs/thinking.md.txt (read 2026-11-20); max_output_tokens also bounds thinking tokens there."
+    },
+    {
+      "id": "gemini-3-1-flash-lite",
+      "provider": "gemini_api",
+      "route": 3,
+      "model": "gemini-3.1-flash-lite",
+      "key_variable": "GEMINI_API_KEY",
+      "max_output_tokens": 2048,
+      "request_options": {},
+      "notes": "Stable model code; function calling and structured outputs supported per https://aistudio.google.com/docs/models/gemini-3.1-flash-lite.md.txt (read 2026-11-20). Default thinking level minimal per https://aistudio.google.com/docs/thinking.md.txt (read 2026-11-20)."
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "provider": "claude_api",
+      "route": 4,
+      "model": "claude-haiku-5-5",
+      "key_variable": "ANTHROPIC_API_KEY",
+      "base_url": "https://api.anthropic.com",
+      "max_output_tokens": 6144,
+      "effort": "medium",
+      "notes": "The current Haiku. The model id comes from the model table of the claude-api skill (cached 2026-11-03) and carries no date suffix, so a live run records the Models API created_at. Adaptive thinking at effort medium, this model's default. max_tokens 6144 bounds thinking and answer together; it is the same for the three Claude candidates, so that no candidate has more room than another, and it keeps their three worst cases inside the route's approval of USD 25. Its price holds for prompts up to 100,000 tokens, far above the largest request (prompt_token_limit)."
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "provider": "claude_api",
+      "route": 4,
+      "model": "claude-sonnet-5-5",
+      "key_variable": "ANTHROPIC_API_KEY",
+      "base_url": "https://api.anthropic.com",
+      "max_output_tokens": 6144,
+      "effort": "medium",
+      "notes": "The current Sonnet. The model id comes from the model table of the claude-api skill (cached 2026-11-03) and carries no date suffix, so a live run records the Models API created_at. Adaptive thinking at effort medium: this model's default is high, and the skill names medium as the starting point for multistep tool use; one effort level for the three Claude candidates. max_tokens 6144 as for the other Claude candidates."
+    },
+    {
+      "id": "claude-opus-5-5",
+      "provider": "claude_api",
+      "route": 4,
+      "model": "claude-opus-5-5",
+      "key_variable": "ANTHROPIC_API_KEY",
+      "base_url": "https://api.anthropic.com",
+      "max_output_tokens": 6144,
+      "effort": "medium",
+      "notes": "The current Opus. The model id comes from the model table of the claude-api skill (cached 2026-11-03) and carries no date suffix, so a live run records the Models API created_at. Thinking cannot be disabled on this model; adaptive thinking at effort medium, this model's default. max_tokens 6144 as for the other Claude candidates; this candidate's worst case is the largest of the route."
+    }
+  ],
+  "prices": [
+    {
+      "provider": "gemini_api",
+      "model": "gemini-3.5-flash-lite",
+      "billing": "per_token",
+      "input_usd_per_million_tokens": 0.3,
+      "output_usd_per_million_tokens": 2.5,
+      "status": "confirmed",
+      "source_page": "https://aistudio.google.com/docs/pricing.md.txt",
+      "read_on": "2026-11-20",
+      "notes": "Standard tier, paid: input USD 0.30 (text, image, video, audio) and output USD 2.50 per million tokens, the output price including thinking tokens; no dated price change on the page. The free tier is free of charge with limits shown per project only."
+    },
+    {
+      "provider": "gemini_api",
+      "model": "gemini-3.1-flash-lite",
+      "billing": "per_token",
+      "input_usd_per_million_tokens": 0.25,
+      "output_usd_per_million_tokens": 1.5,
+      "status": "confirmed",
+      "source_page": "https://aistudio.google.com/docs/pricing.md.txt",
+      "read_on": "2026-11-20",
+      "notes": "Standard tier, paid: input USD 0.25 (text, image, video) and output USD 1.50 per million tokens, the output price including thinking tokens; no dated price change on the page."
+    },
+    {
+      "provider": "claude_api",
+      "model": "claude-haiku-5-5",
+      "billing": "per_token",
+      "input_usd_per_million_tokens": 0.1,
+      "output_usd_per_million_tokens": 0.5,
+      "prompt_token_limit": 100000,
+      "status": "confirmed",
+      "source_page": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+      "read_on": "2026-11-20",
+      "notes": "Base input USD 0.10 and output USD 0.50 per million tokens for prompts up to 100,000 tokens (USD 0.50 and 2.50 above), as in the model table of the claude-api skill (cached 2026-11-03), confirmed on the live pricing page on 2026-11-20. Output tokens include thinking tokens. The harness sends no cache_control and no inference_geo, so no cache price and no US-only multiplier applies; a cache write that a reply reports anyway is charged at twice the input price, the 1-hour write."
+    },
+    {
+      "provider": "claude_api",
+      "model": "claude-sonnet-5-5",
+      "billing": "per_token",
+      "input_usd_per_million_tokens": 2.0,
+      "output_usd_per_million_tokens": 10.0,
+      "status": "confirmed",
+      "source_page": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+      "read_on": "2026-11-20",
+      "notes": "Base input USD 2 and output USD 10 per million tokens, as in the model table of the claude-api skill (cached 2026-11-03), confirmed on the live pricing page on 2026-11-20; the full context window is priced the same. Output tokens include thinking tokens. No cache_control and no inference_geo are sent."
+    },
+    {
+      "provider": "claude_api",
+      "model": "claude-opus-5-5",
+      "billing": "per_token",
+      "input_usd_per_million_tokens": 4.0,
+      "output_usd_per_million_tokens": 20.0,
+      "status": "confirmed",
+      "source_page": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+      "read_on": "2026-11-20",
+      "notes": "Base input USD 4 and output USD 20 per million tokens, as in the model table of the claude-api skill (cached 2026-11-03), confirmed on the live pricing page on 2026-11-20; the full context window is priced the same. Output tokens include thinking tokens. No cache_control and no inference_geo are sent."
+    }
+  ]
+}

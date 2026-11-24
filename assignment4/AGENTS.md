@@ -17,7 +17,10 @@ needed for its normal commands.
   pre-merge review of pull request 68, and completed again with the second
   acceptance report `planning/evidence/m0-acceptance-report-20261120b.json`.
   M1 and M2 started on 2026-11-20 and run in parallel on their own branches
-  (ADR 0031). No application code exists. The owner adopted decisions 0002 to 0014 as a
+  (ADR 0031). M1 is complete (2026-11-24) with the acceptance report
+  `planning/evidence/m1-acceptance-report-20261124.json`: the risk spikes
+  passed their gates, ADR 0039 pins the models and ADR 0040 fixes the check-ID
+  convention. No application code exists. The owner adopted decisions 0002 to 0014 as a
   group (ADR 0015) and ADR 0001 and ADR 0016 (ADR 0018). The due time is
   2026-12-10 23:59 PT, 2026-12-11T07:59Z (ADR 0019). In the owner's words,
   the due date by itself narrows no scope, and every day, weekends and rest
@@ -398,12 +401,11 @@ reminders, in every work unit, including corrections received mid-task.
   local main by fetch and fast-forward only.
 - Assignment 4 uses continuous integration (ADR 0009, adopted by ADR 0015):
   the workflow `Assignment 4 offline verification` runs the offline checks on
-  every pull request that changes this directory. The workflow file and the
-  root pointers are committed on their own branch,
-  `a4/ci-workflow-and-root-pointers`; the push, the pull request and the merge
-  of that root change each need the owner's word. Until the workflow is on
-  main, the offline checks run locally on the exact head and the result is
-  stated in the pull request.
+  every pull request that changes this directory or the workflow file. It has
+  been on main since pull request 67 (merge commit `c222bf5`) and runs in the
+  locked environment with a PostgreSQL service since pull request 71 (merge
+  commit `819980b`; ADR 0031 item 3). A change to the workflow file is a root
+  change: it needs the owner's word and its own branch and pull request.
 - Use small, reviewable commits with messages of the form
   `type(a4): summary`. Batch record-only commits before a push: every new head
   costs another check run.
@@ -433,10 +435,13 @@ python3 scripts/workflow.py record --kind withdrawal --cited-by <report> --path 
 python3 scripts/workflow.py milestone --id M0 --status complete --summary "State what passed" --evidence planning/evidence/<report>.json
 python3 scripts/workflow.py run --label regression-tests -- <test command>
 python3 -m unittest discover -s tests -p "test_*.py"
-uvx ruff@0.17.6 check .
-uvx ruff@0.17.6 format --check .
-uvx mypy@2.4.1
+python3 scripts/check_map.py > /dev/null
 uv lock --check
+uv sync --locked --group spike --group world
+uv run --no-sync ruff check .
+uv run --no-sync ruff format --check .
+uv run --no-sync mypy
+uv run --no-sync python -m unittest discover -s tests -p "test_*.py"
 ```
 
 - `check` is read-only. `check --record` also stores the report under
@@ -483,23 +488,48 @@ uv lock --check
   also after its milestone is reopened, until a withdrawal of the citation
   releases them (see Event ledger and evidence).
 - The foundation tests in `tests/` use only the standard library. The linter,
-  the formatter and the type checker are configured in `pyproject.toml`. The
-  workflow `Assignment 4 offline verification` still runs them through
-  `uvx`, pinned to ruff 0.17.6 and mypy 2.4.1, the versions that the `dev`
-  group of `uv.lock` holds; run them the same way. uvx does not read the
-  `[tool.uv]` table, so the environments it builds can hold newer
-  dependencies of these tools than the lock does (mypy's `librt`, for
-  example); the root change of ADR 0031 item 3 moves the workflow to the
-  locked environment. A local run with another version does not predict the
-  workflow's result. `uv lock --check` verifies that `uv.lock` matches
-  `pyproject.toml` (check T-GATE-05); the workflow does not run it yet, so run
-  it before every commit that touches either file. The lock admits only
-  releases uploaded before the dates in the `[tool.uv]` table: 2026-11-13 by
-  default, and a date of its own for each exact pin chosen on purpose whose
+  the formatter and the type checker are configured in `pyproject.toml`, and
+  their versions come from `uv.lock` alone: its `dev` group holds ruff 0.17.6
+  and mypy 2.4.1, and no command names a version. The workflow `Assignment 4
+  offline verification` runs `uv lock --check`, installs the locked
+  environment with `uv sync --locked --group world`, and runs the linter, the
+  format check, the type check and the unit tests in it through
+  `uv run --no-sync` (ADR 0031 item 3, ADR 0032). Run them the same way, with
+  the commands above. `uv sync` removes the packages of every group it is not
+  given, so the local sync also names `spike`, which the spike commands need
+  and these checks do not import. `uv run --no-sync` does not compare the
+  lock with `pyproject.toml`; `uv lock --check` does (check T-GATE-05), so run
+  it before every commit that touches either file. A run outside the locked
+  environment, through `uvx` or a global install, does not predict the
+  workflow's result: uvx does not read the `[tool.uv]` table. The lock admits
+  only releases uploaded before the dates in the `[tool.uv]` table: 2026-11-13
+  by default, and a date of its own for each exact pin chosen on purpose whose
   release falls inside that window (a2a-sdk and ruff). Moving or adding a date
   is a reviewed change of its own (ADR 0032). A run that serves as evidence is
   recorded with `workflow.py run`. Application tests are added with the
   application and are listed here when they exist.
+- A test names the checks of `planning/TEST_PLAN.md` that it implements in a
+  docstring line `Checks: T-XXX-NN` (IDs separated by commas) of the test
+  method, of a class of the test (its `TestCase` class or a class it inherits
+  from) or of the module of its `TestCase` class, and implements the union of
+  the three; a test that implements a check of a plan Section 4 Mechanism line,
+  and a guardrail removal test, also names the source symbols it targets in a
+  `Targets:` line (ADR 0040). A `Targets:` line stands in the docstring of the
+  method or of a class of the test, never of the module; it lists each target
+  as `dotted.module:Name` or `dotted.module:Class.method`, separated by
+  commas, and the test must also name a check. For a check whose method is a
+  live check, a drill on real services, an evaluation run or an owner step,
+  the tests of its offline parts carry its ID, and its evidence stays the
+  record that its method names (ADR 0040, item 5): a mapped test is never that
+  evidence.
+  `python3 scripts/check_map.py > /dev/null` reads every test directory
+  without importing it, finds the tests that unittest discovery would run, and
+  writes the map from test ids to checks and targets as JSON to standard
+  output, with the prefix that a test report puts before each root's ids. It
+  exits 1 when it finds a problem, such as an unknown check ID, a malformed or
+  misplaced tag line, or a tag that reaches no test, and lists each on
+  standard error; its docstring lists every kind. `tests/test_check_map.py`
+  runs it on this tree and expects no problem.
 - Ordinary tests never call a paid provider or the network. Live checks run
   only in the milestone that needs them, with bounded calls and a fresh
   evidence path.
@@ -645,7 +675,9 @@ uv lock --check
 Agents prepare, verify and remind; the owner performs:
 
 - creating any account and accepting terms;
-- creating, entering or rotating secrets and passwords;
+- creating, entering or rotating secrets and passwords (one exception, which
+  the owner decided in ADR 0035: the agent runs the M1 spike deploy step that
+  generates three database passwords and stores them only in Secret Manager);
 - every sign-in or consent screen;
 - recording and narrating the demo video;
 - reviewing and approving the process log, the slides and the reports;

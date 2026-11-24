@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-21T035928Z-owner-adopts-config-driven-model-routes-and-prefers-claude-relayed.md",
+      "sha256": "4b19a193d9c6dd12a6a1dadec7f3fefaa304350b8a97162e894b76b1fb9496dc"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "aae6b1b02a2c55041187d339ad7cb230b4500055"
+  },
+  "id": "20261121T040000998920Z-prompt-bd074ba4e6",
+  "kind": "prompt",
+  "previous": [
+    "20261121T035903509665Z-run-ea4936c06a"
+  ],
+  "recorded_at_utc": "2026-11-21T04:00:00.998920Z",
+  "schema": "a4-ledger/1",
+  "seal": "a4a41e10cb0659d6f50948b51034d5facd9f5ed61692fad73ab6b91597cdae2d",
+  "summary": "Relayed owner decision: config-driven model routes, API keys only, no NVIDIA NIM, the Claude API preferred"
+}

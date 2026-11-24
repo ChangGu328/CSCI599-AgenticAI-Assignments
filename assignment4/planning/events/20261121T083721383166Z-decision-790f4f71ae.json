@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0038-spike-a1-blocking-sends-only-and-the-first-a2a-go.md",
+      "sha256": "4e3d69f0281f6aa3ae7112118e6078d066ff7850c3c54fb54e6ce2561a24fb22"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "2fc9769f64549b1b3eb704fa4ef6b74d47ab4edc"
+  },
+  "id": "20261121T083721383166Z-decision-790f4f71ae",
+  "kind": "decision",
+  "previous": [
+    "20261121T083710155425Z-note-837dd2a800"
+  ],
+  "recorded_at_utc": "2026-11-21T08:37:21.383166Z",
+  "schema": "a4-ledger/1",
+  "seal": "f5c19181c2afaa6beb225e4cbae87e76b7dd3fd35acd2d86f209e43c59622e44",
+  "summary": "ADR 0038: spike A-1 chooses blocking sends only and gives the first A2A go (check T-GATE-10); risks: vendor turns against the request timeout and bearer token plus Cloud Run identity, both untested until M7"
+}

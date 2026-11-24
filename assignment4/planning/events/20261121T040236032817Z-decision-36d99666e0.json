@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0036-model-routes-api-keys-only-no-nim-claude-preferred.md",
+      "sha256": "1fa535e94f78112a084938839dc2265883c31d21a79133ff1e3bdadf74b0c77a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "aae6b1b02a2c55041187d339ad7cb230b4500055"
+  },
+  "id": "20261121T040236032817Z-decision-36d99666e0",
+  "kind": "decision",
+  "previous": [
+    "20261121T040000998920Z-prompt-bd074ba4e6"
+  ],
+  "recorded_at_utc": "2026-11-21T04:02:36.032817Z",
+  "schema": "a4-ledger/1",
+  "seal": "37b526f568154f7bd24fe74e870bf94aa654d471ec5df3cd06c8885ca0af95ba",
+  "summary": "ADR 0036: model routes - API keys only, no NVIDIA NIM, the Claude API preferred with Gemini as the measured fallback; replaces ADR 0006 items 2 and 3"
+}

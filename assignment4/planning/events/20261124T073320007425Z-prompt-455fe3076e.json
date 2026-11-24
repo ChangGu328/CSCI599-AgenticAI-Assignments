@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-24T073254Z-owner-approves-the-m1-pull-request-confirms-haiku-and-accepts-the-bucket-deviation.md",
+      "sha256": "3390089b2171eea012ce94a84a8633125d034cba311d53a592f0b39264d7da1f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "e9af3b0c639099a5e922f156851194b4e7ea8a8b"
+  },
+  "id": "20261124T073320007425Z-prompt-455fe3076e",
+  "kind": "prompt",
+  "previous": [
+    "20261124T072552241863Z-milestone-91925db552"
+  ],
+  "recorded_at_utc": "2026-11-24T07:33:20.007425Z",
+  "schema": "a4-ledger/1",
+  "seal": "f4647dc412b6e019d73876e5eaaa1d1a8cc02a8be18da9d7fc204e69b1a0a242",
+  "summary": "Owner approves pushing a4/m1-risk-spikes, opening the M1 pull request and merging it after CI passes on the exact head; confirms claude-haiku-5-5 as primary after the rerun; accepts the T-GATE-30 Cloud Build bucket deviation"
+}

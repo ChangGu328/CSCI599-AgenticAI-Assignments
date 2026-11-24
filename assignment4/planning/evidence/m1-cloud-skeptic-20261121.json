@@ -1,0 +1,204 @@
+{
+  "schema": "a4-spike-check/1",
+  "recorded_at_utc": "2026-11-21T08:36:13Z",
+  "milestone": "M1",
+  "spikes": [
+    "A-4",
+    "A-1",
+    "A-8"
+  ],
+  "checks": [
+    "T-DEP-01",
+    "T-GATE-10",
+    "T-GATE-31",
+    "T-DEP-02",
+    "T-GATE-30"
+  ],
+  "result_files": [
+    {
+      "name_in_the_check": "deploy-record.json",
+      "path": "planning/evidence/m1-cloud-deploy-record-20261121.json",
+      "sha256": "7fcca146427128a3af2590e15f9b1388dd8be632b61c69766d0c18214df210aa"
+    },
+    {
+      "name_in_the_check": "a4-result.json",
+      "path": "planning/evidence/m1-a4-result-first-run-20261121.json",
+      "sha256": "235645bfef046747acbff7364a2556a8bdb17120166c92c772eb2e96e692fd0b"
+    },
+    {
+      "name_in_the_check": "deploy-record-2.json",
+      "path": "planning/evidence/m1-cloud-redeploy-record-20261121.json",
+      "sha256": "ce0770b617134ab0d4233802a024b319bd94fc311273491d2182da91dadd4520"
+    },
+    {
+      "name_in_the_check": "a4-result-2.json",
+      "path": "planning/evidence/m1-a4-result-rerun-20261121.json",
+      "sha256": "4689ebd3591bbc9b40a8c6c094b6e05b6904a0944b0fe68ce49ff0b76bf8b5a1"
+    },
+    {
+      "name_in_the_check": "a1-result.json",
+      "path": "planning/evidence/m1-a1-result-20261121.json",
+      "sha256": "11841f2daf36ea340d760b46ec6a557e1fd502817ea57f3fda8eb11896c49dc7"
+    },
+    {
+      "name_in_the_check": "a8-result.json",
+      "path": "planning/evidence/m1-a8-result-20261121.json",
+      "sha256": "01366e6f29ac496513c6308339726d3e783af0646a93341e4fe101fdbe1ac575"
+    },
+    {
+      "name_in_the_check": "teardown-record.json",
+      "path": "planning/evidence/m1-cloud-teardown-record-20261121.json",
+      "sha256": "d10e61d9fb0cfbfea20957aa57fbcfc4333325610e74f38d673dea9c50318b6a"
+    }
+  ],
+  "runs": "live, on the throwaway resources of the Assignment 4 project, 2026-11-21T03:42:58Z to 05:47:33Z: first deploy, first A-4 probe (7 of 10), redeploy, A-4 rerun (10 of 10), A-1 (7 of 7), A-8 (3 of 3), teardown; ledger run events m1-a4-deploy, m1-a4-probe, m1-a4-redeploy, m1-a4-probe-2, m1-a1-probe, m1-a8-probe and m1-cloud-teardown",
+  "checker": "an independent read-only agent asked to refute the passes; it recomputed every gate condition from the raw fields of the records with the standard library, re-ran the exported evaluation code on those fields, compared both exports with their commits, verified the ledger seals and chain, parsed the deploy and teardown commands against the approval, and scanned every file it judged for pinning for personal data and secrets. It ran no gcloud command, wrote nothing in assignment4 and opened no .env file",
+  "check_ran_utc": "2026-11-21T05:49:05Z to 06:09:52Z, the first and last entries of the checking agent's transcript; its raw output was written at 06:09:53Z",
+  "fields_from_the_check": [
+    "verdict",
+    "per_spike",
+    "run_order",
+    "resources",
+    "content_scan",
+    "files_safe_to_pin",
+    "files_not_safe",
+    "problems",
+    "checks_run"
+  ],
+  "fields_added_by_the_coordinator": [
+    "schema",
+    "recorded_at_utc",
+    "milestone",
+    "spikes",
+    "checks",
+    "result_files",
+    "runs",
+    "checker",
+    "check_ran_utc",
+    "fields_from_the_check",
+    "fields_added_by_the_coordinator",
+    "note_on_names",
+    "dispositions"
+  ],
+  "verdict": "results-hold",
+  "per_spike": [
+    {
+      "spike": "A-4 (a4-result-2.json, T-DEP-01)",
+      "recomputed": "10 of 10 conditions pass when recomputed from the raw fields only. Running the exported 892c584 code (hold_measurement, connection_budget, evaluate) on rebuilt derived fields gives identical results, and the rebuilt budget and measurements are byte-equal to the recorded ones.",
+      "agrees": true,
+      "note": "Cold starts: desk took 6971.9 ms with uptime 0.361 s; gate took 3468.9 ms with uptime 0.358 s. Both had requests_before 0, carried the container header, were served by the latest ready revisions (00002-jr5 and 00002-z5x) and passed the cold test (uptime <= latency + 0.5 s). The follow-up health reads hit the same revisions with requests_before 1. The processes started at 05:41:58Z and 05:42:01Z, about 20 minutes after the redeploy. The uptime arithmetic fits the same process: desk's uptime grew 3.587 s against gate's 3.469 s cold call. So both samples were the first requests of freshly started processes. desk_rw connection attempts: cloudsqladmin was refused with 28000 (pg_hba, [local], no encryption) and spike was accepted. postgres and template1 were not tried because desk_rw holds no CONNECT on them. DDL: CREATE TABLE, CREATE TEMPORARY TABLE and CREATE SCHEMA in spike all failed with 42501. No schema of the 7 grants CREATE. All role attributes are false and desk_rw is not a cloudsqlsuperuser member. Caveat: desk_rw still holds TEMPORARY (and CONNECT) on cloudsqladmin through PUBLIC. The migration's REVOKE returned ok but PUBLIC kept both rights. The condition passes only because the 892c584 definition drops databases whose connection was refused by rule. Under the 388320c definition, the same raw fields fail. Payments: desk_rw got 42501 and gate_rw got ok (rolled back). Migration: 2 job executions (t8hrs and cntnz), each succeeded 1 and failed 0. The database rows say executed_as and session_role are migrate, carry those execution names and were written inside the execution windows. The job runs as the migrate service account. All 7 tables are owned by migrate. vector is 0.8.7. Checkpointer setup as desk_rw was refused with 42501. Census: observer is migrate, reads all statistics, count is exact. During desk's hold: cloudsqladmin 2, desk_rw 3, gate_rw 1. During gate's hold: 2, 3 and 3. Each hold had 3 distinct backend PIDs, equal to its ceiling. Budget: 3 services x 2 max instances x 3 connections = 18, plus 1 one-off, plus 2 other roles = 21, against 25 - (3 + 0) reserved = 22. Headroom is 1."
+    },
+    {
+      "spike": "A-1 (a1-result.json, T-GATE-10)",
+      "recomputed": "7 of 7 pass. The exported a1 evaluate() and choice() re-run on the raw fields give the same verdicts and the same choice.",
+      "agrees": true,
+      "note": "20 of 20 round trips. Each is a card fetch 200, SendMessage 200, SendMessage 200 and GetTask 200, with states INPUT_REQUIRED, COMPLETED, COMPLETED and 20 distinct task ids, all on gate 00002-z5x. All 23 cases resolved the card. All 67 JSON-RPC exchanges returned 200, used exactly the methods {SendMessage, GetTask, CancelTask} and carried A2A-Version 1.0. Forced revision: the task parked on 00002-z5x (process eb626bf29578), and the latest ready revision afterwards was 00003-hrq. The resume was served by a new process (967848875bbc): GetTask returned INPUT_REQUIRED, then COMPLETED. The task row on 00003-hrq was found with the same id, state COMPLETED, protocol 1.0 and store DatabaseTaskStore. Since the new process starts with empty memory, this read came from the database. Cancel: INPUT_REQUIRED, CANCELED, CANCELED, and CancelTask returned 200. SDK: 1.3.1 on desk, on gate, in every client scenario and in the probe. Choice: 'blocking sends only', go. The basis matches cpu_throttling true in the descriptions before and after. Side observation: desk served A-1 from a fresh process started at 05:42:48Z, not the A-4 process. The records do not explain why, and it affects no condition. The decision record that T-GATE-10's method mentions does not exist yet."
+    },
+    {
+      "spike": "A-8 (a8-result.json, T-GATE-31)",
+      "recomputed": "3 of 3 pass. The exported evaluate() gives the same verdicts.",
+      "agrees": true,
+      "note": "Each of the 3 edges has 10 calls without a token (all 403, answered_by_container 0, refused 10) and 10 with one (all 200, accepted 10). The edges are gate to desk on /edge/resume (from gate revision 00003-hrq), and scheduler to desk and scheduler to gate on /edge/tick (job execution csci599-a4-spike-sched-c242t, ok, no problems). Limit: the 'accepted' counts were computed in the cloud, and per-call answered_by is not kept for accepted calls. From the raw data only the 200 statuses can be checked."
+    },
+    {
+      "spike": "T-DEP-02 (run order, same services, default CPU allocation)",
+      "recomputed": "Both A-4 run events end before A-1 starts and before A-8 starts. m1-a4-probe ended at 04:21:07Z (exit 3) and m1-a4-probe-2 at 05:42:08.5Z (exit 0). m1-a1-probe ran 05:42:38.0 to 05:43:18.9 and m1-a8-probe 05:43:40.2 to 05:44:50.2. The previous chain is a4-probe-2, then a1, then a8, then teardown. The A-1 and A-8 records name exactly the A-4 services, with the same createTime and image digest. Every captured description has cpu_throttling 'true' and min_scale unset.",
+      "agrees": true,
+      "note": "The desk revision is 00002-jr5 throughout. Gate moved from 00002-z5x (measured by A-4) to 00003-hrq because A-1 forced a new revision, changing only the SPIKE_REVISION_MARK env var. A-8 ran on 00003-hrq with identical settings. startup_cpu_boost is true; gcloud's help says this is the default for new services. The record start and finish times match the run events to within 1 s."
+    },
+    {
+      "spike": "T-GATE-30 (approval precedes creation)",
+      "recomputed": "The approval was captured at 2026-11-20T22:34:46Z. The first resource was created at 2026-11-21T03:43:07Z (a service account, per the deploy record), and the earliest createTime in the inventory is 03:43:22Z. The API enabling (23:08Z) and ADR 0035 (03:13:58Z) also precede the deploy (03:42:58Z).",
+      "agrees": true,
+      "note": "The prompt record names both services, their service accounts, the Cloud SQL instance, the cost from the fact sheet and the removal step. Service-account creation times exist only in the deploy record, because the IAM API reports none."
+    },
+    {
+      "spike": "Teardown claim (teardown-record.json, nothing_left true)",
+      "recomputed": "The 15 steps, exit 0, no failures and 8 listings all ok are confirmed. But the survey only matches names containing the prefix csci599-a4-spike, the label purpose=m1-spike, or the name <project>_cloudbuild. The regional logs bucket <number>-us-central1-cloudbuild-logs matches none of these and was still there.",
+      "agrees": false,
+      "note": "Taken as 'nothing the spike created is left', the record was wrong when it was written. The leftover was removed by hand, recorded only in cloud-actions.log."
+    }
+  ],
+  "run_order": "Ledger run events in the worktree's planning/events. All 154 seals verify and the chain has a single tip (the teardown). The 2026-11-21 cloud runs, start to end, are below. Starts are derived from duration_seconds.\n- m1-a4-deploy: 03:42:58 to 03:59:03, exit 0, revision aae6b1b.\n- m1-a4-probe: 04:00:39.9 to 04:21:07.7, exit 3, revision aae6b1b.\n- m1-a4-redeploy: 05:18:06.4 to 05:21:19.5, exit 0, revision 892c584.\n- m1-a4-probe-2: 05:21:41.0 to 05:42:08.5, exit 0, revision 892c584.\n- m1-a1-probe: 05:42:38.0 to 05:43:18.9, exit 0.\n- m1-a8-probe: 05:43:40.2 to 05:44:50.2, exit 0.\n- m1-cloud-teardown: 05:45:10.5 to 05:47:33.8, exit 0.\nAll events are marked dirty=true. A-4 therefore ran (twice) before A-1 and A-8, and the passing A-4 rerun ended 30 s before A-1 began. Every record's started/finished time matches its event to within 1 s. The deploy record, redeploy record and teardown record were written at the end times of their events. A-1 and A-8 ran on the two services A-4 measured: same names, same createTime (desk 03:58:30Z, gate 03:58:42Z), same image digest. desk stayed on revision 00002-jr5; gate stayed on 00002-z5x until A-1's env-var-only forced revision created 00003-hrq, which A-8 used. CPU allocation was the default in every captured description: cpu_throttling true, min instances unset/0. Provenance notes: (1) The first deploy and first A-4 probe events carry the worktree HEAD aae6b1b, not the 388320c export that ran. A diff of 388320c against aae6b1b is empty for spikes/a4_cloud, uv.lock and pyproject.toml, so this has no effect. (2) The five newest run events (redeploy, A-4 rerun, A-1, A-8, teardown) are untracked, so the committed-ledger comparison does not protect them yet. (3) The manual API enabling and the manual bucket deletion have no ledger events.",
+  "resources": "Created by the first deploy (03:43:07 to 03:59:03Z): exactly the approved named set, with no extra named resource.\n- 4 service accounts: desk, gate, sched, migrate.\n- Repository csci599-a4-spike, labelled.\n- 3 secrets: user-managed, us-central1, labelled.\n- Cloud SQL csci599-a4-spike-sql: POSTGRES_17, --edition=ENTERPRISE, db-f1-micro, ZONAL, SSD 10 GB, --no-backup, --no-storage-auto-increase, --no-final-backup, --no-retain-backups-on-delete, us-central1, labels app and purpose.\n- Jobs migrate and sched: 1 task, 0 retries, 1 CPU, 512Mi, labelled.\n- Services desk and gate: --cpu-throttling (request-based billing, the default CPU allocation), --min-instances=0, --max-instances=2, 1 CPU, 512Mi, concurrency 10, timeout 300, --cpu-boost (gcloud default for new services), --no-allow-unauthenticated, --invoker-iam-check, labelled. The cost-relevant settings appear identically in the captured service descriptions.\nNot named in the approval but implied by the design: 12 IAM bindings and the Cloud SQL built-in user migrate. The bindings are 5 secretAccessor, 3 project-level cloudsql.client, and 4 run.invoker (gate to desk, sched to desk, sched to gate, desk to gate for A-1).\nThe redeploy created no new named resource: every create step reported 'exists'. It built a new image, deployed new revisions and re-ran the migration.\nImplicit resources, not in the approved list, unlabelled and unprefixed: the Cloud Build staging bucket <project>_cloudbuild, which the README anticipates and the teardown deletes, and the regional Cloud Build logs bucket <number>-us-central1-cloudbuild-logs, which nothing anticipated.\nThe teardown (05:45:10 to 05:47:33Z) deleted the SQL instance first, then 2 jobs, 2 services, 3 secrets, 3 project bindings, 4 service accounts, the repository and the staging bucket. Its survey of 8 types found nothing by prefix, label or staging-bucket name, but the regional logs bucket matches none of those rules and was left. cloud-actions.log says the agent deleted it by hand at 05:48:30 to 05:48:35Z, after the teardown and after the last ledger event. No command, exit status or follow-up listing was recorded, so its removal is plausible but unverified. The enabled APIs stay on, by design and free.\nLifetime was about 2 h 05 min, within the 48 h limit. No spend figure is recorded against the USD 5 stop; the expected spend is a few cents.\nNote: cloud-actions.log is at m1/cloud-actions.log, not in m1/cloud as the task stated.",
+  "content_scan": "24 files scanned with Python; counts only below. They are the 7 JSON records, the 7 live logs, m1/cloud-actions.log, the 7 times files and the 2 dry-run outputs. Records, logs and times files: 0 everywhere.\n- Project id: 0 in the records, logs and times files; 73 in each of deploy-dry-run.txt and deploy-dry-run-export.txt (the two are identical), 146 in total.\n- Project number: 0 in all files.\n- Local paths: 0 for each of the four local path prefixes searched (the macOS and Linux home-directory roots and two temporary-directory roots).\n- Output of id -un: 0, also case-insensitively.\n- Email shapes: 40 in total, all service-account addresses, 20 in each dry-run file (with the real project id in the domain). Other addresses: 0. The records show service accounts only with the <project> placeholder: 75 '@' tokens, no real address.\n- Key or token shapes: 0 hits from 15 patterns (JWT, ya29, Bearer value, the ledger's SECRET_PATTERNS, password assignments). gitleaks 8.30.1 with the export's .gitleaks.toml: 2 generic-api-key findings, one per dry-run file. Each is a '--secret=<secret name>' flag, a name and not a value, but it would still fail the push gate. 0 findings in records and logs.\n- run.app URLs or hosts: 0.\n- Runs of 10 or more digits: 7, all inside image sha256 digests (6) or a UUID (1). None is the project number.\n- All 24 files are ASCII. All 7 JSON records pass a strict JSON parse (no repeated keys, NaN or Infinity). A high-entropy shape scan found only gcloud flags, paths and names, with no password-like strings.\nPinnability: the JSON records and times files can be pinned as they are. The .log files have clean content but are ignored by '*.log' in assignment4/.gitignore, so a record cannot pin them under these names; renaming them to .txt fixes that. The dry-run files are not pinnable because of the project id and the scanner findings.",
+  "files_safe_to_pin": [
+    "<scratch>/m1/cloud/deploy-record.json",
+    "<scratch>/m1/cloud/a4-result.json",
+    "<scratch>/m1/cloud/deploy-record-2.json",
+    "<scratch>/m1/cloud/a4-result-2.json",
+    "<scratch>/m1/cloud/a1-result.json",
+    "<scratch>/m1/cloud/a8-result.json",
+    "<scratch>/m1/cloud/teardown-record.json (content is clean, but its 'nothing left' must be read with the logs-bucket caveat)",
+    "<scratch>/m1/cloud/deploy-times.txt",
+    "<scratch>/m1/cloud/a4-times.txt",
+    "<scratch>/m1/cloud/redeploy-times.txt",
+    "<scratch>/m1/cloud/a4-2-times.txt",
+    "<scratch>/m1/cloud/a1-times.txt",
+    "<scratch>/m1/cloud/a8-times.txt",
+    "<scratch>/m1/cloud/teardown-times.txt"
+  ],
+  "files_not_safe": [
+    "<scratch>/m1/cloud/deploy-dry-run.txt: holds the project id 73 times, including 20 service-account addresses with the real project id, and has 1 gitleaks generic-api-key finding (a --secret=<name> flag)",
+    "<scratch>/m1/cloud/deploy-dry-run-export.txt: identical to deploy-dry-run.txt, with the same project id count and the same gitleaks finding",
+    "<scratch>/m1/cloud-actions.log: content is clean (placeholders only), but '*.log' is ignored by assignment4/.gitignore, so it cannot be pinned under this name; rename to .txt",
+    "<scratch>/m1/cloud/deploy-live.log: content is clean, but the .log name is ignored; rename before pinning",
+    "<scratch>/m1/cloud/deploy-live-2.log: content is clean, but the .log name is ignored; rename before pinning",
+    "<scratch>/m1/cloud/a4-live.log: content is clean, but the .log name is ignored; rename before pinning",
+    "<scratch>/m1/cloud/a4-live-2.log: content is clean, but the .log name is ignored; rename before pinning",
+    "<scratch>/m1/cloud/a1-live.log: content is clean, but the .log name is ignored; rename before pinning",
+    "<scratch>/m1/cloud/a8-live.log: content is clean, but the .log name is ignored; rename before pinning",
+    "<scratch>/m1/cloud/teardown-live.log: content is clean, but the .log name is ignored; rename before pinning"
+  ],
+  "problems": [
+    "The teardown's 'nothing left' was not true when it was written. The regional Cloud Build logs bucket (<number>-us-central1-cloudbuild-logs) came from the regional 'gcloud builds submit'. It matches neither the prefix, the label nor the staging-bucket name used by leftovers.left_by_name, so it survived the scripted teardown while the record said 'Cloud Storage bucket: nothing left'. The only evidence of its removal is two lines in the agent's own cloud-actions.log (05:48:30 to 05:48:35Z): no command, no exit status, no bucket listing afterwards, no ledger event. Its removal cannot be confirmed from the records. The survey cannot see resources created implicitly.",
+    "A-4's desk-holds-no-ddl-right passes only under the definition changed after the first live failure (commit 892c584): rights count only on databases whose desk_rw connection was accepted. desk_rw still holds CONNECT and TEMPORARY on cloudsqladmin through PUBLIC; the migration's REVOKE there returned 'ok' but changed nothing. That database is excluded only because pg_hba refused the Unix-socket connection with 28000. Re-checked with the 388320c definition, the rerun's own raw fields fail. The narrower reading appears only in the spike README; no test-plan correction or decision record adopts it for 'desk_rw holds no DDL right'. It is technically sound, since the privilege cannot be used without a connection, but a literal reading of the row could count it.",
+    "Two buckets were created that the approval did not list: the staging bucket <project>_cloudbuild and the regional logs bucket. Both are by-products of the approved Cloud Build use, and neither carries the prefix or labels. The approval record's agent reading says anything beyond the list needs a new report.",
+    "The A-4 connection budget passes with 1 slot to spare (21 against 22). Its inputs are the spike's own choices: max instances 2 (commands.MAX_INSTANCES), a per-instance ceiling of 3, and a counterparty modelled on gate rather than measured. The plan states no planned concurrency anywhere, so 'at planned concurrency' is defined by the spike itself. Raising max instances to 3, or brief over-provisioning and revision overlap, would break the db-f1-micro limit (3 x 3 x 3 = 27 + 3 = 30 against 22).",
+    "The cold-start figures (desk 6.97 s, gate 3.47 s) time GET /health on the light spike image. The database pool opens only on the next request (272 and 366 ms), and the real desk image will be heavier. As the input to T-GATE-82 they are a lower bound.",
+    "A-8: the accepted counts were computed inside gate and the scheduler job, and per-call answered_by is not kept for accepted calls; only the 30 x 200 statuses can be checked. ADR 0014's planned test 'or from another identity, is refused' is not covered: platform IAM lets sched's identity call desk on every path, so 'desk accepts the resume call only from gate' would need a check in the application. This is not a T-GATE-31 failure.",
+    "Provenance and ledger: the ledger does not name the export that ran. The first deploy and probe events show revision aae6b1b, which is equivalent to 388320c for this code. Every run is dirty=true. The five newest run events (redeploy, A-4 rerun, A-1, A-8, teardown) are uncommitted. The manual API enabling (23:08Z) and the manual bucket deletion are outside the ledger.",
+    "Evidence handling: '*.log' is ignored by assignment4/.gitignore, so the eight logs cannot be pinned under their current names. The two dry-run outputs hold the project id 73 times each and trip gitleaks. cloud-actions.log is at m1/cloud-actions.log, not m1/cloud as the task stated.",
+    "Pending or missing: no spend figure is recorded against the USD 5 stop. The A-1 choice has no decision record yet (T-GATE-10's method keeps one). T-DEP-02's comparison JSON and T-DEP-01's probe script as .py.txt are not produced yet."
+  ],
+  "checks_run": "Read every record and log, both exports, the five test-plan rows, plan Section 13 (A-1, A-4, A-8), ADR 0014, ADR 0035 and the approval record. Checked both exports byte for byte against git 388320c and 892c584: 320 and 355 files, 0 differences. The staged build/image code matches the source package. The 388320c to aae6b1b diff is empty for spikes/a4_cloud, uv.lock and pyproject.toml. Recomputed all 20 gate conditions independently from raw fields with the standard library (skeptic/recompute.py), including the 388320c DDL definition and cross-checks: migration rows against job executions, PID counts from the held lists, census sums, uptime arithmetic. Re-ran the exported 892c584 hold_measurement, connection_budget, evaluate and choice on the raw fields with the worktree venv, read-only with -B (skeptic/reevaluate_with_export.py): all equal to the records, and no pycache was written. Verified all 154 ledger seals, the previous chain and the single tip, and matched record times to run events. Parsed the deploy and teardown commands against the approved list and cost flags (skeptic/resources.py). Ran the counts-only content scan with id -un read in-process and never printed (skeptic/scan.py, skeptic/scan-output.txt). Ran gitleaks 8.30.1 dir with the export's .gitleaks.toml on copies (skeptic/scan-copy, skeptic/gitleaks-report.json, redacted). Ran a strict JSON parse, a high-entropy shape scan and the assignment4/.gitignore rules. Checked the gcloud help saved in the scratchpad: cpu-boost is on by default for new services, and the deploy health check schedules one instance. All scratch files are under <scratch>/m1/cloud/skeptic. No gcloud command was run, nothing was written in assignment4, and no .env file was opened.",
+  "note_on_names": "The check names the files by their scratch names; result_files maps each name to its copy under planning/evidence, whose sha256 equals the file the check read. <scratch> stands for the session's scratch directory, which is not part of the repository. One phrase of content_scan is reworded so that this file names no local path prefix: the check listed the four prefixes it searched, each with the count 0.",
+  "dispositions": [
+    {
+      "problem": "the teardown record's 'nothing left' was not true when written (the regional Cloud Build logs bucket)",
+      "handled_by": "a read-only survey of the whole project at 2026-11-21T06:22:52Z, made after this check (ledger run event m1-cloud-post-teardown-survey; planning/evidence/m1-cloud-post-teardown-survey-20261121.json and its script as .py.txt), lists no spike resource of the eight surveyed kinds (for service accounts and IAM bindings, none that names the spike prefix), in every region that gcloud lists when no region property is set, buckets of any name included; the manual deletion stays outside the ledger and is shown in section 1 of planning/evidence/m1-cloud-run-logs-20261121.txt; carried forward to M3: the teardown lists buckets of any name (planning/evidence/m1-cloud-spikes-summary-20261121.json)"
+    },
+    {
+      "problem": "A-4's desk-holds-no-ddl-right passes only under the gate changed after the first live run (commit 892c584)",
+      "handled_by": "ADR 0037, the owner's decision under rule 2 of the test plan, adopts the new gate and states the old one, the order of events and the reason; the T-DEP-01 row cites it only after the record; both A-4 records are kept in planning/evidence, the first as the failed attempt; the summary file states the condition's verdict under both gates"
+    },
+    {
+      "problem": "two buckets were created that the approval did not list",
+      "handled_by": "stated as a deviation in the summary file, including that no new report was made before they were created; both are gone (survey above); reported to the owner in the session's reply of 2026-11-21 at about 06:30Z"
+    },
+    {
+      "problem": "the connection budget passes with 1 slot to spare under the spike's own concurrency",
+      "handled_by": "the summary file carries it forward to M3 as a design limit (at most 2 instances and a pool of 3 per instance on db-f1-micro)"
+    },
+    {
+      "problem": "the cold-start figures are lower bounds",
+      "handled_by": "the summary file carries them forward to check T-GATE-82 (M10) as lower bounds"
+    },
+    {
+      "problem": "A-8 accepted counts were computed in the cloud; 'desk accepts the resume call only from gate' is not covered by platform IAM",
+      "handled_by": "the summary file carries the application-level check of the caller to M3; not a T-GATE-31 failure"
+    },
+    {
+      "problem": "provenance: dirty run events, the export not named in the ledger, five uncommitted run events, manual actions outside the ledger",
+      "handled_by": "the summary file states the code each run used and why the events are dirty (the untracked spikes/a3_bakeoff/ directory, and at times uncommitted events); the coordinator compared the spike files of both exports with their commits on 2026-11-21 (50 of 50 equal); the run events are committed in the same commit as this file; the manual actions are listed in the summary file and shown in the run-log file"
+    },
+    {
+      "problem": "the .log files cannot be pinned under their names, and the dry-run outputs hold the project id",
+      "handled_by": "the logs, time stamps and manual actions are kept verbatim in planning/evidence/m1-cloud-run-logs-20261121.txt; the dry-run outputs are not kept"
+    },
+    {
+      "problem": "pending: spend figure, A-1 decision record, T-DEP-02 comparison, T-DEP-01 probe script as .py.txt",
+      "handled_by": "spend estimate in the summary file; ADR 0038 (the A-1 choice and the first A2A go); planning/evidence/m1-t-dep-02-comparison-20261121.json, written by spikes/a4_cloud/run_order.py; planning/evidence/m1-cloud-spike-source-20261121.py.txt"
+    }
+  ]
+}

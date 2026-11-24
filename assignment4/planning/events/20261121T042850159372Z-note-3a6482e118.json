@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-pr72-review-and-merge-20261121.json",
+      "sha256": "630927f01ea92e417b94a29369bcdd7a718321f7b7befecbb82d257895889eb8"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "e5bc08fab140f92bdfabe33be4f448436ff629a6"
+  },
+  "id": "20261121T042850159372Z-note-3a6482e118",
+  "kind": "note",
+  "previous": [
+    "20261121T040550981315Z-change-aa72781420",
+    "20261121T042422261574Z-note-9b2ce23268"
+  ],
+  "recorded_at_utc": "2026-11-21T04:28:50.159372Z",
+  "schema": "a4-ledger/1",
+  "seal": "08e8bf2cb5eeb7ba40f848b0c4fbc2c6f90bba7595fef19070fcf74c1a23af65",
+  "summary": "Lock pull request 72 merged as 231aafa after CI, review and the should-fix resolved; main's runs of the new workflow passed"
+}

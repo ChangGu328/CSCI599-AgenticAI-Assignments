@@ -151,9 +151,9 @@ Assumptions A-1 to A-4 and A-8 of the implementation plan, each with a probe kep
 evidence. A-4 runs first, on two throwaway Cloud Run services and one small
 database. A-1 then runs on those services with default CPU allocation and
 records one choice: blocking sends only, or instance-based billing with its
-weekly cost. That is the first A2A go or no-go. Owner prerequisites: an NVIDIA
-developer key; a billed Gemini key if that route is to be measured; the spend
-cap; approval of the throwaway cloud resources, asked with the cost from the
+weekly cost. That is the first A2A go or no-go. Owner prerequisites: a Claude
+API key and a billed Gemini key (ADR 0036); the spend cap and the go-ahead for
+the bake-off's paid calls; approval of the throwaway cloud resources, asked with the cost from the
 Cloud SQL fact sheet. Also: the project table, dependency groups, the lock
 file and the offline checks in a clean export.
 

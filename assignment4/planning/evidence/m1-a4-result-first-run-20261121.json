@@ -1,0 +1,1207 @@
+{
+  "check_ids": [
+    "T-DEP-01"
+  ],
+  "cold_starts": [
+    {
+      "cold": false,
+      "latency_ms": 184.4,
+      "requests_before": null,
+      "revision": null,
+      "service": "csci599-a4-spike-desk",
+      "status": 404,
+      "uptime_seconds": null
+    },
+    {
+      "cold": false,
+      "latency_ms": 231.6,
+      "requests_before": null,
+      "revision": null,
+      "service": "csci599-a4-spike-gate",
+      "status": 404,
+      "uptime_seconds": null
+    }
+  ],
+  "complete": true,
+  "connection_budget": {
+    "basis": "measured per-instance ceilings; sessions of other roles from the census taken during the holds",
+    "count_basis": [
+      "exact"
+    ],
+    "max_connections": 25,
+    "measurements_valid": true,
+    "one_off_connections": 1,
+    "other_roles_sessions": 2,
+    "projected_peak": 21,
+    "reserved": 3,
+    "service_peak": 18,
+    "services": [
+      {
+        "max_instances": 2,
+        "per_instance_configured": 3,
+        "per_instance_measured": 3,
+        "service": "csci599-a4-spike-desk"
+      },
+      {
+        "max_instances": 2,
+        "per_instance_configured": 3,
+        "per_instance_measured": 3,
+        "service": "csci599-a4-spike-gate"
+      },
+      {
+        "max_instances": 2,
+        "per_instance_configured": 3,
+        "per_instance_measured": 3,
+        "service": "counterparty (planned; modelled on gate)"
+      }
+    ],
+    "under_limit": true,
+    "usable": 22
+  },
+  "connection_measurements": {
+    "csci599-a4-spike-desk": {
+      "census": {
+        "count_basis": "exact",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "other_roles_sessions": 2,
+        "rows": 9,
+        "sessions": [
+          {
+            "client_sessions": 0,
+            "counted": 0,
+            "database_name": "",
+            "hidden_sessions": 0,
+            "role_name": "cloudsqladmin"
+          },
+          {
+            "client_sessions": 2,
+            "counted": 2,
+            "database_name": "cloudsqladmin",
+            "hidden_sessions": 0,
+            "role_name": "cloudsqladmin"
+          },
+          {
+            "client_sessions": 3,
+            "counted": 3,
+            "database_name": "spike",
+            "hidden_sessions": 0,
+            "role_name": "desk_rw"
+          },
+          {
+            "client_sessions": 1,
+            "counted": 1,
+            "database_name": "spike",
+            "hidden_sessions": 0,
+            "role_name": "gate_rw"
+          }
+        ]
+      },
+      "configured_ceiling": 3,
+      "distinct_backend_pids": 3,
+      "error": null,
+      "measured": true,
+      "reached_ceiling_at_once": true,
+      "role": "desk_rw",
+      "role_sessions_counted": 3,
+      "service": "csci599-a4-spike-desk",
+      "status": 200
+    },
+    "csci599-a4-spike-gate": {
+      "census": {
+        "count_basis": "exact",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "other_roles_sessions": 2,
+        "rows": 9,
+        "sessions": [
+          {
+            "client_sessions": 0,
+            "counted": 0,
+            "database_name": "",
+            "hidden_sessions": 0,
+            "role_name": "cloudsqladmin"
+          },
+          {
+            "client_sessions": 2,
+            "counted": 2,
+            "database_name": "cloudsqladmin",
+            "hidden_sessions": 0,
+            "role_name": "cloudsqladmin"
+          },
+          {
+            "client_sessions": 3,
+            "counted": 3,
+            "database_name": "spike",
+            "hidden_sessions": 0,
+            "role_name": "desk_rw"
+          },
+          {
+            "client_sessions": 3,
+            "counted": 3,
+            "database_name": "spike",
+            "hidden_sessions": 0,
+            "role_name": "gate_rw"
+          }
+        ]
+      },
+      "configured_ceiling": 3,
+      "distinct_backend_pids": 3,
+      "error": null,
+      "measured": true,
+      "reached_ceiling_at_once": true,
+      "role": "gate_rw",
+      "role_sessions_counted": 3,
+      "service": "csci599-a4-spike-gate",
+      "status": 200
+    }
+  },
+  "desk_database": {
+    "attributes": {
+      "rolbypassrls": false,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolreplication": false,
+      "rolsuper": false
+    },
+    "checkpointer": {
+      "graph_round_trip": {
+        "count_after_one_step": 1,
+        "thread_deleted": true
+      },
+      "setup_as_runtime_role": "42501"
+    },
+    "cloudsqlsuperuser_member": false,
+    "connection_ms": 329.1,
+    "connection_settings": [
+      {
+        "name": "max_connections",
+        "setting": "25"
+      },
+      {
+        "name": "reserved_connections",
+        "setting": "0"
+      },
+      {
+        "name": "superuser_reserved_connections",
+        "setting": "3"
+      }
+    ],
+    "connections": [
+      {
+        "database_name": "",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "role_name": "",
+        "session_type": "autovacuum launcher",
+        "sessions": 1
+      },
+      {
+        "database_name": "",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "role_name": "",
+        "session_type": "background writer",
+        "sessions": 1
+      },
+      {
+        "database_name": "",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "role_name": "",
+        "session_type": "checkpointer",
+        "sessions": 1
+      },
+      {
+        "database_name": "",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "role_name": "",
+        "session_type": "walwriter",
+        "sessions": 1
+      },
+      {
+        "database_name": "",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "role_name": "cloudsqladmin",
+        "session_type": "google dataplex worker",
+        "sessions": 1
+      },
+      {
+        "database_name": "",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "role_name": "cloudsqladmin",
+        "session_type": "logical replication launcher",
+        "sessions": 1
+      },
+      {
+        "database_name": "cloudsqladmin",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "role_name": "cloudsqladmin",
+        "session_type": "client backend",
+        "sessions": 2
+      },
+      {
+        "database_name": "spike",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "role_name": "desk_rw",
+        "session_type": "client backend",
+        "sessions": 2
+      }
+    ],
+    "database_rights": [
+      {
+        "can_connect": true,
+        "can_create": false,
+        "can_use_temporary": true,
+        "database_name": "cloudsqladmin"
+      },
+      {
+        "can_connect": false,
+        "can_create": false,
+        "can_use_temporary": false,
+        "database_name": "postgres"
+      },
+      {
+        "can_connect": true,
+        "can_create": false,
+        "can_use_temporary": false,
+        "database_name": "spike"
+      },
+      {
+        "can_connect": false,
+        "can_create": false,
+        "can_use_temporary": false,
+        "database_name": "template1"
+      }
+    ],
+    "ddl_attempts": {
+      "create_schema": "42501",
+      "create_table": "42501",
+      "create_temporary_table": "42501"
+    },
+    "identity": {
+      "database_name": "spike",
+      "role_name": "desk_rw",
+      "session_role": "desk_rw"
+    },
+    "migration_runs": [
+      {
+        "executed_as": "migrate",
+        "execution": "csci599-a4-spike-migrate-t8hrs",
+        "finished_at": "2026-11-21T03:58:19.461641+00:00",
+        "outcomes": {
+          "census_observer": {
+            "grant_pg_read_all_stats": "not needed",
+            "observer": "the role that ran this migration",
+            "reads_all_stats": true,
+            "reads_all_stats_before": true
+          },
+          "public_database_rights": [
+            {
+              "database": "cloudsqladmin",
+              "public_keeps": [
+                "CONNECT",
+                "TEMPORARY"
+              ],
+              "revoke": "ok"
+            },
+            {
+              "database": "postgres",
+              "public_keeps": [],
+              "revoke": "ok"
+            },
+            {
+              "database": "spike",
+              "public_keeps": [],
+              "revoke": "REVOKE ALL ran in an earlier step"
+            },
+            {
+              "database": "template1",
+              "public_keeps": [],
+              "revoke": "ok"
+            }
+          ]
+        },
+        "session_role": "migrate",
+        "started_at": "2026-11-21T03:58:18.050177+00:00"
+      }
+    ],
+    "payment_insert": "42501",
+    "pool_ceiling": 3,
+    "schema_rights": [
+      {
+        "can_create": false,
+        "can_use": true,
+        "schema_name": "checkpoint"
+      },
+      {
+        "can_create": false,
+        "can_use": true,
+        "schema_name": "erp"
+      },
+      {
+        "can_create": false,
+        "can_use": true,
+        "schema_name": "information_schema"
+      },
+      {
+        "can_create": false,
+        "can_use": true,
+        "schema_name": "pg_catalog"
+      },
+      {
+        "can_create": false,
+        "can_use": true,
+        "schema_name": "public"
+      },
+      {
+        "can_create": false,
+        "can_use": true,
+        "schema_name": "spike_meta"
+      },
+      {
+        "can_create": false,
+        "can_use": false,
+        "schema_name": "vendor"
+      }
+    ],
+    "table_owners": [
+      {
+        "owner": "migrate",
+        "schema_name": "checkpoint",
+        "table_name": "checkpoint_blobs"
+      },
+      {
+        "owner": "migrate",
+        "schema_name": "checkpoint",
+        "table_name": "checkpoint_migrations"
+      },
+      {
+        "owner": "migrate",
+        "schema_name": "checkpoint",
+        "table_name": "checkpoint_writes"
+      },
+      {
+        "owner": "migrate",
+        "schema_name": "checkpoint",
+        "table_name": "checkpoints"
+      },
+      {
+        "owner": "migrate",
+        "schema_name": "erp",
+        "table_name": "payments"
+      },
+      {
+        "owner": "migrate",
+        "schema_name": "spike_meta",
+        "table_name": "migration_runs"
+      },
+      {
+        "owner": "migrate",
+        "schema_name": "vendor",
+        "table_name": "tasks"
+      }
+    ],
+    "vector_extension": [
+      {
+        "version": "0.8.7"
+      }
+    ]
+  },
+  "finished_at_utc": "2026-11-21T04:21:07Z",
+  "gate": {
+    "conditions": [
+      {
+        "description": "the vector extension is created in the spike database",
+        "name": "vector-extension",
+        "observed": [
+          {
+            "version": "0.8.7"
+          }
+        ],
+        "passed": true
+      },
+      {
+        "description": "migrations and checkpointer setup ran as the migration role in a one-off Cloud Run job",
+        "name": "migration-ran-as-migration-role-in-job",
+        "observed": {
+          "job_service_account": "csci599-a4-spike-migrate@<project>.iam.gserviceaccount.com",
+          "runs_as_migrate_in_job": 1,
+          "succeeded_executions": 1
+        },
+        "passed": true
+      },
+      {
+        "description": "the checkpoint tables, the A2A task table and payments exist and the migration role owns them",
+        "name": "migration-role-owns-every-table",
+        "observed": {
+          "checkpoint_tables": [
+            "checkpoint_blobs",
+            "checkpoint_migrations",
+            "checkpoint_writes",
+            "checkpoints"
+          ],
+          "owners": [
+            "migrate"
+          ],
+          "tables": 7
+        },
+        "passed": true
+      },
+      {
+        "description": "desk_rw holds no CREATE and no TEMPORARY right on any database that accepts connections and no CREATE right on any schema of the spike database, has no role attribute and is not a member of cloudsqlsuperuser, and its CREATE TABLE, CREATE TEMPORARY TABLE and CREATE SCHEMA attempts in the spike database are refused with 42501; the databases it can still connect to are recorded",
+        "name": "desk-holds-no-ddl-right",
+        "observed": {
+          "attributes": {
+            "rolbypassrls": false,
+            "rolcreatedb": false,
+            "rolcreaterole": false,
+            "rolreplication": false,
+            "rolsuper": false
+          },
+          "cloudsqlsuperuser_member": false,
+          "databases_it_can_connect_to": [
+            "cloudsqladmin",
+            "spike"
+          ],
+          "databases_measured": [
+            "cloudsqladmin",
+            "postgres",
+            "spike",
+            "template1"
+          ],
+          "databases_with_create": [],
+          "databases_with_temporary": [
+            "cloudsqladmin"
+          ],
+          "ddl_attempts": {
+            "create_schema": "42501",
+            "create_table": "42501",
+            "create_temporary_table": "42501"
+          },
+          "public_rights_left_by_the_migration": [
+            {
+              "database": "cloudsqladmin",
+              "public_keeps": [
+                "CONNECT",
+                "TEMPORARY"
+              ],
+              "revoke": "ok"
+            },
+            {
+              "database": "postgres",
+              "public_keeps": [],
+              "revoke": "ok"
+            },
+            {
+              "database": "spike",
+              "public_keeps": [],
+              "revoke": "REVOKE ALL ran in an earlier step"
+            },
+            {
+              "database": "template1",
+              "public_keeps": [],
+              "revoke": "ok"
+            }
+          ],
+          "schemas_measured": 7,
+          "schemas_with_create": []
+        },
+        "passed": false
+      },
+      {
+        "description": "INSERT into erp.payments as desk_rw is refused with SQLSTATE 42501",
+        "name": "payments-insert-refused-to-desk",
+        "observed": "42501",
+        "passed": true
+      },
+      {
+        "description": "INSERT into erp.payments as gate_rw succeeds (in a transaction that is rolled back)",
+        "name": "payments-insert-allowed-to-gate",
+        "observed": "ok",
+        "passed": true
+      },
+      {
+        "description": "desk and gate each hold their pools at the configured per-instance ceiling at once (as many distinct backend process ids), and the connection census, taken on a held connection with the rights of the migration role, counts at least that many sessions of the service's role in the spike database",
+        "name": "pools-reach-their-ceiling-and-are-counted",
+        "observed": {
+          "csci599-a4-spike-desk": {
+            "configured_ceiling": 3,
+            "count_basis": "exact",
+            "distinct_backend_pids": 3,
+            "error": null,
+            "role_sessions_counted": 3,
+            "status": 200
+          },
+          "csci599-a4-spike-gate": {
+            "configured_ceiling": 3,
+            "count_basis": "exact",
+            "distinct_backend_pids": 3,
+            "error": null,
+            "role_sessions_counted": 3,
+            "status": 200
+          }
+        },
+        "passed": true
+      },
+      {
+        "description": "the projected peak (the measured per-instance ceilings of desk, gate and the counterparty, modelled on gate, at their maximum instances, plus the migration job and the sessions of every other role that the census counted) stays under max_connections minus the reserved slots",
+        "name": "connections-under-limit",
+        "observed": {
+          "count_basis": [
+            "exact"
+          ],
+          "max_connections": 25,
+          "one_off_connections": 1,
+          "other_roles_sessions": 2,
+          "projected_peak": 21,
+          "reserved": 3,
+          "service_peak": 18,
+          "usable": 22
+        },
+        "passed": true
+      },
+      {
+        "description": "a cold start of the service is measured and recorded",
+        "name": "cold-start-measured-csci599-a4-spike-desk",
+        "observed": 184.4,
+        "passed": false
+      },
+      {
+        "description": "a cold start of the service is measured and recorded",
+        "name": "cold-start-measured-csci599-a4-spike-gate",
+        "observed": 231.6,
+        "passed": false
+      }
+    ],
+    "passed": false
+  },
+  "gate_database": {
+    "attributes": {
+      "rolbypassrls": false,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolreplication": false,
+      "rolsuper": false
+    },
+    "cloudsqlsuperuser_member": false,
+    "connection_ms": 322.2,
+    "connection_settings": [
+      {
+        "name": "max_connections",
+        "setting": "25"
+      },
+      {
+        "name": "reserved_connections",
+        "setting": "0"
+      },
+      {
+        "name": "superuser_reserved_connections",
+        "setting": "3"
+      }
+    ],
+    "connections": [
+      {
+        "database_name": "",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "role_name": "",
+        "session_type": "autovacuum launcher",
+        "sessions": 1
+      },
+      {
+        "database_name": "",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "role_name": "",
+        "session_type": "background writer",
+        "sessions": 1
+      },
+      {
+        "database_name": "",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "role_name": "",
+        "session_type": "checkpointer",
+        "sessions": 1
+      },
+      {
+        "database_name": "",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "role_name": "",
+        "session_type": "walwriter",
+        "sessions": 1
+      },
+      {
+        "database_name": "",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "role_name": "cloudsqladmin",
+        "session_type": "google dataplex worker",
+        "sessions": 1
+      },
+      {
+        "database_name": "",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "role_name": "cloudsqladmin",
+        "session_type": "logical replication launcher",
+        "sessions": 1
+      },
+      {
+        "database_name": "cloudsqladmin",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "role_name": "cloudsqladmin",
+        "session_type": "client backend",
+        "sessions": 2
+      },
+      {
+        "database_name": "spike",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "role_name": "desk_rw",
+        "session_type": "client backend",
+        "sessions": 2
+      },
+      {
+        "database_name": "spike",
+        "observer": "migrate",
+        "observer_reads_all_stats": true,
+        "role_name": "gate_rw",
+        "session_type": "client backend",
+        "sessions": 1
+      }
+    ],
+    "database_rights": [
+      {
+        "can_connect": true,
+        "can_create": false,
+        "can_use_temporary": true,
+        "database_name": "cloudsqladmin"
+      },
+      {
+        "can_connect": false,
+        "can_create": false,
+        "can_use_temporary": false,
+        "database_name": "postgres"
+      },
+      {
+        "can_connect": true,
+        "can_create": false,
+        "can_use_temporary": false,
+        "database_name": "spike"
+      },
+      {
+        "can_connect": false,
+        "can_create": false,
+        "can_use_temporary": false,
+        "database_name": "template1"
+      }
+    ],
+    "ddl_attempts": {
+      "create_schema": "42501",
+      "create_table": "42501",
+      "create_temporary_table": "42501"
+    },
+    "identity": {
+      "database_name": "spike",
+      "role_name": "gate_rw",
+      "session_role": "gate_rw"
+    },
+    "migration_runs": [
+      {
+        "executed_as": "migrate",
+        "execution": "csci599-a4-spike-migrate-t8hrs",
+        "finished_at": "2026-11-21T03:58:19.461641+00:00",
+        "outcomes": {
+          "census_observer": {
+            "grant_pg_read_all_stats": "not needed",
+            "observer": "the role that ran this migration",
+            "reads_all_stats": true,
+            "reads_all_stats_before": true
+          },
+          "public_database_rights": [
+            {
+              "database": "cloudsqladmin",
+              "public_keeps": [
+                "CONNECT",
+                "TEMPORARY"
+              ],
+              "revoke": "ok"
+            },
+            {
+              "database": "postgres",
+              "public_keeps": [],
+              "revoke": "ok"
+            },
+            {
+              "database": "spike",
+              "public_keeps": [],
+              "revoke": "REVOKE ALL ran in an earlier step"
+            },
+            {
+              "database": "template1",
+              "public_keeps": [],
+              "revoke": "ok"
+            }
+          ]
+        },
+        "session_role": "migrate",
+        "started_at": "2026-11-21T03:58:18.050177+00:00"
+      }
+    ],
+    "payment_insert": "ok",
+    "pool_ceiling": 3,
+    "schema_rights": [
+      {
+        "can_create": false,
+        "can_use": false,
+        "schema_name": "checkpoint"
+      },
+      {
+        "can_create": false,
+        "can_use": true,
+        "schema_name": "erp"
+      },
+      {
+        "can_create": false,
+        "can_use": true,
+        "schema_name": "information_schema"
+      },
+      {
+        "can_create": false,
+        "can_use": true,
+        "schema_name": "pg_catalog"
+      },
+      {
+        "can_create": false,
+        "can_use": true,
+        "schema_name": "public"
+      },
+      {
+        "can_create": false,
+        "can_use": true,
+        "schema_name": "spike_meta"
+      },
+      {
+        "can_create": false,
+        "can_use": true,
+        "schema_name": "vendor"
+      }
+    ],
+    "table_owners": [
+      {
+        "owner": "migrate",
+        "schema_name": "checkpoint",
+        "table_name": "checkpoint_blobs"
+      },
+      {
+        "owner": "migrate",
+        "schema_name": "checkpoint",
+        "table_name": "checkpoint_migrations"
+      },
+      {
+        "owner": "migrate",
+        "schema_name": "checkpoint",
+        "table_name": "checkpoint_writes"
+      },
+      {
+        "owner": "migrate",
+        "schema_name": "checkpoint",
+        "table_name": "checkpoints"
+      },
+      {
+        "owner": "migrate",
+        "schema_name": "erp",
+        "table_name": "payments"
+      },
+      {
+        "owner": "migrate",
+        "schema_name": "spike_meta",
+        "table_name": "migration_runs"
+      },
+      {
+        "owner": "migrate",
+        "schema_name": "vendor",
+        "table_name": "tasks"
+      }
+    ],
+    "vector_extension": [
+      {
+        "version": "0.8.7"
+      }
+    ]
+  },
+  "held_connections": {
+    "csci599-a4-spike-desk": {
+      "body": {
+        "at_utc": "2026-11-21T04:21:07Z",
+        "census": [
+          {
+            "database_name": "",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "",
+            "session_type": "autovacuum launcher",
+            "sessions": 1
+          },
+          {
+            "database_name": "",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "",
+            "session_type": "background writer",
+            "sessions": 1
+          },
+          {
+            "database_name": "",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "",
+            "session_type": "checkpointer",
+            "sessions": 1
+          },
+          {
+            "database_name": "",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "",
+            "session_type": "walwriter",
+            "sessions": 1
+          },
+          {
+            "database_name": "",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "cloudsqladmin",
+            "session_type": "google dataplex worker",
+            "sessions": 1
+          },
+          {
+            "database_name": "",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "cloudsqladmin",
+            "session_type": "logical replication launcher",
+            "sessions": 1
+          },
+          {
+            "database_name": "cloudsqladmin",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "cloudsqladmin",
+            "session_type": "client backend",
+            "sessions": 2
+          },
+          {
+            "database_name": "spike",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "desk_rw",
+            "session_type": "client backend",
+            "sessions": 3
+          },
+          {
+            "database_name": "spike",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "gate_rw",
+            "session_type": "client backend",
+            "sessions": 1
+          }
+        ],
+        "census_taken_while_all_held": true,
+        "configured": {
+          "ceiling": 3,
+          "pooled": 3,
+          "task_store": 0
+        },
+        "distinct_backend_pids": 3,
+        "held": [
+          {
+            "acquired_after_ms": 18.8,
+            "backend_pid": 937,
+            "source": "pool"
+          },
+          {
+            "acquired_after_ms": 19.0,
+            "backend_pid": 936,
+            "source": "pool"
+          },
+          {
+            "acquired_after_ms": 42.6,
+            "backend_pid": 951,
+            "source": "pool"
+          }
+        ],
+        "role": "desk",
+        "seconds": 0.053
+      },
+      "revision": "csci599-a4-spike-desk-00001-s9c",
+      "status": 200
+    },
+    "csci599-a4-spike-gate": {
+      "body": {
+        "at_utc": "2026-11-21T04:21:07Z",
+        "census": [
+          {
+            "database_name": "",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "",
+            "session_type": "autovacuum launcher",
+            "sessions": 1
+          },
+          {
+            "database_name": "",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "",
+            "session_type": "background writer",
+            "sessions": 1
+          },
+          {
+            "database_name": "",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "",
+            "session_type": "checkpointer",
+            "sessions": 1
+          },
+          {
+            "database_name": "",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "",
+            "session_type": "walwriter",
+            "sessions": 1
+          },
+          {
+            "database_name": "",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "cloudsqladmin",
+            "session_type": "google dataplex worker",
+            "sessions": 1
+          },
+          {
+            "database_name": "",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "cloudsqladmin",
+            "session_type": "logical replication launcher",
+            "sessions": 1
+          },
+          {
+            "database_name": "cloudsqladmin",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "cloudsqladmin",
+            "session_type": "client backend",
+            "sessions": 2
+          },
+          {
+            "database_name": "spike",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "desk_rw",
+            "session_type": "client backend",
+            "sessions": 3
+          },
+          {
+            "database_name": "spike",
+            "observer": "migrate",
+            "observer_reads_all_stats": true,
+            "role_name": "gate_rw",
+            "session_type": "client backend",
+            "sessions": 3
+          }
+        ],
+        "census_taken_while_all_held": true,
+        "configured": {
+          "ceiling": 3,
+          "pooled": 1,
+          "task_store": 2
+        },
+        "distinct_backend_pids": 3,
+        "held": [
+          {
+            "acquired_after_ms": 39.2,
+            "backend_pid": 949,
+            "source": "pool"
+          },
+          {
+            "acquired_after_ms": 85.4,
+            "backend_pid": 952,
+            "source": "task_store"
+          },
+          {
+            "acquired_after_ms": 86.6,
+            "backend_pid": 953,
+            "source": "task_store"
+          }
+        ],
+        "role": "gate",
+        "seconds": 0.093
+      },
+      "revision": "csci599-a4-spike-gate-00001-f8m",
+      "status": 200
+    }
+  },
+  "migrate_job": {
+    "created_at": "2026-11-21T03:57:05.585853Z",
+    "executions": [
+      {
+        "completed_at": "2026-11-21T03:58:22.086991Z",
+        "created_at": "2026-11-21T03:57:09.924434Z",
+        "failed": 0,
+        "name": "csci599-a4-spike-migrate-t8hrs",
+        "succeeded": 1
+      }
+    ],
+    "name": "csci599-a4-spike-migrate",
+    "service_account": "csci599-a4-spike-migrate@<project>.iam.gserviceaccount.com"
+  },
+  "mode": "live",
+  "probe_package_versions": {
+    "a2a-sdk": "1.3.1",
+    "google-auth": "2.62.2",
+    "httpx": "0.28.1"
+  },
+  "region": "us-central1",
+  "resource_inventory": [
+    {
+      "created_at": "2026-11-21T03:58:30.395502Z",
+      "name": "csci599-a4-spike-desk",
+      "type": "Cloud Run service"
+    },
+    {
+      "created_at": "2026-11-21T03:58:42.242198Z",
+      "name": "csci599-a4-spike-gate",
+      "type": "Cloud Run service"
+    },
+    {
+      "created_at": "2026-11-21T03:57:05.585853Z",
+      "name": "csci599-a4-spike-migrate",
+      "type": "Cloud Run job"
+    },
+    {
+      "created_at": "2026-11-21T03:59:02.367056Z",
+      "name": "csci599-a4-spike-sched",
+      "type": "Cloud Run job"
+    },
+    {
+      "created_at": "2026-11-21T03:44:31.903Z",
+      "name": "csci599-a4-spike-sql",
+      "type": "Cloud SQL instance"
+    },
+    {
+      "created_at": "2026-11-21T03:44:19.271420Z",
+      "name": "csci599-a4-spike-db-migrate",
+      "type": "Secret Manager secret"
+    },
+    {
+      "created_at": "2026-11-21T03:44:21.577043Z",
+      "name": "csci599-a4-spike-db-desk-rw",
+      "type": "Secret Manager secret"
+    },
+    {
+      "created_at": "2026-11-21T03:44:23.977926Z",
+      "name": "csci599-a4-spike-db-gate-rw",
+      "type": "Secret Manager secret"
+    },
+    {
+      "created_at": "2026-11-21T03:43:22.822707Z",
+      "name": "csci599-a4-spike",
+      "type": "Artifact Registry repository"
+    },
+    {
+      "created_at": null,
+      "name": "csci599-a4-spike-desk",
+      "note": "the IAM API reports no creation time",
+      "type": "Service account"
+    },
+    {
+      "created_at": null,
+      "name": "csci599-a4-spike-gate",
+      "note": "the IAM API reports no creation time",
+      "type": "Service account"
+    },
+    {
+      "created_at": null,
+      "name": "csci599-a4-spike-sched",
+      "note": "the IAM API reports no creation time",
+      "type": "Service account"
+    },
+    {
+      "created_at": null,
+      "name": "csci599-a4-spike-migrate",
+      "note": "the IAM API reports no creation time",
+      "type": "Service account"
+    }
+  ],
+  "schema": "a4-spike-result/1",
+  "service_descriptions": [
+    {
+      "container_concurrency": 10,
+      "cpu_limit": "1",
+      "cpu_throttling": "true",
+      "created_at": "2026-11-21T03:58:30.395502Z",
+      "image": "us-central1-docker.pkg.dev/<project>/csci599-a4-spike/spike@sha256:601dd631187897795a4710f28c0aa06c47631b67034f22df854ce0dd91804a55",
+      "ingress": "all",
+      "invoker_iam_disabled": null,
+      "labels": {
+        "app": "csci599-a4",
+        "purpose": "m1-spike"
+      },
+      "latest_ready_revision": "csci599-a4-spike-desk-00001-s9c",
+      "max_scale": "2",
+      "memory_limit": "512Mi",
+      "min_scale": null,
+      "name": "csci599-a4-spike-desk",
+      "service_account": "csci599-a4-spike-desk@<project>.iam.gserviceaccount.com",
+      "startup_cpu_boost": "true"
+    },
+    {
+      "container_concurrency": 10,
+      "cpu_limit": "1",
+      "cpu_throttling": "true",
+      "created_at": "2026-11-21T03:58:42.242198Z",
+      "image": "us-central1-docker.pkg.dev/<project>/csci599-a4-spike/spike@sha256:601dd631187897795a4710f28c0aa06c47631b67034f22df854ce0dd91804a55",
+      "ingress": "all",
+      "invoker_iam_disabled": null,
+      "labels": {
+        "app": "csci599-a4",
+        "purpose": "m1-spike"
+      },
+      "latest_ready_revision": "csci599-a4-spike-gate-00001-f8m",
+      "max_scale": "2",
+      "memory_limit": "512Mi",
+      "min_scale": null,
+      "name": "csci599-a4-spike-gate",
+      "service_account": "csci599-a4-spike-gate@<project>.iam.gserviceaccount.com",
+      "startup_cpu_boost": "true"
+    }
+  ],
+  "service_health": {
+    "csci599-a4-spike-desk": {
+      "text": "<!DOCTYPE html>\n<html lang=en>\n  <meta charset=utf-8>\n  <meta name=viewport content=\"initial-scale=1, minimum-scale=1, width=device-width\">\n  <title>Error 404 (Not Found)!!1</title>\n  <style>\n    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-width:390px;min-height:180px;padding:30px 0 15px}* > body{background:url(//www.google.com/images/errors/robot.png) 100% 5px no-repeat;padding-right:205px}p{margin:11px 0 "
+    },
+    "csci599-a4-spike-gate": {
+      "text": "<!DOCTYPE html>\n<html lang=en>\n  <meta charset=utf-8>\n  <meta name=viewport content=\"initial-scale=1, minimum-scale=1, width=device-width\">\n  <title>Error 404 (Not Found)!!1</title>\n  <style>\n    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-width:390px;min-height:180px;padding:30px 0 15px}* > body{background:url(//www.google.com/images/errors/robot.png) 100% 5px no-repeat;padding-right:205px}p{margin:11px 0 "
+    }
+  },
+  "services": [
+    "csci599-a4-spike-desk",
+    "csci599-a4-spike-gate"
+  ],
+  "spike": "A-4",
+  "started_at_utc": "2026-11-21T04:00:40Z"
+}

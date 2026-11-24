@@ -4,18 +4,18 @@
 # dependency and no build system: uv installs the dependency groups only, never
 # the project itself. The dependency groups (PEP 735):
 #
-# - dev: the linter and the type checker, at the versions that the workflow
-#   "Assignment 4 offline verification" pins. uv installs this group by default.
+# - dev: the linter and the type checker, pinned here and fixed by uv.lock; the
+#   workflow "Assignment 4 offline verification" runs them from the locked
+#   environment. uv installs this group by default.
 # - spike: what the M1 risk spikes under spikes/ import. The spikes are not part
-#   of the application; whether spikes/ ships in the submission archive, which
-#   ADR 0016 does not name, is decided when the spike code is first committed.
+#   of the application and stay out of the submission archive (ADR 0034).
 # - world: what M2's synthetic world, its invoice files and its database tests
 #   import (ADR 0031).
 #
 # uv.lock pins every package of every group for every platform, and
 # `uv lock --check` verifies that it matches this file. `uv sync --locked --group spike`
 # installs dev and spike into .venv; add `--group world` for M2's packages. The
-# [tool.uv] table below admits only releases uploaded before a fixed date. The
+# [tool.uv] table below admits only releases uploaded before the dates it sets. The
 # foundation checks (scripts/ and tests/) still need the Python standard library only.
 
 [project]
@@ -72,8 +72,8 @@ world = [
 # release has time to be found and yanked before it can enter the lock. Moving
 # the date is a reviewed change of its own. An exact pin chosen on purpose is
 # admitted by a date of its own when its release falls inside the window:
-# a2a-sdk 1.3.1, which the plan pins (ADR 0005), and ruff 0.17.6, which the
-# workflow "Assignment 4 offline verification" pins.
+# a2a-sdk 1.3.1, which the plan pins (ADR 0005), and ruff 0.17.6, the pin of
+# the dev group above.
 exclude-newer = "2026-11-13T00:00:00Z"
 exclude-newer-package = { a2a-sdk = "2026-11-18T00:00:00Z", ruff = "2026-11-20T00:00:00Z" }
 

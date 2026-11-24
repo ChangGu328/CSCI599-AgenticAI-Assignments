@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0040-tests-name-the-checks-they-implement.md",
+      "sha256": "c4e4e3670a2f3455d8639efd339d7d2b2eb6cf0ac417555fd37121cf86ba410b"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "7236dfae11c805aabef56b2f694fd42b52fef615"
+  },
+  "id": "20261124T064501148903Z-decision-198276b069",
+  "kind": "decision",
+  "previous": [
+    "20261124T054244596873Z-change-650a508570"
+  ],
+  "recorded_at_utc": "2026-11-24T06:45:01.148903Z",
+  "schema": "a4-ledger/1",
+  "seal": "3416e215c07268bbd9e35125784c1f13e161ac65b1378a7c8f44d69c1583e1c3",
+  "summary": "ADR 0040: tests name the checks they implement in a docstring line 'Checks: T-XXX-NN' (and 'Targets:' for mechanism and removal tests); scripts/check_map.py maps them without importing; fixes rule 3's M1 convention"
+}

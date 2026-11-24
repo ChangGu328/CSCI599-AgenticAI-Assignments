@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "aae6b1b02a2c55041187d339ad7cb230b4500055"
+  },
+  "id": "20261121T035903509665Z-run-ea4936c06a",
+  "kind": "run",
+  "previous": [
+    "20261121T034907807567Z-run-ce05761249"
+  ],
+  "recorded_at_utc": "2026-11-21T03:59:03.509665Z",
+  "run": {
+    "duration_seconds": 965.089,
+    "exit_code": 0,
+    "label": "m1-a4-deploy"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "e7e50a98d387115414489dfd2274ef8345b5ce3ff92f13129754753cf291a473",
+  "summary": "Run 'm1-a4-deploy' exited with status 0"
+}

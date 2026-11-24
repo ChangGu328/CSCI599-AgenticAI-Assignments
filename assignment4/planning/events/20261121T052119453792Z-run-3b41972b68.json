@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "892c58454d5839ead96b5a602e8218652a838362"
+  },
+  "id": "20261121T052119453792Z-run-3b41972b68",
+  "kind": "run",
+  "previous": [
+    "20261121T042850159372Z-note-3a6482e118"
+  ],
+  "recorded_at_utc": "2026-11-21T05:21:19.453792Z",
+  "run": {
+    "duration_seconds": 193.037,
+    "exit_code": 0,
+    "label": "m1-a4-redeploy"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "41c5fc79747f540ba640ce616cafa19951af30a369ed7137cd10fd7a427c8985",
+  "summary": "Run 'm1-a4-redeploy' exited with status 0"
+}

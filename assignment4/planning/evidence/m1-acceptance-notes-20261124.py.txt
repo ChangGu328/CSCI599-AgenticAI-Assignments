@@ -1,0 +1,214 @@
+"""Build planning/evidence/m1-acceptance-notes-20261124.json, the second supporting file of the M1 acceptance report.
+
+Usage (from the assignment directory): python3 -I build_m1_notes.py <out file> <recorded_at_utc> <script copy>
+
+It lays out, from Git and the ledger, every change after M0 to a test-plan row of an M1 check (rule 2 of the test
+plan): which columns changed, when, under which decision record, and when the check ran. It also pins the prompt
+record that started M1, lists what changed after the T-GATE-05 export, and states three readings the report relies
+on. Standard library only; it reads the repository and writes only the out file.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+OUT = Path(sys.argv[1])
+RECORDED_AT = sys.argv[2]
+SCRIPT_COPY = Path(sys.argv[3])
+COLUMNS = ["ID", "Check", "Method", "Pass condition", "Milestone", "Requirements", "Plan reference"]
+M1 = {"T-LLM-01", "T-DEP-01", "T-DEP-02", "T-GATE-05", "T-GATE-10", "T-GATE-11", "T-GATE-30", "T-GATE-31", "T-GATE-90"}
+M0_COMPLETE = "20261120T135557298805Z-milestone-f51ea1249e"
+
+
+def git(*args: str) -> str:
+    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+
+
+def sha256(path: str) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def rows(text: str) -> dict[str, list[str]]:
+    found = {}
+    for line in text.splitlines():
+        if line.startswith("| T-"):
+            cells = [cell.strip() for cell in line.strip().strip("|").split(" | ")]
+            if len(cells) == len(COLUMNS):
+                found[cells[0]] = cells
+    return found
+
+
+def event(event_id: str) -> dict:
+    return json.loads(Path(f"planning/events/{event_id}.json").read_text(encoding="ascii"))
+
+
+def pinned_by(path: str) -> list[str]:
+    digest = sha256(path)
+    hits = []
+    for file in sorted(Path("planning/events").glob("*.json")):
+        data = json.loads(file.read_text(encoding="ascii"))
+        if any(e.get("path") == path and e.get("sha256") == digest for e in data.get("evidence", [])):
+            hits.append(data["id"])
+    return hits
+
+
+m0_time = event(M0_COMPLETE)["recorded_at_utc"]
+changes = []
+for line in git("log", "--reverse", "--format=%H %cI", f"--since={m0_time}", "--", "planning/TEST_PLAN.md").splitlines():
+    commit, committed = line.split()
+    before = rows(git("show", f"{commit}^:./planning/TEST_PLAN.md"))
+    after = rows(git("show", f"{commit}:./planning/TEST_PLAN.md"))
+    for check in sorted(M1):
+        if before.get(check) != after.get(check):
+            old, new = before[check], after[check]
+            changed = [COLUMNS[i] for i in range(len(COLUMNS)) if old[i] != new[i]]
+            entry = {
+                "check": check,
+                "commit": commit[:7],
+                "committed_at": committed,
+                "columns_changed": changed,
+                "pass_condition_changed": "Pass condition" in changed,
+            }
+            for column in changed:
+                entry[f"{column} before"] = old[COLUMNS.index(column)]
+                entry[f"{column} after"] = new[COLUMNS.index(column)]
+            changes.append(entry)
+
+# The governing record and the runs of each change, as the ledger shows them (agent-written reading).
+GOVERNING = {
+    ("T-GATE-11", "90f7006"): {
+        "record": "planning/decisions/0033-what-the-a2-redelivered-resume-gate-counts.md",
+        "decision_event": "20261121T004203510960Z-decision-e2d26624e1",
+        "runs": ["20261121T034907807567Z-run-ce05761249"],
+        "reading": (
+            "The row change came about 36 minutes after the A-2 run, and only aligned its text with ADR 0033, which "
+            "was recorded (00:42:03Z) before the run (03:48:26Z to 03:49:07Z) and states the old condition, the new "
+            "one and the reason; the gate code that judged the run (aae6b1b) already counted the seam tables. ADR "
+            "0033 is an agent decision that the owner may change; plan Section 13 row A-2 still reads 'writes 0 rows' "
+            "and is read through ADR 0033. LangGraph's checkpoint rows are recorded beside the gate in the A-2 result."
+        ),
+    },
+    ("T-LLM-01", "90f7006"): {
+        "record": "planning/decisions/0036-model-routes-api-keys-only-no-nim-claude-preferred.md",
+        "decision_event": "20261121T040236032817Z-decision-36d99666e0",
+        "runs": ["20261121T170623107427Z-run-3ac5349c66"],
+        "reading": "The row was changed under ADR 0036 before the bake-off: the first paid request came at 17:03:15Z.",
+    },
+    ("T-GATE-10", "fdf0074"): {
+        "record": "planning/decisions/0038-spike-a1-blocking-sends-only-and-the-first-a2a-go.md",
+        "decision_event": "20261121T083721383166Z-decision-790f4f71ae",
+        "runs": ["20261121T054318869974Z-run-cef59225b2"],
+        "reading": "Only the plan reference changed, to cite ADR 0038; the pass condition is unchanged.",
+    },
+    ("T-DEP-01", "eca5cae"): {
+        "record": "planning/decisions/0037-what-the-a4-ddl-right-gate-counts-on-cloud-sql.md",
+        "decision_event": "20261121T083721669521Z-decision-84c2181cc4",
+        "runs": ["20261121T042107712153Z-run-a595cd2ae7", "20261121T054208522021Z-run-45a6d3e464"],
+        "reading": (
+            "The DDL-right condition was redefined after the first live run failed it: the gate code changed in "
+            "892c584 and judged the rerun before any decision record existed; ADR 0037, the owner's decision under "
+            "rule 2, states the old condition, the new one, the reason and this order, and the row changed only "
+            "after its decision event. The first gate's verdict on the rerun's raw fields is fail, kept in the cloud "
+            "summary; ADR 0037 rates the grading risk medium. Plan Section 13 row A-4 is read through ADR 0037."
+        ),
+    },
+    ("T-LLM-01", "5261a01"): {
+        "record": "planning/decisions/0039-a3-pins-claude-haiku-5-5-primary-and-gemini-3-5-flash-lite-fallback.md",
+        "decision_event": "20261124T050702676123Z-decision-22896f73bb",
+        "runs": [
+            "20261124T040158189047Z-run-96c63039ae",
+            "20261124T040420205034Z-run-70a86e6a25",
+            "20261124T042029228946Z-run-66160489b3",
+        ],
+        "reading": (
+            "Only the plan reference changed, to cite ADR 0039; the pass condition is unchanged. The preregistered "
+            "rate-verdict text changed from the first preregistration to the second (ADR 0039, item 5): the pins "
+            "rest on runs judged under the second, which was pinned before them, and the rate figure is the same "
+            "under either text, because it counts the replies over the whole window."
+        ),
+    },
+}
+for entry in changes:
+    governing = GOVERNING.get((entry["check"], entry["commit"]))
+    if governing is None:
+        raise SystemExit(f"no governing record named for {entry['check']} at {entry['commit']}")
+    record = governing["record"]
+    captured = next(
+        line.split(":", 1)[1].strip() for line in Path(record).read_text().splitlines() if line.startswith("- Captured at (UTC):")
+    )
+    entry["governing_record"] = {
+        "path": record,
+        "sha256": sha256(record),
+        "captured_at": captured,
+        "decision_event": governing["decision_event"],
+        "decision_event_recorded_at": event(governing["decision_event"])["recorded_at_utc"],
+    }
+    entry["runs"] = [
+        {
+            "event": run,
+            "label": event(run)["run"]["label"],
+            "ended_at": event(run)["recorded_at_utc"],
+            "duration_seconds": event(run)["run"]["duration_seconds"],
+        }
+        for run in governing["runs"]
+    ]
+    entry["reading"] = governing["reading"]
+
+start_m1 = "planning/prompts/2026-11-20T220842Z-owner-starts-m1.md"
+after_export = sorted(set(git("diff", "--name-only", "c0142b9", "HEAD").split()))
+document = {
+    "schema": "a4-m1-notes/1",
+    "recorded_at_utc": RECORDED_AT,
+    "milestone": "M1",
+    "git": {"revision": git("rev-parse", "HEAD").strip()},
+    "script": {"path": f"planning/evidence/{SCRIPT_COPY.name}", "sha256": sha256(str(SCRIPT_COPY))},
+    "rule_2_timeline_note": (
+        "every change after the M0 completion to a test-plan row of an M1 check, computed from Git; the governing "
+        "record, the runs and the reading are the coordinator's, from the ledger"
+    ),
+    "rule_2_timeline": changes,
+    "inputs": [
+        {
+            "path": start_m1,
+            "sha256": sha256(start_m1),
+            "pinned_by": pinned_by(start_m1),
+            "bears_on": "the owner's start of M1, which ADR 0032, ADR 0033 and ADR 0038 name as their authority",
+        }
+    ],
+    "t_gate_05_export_and_the_completion_head": {
+        "exported_commit": "c0142b9",
+        "changed_after_the_export": after_export,
+        "all_under_planning": all(path.startswith("assignment4/planning/") for path in after_export),
+        "note": "the files changed after the export are ledger events and evidence only, none of the code or configuration the offline checks read",
+    },
+    "readings": [
+        (
+            "The per-trial and per-pair log that the A-2 Method names is the trials and pairs arrays of "
+            "planning/evidence/m1-a2-result-20261121.json; the console log of the run was not kept because it held a "
+            "local path (planning/evidence/m1-a2-skeptic-20261121.json)."
+        ),
+        (
+            "Rule 3's Targets clause covers tests of application code: targets are source symbols that the map checks "
+            "of M12 (T-SRC-12, T-SRC-19) resolve in the release archive. The M1 checks test spike code under spikes/, "
+            "which stays out of the archive (ADR 0034) and has no symbols the map checks could resolve, so no M1 test "
+            "declares a Targets line; the application tests of the checks serving the plan Section 4 Mechanism lines "
+            "(the approvals line among them, at M6) carry the Targets (ADR 0040)."
+        ),
+        (
+            "Two Cloud Build buckets were created without a go-ahead; the approval record names no Cloud Build "
+            "resource. The pass condition of T-GATE-30 holds; the deviation stays as recorded in "
+            "planning/evidence/m1-cloud-spikes-summary-20261121.json and m1-acceptance-checks-20261124.json."
+        ),
+    ],
+}
+missing = [item["path"] for item in document["inputs"] if not item["pinned_by"]]
+if missing:
+    raise SystemExit(f"not pinned: {missing}")
+text = json.dumps(document, indent=2) + "\n"
+assert text.isascii()
+OUT.write_text(text, encoding="ascii")
+print(OUT, sha256(str(OUT)))

@@ -37,7 +37,7 @@ record's status cell names the later record and the part it changes.
 | [0003](decisions/0003-application-accounts-payable-exception-desk.md) | Application: an accounts-payable exception desk | accepted by ADR 0015 |
 | [0004](decisions/0004-claimed-advanced-features-and-the-claim-rule.md) | Claimed advanced features, the claim rule and the cut order | accepted by ADR 0015; ADR 0017 item 4f withdraws its memory reason (pending approvals survive restart and redeploy) and item 7g tightens the M10 rehearsal gate of claim rule 3; ADR 0020 items 4 and 7 (agent reading) count its triggers in calendar days and make the date triggers report points |
 | [0005](decisions/0005-architecture-services-frameworks-and-boundaries.md) | Architecture: services, frameworks and trust boundaries | accepted by ADR 0015; spike items are assumptions until M1; ADR 0017 item 2 corrects step 1 of its approval seam (the request row is written before the interrupt node) and item 4 refines its grants |
-| [0006](decisions/0006-model-access-and-the-course-priority-order.md) | Model access and the course priority order | accepted by ADR 0015; the primary model is chosen by the M1 bake-off |
+| [0006](decisions/0006-model-access-and-the-course-priority-order.md) | Model access and the course priority order | accepted by ADR 0015; items 2 and 3 replaced by ADR 0036 |
 | [0007](decisions/0007-deployment-topology-and-persistence.md) | Deployment topology and persistence | accepted by ADR 0015 |
 | [0008](decisions/0008-safety-subsystem-and-evaluation-method.md) | Safety subsystem and evaluation method | accepted by ADR 0015; ADR 0017 items 7a, 7h and 13 refine its baseline, its evaluation controller and ablations, and its result of record |
 | [0009](decisions/0009-continuous-integration-for-assignment-4.md) | Continuous integration for Assignment 4 | accepted by ADR 0015 |
@@ -47,7 +47,7 @@ record's status cell names the later record and the part it changes.
 | [0013](decisions/0013-individual-submission-and-process-log-authorship.md) | Individual submission and process-log authorship | accepted by ADR 0015; individual submission adopted by a general approval; ADR 0021 gives the log the template's format and its length rule |
 | [0014](decisions/0014-identity-and-authentication-on-every-edge.md) | Identity and authentication on every edge | accepted by ADR 0015; ADR 0017 item 10 refines it (deployed passwords are owner-set secrets) |
 | [0015](decisions/0015-owner-adopts-the-recommended-plan.md) | The owner adopts the recommended plan (accepts ADR 0002 to 0014) | accepted; owner decision |
-| [0016](decisions/0016-submission-archive-contents.md) | What the submission archive contains | accepted by ADR 0018 |
+| [0016](decisions/0016-submission-archive-contents.md) | What the submission archive contains | accepted by ADR 0018; item 3 extended by ADR 0034 |
 | [0017](decisions/0017-design-gate-refinements-before-code.md) | Design-gate refinements before application code | accepted; agent decision under the general approval of ADR 0015 |
 | [0018](decisions/0018-owner-adopts-adr-0001-and-adr-0016.md) | The owner adopts ADR 0001 and ADR 0016 | accepted; owner decision |
 | [0019](decisions/0019-due-date-recorded-budget-replanned-fallback-rule.md) | Due date recorded, day budget replanned, fallback rule applies | accepted; ADR 0020 settles the choice it left open (option A, in the agent's reading of the owner's reply), and ADR 0020 item 5 replaces the dates of its item 2 (release candidate by 2026-12-04, freeze by 2026-12-06), which the owner confirmed (ADR 0028); ADR 0023 states the late rule that its item 1 left unstated |
@@ -65,6 +65,13 @@ record's status cell names the later record and the part it changes.
 | [0031](decisions/0031-coordination-of-m1-and-m2-in-parallel.md) | Coordination of M1 and M2, which run in parallel | accepted; agent decision agreed between the M1 and M2 sessions |
 | [0032](decisions/0032-dependency-groups-lock-file-and-cooling-window.md) | Dependency groups, the lock file and a cooling window for new releases | accepted; agent decision under the owner's instruction to start M1 |
 | [0033](decisions/0033-what-the-a2-redelivered-resume-gate-counts.md) | What the A-2 gate on a redelivered resume counts | accepted; agent decision under the owner's instruction to start M1 |
+| [0034](decisions/0034-the-spike-code-stays-out-of-the-submission-archive.md) | The spike code stays out of the submission archive | accepted; agent decision after the owner stated no preference; extends item 3 of ADR 0016 |
+| [0035](decisions/0035-owner-decisions-for-the-live-m1-spikes.md) | The owner's decisions for the live M1 spikes | accepted; owner decision |
+| [0036](decisions/0036-model-routes-api-keys-only-no-nim-claude-preferred.md) | Model routes: API keys only, no NVIDIA NIM, the Claude API preferred | accepted; owner decision, relayed from a side session; replaces items 2 and 3 of ADR 0006 |
+| [0037](decisions/0037-what-the-a4-ddl-right-gate-counts-on-cloud-sql.md) | What the A-4 gate on DDL rights counts on Cloud SQL | accepted; owner decision on the agent's proposal after the first live A-4 result, under rule 2 of the test plan |
+| [0038](decisions/0038-spike-a1-blocking-sends-only-and-the-first-a2a-go.md) | Spike A-1: blocking sends only, and the first A2A go | accepted; agent decision on the A-1 result under the owner's instruction to start M1 |
+| [0039](decisions/0039-a3-pins-claude-haiku-5-5-primary-and-gemini-3-5-flash-lite-fallback.md) | Spike A-3 pins claude-haiku-5-5 as primary and gemini-3.5-flash-lite as fallback | accepted; the primary is the owner's decision; the fallback and the way the results are reported are the agent's decision under ADR 0036, item 4 |
+| [0040](decisions/0040-tests-name-the-checks-they-implement.md) | Tests name the checks they implement | accepted; agent decision under the owner's instruction to continue M1; fixes the convention of rule 3 of the test plan |
 
 ## Routine commands
 
@@ -81,8 +88,9 @@ python3 scripts/workflow.py record --kind decision --summary "Describe the decis
 
 - Run `status` before `check`; the check fails when `STATUS.md` is missing or
   stale.
-- The linter, the formatter and the type checker run at the versions that the
-  continuous-integration workflow pins; their commands are in `AGENTS.md`.
+- The linter, the formatter and the type checker run in the locked
+  environment, at the versions that `uv.lock` holds; their commands are in
+  `AGENTS.md`.
 - `check` writes nothing. `check --record` stores its report under `evidence/`
   and appends a ledger event.
 - `check --staged` exports the whole index of the assignment directory to a

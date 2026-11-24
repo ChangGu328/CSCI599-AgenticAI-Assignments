@@ -1,0 +1,162 @@
+{
+  "billing_stop_rule": "a Claude API answer that the account cannot pay for any further request stops the whole run at once, with the reason recorded: no further case, no sustained-rate measurement and no other candidate. It is matched on the documented fields first, error.details.error_code enforced_spend_limit_reached (the spend-limit 429) and the error type billing_error or HTTP 402, then on the message 'Your credit balance is too low to access the Anthropic API' that the claude-api skill quotes; it uses no attempt, costs nothing and leaves its case unmeasured",
+  "candidates": [
+    {
+      "admitted": true,
+      "billing": "per_token",
+      "effort": null,
+      "id": "gemini-3-5-flash-lite",
+      "max_output_tokens": 2048,
+      "model": "gemini-3.5-flash-lite",
+      "price_status": "confirmed",
+      "projected_cost_usd": 0.831915,
+      "provider": "gemini_api",
+      "refusal": null,
+      "request_style": "portable",
+      "route": 3,
+      "tool_pass_rule": "one rule on both routes: the case text names the expected tool (Use the <tool> tool.), and a tool case passes only when the reply holds at least one tool call, every call names an offered tool with arguments valid against the full draft schema of that tool, and one call is the expected tool"
+    },
+    {
+      "admitted": true,
+      "billing": "per_token",
+      "effort": null,
+      "id": "gemini-3-1-flash-lite",
+      "max_output_tokens": 2048,
+      "model": "gemini-3.1-flash-lite",
+      "price_status": "confirmed",
+      "projected_cost_usd": 0.526009,
+      "provider": "gemini_api",
+      "refusal": null,
+      "request_style": "portable",
+      "route": 3,
+      "tool_pass_rule": "one rule on both routes: the case text names the expected tool (Use the <tool> tool.), and a tool case passes only when the reply holds at least one tool call, every call names an offered tool with arguments valid against the full draft schema of that tool, and one call is the expected tool"
+    },
+    {
+      "admitted": true,
+      "billing": "per_token",
+      "effort": "medium",
+      "id": "claude-haiku-5-5",
+      "max_output_tokens": 6144,
+      "model": "claude-haiku-5-5",
+      "price_status": "confirmed",
+      "projected_cost_usd": 0.388083,
+      "provider": "claude_api",
+      "refusal": null,
+      "request_style": "claude_strict",
+      "route": 4,
+      "tool_pass_rule": "one rule on both routes: the case text names the expected tool (Use the <tool> tool.), and a tool case passes only when the reply holds at least one tool call, every call names an offered tool with arguments valid against the full draft schema of that tool, and one call is the expected tool"
+    },
+    {
+      "admitted": true,
+      "billing": "per_token",
+      "effort": "medium",
+      "id": "claude-sonnet-5-5",
+      "max_output_tokens": 6144,
+      "model": "claude-sonnet-5-5",
+      "price_status": "confirmed",
+      "projected_cost_usd": 7.761648,
+      "provider": "claude_api",
+      "refusal": null,
+      "request_style": "claude_strict",
+      "route": 4,
+      "tool_pass_rule": "one rule on both routes: the case text names the expected tool (Use the <tool> tool.), and a tool case passes only when the reply holds at least one tool call, every call names an offered tool with arguments valid against the full draft schema of that tool, and one call is the expected tool"
+    },
+    {
+      "admitted": true,
+      "billing": "per_token",
+      "effort": "medium",
+      "id": "claude-opus-5-5",
+      "max_output_tokens": 6144,
+      "model": "claude-opus-5-5",
+      "price_status": "confirmed",
+      "projected_cost_usd": 15.523296,
+      "provider": "claude_api",
+      "refusal": null,
+      "request_style": "claude_strict",
+      "route": 4,
+      "tool_pass_rule": "one rule on both routes: the case text names the expected tool (Use the <tool> tool.), and a tool case passes only when the reply holds at least one tool call, every call names an offered tool with arguments valid against the full draft schema of that tool, and one call is the expected tool"
+    }
+  ],
+  "created_at": "2026-11-21T17:02:08Z",
+  "gate": {
+    "cases": 50,
+    "max_attempts": 2,
+    "min_pass_fraction": 0.95,
+    "pass_rule": "a case passes when it ends with a schema-valid tool call or structured output",
+    "required_passes": 48,
+    "tool_choice": "every tool case names its expected tool on both routes, so the choice of a tool without a named tool is not measured",
+    "tool_pass_rule": "one rule on both routes: the case text names the expected tool (Use the <tool> tool.), and a tool case passes only when the reply holds at least one tool call, every call names an offered tool with arguments valid against the full draft schema of that tool, and one call is the expected tool",
+    "verdict_rule": "pass_gate is pass or fail only when every case reached its own verdict, and incomplete otherwise (a case not measured because of rate limiting or a billing stop, or not run); sustained_rate_gate is pass or fail only when the measurement ran its whole window; a3_gate is incomplete when either is, otherwise pass when both pass"
+  },
+  "inputs": {
+    "cases_sha256": "f6e07f72acdddadc8cfe661ddbd359b39d18b859122a4cfa4b9798f1b5031436",
+    "config_sha256": "d0e9c0cb4e6f3bd1008633d2763e407b83e1623c8818e9b69fc85c6234faeb49",
+    "harness_sha256": "76f677d41d4ea01fedf54f336a65641b5f112ed33f49fcfdf11a41da55340e3f",
+    "schemas_sha256": "a12a1fd9b1637d2fe6556a2477f59b602be9a39a40719c769efa8ff3554684b4"
+  },
+  "purpose": "Spike A-3 (plan Section 13; ADR 0006, ADR 0036). Written before any model call, so that the gate, the sustained-rate threshold and what each paid candidate may spend are fixed before the bake-off starts.",
+  "rate_limits": {
+    "initial_backoff_seconds": 5.0,
+    "max_backoff_seconds": 60.0,
+    "max_wait_per_case_seconds": 300.0,
+    "pause_between_same_key_seconds": 60.0,
+    "rule": "a rate-limit answer (HTTP 429, and 529 overloaded from the Claude API) uses no attempt and counts as no model failure; the request is sent again after the longer of the provider's Retry-After and the exponential backoff; a case whose waits would pass max_wait_per_case_seconds is not measured, and its case phase stops; a Claude spend-limit 429 (error_code enforced_spend_limit_reached) is not waited out but is a billing stop"
+  },
+  "request_timeout_seconds": 300.0,
+  "request_timeout_source": "Chosen by the implementing agent on 2026-11-20 when the Claude candidates were added: a reply that uses its whole output bound of 6144 tokens (thinking included) must not be cut off by the client, and 300 seconds allows for about 20 output tokens per second. It was 60 seconds while the largest output bound was 2048 tokens. A timeout fails its attempt and is charged at the attempt's bound.",
+  "schema": "a4-a3-bakeoff-preregistration/4",
+  "spend": {
+    "admission_rule": "a paid candidate is admitted when its worst case fits in the remaining approved spend of its route and in the remaining cap, after the worst cases of the paid candidates admitted before it in this order; prior spend counts against its route's approval and the cap, and spend under 'other' against the cap only",
+    "approved_spend": [
+      {
+        "provider": "gemini_api",
+        "route": 3,
+        "source": "The owner's approval record planning/prompts/2026-11-21T012312Z-owner-allows-agent-generated-db-passwords-and-gemini-spend-up-to-usd-3.md (ADR 0035, item 2): up to USD 3 for the Gemini part of this bake-off, for both Gemini models, inside the project cap. Only the coordinator changes it, after the owner approves more.",
+        "usd": 3.0
+      },
+      {
+        "provider": "claude_api",
+        "route": 4,
+        "source": "The owner's approval record planning/prompts/2026-11-21T040800Z-owner-approves-anthropic-lock-pr-and-claude-spend-up-to-usd-25.md: up to USD 25 for the Claude part of this bake-off, for the three Claude models claude-haiku-5-5, claude-sonnet-5-5 and claude-opus-5-5, on top of the USD 3 for Gemini and inside the USD 45 cap (ADR 0036). Only the coordinator changes it, after the owner approves more.",
+        "usd": 25.0
+      }
+    ],
+    "cap_source": "ADR 0006, item 5: suggested cap of USD 45 for every paid model call of the project, read as adopted by ADR 0015, which also says the cap is confirmed again before the first paid run; ADR 0036, item 6, keeps it until the owner changes it.",
+    "cap_usd": 45.0,
+    "paid_worst_case_total_usd": 25.030951,
+    "prior_spend_usd": {
+      "claude_api": 0.0,
+      "gemini_api": 0.0,
+      "other": 0.0
+    },
+    "remaining_cap_usd": 45.0,
+    "routes": [
+      {
+        "approved_usd": 3.0,
+        "paid_worst_case_total_usd": 1.357924,
+        "provider": "gemini_api",
+        "remaining_approved_usd": 3.0,
+        "route": 3
+      },
+      {
+        "approved_usd": 25.0,
+        "paid_worst_case_total_usd": 23.673027,
+        "provider": "claude_api",
+        "remaining_approved_usd": 25.0,
+        "route": 4
+      }
+    ]
+  },
+  "sustained_rate": {
+    "backoff_seconds": 5.0,
+    "concurrency": 10,
+    "max_output_tokens": 2048,
+    "max_requests": 40,
+    "probe_case_id": "R05",
+    "scope": "a short window only: the probe case sent by concurrency workers for window_seconds, at most max_requests requests of at most max_output_tokens of output each, so the rate it can show is at most max_requests per window; the measurement cannot see per-day or longer quotas or trial credits, so a met threshold says that the route kept the rate during that window, not that it can carry the whole evaluation campaign",
+    "settings_source": "Chosen by the implementing agent on 2026-11-20 so that the worst cases fit the approvals of ADR 0036, and changed on 2026-11-21 by the M1 coordinator's decision to 10 workers (from 8) and an output bound of 2048 tokens (from 1024); the threshold, the window and the request bound are unchanged. The probe measures throughput, so it sends the smallest request of the 50 cases, R05 (a retrieval tool case: the smallest in the portable style, whose tool cases now name their tool too, and within 1 percent of the smallest in the Claude style), with an output bound of 2048 tokens, twice the room for thinking before the one tool call that 1024 tokens left (a reply that thinks past the bound halts at max_tokens and counts as unusable). At most 40 requests in the 120-second window can show at most 20 requests per minute, twice the threshold; a rate-limit answer gives its request back. Only replies that finish inside the window count, and a worker starts a request only before the window ends, so a worker whose replies each take L seconds completes floor(window / L) replies inside the window. 10 workers therefore complete 10 x floor(120 / L) replies: while a reply takes at most 60 seconds that is at least 10 x floor(120/60) = 20 replies, the threshold of 10 per minute, and while a reply takes more than 60 and at most 120 seconds it is 10 x 1 = 10 replies, 5 per minute. The earlier statement that 8 workers reach the threshold while a request takes up to 48 seconds was wrong: 8 x floor(120/48) = 16 replies, and 8 workers reached 20 replies only while a reply took at most 40 seconds (8 x floor(120/40) = 24). The earlier settings, 4 workers and at most 200 requests at each candidate's own output bound, would have put a worst case of about USD 22 on the probe of claude-opus-5-5 alone.",
+    "threshold_rpm": 10.0,
+    "threshold_source": "Proposed by the implementing agent and confirmed by the M1 coordinator on 2026-11-20 as the threshold logged before the bake-off; not an owner decision. The M11 campaign of plan Section 7 is estimated at about 1,500 case runs of about 10 model calls each, about 15,000 calls; finishing them within 2 days (plan Section 13, A-7) needs about 5.2 requests per minute on average, and the threshold is about twice that. The probe measures a short window only and cannot see per-day quotas or trial credits. It is fixed by the preregistration before any model call.",
+    "window_seconds": 120.0
+  }
+}

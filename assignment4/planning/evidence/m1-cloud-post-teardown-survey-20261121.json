@@ -1,0 +1,77 @@
+{
+  "every_listing_succeeded": true,
+  "kind": "read-only survey of the whole Assignment 4 project after the M1 teardown",
+  "listings": [
+    {
+      "command": "gcloud run services list --project=<project> --format=json",
+      "exit_status": 0,
+      "items": 0,
+      "names": [],
+      "spike_items": 0,
+      "what": "Cloud Run services, all regions"
+    },
+    {
+      "command": "gcloud run jobs list --project=<project> --format=json",
+      "exit_status": 0,
+      "items": 0,
+      "names": [],
+      "spike_items": 0,
+      "what": "Cloud Run jobs, all regions"
+    },
+    {
+      "command": "gcloud sql instances list --project=<project> --format=json",
+      "exit_status": 0,
+      "items": 0,
+      "names": [],
+      "spike_items": 0,
+      "what": "Cloud SQL instances"
+    },
+    {
+      "command": "gcloud secrets list --project=<project> --format=json",
+      "exit_status": 0,
+      "items": 0,
+      "names": [],
+      "spike_items": 0,
+      "what": "Secret Manager secrets"
+    },
+    {
+      "command": "gcloud artifacts repositories list --project=<project> --format=json",
+      "exit_status": 0,
+      "items": 0,
+      "names": [],
+      "spike_items": 0,
+      "what": "Artifact Registry repositories, all locations"
+    },
+    {
+      "command": "gcloud storage buckets list --project=<project> --format=json",
+      "exit_status": 0,
+      "items": 0,
+      "names": [],
+      "spike_items": 0,
+      "what": "Cloud Storage buckets, any name"
+    },
+    {
+      "command": "gcloud iam service-accounts list --project=<project> --format=json",
+      "exit_status": 0,
+      "items": 1,
+      "names": [
+        "<number>-compute@developer.gserviceaccount.com"
+      ],
+      "spike_items": 0,
+      "what": "Service accounts"
+    },
+    {
+      "bindings_total": 8,
+      "command": "gcloud projects get-iam-policy <project> --format=json",
+      "exit_status": 0,
+      "roles_naming_spike_members": [],
+      "spike_members": 0,
+      "what": "Project IAM bindings that name a spike service account (counts only; members are not recorded)"
+    }
+  ],
+  "nothing_left": true,
+  "project": "<project>",
+  "recorded_at_utc": "2026-11-21T06:22:52Z",
+  "rule": "empty means no item of that kind in the project, whatever its name or label; for service accounts and IAM bindings, empty means none that names the prefix csci599-a4-spike",
+  "schema": "a4-cloud-survey/1"
+}

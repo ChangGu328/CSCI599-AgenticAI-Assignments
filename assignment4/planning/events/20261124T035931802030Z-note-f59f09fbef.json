@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-a3-preregistration-gemini-rerun-20261124.json",
+      "sha256": "c4091c9e49b43e4d696d2809abedaeb45e084673fe2fe1d0b8a9afba6d61bd71"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "b60a0eba48117da4717263b7bed64afe20955fed"
+  },
+  "id": "20261124T035931802030Z-note-f59f09fbef",
+  "kind": "note",
+  "previous": [
+    "20261124T035910524334Z-run-9f927da9d1"
+  ],
+  "recorded_at_utc": "2026-11-24T03:59:31.802030Z",
+  "schema": "a4-ledger/1",
+  "seal": "32327675032c676dc64690d6069872588f1faea10f1186866210404dbb45577c",
+  "summary": "Pins the second A-3 preregistration (Gemini rerun after fix b60a0eb), written by run m1-a3-gemini-rerun-preregister before any model call: same gate and threshold; prior spend Claude USD 1.5245, Gemini USD 1.3512 (recorded; no Gemini request was sent); Gemini worst case USD 1.36 of 1.65 left."
+}

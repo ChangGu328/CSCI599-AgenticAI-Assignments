@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "08b1402417b1bd82ee505a3a6f67ffb0d46f4be5"
+  },
+  "id": "20261121T172659168417Z-note-852ad5a4d4",
+  "kind": "note",
+  "previous": [
+    "20261121T172429367163Z-run-13cd469f5b"
+  ],
+  "recorded_at_utc": "2026-11-21T17:26:59.168417Z",
+  "schema": "a4-ledger/1",
+  "seal": "be2318f971324c7700b6c191b0c4ed8a5716b1bf2893027720881138ccf2daef",
+  "summary": "Run m1-a3-other-four did not measure route 3: build_client dropped the google-genai Client, whose __del__ closed its HTTP client, so every Gemini attempt failed before sending. No Gemini request reached Google. A fix and a rerun under a new preregistration follow."
+}

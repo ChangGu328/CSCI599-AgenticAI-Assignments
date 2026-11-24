@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-23T214642Z-owner-picks-claude-haiku-5-5-as-the-primary-model.md",
+      "sha256": "9d3a4ba01cedf2c43356d26f275d5e259bdd56f78f2efe85b368b47ab07bae1f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "0ee6772f5df370dc09ad056eeec88846dd10af5f"
+  },
+  "id": "20261123T214723407600Z-prompt-e956d3238a",
+  "kind": "prompt",
+  "previous": [
+    "20261121T172659168417Z-note-852ad5a4d4"
+  ],
+  "recorded_at_utc": "2026-11-23T21:47:23.407600Z",
+  "schema": "a4-ledger/1",
+  "seal": "f6cd8405266606d7b0b14d9f7df59857bf2fe8f7cd1489f62e5a9788545eb700",
+  "summary": "Owner picks claude-haiku-5-5 as the primary model among the three passing Claude candidates of A-3 (ADR 0036, item 4), after three independent checks confirmed the results and the per-case costs were shown"
+}

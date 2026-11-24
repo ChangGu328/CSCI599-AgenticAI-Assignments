@@ -1,0 +1,244 @@
+"""Build planning/evidence/m1-acceptance-checks-<date>.json, the supporting file of the M1 acceptance report.
+
+Usage (from the assignment directory): python3 -I build_m1_checks.py <out file> <recorded_at_utc> <script copy>
+
+It pins by sha256 the decision and prompt records that the M1 passes rest on (an acceptance report can cite only
+planning/evidence), recomputes check T-GATE-30's order of approval and creation from the pinned cloud records, lists
+the ledger run events of the live spikes with their commands and non-secret environment (rule 9 of the test plan;
+the ledger stores no command), maps the tests that carry each M1 check ID (ADR 0040), and names the probe sources.
+Standard library only; it reads the repository and writes only the out file.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+OUT = Path(sys.argv[1])
+RECORDED_AT = sys.argv[2]
+SCRIPT_COPY = Path(sys.argv[3])
+EVENTS = Path("planning/events")
+
+
+def sha256(path: str | Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def event(event_id: str) -> dict:
+    return json.loads((EVENTS / f"{event_id}.json").read_text(encoding="ascii"))
+
+
+def pinned_by(path: str) -> list[str]:
+    """The events that pin this path with its current digest."""
+    digest = sha256(path)
+    found = []
+    for file in sorted(EVENTS.glob("*.json")):
+        data = json.loads(file.read_text(encoding="ascii"))
+        for entry in data.get("evidence", []):
+            if entry.get("path") == path and entry.get("sha256") == digest:
+                found.append(data["id"])
+    return found
+
+
+def when(text: str) -> datetime:
+    text = text.rstrip("Z")
+    for fmt in ("%Y-%m-%dT%H:%M:%S.%f", "%Y-%m-%dT%H:%M:%S"):
+        try:
+            return datetime.strptime(text, fmt)
+        except ValueError:
+            continue
+    raise ValueError(text)
+
+
+INPUTS = [
+    ("planning/decisions/0033-what-the-a2-redelivered-resume-gate-counts.md", "T-GATE-11: what the redelivery gate counts"),
+    ("planning/decisions/0035-owner-decisions-for-the-live-m1-spikes.md", "T-GATE-30, T-DEP-01, T-LLM-01: the owner's decisions for the live spikes"),
+    ("planning/decisions/0036-model-routes-api-keys-only-no-nim-claude-preferred.md", "T-LLM-01: routes, primary and fallback rule"),
+    ("planning/decisions/0037-what-the-a4-ddl-right-gate-counts-on-cloud-sql.md", "T-DEP-01: the DDL-right condition (owner decision under rule 2)"),
+    ("planning/decisions/0038-spike-a1-blocking-sends-only-and-the-first-a2a-go.md", "T-GATE-10: the A-1 choice and the first A2A go"),
+    ("planning/decisions/0039-a3-pins-claude-haiku-5-5-primary-and-gemini-3-5-flash-lite-fallback.md", "T-LLM-01: the pins"),
+    ("planning/decisions/0040-tests-name-the-checks-they-implement.md", "rule 3: the check-ID convention"),
+    ("planning/prompts/2026-11-20T223446Z-owner-approves-m1-spike-resources-new-project.md", "T-GATE-30: the owner's go-ahead for the throwaway resources"),
+    ("planning/prompts/2026-11-21T012312Z-owner-allows-agent-generated-db-passwords-and-gemini-spend-up-to-usd-3.md", "T-LLM-01, T-DEP-01: Gemini spend up to USD 3; generated database passwords"),
+    ("planning/prompts/2026-11-21T040800Z-owner-approves-anthropic-lock-pr-and-claude-spend-up-to-usd-25.md", "T-LLM-01: Claude spend up to USD 25"),
+    ("planning/prompts/2026-11-21T070731Z-owner-accepts-the-redefinition-of-the-a4-ddl-right-condition.md", "T-DEP-01: the owner accepts ADR 0037"),
+    ("planning/prompts/2026-11-23T214642Z-owner-picks-claude-haiku-5-5-as-the-primary-model.md", "T-LLM-01: the owner's pick of the primary"),
+    ("planning/prompts/2026-11-24T051825Z-owner-says-continue-m1.md", "the owner's go-ahead to finish M1"),
+    ("planning/evidence/m0-cloud-sql-facts-20261119.json", "T-GATE-30: the cost the approval quotes"),
+]
+
+COMMAND_LEGEND = {
+    "$X": "a clean git-archive export of the commit named in export_commit, in the session's scratch directory",
+    "$W": "the M1 worktree; its assignment4/.venv is the locked environment the export used",
+    "$D": "an output directory in the session's scratch directory; the records it held were copied into planning/evidence after review",
+    "$A": "an output directory in the session's scratch directory, as $D",
+    "$S": "the session's scratch directory",
+    "$TS": "the UTC time stamp (YYYYMMDDTHHMMSSZ) that the shell set to make the result name unique; the reviewed copy is planning/evidence/m1-a2-result-20261121.json",
+    "<project>": "the cloud project id, redacted (it never appears in the repository)",
+}
+CMD_PREFIX = "bash -c \"set -o pipefail; cd '$X/assignment4' && UV_PROJECT_ENVIRONMENT='$W/assignment4/.venv' uv run --locked --no-sync python "
+LIVE_RUNS = [
+    # (label, the commit the export held, command as typed in the session, non-secret environment)
+    ("m1-a2-live", "aae6b1b", CMD_PREFIX + "spikes/a2_approval_seam/runner.py --out '$A/a2-result-$TS.json' 2>&1 | tee '$A/a2-live.log'\"",
+     "A2_SPIKE_DATABASE_URL=postgresql://postgres@127.0.0.1:55431/a4_m1_spike, set on the same line before workflow.py run: the local PostgreSQL 17.12 container csci599-a4-m1-pg (ADR 0031 item 5), trust authentication, no password, so not a secret; no cloud or model call"),
+    ("m1-a4-deploy", "388320c", CMD_PREFIX + "spikes/a4_cloud/deploy.py --project <project> --live --record '$D/deploy-record.json' 2>&1 | tee '$D/deploy-live.log'\"",
+     "gcloud with the owner's local credentials, read by gcloud itself (no value recorded)"),
+    ("m1-a4-probe", "388320c", CMD_PREFIX + "spikes/a4_cloud/probe.py a4 --project <project> --out '$D/a4-result.json' --live --idle-minutes 20 2>&1 | tee '$D/a4-live.log'\"",
+     "as m1-a4-deploy"),
+    ("m1-a4-redeploy", "892c584", CMD_PREFIX + "spikes/a4_cloud/deploy.py --project <project> --live --record '$D/deploy-record-2.json' 2>&1 | tee '$D/deploy-live-2.log'\"",
+     "as m1-a4-deploy"),
+    ("m1-a4-probe-2", "892c584", CMD_PREFIX + "spikes/a4_cloud/probe.py a4 --project <project> --out '$D/a4-result-2.json' --live --idle-minutes 20 2>&1 | tee '$D/a4-live-2.log'\"",
+     "as m1-a4-deploy"),
+    ("m1-a1-probe", "892c584", CMD_PREFIX + "spikes/a4_cloud/probe.py a1 --project <project> --out '$D/a1-result.json' --live 2>&1 | tee '$D/a1-live.log'\"",
+     "as m1-a4-deploy"),
+    ("m1-a8-probe", "892c584", CMD_PREFIX + "spikes/a4_cloud/probe.py a8 --project <project> --out '$D/a8-result.json' --live 2>&1 | tee '$D/a8-live.log'\"",
+     "as m1-a4-deploy"),
+    ("m1-cloud-teardown", "892c584", CMD_PREFIX + "spikes/a4_cloud/teardown.py --project <project> --live --record '$D/teardown-record.json' 2>&1 | tee '$D/teardown-live.log'\"",
+     "as m1-a4-deploy"),
+    ("m1-cloud-post-teardown-survey", None, "python3 -I $S/pin/post_teardown_survey.py --project <project> --out $S/cloud/post-teardown-survey.json",
+     "as m1-a4-deploy; the survey script is kept as planning/evidence/m1-cloud-post-teardown-survey-20261121.py.txt"),
+    ("m1-t-dep-02-compare", None, "uv run --locked --no-sync python spikes/a4_cloud/run_order.py --a4 planning/evidence/m1-a4-result-rerun-20261121.json --a4-first planning/evidence/m1-a4-result-first-run-20261121.json --a1 planning/evidence/m1-a1-result-20261121.json --a8 planning/evidence/m1-a8-result-20261121.json --out planning/evidence/m1-t-dep-02-comparison-20261121.json",
+     "the worktree's locked environment; offline, reads only pinned records"),
+]
+PROBE_SOURCES = [
+    ("planning/evidence/m1-a2-spike-source-20261121.py.txt", "A-2 (T-GATE-11, T-GATE-90)", "aae6b1b"),
+    ("planning/evidence/m1-cloud-spike-source-20261121.py.txt", "A-4, A-1, A-8 (T-DEP-01, T-GATE-10, T-GATE-31)", "892c584"),
+    ("planning/evidence/m1-a3-harness-source-d318b11-20261121.py.txt", "A-3, first run (T-LLM-01)", "d318b11"),
+    ("planning/evidence/m1-a3-harness-source-b60a0eb-20261124.py.txt", "A-3, Gemini rerun and second Haiku run (T-LLM-01)", "b60a0eb"),
+]
+
+
+def main() -> None:
+    inputs = [
+        {"path": path, "sha256": sha256(path), "pinned_by": pinned_by(path), "bears_on": note} for path, note in INPUTS
+    ]
+    missing = [item["path"] for item in inputs if not item["pinned_by"]]
+    if missing:
+        raise SystemExit(f"not pinned by any event: {missing}")
+
+    # T-GATE-30: approval capture time against every creation time in the spike records.
+    approval = "planning/prompts/2026-11-20T223446Z-owner-approves-m1-spike-resources-new-project.md"
+    captured = next(
+        line.split(":", 1)[1].strip() for line in Path(approval).read_text().splitlines() if line.startswith("- Captured at (UTC):")
+    )
+    deploy = json.loads(Path("planning/evidence/m1-cloud-deploy-record-20261121.json").read_text())
+    first = json.loads(Path("planning/evidence/m1-a4-result-first-run-20261121.json").read_text())
+    rows = []
+    for item in first["resource_inventory"]:
+        created = item.get("created_at")
+        source = "resource_inventory of planning/evidence/m1-a4-result-first-run-20261121.json"
+        if created is None:
+            step = next(
+                s for s in deploy["steps"] if s["step"] == f"Create the service account {item['name']}"
+            )
+            created = step["at_utc"]
+            source = "the end of the deploy step that created it, planning/evidence/m1-cloud-deploy-record-20261121.json (the IAM API reports no creation time; the step took at most 1.2 s)"
+        seconds = (when(created) - when(captured)).total_seconds()
+        rows.append({"name": item["name"], "type": item["type"], "created_at": created, "source": source, "seconds_after_capture": round(seconds)})
+    earliest = min(rows, key=lambda row: row["seconds_after_capture"])
+    t_gate_30 = {
+        "prompt_record": approval,
+        "captured_at": captured,
+        "resources": rows,
+        "all_created_after_capture": all(row["seconds_after_capture"] > 0 for row in rows),
+        "earliest": {"name": earliest["name"], "created_at": earliest["created_at"], "seconds_after_capture": earliest["seconds_after_capture"]},
+        "scope": (
+            "the resources of the A-4 resource inventory, which the rerun repeats unchanged and the redeploy did not "
+            "add to (every create step reported exists). The items the design implies, 12 IAM bindings and the Cloud "
+            "SQL built-in user migrate, were made by deploy steps from 03:44:26Z on, after the capture; the API "
+            "enabling made by hand (2026-11-20T23:08:40Z, 2,034 s after the capture, the first cloud action of any kind) "
+            "created the default Compute Engine service account, which was left in place "
+            "(planning/evidence/m1-cloud-spikes-summary-20261121.json, resources)"
+        ),
+        "named_in_the_record": "the two throwaway services and their service accounts (desk, gate), the sched and migrate accounts, the Cloud SQL instance, the cost from planning/evidence/m0-cloud-sql-facts-20261119.json and the removal step",
+        "deviation": (
+            "Two buckets outside the approved list, the Cloud Build staging bucket and the regional build-logs bucket, "
+            "were created without a new report and without the csci599-a4 name or label. Both came from the first "
+            "image build (gcloud builds submit), the deploy step that ended at 2026-11-21T03:44:16Z after 48.7 s, so "
+            "they were created no earlier than about 03:43:27Z, about 18,520 s after the capture; no record gives "
+            "their exact creation time. The teardown deleted the staging bucket; the logs bucket survived it, so the "
+            "teardown record's 'nothing left' was not true when written, and it was deleted by hand at 05:48:30Z, "
+            "outside the scripts and the ledger; the survey at 06:22:52Z listed 0 buckets of any name. The time clause "
+            "of T-GATE-30 holds for them too; the missing go-ahead for them is the deviation, recorded in "
+            "planning/evidence/m1-cloud-spikes-summary-20261121.json (deviations_and_caveats, carried_forward) and "
+            "planning/evidence/m1-cloud-skeptic-20261121.json, whose carried-forward item reads: the teardown lists "
+            "buckets of any name, and the resource request names both build buckets."
+        ),
+    }
+
+    # ADR 0040: the tests that carry each M1 check ID.
+    raw = subprocess.run([sys.executable, "scripts/check_map.py"], capture_output=True, text=True, check=True).stdout
+    mapping = json.loads(raw)
+    if mapping["problems"]:
+        raise SystemExit(f"check map problems: {mapping['problems']}")
+    m1 = ["T-LLM-01", "T-DEP-01", "T-DEP-02", "T-GATE-05", "T-GATE-10", "T-GATE-11", "T-GATE-30", "T-GATE-31", "T-GATE-90"]
+    mapped = {
+        check: {"count": len(mapping["by_check"].get(check, [])), "tests": sorted(mapping["by_check"].get(check, []))}
+        for check in m1
+    }
+    prefixes = {root: info.get("report_prefix") for root, info in mapping["roots"].items()}
+
+    runs = []
+    by_label = {}
+    for file in sorted(EVENTS.glob("*-run-*.json")):
+        data = json.loads(file.read_text(encoding="ascii"))
+        by_label.setdefault(data["run"]["label"], []).append(data)
+    for label, export, command, environment in LIVE_RUNS:
+        (data,) = by_label[label]
+        runs.append(
+            {
+                "event": data["id"],
+                "label": label,
+                "exit_status": data["run"]["exit_code"],
+                "duration_seconds": data["run"]["duration_seconds"],
+                "revision": data["git"]["revision"],
+                "dirty": data["git"]["dirty"],
+                "export_commit": export,
+                "command": command,
+                "environment": environment,
+            }
+        )
+    probes = [{"path": path, "sha256": sha256(path), "spike": spike, "commit": commit} for path, spike, commit in PROBE_SOURCES]
+
+    document = {
+        "schema": "a4-m1-checks/1",
+        "recorded_at_utc": RECORDED_AT,
+        "milestone": "M1",
+        "git": {"revision": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()},
+        "script": {"path": f"planning/evidence/{SCRIPT_COPY.name}", "sha256": sha256(SCRIPT_COPY)},
+        "inputs_note": (
+            "the M1-era decision and prompt records that the M1 passes cite, pinned here by digest because an acceptance "
+            "report can cite only planning/evidence; pinned_by names the ledger events that pin each with this digest"
+        ),
+        "inputs": inputs,
+        "t_gate_30": t_gate_30,
+        "runs_rule_9_note": (
+            "the live and offline spike runs made through workflow.py run, whose events store no command; each command "
+            "field is the argument the coordinator passed to 'python3 scripts/workflow.py run --label <label> --' in the "
+            "session (not attested by the ledger), with placeholders explained in command_legend; the shell also wrote "
+            "a <name>-times.txt file before and after each cloud run, kept in the run-log file. Each event names the worktree's HEAD when it was written and is marked dirty; the code "
+            "that ran is export_commit (planning/evidence/m1-cloud-spikes-summary-20261121.json, provenance; "
+            "planning/evidence/m1-a2-skeptic-20261121.json). The A-3 runs are listed in "
+            "planning/evidence/m1-a3-summary-20261124.json, and the T-GATE-05 runs in that check's own evidence file, "
+            "written after this one."
+        ),
+        "command_legend": COMMAND_LEGEND,
+        "runs_rule_9": runs,
+        "probe_sources": probes,
+        "tests_by_check": mapped,
+        "tests_by_check_note": (
+            "from scripts/check_map.py at the revision above (ADR 0040): the tests of the offline parts of each check, "
+            "as root::id; a test report puts report_prefix before each id of a root. T-GATE-30 is an owner check with no "
+            "offline part; a mapped test is never the evidence that a check's method names"
+        ),
+        "report_prefixes": prefixes,
+    }
+    OUT.write_text(json.dumps(document, indent=2) + "\n", encoding="ascii")
+    print(OUT, sha256(OUT))
+
+
+main()

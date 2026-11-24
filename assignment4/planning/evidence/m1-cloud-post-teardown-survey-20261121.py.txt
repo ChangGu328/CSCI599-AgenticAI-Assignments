@@ -1,0 +1,136 @@
+"""Read-only survey of the whole Assignment 4 project after the M1 teardown.
+
+Lists every kind of resource that the M1 spikes created or caused, in every
+region, without a name or label filter: Cloud Run services and jobs, Cloud SQL
+instances, Secret Manager secrets, Artifact Registry repositories, Cloud
+Storage buckets, service accounts, and the project IAM bindings that name a
+spike account. Every command is a read. The project id comes from --project and
+is never written; the project id, the project number and any account address
+are replaced by placeholders in the output. Exit status: 0 when nothing of the
+spikes is left and every listing succeeded, 3 when something is left, 1 when a
+listing failed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+
+PREFIX = "csci599-a4-spike"
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--project", required=True)
+    parser.add_argument("--out", required=True, type=Path)
+    args = parser.parse_args()
+    if args.out.exists():
+        print("refusing to overwrite", args.out, file=sys.stderr)
+        return 1
+    project = args.project
+    number = subprocess.run(
+        ["gcloud", "projects", "describe", project, "--format=value(projectNumber)"],
+        capture_output=True, text=True, check=True,
+    ).stdout.strip()
+
+    def redact(text: str) -> str:
+        text = text.replace(project, "<project>")
+        if number:
+            text = text.replace(number, "<number>")
+
+        def mail(match: re.Match[str]) -> str:
+            value = match.group(0)
+            return value if value.endswith(".gserviceaccount.com") else "<account>"
+
+        return EMAIL.sub(mail, text)
+
+    listings = [
+        ("Cloud Run services, all regions", ["gcloud", "run", "services", "list"], "metadata.name"),
+        ("Cloud Run jobs, all regions", ["gcloud", "run", "jobs", "list"], "metadata.name"),
+        ("Cloud SQL instances", ["gcloud", "sql", "instances", "list"], "name"),
+        ("Secret Manager secrets", ["gcloud", "secrets", "list"], "name"),
+        ("Artifact Registry repositories, all locations", ["gcloud", "artifacts", "repositories", "list"], "name"),
+        ("Cloud Storage buckets, any name", ["gcloud", "storage", "buckets", "list"], "name"),
+        ("Service accounts", ["gcloud", "iam", "service-accounts", "list"], "email"),
+    ]
+    results = []
+    failed = False
+    left = False
+    for what, argv, field in listings:
+        full = [*argv, f"--project={project}", "--format=json"]
+        done = subprocess.run(full, capture_output=True, text=True)
+        entry: dict[str, object] = {"what": what, "command": redact(" ".join(full)), "exit_status": done.returncode}
+        if done.returncode != 0:
+            failed = True
+            entry["error"] = redact(done.stderr.strip())[:400]
+            results.append(entry)
+            continue
+        items = json.loads(done.stdout or "[]")
+        names = []
+        for item in items:
+            value: object = item
+            for part in field.split("."):
+                value = value.get(part, "") if isinstance(value, dict) else ""
+            names.append(redact(str(value)))
+        entry["items"] = len(items)
+        entry["names"] = sorted(names)
+        spike = [n for n in names if PREFIX in n]
+        if what.startswith("Service accounts"):
+            entry["spike_items"] = len(spike)
+            left = left or bool(spike)
+        else:
+            entry["spike_items"] = len(spike)
+            left = left or bool(items)
+        results.append(entry)
+
+    policy = subprocess.run(
+        ["gcloud", "projects", "get-iam-policy", project, "--format=json"], capture_output=True, text=True
+    )
+    binding_entry: dict[str, object] = {
+        "what": "Project IAM bindings that name a spike service account (counts only; members are not recorded)",
+        "command": "gcloud projects get-iam-policy <project> --format=json",
+        "exit_status": policy.returncode,
+    }
+    if policy.returncode != 0:
+        failed = True
+        binding_entry["error"] = redact(policy.stderr.strip())[:400]
+    else:
+        data = json.loads(policy.stdout)
+        naming = [
+            b.get("role", "")
+            for b in data.get("bindings", [])
+            for m in b.get("members", [])
+            if PREFIX in m
+        ]
+        binding_entry["bindings_total"] = len(data.get("bindings", []))
+        binding_entry["spike_members"] = len(naming)
+        binding_entry["roles_naming_spike_members"] = sorted(set(naming))
+        left = left or bool(naming)
+    results.append(binding_entry)
+
+    record = {
+        "schema": "a4-cloud-survey/1",
+        "kind": "read-only survey of the whole Assignment 4 project after the M1 teardown",
+        "recorded_at_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "project": "<project>",
+        "listings": results,
+        "every_listing_succeeded": not failed,
+        "nothing_left": (not failed) and (not left),
+        "rule": "empty means no item of that kind in the project, whatever its name or label; for service accounts and IAM bindings, empty means none that names the prefix " + PREFIX,
+    }
+    text = json.dumps(record, indent=2, sort_keys=True) + "\n"
+    assert text.isascii()
+    assert project not in text and (not number or number not in text)
+    args.out.write_text(text, encoding="ascii")
+    print(redact(json.dumps({"nothing_left": record["nothing_left"], "every_listing_succeeded": not failed})))
+    return 1 if failed else (3 if left else 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

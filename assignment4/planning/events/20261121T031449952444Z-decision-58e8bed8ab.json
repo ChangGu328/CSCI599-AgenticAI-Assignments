@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0034-the-spike-code-stays-out-of-the-submission-archive.md",
+      "sha256": "01c4633fb9dded0f8c5f500ab046e35ed85f4ca4ec308213eac4b1240262c1dd"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "a2bec1f3d22c296765983b16170e68453834d0a8"
+  },
+  "id": "20261121T031449952444Z-decision-58e8bed8ab",
+  "kind": "decision",
+  "previous": [
+    "20261121T031333294708Z-prompt-1ca4ae17e1"
+  ],
+  "recorded_at_utc": "2026-11-21T03:14:49.952444Z",
+  "schema": "a4-ledger/1",
+  "seal": "bc9f0dfab26cd412c23ed0c76936aba00181760d63427a82f9b5638823899c21",
+  "summary": "ADR 0034: spikes/ joins the paths that ADR 0016 item 3 leaves out of the submission archive"
+}

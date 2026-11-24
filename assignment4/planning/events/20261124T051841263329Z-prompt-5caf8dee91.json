@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-24T051825Z-owner-says-continue-m1.md",
+      "sha256": "3bcbd155749ce46afb05563cee6a9e5403615338f9453e649eb01771ba360b54"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "5261a01b8cee047b70ee0918a9dd0e9d290bd03d"
+  },
+  "id": "20261124T051841263329Z-prompt-5caf8dee91",
+  "kind": "prompt",
+  "previous": [
+    "20261124T050702676123Z-decision-22896f73bb"
+  ],
+  "recorded_at_utc": "2026-11-24T05:18:41.263329Z",
+  "schema": "a4-ledger/1",
+  "seal": "af84e0ab1c3014d60d30ea05deaa590303affec02450faa30b761fb0fcb7cfa3",
+  "summary": "Owner says 'Continue M1' (over 'Change the fallback'): go on with the docs follow-up, the T-GATE-05 clean export and the M1 acceptance report; no push, pull request or merge granted"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "c0142b98a338643e22bcd0966b7010c7251c86e7"
+  },
+  "id": "20261124T070718395332Z-run-899d34abb2",
+  "kind": "run",
+  "previous": [
+    "20261124T070717946441Z-run-4ad441df9b"
+  ],
+  "recorded_at_utc": "2026-11-24T07:07:18.395332Z",
+  "run": {
+    "duration_seconds": 0.167,
+    "exit_code": 0,
+    "label": "M1 exit check T-GATE-05: workflow.py trace, as the CI export step runs it (clean export, network denied)"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "1377234017ef9e2b400710168313ef6407092730e69b8fd0e7b09cc5600b5006",
+  "summary": "Run 'M1 exit check T-GATE-05: workflow.py trace, as the CI export step runs it (clean export, network denied)' exited with status 0"
+}
