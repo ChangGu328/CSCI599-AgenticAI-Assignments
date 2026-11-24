@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "c0142b98a338643e22bcd0966b7010c7251c86e7"
+  },
+  "id": "20261124T070729151588Z-run-8189262958",
+  "kind": "run",
+  "previous": [
+    "20261124T070722595351Z-run-7dfa9ba37f"
+  ],
+  "recorded_at_utc": "2026-11-24T07:07:29.151588Z",
+  "run": {
+    "duration_seconds": 6.194,
+    "exit_code": 0,
+    "label": "M1 exit check T-GATE-05: a2_approval_seam spike tests, as its README runs them (clean export, network denied)"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "8fdfb61bf2648107c4fe399b42563d9d48d400dfa94a34b037eb9412d53c2161",
+  "summary": "Run 'M1 exit check T-GATE-05: a2_approval_seam spike tests, as its README runs them (clean export, network denied)' exited with status 0"
+}

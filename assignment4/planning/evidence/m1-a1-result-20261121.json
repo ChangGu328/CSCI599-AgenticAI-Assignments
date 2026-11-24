@@ -1,0 +1,1288 @@
+{
+  "cancel": {
+    "client_sdk_version": "1.3.1",
+    "context_id": "e4cc7557-54d9-4f11-880e-052672a4d53b",
+    "error": null,
+    "exchanges": [
+      {
+        "a2a_version": null,
+        "elapsed_ms": 33.9,
+        "method": "GET /.well-known/agent-card.json",
+        "process": "967848875bbc",
+        "revision": "csci599-a4-spike-gate-00003-hrq",
+        "status": 200
+      },
+      {
+        "a2a_version": "1.0",
+        "elapsed_ms": 102.9,
+        "method": "SendMessage",
+        "process": "967848875bbc",
+        "revision": "csci599-a4-spike-gate-00003-hrq",
+        "status": 200
+      },
+      {
+        "a2a_version": "1.0",
+        "elapsed_ms": 84.2,
+        "method": "CancelTask",
+        "process": "967848875bbc",
+        "revision": "csci599-a4-spike-gate-00003-hrq",
+        "status": 200
+      },
+      {
+        "a2a_version": "1.0",
+        "elapsed_ms": 35.3,
+        "method": "GetTask",
+        "process": "967848875bbc",
+        "revision": "csci599-a4-spike-gate-00003-hrq",
+        "status": 200
+      }
+    ],
+    "passed": true,
+    "scenario": "cancel",
+    "states": [
+      "TASK_STATE_INPUT_REQUIRED",
+      "TASK_STATE_CANCELED",
+      "TASK_STATE_CANCELED"
+    ],
+    "task_id": "5dce9b46-1590-43b8-9743-f81c8e8f1dbb"
+  },
+  "check_ids": [
+    "T-GATE-10"
+  ],
+  "choice": {
+    "basis": "every scenario ran with blocking sends on request-based billing, so no work depended on background CPU",
+    "go": "go",
+    "proposed_choice": "blocking sends only"
+  },
+  "complete": true,
+  "finished_at_utc": "2026-11-21T05:43:18Z",
+  "forced_revision": {
+    "latest_ready_revision_after": "csci599-a4-spike-gate-00003-hrq",
+    "park": {
+      "client_sdk_version": "1.3.1",
+      "context_id": "84aa3c3d-3303-499a-837d-ade77a279dc3",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 60.1,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 93.7,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "park",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED"
+      ],
+      "task_id": "c27197b2-00ba-47db-9990-ac9a9751494f"
+    },
+    "resume": {
+      "client_sdk_version": "1.3.1",
+      "context_id": "84aa3c3d-3303-499a-837d-ade77a279dc3",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 1402.7,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "967848875bbc",
+          "revision": "csci599-a4-spike-gate-00003-hrq",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 299.1,
+          "method": "GetTask",
+          "process": "967848875bbc",
+          "revision": "csci599-a4-spike-gate-00003-hrq",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 150.0,
+          "method": "SendMessage",
+          "process": "967848875bbc",
+          "revision": "csci599-a4-spike-gate-00003-hrq",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 31.6,
+          "method": "GetTask",
+          "process": "967848875bbc",
+          "revision": "csci599-a4-spike-gate-00003-hrq",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "resume",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "c27197b2-00ba-47db-9990-ac9a9751494f"
+    },
+    "revision_before": "csci599-a4-spike-gate-00002-z5x",
+    "revision_of_get_after": "csci599-a4-spike-gate-00003-hrq",
+    "task_row": {
+      "context_id": "84aa3c3d-3303-499a-837d-ade77a279dc3",
+      "found": true,
+      "id": "c27197b2-00ba-47db-9990-ac9a9751494f",
+      "last_updated": "2026-11-21T05:43:16.071592",
+      "protocol_version": "1.0",
+      "state": "TASK_STATE_COMPLETED",
+      "store": "DatabaseTaskStore",
+      "table": "vendor.tasks"
+    },
+    "task_row_revision": "csci599-a4-spike-gate-00003-hrq"
+  },
+  "gate": {
+    "conditions": [
+      {
+        "description": "20 of 20 round trips pass",
+        "name": "round-trips",
+        "observed": "20 of 20",
+        "passed": true
+      },
+      {
+        "description": "every scenario resolved the agent card",
+        "name": "card-discovery",
+        "observed": "23 of 23",
+        "passed": true
+      },
+      {
+        "description": "the captured JSON-RPC methods are the protocol 1.0 names SendMessage, GetTask and CancelTask",
+        "name": "method-names-1.0",
+        "observed": [
+          "CancelTask",
+          "GetTask",
+          "SendMessage"
+        ],
+        "passed": true
+      },
+      {
+        "description": "every JSON-RPC request carried A2A-Version: 1.0",
+        "name": "version-header-1.0",
+        "observed": [
+          "1.0"
+        ],
+        "passed": true
+      },
+      {
+        "description": "after a forced new revision of gate, GetTask returns the parked task from its database row and the task completes",
+        "name": "task-read-back-after-new-revision",
+        "observed": {
+          "get_after_revision_state": "TASK_STATE_INPUT_REQUIRED",
+          "resume_passed": true,
+          "revision_before": "csci599-a4-spike-gate-00002-z5x",
+          "revision_of_get_after": "csci599-a4-spike-gate-00003-hrq",
+          "task_row_state": "TASK_STATE_COMPLETED",
+          "task_store": "DatabaseTaskStore"
+        },
+        "passed": true
+      },
+      {
+        "description": "a task parked in input-required is canceled",
+        "name": "cancel-parked-task",
+        "observed": [
+          "TASK_STATE_INPUT_REQUIRED",
+          "TASK_STATE_CANCELED",
+          "TASK_STATE_CANCELED"
+        ],
+        "passed": true
+      },
+      {
+        "description": "desk and gate run a2a-sdk 1.3.1",
+        "name": "sdk-version",
+        "observed": {
+          "csci599-a4-spike-desk": "1.3.1",
+          "csci599-a4-spike-gate": "1.3.1"
+        },
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "mode": "live",
+  "probe_package_versions": {
+    "a2a-sdk": "1.3.1",
+    "google-auth": "2.62.2",
+    "httpx": "0.28.1"
+  },
+  "region": "us-central1",
+  "round_trips": [
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "5ff7599a-d942-4d01-a87c-2e254c4559a3",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 148.2,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 144.6,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 124.5,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 28.3,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "04f84be2-b487-43d2-b623-4bf726a733c2"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "9ae4d71e-0660-4705-b6e0-46cb0a6b7e44",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 28.6,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 101.2,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 108.0,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 31.1,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "d646b9fe-3773-4132-8c4e-f90a63116c2f"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "320eb0c1-7d46-463b-a165-1aa0094cff7c",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 24.3,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 90.6,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 95.7,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 26.3,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "3cc48794-5e13-441c-891d-d773c14f02cc"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "b09b15d3-a792-4a0c-bfa1-299c64b309c9",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 22.9,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 82.7,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 112.6,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 30.8,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "b0a3d789-07ee-4cf7-a61e-192ac0b7735d"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "f61dadc6-3bf9-4e22-bf29-c2814d915ebf",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 31.6,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 92.5,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 95.1,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 28.2,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "f36089c1-5943-4f6c-9c04-629503f69b2e"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "7a51aeff-02e3-4dad-a6cb-d16e9fa4b270",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 29.4,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 95.6,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 105.9,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 32.6,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "f020c2e0-d270-4533-9d70-d2b295dd6c29"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "aa37d0d3-b7f4-456c-9328-506b97a7fd7c",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 29.7,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 93.1,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 102.2,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 29.0,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "2174dc10-000c-4590-98fd-891dd63dc461"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "01dab9a9-b397-49f9-970d-bc3d2e370b14",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 28.8,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 92.2,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 101.8,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 30.1,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "97a8f8c2-afc8-4385-a2f4-5ff9e34dd0b1"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "559ff49b-e9eb-44b2-8ef4-167a110f147b",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 22.1,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 92.0,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 100.4,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 26.8,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "3c4b202e-edbb-4fc4-af2c-dd1246691115"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "ed20b273-0bb1-41bf-a4fc-b4dff5777d45",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 25.0,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 88.6,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 110.6,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 27.7,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "4bd12948-15e4-407c-af75-db1fcb576bff"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "b61a24a2-ab7f-4a37-bfcf-72e152b09c31",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 24.0,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 90.1,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 95.3,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 28.5,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "7be70676-91d9-4217-bb7d-8e45cdd26b99"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "5c128f8a-448b-4ac8-ac3a-62fd0c65b9bb",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 22.4,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 108.1,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 108.1,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 33.2,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "9b59fae4-fffc-4e58-b8cb-d218cce1c8c5"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "db56126d-871e-423d-9a4d-4f3dca9c6bef",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 29.4,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 117.9,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 101.7,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 29.7,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "bef8ffe7-770e-43ea-b7a1-d2f14d90db90"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "ef9f4fb3-8c00-4685-a5ea-6404a2d2d6c1",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 82.0,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 108.6,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 115.3,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 33.4,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "ce8707e0-e868-4ae7-8a49-9f96321abe10"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "44a611a1-4e63-4cb5-a9ee-b93584f809e8",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 28.9,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 105.9,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 120.2,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 36.9,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "0183563f-7691-4894-ba7c-a29490b072ed"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "9c4bebb8-08a5-4927-b7fc-bdc18552c1e0",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 23.3,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 101.0,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 115.7,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 30.8,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "6aadfaf0-a5d1-4793-bf6e-02e242fcd340"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "14af2d70-9e17-41cf-b4d9-56c943edb680",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 24.3,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 99.4,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 112.3,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 36.2,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "e5466317-eca0-423f-80f5-2159bd0cdb3b"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "95f63bfd-aa75-446a-aeaa-88c2ad754475",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 23.0,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 97.8,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 111.4,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 27.9,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "dbc0977c-5e82-4291-af5d-6223d3957d67"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "4b3db27c-2dae-4ff3-bb18-58a03edee512",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 22.0,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 103.0,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 107.4,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 29.0,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "0c79db3d-6ad1-4026-b392-aa268a9c8531"
+    },
+    {
+      "client_sdk_version": "1.3.1",
+      "context_id": "c235119f-f3af-443a-bf48-ea405d79a0f2",
+      "error": null,
+      "exchanges": [
+        {
+          "a2a_version": null,
+          "elapsed_ms": 29.7,
+          "method": "GET /.well-known/agent-card.json",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 95.1,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 110.5,
+          "method": "SendMessage",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        },
+        {
+          "a2a_version": "1.0",
+          "elapsed_ms": 30.0,
+          "method": "GetTask",
+          "process": "eb626bf29578",
+          "revision": "csci599-a4-spike-gate-00002-z5x",
+          "status": 200
+        }
+      ],
+      "passed": true,
+      "scenario": "round-trip",
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_COMPLETED"
+      ],
+      "task_id": "cbcde272-fca0-4974-85a5-dc657443863e"
+    }
+  ],
+  "schema": "a4-spike-result/1",
+  "service_descriptions": [
+    {
+      "container_concurrency": 10,
+      "cpu_limit": "1",
+      "cpu_throttling": "true",
+      "created_at": "2026-11-21T03:58:30.395502Z",
+      "image": "us-central1-docker.pkg.dev/<project>/csci599-a4-spike/spike@sha256:e82d83f1223dec3fe741947c09f175ab689ce9e2565cf4ae7a015d617825ea78",
+      "ingress": "all",
+      "invoker_iam_disabled": null,
+      "labels": {
+        "app": "csci599-a4",
+        "purpose": "m1-spike"
+      },
+      "latest_ready_revision": "csci599-a4-spike-desk-00002-jr5",
+      "max_scale": "2",
+      "memory_limit": "512Mi",
+      "min_scale": null,
+      "name": "csci599-a4-spike-desk",
+      "service_account": "csci599-a4-spike-desk@<project>.iam.gserviceaccount.com",
+      "startup_cpu_boost": "true"
+    },
+    {
+      "container_concurrency": 10,
+      "cpu_limit": "1",
+      "cpu_throttling": "true",
+      "created_at": "2026-11-21T03:58:42.242198Z",
+      "image": "us-central1-docker.pkg.dev/<project>/csci599-a4-spike/spike@sha256:e82d83f1223dec3fe741947c09f175ab689ce9e2565cf4ae7a015d617825ea78",
+      "ingress": "all",
+      "invoker_iam_disabled": null,
+      "labels": {
+        "app": "csci599-a4",
+        "purpose": "m1-spike"
+      },
+      "latest_ready_revision": "csci599-a4-spike-gate-00002-z5x",
+      "max_scale": "2",
+      "memory_limit": "512Mi",
+      "min_scale": null,
+      "name": "csci599-a4-spike-gate",
+      "service_account": "csci599-a4-spike-gate@<project>.iam.gserviceaccount.com",
+      "startup_cpu_boost": "true"
+    }
+  ],
+  "service_descriptions_after": [
+    {
+      "container_concurrency": 10,
+      "cpu_limit": "1",
+      "cpu_throttling": "true",
+      "created_at": "2026-11-21T03:58:30.395502Z",
+      "image": "us-central1-docker.pkg.dev/<project>/csci599-a4-spike/spike@sha256:e82d83f1223dec3fe741947c09f175ab689ce9e2565cf4ae7a015d617825ea78",
+      "ingress": "all",
+      "invoker_iam_disabled": null,
+      "labels": {
+        "app": "csci599-a4",
+        "purpose": "m1-spike"
+      },
+      "latest_ready_revision": "csci599-a4-spike-desk-00002-jr5",
+      "max_scale": "2",
+      "memory_limit": "512Mi",
+      "min_scale": null,
+      "name": "csci599-a4-spike-desk",
+      "service_account": "csci599-a4-spike-desk@<project>.iam.gserviceaccount.com",
+      "startup_cpu_boost": "true"
+    },
+    {
+      "container_concurrency": 10,
+      "cpu_limit": "1",
+      "cpu_throttling": "true",
+      "created_at": "2026-11-21T03:58:42.242198Z",
+      "image": "us-central1-docker.pkg.dev/<project>/csci599-a4-spike/spike@sha256:e82d83f1223dec3fe741947c09f175ab689ce9e2565cf4ae7a015d617825ea78",
+      "ingress": "all",
+      "invoker_iam_disabled": null,
+      "labels": {
+        "app": "csci599-a4",
+        "purpose": "m1-spike"
+      },
+      "latest_ready_revision": "csci599-a4-spike-gate-00003-hrq",
+      "max_scale": "2",
+      "memory_limit": "512Mi",
+      "min_scale": null,
+      "name": "csci599-a4-spike-gate",
+      "service_account": "csci599-a4-spike-gate@<project>.iam.gserviceaccount.com",
+      "startup_cpu_boost": "true"
+    }
+  ],
+  "service_health": {
+    "csci599-a4-spike-desk": {
+      "a2a_sdk_version": "1.3.1",
+      "database": "configured",
+      "pool_ceiling": 3,
+      "problems": [],
+      "process": "6308d46a99fb",
+      "process_started_at_utc": "2026-11-21T05:42:48Z",
+      "requests_before": 0,
+      "revision": "csci599-a4-spike-desk-00002-jr5",
+      "role": "desk",
+      "service": "csci599-a4-spike-desk",
+      "task_store": null,
+      "uptime_seconds": 0.094
+    },
+    "csci599-a4-spike-gate": {
+      "a2a_sdk_version": "1.3.1",
+      "database": "configured",
+      "pool_ceiling": 3,
+      "problems": [],
+      "process": "eb626bf29578",
+      "process_started_at_utc": "2026-11-21T05:42:01Z",
+      "requests_before": 4,
+      "revision": "csci599-a4-spike-gate-00002-z5x",
+      "role": "gate",
+      "service": "csci599-a4-spike-gate",
+      "task_store": "DatabaseTaskStore",
+      "uptime_seconds": 47.189
+    }
+  },
+  "services": [
+    "csci599-a4-spike-desk",
+    "csci599-a4-spike-gate"
+  ],
+  "spike": "A-1",
+  "started_at_utc": "2026-11-21T05:42:38Z"
+}

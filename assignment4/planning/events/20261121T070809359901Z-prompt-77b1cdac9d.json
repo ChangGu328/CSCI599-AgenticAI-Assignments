@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-21T070731Z-owner-accepts-the-redefinition-of-the-a4-ddl-right-condition.md",
+      "sha256": "f4d2fc5918b0c01f6f695c4edaa55cb3578caef51465af00bbb7917c6c48b2da"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "892c58454d5839ead96b5a602e8218652a838362"
+  },
+  "id": "20261121T070809359901Z-prompt-77b1cdac9d",
+  "kind": "prompt",
+  "previous": [
+    "20261121T062252171051Z-run-e18855194d"
+  ],
+  "recorded_at_utc": "2026-11-21T07:08:09.359901Z",
+  "schema": "a4-ledger/1",
+  "seal": "3ff749a611c81aeb98887d38a5cb047ac18c7159fd4e11668c5e6977436d52a1",
+  "summary": "Owner accepts ADR 0037's redefinition of the DDL-right condition of check T-DEP-01 (rights count only on databases that accept desk_rw's connection), proposed after the first live A-4 run failed it"
+}

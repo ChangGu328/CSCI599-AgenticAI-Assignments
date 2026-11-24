@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0039-a3-pins-claude-haiku-5-5-primary-and-gemini-3-5-flash-lite-fallback.md",
+      "sha256": "226cd95e88f774601b8b81ad980e1564c781ce65aadd68967443e40fd462a973"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "43e1c722523b5f0ab57fb4a5cf884b2b6ac2edb4"
+  },
+  "id": "20261124T050702676123Z-decision-22896f73bb",
+  "kind": "decision",
+  "previous": [
+    "20261124T050651278844Z-note-a35f6f5652"
+  ],
+  "recorded_at_utc": "2026-11-24T05:07:02.676123Z",
+  "schema": "a4-ledger/1",
+  "seal": "e22f389ed14de151cd62227b74e1f957dd15186d4f1050b44fc58f7418dbfb56",
+  "summary": "ADR 0039 (check T-LLM-01): primary claude-haiku-5-5, the owner's pick, passing under preregistration c4091c9e; fallback gemini-3.5-flash-lite, the agent's choice; the 2026-11-21 Claude rate verdicts are reported under both readings of the first preregistration's text, neither adopted (rule 2)."
+}

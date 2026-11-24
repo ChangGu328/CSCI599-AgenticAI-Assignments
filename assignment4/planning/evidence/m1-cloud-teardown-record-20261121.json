@@ -1,0 +1,206 @@
+{
+  "complete": true,
+  "exit_status": 0,
+  "failures": [],
+  "kind": "teardown",
+  "leftovers": {
+    "label": "purpose=m1-spike",
+    "nothing_left": true,
+    "prefix": "csci599-a4-spike",
+    "types": [
+      {
+        "command": "gcloud run services list --region=us-central1 --project=<project> --format=json",
+        "left_by_label": [],
+        "left_by_name": [],
+        "listing_ok": true,
+        "takes_labels": true,
+        "type": "Cloud Run service"
+      },
+      {
+        "command": "gcloud run jobs list --region=us-central1 --project=<project> --format=json",
+        "left_by_label": [],
+        "left_by_name": [],
+        "listing_ok": true,
+        "takes_labels": true,
+        "type": "Cloud Run job"
+      },
+      {
+        "command": "gcloud sql instances list --project=<project> --format=json",
+        "left_by_label": [],
+        "left_by_name": [],
+        "listing_ok": true,
+        "takes_labels": true,
+        "type": "Cloud SQL instance"
+      },
+      {
+        "command": "gcloud secrets list --project=<project> --format=json",
+        "left_by_label": [],
+        "left_by_name": [],
+        "listing_ok": true,
+        "takes_labels": true,
+        "type": "Secret Manager secret"
+      },
+      {
+        "command": "gcloud artifacts repositories list --location=us-central1 --project=<project> --format=json",
+        "left_by_label": [],
+        "left_by_name": [],
+        "listing_ok": true,
+        "takes_labels": true,
+        "type": "Artifact Registry repository"
+      },
+      {
+        "command": "gcloud iam service-accounts list --project=<project> --format=json",
+        "left_by_label": [],
+        "left_by_name": [],
+        "listing_ok": true,
+        "takes_labels": false,
+        "type": "Service account"
+      },
+      {
+        "command": "gcloud projects get-iam-policy <project> --format=json",
+        "left_by_label": [],
+        "left_by_name": [],
+        "listing_ok": true,
+        "takes_labels": false,
+        "type": "Project IAM binding"
+      },
+      {
+        "command": "gcloud storage buckets list --project=<project> --format=json --raw",
+        "left_by_label": [],
+        "left_by_name": [],
+        "listing_ok": true,
+        "takes_labels": true,
+        "type": "Cloud Storage bucket"
+      }
+    ]
+  },
+  "region": "us-central1",
+  "schema": "a4-spike-result/1",
+  "steps": [
+    {
+      "at_utc": "2026-11-21T05:45:11Z",
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "status": "done",
+      "step": "Read the project number (read only; the record redacts it)"
+    },
+    {
+      "at_utc": "2026-11-21T05:46:47Z",
+      "command": "gcloud sql instances delete csci599-a4-spike-sql --project=<project> --quiet",
+      "seconds": 95.5,
+      "status": "deleted",
+      "step": "Delete the Cloud SQL instance first, the only resource with a noticeable cost (no final backup: the deploy disabled it)"
+    },
+    {
+      "at_utc": "2026-11-21T05:46:49Z",
+      "command": "gcloud run jobs delete csci599-a4-spike-migrate --region=us-central1 --project=<project> --quiet",
+      "seconds": 1.2,
+      "status": "deleted",
+      "step": "Delete the job csci599-a4-spike-migrate"
+    },
+    {
+      "at_utc": "2026-11-21T05:46:51Z",
+      "command": "gcloud run jobs delete csci599-a4-spike-sched --region=us-central1 --project=<project> --quiet",
+      "seconds": 1.0,
+      "status": "deleted",
+      "step": "Delete the job csci599-a4-spike-sched"
+    },
+    {
+      "at_utc": "2026-11-21T05:46:56Z",
+      "command": "gcloud run services delete csci599-a4-spike-desk --region=us-central1 --project=<project> --quiet",
+      "seconds": 4.1,
+      "status": "deleted",
+      "step": "Delete the service csci599-a4-spike-desk"
+    },
+    {
+      "at_utc": "2026-11-21T05:47:01Z",
+      "command": "gcloud run services delete csci599-a4-spike-gate --region=us-central1 --project=<project> --quiet",
+      "seconds": 3.9,
+      "status": "deleted",
+      "step": "Delete the service csci599-a4-spike-gate"
+    },
+    {
+      "at_utc": "2026-11-21T05:47:04Z",
+      "command": "gcloud secrets delete csci599-a4-spike-db-migrate --project=<project> --quiet",
+      "seconds": 2.1,
+      "status": "deleted",
+      "step": "Delete the secret csci599-a4-spike-db-migrate"
+    },
+    {
+      "at_utc": "2026-11-21T05:47:06Z",
+      "command": "gcloud secrets delete csci599-a4-spike-db-desk-rw --project=<project> --quiet",
+      "seconds": 1.7,
+      "status": "deleted",
+      "step": "Delete the secret csci599-a4-spike-db-desk-rw"
+    },
+    {
+      "at_utc": "2026-11-21T05:47:08Z",
+      "command": "gcloud secrets delete csci599-a4-spike-db-gate-rw --project=<project> --quiet",
+      "seconds": 1.6,
+      "status": "deleted",
+      "step": "Delete the secret csci599-a4-spike-db-gate-rw"
+    },
+    {
+      "at_utc": "2026-11-21T05:47:10Z",
+      "command": "gcloud projects remove-iam-policy-binding <project> --member=serviceAccount:csci599-a4-spike-desk@<project>.iam.gserviceaccount.com --role=roles/cloudsql.client --condition=None --format=none",
+      "status": "removed",
+      "step": "Remove the project-level bindings of the spike service accounts"
+    },
+    {
+      "at_utc": "2026-11-21T05:47:11Z",
+      "command": "gcloud projects remove-iam-policy-binding <project> --member=serviceAccount:csci599-a4-spike-gate@<project>.iam.gserviceaccount.com --role=roles/cloudsql.client --condition=None --format=none",
+      "status": "removed",
+      "step": "Remove the project-level bindings of the spike service accounts"
+    },
+    {
+      "at_utc": "2026-11-21T05:47:13Z",
+      "command": "gcloud projects remove-iam-policy-binding <project> --member=serviceAccount:csci599-a4-spike-migrate@<project>.iam.gserviceaccount.com --role=roles/cloudsql.client --condition=None --format=none",
+      "status": "removed",
+      "step": "Remove the project-level bindings of the spike service accounts"
+    },
+    {
+      "at_utc": "2026-11-21T05:47:15Z",
+      "command": "gcloud iam service-accounts delete csci599-a4-spike-desk@<project>.iam.gserviceaccount.com --project=<project> --quiet",
+      "seconds": 0.8,
+      "status": "deleted",
+      "step": "Delete the service account csci599-a4-spike-desk"
+    },
+    {
+      "at_utc": "2026-11-21T05:47:16Z",
+      "command": "gcloud iam service-accounts delete csci599-a4-spike-gate@<project>.iam.gserviceaccount.com --project=<project> --quiet",
+      "seconds": 0.7,
+      "status": "deleted",
+      "step": "Delete the service account csci599-a4-spike-gate"
+    },
+    {
+      "at_utc": "2026-11-21T05:47:18Z",
+      "command": "gcloud iam service-accounts delete csci599-a4-spike-sched@<project>.iam.gserviceaccount.com --project=<project> --quiet",
+      "seconds": 0.8,
+      "status": "deleted",
+      "step": "Delete the service account csci599-a4-spike-sched"
+    },
+    {
+      "at_utc": "2026-11-21T05:47:19Z",
+      "command": "gcloud iam service-accounts delete csci599-a4-spike-migrate@<project>.iam.gserviceaccount.com --project=<project> --quiet",
+      "seconds": 0.8,
+      "status": "deleted",
+      "step": "Delete the service account csci599-a4-spike-migrate"
+    },
+    {
+      "at_utc": "2026-11-21T05:47:22Z",
+      "command": "gcloud artifacts repositories delete csci599-a4-spike --location=us-central1 --project=<project> --quiet",
+      "seconds": 2.0,
+      "status": "deleted",
+      "step": "Delete the Artifact Registry repository with its images"
+    },
+    {
+      "at_utc": "2026-11-21T05:47:27Z",
+      "command": "gcloud storage rm --recursive gs://<project>_cloudbuild --project=<project>",
+      "seconds": 4.5,
+      "status": "deleted",
+      "step": "Delete the bucket in which Cloud Build staged the source (gcloud builds submit created it)"
+    }
+  ],
+  "steps_attempted": 15,
+  "steps_total": 15,
+  "written_at_utc": "2026-11-21T05:47:33Z"
+}

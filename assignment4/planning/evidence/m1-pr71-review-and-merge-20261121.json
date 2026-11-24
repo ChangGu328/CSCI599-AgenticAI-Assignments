@@ -1,0 +1,59 @@
+{
+  "schema": "a4-pull-request-record/1",
+  "recorded_at_utc": "2026-11-21T04:23:44Z",
+  "milestone": "M1",
+  "pull_request": {
+    "number": 71,
+    "path": "pull/71",
+    "title": "Assignment 4 CI: locked environment and PostgreSQL service",
+    "head_branch": "a4/ci-locked-env-and-postgres",
+    "base_branch": "main",
+    "base_revision": "a2bec1f3d22c296765983b16170e68453834d0a8",
+    "opened_at_utc": "2026-11-21T03:28:09Z",
+    "kind": "root change: only .github/workflows/assignment4-offline.yml",
+    "content": "The workflow Assignment 4 offline verification runs uv lock --check, installs the locked environment (groups dev and world) and runs ruff, the format check, mypy and the unit tests in it; a PostgreSQL service container pinned by digest serves the database tests, with A4_TEST_DATABASE_URL, A4_REQUIRE_DATABASE=1 and A4_REQUIRE_WORLD_PACKAGES=1; a step probes the database; the clean export first runs the unit tests on the bare interpreter with those variables cleared, then in a locked environment kept outside the export; a change to the workflow file starts a run (ADR 0031 item 3, ADR 0032).",
+    "approval": {
+      "prompt_record": "planning/prompts/2026-11-21T032649Z-owner-approves-the-root-ci-change-for-the-locked-environment.md",
+      "event": "20261121T032704548349Z-prompt-652a68160f",
+      "scope": "one root change on its own branch, its push by explicit name, one pull request and its merge with a merge commit locked to the exact head once the workflow passes and the independent review finds nothing blocking"
+    }
+  },
+  "heads": [
+    {"revision": "63d7b4f55a83", "workflow_run": {"run_id": 44861279959, "workflow": "Assignment 4 offline verification", "event": "pull_request", "conclusion": "success"}},
+    {"revision": "f3087d44391c", "change": "the bare-interpreter test run in the clean export, the database probe step, a TCP health check, the trust boundary and the shared-server rule in the service comment", "workflow_run": {"run_id": 44863240614, "workflow": "Assignment 4 offline verification", "event": "pull_request", "conclusion": "success"}},
+    {"revision": "7bd304553cd61a701dda313e6bdb1c83872d1f39", "change": "comments only, checked line by line: the workflow's comments name its three unit-test runs and which of them use the database", "workflow_run": {"run_id": 44864958846, "workflow": "Assignment 4 offline verification", "event": "pull_request", "created_at_utc": "2026-11-21T04:12:41Z", "completed_at_utc": "2026-11-21T04:14:13Z", "conclusion": "success"}}
+  ],
+  "push_gate": "before each push: the staged scan, the history scan of assignment4, a scan of the branch's own commits and workflow.py check --base origin/main, each exit 0",
+  "reviews": [
+    {
+      "kind": "pre-merge review, one independent read-only reviewer",
+      "head": "63d7b4f55a83",
+      "verdict": "merge-ok",
+      "findings": "2 should-fix: the Assignment 4 documents still describe the old workflow; CI no longer runs the unit tests on a bare interpreter, so nothing checks the README's promise that the four commands need no third-party package. Notes: no test on main uses the database yet; the health check could pass during the image's initialization; the trust wording overstated the boundary; Docker Hub becomes a dependency of every run; the spike group is not installed in CI; the rule for tests that share the server was not written down; the pinned checkout and setup-python actions target Node.js 20.",
+      "verified": "actionlint 1.7.12 with shellcheck 0.11.0 reported 0 errors; the run on 63d7b4f passed every step with the service healthy about 6 s after start; the lock check is not weakened; M2's branch passes the new workflow's commands in a local replay",
+      "disposition": "the bare run, the database probe, the TCP health check, the trust wording and the shared-server rule went into f3087d4; the documents follow in an Assignment 4 pull request; the Node.js 20 actions are left for a later root change"
+    },
+    {
+      "kind": "delta review, one independent read-only reviewer",
+      "head": "f3087d44391c",
+      "verdict": "merge-ok",
+      "findings": "notes only: three comments did not match the three unit-test runs; the documents follow-up stays open",
+      "verified": "run 44863240614 passed every step; the bare run reported 270 tests OK before the locked environment was created; a control showed that the bare run catches a test module that imports a package at top level; actionlint and shellcheck 0 errors",
+      "disposition": "the comments were corrected in 7bd3045"
+    }
+  ],
+  "adr_0031_item_3_merge_condition": "Item 3 lets this change merge only when the tests on main are ready for the service. Judged as follows: no code on main at a2bec1f reads A4_TEST_DATABASE_URL, A4_REQUIRE_DATABASE or A4_REQUIRE_WORLD_PACKAGES, and no Assignment 4 code imports a third-party package, so the service and the flags cannot fail anything on main; the first run that uses them is M2's pull request, whose tests pass the new workflow's commands in the reviewer's local replay and skip as required on the bare interpreter (M2's report).",
+  "merge": {
+    "merge_commit": "819980bf746a97c963a4f1645e0c469a13670e95",
+    "merged_at_utc": "2026-11-21T04:22:38Z",
+    "method": "merge commit, locked to the head 7bd304553cd61a701dda313e6bdb1c83872d1f39",
+    "parents": ["a2bec1f3d22c296765983b16170e68453834d0a8", "7bd304553cd61a701dda313e6bdb1c83872d1f39"],
+    "paths_changed": [".github/workflows/assignment4-offline.yml"],
+    "workflow_file_equals_reviewed_head": true
+  },
+  "after_merge": {
+    "local_main": "fast-forwarded to 819980b in the owner's working copy, which was clean and on main",
+    "m2_session": "told that the workflow is on main and what its tests must handle"
+  },
+  "open_follow_up": "AGENTS.md (its check commands and the paragraph on the tools), README.md, planning/README.md and the comments of pyproject.toml still say that the workflow runs ruff and mypy through uvx and does not run uv lock --check; an Assignment 4 change updates them."
+}

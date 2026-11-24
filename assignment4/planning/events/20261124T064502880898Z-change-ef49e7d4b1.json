@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "7236dfae11c805aabef56b2f694fd42b52fef615"
+  },
+  "id": "20261124T064502880898Z-change-ef49e7d4b1",
+  "kind": "change",
+  "previous": [
+    "20261124T064501148903Z-decision-198276b069"
+  ],
+  "recorded_at_utc": "2026-11-24T06:45:02.880898Z",
+  "schema": "a4-ledger/1",
+  "seal": "a833021d9fda07072c663351d18be2d5b36974a5c87c116ddbd260c2e860b23a",
+  "summary": "Implement ADR 0040: scripts/check_map.py and tests/test_check_map.py (mapper matches unittest discovery in all four test roots); M1 tests tagged with Checks lines (docstrings only); T-GATE-05 repository test; AGENTS.md bullet and command"
+}

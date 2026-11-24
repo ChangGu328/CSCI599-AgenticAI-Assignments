@@ -1,0 +1,999 @@
+{
+  "a4_first_run": {
+    "gated": false,
+    "id": "20261121T042107712153Z-run-a595cd2ae7",
+    "in_the_ledger": [
+      {
+        "a4_event_is_ancestor": true,
+        "a4_id_sorts_before": true,
+        "chain_length": 5,
+        "id": "20261121T054318869974Z-run-cef59225b2",
+        "label": "m1-a1-probe",
+        "passed": true
+      },
+      {
+        "a4_event_is_ancestor": true,
+        "a4_id_sorts_before": true,
+        "chain_length": 6,
+        "id": "20261121T054450163142Z-run-b5fbb652f9",
+        "label": "m1-a8-probe",
+        "passed": true
+      }
+    ],
+    "in_time": [
+      {
+        "gap_seconds": 4890.331821,
+        "id": "20261121T054318869974Z-run-cef59225b2",
+        "label": "m1-a1-probe",
+        "passed": true,
+        "start_utc": "2026-11-21T05:42:38.043974Z"
+      },
+      {
+        "gap_seconds": 4952.475989,
+        "id": "20261121T054450163142Z-run-b5fbb652f9",
+        "label": "m1-a8-probe",
+        "passed": true,
+        "start_utc": "2026-11-21T05:43:40.188142Z"
+      }
+    ],
+    "label": "m1-a4-probe",
+    "precedes_every_a1_and_a8_event": true
+  },
+  "check_id": "T-DEP-02",
+  "conditions": [
+    {
+      "description": "The run event of the passing A-4 record is an ancestor of every A-1 and A-8 run event in the ledger, by the chain of previous links, and its id sorts before theirs.",
+      "name": "a4-event-precedes-a1-and-a8-in-the-ledger",
+      "observed": {
+        "a1_and_a8_events": [
+          {
+            "a4_event_is_ancestor": true,
+            "a4_id_sorts_before": true,
+            "chain_length": 1,
+            "id": "20261121T054318869974Z-run-cef59225b2",
+            "label": "m1-a1-probe",
+            "passed": true
+          },
+          {
+            "a4_event_is_ancestor": true,
+            "a4_id_sorts_before": true,
+            "chain_length": 2,
+            "id": "20261121T054450163142Z-run-b5fbb652f9",
+            "label": "m1-a8-probe",
+            "passed": true
+          }
+        ],
+        "a4_event": "20261121T054208522021Z-run-45a6d3e464"
+      },
+      "passed": true
+    },
+    {
+      "description": "The A-4 run ended (its recorded_at_utc) strictly before every A-1 and A-8 run started (their recorded_at_utc minus duration_seconds).",
+      "name": "a4-run-ended-before-a1-and-a8-started",
+      "observed": {
+        "a1_and_a8_events": [
+          {
+            "gap_seconds": 29.521953,
+            "id": "20261121T054318869974Z-run-cef59225b2",
+            "label": "m1-a1-probe",
+            "passed": true,
+            "start_utc": "2026-11-21T05:42:38.043974Z"
+          },
+          {
+            "gap_seconds": 91.666121,
+            "id": "20261121T054450163142Z-run-b5fbb652f9",
+            "label": "m1-a8-probe",
+            "passed": true,
+            "start_utc": "2026-11-21T05:43:40.188142Z"
+          }
+        ],
+        "a4_end_utc": "2026-11-21T05:42:08.522021Z",
+        "a4_event": "20261121T054208522021Z-run-45a6d3e464"
+      },
+      "passed": true
+    },
+    {
+      "description": "The A-1 and A-8 records name exactly the two service names of the A-4 record, and the service descriptions of each record name exactly its services.",
+      "name": "same-two-services",
+      "observed": {
+        "a4_services": [
+          "csci599-a4-spike-desk",
+          "csci599-a4-spike-gate"
+        ],
+        "records": [
+          {
+            "description_names": {
+              "service_descriptions": [
+                "csci599-a4-spike-desk",
+                "csci599-a4-spike-gate"
+              ]
+            },
+            "descriptions_match_services": true,
+            "passed": true,
+            "record": "a4",
+            "same_set_as_a4": true,
+            "services": [
+              "csci599-a4-spike-desk",
+              "csci599-a4-spike-gate"
+            ],
+            "two_distinct_names": true
+          },
+          {
+            "description_names": {
+              "service_descriptions": [
+                "csci599-a4-spike-desk",
+                "csci599-a4-spike-gate"
+              ],
+              "service_descriptions_after": [
+                "csci599-a4-spike-desk",
+                "csci599-a4-spike-gate"
+              ]
+            },
+            "descriptions_match_services": true,
+            "passed": true,
+            "record": "a1",
+            "same_set_as_a4": true,
+            "services": [
+              "csci599-a4-spike-desk",
+              "csci599-a4-spike-gate"
+            ],
+            "two_distinct_names": true
+          },
+          {
+            "description_names": {
+              "service_descriptions": [
+                "csci599-a4-spike-desk",
+                "csci599-a4-spike-gate"
+              ]
+            },
+            "descriptions_match_services": true,
+            "passed": true,
+            "record": "a8",
+            "same_set_as_a4": true,
+            "services": [
+              "csci599-a4-spike-desk",
+              "csci599-a4-spike-gate"
+            ],
+            "two_distinct_names": true
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "description": "Every captured service description of the A-4, A-1 (before and after its forced revision) and A-8 records, and of the first A-4 record when given, has cpu_throttling \"true\": CPU allocated only during requests, with no always-on CPU setting.",
+      "name": "cpu-only-during-requests",
+      "observed": {
+        "descriptions": [
+          {
+            "cpu_throttling": "true",
+            "latest_ready_revision": "csci599-a4-spike-desk-00002-jr5",
+            "list": "service_descriptions",
+            "min_scale": null,
+            "passed": true,
+            "record": "a4",
+            "service": "csci599-a4-spike-desk"
+          },
+          {
+            "cpu_throttling": "true",
+            "latest_ready_revision": "csci599-a4-spike-gate-00002-z5x",
+            "list": "service_descriptions",
+            "min_scale": null,
+            "passed": true,
+            "record": "a4",
+            "service": "csci599-a4-spike-gate"
+          },
+          {
+            "cpu_throttling": "true",
+            "latest_ready_revision": "csci599-a4-spike-desk-00002-jr5",
+            "list": "service_descriptions",
+            "min_scale": null,
+            "passed": true,
+            "record": "a1",
+            "service": "csci599-a4-spike-desk"
+          },
+          {
+            "cpu_throttling": "true",
+            "latest_ready_revision": "csci599-a4-spike-gate-00002-z5x",
+            "list": "service_descriptions",
+            "min_scale": null,
+            "passed": true,
+            "record": "a1",
+            "service": "csci599-a4-spike-gate"
+          },
+          {
+            "cpu_throttling": "true",
+            "latest_ready_revision": "csci599-a4-spike-desk-00002-jr5",
+            "list": "service_descriptions_after",
+            "min_scale": null,
+            "passed": true,
+            "record": "a1",
+            "service": "csci599-a4-spike-desk"
+          },
+          {
+            "cpu_throttling": "true",
+            "latest_ready_revision": "csci599-a4-spike-gate-00003-hrq",
+            "list": "service_descriptions_after",
+            "min_scale": null,
+            "passed": true,
+            "record": "a1",
+            "service": "csci599-a4-spike-gate"
+          },
+          {
+            "cpu_throttling": "true",
+            "latest_ready_revision": "csci599-a4-spike-desk-00002-jr5",
+            "list": "service_descriptions",
+            "min_scale": null,
+            "passed": true,
+            "record": "a8",
+            "service": "csci599-a4-spike-desk"
+          },
+          {
+            "cpu_throttling": "true",
+            "latest_ready_revision": "csci599-a4-spike-gate-00003-hrq",
+            "list": "service_descriptions",
+            "min_scale": null,
+            "passed": true,
+            "record": "a8",
+            "service": "csci599-a4-spike-gate"
+          },
+          {
+            "cpu_throttling": "true",
+            "latest_ready_revision": "csci599-a4-spike-desk-00001-s9c",
+            "list": "service_descriptions",
+            "min_scale": null,
+            "passed": true,
+            "record": "a4-first",
+            "service": "csci599-a4-spike-desk"
+          },
+          {
+            "cpu_throttling": "true",
+            "latest_ready_revision": "csci599-a4-spike-gate-00001-f8m",
+            "list": "service_descriptions",
+            "min_scale": null,
+            "passed": true,
+            "record": "a4-first",
+            "service": "csci599-a4-spike-gate"
+          }
+        ],
+        "missing_lists": [],
+        "required_cpu_throttling": "true"
+      },
+      "passed": true
+    }
+  ],
+  "inputs": {
+    "events": {
+      "directory": "planning/events",
+      "files": [
+        {
+          "path": "planning/events/20261119T120025255100Z-prompt-43c6808412.json",
+          "sha256": "8e9f96752b01387161025882fa0e0bd6e560f480673a6130071fc671efc51213"
+        },
+        {
+          "path": "planning/events/20261119T120025358866Z-decision-6da201f15e.json",
+          "sha256": "ff25c578199b8c875ca647f7b90c6ae8614d7fb14756a711d0b4303d502023e7"
+        },
+        {
+          "path": "planning/events/20261119T120025453520Z-decision-a52c99bdf2.json",
+          "sha256": "e0ab1291cf58fff9355bd90e1c265421b79476d50d4ef860514ea2e868eca605"
+        },
+        {
+          "path": "planning/events/20261119T120025550278Z-decision-43551cfa74.json",
+          "sha256": "7bb51a3302c95f8c4434f24fd01f181bb618c92a686337f986ea258afa761301"
+        },
+        {
+          "path": "planning/events/20261119T120025648512Z-decision-3829f4097b.json",
+          "sha256": "d2577d68d94eb89f999532a66b29dcfe5bb049b81e6508dd0449835590990231"
+        },
+        {
+          "path": "planning/events/20261119T120025754700Z-decision-7bb673109a.json",
+          "sha256": "bde03f9011a77efb91159d79f55fcc45cdc89f08c68dd281e5f272286636731a"
+        },
+        {
+          "path": "planning/events/20261119T120025860133Z-decision-b198bff62c.json",
+          "sha256": "deef0508f02f23297cea8aff1a52e99c370645bbe99700f7b8289cc2e9ed19d2"
+        },
+        {
+          "path": "planning/events/20261119T120025986015Z-decision-3b39c2b478.json",
+          "sha256": "23d5c814f302ea978145f894823e0772d6513c2c7c319ef05f1b954d68021b43"
+        },
+        {
+          "path": "planning/events/20261119T120026102249Z-decision-96f630917f.json",
+          "sha256": "3abddbf9c01d066ec68ddbc3f5747e047ef2424ba7b5a516bcf5a5f1851b5a10"
+        },
+        {
+          "path": "planning/events/20261119T120026207164Z-decision-d6308d2704.json",
+          "sha256": "da60d80f27e228184015750a4b57dd2e98d195f1288dc1ca6565a5f9be06d2c5"
+        },
+        {
+          "path": "planning/events/20261119T120026320888Z-decision-045c990ed2.json",
+          "sha256": "8a16bef0195f366d85deef34f9ae05683f14ece5e5e83ff6426cabb3b5584572"
+        },
+        {
+          "path": "planning/events/20261119T120026431845Z-decision-3d93b95132.json",
+          "sha256": "83dfb5a7fbd8bb49e888f91eeb9208df76f888826aa7490a4d186264835ec04c"
+        },
+        {
+          "path": "planning/events/20261119T120026534764Z-decision-a4216c3f41.json",
+          "sha256": "d18feafec146a4f6fd4ce33fa6dafc6b7f568a513e99b6f966f3ad5d099c347f"
+        },
+        {
+          "path": "planning/events/20261119T120026665899Z-decision-d6903f4b84.json",
+          "sha256": "626288ab8e4793f9ded5b7ef01c23e1399aeb4287fd8ab06af50590da44c439e"
+        },
+        {
+          "path": "planning/events/20261119T120026774349Z-decision-606757657f.json",
+          "sha256": "e66851866b8f7a36907020c2bb712b4f39014a480f68dda1d3cb1efc9d3b3fd1"
+        },
+        {
+          "path": "planning/events/20261119T120026872739Z-change-8087c89c81.json",
+          "sha256": "808414736c6dfd4a34b90249cdc52d1b3111a788b27347ef44d6f7f3b384ca1a"
+        },
+        {
+          "path": "planning/events/20261119T120026963111Z-change-51e8c37f2e.json",
+          "sha256": "6c8ff5acfaa0bb78a0667b725c595267bef2c44a66ab443eb42745102f8484c0"
+        },
+        {
+          "path": "planning/events/20261119T120027059364Z-change-9dc21ec770.json",
+          "sha256": "40e4d2fb26ec049b1eb67172c510f1cf259c232ec7f8b489cbcf1712acdba96c"
+        },
+        {
+          "path": "planning/events/20261119T120027157322Z-change-eb3a60ae6e.json",
+          "sha256": "881f0ed782e9b253cb260f47b723b4cc11b264dd92badee215c1f1a75cf64785"
+        },
+        {
+          "path": "planning/events/20261119T120027267283Z-change-4dd365e5bd.json",
+          "sha256": "a87c1843b8104c13f9128fd3d82e01125e6d1be405a7d6e466e3f23e21d5877a"
+        },
+        {
+          "path": "planning/events/20261119T120027383129Z-change-09440b2f1d.json",
+          "sha256": "4469656194bf6256bd542ca55e088b63e6089d08e7e9c5f42460609defba48d4"
+        },
+        {
+          "path": "planning/events/20261119T120027493648Z-change-70004cd032.json",
+          "sha256": "fc737d0014d10073f5bfc51c63a9b5762bd2b6385a6bd7cf9f437247140672f1"
+        },
+        {
+          "path": "planning/events/20261119T120039197647Z-run-d34fc56595.json",
+          "sha256": "49edfcf60e1a6e051ab8af24dd8cb584bd3188611abfd3d847e288dd10b02331"
+        },
+        {
+          "path": "planning/events/20261119T120039400711Z-run-d6bb0b6d0f.json",
+          "sha256": "d42a62d0ce4f0e2bc8b234382eaf6a3919463d64a68a2aa55e7d173ac31bc6e5"
+        },
+        {
+          "path": "planning/events/20261119T120039496405Z-run-38212776aa.json",
+          "sha256": "8a34984bfaa59dc653e365d1b92e49d8ab0388c70f59771e3cb35bc786d9b30f"
+        },
+        {
+          "path": "planning/events/20261119T120039758947Z-run-8a8399c894.json",
+          "sha256": "9a02f3cd9c89f8ceaafdaa8db3de49ebe299934d98174eb559e9c6716c8ee0b2"
+        },
+        {
+          "path": "planning/events/20261119T120039833350Z-milestone-f45193c5cc.json",
+          "sha256": "a0a0bec3527cf42126f30f204a0fdb4304b8365fcfb8053cfed6c61c178b4c5a"
+        },
+        {
+          "path": "planning/events/20261119T120040069372Z-check-548f54a694.json",
+          "sha256": "6998e0fe22aa5273eab79e575346a8d88714385d066d611c76898c3c9122c78d"
+        },
+        {
+          "path": "planning/events/20261119T170810125279Z-prompt-a82ae2fc5e.json",
+          "sha256": "3088417ba68b1d8078c8b4a52b61149637fe2bc86a542c2eaa8b2ff97987a1cd"
+        },
+        {
+          "path": "planning/events/20261119T170810263291Z-decision-c4c1c7295c.json",
+          "sha256": "0be4cae4dfa376c365e9c41deefca00bc6d4fe51fd9e184908ca4635f8828963"
+        },
+        {
+          "path": "planning/events/20261119T170810386442Z-decision-cafe60365c.json",
+          "sha256": "934d5d71fbe0c858619ab6127befa6c4c5436179bd509835ab58919409324c05"
+        },
+        {
+          "path": "planning/events/20261119T172507339480Z-run-5377ab8f32.json",
+          "sha256": "8d1ec3bea134e35d34cdf5f7e19849580d0cc14ab67fe43b8720ca9ef1167549"
+        },
+        {
+          "path": "planning/events/20261119T172507552541Z-run-fd562c26a1.json",
+          "sha256": "dc661191054b5892f4fe85a680172db2ac459fcab96589649aec41af6757f67c"
+        },
+        {
+          "path": "planning/events/20261119T172507663447Z-run-1f8a0d38dd.json",
+          "sha256": "e0d5c289069b8121d2cf1443b2a96cffa7918bf89bc53545d32b21b539fb099a"
+        },
+        {
+          "path": "planning/events/20261119T172508041555Z-run-e6e4677762.json",
+          "sha256": "cd02aaf3231c551101d3775139056b5cf99a8959344a09c16c81ef164c6da1e1"
+        },
+        {
+          "path": "planning/events/20261119T172508144730Z-change-db976e5e70.json",
+          "sha256": "1bb9d8d1219466825d489ae553a9ba1c0a9e9e24493fa68baf5c1b052c2162e2"
+        },
+        {
+          "path": "planning/events/20261119T180308427838Z-prompt-22d965e27a.json",
+          "sha256": "aacbaa8f67a07623c7c5bf2a466800c689c851d3d12d9b9b2bc362a632e23bc0"
+        },
+        {
+          "path": "planning/events/20261119T180346700519Z-change-959edc4f91.json",
+          "sha256": "e5c4c4c53cb0ed67b51b59ed2b3445cdf58f6ec02c8147df7195a4474bce3f87"
+        },
+        {
+          "path": "planning/events/20261119T205546041730Z-decision-59b56c8ef4.json",
+          "sha256": "da052d4e4e975de896fc438e993f24678f0a25006c3ea7bba4ed84e92d71ba75"
+        },
+        {
+          "path": "planning/events/20261119T205546133349Z-change-a0bd18b115.json",
+          "sha256": "36fb3376f5d5dab096a77dffe09c6a93f04fe30725cf0c5ed7cf9b7884346820"
+        },
+        {
+          "path": "planning/events/20261119T205546234341Z-change-da56e64cff.json",
+          "sha256": "4c29abcd73514821faf4bdd62788e88d446c03a9243be7de459884e0030b43f5"
+        },
+        {
+          "path": "planning/events/20261119T205546319342Z-change-d9403aed09.json",
+          "sha256": "73eb43f5eabdf6ab55323e28c152d6ac1ab644d9906f5fd9e7543be5ce17784b"
+        },
+        {
+          "path": "planning/events/20261119T205546404978Z-change-31bfc1b076.json",
+          "sha256": "39d707a3196fffda8570e63fa1cccc57b6cf0d83159e16d51888c6fa90df974e"
+        },
+        {
+          "path": "planning/events/20261119T205559264360Z-run-ecf3d7903f.json",
+          "sha256": "128d6df3e71d20468dee2eccadc2b99b272898b1217005c5fcd36aa7282bdce2"
+        },
+        {
+          "path": "planning/events/20261119T205559553503Z-run-575d2cf8b1.json",
+          "sha256": "20d333325be2667ae790419486a9f80e83c6d5b4768c10956603c925c30c4de1"
+        },
+        {
+          "path": "planning/events/20261119T205559649924Z-run-230dc4294e.json",
+          "sha256": "500456539f5fc584dd8c3f1ae01bc35970683015f33e80267971cabc94cb7670"
+        },
+        {
+          "path": "planning/events/20261119T205600200168Z-run-a4b8656a0e.json",
+          "sha256": "5b2e90272d77925e4d0bea93a3612122fc6e32b25e1c1c46d2a776b676042e37"
+        },
+        {
+          "path": "planning/events/20261119T205600323606Z-run-f2587bc136.json",
+          "sha256": "e2cb58812b185d29eba5f0325ed5595d59d6c113dcab1a4453fd4b6338baf5f8"
+        },
+        {
+          "path": "planning/events/20261119T205600664378Z-check-95f001b171.json",
+          "sha256": "8c40febbcda88db8b024bbaa102169ca86ecfe25d62ab585da3355ed008563b2"
+        },
+        {
+          "path": "planning/events/20261120T000115596961Z-prompt-7aecf8a2e6.json",
+          "sha256": "df7e5b6faa63569c434361140975b725724fb7b8dac7d072ba59455e796cc50d"
+        },
+        {
+          "path": "planning/events/20261120T000115703302Z-decision-5e91ee6899.json",
+          "sha256": "87162ea6fce36c614cf5e6f161bc87b5696825b8fa9c62df3b0c467b3be3a3f2"
+        },
+        {
+          "path": "planning/events/20261120T000804113015Z-prompt-e93f528180.json",
+          "sha256": "38c1d6b938919d2a9fcc73fabc64455a1d92c6e4e0011c4efff90613bda47c7f"
+        },
+        {
+          "path": "planning/events/20261120T000804215088Z-decision-651512d941.json",
+          "sha256": "673d339cab0cffc2dbef7dc3921b0e33463916c95d7b930c1a17ffa23086870d"
+        },
+        {
+          "path": "planning/events/20261120T001054953391Z-change-d2cc74c501.json",
+          "sha256": "fb687d0a7ec668c4d3110a36a70a259d79bab298e6ef12842ce0965d8d10d3cb"
+        },
+        {
+          "path": "planning/events/20261120T001306357704Z-run-c2fcedbdfc.json",
+          "sha256": "770a0b50c906da47503362756f45f622fb300098d229617f50050bcf38ff12a7"
+        },
+        {
+          "path": "planning/events/20261120T001306599820Z-run-1599dbb620.json",
+          "sha256": "0eb1ebe779b0054a04b7182d5d70042949d4f884b66376e4930187f8fa17071b"
+        },
+        {
+          "path": "planning/events/20261120T001306709704Z-change-77f6c3847d.json",
+          "sha256": "4499adef9e9cb7b65e8bc496c6895925890f21bdbc3f5e51f5b7342e82a8a0d0"
+        },
+        {
+          "path": "planning/events/20261120T003214248068Z-change-51764d40b3.json",
+          "sha256": "0a410895f795e2af957b9a38b208fd4b701b0b172111a55cacc91c7d52d1b261"
+        },
+        {
+          "path": "planning/events/20261120T003225254737Z-milestone-aeec9c1205.json",
+          "sha256": "0aee2b7763d3492979d6c63e89382a9f3bfb628985b2130c22e16fdc67d1975a"
+        },
+        {
+          "path": "planning/events/20261120T010308263500Z-prompt-55adedf19b.json",
+          "sha256": "1144d4da7b5947715586b2875272500785f8aad3e10d01f70be9ade3225fc7ac"
+        },
+        {
+          "path": "planning/events/20261120T010308373697Z-decision-8b26c20ba8.json",
+          "sha256": "4ae635419b6f7c084529511518978e5e20bea150dcdb0961410438483e1b9c71"
+        },
+        {
+          "path": "planning/events/20261120T010308487468Z-decision-042881ecfe.json",
+          "sha256": "8f19f407ec056367e79a4551dcc51708616425850af57b014e59553b3ca65013"
+        },
+        {
+          "path": "planning/events/20261120T010635887070Z-run-939cd02378.json",
+          "sha256": "d5fb38be4b20a5c1938149478eb74407720828b1181a99401780a49025e1c961"
+        },
+        {
+          "path": "planning/events/20261120T010636082552Z-run-a53f6c5b30.json",
+          "sha256": "c1f367c2708ca8927dcb0a9d9b68e676bd5cddc0324088b912819b7fc08e2042"
+        },
+        {
+          "path": "planning/events/20261120T010636163953Z-change-cb9bb23dc6.json",
+          "sha256": "3f563ff51d3cf8c96b4d3a96d7ac080e77b20e58fc68f7e008d879d45000069c"
+        },
+        {
+          "path": "planning/events/20261120T010636305091Z-milestone-bc95478c51.json",
+          "sha256": "74486b1ac7f241ee9fff9db9041da6f64d54bc9e6db6e62f7601cec38916b3c9"
+        },
+        {
+          "path": "planning/events/20261120T010929955291Z-prompt-6510de42e6.json",
+          "sha256": "67a26393247bd5da010344715a56cc22f73a18000f58665369cb374846f062c5"
+        },
+        {
+          "path": "planning/events/20261120T011045294229Z-change-183249806b.json",
+          "sha256": "1de69c71239ea8767365255b1bdeb0a02bc4edb773798c8dc15e4e5d8d4f28c8"
+        },
+        {
+          "path": "planning/events/20261120T011056420945Z-milestone-bd5f1d3b46.json",
+          "sha256": "7414d7e945506b5de1554bf3982e7cefdbf1b18d31fa5ba12ae734e811168996"
+        },
+        {
+          "path": "planning/events/20261120T011712156822Z-prompt-8887c0a6e1.json",
+          "sha256": "78de1c8a223689eeba32fe1ee4bd47917420229c63c485599ea567134bda624b"
+        },
+        {
+          "path": "planning/events/20261120T011909601521Z-change-3e0d7f93e1.json",
+          "sha256": "a70dff87009a968592949422f2e0e09b772cb47a6c138f14335f36f74a88f07b"
+        },
+        {
+          "path": "planning/events/20261120T011910011362Z-check-f4df3e0f42.json",
+          "sha256": "16d4013da8953ef20ae6412cb03872475e5373f5ceee60eb2d0a2cdf7571daa3"
+        },
+        {
+          "path": "planning/events/20261120T012432850072Z-change-fd22c3db44.json",
+          "sha256": "d9406b892832e017f5e08a1dc7e50b3e7cbd4abfd651eaeb03e34e0ab11e928c"
+        },
+        {
+          "path": "planning/events/20261120T050500794447Z-prompt-c97c84b9d2.json",
+          "sha256": "5a289cc5706d1c974164a50f3f6cb91b22432938376920a49d22973d995050fe"
+        },
+        {
+          "path": "planning/events/20261120T050500922386Z-decision-39aa55c56e.json",
+          "sha256": "64a305e8793cb5ffc8792afe6a0c9fd5fc5f3258fed8362b9bf7cf9d0b1456eb"
+        },
+        {
+          "path": "planning/events/20261120T060358371734Z-change-33cb0f6442.json",
+          "sha256": "8a5b36db1c8d6c31e64c5926fb7c0579c0c6b6b7653a77da40600c07c4eda92c"
+        },
+        {
+          "path": "planning/events/20261120T061401533926Z-note-6435bfd11c.json",
+          "sha256": "ba559f54f37af0f0706198192eb1b0c8318d408b17e97dff5ad733725ac7d953"
+        },
+        {
+          "path": "planning/events/20261120T062031174885Z-prompt-0b548230f1.json",
+          "sha256": "a7763a4d043c9d9d5bbd4756c6a8b458d5ff7da234e235176b528be991d7330c"
+        },
+        {
+          "path": "planning/events/20261120T062031305194Z-milestone-ae1ef5819a.json",
+          "sha256": "bc03df51de569054009982a0dea1a724e410fbda6dde899a970d41662c5db1df"
+        },
+        {
+          "path": "planning/events/20261120T062549442700Z-note-f767b966c6.json",
+          "sha256": "e9ffce99585417e5bc7db20d5553f366a0efb538dff9f70832bb4c23783a084e"
+        },
+        {
+          "path": "planning/events/20261120T063413633759Z-prompt-e0c80c877b.json",
+          "sha256": "fd0150667b66b0b0a0467f28a39c04f528f903a85a469ff283a0bd79c447e1b8"
+        },
+        {
+          "path": "planning/events/20261120T063435529727Z-decision-315a5c504d.json",
+          "sha256": "dd7eee827ab4b66f8e2123a30dacba2bd22c6fa0230f9f54d9082d2fae961ed3"
+        },
+        {
+          "path": "planning/events/20261120T063805409701Z-prompt-8d54d13fd9.json",
+          "sha256": "5e4361869549764507789e81e5218106cdf9856272df83f11d03347619825254"
+        },
+        {
+          "path": "planning/events/20261120T063805500801Z-decision-ba17755365.json",
+          "sha256": "80bef61493daaf388bd8306dcf1353cd58576a145f760acbf5fff23a91a2557d"
+        },
+        {
+          "path": "planning/events/20261120T081121435890Z-prompt-71d8fc7a3a.json",
+          "sha256": "93f68f0ae3fbd196bdc5d8bd713098327c2860227d88f077753946a3009289cf"
+        },
+        {
+          "path": "planning/events/20261120T081121586601Z-withdrawal-3b817ceed3.json",
+          "sha256": "b621d5923d5dcd55cc6e706e423da3d848a273b96b5d6ee99dc6bd662f6d3e31"
+        },
+        {
+          "path": "planning/events/20261120T081134957660Z-decision-b0c33088ac.json",
+          "sha256": "0ef448791a13ac75a37ffe2b8a9ccb76f5842444cc5fca90550eb6e64f370570"
+        },
+        {
+          "path": "planning/events/20261120T081353699519Z-decision-63f7487d8f.json",
+          "sha256": "807176285fdf9d3f3d5cb36246883fde1e86ca148dc1fc66eb76f0bf9b52e9a6"
+        },
+        {
+          "path": "planning/events/20261120T081353833561Z-decision-f15c3ecb9e.json",
+          "sha256": "8e8b95f9278ecb83b45a786115a1e6754e80f297ae4049f97cf72dddecabd495"
+        },
+        {
+          "path": "planning/events/20261120T081353933190Z-decision-74bc9be199.json",
+          "sha256": "171adcda715ce0246c261b73093b76819510527781662cdcd690eca136f6f201"
+        },
+        {
+          "path": "planning/events/20261120T081354033511Z-decision-bf6a09c65d.json",
+          "sha256": "691238b6edf42b7eadbb0b2c5538d4eafd9575257053ca87fb37dc64068634cb"
+        },
+        {
+          "path": "planning/events/20261120T081725160059Z-note-1d6fa2061b.json",
+          "sha256": "270cb9b2441fbc8ad2924fa9adf5150b5e50dc114fc5d1182b168b37343ce018"
+        },
+        {
+          "path": "planning/events/20261120T081725264410Z-note-af7357bcde.json",
+          "sha256": "257bfe38c79f602c0accee3a7cf9974a1931d52ebff34e648737337817caef3a"
+        },
+        {
+          "path": "planning/events/20261120T081725370221Z-note-b54e6375fa.json",
+          "sha256": "8b1a8368b502a2dd69b1b05e09b5efc7a6d9a24ed6ec31947958ce0cec8841d2"
+        },
+        {
+          "path": "planning/events/20261120T081725467391Z-note-b0c7b87e37.json",
+          "sha256": "151da39a1b8b783c93308a8b74eb02c27e0aad7bade51ae642dcf390dbac913b"
+        },
+        {
+          "path": "planning/events/20261120T081725564807Z-note-e1a570630b.json",
+          "sha256": "8f1e2f92653c4c387220dc1fb18af018103031a591ec3e6b8cd8299698cac0b8"
+        },
+        {
+          "path": "planning/events/20261120T082147505319Z-prompt-c7aa13be5e.json",
+          "sha256": "307a8433cf646e0f11e4e315cd9bcdba0cac1e69c6b08f0112a815b51132cb14"
+        },
+        {
+          "path": "planning/events/20261120T082204779606Z-decision-cff0a3e49e.json",
+          "sha256": "7859a44dfd80afc7514fc45c547b704b945b056c2dc0fe771d365a84e8b8fbb3"
+        },
+        {
+          "path": "planning/events/20261120T084901677313Z-prompt-241c4d6e1c.json",
+          "sha256": "ed9733509f610f01ae8fd5b5627452a9f36038379a054708d5fd5b0d75f661e5"
+        },
+        {
+          "path": "planning/events/20261120T092430950376Z-note-b8784ddd5f.json",
+          "sha256": "3bd977cb4c33dec3a4221dbca207442987a9dc319247e8938a0c76b2d1b4939f"
+        },
+        {
+          "path": "planning/events/20261120T092431048793Z-note-68f2a04570.json",
+          "sha256": "31efe8feb4446b0083a0eea4578df7736a7b113ee6d9376d13f7ae73ee6cfd74"
+        },
+        {
+          "path": "planning/events/20261120T092431141766Z-change-c6e12e926d.json",
+          "sha256": "dfdc2fce89ce7b1fc165acace66fb7a02f8aa1452b6a2d5f885828035b6ac84b"
+        },
+        {
+          "path": "planning/events/20261120T092717435600Z-note-28577528df.json",
+          "sha256": "1b35255ba0f96efa4dc3fbb70be040486525c2efcdbb2c4451cec23c388472c4"
+        },
+        {
+          "path": "planning/events/20261120T131827355152Z-note-0272d6c9d4.json",
+          "sha256": "9df2a98b874b34570e033ff02cfbec89a165d0582a309759322c56c6667c6907"
+        },
+        {
+          "path": "planning/events/20261120T131827451324Z-decision-c095dea086.json",
+          "sha256": "92cdc2ccd60d12ae80e2294a9d719f42cbc2f97abc6dede0b77d7db83f518ae6"
+        },
+        {
+          "path": "planning/events/20261120T135411150725Z-note-1c18f9a4a1.json",
+          "sha256": "09bfe8d32f152a403dbc52e3b7e91d725c7b7a317482e64d9be7be0163d5e77d"
+        },
+        {
+          "path": "planning/events/20261120T135455236761Z-run-44e0c3d3e6.json",
+          "sha256": "bbe4ff39818c1a7ed83e80e86f66881d27f4405ebedb272ddf2cb166deb3497d"
+        },
+        {
+          "path": "planning/events/20261120T135455404938Z-run-8c20feb80f.json",
+          "sha256": "42f5c6fa516dcdd363a7081e5d06ae8b719d29c0aa8864aa45a985348a82fc32"
+        },
+        {
+          "path": "planning/events/20261120T135456016476Z-run-6d75c14d3d.json",
+          "sha256": "dfa2c15941a34fdf923a43e7469ad51379e4f88a84f1fe658c6c53c532815d29"
+        },
+        {
+          "path": "planning/events/20261120T135528633907Z-run-c1d9f8e4ae.json",
+          "sha256": "b2949b76bab1abd629efaab69db386502d276888ebbc7024a3ffc1dbd313e38e"
+        },
+        {
+          "path": "planning/events/20261120T135528802362Z-run-5e02647a95.json",
+          "sha256": "9db060c2418eb7a88c23f16570784971eb060e0e41d219ddcac692ae160a2f33"
+        },
+        {
+          "path": "planning/events/20261120T135529449594Z-run-da508ebac2.json",
+          "sha256": "665ca816781290771f34316d31e8379dd574d276dea34b41412f3ef3c061fcf7"
+        },
+        {
+          "path": "planning/events/20261120T135546944653Z-change-7db41fb7a8.json",
+          "sha256": "c22d297d6ec21a2295eb62aa01f37a7f4a345fef9e81fee8d9e48b9b1743f559"
+        },
+        {
+          "path": "planning/events/20261120T135557298805Z-milestone-f51ea1249e.json",
+          "sha256": "c1c30e2a4d9f6bc8a4c53a9233c17e0a6b4522a03fffef3996c6d5493c6e84a1"
+        },
+        {
+          "path": "planning/events/20261120T210223370309Z-prompt-12f417e44a.json",
+          "sha256": "6ba75dbebd58cce691e5a9064e3ee3d9ba379361dd17b87c3845093c9eae0eaa"
+        },
+        {
+          "path": "planning/events/20261120T210259897749Z-note-62a7c95088.json",
+          "sha256": "4195fca370e992be4bce7608d710ae9388ee454bd4570176563c0b85a5355dff"
+        },
+        {
+          "path": "planning/events/20261120T210821394257Z-prompt-f8db066a73.json",
+          "sha256": "37da644eb8cdf7465de2c54d210ef02510764ed6f773b4a54c0ce3ffeb84886f"
+        },
+        {
+          "path": "planning/events/20261120T210907278503Z-note-1ff2e0c325.json",
+          "sha256": "fb126c5ea055cc94d5cfd3006866e98aedeac86c4436bcb61ec1a498f77300ad"
+        },
+        {
+          "path": "planning/events/20261120T220842820897Z-prompt-ae2fed212f.json",
+          "sha256": "96f59132515678e2e0ad764420019727abdfb9ad0c4121b7fda10ed1e3587a67"
+        },
+        {
+          "path": "planning/events/20261120T220842929694Z-milestone-bc6ed99e03.json",
+          "sha256": "7408d4a6406ad67bc383c2f1560ff7916181defdd34dbcb40944b450c77513ad"
+        },
+        {
+          "path": "planning/events/20261120T221831339447Z-decision-40c7e429b3.json",
+          "sha256": "8a1c09399ad993e54806691a2fbbab76e9b07358cdfdc6509b7db17a652300b9"
+        },
+        {
+          "path": "planning/events/20261120T223447569341Z-prompt-ba166afa27.json",
+          "sha256": "c48ae315f5e7cb8c80a8c31dec66676dc00975eaa1a6726251cc77325841290a"
+        },
+        {
+          "path": "planning/events/20261120T224312580931Z-prompt-21c9ffdcbc.json",
+          "sha256": "89167df11fb06496062a76ea1ba9ec835955d5560df3895573edb050be9dea30"
+        },
+        {
+          "path": "planning/events/20261120T224351023785Z-note-f08439d47e.json",
+          "sha256": "8ac0d30260e6b0c78e0358f8225f2280d6909dde7fa54dbccfd8160ea9da699b"
+        },
+        {
+          "path": "planning/events/20261120T230752537065Z-prompt-4161fae14a.json",
+          "sha256": "e56020488f44f83004b2f3c99c3ea5e1b62d94af7f9e814a7f5b22b52ea5d041"
+        },
+        {
+          "path": "planning/events/20261121T004203406092Z-decision-9d2ae77cfe.json",
+          "sha256": "a4d7f76bbb6815de38162974ea19b91ef1cadeca059d8bdc0b0f5889c0db91e6"
+        },
+        {
+          "path": "planning/events/20261121T004203510960Z-decision-e2d26624e1.json",
+          "sha256": "fde3c170643bcc2feb38682e15f1a2c57e53f04903aa1c258cc322555933c22c"
+        },
+        {
+          "path": "planning/events/20261121T004203612517Z-change-f076757f7e.json",
+          "sha256": "12edfe79ccd83a06942d96912fb5bef512c40e6e8899781ebd034a94b1382487"
+        },
+        {
+          "path": "planning/events/20261121T012329992970Z-prompt-c7671c454f.json",
+          "sha256": "7cfa30e150922d132b9d243ab0d0a35ee166a59d178bb2875616e98b984d8241"
+        },
+        {
+          "path": "planning/events/20261121T012647545623Z-prompt-366d9e5685.json",
+          "sha256": "213ac821c903ae6c9051515e41a73aed6b852a8a8134f04e30648a3aecc29e83"
+        },
+        {
+          "path": "planning/events/20261121T015011686494Z-withdrawal-c1eb630fc2.json",
+          "sha256": "30fdfdc28d67e7f0baaac39eacf12cd27a789481b0ef83f02c74717f2b8ddfbe"
+        },
+        {
+          "path": "planning/events/20261121T015025368878Z-note-b7fe9c08e0.json",
+          "sha256": "ccd7a9e381f17628ebcfe497c63e6a4bb3e83a6883fbb1b2bff4444609d52c30"
+        },
+        {
+          "path": "planning/events/20261121T015150491780Z-note-cdf1690737.json",
+          "sha256": "836d6a3ad3cb194d2f9fab70fe13c15c3e48581e8e9a1d3270ace82f11e12823"
+        },
+        {
+          "path": "planning/events/20261121T031333294708Z-prompt-1ca4ae17e1.json",
+          "sha256": "a1f64eaca29131a926d1dc8dfef2a15afe898fa4c1f0ed87aef0ddd0fde22121"
+        },
+        {
+          "path": "planning/events/20261121T031449952444Z-decision-58e8bed8ab.json",
+          "sha256": "92d9401be30b99f61f55f15a1b4258ac3a14396372a6b942c18c431f9f522433"
+        },
+        {
+          "path": "planning/events/20261121T031450078057Z-decision-9e9e976621.json",
+          "sha256": "acffbf79602d65e6899741dfd272051e6866d158167329577aee20bf4b9166b4"
+        },
+        {
+          "path": "planning/events/20261121T031605017192Z-note-1088e598cb.json",
+          "sha256": "5c843c877682304d058398e7d637c57468c9ca690fcf73801ab0ab8dab38b3da"
+        },
+        {
+          "path": "planning/events/20261121T031605163406Z-note-9df108e394.json",
+          "sha256": "d470bdd9e643158c2f42fcfb642598f6c1c8c18a2f4b7853a3fd83a4c08dce7b"
+        },
+        {
+          "path": "planning/events/20261121T032704548349Z-prompt-652a68160f.json",
+          "sha256": "295bad52e11c3ec9dca621c6230290947ec5c6a796c17aa08dc5222c101759bf"
+        },
+        {
+          "path": "planning/events/20261121T034907807567Z-run-ce05761249.json",
+          "sha256": "f11a16ffb72fa730226f68ee73aafda096cedd079b082fdd6c3427ffa1c8a670"
+        },
+        {
+          "path": "planning/events/20261121T035903509665Z-run-ea4936c06a.json",
+          "sha256": "98f73748ec2419255a50d4815488d76545367bcfa5491149a81095a83689bdce"
+        },
+        {
+          "path": "planning/events/20261121T040000998920Z-prompt-bd074ba4e6.json",
+          "sha256": "1bcd87b73de42dcec8f10803d3b249ce8b38a3604ce0a1de95e0c25b0bbcb632"
+        },
+        {
+          "path": "planning/events/20261121T040236032817Z-decision-36d99666e0.json",
+          "sha256": "d76c0515c9cac9924a30c1cba5d1458bc84bdd780f789f186646961fbbd2695e"
+        },
+        {
+          "path": "planning/events/20261121T040550981315Z-change-aa72781420.json",
+          "sha256": "a098b6f9ba086ece138e9101d1ed9487961fdbc66800808688c71983c32a6855"
+        },
+        {
+          "path": "planning/events/20261121T040819030113Z-prompt-65624d7cfd.json",
+          "sha256": "6d3cea02332580f5cfa452d40029b99cdf4e652a23e899581a485aa89a69e4c2"
+        },
+        {
+          "path": "planning/events/20261121T041026777059Z-note-50abe0c976.json",
+          "sha256": "8ec2d8c5e4eff0f7bc63d467800a1bcd590ec864a0b51f1eb9f1c0f4574fcbef"
+        },
+        {
+          "path": "planning/events/20261121T042107712153Z-run-a595cd2ae7.json",
+          "sha256": "2b37e1a9080b69d31e5ffa6dbd267eb9844c286084754360d318be0e785a77fe"
+        },
+        {
+          "path": "planning/events/20261121T042422261574Z-note-9b2ce23268.json",
+          "sha256": "e0381f2636709e506626e32746cbf2719f72714b7b395c93f4166cf4b3587188"
+        },
+        {
+          "path": "planning/events/20261121T042850159372Z-note-3a6482e118.json",
+          "sha256": "5df8c7eaa5639e1399eb17c34ae1e3a93f886b937c9270295deac65433c14b60"
+        },
+        {
+          "path": "planning/events/20261121T052119453792Z-run-3b41972b68.json",
+          "sha256": "d2018937811b8f7e2f96329114cd8e42a67fdcf188659df205d4be90e74b4144"
+        },
+        {
+          "path": "planning/events/20261121T054208522021Z-run-45a6d3e464.json",
+          "sha256": "591b891a29a9bfec673343359702aec8776a506a5d04904f4efff69e25cc9dc6"
+        },
+        {
+          "path": "planning/events/20261121T054318869974Z-run-cef59225b2.json",
+          "sha256": "9b6963057f233235191e31a5ff2e5afc950801bfa6e3124f26f653314567dced"
+        },
+        {
+          "path": "planning/events/20261121T054450163142Z-run-b5fbb652f9.json",
+          "sha256": "6a4bb129591f1dc61da14227f706ae16ac7035658346a5aebdac1b430ffac07c"
+        },
+        {
+          "path": "planning/events/20261121T054733770292Z-run-33446d2de9.json",
+          "sha256": "d276eb1cc9b847e2ab5b69bf5b94673fef8fe3c35b9475149ec2a926493abe35"
+        },
+        {
+          "path": "planning/events/20261121T062252171051Z-run-e18855194d.json",
+          "sha256": "991a32bfa5226102fcf5e890322cc924781ba97b247b94b03c4fbc643e601bde"
+        },
+        {
+          "path": "planning/events/20261121T070809359901Z-prompt-77b1cdac9d.json",
+          "sha256": "64b41ff91197e655a8949922cfed40e973645eea9c42d8833e454041c39c92d6"
+        }
+      ]
+    },
+    "records": [
+      {
+        "finished_at_utc": "2026-11-21T05:42:08Z",
+        "path": "planning/evidence/m1-a4-result-rerun-20261121.json",
+        "record_complete": true,
+        "record_gate_passed": true,
+        "role": "a4",
+        "sha256": "4689ebd3591bbc9b40a8c6c094b6e05b6904a0944b0fe68ce49ff0b76bf8b5a1",
+        "spike": "A-4",
+        "started_at_utc": "2026-11-21T05:21:41Z"
+      },
+      {
+        "finished_at_utc": "2026-11-21T05:43:18Z",
+        "path": "planning/evidence/m1-a1-result-20261121.json",
+        "record_complete": true,
+        "record_gate_passed": true,
+        "role": "a1",
+        "sha256": "11841f2daf36ea340d760b46ec6a557e1fd502817ea57f3fda8eb11896c49dc7",
+        "spike": "A-1",
+        "started_at_utc": "2026-11-21T05:42:38Z"
+      },
+      {
+        "finished_at_utc": "2026-11-21T05:44:50Z",
+        "path": "planning/evidence/m1-a8-result-20261121.json",
+        "record_complete": true,
+        "record_gate_passed": true,
+        "role": "a8",
+        "sha256": "01366e6f29ac496513c6308339726d3e783af0646a93341e4fe101fdbe1ac575",
+        "spike": "A-8",
+        "started_at_utc": "2026-11-21T05:43:40Z"
+      },
+      {
+        "finished_at_utc": "2026-11-21T04:21:07Z",
+        "path": "planning/evidence/m1-a4-result-first-run-20261121.json",
+        "record_complete": true,
+        "record_gate_passed": false,
+        "role": "a4-first",
+        "sha256": "235645bfef046747acbff7364a2556a8bdb17120166c92c772eb2e96e692fd0b",
+        "spike": "A-4",
+        "started_at_utc": "2026-11-21T04:00:40Z"
+      }
+    ]
+  },
+  "matched_events": [
+    {
+      "duration_seconds": 1227.505,
+      "end_utc": "2026-11-21T05:42:08.522021Z",
+      "exit_code": 0,
+      "id": "20261121T054208522021Z-run-45a6d3e464",
+      "label": "m1-a4-probe-2",
+      "record": "a4",
+      "start_utc": "2026-11-21T05:21:41.017021Z"
+    },
+    {
+      "duration_seconds": 40.826,
+      "end_utc": "2026-11-21T05:43:18.869974Z",
+      "exit_code": 0,
+      "id": "20261121T054318869974Z-run-cef59225b2",
+      "label": "m1-a1-probe",
+      "record": "a1",
+      "start_utc": "2026-11-21T05:42:38.043974Z"
+    },
+    {
+      "duration_seconds": 69.975,
+      "end_utc": "2026-11-21T05:44:50.163142Z",
+      "exit_code": 0,
+      "id": "20261121T054450163142Z-run-b5fbb652f9",
+      "label": "m1-a8-probe",
+      "record": "a8",
+      "start_utc": "2026-11-21T05:43:40.188142Z"
+    },
+    {
+      "duration_seconds": 1227.843,
+      "end_utc": "2026-11-21T04:21:07.712153Z",
+      "exit_code": 3,
+      "id": "20261121T042107712153Z-run-a595cd2ae7",
+      "label": "m1-a4-probe",
+      "record": "a4-first",
+      "start_utc": "2026-11-21T04:00:39.869153Z"
+    }
+  ],
+  "matching": {
+    "event_window": "from recorded_at_utc minus duration_seconds to recorded_at_utc",
+    "labels": {
+      "A-1": [
+        "m1-a1-probe"
+      ],
+      "A-4": [
+        "m1-a4-probe",
+        "m1-a4-probe-2"
+      ],
+      "A-8": [
+        "m1-a8-probe"
+      ]
+    },
+    "tolerance_seconds": 2
+  },
+  "passed": true,
+  "recorded_at_utc": "2026-11-21T07:49:09Z",
+  "schema": "a4-spike-order/1",
+  "script": {
+    "path": "spikes/a4_cloud/cloudspike/run_order.py",
+    "sha256": "eaa0139cb5c43678a3ea09d0465eaf81380063ba9899c14a58c124c8e61d3fe9"
+  }
+}

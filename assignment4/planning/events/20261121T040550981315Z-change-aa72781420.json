@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-dependency-licenses-delta-20261121.json",
+      "sha256": "059b4c5f6147bf818722ac270f8a17b77bd5bfb869c832dbee5eac9e103f35b5"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-lock-anthropic",
+    "dirty": true,
+    "revision": "a2bec1f3d22c296765983b16170e68453834d0a8"
+  },
+  "id": "20261121T040550981315Z-change-aa72781420",
+  "kind": "change",
+  "previous": [
+    "20261121T015150491780Z-note-cdf1690737"
+  ],
+  "recorded_at_utc": "2026-11-21T04:05:50.981315Z",
+  "schema": "a4-ledger/1",
+  "seal": "35bfd0e44cf680ec03ff0499d41d0457677521b9e32c5c8c9d9a05e0fe612b02",
+  "summary": "Swap openai for anthropic 2.8.0 in the spike group (owner's route decision; ADR 0036); license delta reviewed"
+}

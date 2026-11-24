@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": false,
+    "revision": "92b4b42d90be0283a024fc41595f369ced86aa3d"
+  },
+  "id": "20261124T042029228946Z-run-66160489b3",
+  "kind": "run",
+  "previous": [
+    "20261124T041705522158Z-note-6004695cf9"
+  ],
+  "recorded_at_utc": "2026-11-24T04:20:29.228946Z",
+  "run": {
+    "duration_seconds": 182.865,
+    "exit_code": 0,
+    "label": "m1-a3-haiku-rerun"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "5f6571afde9b1995c152780a86a50539fc7d1dd088eb3eb1c1e31187033b8ed6",
+  "summary": "Run 'm1-a3-haiku-rerun' exited with status 0"
+}

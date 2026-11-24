@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "2fc9769f64549b1b3eb704fa4ef6b74d47ab4edc"
+  },
+  "id": "20261121T074909176304Z-run-d8e10f0969",
+  "kind": "run",
+  "previous": [
+    "20261121T070809359901Z-prompt-77b1cdac9d"
+  ],
+  "recorded_at_utc": "2026-11-21T07:49:09.176304Z",
+  "run": {
+    "duration_seconds": 0.103,
+    "exit_code": 0,
+    "label": "m1-t-dep-02-compare"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "cd82cf8dba7ebc6800bca3640410ab71be29576824aaa1c12a1ac980a8376a61",
+  "summary": "Run 'm1-t-dep-02-compare' exited with status 0"
+}

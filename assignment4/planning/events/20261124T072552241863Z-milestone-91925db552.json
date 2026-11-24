@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-acceptance-report-20261124.json",
+      "sha256": "80e62f421d583934d9ead68d51985b0e49ad3856612dff7ca77be5f35e8f04e3"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "b11550d31765bb3c96ff4dec0a6526d1bd657208"
+  },
+  "id": "20261124T072552241863Z-milestone-91925db552",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M1",
+    "status": "complete"
+  },
+  "previous": [
+    "20261124T072423397799Z-note-7ce3770fe2"
+  ],
+  "recorded_at_utc": "2026-11-24T07:25:52.241863Z",
+  "schema": "a4-ledger/1",
+  "seal": "c8cbed1569a4d02e52d9a7f0d3a897c1f48de0a9707f12cc4ffbd5cf0906ffa7",
+  "summary": "M1 complete: all 9 exit checks pass. A-4 ran first; A-1, A-2, A-3, A-4 and A-8 met their gates (A-4's DDL right under ADR 0037); ADR 0039 pins claude-haiku-5-5 and gemini-3.5-flash-lite; T-GATE-05 passed in a clean export; the Cloud Build bucket deviation is recorded"
+}

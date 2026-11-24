@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-t-gate-05-clean-export-20261124.json",
+      "sha256": "5d4e0809aefa62696cb49fdfc857b9f3991439c9e3347d339a520b894b7e87d3"
+    },
+    {
+      "path": "planning/evidence/m1-t-gate-05-clean-export-20261124.py.txt",
+      "sha256": "1bc3e32028521bdc2605b2352f45bcf342040e841e5c6eefadbbc42858067be1"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "c0142b98a338643e22bcd0966b7010c7251c86e7"
+  },
+  "id": "20261124T070845553890Z-note-99a5357db2",
+  "kind": "note",
+  "previous": [
+    "20261124T070818880211Z-run-ee18dced44"
+  ],
+  "recorded_at_utc": "2026-11-24T07:08:45.553890Z",
+  "schema": "a4-ledger/1",
+  "seal": "7d86998a348c39e4cbf88fece1f91348aa9296d8b076fc5a3eaf5badf26d5257",
+  "summary": "Pins check T-GATE-05: a git-archive export of c0142b9, network denied by sandbox-exec; uv lock --check, the unit tests, ruff check, ruff format --check, mypy and workflow.py check each exit 0 there, every run through workflow.py run (15 events listed per rule 9), and the script"
+}

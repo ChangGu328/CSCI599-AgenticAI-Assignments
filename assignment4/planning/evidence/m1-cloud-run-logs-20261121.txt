@@ -1,0 +1,248 @@
+M1 cloud spikes: run logs, time stamps and manual cloud actions, 2026-11-20 to 2026-11-21 (UTC)
+
+Each numbered section below is the verbatim content of one file that the
+agent's shell wrote before, during and after the live runs of spikes A-4,
+A-1 and A-8 (section 1 covers the API enabling before the first deploy and
+the bucket deletion after the teardown). The repository ignores file names
+ending in .log, so the files are kept together in this one text file. The
+tools wrote placeholders for the project id and the project number; neither
+appears here. The header of each section gives the source name, the sha256
+of the source file and its line count.
+
+Sections:
+   1. cloud-actions.log: manual cloud actions outside the scripts: API enabling before the deploy and the deletion of the regional Cloud Build logs bucket after the teardown
+   2. deploy-times.txt: first deploy: start and end around the ledger run labelled m1-a4-deploy
+   3. deploy-live.log: first deploy: output of deploy.py --live
+   4. a4-times.txt: first A-4 probe: start and end around the run labelled m1-a4-probe
+   5. a4-live.log: first A-4 probe: output of probe.py a4 --live (7 of 10 gates passed)
+   6. redeploy-times.txt: redeploy after the fixes of commit 892c584: start and end around the run labelled m1-a4-redeploy
+   7. deploy-live-2.log: redeploy: output of deploy.py --live
+   8. a4-2-times.txt: A-4 rerun: start and end around the run labelled m1-a4-probe-2
+   9. a4-live-2.log: A-4 rerun: output of probe.py a4 --live (10 of 10 gates passed)
+  10. a1-times.txt: A-1 probe: start and end around the run labelled m1-a1-probe
+  11. a1-live.log: A-1 probe log: output of probe.py a1 --live (7 of 7 gates passed)
+  12. a8-times.txt: A-8 probe: start and end around the run labelled m1-a8-probe
+  13. a8-live.log: A-8 probe log: output of probe.py a8 --live (3 of 3 gates passed)
+  14. teardown-times.txt: teardown: start and end around the run labelled m1-cloud-teardown
+  15. teardown-live.log: teardown: output of teardown.py --live --record; its closing survey lists every bucket of the project but matches only the name prefix, the label and the staging-bucket name, none of which fits the regional Cloud Build logs bucket, which was deleted by hand afterwards (section 1)
+  16. survey-times.txt: post-teardown survey: start and end around the run labelled m1-cloud-post-teardown-survey
+  17. survey-live.txt: post-teardown survey: console output of the survey script and of workflow.py run
+
+===== 1. cloud-actions.log | sha256 4b0af48c2604e0eaad1ef834c25f1ed99155456e6c335ef574d2fee813ff7dc1 | 11 lines =====
+2026-11-20T23:08:40Z start: services enable run.googleapis.com sqladmin.googleapis.com artifactregistry.googleapis.com cloudbuild.googleapis.com secretmanager.googleapis.com iam.googleapis.com (project <spike project>)
+2026-11-20T23:08:41Z end: services enable exit=1
+2026-11-20T23:08:57Z services enable iam.googleapis.com exit=0
+2026-11-20T23:09:02Z services enable secretmanager.googleapis.com exit=0
+2026-11-20T23:09:06Z services enable artifactregistry.googleapis.com exit=0
+2026-11-20T23:09:14Z services enable cloudbuild.googleapis.com exit=0
+2026-11-20T23:09:22Z services enable sqladmin.googleapis.com exit=0
+2026-11-20T23:09:31Z services enable run.googleapis.com exit=0
+2026-11-20T23:10:01Z read: cloud build default service account = compute engine default; roles checked
+2026-11-21T05:48:30Z manual teardown: delete the regional Cloud Build logs bucket (<number>-us-central1-cloudbuild-logs)
+2026-11-21T05:48:35Z manual teardown done
+
+===== end of 1. cloud-actions.log =====
+
+===== 2. deploy-times.txt | sha256 a30471be2071e23b1b8a23e0797076900cd06788d0ba38abe7c856d570a53e8f | 2 lines =====
+deploy start 2026-11-21T03:42:58Z
+deploy end 2026-11-21T03:59:03Z exit=0
+
+===== end of 2. deploy-times.txt =====
+
+===== 3. deploy-live.log | sha256 bf1c1b9cd889c839f99ccd74c6697a9711e14f8f14210ec276e6b6fc4d6ab356 | 33 lines =====
+run: Stop unless billing is enabled on the project (reads only)
+run: Enable the APIs that the approved resources need (free)
+run: Create the service account csci599-a4-spike-desk
+run: Create the service account csci599-a4-spike-gate
+run: Create the service account csci599-a4-spike-sched
+run: Create the service account csci599-a4-spike-migrate
+run: Create the Artifact Registry repository
+run: Stage the build context and export the locked spike group
+run: Build the image with Cloud Build
+run: Read the digest reference of the built image
+run: Create the secret csci599-a4-spike-db-migrate with a generated password
+run: Create the secret csci599-a4-spike-db-desk-rw with a generated password
+run: Create the secret csci599-a4-spike-db-gate-rw with a generated password
+run: Let csci599-a4-spike-migrate read the secret csci599-a4-spike-db-migrate
+run: Let csci599-a4-spike-migrate read the secret csci599-a4-spike-db-desk-rw
+run: Let csci599-a4-spike-migrate read the secret csci599-a4-spike-db-gate-rw
+run: Let csci599-a4-spike-desk read the secret csci599-a4-spike-db-desk-rw
+run: Let csci599-a4-spike-gate read the secret csci599-a4-spike-db-gate-rw
+run: Create the Cloud SQL instance (the only resource with a noticeable cost; takes several minutes)
+run: Create the login of the migration role, or set its password, from its secret
+run: Let csci599-a4-spike-migrate connect to Cloud SQL
+run: Let csci599-a4-spike-desk connect to Cloud SQL
+run: Let csci599-a4-spike-gate connect to Cloud SQL
+run: Deploy the migration job
+run: Run the migration job once and wait for it
+run: Deploy the desk-like service
+run: Deploy the gate-like service
+run: Let csci599-a4-spike-gate call csci599-a4-spike-desk
+run: Let csci599-a4-spike-sched call csci599-a4-spike-desk
+run: Let csci599-a4-spike-sched call csci599-a4-spike-gate
+run: Let csci599-a4-spike-desk call csci599-a4-spike-gate
+run: Deploy the scheduler stand-in job
+All steps done.
+
+===== end of 3. deploy-live.log =====
+
+===== 4. a4-times.txt | sha256 994205715fb3849e8cd2399946f29a9aca8d8a2a2b0e3e45023973eac05f4143 | 2 lines =====
+a4 probe start 2026-11-21T04:00:39Z
+a4 probe end 2026-11-21T04:21:07Z exit=3
+
+===== end of 4. a4-times.txt =====
+
+===== 5. a4-live.log | sha256 4fe27def6a7b316fdeb37c10897750a14481e4b622cc12929d56ae8fd21a4330 | 11 lines =====
+waiting 20.0 minutes without calling the services, so that they scale to zero
+PASS vector-extension
+PASS migration-ran-as-migration-role-in-job
+PASS migration-role-owns-every-table
+FAIL desk-holds-no-ddl-right
+PASS payments-insert-refused-to-desk
+PASS payments-insert-allowed-to-gate
+PASS pools-reach-their-ceiling-and-are-counted
+PASS connections-under-limit
+FAIL cold-start-measured-csci599-a4-spike-desk
+FAIL cold-start-measured-csci599-a4-spike-gate
+
+===== end of 5. a4-live.log =====
+
+===== 6. redeploy-times.txt | sha256 76c42bbc8ecbf6753bc4f030f0d3cc8e33c4e5e646289d1881512eaa82bbe726 | 2 lines =====
+redeploy start 2026-11-21T05:18:06Z
+redeploy end 2026-11-21T05:21:19Z exit=0
+
+===== end of 6. redeploy-times.txt =====
+
+===== 7. deploy-live-2.log | sha256 35f71441a123a84abe22ebc33a632648cfa0df335280ee00a43bda5556571ce6 | 33 lines =====
+run: Stop unless billing is enabled on the project (reads only)
+run: Enable the APIs that the approved resources need (free)
+skip: Create the service account csci599-a4-spike-desk (it exists)
+skip: Create the service account csci599-a4-spike-gate (it exists)
+skip: Create the service account csci599-a4-spike-sched (it exists)
+skip: Create the service account csci599-a4-spike-migrate (it exists)
+skip: Create the Artifact Registry repository (it exists)
+run: Stage the build context and export the locked spike group
+run: Build the image with Cloud Build
+run: Read the digest reference of the built image
+skip: Create the secret csci599-a4-spike-db-migrate with a generated password (it exists)
+skip: Create the secret csci599-a4-spike-db-desk-rw with a generated password (it exists)
+skip: Create the secret csci599-a4-spike-db-gate-rw with a generated password (it exists)
+run: Let csci599-a4-spike-migrate read the secret csci599-a4-spike-db-migrate
+run: Let csci599-a4-spike-migrate read the secret csci599-a4-spike-db-desk-rw
+run: Let csci599-a4-spike-migrate read the secret csci599-a4-spike-db-gate-rw
+run: Let csci599-a4-spike-desk read the secret csci599-a4-spike-db-desk-rw
+run: Let csci599-a4-spike-gate read the secret csci599-a4-spike-db-gate-rw
+skip: Create the Cloud SQL instance (the only resource with a noticeable cost; takes several minutes) (it exists)
+run: Create the login of the migration role, or set its password, from its secret
+run: Let csci599-a4-spike-migrate connect to Cloud SQL
+run: Let csci599-a4-spike-desk connect to Cloud SQL
+run: Let csci599-a4-spike-gate connect to Cloud SQL
+run: Deploy the migration job
+run: Run the migration job once and wait for it
+run: Deploy the desk-like service
+run: Deploy the gate-like service
+run: Let csci599-a4-spike-gate call csci599-a4-spike-desk
+run: Let csci599-a4-spike-sched call csci599-a4-spike-desk
+run: Let csci599-a4-spike-sched call csci599-a4-spike-gate
+run: Let csci599-a4-spike-desk call csci599-a4-spike-gate
+run: Deploy the scheduler stand-in job
+All steps done.
+
+===== end of 7. deploy-live-2.log =====
+
+===== 8. a4-2-times.txt | sha256 9e75ecd811bee0fe73d8908b64124858eb81bbacae44d1112829ab513ae513a4 | 2 lines =====
+a4 probe 2 start 2026-11-21T05:21:40Z
+a4 probe 2 end 2026-11-21T05:42:08Z exit=0
+
+===== end of 8. a4-2-times.txt =====
+
+===== 9. a4-live-2.log | sha256 c956137a72dc7bd99d17c643daa5b127eeddb55f6f0ae2d7ccff76452d94a120 | 11 lines =====
+waiting 20.0 minutes without calling the services, so that they scale to zero
+PASS vector-extension
+PASS migration-ran-as-migration-role-in-job
+PASS migration-role-owns-every-table
+PASS desk-holds-no-ddl-right
+PASS payments-insert-refused-to-desk
+PASS payments-insert-allowed-to-gate
+PASS pools-reach-their-ceiling-and-are-counted
+PASS connections-under-limit
+PASS cold-start-measured-csci599-a4-spike-desk
+PASS cold-start-measured-csci599-a4-spike-gate
+
+===== end of 9. a4-live-2.log =====
+
+===== 10. a1-times.txt | sha256 1f4565920f0ddfa3f37068cbe3c8f67734295f795d59219e618cc5e0e7a0d03b | 2 lines =====
+a1 start 2026-11-21T05:42:37Z
+a1 end 2026-11-21T05:43:18Z exit=0
+
+===== end of 10. a1-times.txt =====
+
+===== 11. a1-live.log | sha256 2076718c04543f2a4a225325ac04625fd7f5f46cfc0ca1c7a3027ede5a14cfe7 | 7 lines =====
+PASS round-trips
+PASS card-discovery
+PASS method-names-1.0
+PASS version-header-1.0
+PASS task-read-back-after-new-revision
+PASS cancel-parked-task
+PASS sdk-version
+
+===== end of 11. a1-live.log =====
+
+===== 12. a8-times.txt | sha256 360b5a0526396467fdff051259cde6a784a651914425ae37d294521790b1a754 | 2 lines =====
+a8 start 2026-11-21T05:43:40Z
+a8 end 2026-11-21T05:44:50Z exit=0
+
+===== end of 12. a8-times.txt =====
+
+===== 13. a8-live.log | sha256 d211bd65c3ad9f3d75aad96ea6b09233ec53e28eb04ecbe3150782db8ec1efe8 | 3 lines =====
+PASS edge-gate-to-desk
+PASS edge-scheduler-to-desk
+PASS edge-scheduler-to-gate
+
+===== end of 13. a8-live.log =====
+
+===== 14. teardown-times.txt | sha256 73aede4e8b293f9c3ae529c6922a75ea3988ab3a0680db654d452ccb55d799f4 | 2 lines =====
+teardown start 2026-11-21T05:45:10Z
+teardown end 2026-11-21T05:47:33Z exit=0
+
+===== end of 14. teardown-times.txt =====
+
+===== 15. teardown-live.log | sha256 517f8f1847201e23c531c8cd42bf830694f1ddad32c5cc6dedaeddabbf6bb58c | 24 lines =====
+run: Delete the Cloud SQL instance first, the only resource with a noticeable cost (no final backup: the deploy disabled it)
+run: Delete the job csci599-a4-spike-migrate
+run: Delete the job csci599-a4-spike-sched
+run: Delete the service csci599-a4-spike-desk
+run: Delete the service csci599-a4-spike-gate
+run: Delete the secret csci599-a4-spike-db-migrate
+run: Delete the secret csci599-a4-spike-db-desk-rw
+run: Delete the secret csci599-a4-spike-db-gate-rw
+run: Remove the project-level bindings of the spike service accounts (3 found)
+run: Delete the service account csci599-a4-spike-desk
+run: Delete the service account csci599-a4-spike-gate
+run: Delete the service account csci599-a4-spike-sched
+run: Delete the service account csci599-a4-spike-migrate
+run: Delete the Artifact Registry repository with its images
+run: Delete the bucket in which Cloud Build staged the source (gcloud builds submit created it)
+All steps done.
+Cloud Run service: nothing left
+Cloud Run job: nothing left
+Cloud SQL instance: nothing left
+Secret Manager secret: nothing left
+Artifact Registry repository: nothing left
+Service account: nothing left
+Project IAM binding: nothing left
+Cloud Storage bucket: nothing left
+
+===== end of 15. teardown-live.log =====
+
+===== 16. survey-times.txt | sha256 e0ca6228a8a1e2cf1cfd7ca070243badf92a67afc004b5ba1bd2b241e59ec0ca | 2 lines =====
+survey start 2026-11-21T06:22:39Z
+survey end 2026-11-21T06:22:52Z exit=0
+
+===== end of 16. survey-times.txt =====
+
+===== 17. survey-live.txt | sha256 9a70cc6993f2665f4ab7458e4ef83618ca9bb7636d8cbfa2a96e39743d492df3 | 2 lines =====
+{"nothing_left": true, "every_listing_succeeded": true}
+recorded planning/events/20261121T062252171051Z-run-e18855194d.json
+
+===== end of 17. survey-live.txt =====

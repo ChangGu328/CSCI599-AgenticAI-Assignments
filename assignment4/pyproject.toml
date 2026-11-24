@@ -1,29 +1,64 @@
 # Project metadata, dependency groups and tool configuration for Assignment 4.
 #
-# No application code exists yet, so the project declares no runtime
-# dependency and no build system: uv installs the dependency groups only, never
-# the project itself. The dependency groups (PEP 735):
+# The project declares the runtime dependencies of the application (the desk
+# and gate services under src/, from M3 on; ADR 0032, item 1) and no build
+# system: uv installs those dependencies and the dependency groups, never the
+# project itself. The dependency groups (PEP 735):
 #
-# - dev: the linter and the type checker, at the versions that the workflow
-#   "Assignment 4 offline verification" pins. uv installs this group by default.
+# - dev: the linter and the type checker, pinned here and fixed by uv.lock; the
+#   workflow "Assignment 4 offline verification" runs them from the locked
+#   environment. uv installs this group by default.
 # - spike: what the M1 risk spikes under spikes/ import. The spikes are not part
-#   of the application; whether spikes/ ships in the submission archive, which
-#   ADR 0016 does not name, is decided when the spike code is first committed.
+#   of the application and stay out of the submission archive (ADR 0034).
 # - world: what M2's synthetic world, its invoice files and its database tests
 #   import (ADR 0031).
 #
 # uv.lock pins every package of every group for every platform, and
 # `uv lock --check` verifies that it matches this file. `uv sync --locked --group spike`
 # installs dev and spike into .venv; add `--group world` for M2's packages. The
-# [tool.uv] table below admits only releases uploaded before a fixed date. The
-# foundation checks (scripts/ and tests/) still need the Python standard library only.
+# [tool.uv] table below admits only releases uploaded before the dates it sets. The
+# foundation checks (scripts/workflow.py, scripts/check_map.py and their tests)
+# still need the Python standard library only.
 
 [project]
 name = "csci599-a4"
 version = "0.1.0"
 description = "Accounts-payable exception desk, the CSCI 599 final capstone"
 requires-python = ">=3.12"
-dependencies = []
+# The application's runtime (M3; ADR 0032, item 1). Every package but jinja2, itsdangerous and
+# python-multipart was already locked for the spike or world group, and the lock keeps its
+# version; the license review of the new packages is
+# planning/evidence/m3-dependency-licenses-delta-20261124.json (ADR 0032, item 5).
+dependencies = [
+    # The model factory: the Claude API, the primary route (ADR 0039), with the key passed explicitly.
+    "anthropic",
+    # Identity tokens on the service-to-service edges (ADR 0014; spike A-8).
+    "google-auth[requests]",
+    # The model factory: the Gemini API, the fallback route (ADR 0039).
+    "google-genai",
+    # Calls between the services (gate to desk) and the health probes of peers.
+    "httpx",
+    # Signed session cookies of the clerk and controller sign-in (Starlette's session middleware).
+    "itsdangerous",
+    # The server-rendered interface, with autoescaping.
+    "jinja2",
+    # The case graph, with interrupt() and Command(resume=...).
+    "langgraph",
+    # The PostgreSQL checkpointer of the case graph.
+    "langgraph-checkpoint-postgres",
+    # Page limits of uploaded invoice files at intake; the version of the world group.
+    "pdfplumber==0.11.10",
+    # PostgreSQL access, with the bundled client library and a connection pool.
+    "psycopg[binary,pool]",
+    # The closed types: the case state, the plan, the trace events and the tool arguments.
+    "pydantic",
+    # Form and upload parsing in Starlette.
+    "python-multipart",
+    # The web framework of desk and gate.
+    "starlette",
+    # The ASGI server of desk and gate.
+    "uvicorn",
+]
 
 [dependency-groups]
 dev = [
@@ -36,11 +71,13 @@ spike = [
     "a2a-sdk[http-server,postgresql]==1.3.1",
     # A-8: identity tokens on the service edges; the requests transport fetches and verifies them.
     "google-auth[requests]",
-    # A-3: the Gemini API candidate (route 3 of ADR 0006).
+    # A-3: the Claude API candidates (route 4, preferred by the owner, ADR 0036), with the key passed explicitly.
+    "anthropic",
+    # A-3: the Gemini API candidates (route 3, the fallback, ADR 0036).
     "google-genai",
     # Probe clients, wire capture and the identity calls.
     "httpx",
-    # A-3: the HTTP client under openai and google-genai; the bake-off tests build its error objects.
+    # A-3: the HTTP client under anthropic and google-genai; the bake-off tests build its error objects.
     "httpx2",
     # A-3: validation of tool-call arguments and structured output against the draft tool schemas.
     "jsonschema",
@@ -48,8 +85,6 @@ spike = [
     "langgraph",
     # A-2 and A-4: the official PostgreSQL checkpointer and its setup.
     "langgraph-checkpoint-postgres",
-    # A-3: the NVIDIA NIM candidate (route 2 of ADR 0006) through its OpenAI-compatible endpoint.
-    "openai",
     # A-2 and A-4: PostgreSQL access, with the bundled client library and a connection pool.
     "psycopg[binary,pool]",
     # Typed spike records and tool schemas.
@@ -72,8 +107,8 @@ world = [
 # release has time to be found and yanked before it can enter the lock. Moving
 # the date is a reviewed change of its own. An exact pin chosen on purpose is
 # admitted by a date of its own when its release falls inside the window:
-# a2a-sdk 1.3.1, which the plan pins (ADR 0005), and ruff 0.17.6, which the
-# workflow "Assignment 4 offline verification" pins.
+# a2a-sdk 1.3.1, which the plan pins (ADR 0005), and ruff 0.17.6, the pin of
+# the dev group above.
 exclude-newer = "2026-11-13T00:00:00Z"
 exclude-newer-package = { a2a-sdk = "2026-11-18T00:00:00Z", ruff = "2026-11-20T00:00:00Z" }
 

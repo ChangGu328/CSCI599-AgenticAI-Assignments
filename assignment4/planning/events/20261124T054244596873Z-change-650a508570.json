@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "812f24b6331b95fb54a46ce10ec487247185c797"
+  },
+  "id": "20261124T054244596873Z-change-650a508570",
+  "kind": "change",
+  "previous": [
+    "20261124T051841263329Z-prompt-5caf8dee91"
+  ],
+  "recorded_at_utc": "2026-11-24T05:42:44.596873Z",
+  "schema": "a4-ledger/1",
+  "seal": "5b03b71e70c876538d2fdf6620fc5cb6bb111ef9fb1e2be8c88d66c4e7b4b8d0",
+  "summary": "Docs follow-up: AGENTS.md, README.md, planning/README.md and pyproject comments give the locked-environment commands the CI runs (ADR 0031 item 3, ADR 0032); the lapsed CI transition rule is replaced; local sync names spike and world (agent choice); ADR 0034 cited for spikes"
+}

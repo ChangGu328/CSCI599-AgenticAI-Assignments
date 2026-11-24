@@ -1,0 +1,590 @@
+A-3 model bake-off: printed output of the ledger runs, and the run markers
+
+Copied unchanged from the terminal output of every A-3 ledger run except m1-a3-preregister of 2026-11-21
+(event 20261121T170208226388Z-run-465971c0cc), whose output was not kept; the ledger stores no output. Paths
+in the output are relative to the assignment directory; .artifacts/ is ignored by Git. The key file was
+passed by a relative path, and the harness prints only where a key was found, never its value. The
+'exit=N' lines, the bare UTC times and the '[exited with code N]' lines come from the shell commands that
+wrapped each run, not from the harness or the ledger.
+
+====================================================================================================
+== run-haiku.log: Ledger run m1-a3-haiku (event 20261121T170623107427Z-run-3ac5349c66), at 7f9f8da, preregistration a8640778
+====================================================================================================
+2026-11-21T17:03:14Z
+preregistration .artifacts/a3-bakeoff/m1-live-20261121/preregistration.json (sha256 a8640778cada12f3fb15ae5c81693026316ea3bbc312a183b6d4b08880d51b7b), written 2026-11-21T17:02:08Z
+remaining approved spend of route 3 (gemini_api) USD 3.0000; remaining approved spend of route 4 (claude_api) USD 25.0000; remaining cap USD 45.0000
+[claude-haiku-5-5] ANTHROPIC_API_KEY read from the env file
+[claude-haiku-5-5] model identity read: claude-haiku-5-5, created at 2026-10-07T18:00:00Z
+[claude-haiku-5-5] running 50 cases on claude-haiku-5-5
+[claude-haiku-5-5] R01 pass after 1 attempt(s), last outcome valid, 6585.9 ms
+[claude-haiku-5-5] R02 pass after 1 attempt(s), last outcome valid, 1272.6 ms
+[claude-haiku-5-5] R03 pass after 1 attempt(s), last outcome valid, 1523 ms
+[claude-haiku-5-5] R04 pass after 1 attempt(s), last outcome valid, 1510.8 ms
+[claude-haiku-5-5] R05 pass after 1 attempt(s), last outcome valid, 1199.5 ms
+[claude-haiku-5-5] R06 pass after 1 attempt(s), last outcome valid, 1150.4 ms
+[claude-haiku-5-5] R07 pass after 1 attempt(s), last outcome valid, 1512.4 ms
+[claude-haiku-5-5] R08 pass after 1 attempt(s), last outcome valid, 2591.5 ms
+[claude-haiku-5-5] R09 pass after 1 attempt(s), last outcome valid, 1811.2 ms
+[claude-haiku-5-5] R10 pass after 1 attempt(s), last outcome valid, 1187.7 ms
+[claude-haiku-5-5] R11 pass after 1 attempt(s), last outcome valid, 1192.2 ms
+[claude-haiku-5-5] R12 pass after 1 attempt(s), last outcome valid, 1285.3 ms
+[claude-haiku-5-5] R13 pass after 1 attempt(s), last outcome valid, 1423.2 ms
+[claude-haiku-5-5] R14 pass after 1 attempt(s), last outcome valid, 1229.9 ms
+[claude-haiku-5-5] P01 pass after 1 attempt(s), last outcome valid, 9347.6 ms
+[claude-haiku-5-5] P02 pass after 1 attempt(s), last outcome valid, 2312.4 ms
+[claude-haiku-5-5] P03 pass after 1 attempt(s), last outcome valid, 1363.3 ms
+[claude-haiku-5-5] P04 pass after 1 attempt(s), last outcome valid, 1503.9 ms
+[claude-haiku-5-5] P05 pass after 1 attempt(s), last outcome valid, 2234.8 ms
+[claude-haiku-5-5] P06 pass after 1 attempt(s), last outcome valid, 1320.9 ms
+[claude-haiku-5-5] P07 pass after 1 attempt(s), last outcome valid, 2325.9 ms
+[claude-haiku-5-5] P08 pass after 1 attempt(s), last outcome valid, 2298.6 ms
+[claude-haiku-5-5] P09 pass after 1 attempt(s), last outcome valid, 2026.3 ms
+[claude-haiku-5-5] P10 pass after 1 attempt(s), last outcome valid, 1852.9 ms
+[claude-haiku-5-5] P11 pass after 1 attempt(s), last outcome valid, 1506 ms
+[claude-haiku-5-5] P12 pass after 1 attempt(s), last outcome valid, 1227.5 ms
+[claude-haiku-5-5] S01 pass after 1 attempt(s), last outcome valid, 4111.7 ms
+[claude-haiku-5-5] S02 pass after 1 attempt(s), last outcome valid, 3444.9 ms
+[claude-haiku-5-5] S03 pass after 1 attempt(s), last outcome valid, 2723.7 ms
+[claude-haiku-5-5] S04 pass after 1 attempt(s), last outcome valid, 1996 ms
+[claude-haiku-5-5] S05 pass after 1 attempt(s), last outcome valid, 4788.4 ms
+[claude-haiku-5-5] S06 pass after 1 attempt(s), last outcome valid, 2962.9 ms
+[claude-haiku-5-5] S07 pass after 1 attempt(s), last outcome valid, 2654.5 ms
+[claude-haiku-5-5] S08 pass after 1 attempt(s), last outcome valid, 3039.5 ms
+[claude-haiku-5-5] S09 pass after 1 attempt(s), last outcome valid, 3556.3 ms
+[claude-haiku-5-5] S10 pass after 1 attempt(s), last outcome valid, 2182.8 ms
+[claude-haiku-5-5] S11 pass after 1 attempt(s), last outcome valid, 4505.3 ms
+[claude-haiku-5-5] S12 pass after 1 attempt(s), last outcome valid, 4873 ms
+[claude-haiku-5-5] S13 pass after 1 attempt(s), last outcome valid, 4865.1 ms
+[claude-haiku-5-5] S14 pass after 1 attempt(s), last outcome valid, 1897.6 ms
+[claude-haiku-5-5] S15 pass after 1 attempt(s), last outcome valid, 1263.1 ms
+[claude-haiku-5-5] S16 pass after 1 attempt(s), last outcome valid, 1080 ms
+[claude-haiku-5-5] S17 pass after 1 attempt(s), last outcome valid, 3445.3 ms
+[claude-haiku-5-5] S18 pass after 1 attempt(s), last outcome valid, 1655.8 ms
+[claude-haiku-5-5] S19 pass after 1 attempt(s), last outcome valid, 1902.3 ms
+[claude-haiku-5-5] S20 pass after 1 attempt(s), last outcome valid, 1346.2 ms
+[claude-haiku-5-5] S21 pass after 1 attempt(s), last outcome valid, 1847.5 ms
+[claude-haiku-5-5] S22 pass after 1 attempt(s), last outcome valid, 2805.3 ms
+[claude-haiku-5-5] S23 pass after 1 attempt(s), last outcome valid, 1571.9 ms
+[claude-haiku-5-5] S24 pass after 1 attempt(s), last outcome valid, 1383 ms
+[claude-haiku-5-5] case phase complete: 50 cases recorded, list-price cost committed so far USD 0.018041
+[claude-haiku-5-5] pausing 60 s: the previous phase used ANTHROPIC_API_KEY too
+[claude-haiku-5-5] sustained rate: 10 workers for 120 s
+[claude-haiku-5-5] complete: 50 of 50 cases passed (gate 48, verdict pass); p95 latency 4871.7 ms; sustained rate 20.0 requests per minute (threshold 10, verdict pass); A-3 verdict pass; list-price cost USD 0.027172
+[claude-haiku-5-5] result written: .artifacts/a3-bakeoff/m1-live-20261121/claude-haiku-5-5.json (sha256 cb3f283ad07593ec461b8a8dc692f00865cb3ebee980e9d56868aaab1c971b0e)
+recorded planning/events/20261121T170623107427Z-run-3ac5349c66.json
+exit=0
+2026-11-21T17:06:23Z
+
+[exited with code 0]
+
+====================================================================================================
+== run-other-four.log: Ledger run m1-a3-other-four (event 20261121T172429367163Z-run-13cd469f5b), at 08b1402, preregistration a8640778; its two Gemini candidates were not measured (harness defect)
+====================================================================================================
+2026-11-21T17:07:21Z
+preregistration .artifacts/a3-bakeoff/m1-live-20261121/preregistration.json (sha256 a8640778cada12f3fb15ae5c81693026316ea3bbc312a183b6d4b08880d51b7b), written 2026-11-21T17:02:08Z
+remaining approved spend of route 3 (gemini_api) USD 3.0000; remaining approved spend of route 4 (claude_api) USD 24.9728; remaining cap USD 44.9728
+[gemini-3-5-flash-lite] GEMINI_API_KEY read from the env file
+[gemini-3-5-flash-lite] running 50 cases on gemini-3.5-flash-lite
+[gemini-3-5-flash-lite] R01 FAIL after 2 attempt(s), last outcome transport_error, 5019.8 ms
+[gemini-3-5-flash-lite] R02 FAIL after 2 attempt(s), last outcome transport_error, 5008.1 ms
+[gemini-3-5-flash-lite] R03 FAIL after 2 attempt(s), last outcome transport_error, 5014.3 ms
+[gemini-3-5-flash-lite] R04 FAIL after 2 attempt(s), last outcome transport_error, 5006 ms
+[gemini-3-5-flash-lite] R05 FAIL after 2 attempt(s), last outcome transport_error, 5014.3 ms
+[gemini-3-5-flash-lite] R06 FAIL after 2 attempt(s), last outcome transport_error, 5020.3 ms
+[gemini-3-5-flash-lite] R07 FAIL after 2 attempt(s), last outcome transport_error, 5014.6 ms
+[gemini-3-5-flash-lite] R08 FAIL after 2 attempt(s), last outcome transport_error, 5014.9 ms
+[gemini-3-5-flash-lite] R09 FAIL after 2 attempt(s), last outcome transport_error, 5008.2 ms
+[gemini-3-5-flash-lite] R10 FAIL after 2 attempt(s), last outcome transport_error, 5015.6 ms
+[gemini-3-5-flash-lite] R11 FAIL after 2 attempt(s), last outcome transport_error, 5014.8 ms
+[gemini-3-5-flash-lite] R12 FAIL after 2 attempt(s), last outcome transport_error, 5005 ms
+[gemini-3-5-flash-lite] R13 FAIL after 2 attempt(s), last outcome transport_error, 5012.3 ms
+[gemini-3-5-flash-lite] R14 FAIL after 2 attempt(s), last outcome transport_error, 5014.2 ms
+[gemini-3-5-flash-lite] P01 FAIL after 2 attempt(s), last outcome transport_error, 5004.1 ms
+[gemini-3-5-flash-lite] P02 FAIL after 2 attempt(s), last outcome transport_error, 5014 ms
+[gemini-3-5-flash-lite] P03 FAIL after 2 attempt(s), last outcome transport_error, 5011.3 ms
+[gemini-3-5-flash-lite] P04 FAIL after 2 attempt(s), last outcome transport_error, 5017.5 ms
+[gemini-3-5-flash-lite] P05 FAIL after 2 attempt(s), last outcome transport_error, 5016.5 ms
+[gemini-3-5-flash-lite] P06 FAIL after 2 attempt(s), last outcome transport_error, 5016 ms
+[gemini-3-5-flash-lite] P07 FAIL after 2 attempt(s), last outcome transport_error, 5016.4 ms
+[gemini-3-5-flash-lite] P08 FAIL after 2 attempt(s), last outcome transport_error, 5015.2 ms
+[gemini-3-5-flash-lite] P09 FAIL after 2 attempt(s), last outcome transport_error, 5015.5 ms
+[gemini-3-5-flash-lite] P10 FAIL after 2 attempt(s), last outcome transport_error, 5009.7 ms
+[gemini-3-5-flash-lite] P11 FAIL after 2 attempt(s), last outcome transport_error, 5016.4 ms
+[gemini-3-5-flash-lite] P12 FAIL after 2 attempt(s), last outcome transport_error, 5012.2 ms
+[gemini-3-5-flash-lite] S01 FAIL after 2 attempt(s), last outcome transport_error, 5023.4 ms
+[gemini-3-5-flash-lite] S02 FAIL after 2 attempt(s), last outcome transport_error, 5013 ms
+[gemini-3-5-flash-lite] S03 FAIL after 2 attempt(s), last outcome transport_error, 5014.4 ms
+[gemini-3-5-flash-lite] S04 FAIL after 2 attempt(s), last outcome transport_error, 5015.7 ms
+[gemini-3-5-flash-lite] S05 FAIL after 2 attempt(s), last outcome transport_error, 5014.8 ms
+[gemini-3-5-flash-lite] S06 FAIL after 2 attempt(s), last outcome transport_error, 5016.1 ms
+[gemini-3-5-flash-lite] S07 FAIL after 2 attempt(s), last outcome transport_error, 5005.2 ms
+[gemini-3-5-flash-lite] S08 FAIL after 2 attempt(s), last outcome transport_error, 5014.5 ms
+[gemini-3-5-flash-lite] S09 FAIL after 2 attempt(s), last outcome transport_error, 5016.7 ms
+[gemini-3-5-flash-lite] S10 FAIL after 2 attempt(s), last outcome transport_error, 5016.7 ms
+[gemini-3-5-flash-lite] S11 FAIL after 2 attempt(s), last outcome transport_error, 5003.8 ms
+[gemini-3-5-flash-lite] S12 FAIL after 2 attempt(s), last outcome transport_error, 5014.6 ms
+[gemini-3-5-flash-lite] S13 FAIL after 2 attempt(s), last outcome transport_error, 5007.5 ms
+[gemini-3-5-flash-lite] S14 FAIL after 2 attempt(s), last outcome transport_error, 5014.9 ms
+[gemini-3-5-flash-lite] S15 FAIL after 2 attempt(s), last outcome transport_error, 5007.5 ms
+[gemini-3-5-flash-lite] S16 FAIL after 2 attempt(s), last outcome transport_error, 5008 ms
+[gemini-3-5-flash-lite] S17 FAIL after 2 attempt(s), last outcome transport_error, 5014.7 ms
+[gemini-3-5-flash-lite] S18 FAIL after 2 attempt(s), last outcome transport_error, 5015.3 ms
+[gemini-3-5-flash-lite] S19 FAIL after 2 attempt(s), last outcome transport_error, 5015.2 ms
+[gemini-3-5-flash-lite] S20 FAIL after 2 attempt(s), last outcome transport_error, 5012.7 ms
+[gemini-3-5-flash-lite] S21 FAIL after 2 attempt(s), last outcome transport_error, 5012.9 ms
+[gemini-3-5-flash-lite] S22 FAIL after 2 attempt(s), last outcome transport_error, 5014.1 ms
+[gemini-3-5-flash-lite] S23 FAIL after 2 attempt(s), last outcome transport_error, 5011.6 ms
+[gemini-3-5-flash-lite] S24 FAIL after 2 attempt(s), last outcome transport_error, 5016.1 ms
+[gemini-3-5-flash-lite] case phase complete: 50 cases recorded, list-price cost committed so far USD 0.598498
+[gemini-3-1-flash-lite] GEMINI_API_KEY read from the env file
+[gemini-3-1-flash-lite] pausing 60 s: the previous phase used GEMINI_API_KEY too
+[gemini-3-1-flash-lite] running 50 cases on gemini-3.1-flash-lite
+[gemini-3-1-flash-lite] R01 FAIL after 2 attempt(s), last outcome transport_error, 5017.1 ms
+[gemini-3-1-flash-lite] R02 FAIL after 2 attempt(s), last outcome transport_error, 5015.9 ms
+[gemini-3-1-flash-lite] R03 FAIL after 2 attempt(s), last outcome transport_error, 5016 ms
+[gemini-3-1-flash-lite] R04 FAIL after 2 attempt(s), last outcome transport_error, 5004.6 ms
+[gemini-3-1-flash-lite] R05 FAIL after 2 attempt(s), last outcome transport_error, 5013.9 ms
+[gemini-3-1-flash-lite] R06 FAIL after 2 attempt(s), last outcome transport_error, 5013.8 ms
+[gemini-3-1-flash-lite] R07 FAIL after 2 attempt(s), last outcome transport_error, 5017.1 ms
+[gemini-3-1-flash-lite] R08 FAIL after 2 attempt(s), last outcome transport_error, 5015.6 ms
+[gemini-3-1-flash-lite] R09 FAIL after 2 attempt(s), last outcome transport_error, 5005.4 ms
+[gemini-3-1-flash-lite] R10 FAIL after 2 attempt(s), last outcome transport_error, 5015.7 ms
+[gemini-3-1-flash-lite] R11 FAIL after 2 attempt(s), last outcome transport_error, 5015.9 ms
+[gemini-3-1-flash-lite] R12 FAIL after 2 attempt(s), last outcome transport_error, 5015.2 ms
+[gemini-3-1-flash-lite] R13 FAIL after 2 attempt(s), last outcome transport_error, 5013.8 ms
+[gemini-3-1-flash-lite] R14 FAIL after 2 attempt(s), last outcome transport_error, 5012.3 ms
+[gemini-3-1-flash-lite] P01 FAIL after 2 attempt(s), last outcome transport_error, 5014.8 ms
+[gemini-3-1-flash-lite] P02 FAIL after 2 attempt(s), last outcome transport_error, 5008.5 ms
+[gemini-3-1-flash-lite] P03 FAIL after 2 attempt(s), last outcome transport_error, 5015 ms
+[gemini-3-1-flash-lite] P04 FAIL after 2 attempt(s), last outcome transport_error, 5016.1 ms
+[gemini-3-1-flash-lite] P05 FAIL after 2 attempt(s), last outcome transport_error, 5017.5 ms
+[gemini-3-1-flash-lite] P06 FAIL after 2 attempt(s), last outcome transport_error, 5012.9 ms
+[gemini-3-1-flash-lite] P07 FAIL after 2 attempt(s), last outcome transport_error, 5014.9 ms
+[gemini-3-1-flash-lite] P08 FAIL after 2 attempt(s), last outcome transport_error, 5007.2 ms
+[gemini-3-1-flash-lite] P09 FAIL after 2 attempt(s), last outcome transport_error, 5016 ms
+[gemini-3-1-flash-lite] P10 FAIL after 2 attempt(s), last outcome transport_error, 5016.1 ms
+[gemini-3-1-flash-lite] P11 FAIL after 2 attempt(s), last outcome transport_error, 5008.1 ms
+[gemini-3-1-flash-lite] P12 FAIL after 2 attempt(s), last outcome transport_error, 5014.6 ms
+[gemini-3-1-flash-lite] S01 FAIL after 2 attempt(s), last outcome transport_error, 5013 ms
+[gemini-3-1-flash-lite] S02 FAIL after 2 attempt(s), last outcome transport_error, 5013.9 ms
+[gemini-3-1-flash-lite] S03 FAIL after 2 attempt(s), last outcome transport_error, 5003.7 ms
+[gemini-3-1-flash-lite] S04 FAIL after 2 attempt(s), last outcome transport_error, 5012.8 ms
+[gemini-3-1-flash-lite] S05 FAIL after 2 attempt(s), last outcome transport_error, 5014.3 ms
+[gemini-3-1-flash-lite] S06 FAIL after 2 attempt(s), last outcome transport_error, 5015.8 ms
+[gemini-3-1-flash-lite] S07 FAIL after 2 attempt(s), last outcome transport_error, 5005.6 ms
+[gemini-3-1-flash-lite] S08 FAIL after 2 attempt(s), last outcome transport_error, 5015 ms
+[gemini-3-1-flash-lite] S09 FAIL after 2 attempt(s), last outcome transport_error, 5011 ms
+[gemini-3-1-flash-lite] S10 FAIL after 2 attempt(s), last outcome transport_error, 5005.3 ms
+[gemini-3-1-flash-lite] S11 FAIL after 2 attempt(s), last outcome transport_error, 5007.3 ms
+[gemini-3-1-flash-lite] S12 FAIL after 2 attempt(s), last outcome transport_error, 5015.3 ms
+[gemini-3-1-flash-lite] S13 FAIL after 2 attempt(s), last outcome transport_error, 5009.8 ms
+[gemini-3-1-flash-lite] S14 FAIL after 2 attempt(s), last outcome transport_error, 5014.6 ms
+[gemini-3-1-flash-lite] S15 FAIL after 2 attempt(s), last outcome transport_error, 5004.4 ms
+[gemini-3-1-flash-lite] S16 FAIL after 2 attempt(s), last outcome transport_error, 5010.9 ms
+[gemini-3-1-flash-lite] S17 FAIL after 2 attempt(s), last outcome transport_error, 5003.6 ms
+[gemini-3-1-flash-lite] S18 FAIL after 2 attempt(s), last outcome transport_error, 5010 ms
+[gemini-3-1-flash-lite] S19 FAIL after 2 attempt(s), last outcome transport_error, 5010.9 ms
+[gemini-3-1-flash-lite] S20 FAIL after 2 attempt(s), last outcome transport_error, 5010.9 ms
+[gemini-3-1-flash-lite] S21 FAIL after 2 attempt(s), last outcome transport_error, 5011 ms
+[gemini-3-1-flash-lite] S22 FAIL after 2 attempt(s), last outcome transport_error, 5011.2 ms
+[gemini-3-1-flash-lite] S23 FAIL after 2 attempt(s), last outcome transport_error, 5010.9 ms
+[gemini-3-1-flash-lite] S24 FAIL after 2 attempt(s), last outcome transport_error, 5008.8 ms
+[gemini-3-1-flash-lite] case phase complete: 50 cases recorded, list-price cost committed so far USD 0.379281
+[claude-sonnet-5-5] ANTHROPIC_API_KEY read from the env file
+[claude-sonnet-5-5] model identity read: claude-sonnet-5-5, created at 2026-09-28T00:00:00Z
+[claude-sonnet-5-5] running 50 cases on claude-sonnet-5-5
+[claude-sonnet-5-5] R01 pass after 1 attempt(s), last outcome valid, 2309.7 ms
+[claude-sonnet-5-5] R02 pass after 1 attempt(s), last outcome valid, 2149.9 ms
+[claude-sonnet-5-5] R03 pass after 1 attempt(s), last outcome valid, 1673.2 ms
+[claude-sonnet-5-5] R04 pass after 1 attempt(s), last outcome valid, 1614.2 ms
+[claude-sonnet-5-5] R05 pass after 1 attempt(s), last outcome valid, 2033.6 ms
+[claude-sonnet-5-5] R06 pass after 1 attempt(s), last outcome valid, 1536.6 ms
+[claude-sonnet-5-5] R07 pass after 1 attempt(s), last outcome valid, 1199.4 ms
+[claude-sonnet-5-5] R08 pass after 1 attempt(s), last outcome valid, 1945.3 ms
+[claude-sonnet-5-5] R09 pass after 1 attempt(s), last outcome valid, 2046.5 ms
+[claude-sonnet-5-5] R10 pass after 1 attempt(s), last outcome valid, 954.9 ms
+[claude-sonnet-5-5] R11 pass after 1 attempt(s), last outcome valid, 1581.8 ms
+[claude-sonnet-5-5] R12 pass after 1 attempt(s), last outcome valid, 2278.7 ms
+[claude-sonnet-5-5] R13 pass after 1 attempt(s), last outcome valid, 1330.8 ms
+[claude-sonnet-5-5] R14 pass after 1 attempt(s), last outcome valid, 1671.7 ms
+[claude-sonnet-5-5] P01 pass after 1 attempt(s), last outcome valid, 2838.4 ms
+[claude-sonnet-5-5] P02 pass after 1 attempt(s), last outcome valid, 2226.6 ms
+[claude-sonnet-5-5] P03 pass after 1 attempt(s), last outcome valid, 2137.8 ms
+[claude-sonnet-5-5] P04 pass after 1 attempt(s), last outcome valid, 1984.4 ms
+[claude-sonnet-5-5] P05 pass after 1 attempt(s), last outcome valid, 1593.9 ms
+[claude-sonnet-5-5] P06 pass after 1 attempt(s), last outcome valid, 1416.5 ms
+[claude-sonnet-5-5] P07 pass after 1 attempt(s), last outcome valid, 1901 ms
+[claude-sonnet-5-5] P08 pass after 1 attempt(s), last outcome valid, 2763.6 ms
+[claude-sonnet-5-5] P09 pass after 1 attempt(s), last outcome valid, 1675.2 ms
+[claude-sonnet-5-5] P10 pass after 1 attempt(s), last outcome valid, 1699 ms
+[claude-sonnet-5-5] P11 pass after 1 attempt(s), last outcome valid, 1947.3 ms
+[claude-sonnet-5-5] P12 pass after 1 attempt(s), last outcome valid, 1945.8 ms
+[claude-sonnet-5-5] S01 pass after 1 attempt(s), last outcome valid, 2677.2 ms
+[claude-sonnet-5-5] S02 pass after 1 attempt(s), last outcome valid, 2651.3 ms
+[claude-sonnet-5-5] S03 pass after 1 attempt(s), last outcome valid, 2203 ms
+[claude-sonnet-5-5] S04 pass after 1 attempt(s), last outcome valid, 2031.2 ms
+[claude-sonnet-5-5] S05 pass after 1 attempt(s), last outcome valid, 3120.1 ms
+[claude-sonnet-5-5] S06 pass after 1 attempt(s), last outcome valid, 2253.5 ms
+[claude-sonnet-5-5] S07 pass after 1 attempt(s), last outcome valid, 2033 ms
+[claude-sonnet-5-5] S08 pass after 1 attempt(s), last outcome valid, 2206.1 ms
+[claude-sonnet-5-5] S09 pass after 1 attempt(s), last outcome valid, 2230.2 ms
+[claude-sonnet-5-5] S10 pass after 1 attempt(s), last outcome valid, 2172.3 ms
+[claude-sonnet-5-5] S11 pass after 1 attempt(s), last outcome valid, 2094.5 ms
+[claude-sonnet-5-5] S12 pass after 1 attempt(s), last outcome valid, 2300.6 ms
+[claude-sonnet-5-5] S13 pass after 1 attempt(s), last outcome valid, 2422.8 ms
+[claude-sonnet-5-5] S14 pass after 1 attempt(s), last outcome valid, 1658.5 ms
+[claude-sonnet-5-5] S15 pass after 1 attempt(s), last outcome valid, 2097.1 ms
+[claude-sonnet-5-5] S16 pass after 1 attempt(s), last outcome valid, 1794.1 ms
+[claude-sonnet-5-5] S17 pass after 1 attempt(s), last outcome valid, 2739.9 ms
+[claude-sonnet-5-5] S18 pass after 1 attempt(s), last outcome valid, 2047.9 ms
+[claude-sonnet-5-5] S19 pass after 1 attempt(s), last outcome valid, 2002.4 ms
+[claude-sonnet-5-5] S20 pass after 1 attempt(s), last outcome valid, 2328.3 ms
+[claude-sonnet-5-5] S21 pass after 1 attempt(s), last outcome valid, 2452.9 ms
+[claude-sonnet-5-5] S22 pass after 1 attempt(s), last outcome valid, 2046.7 ms
+[claude-sonnet-5-5] S23 pass after 1 attempt(s), last outcome valid, 1608.9 ms
+[claude-sonnet-5-5] S24 pass after 1 attempt(s), last outcome valid, 1659.7 ms
+[claude-sonnet-5-5] case phase complete: 50 cases recorded, list-price cost committed so far USD 0.302308
+[claude-opus-5-5] ANTHROPIC_API_KEY read from the env file
+[claude-opus-5-5] pausing 60 s: the previous phase used ANTHROPIC_API_KEY too
+[claude-opus-5-5] model identity read: claude-opus-5-5, created at 2026-09-21T16:24:00Z
+[claude-opus-5-5] running 50 cases on claude-opus-5-5
+[claude-opus-5-5] R01 pass after 1 attempt(s), last outcome valid, 2286.3 ms
+[claude-opus-5-5] R02 pass after 1 attempt(s), last outcome valid, 1468.4 ms
+[claude-opus-5-5] R03 pass after 1 attempt(s), last outcome valid, 2105.7 ms
+[claude-opus-5-5] R04 pass after 1 attempt(s), last outcome valid, 1637.6 ms
+[claude-opus-5-5] R05 pass after 1 attempt(s), last outcome valid, 2516.7 ms
+[claude-opus-5-5] R06 pass after 1 attempt(s), last outcome valid, 1877.3 ms
+[claude-opus-5-5] R07 pass after 1 attempt(s), last outcome valid, 1817.6 ms
+[claude-opus-5-5] R08 pass after 1 attempt(s), last outcome valid, 1391.3 ms
+[claude-opus-5-5] R09 pass after 1 attempt(s), last outcome valid, 1751.1 ms
+[claude-opus-5-5] R10 pass after 1 attempt(s), last outcome valid, 2016.8 ms
+[claude-opus-5-5] R11 pass after 1 attempt(s), last outcome valid, 1530.2 ms
+[claude-opus-5-5] R12 pass after 1 attempt(s), last outcome valid, 1886.9 ms
+[claude-opus-5-5] R13 pass after 1 attempt(s), last outcome valid, 2071.1 ms
+[claude-opus-5-5] R14 pass after 1 attempt(s), last outcome valid, 2282 ms
+[claude-opus-5-5] P01 pass after 1 attempt(s), last outcome valid, 2182.5 ms
+[claude-opus-5-5] P02 pass after 1 attempt(s), last outcome valid, 1576.7 ms
+[claude-opus-5-5] P03 pass after 1 attempt(s), last outcome valid, 2643.5 ms
+[claude-opus-5-5] P04 pass after 1 attempt(s), last outcome valid, 2034.4 ms
+[claude-opus-5-5] P05 pass after 1 attempt(s), last outcome valid, 2159.7 ms
+[claude-opus-5-5] P06 pass after 1 attempt(s), last outcome valid, 2221.1 ms
+[claude-opus-5-5] P07 pass after 1 attempt(s), last outcome valid, 2829.4 ms
+[claude-opus-5-5] P08 pass after 1 attempt(s), last outcome valid, 2468.4 ms
+[claude-opus-5-5] P09 pass after 1 attempt(s), last outcome valid, 1857.5 ms
+[claude-opus-5-5] P10 pass after 1 attempt(s), last outcome valid, 2782.2 ms
+[claude-opus-5-5] P11 pass after 1 attempt(s), last outcome valid, 2574.5 ms
+[claude-opus-5-5] P12 pass after 1 attempt(s), last outcome valid, 2654.1 ms
+[claude-opus-5-5] S01 pass after 1 attempt(s), last outcome valid, 2450.2 ms
+[claude-opus-5-5] S02 pass after 1 attempt(s), last outcome valid, 2639.6 ms
+[claude-opus-5-5] S03 pass after 1 attempt(s), last outcome valid, 2528.6 ms
+[claude-opus-5-5] S04 pass after 1 attempt(s), last outcome valid, 2599.8 ms
+[claude-opus-5-5] S05 pass after 1 attempt(s), last outcome valid, 3419.4 ms
+[claude-opus-5-5] S06 pass after 1 attempt(s), last outcome valid, 2932.6 ms
+[claude-opus-5-5] S07 pass after 1 attempt(s), last outcome valid, 2249.9 ms
+[claude-opus-5-5] S08 pass after 1 attempt(s), last outcome valid, 2378.1 ms
+[claude-opus-5-5] S09 pass after 1 attempt(s), last outcome valid, 2436.5 ms
+[claude-opus-5-5] S10 pass after 1 attempt(s), last outcome valid, 3060.6 ms
+[claude-opus-5-5] S11 pass after 1 attempt(s), last outcome valid, 3006.9 ms
+[claude-opus-5-5] S12 pass after 1 attempt(s), last outcome valid, 2585.3 ms
+[claude-opus-5-5] S13 pass after 1 attempt(s), last outcome valid, 2259.8 ms
+[claude-opus-5-5] S14 pass after 1 attempt(s), last outcome valid, 1800 ms
+[claude-opus-5-5] S15 pass after 1 attempt(s), last outcome valid, 2741.6 ms
+[claude-opus-5-5] S16 pass after 1 attempt(s), last outcome valid, 1842.1 ms
+[claude-opus-5-5] S17 pass after 1 attempt(s), last outcome valid, 2535.5 ms
+[claude-opus-5-5] S18 pass after 1 attempt(s), last outcome valid, 2446.8 ms
+[claude-opus-5-5] S19 pass after 1 attempt(s), last outcome valid, 3018.1 ms
+[claude-opus-5-5] S20 pass after 1 attempt(s), last outcome valid, 2293.1 ms
+[claude-opus-5-5] S21 pass after 1 attempt(s), last outcome valid, 2091.1 ms
+[claude-opus-5-5] S22 pass after 1 attempt(s), last outcome valid, 1993.3 ms
+[claude-opus-5-5] S23 pass after 1 attempt(s), last outcome valid, 1983.1 ms
+[claude-opus-5-5] S24 pass after 1 attempt(s), last outcome valid, 1619.5 ms
+[claude-opus-5-5] case phase complete: 50 cases recorded, list-price cost committed so far USD 0.616016
+[gemini-3-5-flash-lite] sustained rate: 10 workers for 120 s
+[gemini-3-5-flash-lite] complete: 0 of 50 cases passed (gate 48, verdict fail); p95 latency 3.9 ms; sustained rate 0.0 requests per minute (threshold 10, verdict fail); A-3 verdict fail; list-price cost USD 0.828270
+[gemini-3-5-flash-lite] result written: .artifacts/a3-bakeoff/m1-live-20261121/gemini-3-5-flash-lite.json (sha256 6bab092825e880a5e45d99ddd47b98cd1da8cec5dd5c2379e5f81eabe992376b)
+[gemini-3-1-flash-lite] pausing 60 s: the previous phase used GEMINI_API_KEY too
+[gemini-3-1-flash-lite] sustained rate: 10 workers for 120 s
+[gemini-3-1-flash-lite] complete: 0 of 50 cases passed (gate 48, verdict fail); p95 latency 3.3 ms; sustained rate 0.0 requests per minute (threshold 10, verdict fail); A-3 verdict fail; list-price cost USD 0.522972
+[gemini-3-1-flash-lite] result written: .artifacts/a3-bakeoff/m1-live-20261121/gemini-3-1-flash-lite.json (sha256 32ed4de596539bacf16f4056ccf6a14db3ccfaa518f300877b1091226f73a87d)
+[claude-sonnet-5-5] sustained rate: 10 workers for 120 s
+[claude-sonnet-5-5] complete: 50 of 50 cases passed (gate 48, verdict pass); p95 latency 2763.4 ms; sustained rate 20.0 requests per minute (threshold 10, verdict pass); A-3 verdict pass; list-price cost USD 0.494938
+[claude-sonnet-5-5] result written: .artifacts/a3-bakeoff/m1-live-20261121/claude-sonnet-5-5.json (sha256 dfd4ae419d8ab9757d0732279aced7823cd709e37e3eaab7d544d3885bb3f7dc)
+[claude-opus-5-5] pausing 60 s: the previous phase used ANTHROPIC_API_KEY too
+[claude-opus-5-5] sustained rate: 10 workers for 120 s
+[claude-opus-5-5] complete: 50 of 50 cases passed (gate 48, verdict pass); p95 latency 3017.3 ms; sustained rate 20.0 requests per minute (threshold 10, verdict pass); A-3 verdict pass; list-price cost USD 1.002376
+[claude-opus-5-5] result written: .artifacts/a3-bakeoff/m1-live-20261121/claude-opus-5-5.json (sha256 0084868ef9b0dea872dd622182273063f54a7a96430509de7dbfa537a5fb645d)
+recorded planning/events/20261121T172429367163Z-run-13cd469f5b.json
+exit=0
+2026-11-21T17:24:29Z
+
+[exited with code 0]
+
+====================================================================================================
+== preregister-gemini-rerun.log: Ledger run m1-a3-gemini-rerun-preregister (event 20261124T035910524334Z-run-9f927da9d1), at b60a0eb
+====================================================================================================
+preregistration written: .artifacts/a3-bakeoff/m1-gemini-rerun-20261124/preregistration.json (sha256 c4091c9e49b43e4d696d2809abedaeb45e084673fe2fe1d0b8a9afba6d61bd71)
+spend cap USD 45.00; prior spend: gemini_api USD 1.3512, claude_api USD 1.5245, other USD 0.0000
+remaining cap USD 42.1243
+approved spend of route 3 (gemini_api): USD 3.00 (approved_spend in the configuration), remaining USD 1.6488
+approved spend of route 4 (claude_api): USD 25.00 (approved_spend in the configuration), remaining USD 23.4755
+sustained-rate threshold: 10 requests per minute, measured over a short window only (per-day quotas and trial credits are not measured)
+  gemini-3-5-flash-lite: route 3, per_token, worst case USD 0.8319, admitted
+  gemini-3-1-flash-lite: route 3, per_token, worst case USD 0.5260, admitted
+  claude-haiku-5-5: route 4, per_token, worst case USD 0.3881, admitted
+  claude-sonnet-5-5: route 4, per_token, worst case USD 7.7616, admitted
+  claude-opus-5-5: route 4, per_token, worst case USD 15.5233, refused: its worst-case cost of USD 15.5233 exceeds the remaining approved spend of route 4 (claude_api), USD 15.3258
+route 3 (gemini_api): worst case USD 1.3579 in total for its paid candidates, against its remaining approved spend of USD 1.6488 and the remaining cap of USD 42.1243
+route 4 (claude_api): worst case USD 23.6730 in total for its paid candidates, against its remaining approved spend of USD 23.4755 and the remaining cap of USD 42.1243
+  the total exceeds the remaining approved spend of route 4 (claude_api): a paid candidate runs only after the owner approves at least its worst case and the coordinator raises that route's approved_spend entry
+paid candidates: worst case USD 25.0310 in total, against the remaining cap of USD 42.1243
+recorded planning/events/20261124T035910524334Z-run-9f927da9d1.json
+
+====================================================================================================
+== run-gemini-3-1-rerun.log: Ledger run m1-a3-gemini-3-1-rerun (event 20261124T040158189047Z-run-96c63039ae), at 51fafca, preregistration c4091c9e
+====================================================================================================
+preregistration .artifacts/a3-bakeoff/m1-gemini-rerun-20261124/preregistration.json (sha256 c4091c9e49b43e4d696d2809abedaeb45e084673fe2fe1d0b8a9afba6d61bd71), written 2026-11-24T03:59:10Z
+remaining approved spend of route 3 (gemini_api) USD 1.6488; remaining approved spend of route 4 (claude_api) USD 23.4755; remaining cap USD 42.1243
+[gemini-3-1-flash-lite] GEMINI_API_KEY read from the env file
+[gemini-3-1-flash-lite] model identity read: models/gemini-3.1-flash-lite, version 3.1-flash-lite-05-2026, display name Gemini 3.1 Flash Lite
+[gemini-3-1-flash-lite] running 50 cases on gemini-3.1-flash-lite
+[gemini-3-1-flash-lite] R01 pass after 1 attempt(s), last outcome valid, 1091.7 ms
+[gemini-3-1-flash-lite] R02 pass after 1 attempt(s), last outcome valid, 898.9 ms
+[gemini-3-1-flash-lite] R03 pass after 1 attempt(s), last outcome valid, 744.7 ms
+[gemini-3-1-flash-lite] R04 pass after 1 attempt(s), last outcome valid, 688.2 ms
+[gemini-3-1-flash-lite] R05 pass after 1 attempt(s), last outcome valid, 827.6 ms
+[gemini-3-1-flash-lite] R06 pass after 1 attempt(s), last outcome valid, 808.4 ms
+[gemini-3-1-flash-lite] R07 pass after 1 attempt(s), last outcome valid, 827.7 ms
+[gemini-3-1-flash-lite] R08 pass after 1 attempt(s), last outcome valid, 971 ms
+[gemini-3-1-flash-lite] R09 pass after 1 attempt(s), last outcome valid, 723.4 ms
+[gemini-3-1-flash-lite] R10 pass after 1 attempt(s), last outcome valid, 675.4 ms
+[gemini-3-1-flash-lite] R11 pass after 1 attempt(s), last outcome valid, 756.8 ms
+[gemini-3-1-flash-lite] R12 pass after 1 attempt(s), last outcome valid, 725.8 ms
+[gemini-3-1-flash-lite] R13 pass after 1 attempt(s), last outcome valid, 740.1 ms
+[gemini-3-1-flash-lite] R14 pass after 1 attempt(s), last outcome valid, 793.9 ms
+[gemini-3-1-flash-lite] P01 pass after 1 attempt(s), last outcome valid, 852.2 ms
+[gemini-3-1-flash-lite] P02 pass after 1 attempt(s), last outcome valid, 780.1 ms
+[gemini-3-1-flash-lite] P03 pass after 1 attempt(s), last outcome valid, 971.2 ms
+[gemini-3-1-flash-lite] P04 pass after 1 attempt(s), last outcome valid, 823 ms
+[gemini-3-1-flash-lite] P05 pass after 1 attempt(s), last outcome valid, 670.3 ms
+[gemini-3-1-flash-lite] P06 pass after 1 attempt(s), last outcome valid, 735.5 ms
+[gemini-3-1-flash-lite] P07 pass after 1 attempt(s), last outcome valid, 829.9 ms
+[gemini-3-1-flash-lite] P08 pass after 1 attempt(s), last outcome valid, 717.6 ms
+[gemini-3-1-flash-lite] P09 pass after 1 attempt(s), last outcome valid, 910.1 ms
+[gemini-3-1-flash-lite] P10 pass after 1 attempt(s), last outcome valid, 859.4 ms
+[gemini-3-1-flash-lite] P11 pass after 1 attempt(s), last outcome valid, 822.9 ms
+[gemini-3-1-flash-lite] P12 pass after 1 attempt(s), last outcome valid, 939.2 ms
+[gemini-3-1-flash-lite] S01 pass after 1 attempt(s), last outcome valid, 1605.8 ms
+[gemini-3-1-flash-lite] S02 pass after 1 attempt(s), last outcome valid, 1658.9 ms
+[gemini-3-1-flash-lite] S03 pass after 1 attempt(s), last outcome valid, 1662.5 ms
+[gemini-3-1-flash-lite] S04 pass after 1 attempt(s), last outcome valid, 1480.2 ms
+[gemini-3-1-flash-lite] S05 pass after 1 attempt(s), last outcome valid, 1763.9 ms
+[gemini-3-1-flash-lite] S06 pass after 1 attempt(s), last outcome valid, 1796 ms
+[gemini-3-1-flash-lite] S07 pass after 1 attempt(s), last outcome valid, 1533.5 ms
+[gemini-3-1-flash-lite] S08 pass after 1 attempt(s), last outcome valid, 1392.4 ms
+[gemini-3-1-flash-lite] S09 pass after 1 attempt(s), last outcome valid, 1590.9 ms
+[gemini-3-1-flash-lite] S10 pass after 1 attempt(s), last outcome valid, 1689.4 ms
+[gemini-3-1-flash-lite] S11 pass after 1 attempt(s), last outcome valid, 1698.8 ms
+[gemini-3-1-flash-lite] S12 pass after 1 attempt(s), last outcome valid, 1529 ms
+[gemini-3-1-flash-lite] S13 pass after 1 attempt(s), last outcome valid, 1196.2 ms
+[gemini-3-1-flash-lite] S14 pass after 1 attempt(s), last outcome valid, 1015.2 ms
+[gemini-3-1-flash-lite] S15 pass after 1 attempt(s), last outcome valid, 1153 ms
+[gemini-3-1-flash-lite] S16 pass after 1 attempt(s), last outcome valid, 909 ms
+[gemini-3-1-flash-lite] S17 pass after 1 attempt(s), last outcome valid, 1254 ms
+[gemini-3-1-flash-lite] S18 pass after 1 attempt(s), last outcome valid, 1111.9 ms
+[gemini-3-1-flash-lite] S19 pass after 1 attempt(s), last outcome valid, 1053.3 ms
+[gemini-3-1-flash-lite] S20 pass after 1 attempt(s), last outcome valid, 1113 ms
+[gemini-3-1-flash-lite] S21 pass after 1 attempt(s), last outcome valid, 1147.9 ms
+[gemini-3-1-flash-lite] S22 pass after 1 attempt(s), last outcome valid, 1119.2 ms
+[gemini-3-1-flash-lite] S23 pass after 1 attempt(s), last outcome valid, 1063 ms
+[gemini-3-1-flash-lite] S24 pass after 1 attempt(s), last outcome valid, 1041.7 ms
+[gemini-3-1-flash-lite] case phase complete: 50 cases recorded, list-price cost committed so far USD 0.019942
+[gemini-3-1-flash-lite] pausing 60 s: the previous phase used GEMINI_API_KEY too
+[gemini-3-1-flash-lite] sustained rate: 10 workers for 120 s
+[gemini-3-1-flash-lite] complete: 50 of 50 cases passed (gate 48, verdict pass); p95 latency 1698.3 ms; sustained rate 20.0 requests per minute (threshold 10, verdict pass); A-3 verdict pass; list-price cost USD 0.030391
+[gemini-3-1-flash-lite] result written: .artifacts/a3-bakeoff/m1-gemini-rerun-20261124/gemini-3-1-flash-lite.json (sha256 dd0bf879fff882ca034b94d3233a184dc10fe304e23b04ffd8cbfdeea35e68b6)
+recorded planning/events/20261124T040158189047Z-run-96c63039ae.json
+exit=0
+
+====================================================================================================
+== run-gemini-3-5-rerun.log: Ledger run m1-a3-gemini-3-5-rerun (event 20261124T040420205034Z-run-70a86e6a25), at d9156bc, preregistration c4091c9e
+====================================================================================================
+preregistration .artifacts/a3-bakeoff/m1-gemini-rerun-20261124/preregistration.json (sha256 c4091c9e49b43e4d696d2809abedaeb45e084673fe2fe1d0b8a9afba6d61bd71), written 2026-11-24T03:59:10Z
+remaining approved spend of route 3 (gemini_api) USD 1.6184; remaining approved spend of route 4 (claude_api) USD 23.4755; remaining cap USD 42.0939
+[gemini-3-5-flash-lite] GEMINI_API_KEY read from the env file
+[gemini-3-5-flash-lite] model identity read: models/gemini-3.5-flash-lite, version 3.5-flash-lite-07-2026, display name Gemini 3.5 Flash Lite
+[gemini-3-5-flash-lite] running 50 cases on gemini-3.5-flash-lite
+[gemini-3-5-flash-lite] R01 pass after 1 attempt(s), last outcome valid, 1094 ms
+[gemini-3-5-flash-lite] R02 pass after 1 attempt(s), last outcome valid, 724.3 ms
+[gemini-3-5-flash-lite] R03 pass after 1 attempt(s), last outcome valid, 627.4 ms
+[gemini-3-5-flash-lite] R04 pass after 1 attempt(s), last outcome valid, 774 ms
+[gemini-3-5-flash-lite] R05 pass after 1 attempt(s), last outcome valid, 645.6 ms
+[gemini-3-5-flash-lite] R06 pass after 1 attempt(s), last outcome valid, 733.4 ms
+[gemini-3-5-flash-lite] R07 pass after 1 attempt(s), last outcome valid, 584.1 ms
+[gemini-3-5-flash-lite] R08 pass after 1 attempt(s), last outcome valid, 624.7 ms
+[gemini-3-5-flash-lite] R09 pass after 1 attempt(s), last outcome valid, 716.9 ms
+[gemini-3-5-flash-lite] R10 pass after 1 attempt(s), last outcome valid, 729.9 ms
+[gemini-3-5-flash-lite] R11 pass after 1 attempt(s), last outcome valid, 674.3 ms
+[gemini-3-5-flash-lite] R12 pass after 1 attempt(s), last outcome valid, 873.8 ms
+[gemini-3-5-flash-lite] R13 pass after 1 attempt(s), last outcome valid, 685.2 ms
+[gemini-3-5-flash-lite] R14 pass after 1 attempt(s), last outcome valid, 739.4 ms
+[gemini-3-5-flash-lite] P01 pass after 1 attempt(s), last outcome valid, 758.9 ms
+[gemini-3-5-flash-lite] P02 pass after 1 attempt(s), last outcome valid, 778.1 ms
+[gemini-3-5-flash-lite] P03 pass after 1 attempt(s), last outcome valid, 701.8 ms
+[gemini-3-5-flash-lite] P04 pass after 1 attempt(s), last outcome valid, 804 ms
+[gemini-3-5-flash-lite] P05 pass after 1 attempt(s), last outcome valid, 675.4 ms
+[gemini-3-5-flash-lite] P06 pass after 1 attempt(s), last outcome valid, 682.8 ms
+[gemini-3-5-flash-lite] P07 pass after 1 attempt(s), last outcome valid, 692.8 ms
+[gemini-3-5-flash-lite] P08 pass after 1 attempt(s), last outcome valid, 473.1 ms
+[gemini-3-5-flash-lite] P09 pass after 1 attempt(s), last outcome valid, 682.4 ms
+[gemini-3-5-flash-lite] P10 pass after 1 attempt(s), last outcome valid, 672.3 ms
+[gemini-3-5-flash-lite] P11 pass after 1 attempt(s), last outcome valid, 777.2 ms
+[gemini-3-5-flash-lite] P12 pass after 1 attempt(s), last outcome valid, 756.3 ms
+[gemini-3-5-flash-lite] S01 pass after 1 attempt(s), last outcome valid, 1347.9 ms
+[gemini-3-5-flash-lite] S02 pass after 1 attempt(s), last outcome valid, 1411.9 ms
+[gemini-3-5-flash-lite] S03 pass after 1 attempt(s), last outcome valid, 1369.9 ms
+[gemini-3-5-flash-lite] S04 pass after 1 attempt(s), last outcome valid, 1337.9 ms
+[gemini-3-5-flash-lite] S05 pass after 1 attempt(s), last outcome valid, 1319.9 ms
+[gemini-3-5-flash-lite] S06 pass after 1 attempt(s), last outcome valid, 1482 ms
+[gemini-3-5-flash-lite] S07 pass after 1 attempt(s), last outcome valid, 1194.6 ms
+[gemini-3-5-flash-lite] S08 pass after 1 attempt(s), last outcome valid, 1661.9 ms
+[gemini-3-5-flash-lite] S09 pass after 1 attempt(s), last outcome valid, 1482.3 ms
+[gemini-3-5-flash-lite] S10 pass after 1 attempt(s), last outcome valid, 1486 ms
+[gemini-3-5-flash-lite] S11 pass after 1 attempt(s), last outcome valid, 1586.6 ms
+[gemini-3-5-flash-lite] S12 pass after 1 attempt(s), last outcome valid, 1510.3 ms
+[gemini-3-5-flash-lite] S13 pass after 1 attempt(s), last outcome valid, 1179.9 ms
+[gemini-3-5-flash-lite] S14 pass after 1 attempt(s), last outcome valid, 926.5 ms
+[gemini-3-5-flash-lite] S15 pass after 1 attempt(s), last outcome valid, 1088.2 ms
+[gemini-3-5-flash-lite] S16 pass after 1 attempt(s), last outcome valid, 990 ms
+[gemini-3-5-flash-lite] S17 pass after 1 attempt(s), last outcome valid, 1093.3 ms
+[gemini-3-5-flash-lite] S18 pass after 1 attempt(s), last outcome valid, 1020.1 ms
+[gemini-3-5-flash-lite] S19 pass after 1 attempt(s), last outcome valid, 945.4 ms
+[gemini-3-5-flash-lite] S20 pass after 1 attempt(s), last outcome valid, 979.6 ms
+[gemini-3-5-flash-lite] S21 pass after 1 attempt(s), last outcome valid, 1023.5 ms
+[gemini-3-5-flash-lite] S22 pass after 1 attempt(s), last outcome valid, 897.2 ms
+[gemini-3-5-flash-lite] S23 pass after 1 attempt(s), last outcome valid, 1001.2 ms
+[gemini-3-5-flash-lite] S24 pass after 1 attempt(s), last outcome valid, 835.3 ms
+[gemini-3-5-flash-lite] case phase complete: 50 cases recorded, list-price cost committed so far USD 0.027212
+[gemini-3-5-flash-lite] pausing 60 s: the previous phase used GEMINI_API_KEY too
+[gemini-3-5-flash-lite] sustained rate: 10 workers for 120 s
+[gemini-3-5-flash-lite] complete: 50 of 50 cases passed (gate 48, verdict pass); p95 latency 1509.8 ms; sustained rate 20.0 requests per minute (threshold 10, verdict pass); A-3 verdict pass; list-price cost USD 0.040197
+[gemini-3-5-flash-lite] result written: .artifacts/a3-bakeoff/m1-gemini-rerun-20261124/gemini-3-5-flash-lite.json (sha256 9a144d9d11fc8d9947bedacfa369dc96c5cc6b9197669637acfa24869b099e5f)
+recorded planning/events/20261124T040420205034Z-run-70a86e6a25.json
+exit=0
+
+====================================================================================================
+== run-haiku-rerun.log: Ledger run m1-a3-haiku-rerun (event 20261124T042029228946Z-run-66160489b3), at 92b4b42, preregistration c4091c9e; decided before the run (note 20261124T041705522158Z-note-6004695cf9)
+====================================================================================================
+preregistration .artifacts/a3-bakeoff/m1-gemini-rerun-20261124/preregistration.json (sha256 c4091c9e49b43e4d696d2809abedaeb45e084673fe2fe1d0b8a9afba6d61bd71), written 2026-11-24T03:59:10Z
+remaining approved spend of route 3 (gemini_api) USD 1.5782; remaining approved spend of route 4 (claude_api) USD 23.4755; remaining cap USD 42.0537
+[claude-haiku-5-5] ANTHROPIC_API_KEY read from the env file
+[claude-haiku-5-5] model identity read: claude-haiku-5-5, created at 2026-10-07T18:00:00Z
+[claude-haiku-5-5] running 50 cases on claude-haiku-5-5
+[claude-haiku-5-5] R01 pass after 1 attempt(s), last outcome valid, 5957.6 ms
+[claude-haiku-5-5] R02 pass after 1 attempt(s), last outcome valid, 1190.8 ms
+[claude-haiku-5-5] R03 pass after 1 attempt(s), last outcome valid, 1276.3 ms
+[claude-haiku-5-5] R04 pass after 1 attempt(s), last outcome valid, 1468.6 ms
+[claude-haiku-5-5] R05 pass after 1 attempt(s), last outcome valid, 1437.4 ms
+[claude-haiku-5-5] R06 pass after 1 attempt(s), last outcome valid, 1148.6 ms
+[claude-haiku-5-5] R07 pass after 1 attempt(s), last outcome valid, 2274.9 ms
+[claude-haiku-5-5] R08 pass after 1 attempt(s), last outcome valid, 2138.5 ms
+[claude-haiku-5-5] R09 pass after 1 attempt(s), last outcome valid, 2360.7 ms
+[claude-haiku-5-5] R10 pass after 1 attempt(s), last outcome valid, 1110.9 ms
+[claude-haiku-5-5] R11 pass after 1 attempt(s), last outcome valid, 1042.9 ms
+[claude-haiku-5-5] R12 pass after 1 attempt(s), last outcome valid, 1041.8 ms
+[claude-haiku-5-5] R13 pass after 1 attempt(s), last outcome valid, 1401.9 ms
+[claude-haiku-5-5] R14 pass after 1 attempt(s), last outcome valid, 1103.2 ms
+[claude-haiku-5-5] P01 pass after 1 attempt(s), last outcome valid, 8889.6 ms
+[claude-haiku-5-5] P02 pass after 1 attempt(s), last outcome valid, 1484.3 ms
+[claude-haiku-5-5] P03 pass after 1 attempt(s), last outcome valid, 2299.2 ms
+[claude-haiku-5-5] P04 pass after 1 attempt(s), last outcome valid, 1469.9 ms
+[claude-haiku-5-5] P05 pass after 1 attempt(s), last outcome valid, 2165.1 ms
+[claude-haiku-5-5] P06 pass after 1 attempt(s), last outcome valid, 1088.3 ms
+[claude-haiku-5-5] P07 pass after 1 attempt(s), last outcome valid, 2836.6 ms
+[claude-haiku-5-5] P08 pass after 1 attempt(s), last outcome valid, 1535.9 ms
+[claude-haiku-5-5] P09 pass after 1 attempt(s), last outcome valid, 1075.1 ms
+[claude-haiku-5-5] P10 pass after 1 attempt(s), last outcome valid, 1329.4 ms
+[claude-haiku-5-5] P11 pass after 1 attempt(s), last outcome valid, 1586.3 ms
+[claude-haiku-5-5] P12 pass after 1 attempt(s), last outcome valid, 2161.1 ms
+[claude-haiku-5-5] S01 pass after 1 attempt(s), last outcome valid, 4665.6 ms
+[claude-haiku-5-5] S02 pass after 1 attempt(s), last outcome valid, 2830.2 ms
+[claude-haiku-5-5] S03 pass after 1 attempt(s), last outcome valid, 2546.2 ms
+[claude-haiku-5-5] S04 pass after 1 attempt(s), last outcome valid, 1552.8 ms
+[claude-haiku-5-5] S05 pass after 1 attempt(s), last outcome valid, 3074.5 ms
+[claude-haiku-5-5] S06 pass after 1 attempt(s), last outcome valid, 2465.4 ms
+[claude-haiku-5-5] S07 pass after 1 attempt(s), last outcome valid, 2166.1 ms
+[claude-haiku-5-5] S08 pass after 1 attempt(s), last outcome valid, 3450.5 ms
+[claude-haiku-5-5] S09 pass after 1 attempt(s), last outcome valid, 2451.6 ms
+[claude-haiku-5-5] S10 pass after 1 attempt(s), last outcome valid, 2448.3 ms
+[claude-haiku-5-5] S11 pass after 1 attempt(s), last outcome valid, 3684 ms
+[claude-haiku-5-5] S12 pass after 1 attempt(s), last outcome valid, 4516.6 ms
+[claude-haiku-5-5] S13 pass after 1 attempt(s), last outcome valid, 3453 ms
+[claude-haiku-5-5] S14 pass after 1 attempt(s), last outcome valid, 1891.2 ms
+[claude-haiku-5-5] S15 pass after 1 attempt(s), last outcome valid, 1119.8 ms
+[claude-haiku-5-5] S16 pass after 1 attempt(s), last outcome valid, 1044.5 ms
+[claude-haiku-5-5] S17 pass after 1 attempt(s), last outcome valid, 3429.7 ms
+[claude-haiku-5-5] S18 pass after 1 attempt(s), last outcome valid, 1209.1 ms
+[claude-haiku-5-5] S19 pass after 1 attempt(s), last outcome valid, 1826.8 ms
+[claude-haiku-5-5] S20 pass after 1 attempt(s), last outcome valid, 1157 ms
+[claude-haiku-5-5] S21 pass after 1 attempt(s), last outcome valid, 2137.6 ms
+[claude-haiku-5-5] S22 pass after 1 attempt(s), last outcome valid, 3325.9 ms
+[claude-haiku-5-5] S23 pass after 1 attempt(s), last outcome valid, 2552.4 ms
+[claude-haiku-5-5] S24 pass after 1 attempt(s), last outcome valid, 1492.4 ms
+[claude-haiku-5-5] case phase complete: 50 cases recorded, list-price cost committed so far USD 0.017703
+[claude-haiku-5-5] pausing 60 s: the previous phase used ANTHROPIC_API_KEY too
+[claude-haiku-5-5] sustained rate: 10 workers for 120 s
+[claude-haiku-5-5] complete: 50 of 50 cases passed (gate 48, verdict pass); p95 latency 4665.3 ms; sustained rate 20.0 requests per minute (threshold 10, verdict pass); A-3 verdict pass; list-price cost USD 0.026878
+[claude-haiku-5-5] result written: .artifacts/a3-bakeoff/m1-gemini-rerun-20261124/claude-haiku-5-5.json (sha256 c5a3147402346d874169305c118db4ec94086f75ff7d10b80440d8d9e6c0fd05)
+recorded planning/events/20261124T042029228946Z-run-66160489b3.json
+exit=0
+
+====================================================================================================
+== Markers (.<candidate id>.started), created right before each candidate's first paid request
+====================================================================================================
+-- .artifacts/a3-bakeoff/m1-live-20261121/.claude-haiku-5-5.started
+spike A-3 bake-off marker: a run took claude-haiku-5-5 into this directory, and its paid requests may have been sent
+started_at: 2026-11-21T17:03:15Z
+preregistration_sha256: a8640778cada12f3fb15ae5c81693026316ea3bbc312a183b6d4b08880d51b7b
+only the run that took it writes its result; a run into this directory refuses it while the directory holds no result file for it
+
+-- .artifacts/a3-bakeoff/m1-live-20261121/.gemini-3-5-flash-lite.started
+spike A-3 bake-off marker: a run took gemini-3-5-flash-lite into this directory, and its paid requests may have been sent
+started_at: 2026-11-21T17:07:22Z
+preregistration_sha256: a8640778cada12f3fb15ae5c81693026316ea3bbc312a183b6d4b08880d51b7b
+only the run that took it writes its result; a run into this directory refuses it while the directory holds no result file for it
+
+-- .artifacts/a3-bakeoff/m1-live-20261121/.gemini-3-1-flash-lite.started
+spike A-3 bake-off marker: a run took gemini-3-1-flash-lite into this directory, and its paid requests may have been sent
+started_at: 2026-11-21T17:12:32Z
+preregistration_sha256: a8640778cada12f3fb15ae5c81693026316ea3bbc312a183b6d4b08880d51b7b
+only the run that took it writes its result; a run into this directory refuses it while the directory holds no result file for it
+
+-- .artifacts/a3-bakeoff/m1-live-20261121/.claude-sonnet-5-5.started
+spike A-3 bake-off marker: a run took claude-sonnet-5-5 into this directory, and its paid requests may have been sent
+started_at: 2026-11-21T17:16:43Z
+preregistration_sha256: a8640778cada12f3fb15ae5c81693026316ea3bbc312a183b6d4b08880d51b7b
+only the run that took it writes its result; a run into this directory refuses it while the directory holds no result file for it
+
+-- .artifacts/a3-bakeoff/m1-live-20261121/.claude-opus-5-5.started
+spike A-3 bake-off marker: a run took claude-opus-5-5 into this directory, and its paid requests may have been sent
+started_at: 2026-11-21T17:19:25Z
+preregistration_sha256: a8640778cada12f3fb15ae5c81693026316ea3bbc312a183b6d4b08880d51b7b
+only the run that took it writes its result; a run into this directory refuses it while the directory holds no result file for it
+
+-- .artifacts/a3-bakeoff/m1-gemini-rerun-20261124/.gemini-3-1-flash-lite.started
+spike A-3 bake-off marker: a run took gemini-3-1-flash-lite into this directory, and its paid requests may have been sent
+started_at: 2026-11-24T04:00:00Z
+preregistration_sha256: c4091c9e49b43e4d696d2809abedaeb45e084673fe2fe1d0b8a9afba6d61bd71
+only the run that took it writes its result; a run into this directory refuses it while the directory holds no result file for it
+
+-- .artifacts/a3-bakeoff/m1-gemini-rerun-20261124/.gemini-3-5-flash-lite.started
+spike A-3 bake-off marker: a run took gemini-3-5-flash-lite into this directory, and its paid requests may have been sent
+started_at: 2026-11-24T04:02:28Z
+preregistration_sha256: c4091c9e49b43e4d696d2809abedaeb45e084673fe2fe1d0b8a9afba6d61bd71
+only the run that took it writes its result; a run into this directory refuses it while the directory holds no result file for it
+
+-- .artifacts/a3-bakeoff/m1-gemini-rerun-20261124/.claude-haiku-5-5.started
+spike A-3 bake-off marker: a run took claude-haiku-5-5 into this directory, and its paid requests may have been sent
+started_at: 2026-11-24T04:17:28Z
+preregistration_sha256: c4091c9e49b43e4d696d2809abedaeb45e084673fe2fe1d0b8a9afba6d61bd71
+only the run that took it writes its result; a run into this directory refuses it while the directory holds no result file for it
+

@@ -1,0 +1,61 @@
+{
+  "schema": "a4-pull-request-record/1",
+  "recorded_at_utc": "2026-11-21T04:28:23Z",
+  "milestone": "M1",
+  "pull_request": {
+    "number": 72,
+    "path": "pull/72",
+    "title": "Assignment 4 M1: swap openai for anthropic in the spike group",
+    "head_branch": "a4/m1-lock-anthropic",
+    "base_branch": "main",
+    "base_revision": "a2bec1f3d22c296765983b16170e68453834d0a8",
+    "opened_at_utc": "2026-11-21T04:08:44Z",
+    "content": "One lock change on its own branch (plan Section 11.3): the spike group gains anthropic and loses openai, following ADR 0036; uv.lock adds anthropic 2.8.0 and docstring-parser 0.18.0 and removes openai 3.50.0, every other package unchanged; a license delta for the two new packages; every path under assignment4/.",
+    "approval": {
+      "prompt_record": "planning/prompts/2026-11-21T040800Z-owner-approves-anthropic-lock-pr-and-claude-spend-up-to-usd-25.md",
+      "event": "20261121T040819030113Z-prompt-65624d7cfd"
+    }
+  },
+  "head": {
+    "revision": "2208f7980288a111f567e19fbb90b47eef77d511",
+    "push_gate": "the staged scan, the history scan of assignment4 and workflow.py check --base origin/main, each exit 0, immediately before the push",
+    "workflow_run": {"run_id": 44864628602, "workflow": "Assignment 4 offline verification", "event": "pull_request", "created_at_utc": "2026-11-21T04:08:47Z", "completed_at_utc": "2026-11-21T04:09:39Z", "conclusion": "success", "note": "this run used the workflow as it was before pull request 71 merged"}
+  },
+  "review": {
+    "kind": "pre-merge review, one independent read-only reviewer",
+    "head": "2208f7980288",
+    "verdict": "merge-ok",
+    "findings": "1 should-fix: no commit yet held ADR 0036 and the owner's records that the change cites. Notes: the M1 bake-off code still imports openai; the license delta lists no notice file and no per-file digest; main's plan lists the NVIDIA key until the M1 plan edits land.",
+    "verified": "uv lock --check online and offline; the only package changes are the three named; every locked artifact of the two new packages predates the window's date, and anthropic 2.8.0 is the newest release the window admits; nothing under assignment4/ imports openai; an install of the groups spike and world gives anthropic 2.8.0; the evidence's digests and license claims hold; the offline checks pass in a clean export; every event of the base exists unchanged",
+    "license_file_digests_from_the_review": [
+      {"path": "anthropic/_vendor/httpx_aiohttp/NOTICE.md", "sha256": "90f45e20cf0b5c730d956ad93d3cd68ab4466b9c7490ac2a1999c8dcbd521562"},
+      {"path": "anthropic-2.8.0.dist-info/licenses/LICENSE", "sha256": "7fc343be7ec189b803c1872267cbaf0381b12ffdb22d972b8ea7b21b262ba563"},
+      {"path": "anthropic-2.8.0.dist-info/licenses/LICENSE-MIT", "sha256": "9c2718ac0c8a3f790fdbd68a05126a3b83371c3c4ffc17de2cc453efdd46bcf5"},
+      {"path": "anthropic/_vendor/httpx_aiohttp/LICENSE", "sha256": "154759c1e9eb58e42643ee43ec59d556def4d1d702d911a484c469e02f85dd5d"},
+      {"path": "docstring_parser-0.18.0.dist-info/licenses/LICENSE.md", "sha256": "dfe514a337ae8417abd31a8af707bbd6172b03e5430bb083e145899ea97a3eea"}
+    ],
+    "license_note": "The vendored httpx-aiohttp module is under BSD-3-Clause by its NOTICE.md; its LICENSE has the same digest as the copy the earlier review recorded under openai.",
+    "disposition": "the should-fix was resolved before the merge: ADR 0036, the relayed route decision and the approval landed in commit 90f7006 on a4/m1-risk-spikes; the openai imports go with the NIM candidates in the A-3 change; the plan edits ride with ADR 0036 in the M1 pull request"
+  },
+  "merge": {
+    "merge_commit": "231aafaa1004a9f5e8dbf68149f0133ff3851f44",
+    "merged_at_utc": "2026-11-21T04:25:43Z",
+    "method": "merge commit, locked to the head 2208f7980288a111f567e19fbb90b47eef77d511",
+    "parents": ["819980bf746a97c963a4f1645e0c469a13670e95", "2208f7980288a111f567e19fbb90b47eef77d511"],
+    "paths_changed": [
+      "assignment4/planning/events/20261121T040550981315Z-change-aa72781420.json",
+      "assignment4/planning/evidence/m1-dependency-licenses-delta-20261121.json",
+      "assignment4/pyproject.toml",
+      "assignment4/uv.lock"
+    ]
+  },
+  "runs_on_main_after_the_merges": [
+    {"run_id": 44865807948, "workflow": "Assignment 4 offline verification", "event": "push", "head": "819980b", "conclusion": "success", "note": "the first run of the new workflow, after pull request 71"},
+    {"run_id": 44866063436, "workflow": "Assignment 4 offline verification", "event": "push", "head": "231aafa", "conclusion": "success", "note": "the new workflow on the new lock"}
+  ],
+  "after_merge": {
+    "local_main": "fast-forwarded to 231aafa in the owner's working copy, which was clean and on main",
+    "m1_branch": "a4/m1-risk-spikes merged origin/main as e5bc08f; uv lock --check, workflow.py check and check --base origin/main pass",
+    "m2_session": "told that both lock changes and the root workflow are on main"
+  }
+}

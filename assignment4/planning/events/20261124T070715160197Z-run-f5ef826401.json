@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "c0142b98a338643e22bcd0966b7010c7251c86e7"
+  },
+  "id": "20261124T070715160197Z-run-f5ef826401",
+  "kind": "run",
+  "previous": [
+    "20261124T070712048169Z-run-bf48e5ba00"
+  ],
+  "recorded_at_utc": "2026-11-24T07:07:15.160197Z",
+  "run": {
+    "duration_seconds": 2.81,
+    "exit_code": 0,
+    "label": "M1 exit check T-GATE-05: mypy (clean export, network denied)"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "9028d4699e9b1fe8c8320b43a4aeaafd876d875200c145b9b8c2dd635ef668a5",
+  "summary": "Run 'M1 exit check T-GATE-05: mypy (clean export, network denied)' exited with status 0"
+}

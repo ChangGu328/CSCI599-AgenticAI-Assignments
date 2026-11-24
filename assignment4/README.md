@@ -7,9 +7,12 @@ an evaluation subsystem and five deliverables.
 ## Stage
 
 Planning (M0) is complete as of 2026-11-20, after a fix round that the
-pre-merge review of its pull request called for. The risk spikes (M1) and the
-test world with its gold labels and oracles (M2) started on 2026-11-20 and run
-in parallel. This directory holds
+pre-merge review of its pull request called for. The risk spikes (M1) are
+complete as of 2026-11-24: decision record 0039 pins the models
+(claude-haiku-5-5 as primary, gemini-3.5-flash-lite as fallback), and the spike
+code under `spikes/` stays out of the submission archive (decision record
+0034). The test world with its gold labels and oracles (M2), started on
+2026-11-20, is in progress. This directory holds
 the planning package and the development ledger. No application code exists
 yet, so this README has no setup, run or deployment instructions and no
 Capability-to-Code Map; they are written with the application and are
@@ -34,6 +37,7 @@ over A2A is a gated fifth feature. All data is synthetic.
 | `AGENTS.md` | Rules for anyone, human or agent, who changes this directory |
 | `planning/` | Plan, requirement register, milestones, decisions, prompts, ledger, evidence |
 | `scripts/workflow.py` | Development ledger: status, check, trace, record, milestone, run |
+| `spikes/` | The M1 risk spikes: throwaway experiments, not part of the application and kept out of the submission archive (decision record 0034) |
 | `tests/` | Tests of the ledger and of this directory's records |
 | `pyproject.toml` | Project metadata, dependency groups, and linter, formatter and type-checker settings |
 | `uv.lock` | The exact version of every package in the dependency groups, for every platform |
@@ -52,9 +56,10 @@ python3 -m unittest discover -s tests -p "test_*.py"
 
 `check` verifies repository hygiene and the integrity of the ledger. `trace`
 reports how the requirement register is covered by the checks of
-`planning/TEST_PLAN.md` and fails on any gap. The linter, formatter and type checker
-run through `uvx` at the versions the continuous-integration workflow pins
-(ruff 0.17.6, mypy 2.4.1); the commands are in `AGENTS.md`.
+`planning/TEST_PLAN.md` and fails on any gap. The linter, formatter and type
+checker run in the locked environment at the versions that `uv.lock` holds
+(ruff 0.17.6 and mypy 2.4.1, group `dev`), as the continuous-integration
+workflow runs them; the commands are in `AGENTS.md`.
 
 The directory is self-contained: the four commands above work in a copy of it
 outside the semester repository and outside Git.
@@ -73,7 +78,9 @@ uv sync --locked --group spike --group world
 
 `uv lock --check` fails when the lock no longer matches `pyproject.toml`. The
 lock admits only releases uploaded before the date in the `[tool.uv]` table, a
-cooling window against compromised releases; an exact pin of the plan or of
-the continuous-integration workflow inside that window is admitted by a date of
-its own. Decision record 0032 explains these choices and the license check of
-every locked package.
+cooling window against compromised releases; an exact pin chosen on purpose
+inside that window (a2a-sdk, which the plan pins, and ruff in the `dev` group)
+is admitted by a date of its own. The continuous-integration workflow runs
+`uv lock --check`, then `uv sync --locked --group world`, and runs its checks
+through `uv run --no-sync`. Decision record 0032 explains these choices and
+the license check of every locked package.

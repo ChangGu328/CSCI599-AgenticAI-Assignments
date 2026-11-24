@@ -1,0 +1,352 @@
+{
+  "schema": "a4-spike-summary/1",
+  "recorded_at_utc": "2026-11-21T08:36:13Z",
+  "milestone": "M1",
+  "spikes": [
+    "A-4",
+    "A-1",
+    "A-8"
+  ],
+  "results": [
+    {
+      "check": "T-DEP-01",
+      "spike": "A-4",
+      "verdict": "10 of 10 on the rerun under the gate of commit 892c584; under the first gate the rerun fails the DDL-right condition (desk_rw holds TEMPORARY on cloudsqladmin through PUBLIC). ADR 0037, the owner's decision under rule 2 of the test plan, redefines that condition, and the rerun passes under it.",
+      "decision": "ADR 0037 (what the DDL-right condition counts on Cloud SQL; owner decision)",
+      "record": "planning/evidence/m1-a4-result-rerun-20261121.json",
+      "gates_on_the_rerun": "10 of 10",
+      "first_run": "7 of 10 (planning/evidence/m1-a4-result-first-run-20261121.json): both cold-start samples failed because Cloud Run reserves the path /healthz and answered it itself, and desk-holds-no-ddl-right failed on cloudsqladmin. Commit 892c584 moved the health endpoint to /health and changed the DDL-right gate to measure desk_rw's connections; desk_rw's rights on cloudsqladmin did not change.",
+      "probe_code": "planning/evidence/m1-cloud-spike-source-20261121.py.txt",
+      "figures": {
+        "vector_extension": [
+          {
+            "version": "0.8.7"
+          }
+        ],
+        "payments_insert": {
+          "desk_rw": "42501",
+          "gate_rw": "ok"
+        },
+        "desk_rw_ddl_attempts": {
+          "create_schema": "42501",
+          "create_table": "42501",
+          "create_temporary_table": "42501"
+        },
+        "desk_rw_rights_through_public_on_cloudsqladmin": [
+          "CONNECT",
+          "TEMPORARY"
+        ],
+        "desk_rw_connection_to_cloudsqladmin": {
+          "outcome": "refused",
+          "sqlstate": "28000"
+        },
+        "connection_budget": {
+          "max_connections": 25,
+          "reserved": 3,
+          "usable": 22,
+          "service_peak": 18,
+          "one_off_connections": 1,
+          "other_roles_sessions": 2,
+          "projected_peak": 21,
+          "under_limit": true
+        },
+        "cold_start_ms": {
+          "csci599-a4-spike-desk": 6971.9,
+          "csci599-a4-spike-gate": 3468.9
+        }
+      }
+    },
+    {
+      "check": "T-GATE-10",
+      "spike": "A-1",
+      "verdict": "pass",
+      "record": "planning/evidence/m1-a1-result-20261121.json",
+      "gates": "7 of 7",
+      "choice": "blocking sends only",
+      "go": "go",
+      "decision": "ADR 0038 (the A-1 choice and the first A2A go)",
+      "probe_log": "planning/evidence/m1-cloud-run-logs-20261121.txt, section 11",
+      "wire_capture": "per exchange the method, HTTP status, A2A-Version header, serving process and revision, for every round trip, the cancel scenario and the forced revision, in the A-1 record; no message bodies"
+    },
+    {
+      "check": "T-GATE-31",
+      "spike": "A-8",
+      "verdict": "pass",
+      "record": "planning/evidence/m1-a8-result-20261121.json",
+      "gates": "3 of 3",
+      "edges": {
+        "edge-gate-to-desk": {
+          "refused_without_identity": 10,
+          "accepted_with_identity": 10,
+          "statuses_without_identity": [
+            403
+          ],
+          "statuses_with_identity": [
+            200
+          ]
+        },
+        "edge-scheduler-to-desk": {
+          "refused_without_identity": 10,
+          "accepted_with_identity": 10,
+          "statuses_without_identity": [
+            403
+          ],
+          "statuses_with_identity": [
+            200
+          ]
+        },
+        "edge-scheduler-to-gate": {
+          "refused_without_identity": 10,
+          "accepted_with_identity": 10,
+          "statuses_without_identity": [
+            403
+          ],
+          "statuses_with_identity": [
+            200
+          ]
+        }
+      }
+    },
+    {
+      "check": "T-GATE-30",
+      "verdict": "pass for every resource that the approval lists",
+      "approval": "planning/prompts/2026-11-20T223446Z-owner-approves-m1-spike-resources-new-project.md, captured 2026-11-20T22:34:46Z",
+      "first_creation": "2026-11-21T03:43:07Z, the first service account, in the deploy record",
+      "note": "two unlisted buckets had no go-ahead (deviations_and_caveats)"
+    },
+    {
+      "check": "T-DEP-02",
+      "verdict": "pass",
+      "record": "planning/evidence/m1-t-dep-02-comparison-20261121.json",
+      "run": {
+        "label": "m1-t-dep-02-compare",
+        "event": "20261121T074909176304Z-run-d8e10f0969",
+        "event_revision": "2fc9769",
+        "event_dirty": true,
+        "script": "spikes/a4_cloud/cloudspike/run_order.py, committed in 2fc9769"
+      },
+      "conditions": {
+        "a4-event-precedes-a1-and-a8-in-the-ledger": true,
+        "a4-run-ended-before-a1-and-a8-started": true,
+        "same-two-services": true,
+        "cpu-only-during-requests": true
+      }
+    }
+  ],
+  "timeline_utc": [
+    {
+      "at": "2026-11-20T23:08:40Z to 23:09:31Z",
+      "what": "APIs enabled by hand: one batched command failed with exit 1, then six commands, one API each, exit 0 (outside the scripts and the ledger; run-log file, section 1)"
+    },
+    {
+      "at": "2026-11-20T23:10:01Z",
+      "what": "read by hand: the Cloud Build default service account is the Compute Engine default; its roles checked (outside the ledger)"
+    },
+    {
+      "at": "2026-11-21T03:42:58Z to 2026-11-21T03:59:03Z",
+      "run": "m1-a4-deploy",
+      "event": "20261121T035903509665Z-run-ea4936c06a",
+      "code": "clean export of commit 388320c",
+      "exit": 0,
+      "event_revision": "aae6b1b",
+      "event_dirty": true
+    },
+    {
+      "at": "2026-11-21T04:00:39Z to 2026-11-21T04:21:07Z",
+      "run": "m1-a4-probe",
+      "event": "20261121T042107712153Z-run-a595cd2ae7",
+      "code": "clean export of commit 388320c",
+      "exit": 3,
+      "event_revision": "aae6b1b",
+      "event_dirty": true,
+      "result": "7 of 10"
+    },
+    {
+      "at": "2026-11-21T05:18:06Z to 2026-11-21T05:21:19Z",
+      "run": "m1-a4-redeploy",
+      "event": "20261121T052119453792Z-run-3b41972b68",
+      "code": "clean export of commit 892c584",
+      "exit": 0,
+      "event_revision": "892c584",
+      "event_dirty": true
+    },
+    {
+      "at": "2026-11-21T05:21:41Z to 2026-11-21T05:42:08Z",
+      "run": "m1-a4-probe-2",
+      "event": "20261121T054208522021Z-run-45a6d3e464",
+      "code": "clean export of commit 892c584",
+      "exit": 0,
+      "event_revision": "892c584",
+      "event_dirty": true,
+      "result": "10 of 10"
+    },
+    {
+      "at": "2026-11-21T05:42:38Z to 2026-11-21T05:43:18Z",
+      "run": "m1-a1-probe",
+      "event": "20261121T054318869974Z-run-cef59225b2",
+      "code": "clean export of commit 892c584",
+      "exit": 0,
+      "event_revision": "892c584",
+      "event_dirty": true,
+      "result": "7 of 7"
+    },
+    {
+      "at": "2026-11-21T05:43:40Z to 2026-11-21T05:44:50Z",
+      "run": "m1-a8-probe",
+      "event": "20261121T054450163142Z-run-b5fbb652f9",
+      "code": "clean export of commit 892c584",
+      "exit": 0,
+      "event_revision": "892c584",
+      "event_dirty": true,
+      "result": "3 of 3"
+    },
+    {
+      "at": "2026-11-21T05:45:10Z to 2026-11-21T05:47:33Z",
+      "run": "m1-cloud-teardown",
+      "event": "20261121T054733770292Z-run-33446d2de9",
+      "code": "clean export of commit 892c584",
+      "exit": 0,
+      "event_revision": "892c584",
+      "event_dirty": true,
+      "result": "15 of 15 steps, 0 failures"
+    },
+    {
+      "at": "2026-11-21T05:48:30Z to 05:48:35Z",
+      "what": "the regional Cloud Build logs bucket deleted by hand (outside the scripts and the ledger; run-log file, section 1)"
+    },
+    {
+      "at": "2026-11-21T06:22:39Z to 2026-11-21T06:22:52Z",
+      "run": "m1-cloud-post-teardown-survey",
+      "event": "20261121T062252171051Z-run-e18855194d",
+      "code": "the survey script kept as planning/evidence/m1-cloud-post-teardown-survey-20261121.py.txt",
+      "exit": 0,
+      "event_revision": "892c584",
+      "event_dirty": true,
+      "result": "nothing left"
+    }
+  ],
+  "times": "Run times are the ledger's: the end is the event's recorded_at_utc and the start is that minus its duration_seconds, both cut to whole seconds. The shell's time stamps in the run-log file are up to 1 s earlier.",
+  "provenance": "Each run event records the HEAD of the worktree when it was written, at the end of its run, not the export that ran: aae6b1b for the first deploy and the first A-4 probe (aae6b1b was committed at 03:47:47Z, during the first deploy) and 892c584 for every later cloud run; the T-DEP-02 comparison names 2fc9769. Every event is marked dirty: the assignment directory held the untracked A-3 bake-off directory spikes/a3_bakeoff/, which these runs did not use, throughout, and at times also uncommitted ledger events. The code that ran was a clean export of 388320c for the first deploy and the first A-4 probe and of 892c584 for every later spike run. git diff 388320c aae6b1b shows no change under spikes/a4_cloud, uv.lock or pyproject.toml. On 2026-11-21 the coordinator compared the files under spikes/a4_cloud of each export with their commit (50 of 50 equal), and the independent check compared the whole exports (320 and 355 files, 0 differences). The run events pin no output: each record is tied to its run by time (within 1 s) and by the note event that pins it with this summary.",
+  "resources": {
+    "approved": "planning/prompts/2026-11-20T223446Z-owner-approves-m1-spike-resources-new-project.md: 4 service accounts, 2 Cloud Run services, 2 Cloud Run jobs, 1 Cloud SQL instance (PostgreSQL 17, Enterprise, db-f1-micro, 10 GB SSD, zonal, no backups), 3 secrets, 1 image repository, builds with Cloud Build, the required APIs",
+    "created_and_named_in_the_approval": "exactly the approved set (independent check, resources)",
+    "implied_by_the_design_but_not_listed": "12 IAM bindings (5 secret accessor, 3 project-level Cloud SQL client, 4 Cloud Run invoker) and the Cloud SQL built-in user migrate",
+    "created_beyond_the_list": [
+      "<project>_cloudbuild: the bucket in which gcloud builds submit staged the source; unlabelled; the spike README of commit 388320c anticipated it and the teardown deleted it",
+      "<number>-us-central1-cloudbuild-logs: the regional Cloud Build logs bucket; unlabelled; nothing anticipated it; deleted by hand at 05:48:30Z"
+    ],
+    "lifetime": "first creation 03:43:07Z to the last deletion 05:48:35Z, about 2 h 05 min, inside the 48 h limit; the Cloud SQL instance from the start of its creation to the end of its deletion: 2.038 h",
+    "after": "the survey at 06:22:52Z lists, in every region and location that gcloud lists when no region property is set, no Cloud Run service or job, Cloud SQL instance, secret, repository or bucket of any name, only the default Compute Engine service account, and no project IAM binding that names a spike account. Right after the survey the coordinator read the gcloud properties run/region and artifacts/location as unset; that read is recorded only here. Left as it is: the default Compute Engine service account, which the survey listed. Not surveyed: the Cloud Build history, the logs in Cloud Logging and the enabled APIs (free)."
+  },
+  "spend": {
+    "estimate_usd": 0.0261,
+    "stop_usd": 5.0,
+    "basis": "Cloud SQL only: 2.038 h from the start of the instance's creation to the end of its deletion (deploy and teardown records) at the M0 list prices for us-central1 (planning/evidence/m0-cloud-sql-facts-20261119.json): db-f1-micro USD 0.0105/h = USD 0.0214, plus 10 GiB SSD at USD 0.000232877/GiB-h = USD 0.0047. This may count more hours than are billed: it includes the 12.4 minutes of creation and the 1.6 minutes of deletion.",
+    "not_estimated": "Cloud Run requests of the four probe runs (two of A-4, one of A-1, one of A-8; request-based billing), three Cloud Run job executions (the migration once per deploy and the scheduler stand-in once), two Cloud Build builds of about 47 s and 49 s, two images in Artifact Registry (for about 2 h and about 28 min), three secrets for about 2 h, and two small buckets. The approval expected these to stay within free quotas or cost a few cents.",
+    "billing_data": "The agent reads no cost or usage data (each deploy reads only whether billing is enabled) and changes no billing setting. The project's Cloud Billing report gives the actual figure; its data can lag by up to a day."
+  },
+  "deviations_and_caveats": [
+    "The teardown record's 'nothing left' was not true when written: its closing survey lists every bucket but matches only the name prefix, the label and the staging-bucket name, and the regional Cloud Build logs bucket fits none of them. The agent deleted the bucket by hand 57 s after the teardown ended, outside the scripts and the ledger; the survey at 06:22:52Z found no resource of the eight surveyed kinds left.",
+    "Two buckets outside the approved list were created without a new report, although the approval granted no resource beyond the list. The spike README of commit 388320c anticipated the staging bucket before the deploy; nothing anticipated the regional logs bucket. Neither had the csci599-a4 name or the app=csci599-a4 label that the instructions require. Both are gone.",
+    "A-4's gate on desk_rw's DDL rights was changed in commit 892c584 after the first live run failed it, and before the rerun; under the first gate the rerun's raw fields fail that condition. ADR 0037, the owner's decision under rule 2 of the test plan, adopts the new gate and states the old one, the order of events and the reason; the T-DEP-01 row cites it only after the record.",
+    "The ledger alone cannot show which code ran: every run event is dirty, and the first two name aae6b1b, not the 388320c export (provenance).",
+    "Cloud actions made by hand, outside the scripts and the ledger: the API enabling (2026-11-20, 23:08:40Z to 23:09:31Z; the first, batched command exited 1), the read of the Cloud Build service account (23:10:01Z) and the bucket deletion (05:48:30Z). All are in section 1 of the run-log file.",
+    "The A-8 accepted counts were computed in the cloud: by gate, the caller on the gate-to-desk edge, and by the scheduler job on its two edges. From the raw data only the 200 statuses can be checked. ADR 0014's planned refusal of a call from another identity is not covered: platform IAM admits every allowed invoker on every path, so 'desk accepts the resume call only from gate' needs a check in the application. This is not a T-GATE-31 failure.",
+    "The connection budget passes with one slot to spare (projected 21 against 22 usable). Its inputs are the spike's own settings, small pools and caps on instances as the M0 fact sheet advises: at most 2 instances per service, a pool of 3 per instance, and a counterparty modelled on gate. The plan names no planned concurrency. 3 instances per service would exceed the limit (27 + 3 = 30 against 22), and a deploy's overlapping revisions can briefly run more instances than the cap.",
+    "The cold-start figures time GET /health on the light spike image, with startup CPU boost on (set by --cpu-boost in the deploy commands); the database pool opens on the first database request (272 ms and 366 ms). They are expected to be lower bounds for the heavier images of M3.",
+    "A side observation of the independent check: desk served A-1 from a fresh process started at 05:42:48Z, not the process A-4 had measured; the records do not explain why, and no condition depends on it."
+  ],
+  "carried_forward": [
+    {
+      "to": "M3",
+      "item": "the teardown lists buckets of any name, the regional Cloud Build logs bucket included, and the resource request names both build buckets"
+    },
+    {
+      "to": "M3",
+      "item": "on db-f1-micro, desk, gate and the counterparty keep at most 2 instances and a pool of 3 per instance, or the budget is measured again or the tier raised"
+    },
+    {
+      "to": "M3",
+      "item": "desk checks in the application that the resume call comes from gate's identity"
+    },
+    {
+      "to": "M3",
+      "item": "check T-GATE-35 measures the database-level rights of desk_rw and vendor_rw by connection attempts, as ADR 0037 defines; Cloud SQL's connector enforcement is considered so that the measured connection path is the only one"
+    },
+    {
+      "to": "M7",
+      "item": "the A2A client's timeouts fit inside the Cloud Run request timeout, and a check row is added that measures a vendor turn with its model call against them (ADR 0038); M7 also decides how counterparty combines the per-vendor bearer token of ADR 0014 with Cloud Run's identity check"
+    },
+    {
+      "to": "M10",
+      "item": "check T-GATE-82 treats the cold-start figures of A-4 as expected lower bounds"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-cloud-deploy-record-20261121.json",
+      "sha256": "7fcca146427128a3af2590e15f9b1388dd8be632b61c69766d0c18214df210aa",
+      "shows": "first deploy: every step and time, with the command of each gcloud step (export of commit 388320c)"
+    },
+    {
+      "path": "planning/evidence/m1-a4-result-first-run-20261121.json",
+      "sha256": "235645bfef046747acbff7364a2556a8bdb17120166c92c772eb2e96e692fd0b",
+      "shows": "first A-4 probe, 7 of 10 gates: the failed attempt"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-redeploy-record-20261121.json",
+      "sha256": "ce0770b617134ab0d4233802a024b319bd94fc311273491d2182da91dadd4520",
+      "shows": "redeploy after commit 892c584: every step and time, with the command of each gcloud step, except the three secret steps that found their secret, whose gcloud reads are not recorded"
+    },
+    {
+      "path": "planning/evidence/m1-a4-result-rerun-20261121.json",
+      "sha256": "4689ebd3591bbc9b40a8c6c094b6e05b6904a0944b0fe68ce49ff0b76bf8b5a1",
+      "shows": "A-4 rerun, 10 of 10 gates under the gate of commit 892c584: the A-4 record of check T-DEP-01"
+    },
+    {
+      "path": "planning/evidence/m1-a1-result-20261121.json",
+      "sha256": "11841f2daf36ea340d760b46ec6a557e1fd502817ea57f3fda8eb11896c49dc7",
+      "shows": "A-1, 7 of 7 gates, with the wire capture of every exchange: the A-1 record of check T-GATE-10"
+    },
+    {
+      "path": "planning/evidence/m1-a8-result-20261121.json",
+      "sha256": "01366e6f29ac496513c6308339726d3e783af0646a93341e4fe101fdbe1ac575",
+      "shows": "A-8, 3 of 3 gates: the record of check T-GATE-31"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-teardown-record-20261121.json",
+      "sha256": "d10e61d9fb0cfbfea20957aa57fbcfc4333325610e74f38d673dea9c50318b6a",
+      "shows": "teardown: 15 of 15 steps; its 'nothing left' did not cover the regional Cloud Build logs bucket"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-post-teardown-survey-20261121.json",
+      "sha256": "e2b3d17a6a4bd87e98884c5687227dca2b0f5c882799ffe555e2f97b53ef5a71",
+      "shows": "read-only survey of the whole project after the teardown: no resource of the eight surveyed kinds left"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-post-teardown-survey-20261121.py.txt",
+      "sha256": "c838f6554fb2594c9ad495d6a08c46d2b4514dad307a28933187b3548f67e015",
+      "shows": "the survey script, as run"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-run-logs-20261121.txt",
+      "sha256": "7e3bb7cb6e2aef05cf3881cb61aff5af6c0c367d3554947cdcb74ce843dd3048",
+      "shows": "verbatim run logs, time stamps and manual cloud actions (the A-1 probe log is section 11)"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-spike-source-20261121.py.txt",
+      "sha256": "b699aa3e9092b44f4355c0b6186266a2a6d5ade520f6d771827e14817cd52a5e",
+      "shows": "the probe code of check T-DEP-01 kept as text: every non-test Python file (33) of the cloud spike at commit 892c584"
+    },
+    {
+      "path": "planning/evidence/m1-cloud-skeptic-20261121.json",
+      "sha256": "59dc5f0e9ba55a015d195e7077de5f46d28550aaf3f8608edd2d0f0dd7b99041",
+      "shows": "the independent check of the records (results hold, with its problems), with the coordinator's disposition of each problem"
+    },
+    {
+      "path": "planning/evidence/m1-t-dep-02-comparison-20261121.json",
+      "sha256": "351a23a661a28b338daea70c7ba449912e71edfd87986979b4a5b83919d5f935",
+      "shows": "check T-DEP-02: the run order, the same two services and the default CPU allocation, compared by spikes/a4_cloud/run_order.py"
+    }
+  ]
+}

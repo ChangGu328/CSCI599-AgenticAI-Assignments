@@ -1,0 +1,30 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-a3-skeptic-20261124.json",
+      "sha256": "b6c9da63971ec8f7fd01f5d8c478e6e501817ff3f627ff3fa39a31d1eaabbd88"
+    },
+    {
+      "path": "planning/evidence/m1-a3-summary-20261124.json",
+      "sha256": "542b1225d67c449f1ef16c290333074605b3efe90f8e103466327b44874a0f6d"
+    },
+    {
+      "path": "planning/evidence/m1-record-corrections-20261124.md",
+      "sha256": "19661ba00a04915c97bde632850a0449a25689255b695ae9f12662c8681fe789"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "43e1c722523b5f0ab57fb4a5cf884b2b6ac2edb4"
+  },
+  "id": "20261124T050651278844Z-note-a35f6f5652",
+  "kind": "note",
+  "previous": [
+    "20261124T050640740473Z-note-81abc532e3"
+  ],
+  "recorded_at_utc": "2026-11-24T05:06:51.278844Z",
+  "schema": "a4-ledger/1",
+  "seal": "49249ce567ee236388550fbe35c9040a0c1336e8065f22a8c932766ef67aaa38",
+  "summary": "Pins the A-3 checks (four rounds; results hold; 71 findings, each with a disposition), the summary (routes, pins, preregistrations, ledger events, spend, regrade, digests) and the fifth correction note (the 'same gate' wording of f59f09fbef, 51fafca and b60a0eb; d9156bc; the first rule text)."
+}

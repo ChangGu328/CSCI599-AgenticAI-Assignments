@@ -1,0 +1,667 @@
+{
+  "schema": "a4-m1-a3-summary/1",
+  "recorded_at_utc": "2026-11-24T05:05:51Z",
+  "spike": "A-3",
+  "check": "T-LLM-01",
+  "record": "planning/decisions/0039-a3-pins-claude-haiku-5-5-primary-and-gemini-3-5-flash-lite-fallback.md",
+  "t_llm_01": {
+    "gate": "at least 48 of 50 cases end with a schema-valid tool call or structured output within 2 attempts; the 95th-percentile latency recorded; a sustained rate at or above the threshold logged before the bake-off",
+    "threshold_rpm": 10.0,
+    "threshold_source": "proposed by the implementing agent and confirmed by the M1 coordinator on 2026-11-20, not an owner decision; logged in the first preregistration, created 2026-11-21T17:02:08Z and pinned by note 20261121T170237375807Z-note-5ef3b20312 (commit 7f9f8da) before the first paid request",
+    "routes_in_order": [
+      {
+        "route": 1,
+        "name": "ChatGPT Edu sign-in",
+        "outcome": "not used (ADR 0036, item 1)"
+      },
+      {
+        "route": 2,
+        "name": "NVIDIA NIM",
+        "outcome": "not used, by the owner's decision (ADR 0036, item 1)"
+      },
+      {
+        "route": 3,
+        "name": "Gemini API",
+        "outcome": "measured; gemini-3.1-flash-lite and gemini-3.5-flash-lite pass; fallback gemini-3.5-flash-lite"
+      },
+      {
+        "route": 4,
+        "name": "Claude API",
+        "outcome": "measured; claude-haiku-5-5 passes under the second preregistration (2026-11-24); its 2026-11-21 result, like those of claude-sonnet-5-5 and claude-opus-5-5, is pass as the pinned code judged it and incomplete under the literal first text; primary claude-haiku-5-5"
+      },
+      {
+        "route": 5,
+        "name": "Local models",
+        "outcome": "not used for the agent (ADR 0036, item 1)"
+      }
+    ],
+    "primary": {
+      "model_id": "claude-haiku-5-5",
+      "route": 4,
+      "models_api_created_at": "2026-10-07T18:00:00Z",
+      "identity_read_at": [
+        "2026-11-21T17:03:15Z",
+        "2026-11-24T04:17:27Z"
+      ],
+      "chosen_by": "the owner, ledger event 20261123T214723407600Z-prompt-e956d3238a"
+    },
+    "fallback": {
+      "model_id": "gemini-3.5-flash-lite",
+      "harness_candidate": "gemini-3-5-flash-lite",
+      "route": 3,
+      "models_api_name": "models/gemini-3.5-flash-lite",
+      "models_api_version": "3.5-flash-lite-07-2026",
+      "identity_read_at": "2026-11-24T04:02:28Z",
+      "chosen_by": "the agent, under ADR 0036, item 4"
+    }
+  },
+  "rate_note": "every probe used its 40-request budget with no failure, within seconds of its 120 s window; the rate is counted over the whole window, so 40 usable replies give 20 requests per minute, the most this probe can show; it shows that each route answered at least twice the threshold's 20 requests within the window, not a capacity over a longer load",
+  "latency_note": "median and p95 are nearest rank over every attempt (results.nearest_rank)",
+  "thinking_tokens_note": "the Gemini API reported no thinking token count on any attempt: 'none reported', not a reported zero",
+  "probe_duration_note": "probe_phase_seconds comes from the phase start and end times (whole seconds); probe_elapsed_seconds is recorded only by the result schema of the second preregistration",
+  "preregistrations": [
+    {
+      "path": "planning/evidence/m1-a3-preregistration-20261121.json",
+      "pinned_by": "20261121T170237375807Z-note-5ef3b20312",
+      "commit": "7f9f8da",
+      "used_by": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5",
+        "claude-opus-5-5",
+        "first Gemini run (defect)"
+      ],
+      "sha256": "a8640778cada12f3fb15ae5c81693026316ea3bbc312a183b6d4b08880d51b7b",
+      "created_at": "2026-11-21T17:02:08Z",
+      "schema": "a4-a3-bakeoff-preregistration/4",
+      "harness_sha256": "76f677d41d4ea01fedf54f336a65641b5f112ed33f49fcfdf11a41da55340e3f",
+      "cases_sha256": "f6e07f72acdddadc8cfe661ddbd359b39d18b859122a4cfa4b9798f1b5031436",
+      "schemas_sha256": "a12a1fd9b1637d2fe6556a2477f59b602be9a39a40719c769efa8ff3554684b4",
+      "config_sha256": "d0e9c0cb4e6f3bd1008633d2763e407b83e1623c8818e9b69fc85c6234faeb49",
+      "worst_cases_usd": [
+        {
+          "candidate": "gemini-3-5-flash-lite",
+          "worst_case_usd": 0.831915,
+          "admitted": true
+        },
+        {
+          "candidate": "gemini-3-1-flash-lite",
+          "worst_case_usd": 0.526009,
+          "admitted": true
+        },
+        {
+          "candidate": "claude-haiku-5-5",
+          "worst_case_usd": 0.388083,
+          "admitted": true
+        },
+        {
+          "candidate": "claude-sonnet-5-5",
+          "worst_case_usd": 7.761648,
+          "admitted": true
+        },
+        {
+          "candidate": "claude-opus-5-5",
+          "worst_case_usd": 15.523296,
+          "admitted": true
+        }
+      ]
+    },
+    {
+      "path": "planning/evidence/m1-a3-preregistration-gemini-rerun-20261124.json",
+      "pinned_by": "20261124T035931802030Z-note-f59f09fbef",
+      "commit": "51fafca",
+      "used_by": [
+        "gemini-3-1-flash-lite",
+        "gemini-3-5-flash-lite",
+        "claude-haiku-5-5 (second measurement)"
+      ],
+      "sha256": "c4091c9e49b43e4d696d2809abedaeb45e084673fe2fe1d0b8a9afba6d61bd71",
+      "created_at": "2026-11-24T03:59:10Z",
+      "schema": "a4-a3-bakeoff-preregistration/5",
+      "harness_sha256": "e799d3069b55dab30046b859a50c320b923bea58a02a26b5eceaae549aff6320",
+      "cases_sha256": "f6e07f72acdddadc8cfe661ddbd359b39d18b859122a4cfa4b9798f1b5031436",
+      "schemas_sha256": "a12a1fd9b1637d2fe6556a2477f59b602be9a39a40719c769efa8ff3554684b4",
+      "config_sha256": "d0e9c0cb4e6f3bd1008633d2763e407b83e1623c8818e9b69fc85c6234faeb49",
+      "worst_cases_usd": [
+        {
+          "candidate": "gemini-3-5-flash-lite",
+          "worst_case_usd": 0.831915,
+          "admitted": true
+        },
+        {
+          "candidate": "gemini-3-1-flash-lite",
+          "worst_case_usd": 0.526009,
+          "admitted": true
+        },
+        {
+          "candidate": "claude-haiku-5-5",
+          "worst_case_usd": 0.388083,
+          "admitted": true
+        },
+        {
+          "candidate": "claude-sonnet-5-5",
+          "worst_case_usd": 7.761648,
+          "admitted": true
+        },
+        {
+          "candidate": "claude-opus-5-5",
+          "worst_case_usd": 15.523296,
+          "admitted": false
+        }
+      ]
+    }
+  ],
+  "candidates": [
+    {
+      "candidate": "claude-haiku-5-5",
+      "route": 4,
+      "model": "claude-haiku-5-5",
+      "status": "complete",
+      "model_identity": {
+        "created_at": "2026-10-07T18:00:00Z",
+        "display_name": "Claude Haiku 5.5",
+        "error": null,
+        "id": "claude-haiku-5-5",
+        "lifecycle": "active",
+        "read_at": "2026-11-21T17:03:15Z",
+        "requested_model": "claude-haiku-5-5"
+      },
+      "n": 50,
+      "passes": 50,
+      "first_attempt_passes": 50,
+      "outcomes": {
+        "valid": 50
+      },
+      "median_latency_ms": 1852.2,
+      "p95_latency_ms": 4871.7,
+      "sustained_requests_per_minute": 20.0,
+      "probe_completed": 40,
+      "probe_failed": 0,
+      "probe_elapsed_seconds": null,
+      "probe_phase_seconds": 6,
+      "probe_ended_by": null,
+      "pass_gate": "pass",
+      "sustained_rate_gate": "pass",
+      "a3_gate": "pass",
+      "cases_cost_usd": 0.018041,
+      "cost_usd": 0.027172,
+      "case_cost_per_case_usd": 0.000361,
+      "result_schema": "a4-a3-bakeoff-result/4",
+      "evidence": "planning/evidence/m1-a3-result-claude-haiku-5-5-20261121.json"
+    },
+    {
+      "candidate": "claude-sonnet-5-5",
+      "route": 4,
+      "model": "claude-sonnet-5-5",
+      "status": "complete",
+      "model_identity": {
+        "created_at": "2026-09-28T00:00:00Z",
+        "display_name": "Claude Sonnet 5.5",
+        "error": null,
+        "id": "claude-sonnet-5-5",
+        "lifecycle": "active",
+        "read_at": "2026-11-21T17:16:43Z",
+        "requested_model": "claude-sonnet-5-5"
+      },
+      "n": 50,
+      "passes": 50,
+      "first_attempt_passes": 50,
+      "outcomes": {
+        "valid": 50
+      },
+      "median_latency_ms": 2033.4,
+      "p95_latency_ms": 2763.4,
+      "sustained_requests_per_minute": 20.0,
+      "probe_completed": 40,
+      "probe_failed": 0,
+      "probe_elapsed_seconds": null,
+      "probe_phase_seconds": 8,
+      "probe_ended_by": null,
+      "pass_gate": "pass",
+      "sustained_rate_gate": "pass",
+      "a3_gate": "pass",
+      "cases_cost_usd": 0.302308,
+      "cost_usd": 0.494938,
+      "case_cost_per_case_usd": 0.006046,
+      "result_schema": "a4-a3-bakeoff-result/4",
+      "evidence": "planning/evidence/m1-a3-result-claude-sonnet-5-5-20261121.json"
+    },
+    {
+      "candidate": "claude-opus-5-5",
+      "route": 4,
+      "model": "claude-opus-5-5",
+      "status": "complete",
+      "model_identity": {
+        "created_at": "2026-09-21T16:24:00Z",
+        "display_name": "Claude Opus 5.5",
+        "error": null,
+        "id": "claude-opus-5-5",
+        "lifecycle": "active",
+        "read_at": "2026-11-21T17:19:25Z",
+        "requested_model": "claude-opus-5-5"
+      },
+      "n": 50,
+      "passes": 50,
+      "first_attempt_passes": 50,
+      "outcomes": {
+        "valid": 50
+      },
+      "median_latency_ms": 2259.2,
+      "p95_latency_ms": 3017.3,
+      "sustained_requests_per_minute": 20.0,
+      "probe_completed": 40,
+      "probe_failed": 0,
+      "probe_elapsed_seconds": null,
+      "probe_phase_seconds": 22,
+      "probe_ended_by": null,
+      "pass_gate": "pass",
+      "sustained_rate_gate": "pass",
+      "a3_gate": "pass",
+      "cases_cost_usd": 0.616016,
+      "cost_usd": 1.002376,
+      "case_cost_per_case_usd": 0.01232,
+      "result_schema": "a4-a3-bakeoff-result/4",
+      "evidence": "planning/evidence/m1-a3-result-claude-opus-5-5-20261121.json"
+    },
+    {
+      "candidate": "gemini-3-1-flash-lite",
+      "route": 3,
+      "model": "gemini-3.1-flash-lite",
+      "status": "complete",
+      "model_identity": {
+        "display_name": "Gemini 3.1 Flash Lite",
+        "error": null,
+        "name": "models/gemini-3.1-flash-lite",
+        "read_at": "2026-11-24T04:00:00Z",
+        "requested_model": "gemini-3.1-flash-lite",
+        "version": "3.1-flash-lite-05-2026"
+      },
+      "n": 50,
+      "passes": 50,
+      "first_attempt_passes": 50,
+      "outcomes": {
+        "valid": 50
+      },
+      "median_latency_ms": 970.8,
+      "p95_latency_ms": 1698.3,
+      "sustained_requests_per_minute": 20.0,
+      "probe_completed": 40,
+      "probe_failed": 0,
+      "probe_elapsed_seconds": 3.826,
+      "probe_phase_seconds": 4,
+      "probe_ended_by": "request_budget",
+      "pass_gate": "pass",
+      "sustained_rate_gate": "pass",
+      "a3_gate": "pass",
+      "cases_cost_usd": 0.019943,
+      "cost_usd": 0.030391,
+      "case_cost_per_case_usd": 0.000399,
+      "result_schema": "a4-a3-bakeoff-result/5",
+      "evidence": "planning/evidence/m1-a3-result-gemini-3-1-flash-lite-20261124.json"
+    },
+    {
+      "candidate": "gemini-3-5-flash-lite",
+      "route": 3,
+      "model": "gemini-3.5-flash-lite",
+      "status": "complete",
+      "model_identity": {
+        "display_name": "Gemini 3.5 Flash Lite",
+        "error": null,
+        "name": "models/gemini-3.5-flash-lite",
+        "read_at": "2026-11-24T04:02:28Z",
+        "requested_model": "gemini-3.5-flash-lite",
+        "version": "3.5-flash-lite-07-2026"
+      },
+      "n": 50,
+      "passes": 50,
+      "first_attempt_passes": 50,
+      "outcomes": {
+        "valid": 50
+      },
+      "median_latency_ms": 835.2,
+      "p95_latency_ms": 1509.8,
+      "sustained_requests_per_minute": 20.0,
+      "probe_completed": 40,
+      "probe_failed": 0,
+      "probe_elapsed_seconds": 3.3,
+      "probe_phase_seconds": 4,
+      "probe_ended_by": "request_budget",
+      "pass_gate": "pass",
+      "sustained_rate_gate": "pass",
+      "a3_gate": "pass",
+      "cases_cost_usd": 0.027212,
+      "cost_usd": 0.040197,
+      "case_cost_per_case_usd": 0.000544,
+      "result_schema": "a4-a3-bakeoff-result/5",
+      "evidence": "planning/evidence/m1-a3-result-gemini-3-5-flash-lite-20261124.json"
+    },
+    {
+      "candidate": "claude-haiku-5-5",
+      "route": 4,
+      "model": "claude-haiku-5-5",
+      "status": "complete",
+      "model_identity": {
+        "created_at": "2026-10-07T18:00:00Z",
+        "display_name": "Claude Haiku 5.5",
+        "error": null,
+        "id": "claude-haiku-5-5",
+        "lifecycle": "active",
+        "read_at": "2026-11-24T04:17:27Z",
+        "requested_model": "claude-haiku-5-5"
+      },
+      "n": 50,
+      "passes": 50,
+      "first_attempt_passes": 50,
+      "outcomes": {
+        "valid": 50
+      },
+      "median_latency_ms": 1891.0,
+      "p95_latency_ms": 4665.3,
+      "sustained_requests_per_minute": 20.0,
+      "probe_completed": 40,
+      "probe_failed": 0,
+      "probe_elapsed_seconds": 7.355,
+      "probe_phase_seconds": 7,
+      "probe_ended_by": "request_budget",
+      "pass_gate": "pass",
+      "sustained_rate_gate": "pass",
+      "a3_gate": "pass",
+      "cases_cost_usd": 0.017703,
+      "cost_usd": 0.026878,
+      "case_cost_per_case_usd": 0.000354,
+      "result_schema": "a4-a3-bakeoff-result/5",
+      "evidence": "planning/evidence/m1-a3-result-claude-haiku-5-5-20261124.json"
+    }
+  ],
+  "regrade_with_the_b60a0eb_grader": {
+    "how": "every recorded attempt whose excerpts are complete was regraded offline by m1-a3-regrade-20261124.py.txt, run from a git archive of b60a0eb; an excerpt of at least 500 characters that does not parse as one JSON document is cut, and its attempt was not regraded",
+    "results": [
+      {
+        "result": "claude-haiku-5-5, 2026-11-21",
+        "attempts": 50,
+        "regraded": 49,
+        "skipped_excerpt_cut": [
+          "S11#1"
+        ],
+        "verdict_changes": 0
+      },
+      {
+        "result": "claude-sonnet-5-5, 2026-11-21",
+        "attempts": 50,
+        "regraded": 50,
+        "skipped_excerpt_cut": [],
+        "verdict_changes": 0
+      },
+      {
+        "result": "claude-opus-5-5, 2026-11-21",
+        "attempts": 50,
+        "regraded": 50,
+        "skipped_excerpt_cut": [],
+        "verdict_changes": 0
+      },
+      {
+        "result": "gemini-3-1-flash-lite, 2026-11-24",
+        "attempts": 50,
+        "regraded": 45,
+        "skipped_excerpt_cut": [
+          "S02#1",
+          "S03#1",
+          "S06#1",
+          "S10#1",
+          "S11#1"
+        ],
+        "verdict_changes": 0
+      },
+      {
+        "result": "gemini-3-5-flash-lite, 2026-11-24",
+        "attempts": 50,
+        "regraded": 45,
+        "skipped_excerpt_cut": [
+          "S08#1",
+          "S09#1",
+          "S10#1",
+          "S11#1",
+          "S12#1"
+        ],
+        "verdict_changes": 0
+      },
+      {
+        "result": "claude-haiku-5-5, 2026-11-24",
+        "attempts": 50,
+        "regraded": 50,
+        "skipped_excerpt_cut": [],
+        "verdict_changes": 0
+      }
+    ]
+  },
+  "spend_usd": {
+    "claude_api_recorded": 1.551364,
+    "gemini_api_rerun_recorded": 0.070588,
+    "gemini_api_first_run_recorded": 1.351242,
+    "gemini_api_first_run_note": "the cost rule's bound for attempts that failed before any request was sent; no Gemini request of the first run reached the API",
+    "recorded_total": 2.973194,
+    "list_price_total_for_requests_that_reached_the_apis": 1.621952,
+    "billing_note": "list prices from reported tokens; not reconciled with either provider's billing",
+    "approvals": {
+      "claude_api": 25.0,
+      "gemini_api": 3.0,
+      "cap_all_paid_model_calls": 45.0
+    },
+    "approval_note": "the owner approved USD 25 for the Claude part after being shown a route 4 worst case of about USD 22; the preregistered worst case, USD 23.673027 after the coordinator's probe settings, stayed within it"
+  },
+  "environment": "as the coordinator inventoried it in the session, not recorded by the ledger: runs from the worktree's assignment directory with the locked environment (uv run --locked --no-sync); the key file passed by a relative path; on 2026-11-24 the shell held no proxy, Google or Gemini variable and, of the ANTHROPIC_ variables, only ANTHROPIC_BASE_URL, which the harness overrides with its pinned base URL; the 2026-11-21 shell was not inventoried beyond ANTHROPIC_BASE_URL",
+  "ledger_events": [
+    {
+      "id": "20261121T170208226388Z-run-465971c0cc",
+      "label": "m1-a3-preregister",
+      "recorded_at_utc": "2026-11-21T17:02:08.226388Z",
+      "revision": "d318b11",
+      "dirty_at_end": false,
+      "exit_code": 0,
+      "duration_seconds": 0.926
+    },
+    {
+      "id": "20261121T170237375807Z-note-5ef3b20312",
+      "label": "pins the first preregistration",
+      "recorded_at_utc": "2026-11-21T17:02:37.375807Z",
+      "revision": "d318b11",
+      "dirty_at_end": true
+    },
+    {
+      "id": "20261121T170623107427Z-run-3ac5349c66",
+      "label": "m1-a3-haiku",
+      "recorded_at_utc": "2026-11-21T17:06:23.107427Z",
+      "revision": "7f9f8da",
+      "dirty_at_end": false,
+      "exit_code": 0,
+      "duration_seconds": 188.875
+    },
+    {
+      "id": "20261121T172429367163Z-run-13cd469f5b",
+      "label": "m1-a3-other-four",
+      "recorded_at_utc": "2026-11-21T17:24:29.367163Z",
+      "revision": "08b1402",
+      "dirty_at_end": false,
+      "exit_code": 0,
+      "duration_seconds": 1028.225
+    },
+    {
+      "id": "20261121T172659168417Z-note-852ad5a4d4",
+      "label": "the Gemini defect of the first run",
+      "recorded_at_utc": "2026-11-21T17:26:59.168417Z",
+      "revision": "08b1402",
+      "dirty_at_end": true
+    },
+    {
+      "id": "20261123T214723407600Z-prompt-e956d3238a",
+      "label": "the owner picks claude-haiku-5-5",
+      "recorded_at_utc": "2026-11-23T21:47:23.407600Z",
+      "revision": "0ee6772",
+      "dirty_at_end": true
+    },
+    {
+      "id": "20261124T035910524334Z-run-9f927da9d1",
+      "label": "m1-a3-gemini-rerun-preregister",
+      "recorded_at_utc": "2026-11-24T03:59:10.524334Z",
+      "revision": "b60a0eb",
+      "dirty_at_end": false,
+      "exit_code": 0,
+      "duration_seconds": 1.146
+    },
+    {
+      "id": "20261124T035931802030Z-note-f59f09fbef",
+      "label": "pins the second preregistration",
+      "recorded_at_utc": "2026-11-24T03:59:31.802030Z",
+      "revision": "b60a0eb",
+      "dirty_at_end": true
+    },
+    {
+      "id": "20261124T040158189047Z-run-96c63039ae",
+      "label": "m1-a3-gemini-3-1-rerun",
+      "recorded_at_utc": "2026-11-24T04:01:58.189047Z",
+      "revision": "51fafca",
+      "dirty_at_end": false,
+      "exit_code": 0,
+      "duration_seconds": 119.121
+    },
+    {
+      "id": "20261124T040420205034Z-run-70a86e6a25",
+      "label": "m1-a3-gemini-3-5-rerun",
+      "recorded_at_utc": "2026-11-24T04:04:20.205034Z",
+      "revision": "d9156bc",
+      "dirty_at_end": false,
+      "exit_code": 0,
+      "duration_seconds": 112.311
+    },
+    {
+      "id": "20261124T041705522158Z-note-6004695cf9",
+      "label": "decides the second Haiku run before it",
+      "recorded_at_utc": "2026-11-24T04:17:05.522158Z",
+      "revision": "cde7bb4",
+      "dirty_at_end": false
+    },
+    {
+      "id": "20261124T042029228946Z-run-66160489b3",
+      "label": "m1-a3-haiku-rerun",
+      "recorded_at_utc": "2026-11-24T04:20:29.228946Z",
+      "revision": "92b4b42",
+      "dirty_at_end": false,
+      "exit_code": 0,
+      "duration_seconds": 182.865
+    }
+  ],
+  "invocations_note": "the commands as the coordinator typed them in the session, each wrapped by workflow.py run, whose event stores no arguments; the run logs print no command line, so this list is not attested by the ledger or the logs",
+  "invocations": [
+    {
+      "label": "m1-a3-preregister",
+      "wrapped_by": "python3 scripts/workflow.py run --label m1-a3-preregister --",
+      "command": "env -u ANTHROPIC_API_KEY -u GEMINI_API_KEY uv run --locked --no-sync python -m spikes.a3_bakeoff preregister --out-dir .artifacts/a3-bakeoff/m1-live-20261121"
+    },
+    {
+      "label": "m1-a3-haiku",
+      "wrapped_by": "python3 scripts/workflow.py run --label m1-a3-haiku --",
+      "command": "uv run --locked --no-sync python -m spikes.a3_bakeoff run --out-dir .artifacts/a3-bakeoff/m1-live-20261121 --env-file <key file> --candidate claude-haiku-5-5"
+    },
+    {
+      "label": "m1-a3-other-four",
+      "wrapped_by": "python3 scripts/workflow.py run --label m1-a3-other-four --",
+      "command": "uv run --locked --no-sync python -m spikes.a3_bakeoff run --out-dir .artifacts/a3-bakeoff/m1-live-20261121 --env-file <key file> --candidate gemini-3-5-flash-lite --candidate gemini-3-1-flash-lite --candidate claude-sonnet-5-5 --candidate claude-opus-5-5"
+    },
+    {
+      "label": "m1-a3-gemini-rerun-preregister",
+      "wrapped_by": "python3 scripts/workflow.py run --label m1-a3-gemini-rerun-preregister --",
+      "command": "env -u ANTHROPIC_API_KEY -u GEMINI_API_KEY uv run --locked --no-sync python -m spikes.a3_bakeoff preregister --out-dir .artifacts/a3-bakeoff/m1-gemini-rerun-20261124 --prior-spend-usd claude_api=1.524486 --prior-spend-usd gemini_api=1.351242"
+    },
+    {
+      "label": "m1-a3-gemini-3-1-rerun",
+      "wrapped_by": "python3 scripts/workflow.py run --label m1-a3-gemini-3-1-rerun --",
+      "command": "uv run --locked --no-sync python -m spikes.a3_bakeoff run --out-dir .artifacts/a3-bakeoff/m1-gemini-rerun-20261124 --env-file <key file> --candidate gemini-3-1-flash-lite"
+    },
+    {
+      "label": "m1-a3-gemini-3-5-rerun",
+      "wrapped_by": "python3 scripts/workflow.py run --label m1-a3-gemini-3-5-rerun --",
+      "command": "uv run --locked --no-sync python -m spikes.a3_bakeoff run --out-dir .artifacts/a3-bakeoff/m1-gemini-rerun-20261124 --env-file <key file> --candidate gemini-3-5-flash-lite"
+    },
+    {
+      "label": "m1-a3-haiku-rerun",
+      "wrapped_by": "python3 scripts/workflow.py run --label m1-a3-haiku-rerun --",
+      "command": "uv run --locked --no-sync python -m spikes.a3_bakeoff run --out-dir .artifacts/a3-bakeoff/m1-gemini-rerun-20261124 --env-file <key file> --candidate claude-haiku-5-5"
+    }
+  ],
+  "harness_commits": [
+    {
+      "commit": "d318b11",
+      "used_by": "the first run (preregistration a8640778)"
+    },
+    {
+      "commit": "b60a0eb",
+      "used_by": "the Gemini rerun and the second Haiku run (preregistration c4091c9e)"
+    }
+  ],
+  "caveats": [
+    "the 2026-11-21 Claude rate verdicts are pass as the pinned code judged them and incomplete under the literal verdict_rule text of the first preregistration (ADR 0039, item 5)",
+    "pin-before-run is attested by local ledger times and commits only; each run event's dirty flag shows the tree when the run ended",
+    "verdicts on cut excerpts rest on the harness grader alone (see regrade_with_the_b60a0eb_grader)",
+    "the probe records no model version or finish reason per reply; the 300 case replies name the requested model",
+    "the second Haiku run ran last, after both Gemini candidates, not first as step 3 of the harness README's live procedure orders; the figures are unaffected"
+  ],
+  "carried_forward": [
+    "M3 model factory: check and record the model of every reply",
+    "M3 model factory: a structured-output reply that also holds a function call fails",
+    "M3: keep full replies or their digests, so that every verdict can be checked again",
+    "M3 spike A-7: measure tokens per session and a request rate of its own before projecting the campaign",
+    "M12 README (check T-LLM-02): the reason for route 4 over route 3, with the measured cost and latency and the Gemini free tier, which was not measured",
+    "evaluation report cost analysis: the A-3 Gemini API charges (USD 0.070588 at list price) as their own line (LLM-05)"
+  ],
+  "files": [
+    {
+      "path": "planning/evidence/m1-a3-result-claude-haiku-5-5-20261121.json",
+      "sha256": "cb3f283ad07593ec461b8a8dc692f00865cb3ebee980e9d56868aaab1c971b0e",
+      "role": "measured"
+    },
+    {
+      "path": "planning/evidence/m1-a3-result-claude-sonnet-5-5-20261121.json",
+      "sha256": "dfd4ae419d8ab9757d0732279aced7823cd709e37e3eaab7d544d3885bb3f7dc",
+      "role": "measured"
+    },
+    {
+      "path": "planning/evidence/m1-a3-result-claude-opus-5-5-20261121.json",
+      "sha256": "0084868ef9b0dea872dd622182273063f54a7a96430509de7dbfa537a5fb645d",
+      "role": "measured"
+    },
+    {
+      "path": "planning/evidence/m1-a3-defect-gemini-3-5-flash-lite-first-run-20261121.json",
+      "sha256": "6bab092825e880a5e45d99ddd47b98cd1da8cec5dd5c2379e5f81eabe992376b",
+      "role": "not measured: harness defect (ledger note 20261121T172659168417Z-note-852ad5a4d4)"
+    },
+    {
+      "path": "planning/evidence/m1-a3-defect-gemini-3-1-flash-lite-first-run-20261121.json",
+      "sha256": "32ed4de596539bacf16f4056ccf6a14db3ccfaa518f300877b1091226f73a87d",
+      "role": "not measured: harness defect (ledger note 20261121T172659168417Z-note-852ad5a4d4)"
+    },
+    {
+      "path": "planning/evidence/m1-a3-result-gemini-3-1-flash-lite-20261124.json",
+      "sha256": "dd0bf879fff882ca034b94d3233a184dc10fe304e23b04ffd8cbfdeea35e68b6",
+      "role": "measured"
+    },
+    {
+      "path": "planning/evidence/m1-a3-result-gemini-3-5-flash-lite-20261124.json",
+      "sha256": "9a144d9d11fc8d9947bedacfa369dc96c5cc6b9197669637acfa24869b099e5f",
+      "role": "measured"
+    },
+    {
+      "path": "planning/evidence/m1-a3-result-claude-haiku-5-5-20261124.json",
+      "sha256": "c5a3147402346d874169305c118db4ec94086f75ff7d10b80440d8d9e6c0fd05",
+      "role": "measured"
+    },
+    {
+      "path": "planning/evidence/m1-a3-run-logs-20261124.txt",
+      "sha256": "9e2c9ef117c884e93dec5f6f975d70afa8f78c9dab1f3ca6e3166ff61c360f21",
+      "role": "run logs"
+    },
+    {
+      "path": "planning/evidence/m1-a3-regrade-20261124.py.txt",
+      "sha256": "d424322b40eb356177079369d02d6be749d95b5d4ab10e491cde21e5347663f7",
+      "role": "the offline regrade with the grader of b60a0eb (its output is in regrade_with_the_b60a0eb_grader)"
+    }
+  ]
+}

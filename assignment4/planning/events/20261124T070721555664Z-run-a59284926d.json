@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "c0142b98a338643e22bcd0966b7010c7251c86e7"
+  },
+  "id": "20261124T070721555664Z-run-a59284926d",
+  "kind": "run",
+  "previous": [
+    "20261124T070718395332Z-run-899d34abb2"
+  ],
+  "recorded_at_utc": "2026-11-24T07:07:21.555664Z",
+  "run": {
+    "duration_seconds": 2.898,
+    "exit_code": 0,
+    "label": "M1 exit check T-GATE-05: secret scan of the export, as the CI export step runs it (clean export, network denied)"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "cae00368fce8cdcf87bbd2ec1c2d4836da521aaad870460e2c4ed93b0577bba4",
+  "summary": "Run 'M1 exit check T-GATE-05: secret scan of the export, as the CI export step runs it (clean export, network denied)' exited with status 0"
+}

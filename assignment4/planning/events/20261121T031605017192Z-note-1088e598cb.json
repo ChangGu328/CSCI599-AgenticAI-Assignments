@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-pr70-review-and-merge-20261121.json",
+      "sha256": "041e922d69d800f68e354282a1830a86d02766895abf5c8bede50c12eba24db4"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "a2bec1f3d22c296765983b16170e68453834d0a8"
+  },
+  "id": "20261121T031605017192Z-note-1088e598cb",
+  "kind": "note",
+  "previous": [
+    "20261121T031450078057Z-decision-9e9e976621"
+  ],
+  "recorded_at_utc": "2026-11-21T03:16:05.017192Z",
+  "schema": "a4-ledger/1",
+  "seal": "1b1763a07482218021b94a910feef6592ce65cded217e96458a34438482b9ce3",
+  "summary": "Pull request 70 (lock) merged as a2bec1f after CI passed on both heads and the reviews; the record of its reviews and merge"
+}

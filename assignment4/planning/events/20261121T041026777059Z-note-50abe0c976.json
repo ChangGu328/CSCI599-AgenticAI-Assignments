@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-a2-result-20261121.json",
+      "sha256": "7d9ddd3d479fff90935ef6d40345d3f57e706dcb25a0818ab9d5fefff25e1442"
+    },
+    {
+      "path": "planning/evidence/m1-a2-skeptic-20261121.json",
+      "sha256": "b5a3f1fbf984692cb4e936d004c6fb3a29776f04610daf9e78bed68fd28d0151"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "aae6b1b02a2c55041187d339ad7cb230b4500055"
+  },
+  "id": "20261121T041026777059Z-note-50abe0c976",
+  "kind": "note",
+  "previous": [
+    "20261121T040819030113Z-prompt-65624d7cfd"
+  ],
+  "recorded_at_utc": "2026-11-21T04:10:26.777059Z",
+  "schema": "a4-ledger/1",
+  "seal": "3edef78428bb0dfafcac02e302e546bfdbad287b413bc45025e32ae5030c9c7a",
+  "summary": "A-2 live on PostgreSQL 17.12: verdict pass, 11 of 11 gates; an independent recomputation and database cross-check found that the result holds"
+}

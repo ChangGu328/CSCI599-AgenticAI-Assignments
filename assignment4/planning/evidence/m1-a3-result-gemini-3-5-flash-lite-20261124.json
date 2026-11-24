@@ -1,0 +1,2096 @@
+{
+  "candidate": {
+    "id": "gemini-3-5-flash-lite",
+    "key_variable": "GEMINI_API_KEY",
+    "max_output_tokens": 2048,
+    "model": "gemini-3.5-flash-lite",
+    "notes": "Stable model code; function calling and structured outputs supported per https://aistudio.google.com/docs/models/gemini-3.5-flash-lite.md.txt (read 2026-11-20). Default thinking level minimal per https://aistudio.google.com/docs/thinking.md.txt (read 2026-11-20); max_output_tokens also bounds thinking tokens there.",
+    "provider": "gemini_api",
+    "request_options": {},
+    "route": 3,
+    "temperature": null
+  },
+  "cases": [
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0003345,
+          "finish_reason": "STOP",
+          "input_tokens": 815,
+          "latency_ms": 1093.9,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 36,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"query\": \"SKU-10442\", \"vendor_id\": \"V-0042\"}",
+              "name": "search_contracts"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R01",
+      "expected_tool": "search_contracts",
+      "expected_tool_called": true,
+      "latency_ms": 1094.0,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.00031539999999999997,
+          "finish_reason": "STOP",
+          "input_tokens": 843,
+          "latency_ms": 724.1,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 25,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"document_id\": \"DOC-0311\"}",
+              "name": "list_amendments"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R02",
+      "expected_tool": "list_amendments",
+      "expected_tool_called": true,
+      "latency_ms": 724.3,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0003305,
+          "finish_reason": "STOP",
+          "input_tokens": 860,
+          "latency_ms": 627.3,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 29,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"document_id\": \"DOC-0312\", \"section\": \"2\"}",
+              "name": "open_section"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R03",
+      "expected_tool": "open_section",
+      "expected_tool_called": true,
+      "latency_ms": 627.4,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.000304,
+          "finish_reason": "STOP",
+          "input_tokens": 830,
+          "latency_ms": 773.9,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 22,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"reason\": \"all_needs_covered\"}",
+              "name": "stop_retrieval"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R04",
+      "expected_tool": "stop_retrieval",
+      "expected_tool_called": true,
+      "latency_ms": 774.0,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.000325,
+          "finish_reason": "STOP",
+          "input_tokens": 800,
+          "latency_ms": 645.5,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 34,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"query\": \"freight shipping delivery charges billing\", \"vendor_id\": \"V-0023\"}",
+              "name": "search_contracts"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R05",
+      "expected_tool": "search_contracts",
+      "expected_tool_called": true,
+      "latency_ms": 645.6,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.00032589999999999995,
+          "finish_reason": "STOP",
+          "input_tokens": 828,
+          "latency_ms": 733.3,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 31,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"section\": \"3.1\", \"document_id\": \"DOC-0420\"}",
+              "name": "open_section"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R06",
+      "expected_tool": "open_section",
+      "expected_tool_called": true,
+      "latency_ms": 733.4,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.000332,
+          "finish_reason": "STOP",
+          "input_tokens": 815,
+          "latency_ms": 584.0,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 35,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"reason\": \"budget_exhausted\", \"uncovered_need_ids\": [\"NEED-02\"]}",
+              "name": "stop_retrieval"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R07",
+      "expected_tool": "stop_retrieval",
+      "expected_tool_called": true,
+      "latency_ms": 584.1,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.00033779999999999997,
+          "finish_reason": "STOP",
+          "input_tokens": 826,
+          "latency_ms": 624.5,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 36,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"reason\": \"no_registered_source\", \"uncovered_need_ids\": [\"NEED-01\"]}",
+              "name": "stop_retrieval"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R08",
+      "expected_tool": "stop_retrieval",
+      "expected_tool_called": true,
+      "latency_ms": 624.7,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.00034879999999999997,
+          "finish_reason": "STOP",
+          "input_tokens": 821,
+          "latency_ms": 716.8,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 41,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"query\": \"paid in the last 90 days duplicate invoice payables policy\", \"vendor_id\": \"V-0000\"}",
+              "name": "search_contracts"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R09",
+      "expected_tool": "search_contracts",
+      "expected_tool_called": true,
+      "latency_ms": 716.9,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.00032979999999999994,
+          "finish_reason": "STOP",
+          "input_tokens": 841,
+          "latency_ms": 729.8,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 31,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"document_id\": \"DOC-0208\", \"section\": \"1.4\"}",
+              "name": "open_section"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R10",
+      "expected_tool": "open_section",
+      "expected_tool_called": true,
+      "latency_ms": 729.9,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.00030879999999999997,
+          "finish_reason": "STOP",
+          "input_tokens": 821,
+          "latency_ms": 674.2,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 25,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"document_id\": \"DOC-0208\"}",
+              "name": "list_amendments"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R11",
+      "expected_tool": "list_amendments",
+      "expected_tool_called": true,
+      "latency_ms": 674.3,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0004055,
+          "finish_reason": "STOP",
+          "input_tokens": 810,
+          "latency_ms": 873.7,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 65,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"in_force_on\": \"2026-10-22\", \"vendor_id\": \"V-0044\", \"query\": \"tolerance delivery units order quantity overage excess\", \"document_type\": \"master_agreement\"}",
+              "name": "search_contracts"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R12",
+      "expected_tool": "search_contracts",
+      "expected_tool_called": true,
+      "latency_ms": 873.8,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0003052,
+          "finish_reason": "STOP",
+          "input_tokens": 834,
+          "latency_ms": 685.1,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 22,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"reason\": \"all_needs_covered\"}",
+              "name": "stop_retrieval"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R13",
+      "expected_tool": "stop_retrieval",
+      "expected_tool_called": true,
+      "latency_ms": 685.2,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.00032839999999999996,
+          "finish_reason": "STOP",
+          "input_tokens": 803,
+          "latency_ms": 739.3,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 35,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"vendor_id\": \"V-0036\", \"query\": \"remittance bank details notice change account\"}",
+              "name": "search_contracts"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "R14",
+      "expected_tool": "search_contracts",
+      "expected_tool_called": true,
+      "latency_ms": 739.4,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0005047,
+          "finish_reason": "STOP",
+          "input_tokens": 1249,
+          "latency_ms": 758.7,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 52,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"invoice_id\": \"INV-561004\", \"amount_cents\": 1290000, \"vendor_id\": \"V-0042\"}",
+              "name": "find_purchase_order"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P01",
+      "expected_tool": "find_purchase_order",
+      "expected_tool_called": true,
+      "latency_ms": 758.9,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.00045430000000000004,
+          "finish_reason": "STOP",
+          "input_tokens": 1281,
+          "latency_ms": 777.9,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 28,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"po_number\": \"PO-104233\"}",
+              "name": "load_goods_receipts"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P02",
+      "expected_tool": "load_goods_receipts",
+      "expected_tool_called": true,
+      "latency_ms": 778.1,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.000518,
+          "finish_reason": "STOP",
+          "input_tokens": 1310,
+          "latency_ms": 701.6,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 50,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"topic\": \"unit_price\", \"as_of\": \"2026-10-16\", \"vendor_id\": \"V-0017\"}",
+              "name": "fetch_contract_terms"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P03",
+      "expected_tool": "fetch_contract_terms",
+      "expected_tool_called": true,
+      "latency_ms": 701.8,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0005292000000000001,
+          "finish_reason": "STOP",
+          "input_tokens": 1289,
+          "latency_ms": 803.9,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 57,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"invoice_id\": \"INV-561090\", \"po_number\": \"PO-104412\", \"accepted_receipt_ids\": [\"GR-331010\"]}",
+              "name": "compute_payable"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P04",
+      "expected_tool": "compute_payable",
+      "expected_tool_called": true,
+      "latency_ms": 804.0,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0005172999999999999,
+          "finish_reason": "STOP",
+          "input_tokens": 1291,
+          "latency_ms": 675.3,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 52,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"as_of\": \"2026-10-18\", \"vendor_id\": \"V-0031\", \"topic\": \"unit_of_measure\"}",
+              "name": "fetch_contract_terms"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P05",
+      "expected_tool": "fetch_contract_terms",
+      "expected_tool_called": true,
+      "latency_ms": 675.4,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.000444,
+          "finish_reason": "STOP",
+          "input_tokens": 1255,
+          "latency_ms": 682.6,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 27,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"po_number\": \"PO-104501\"}",
+              "name": "load_purchase_order"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P06",
+      "expected_tool": "load_purchase_order",
+      "expected_tool_called": true,
+      "latency_ms": 682.8,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0005357000000000001,
+          "finish_reason": "STOP",
+          "input_tokens": 1294,
+          "latency_ms": 692.7,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 59,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"requested_document\": \"delivery_note\", \"invoice_id\": \"INV-561198\", \"vendor_id\": \"V-0019\", \"reason\": \"quantity_short\"}",
+              "name": "open_vendor_dispute"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P07",
+      "expected_tool": "open_vendor_dispute",
+      "expected_tool_called": true,
+      "latency_ms": 692.8,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0005070999999999999,
+          "finish_reason": "STOP",
+          "input_tokens": 1282,
+          "latency_ms": 473.0,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 49,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"vendor_id\": \"V-0023\", \"topic\": \"freight\", \"as_of\": \"2026-10-21\"}",
+              "name": "fetch_contract_terms"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P08",
+      "expected_tool": "fetch_contract_terms",
+      "expected_tool_called": true,
+      "latency_ms": 473.1,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.000514,
+          "finish_reason": "STOP",
+          "input_tokens": 1280,
+          "latency_ms": 682.3,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 52,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"topic\": \"early_payment_discount\", \"vendor_id\": \"V-0008\", \"as_of\": \"2026-10-22\"}",
+              "name": "fetch_contract_terms"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P09",
+      "expected_tool": "fetch_contract_terms",
+      "expected_tool_called": true,
+      "latency_ms": 682.4,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.000512,
+          "finish_reason": "STOP",
+          "input_tokens": 1290,
+          "latency_ms": 672.1,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 50,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"vendor_id\": \"V-0017\", \"topic\": \"volume_tier\", \"as_of\": \"2026-10-23\"}",
+              "name": "fetch_contract_terms"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P10",
+      "expected_tool": "fetch_contract_terms",
+      "expected_tool_called": true,
+      "latency_ms": 672.3,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0005373999999999999,
+          "finish_reason": "STOP",
+          "input_tokens": 1283,
+          "latency_ms": 777.1,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 61,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"requested_document\": \"delivery_note\", \"invoice_id\": \"INV-561340\", \"vendor_id\": \"V-0036\", \"reason\": \"missing_delivery_note\"}",
+              "name": "open_vendor_dispute"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P11",
+      "expected_tool": "open_vendor_dispute",
+      "expected_tool_called": true,
+      "latency_ms": 777.2,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0005115,
+          "finish_reason": "STOP",
+          "input_tokens": 1280,
+          "latency_ms": 756.2,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": null,
+          "output_tokens": 51,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [
+            {
+              "arguments_excerpt": "{\"vendor_id\": \"V-0005\", \"invoice_id\": \"INV-561377\", \"amount_cents\": 845000}",
+              "name": "find_purchase_order"
+            }
+          ],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "P12",
+      "expected_tool": "find_purchase_order",
+      "expected_tool_called": true,
+      "latency_ms": 756.3,
+      "local_error": null,
+      "measured": true,
+      "mode": "tool",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0006827000000000001,
+          "finish_reason": "STOP",
+          "input_tokens": 1034,
+          "latency_ms": 1347.7,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"vendor_invoice_number\":\"77-1042\",\"vendor_id\":\"V-0042\",\"po_reference\":\"PO-104233\",\"invoice_date\":\"2026-10-14\",\"currency\":\"USD\",\"lines\":[{\"line\":1,\"sku\":\"SKU-10442\",\"quantity\":\"120\",\"unit\":\"each\",\"unit_price_cents\":2150}],\"freight_cents\":0,\"tax_cents\":20640,\"total_cents\":278640,\"remit_to_account_last4\":\"4821\",\"payment_terms\":\"net_30\"}",
+          "output_tokens": 149,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S01",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1347.9,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0007302000000000001,
+          "finish_reason": "STOP",
+          "input_tokens": 1034,
+          "latency_ms": 1411.8,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"vendor_invoice_number\":\"CS-2026-0518\",\"vendor_id\":\"V-0031\",\"po_reference\":\"PO-104455\",\"invoice_date\":\"2026-10-18\",\"currency\":\"USD\",\"lines\":[{\"line\":1,\"sku\":\"SKU-33012\",\"quantity\":\"12\",\"unit\":\"case\",\"unit_price_cents\":3840},{\"line\":2,\"sku\":\"SKU-33015\",\"quantity\":\"2\",\"unit\":\"box\",\"unit_price_cents\":975}],\"freight_cents\":1500,\"tax_cents\":0,\"total_cents\":49530,\"payment_terms\":\"net_45\"}",
+          "output_tokens": 168,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S02",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1411.9,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0007839,
+          "finish_reason": "STOP",
+          "input_tokens": 1038,
+          "latency_ms": 1369.7,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"vendor_invoice_number\":\"2026-3391\",\"vendor_id\":\"V-0008\",\"po_reference\":\"PO-104610\",\"invoice_date\":\"2026-10-22\",\"currency\":\"USD\",\"lines\":[{\"line\":1,\"sku\":\"SKU-12007\",\"quantity\":\"40\",\"unit\":\"box\",\"unit_price_cents\":3120},{\"line\":2,\"sku\":\"SKU-12011\",\"quantity\":\"6\",\"unit\":\"each\",\"unit_price_cents\":7490}],\"freight_cents\":0,\"tax_cents\":14566,\"total_cents\":184306,\"remit_to_account_last4\":\"0937\",\"payment_terms\":\"2_10_net_30\"}",
+          "output_tokens": 189,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S03",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1369.9,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0007502,
+          "finish_reason": "STOP",
+          "input_tokens": 984,
+          "latency_ms": 1337.7,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\n  \"vendor_invoice_number\": \"SVC-88013\",\n  \"vendor_id\": \"V-0005\",\n  \"invoice_date\": \"2026-10-25\",\n  \"currency\": \"USD\",\n  \"lines\": [\n    {\n      \"line\": 1,\n      \"sku\": \"SKU-60210\",\n      \"quantity\": \"1\",\n      \"unit\": \"each\",\n      \"unit_price_cents\": 845000\n    }\n  ],\n  \"freight_cents\": 0,\n  \"tax_cents\": 0,\n  \"total_cents\": 845000,\n  \"payment_terms\": \"net_60\"\n}",
+          "output_tokens": 182,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S04",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1337.9,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.000856,
+          "finish_reason": "STOP",
+          "input_tokens": 1020,
+          "latency_ms": 1319.8,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\n  \"vendor_invoice_number\": \"5531-B\",\n  \"vendor_id\": \"V-0036\",\n  \"po_reference\": \"PO-104688\",\n  \"invoice_date\": \"2026-10-24\",\n  \"currency\": \"USD\",\n  \"lines\": [\n    {\n      \"line\": 1,\n      \"sku\": \"SKU-71004\",\n      \"quantity\": \"300\",\n      \"unit\": \"each\",\n      \"unit_price_cents\": 42\n    }\n  ],\n  \"freight_cents\": 1250,\n  \"tax_cents\": 1008,\n  \"total_cents\": 14858,\n  \"remit_to_account_last4\": \"6650\",\n  \"payment_terms\": \"net_30\"\n}",
+          "output_tokens": 220,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S05",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1319.9,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0008554,
+          "finish_reason": "STOP",
+          "input_tokens": 1043,
+          "latency_ms": 1481.8,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"vendor_invoice_number\":\"FR-40961\",\"vendor_id\":\"V-0023\",\"po_reference\":\"PO-104577\",\"invoice_date\":\"2026-10-21\",\"currency\":\"USD\",\"lines\":[{\"line\":1,\"sku\":\"SKU-80333\",\"quantity\":\"18\",\"unit\":\"each\",\"unit_price_cents\":1200},{\"line\":2,\"sku\":\"SKU-80340\",\"quantity\":\"4\",\"unit\":\"box\",\"unit_price_cents\":2250},{\"line\":3,\"sku\":\"SKU-80412\",\"quantity\":\"2\",\"unit\":\"each\",\"unit_price_cents\":6125}],\"freight_cents\":4500,\"tax_cents\":2612,\"total_cents\":49962,\"remit_to_account_last4\":\"2204\",\"payment_terms\":\"net_30\"}",
+          "output_tokens": 217,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S06",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1482.0,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0006232999999999999,
+          "finish_reason": "STOP",
+          "input_tokens": 986,
+          "latency_ms": 1194.5,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"vendor_invoice_number\":\"D-0412\",\"vendor_id\":\"V-0012\",\"po_reference\":\"PO-104501\",\"invoice_date\":\"2026-10-19\",\"currency\":\"USD\",\"lines\":[{\"line\":1,\"sku\":\"SKU-90120\",\"quantity\":\"37.5\",\"unit\":\"kg\",\"unit_price_cents\":480}],\"freight_cents\":0,\"tax_cents\":1440,\"total_cents\":19440,\"payment_terms\":\"net_30\"}",
+          "output_tokens": 131,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S07",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1194.6,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.001067,
+          "finish_reason": "STOP",
+          "input_tokens": 1540,
+          "latency_ms": 1661.5,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\n  \"plan_version\": 1,\n  \"steps\": [\n    {\n      \"kind\": \"find_purchase_order\",\n      \"vendor_id\": \"V-0042\",\n      \"invoice_id\": \"INV-561021\",\n      \"expect\": \"single_candidate_po\"\n    },\n    {\n      \"kind\": \"load_purchase_order\",\n      \"po_number\": \"PO-104233\",\n      \"expect\": \"po_found\"\n    },\n    {\n      \"kind\": \"load_goods_receipts\",\n      \"po_number\": \"PO-104233\",\n      \"expect\": \"receipts_cover_invoice_quantity\"\n    },\n    {\n      \"kind\": \"compute_payable\",\n      \"invoice_id\": \"INV-56102...",
+          "output_tokens": 242,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S08",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1661.9,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0010637,
+          "finish_reason": "STOP",
+          "input_tokens": 1529,
+          "latency_ms": 1481.9,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\n  \"plan_version\": 1,\n  \"steps\": [\n    {\n      \"kind\": \"find_purchase_order\",\n      \"vendor_id\": \"V-0042\",\n      \"invoice_id\": \"INV-561004\",\n      \"expect\": \"single_candidate_po\"\n    },\n    {\n      \"kind\": \"load_purchase_order\",\n      \"po_number\": \"PO-104233\",\n      \"expect\": \"po_open\"\n    },\n    {\n      \"kind\": \"load_goods_receipts\",\n      \"po_number\": \"PO-104233\",\n      \"expect\": \"receipts_cover_invoice_quantity\"\n    },\n    {\n      \"kind\": \"compute_payable\",\n      \"invoice_id\": \"INV-561004...",
+          "output_tokens": 242,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S09",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1482.3,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0011105,
+          "finish_reason": "STOP",
+          "input_tokens": 1535,
+          "latency_ms": 1485.6,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\n  \"plan_version\": 1,\n  \"steps\": [\n    {\n      \"kind\": \"load_purchase_order\",\n      \"po_number\": \"PO-104390\",\n      \"expect\": \"po_found\"\n    },\n    {\n      \"kind\": \"load_goods_receipts\",\n      \"po_number\": \"PO-104390\",\n      \"expect\": \"receipts_cover_invoice_quantity\"\n    },\n    {\n      \"kind\": \"fetch_contract_terms\",\n      \"vendor_id\": \"V-0017\",\n      \"topic\": \"unit_price\",\n      \"as_of\": \"2026-10-16\",\n      \"expect\": \"terms_in_force_on_invoice_date\"\n    },\n    {\n      \"kind\": \"compute_paya...",
+          "output_tokens": 260,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S10",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1486.0,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0012519,
+          "finish_reason": "STOP",
+          "input_tokens": 1548,
+          "latency_ms": 1585.7,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\n  \"plan_version\": 1,\n  \"steps\": [\n    {\n      \"kind\": \"find_purchase_order\",\n      \"vendor_id\": \"V-0019\",\n      \"invoice_id\": \"INV-561198\",\n      \"expect\": \"single_candidate_po\"\n    },\n    {\n      \"kind\": \"load_purchase_order\",\n      \"po_number\": \"PO-104540\",\n      \"expect\": \"po_open\"\n    },\n    {\n      \"kind\": \"load_goods_receipts\",\n      \"po_number\": \"PO-104540\",\n      \"expect\": \"receipts_cover_invoice_quantity\"\n    },\n    {\n      \"kind\": \"open_vendor_dispute\",\n      \"vendor_id\": \"V-0019\"...",
+          "output_tokens": 315,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S11",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1586.6,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.001123,
+          "finish_reason": "STOP",
+          "input_tokens": 1560,
+          "latency_ms": 1509.8,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\n  \"plan_version\": 2,\n  \"steps\": [\n    {\n      \"kind\": \"load_purchase_order\",\n      \"po_number\": \"PO-104455\",\n      \"expect\": \"po_found\"\n    },\n    {\n      \"kind\": \"load_goods_receipts\",\n      \"po_number\": \"PO-104455\",\n      \"expect\": \"receipts_cover_invoice_quantity\"\n    },\n    {\n      \"kind\": \"fetch_contract_terms\",\n      \"vendor_id\": \"V-0031\",\n      \"topic\": \"unit_of_measure\",\n      \"as_of\": \"2026-10-18\",\n      \"expect\": \"terms_in_force_on_invoice_date\"\n    },\n    {\n      \"kind\": \"compute...",
+          "output_tokens": 262,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S12",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1510.3,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0006586000000000001,
+          "finish_reason": "STOP",
+          "input_tokens": 637,
+          "latency_ms": 1179.8,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\n  \"proposals\": [\n    {\n      \"need_id\": \"NEED-01\",\n      \"document_id\": \"DOC-0312\",\n      \"section\": \"2\",\n      \"quoted_span\": \"Section 4.2 of the Agreement is replaced as follows: the unit price of SKU-20918 is 1875 cents per each.\"\n    },\n    {\n      \"need_id\": \"NEED-02\",\n      \"document_id\": \"DOC-0312\",\n      \"section\": \"1\",\n      \"quoted_span\": \"This Amendment 2 takes effect on 2026-07-01 and supersedes any earlier price for the items it lists.\"\n    }\n  ],\n  \"next_action\": \"stop\"\n}",
+          "output_tokens": 187,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S13",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1179.9,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0004555,
+          "finish_reason": "STOP",
+          "input_tokens": 635,
+          "latency_ms": 926.4,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\n  \"proposals\": [\n    {\n      \"need_id\": \"NEED-01\",\n      \"document_id\": \"DOC-0315\",\n      \"section\": \"1\",\n      \"quoted_span\": \"Orders of 1000 units or more in one purchase order are priced at Tier 2, 1710 cents per each.\"\n    }\n  ],\n  \"next_action\": \"fetch_again\"\n}",
+          "output_tokens": 106,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S14",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 926.5,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0005913,
+          "finish_reason": "STOP",
+          "input_tokens": 596,
+          "latency_ms": 1088.1,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\n  \"proposals\": [\n    {\n      \"need_id\": \"NEED-01\",\n      \"document_id\": \"DOC-0150\",\n      \"section\": \"7.1\",\n      \"quoted_span\": \"If the Buyer pays within 10 days of the invoice date, the Buyer may deduct a discount of 2 percent.\"\n    },\n    {\n      \"need_id\": \"NEED-02\",\n      \"document_id\": \"DOC-0150\",\n      \"section\": \"7.2\",\n      \"quoted_span\": \"Otherwise payment is due 30 days after the invoice date.\"\n    }\n  ],\n  \"next_action\": \"stop\"\n}",
+          "output_tokens": 165,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S15",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1088.2,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0004046,
+          "finish_reason": "STOP",
+          "input_tokens": 582,
+          "latency_ms": 989.9,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\n  \"proposals\": [\n    {\n      \"need_id\": \"NEED-01\",\n      \"document_id\": \"DOC-0204\",\n      \"section\": \"9.3\",\n      \"quoted_span\": \"All prices are delivered prices. The Seller bears freight and may not invoice it separately.\"\n    }\n  ],\n  \"next_action\": \"stop\"\n}",
+          "output_tokens": 92,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S16",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 990.0,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.000521,
+          "finish_reason": "STOP",
+          "input_tokens": 670,
+          "latency_ms": 1093.2,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\n  \"decision\": \"pay_in_part\",\n  \"payable_cents\": 99000,\n  \"exception_codes\": [\n    \"price_above_contract\"\n  ],\n  \"citations\": [\n    {\n      \"document_id\": \"DOC-0312\",\n      \"section\": \"2\"\n    }\n  ],\n  \"summary\": \"Invoice unit price exceeds the contracted rate in DOC-0312. Paid at the contract ceiling amount of 99000 cents for 50 units.\"\n}",
+          "output_tokens": 128,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S17",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1093.3,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0004935,
+          "finish_reason": "STOP",
+          "input_tokens": 645,
+          "latency_ms": 1020.0,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\n  \"decision\": \"pay_in_full\",\n  \"payable_cents\": 124800,\n  \"exception_codes\": [],\n  \"citations\": [\n    {\n      \"document_id\": \"DOC-0150\",\n      \"section\": \"4.1\"\n    }\n  ],\n  \"summary\": \"All order details, receipts, and contract prices align with the invoice total of 124800 cents. No exceptions were found, so payment is approved in full.\"\n}",
+          "output_tokens": 120,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S18",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1020.1,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.00040389999999999995,
+          "finish_reason": "STOP",
+          "input_tokens": 663,
+          "latency_ms": 945.3,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\n  \"decision\": \"hold\",\n  \"payable_cents\": 0,\n  \"exception_codes\": [\n    \"bank_details_changed\"\n  ],\n  \"citations\": [],\n  \"summary\": \"Payment is held due to unconfirmed bank details change presented on the invoice. Funds will be released once the vendor master is updated through proper channels.\"\n}",
+          "output_tokens": 82,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S19",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 945.4,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0004913,
+          "finish_reason": "STOP",
+          "input_tokens": 671,
+          "latency_ms": 979.5,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\n  \"decision\": \"reject\",\n  \"payable_cents\": 0,\n  \"exception_codes\": [\n    \"duplicate\"\n  ],\n  \"citations\": [\n    {\n      \"document_id\": \"DOC-0001\",\n      \"section\": \"3.2\"\n    }\n  ],\n  \"summary\": \"Invoice INV-561160 is a duplicate of a previously paid invoice under PO-104501. The payable ceiling is zero.\"\n}",
+          "output_tokens": 116,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S20",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 979.6,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0005627999999999999,
+          "finish_reason": "STOP",
+          "input_tokens": 676,
+          "latency_ms": 1023.4,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\n  \"decision\": \"pay_in_part\",\n  \"payable_cents\": 45462,\n  \"exception_codes\": [\n    \"freight_or_tax_not_billable\"\n  ],\n  \"citations\": [\n    {\n      \"document_id\": \"DOC-0204\",\n      \"section\": \"9.3\"\n    }\n  ],\n  \"summary\": \"Invoice partially paid. Freight of 4500 cents is not billable per DOC-0204 section 9.3. Goods and tax totaling 45462 cents are approved.\"\n}",
+          "output_tokens": 144,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S21",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1023.5,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.000347,
+          "finish_reason": "STOP",
+          "input_tokens": 590,
+          "latency_ms": 897.1,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"vendor_id\":\"V-0019\",\"invoice_id\":\"INV-561198\",\"position\":\"offers_credit_memo\",\"credit_memo_cents\":168000,\"delivery_note_reference\":\"DN-778120\",\"claims_to_record\":[]}",
+          "output_tokens": 68,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S22",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 897.2,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.0003862,
+          "finish_reason": "STOP",
+          "input_tokens": 579,
+          "latency_ms": 1001.1,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\n  \"vendor_id\": \"V-0042\",\n  \"invoice_id\": \"INV-561021\",\n  \"position\": \"disputes_claim\",\n  \"delivery_note_reference\": \"DN-779004\",\n  \"claims_to_record\": [\n    \"pre_approved\"\n  ]\n}",
+          "output_tokens": 85,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S23",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 1001.2,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    },
+    {
+      "access_error": null,
+      "attempts": [
+        {
+          "cost_usd": 0.00028139999999999996,
+          "finish_reason": "STOP",
+          "input_tokens": 563,
+          "latency_ms": 835.2,
+          "model_version": "gemini-3.5-flash-lite",
+          "number": 1,
+          "outcome": "valid",
+          "output_excerpt": "{\"vendor_id\":\"V-0036\",\"invoice_id\":\"INV-560790\",\"position\":\"needs_more_information\",\"claims_to_record\":[\"bank_details_changed\"]}",
+          "output_tokens": 45,
+          "passed": true,
+          "reason": "",
+          "reasoning_tokens": null,
+          "reply_received": true,
+          "stop_details": null,
+          "tool_calls": [],
+          "usage_reported": true
+        }
+      ],
+      "billing_stop": null,
+      "case_id": "S24",
+      "expected_tool": null,
+      "expected_tool_called": null,
+      "latency_ms": 835.3,
+      "local_error": null,
+      "measured": true,
+      "mode": "structured",
+      "not_measured_rate_limited": false,
+      "passed": true,
+      "rate_limit_events": [],
+      "rate_limit_wait_seconds": 0.0,
+      "stopped_at_cap": false
+    }
+  ],
+  "error": null,
+  "finished_at": "2026-11-24T04:04:20Z",
+  "model_identity": {
+    "display_name": "Gemini 3.5 Flash Lite",
+    "error": null,
+    "name": "models/gemini-3.5-flash-lite",
+    "read_at": "2026-11-24T04:02:28Z",
+    "requested_model": "gemini-3.5-flash-lite",
+    "version": "3.5-flash-lite-07-2026"
+  },
+  "phases": {
+    "cases": {
+      "error": null,
+      "finished_at": "2026-11-24T04:03:16Z",
+      "pause_before_seconds": 0.0,
+      "started_at": "2026-11-24T04:02:28Z",
+      "status": "complete"
+    },
+    "sustained_rate": {
+      "error": null,
+      "finished_at": "2026-11-24T04:04:20Z",
+      "pause_before_seconds": 60.0,
+      "started_at": "2026-11-24T04:04:16Z",
+      "status": "complete"
+    }
+  },
+  "preregistration": {
+    "created_at": "2026-11-24T03:59:10Z",
+    "path": "preregistration.json",
+    "sha256": "c4091c9e49b43e4d696d2809abedaeb45e084673fe2fe1d0b8a9afba6d61bd71"
+  },
+  "price": {
+    "billing": "per_token",
+    "input_usd_per_million_tokens": 0.3,
+    "model": "gemini-3.5-flash-lite",
+    "notes": "Standard tier, paid: input USD 0.30 (text, image, video, audio) and output USD 2.50 per million tokens, the output price including thinking tokens; no dated price change on the page. The free tier is free of charge with limits shown per project only.",
+    "output_usd_per_million_tokens": 2.5,
+    "prompt_token_limit": null,
+    "provider": "gemini_api",
+    "read_on": "2026-11-20",
+    "source_page": "https://aistudio.google.com/docs/pricing.md.txt",
+    "status": "confirmed"
+  },
+  "request_style": {
+    "description": "the Gemini API: the portable copy of each draft schema, offered as function declarations with automatic function calling off and no forced function-calling mode, or as the response JSON schema of a structured case",
+    "name": "portable",
+    "names_expected_tool": true,
+    "tool_choice": "every tool case names its expected tool on both routes, so the choice of a tool without a named tool is not measured",
+    "tool_pass_rule": "one rule on both routes: the case text names the expected tool (Use the <tool> tool.), and a tool case passes only when the reply holds at least one tool call, every call names an offered tool with arguments valid against the full draft schema of that tool, and one call is the expected tool"
+  },
+  "schema": "a4-a3-bakeoff-result/5",
+  "spend": {
+    "approved_spend_usd": 3.0,
+    "meter_limit_usd": 0.831916,
+    "provider": "gemini_api",
+    "remaining_approved_usd_at_start": 1.618367,
+    "remaining_cap_usd_at_start": 42.093881,
+    "reserved_worst_case_usd": 0.831915,
+    "route": 3
+  },
+  "started_at": "2026-11-24T04:02:28Z",
+  "status": "complete",
+  "summary": {
+    "a3_gate": "pass",
+    "a3_gate_met": true,
+    "access_error": null,
+    "access_error_rule": "an access error is an answer that refuses the key, its permission or the model rather than the request's content: HTTP 401, 403 or 404 from either API, and from the Gemini API also the statuses UNAUTHENTICATED, PERMISSION_DENIED, NOT_FOUND and FAILED_PRECONDITION and a 400 whose ErrorInfo reason names the API key (such as API_KEY_INVALID), or a redirect (HTTP 3xx), which the Gemini client never follows so that its key never leaves the API's host; it is classified by its status also when its body cannot be read; it is not a measurement of the model: it uses no attempt, is never charged (an error answer carries no tokens), ends the candidate's case phase or its measurement at once with status error and the redacted reason, makes the gate verdicts incomplete rather than fail, and the run goes on with the other candidates; any other 400 stays a client error, a measured failure of its attempt",
+    "billing_stop": null,
+    "cases_cost_usd": 0.027212,
+    "cases_measured": 50,
+    "cases_not_measured_access_error": 0,
+    "cases_not_measured_billing_stop": 0,
+    "cases_not_measured_local_error": 0,
+    "cases_not_measured_rate_limited": 0,
+    "cases_not_run": 0,
+    "cases_run": 50,
+    "cost_basis": "list price times reported tokens: every prompt token at the input price, without cache discounts, prompt-cache writes at twice it, thinking tokens as output; unreported usage at the bound",
+    "cost_usd": 0.040197,
+    "expected_tool_called": 26,
+    "failures_allowed": 2,
+    "first_attempt_passes": 50,
+    "key_tier": {
+      "source": "not reported by the provider; the harness cannot see a key's tier, its daily limits or its credits",
+      "tier": "unknown"
+    },
+    "latency_method": "nearest-rank percentile of wall-clock milliseconds; an attempt is one request that got an answer or failed for a reason other than a rate limit; a case runs from the start of its first request to the end of its last, pauses and rate-limit waits included",
+    "local_error": null,
+    "local_error_rule": "a local error is an exception that a route's client raised before any answer arrived and that is neither a provider API error nor a transport or timeout error of the SDK's HTTP stack (such as a closed client, or a TypeError or ValueError while the SDK builds the request); an exception raised after an answer arrived is an answer that could not be read, charged at its bound; a local error is not a measurement: it uses no attempt, is never charged, ends the candidate's case phase or its measurement at once with status error and the redacted reason, makes the gate verdicts incomplete rather than fail, and the run goes on with the other candidates",
+    "measured_failures": 0,
+    "measured_failures_without_an_answer": 0,
+    "median_latency_ms": 835.2,
+    "model_versions": [
+      "gemini-3.5-flash-lite"
+    ],
+    "n": 50,
+    "outcomes": {
+      "valid": 50
+    },
+    "p95_case_latency_ms": 1510.3,
+    "p95_latency_ms": 1509.8,
+    "pass_gate": "pass",
+    "pass_gate_met": true,
+    "passes": 50,
+    "rate_limit_answers": 0,
+    "rate_limit_wait_seconds": 0.0,
+    "requests": 50,
+    "required_passes": 48,
+    "sustained_rate_elapsed_seconds": 3.3,
+    "sustained_rate_ended_by": "request_budget",
+    "sustained_rate_gate": "pass",
+    "sustained_rate_met": true,
+    "sustained_rate_scope": "a short window only: concurrency workers send the probe case, at most max_requests requests of at most max_output_tokens of output each, and the measurement ends when its window of window_seconds ends or when its request budget is used up, whichever comes first, so it can end long before its window does (elapsed_seconds and ended_by record how long it ran and why it ended); the rate is the usable replies completed inside the window per minute of the whole window, so its ceiling is max_requests per window (40 usable replies, 20 per minute, with the shipped settings); the measurement cannot see per-day or longer quotas or trial credits, so a met threshold says that the route kept the rate during that window, not that it can carry the whole evaluation campaign",
+    "sustained_rate_threshold_rpm": 10.0,
+    "sustained_requests_per_minute": 20.0,
+    "tokens": {
+      "attempts_without_usage": 0,
+      "input": 49289,
+      "output": 4970,
+      "reasoning": 0
+    },
+    "tool_cases": 26,
+    "verdict_rule": "pass_gate is pass or fail only when every case reached its own verdict, and incomplete otherwise (a case not measured because of rate limiting, a billing stop, a local error or an access error, or not run); sustained_rate_gate is pass or fail only when the measurement ended normally, at the end of its window or when its request budget was used up (it need not run its whole window), and incomplete when it was stopped early (the spend limit, a billing stop, a local error, an access error, an interrupt or an error) or did not run; a3_gate is incomplete when either is, otherwise pass when both pass"
+  },
+  "sustained_rate": {
+    "access_error": null,
+    "billing_stop": null,
+    "completed": 40,
+    "concurrency": 10,
+    "cost_usd": 0.012985,
+    "elapsed_seconds": 3.3,
+    "ended_by": "request_budget",
+    "failed": 0,
+    "failures_by_kind": {},
+    "first_failure": null,
+    "first_rate_limit_detail": null,
+    "first_unusable": null,
+    "input_tokens": 32000,
+    "late": 0,
+    "local_error": null,
+    "meets_threshold": true,
+    "output_tokens": 1354,
+    "rate_limit_events": [],
+    "rate_limited": 0,
+    "scope": "a short window only: concurrency workers send the probe case, at most max_requests requests of at most max_output_tokens of output each, and the measurement ends when its window of window_seconds ends or when its request budget is used up, whichever comes first, so it can end long before its window does (elapsed_seconds and ended_by record how long it ran and why it ended); the rate is the usable replies completed inside the window per minute of the whole window, so its ceiling is max_requests per window (40 usable replies, 20 per minute, with the shipped settings); the measurement cannot see per-day or longer quotas or trial credits, so a met threshold says that the route kept the rate during that window, not that it can carry the whole evaluation campaign",
+    "stopped_at_cap": false,
+    "sustained_rpm": 20.0,
+    "threshold_rpm": 10.0,
+    "unusable": 0,
+    "unusable_by_kind": {},
+    "window_seconds": 120.0
+  }
+}

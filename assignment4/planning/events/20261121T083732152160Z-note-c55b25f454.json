@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-record-corrections-20261121c.md",
+      "sha256": "f314e2241a5c2072646fe294c36fb1ce0bee183816bf095b617508264415c10e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "2fc9769f64549b1b3eb704fa4ef6b74d47ab4edc"
+  },
+  "id": "20261121T083732152160Z-note-c55b25f454",
+  "kind": "note",
+  "previous": [
+    "20261121T083721669521Z-decision-84c2181cc4"
+  ],
+  "recorded_at_utc": "2026-11-21T08:37:32.152160Z",
+  "schema": "a4-ledger/1",
+  "seal": "15ccf63ae3524fb25d670fc57c1de6ba6f5c47dd226cc777d312315596ae91ca",
+  "summary": "Fourth M1 correction note: the 2026-11-21T070731Z prompt record renders 'loosened' as 'narrowed' and 'can lessen' as 'reduces'; the message of commit 892c584 misdescribes the first DDL-right gate"
+}
