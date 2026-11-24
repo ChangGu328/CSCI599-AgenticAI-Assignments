@@ -49,6 +49,7 @@ class ConfigTest(OfflineTestCase):
             self.load_variant(document)
 
     def test_the_shipped_configuration_holds_routes_3_and_4_and_the_cap_of_adr_0006(self) -> None:
+        """Checks: T-LLM-01"""
         config, digest = load_config(DEFAULT_CONFIG_PATH)
         self.assertEqual(len(digest), 64)
         self.assertEqual(config.spend_cap.usd, 45.0)
@@ -112,6 +113,7 @@ class ConfigTest(OfflineTestCase):
             self.load_variant(document)
 
     def test_a_candidate_of_the_excluded_nim_route_is_refused(self) -> None:
+        """Checks: T-LLM-01"""
         document = shipped_config()
         document["candidates"][0].update({"provider": "nvidia_nim", "route": 2, "key_variable": "NVIDIA_API_KEY"})
         with self.assertRaises(ConfigError):

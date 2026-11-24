@@ -114,6 +114,7 @@ class ResultFileTest(unittest.TestCase):
             self.assertEqual(path.read_text(encoding="ascii"), "{}\n")
 
     def test_main_writes_every_threshold_before_it_measures_and_an_aborted_run_is_incomplete(self) -> None:
+        """Checks: T-GATE-11, T-GATE-90"""
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory) / "result.json"
             on_disk_at_start: list[dict[str, Any]] = []
@@ -147,6 +148,8 @@ class ResultFileTest(unittest.TestCase):
 
 
 class WorkerEventsTest(unittest.TestCase):
+    """Checks: T-GATE-11"""
+
     def test_read_events_kills_at_the_crash_point_and_stops_reading(self) -> None:
         lines = [
             json.dumps({"event": "node", "node": "record_request"}) + "\n",
@@ -208,6 +211,7 @@ class OfflineRunTest(unittest.TestCase):
         return gates_by_id[gate_id]
 
     def test_the_whole_plan_on_test_doubles_passes_every_gate(self) -> None:
+        """Checks: T-GATE-11, T-GATE-90"""
         self.assertEqual([gate["id"] for gate in self.document["gates"] if not gate["passed"]], [])
         self.assertEqual(self.document["verdict"], "pass")
         killed = [trial.kind for trial in self.progress.trials if trial.killed]
@@ -217,6 +221,7 @@ class OfflineRunTest(unittest.TestCase):
         self.assertEqual(behaviour["checkpoint_row_kinds"], [RESUME_WRITE_KIND])
 
     def test_the_written_trials_carry_the_resume_form_and_the_checkpoint_of_each_redelivery(self) -> None:
+        """Checks: T-GATE-11"""
         written = [trial["redelivery"] for trial in self.document["trials"] if trial["redelivery"] is not None]
         self.assertEqual(len(written), 20)
         for redelivery in written:
@@ -226,6 +231,7 @@ class OfflineRunTest(unittest.TestCase):
             self.assertIsInstance(redelivery["latest_checkpoint_before"], str)
 
     def test_each_redelivery_records_the_checkpoint_table_rows_before_and_after_it(self) -> None:
+        """Checks: T-GATE-11"""
         redeliveries = [trial.redelivery for trial in self.progress.trials]
         self.assertEqual(len(redeliveries), 20)
         for redelivery in redeliveries:
@@ -239,6 +245,7 @@ class OfflineRunTest(unittest.TestCase):
         self.assertIs(behaviour["beyond_one_pending_write"], False)
 
     def test_each_redelivery_records_a_plain_value_sent_to_the_latest_checkpoint(self) -> None:
+        """Checks: T-GATE-11"""
         for trial in self.progress.trials:
             redelivery = trial.redelivery
             assert redelivery is not None
@@ -259,6 +266,7 @@ class OfflineRunTest(unittest.TestCase):
         self.assertEqual((behaviour["resume_form"], behaviour["checkpoint_addressed"]), (PLAIN_RESUME, LATEST_BY_NO_ID))
 
     def test_beside_the_redelivery_gate_the_result_holds_the_table_rows_and_the_langgraph_version(self) -> None:
+        """Checks: T-GATE-11"""
         rows_gate = self.gate("redelivered-resume-writes-no-seam-row")
         self.assertEqual(rows_gate["measured"]["max_checkpoints_added"], 0)
         recorded = rows_gate["recorded"]
@@ -295,6 +303,8 @@ class RedeliveryFormRunTest(unittest.TestCase):
     What LangGraph does here, it does on its in-memory checkpointer, a test double: these results show what item 7
     of planning/evidence/m1-record-corrections-20261121.md reads from the source of langgraph 1.2.21, never how
     PostgreSQL behaves.
+
+    Checks: T-GATE-11
     """
 
     def setUp(self) -> None:
@@ -386,6 +396,8 @@ class RedeliveryFormRunTest(unittest.TestCase):
 
 
 class TrialPlanTest(unittest.TestCase):
+    """Checks: T-GATE-11"""
+
     def test_crash_plan_kills_one_step_at_each_boundary_at_a_distinct_point(self) -> None:
         self.assertEqual(tuple(CRASH_PLAN), BOUNDARIES)
         self.assertEqual({point for _, point in CRASH_PLAN.values()}, set(CrashPoint))

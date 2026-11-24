@@ -432,6 +432,7 @@ python3 scripts/workflow.py record --kind withdrawal --cited-by <report> --path 
 python3 scripts/workflow.py milestone --id M0 --status complete --summary "State what passed" --evidence planning/evidence/<report>.json
 python3 scripts/workflow.py run --label regression-tests -- <test command>
 python3 -m unittest discover -s tests -p "test_*.py"
+python3 scripts/check_map.py > /dev/null
 uv lock --check
 uv sync --locked --group spike --group world
 uv run --no-sync ruff check .
@@ -504,6 +505,28 @@ uv run --no-sync python -m unittest discover -s tests -p "test_*.py"
   is a reviewed change of its own (ADR 0032). A run that serves as evidence is
   recorded with `workflow.py run`. Application tests are added with the
   application and are listed here when they exist.
+- A test names the checks of `planning/TEST_PLAN.md` that it implements in a
+  docstring line `Checks: T-XXX-NN` (IDs separated by commas) of the test
+  method, of a class of the test (its `TestCase` class or a class it inherits
+  from) or of the module of its `TestCase` class, and implements the union of
+  the three; a test that implements a check of a plan Section 4 Mechanism line,
+  and a guardrail removal test, also names the source symbols it targets in a
+  `Targets:` line (ADR 0040). A `Targets:` line stands in the docstring of the
+  method or of a class of the test, never of the module; it lists each target
+  as `dotted.module:Name` or `dotted.module:Class.method`, separated by
+  commas, and the test must also name a check. For a check whose method is a
+  live check, a drill on real services, an evaluation run or an owner step,
+  the tests of its offline parts carry its ID, and its evidence stays the
+  record that its method names (ADR 0040, item 5): a mapped test is never that
+  evidence.
+  `python3 scripts/check_map.py > /dev/null` reads every test directory
+  without importing it, finds the tests that unittest discovery would run, and
+  writes the map from test ids to checks and targets as JSON to standard
+  output, with the prefix that a test report puts before each root's ids. It
+  exits 1 when it finds a problem, such as an unknown check ID, a malformed or
+  misplaced tag line, or a tag that reaches no test, and lists each on
+  standard error; its docstring lists every kind. `tests/test_check_map.py`
+  runs it on this tree and expects no problem.
 - Ordinary tests never call a paid provider or the network. Live checks run
   only in the milestone that needs them, with bounded calls and a fresh
   evidence path.

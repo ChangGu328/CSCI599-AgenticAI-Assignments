@@ -25,6 +25,7 @@ def raise_exit(code: int) -> NoReturn:
 
 class WorkerTest(unittest.TestCase):
     def test_tracer_writes_each_node_entry_as_one_json_line(self) -> None:
+        """Checks: T-GATE-90"""
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             worker.JsonLineTracer(Phase.RESUME).node_entered("await_decision", "case-1")
@@ -34,6 +35,7 @@ class WorkerTest(unittest.TestCase):
         )
 
     def test_crash_hook_passes_other_points_and_waits_at_its_own(self) -> None:
+        """Checks: T-GATE-11"""
         hook = worker.StopAtCrashPoint(CrashPoint.DURING_RESUME, io.StringIO(""), raise_exit)
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
@@ -52,6 +54,7 @@ class WorkerTest(unittest.TestCase):
         self.assertIn(worker.DSN_ENV, errors.getvalue())
 
     def test_parse_args_refuses_an_unknown_crash_point(self) -> None:
+        """Checks: T-GATE-11"""
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             worker.parse_args(["--schema", "a2_spike_000000000000", "--crash-at", "nowhere", "start", "--case", "c"])
 

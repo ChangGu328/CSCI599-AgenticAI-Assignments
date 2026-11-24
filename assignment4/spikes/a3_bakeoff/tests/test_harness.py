@@ -220,6 +220,7 @@ class HarnessTestCase(OfflineTestCase):
 
 class HarnessTest(HarnessTestCase):
     def test_a_valid_first_reply_passes_the_case_in_one_attempt(self) -> None:
+        """Checks: T-LLM-01"""
         client = FakeModelClient(valid_search(), clock=self.clock)
         run = self.run_harness(client)
         case = run.cases[0]
@@ -232,6 +233,7 @@ class HarnessTest(HarnessTestCase):
         self.assertIs(case.expected_tool_called, True)
 
     def test_a_rejected_reply_is_retried_once_with_the_reason(self) -> None:
+        """Checks: T-LLM-01"""
         client = FakeModelClient(text_reply("no tool"), valid_search(), clock=self.clock)
         run = self.run_harness(client)
         case = run.cases[0]
@@ -241,6 +243,7 @@ class HarnessTest(HarnessTestCase):
         self.assertNotIn("rejected", client.requests[0].user)
 
     def test_a_case_fails_after_two_rejected_replies(self) -> None:
+        """Checks: T-LLM-01"""
         bad = tool_reply("open_section", json.dumps({"document_id": "DOC-1", "section": "2"}))
         client = FakeModelClient(bad, bad, valid_search(), clock=self.clock)
         run = self.run_harness(client)
@@ -248,6 +251,7 @@ class HarnessTest(HarnessTestCase):
         self.assertEqual([attempt.outcome for attempt in run.cases[0].attempts], ["invalid_arguments"] * 2)
 
     def test_a_failure_without_an_answer_resends_the_same_request_after_a_pause(self) -> None:
+        """Checks: T-LLM-01"""
         client = FakeModelClient(ProviderError("server_error", "503", 503), valid_search(), clock=self.clock)
         run = self.run_harness(client, sustained=self.sustained.model_copy(update={"max_requests": 1}))
         case = run.cases[0]
@@ -356,7 +360,10 @@ class HarnessTest(HarnessTestCase):
 
 
 class ClaudeRouteTest(HarnessTestCase):
-    """The harness on the Claude route: its request style, its stops, its rate-limit answers."""
+    """The harness on the Claude route: its request style, its stops, its rate-limit answers.
+
+    Checks: T-LLM-01
+    """
 
     def test_a_429_and_a_529_from_the_claude_api_use_no_attempt_and_honour_retry_after(self) -> None:
         arguments = VALID_TOOL_ARGUMENTS["search_contracts"]
@@ -434,7 +441,10 @@ class ClaudeRouteTest(HarnessTestCase):
 
 
 class BillingStopTest(HarnessTestCase):
-    """A billing stop uses no attempt, is no model failure, and ends its phase at once with the reason."""
+    """A billing stop uses no attempt, is no model failure, and ends its phase at once with the reason.
+
+    Checks: T-LLM-01
+    """
 
     def test_a_billing_stop_ends_the_case_phase_at_once_and_no_measurement_follows(self) -> None:
         billing = billing_stop()
@@ -529,7 +539,10 @@ class BillingStopTest(HarnessTestCase):
 
 
 class ProbeArithmeticTest(OfflineTestCase):
-    """The shipped probe settings against the harness itself: each worker completes floor(window / L) replies."""
+    """The shipped probe settings against the harness itself: each worker completes floor(window / L) replies.
+
+    Checks: T-LLM-01
+    """
 
     def measure(self, latency: float, sustained: SustainedRate | None = None) -> RateRecord:
         config, _ = load_config(DEFAULT_CONFIG_PATH)
@@ -589,7 +602,10 @@ class ProbeArithmeticTest(OfflineTestCase):
 
 
 class MalformedReplyTest(HarnessTestCase):
-    """A malformed answer fails its attempt with a recorded reason; the candidate's run goes on."""
+    """A malformed answer fails its attempt with a recorded reason; the candidate's run goes on.
+
+    Checks: T-LLM-01
+    """
 
     def test_a_malformed_claude_message_fails_its_attempt_and_the_run_goes_on(self) -> None:
         arguments = VALID_TOOL_ARGUMENTS["search_contracts"]
@@ -635,7 +651,10 @@ class MalformedReplyTest(HarnessTestCase):
 
 
 class RateLimitTest(HarnessTestCase):
-    """A rate-limit answer uses no attempt, counts as no model failure, and is recorded."""
+    """A rate-limit answer uses no attempt, counts as no model failure, and is recorded.
+
+    Checks: T-LLM-01
+    """
 
     def test_a_rate_limit_answer_uses_no_attempt_and_is_no_model_failure(self) -> None:
         bad = tool_reply("open_section", json.dumps({"document_id": "DOC-1", "section": "2"}))
@@ -983,6 +1002,8 @@ class PendingSignalTest(HarnessTestCase):
 
 
 class SustainedRateTest(HarnessTestCase):
+    """Checks: T-LLM-01"""
+
     def test_the_sustained_rate_counts_the_replies_inside_the_window(self) -> None:
         client = FakeModelClient(valid_search(), clock=self.clock)
         run = self.run_harness(client, sustained=self.sustained.model_copy(update={"max_requests": 100}))
@@ -1039,6 +1060,8 @@ class SustainedRateTest(HarnessTestCase):
 
 
 class VerdictTest(HarnessTestCase):
+    """Checks: T-LLM-01"""
+
     def setUp(self) -> None:
         super().setUp()
         self.two_cases = self.case_file_with("R01", "R05")
@@ -1107,6 +1130,8 @@ class VerdictTest(HarnessTestCase):
 
 
 class FigureTest(OfflineTestCase):
+    """Checks: T-LLM-01"""
+
     def test_the_nearest_rank_percentile(self) -> None:
         values = [float(value) for value in range(1, 21)]
         self.assertEqual(nearest_rank(values, 0.95), 19.0)
@@ -1126,7 +1151,10 @@ def local_error(detail: str = f"RuntimeError: Cannot send a request, near {SENTI
 
 
 class LocalErrorTest(HarnessTestCase):
-    """A local error is no measurement: no attempt, no cost, the phase ends at once with status error."""
+    """A local error is no measurement: no attempt, no cost, the phase ends at once with status error.
+
+    Checks: T-LLM-01
+    """
 
     def test_a_local_error_ends_the_case_phase_at_once_uncharged_and_the_verdict_is_incomplete(self) -> None:
         client = FakeModelClient(valid_search(), local_error(), valid_search(), clock=self.clock)
@@ -1187,7 +1215,10 @@ class LocalErrorTest(HarnessTestCase):
 
 
 class ProbeRecordTest(HarnessTestCase):
-    """What the result records of a measurement: how it ended, how long it ran and why its requests failed."""
+    """What the result records of a measurement: how it ended, how long it ran and why its requests failed.
+
+    Checks: T-LLM-01
+    """
 
     def test_the_failures_of_a_measurement_are_counted_by_kind_with_the_first_reason(self) -> None:
         client = FakeModelClient(
@@ -1362,7 +1393,10 @@ class PerWorkerClient:
 
 class StoppingFailureTest(HarnessTestCase):
     """A local error and an access error are no measurement of the model: either stops every worker of a measurement,
-    counts as a failure of it, and keeps it from meeting its threshold whatever its rate."""
+    counts as a failure of it, and keeps it from meeting its threshold whatever its rate.
+
+    Checks: T-LLM-01
+    """
 
     def test_an_access_error_ends_the_case_phase_at_once_uncharged_and_the_verdict_is_incomplete(self) -> None:
         client = FakeModelClient(valid_search(), access_error(), valid_search(), clock=self.clock)

@@ -1,4 +1,7 @@
-"""The gate of one reply: a schema-valid tool call or structured output, checked against the full drafts."""
+"""The gate of one reply: a schema-valid tool call or structured output, checked against the full drafts.
+
+Checks: T-LLM-01
+"""
 
 import copy
 import json

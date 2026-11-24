@@ -17,6 +17,7 @@ import re
 import shutil
 import sys
 import tempfile
+import tomllib
 import unittest
 from collections.abc import Callable
 from pathlib import Path
@@ -91,6 +92,19 @@ class RepositoryTests(unittest.TestCase):
     def test_the_repository_check_passes(self) -> None:
         code, output = run_cli(self.root, "check")
         self.assertEqual(code, 0, output)
+
+    def test_the_project_table_declares_the_dependency_groups_and_the_lock_file_exists(self) -> None:
+        """The part of the check that needs no uv: whether the lock matches is `uv lock --check`'s answer.
+
+        Checks: T-GATE-05
+        """
+        with (self.root / "pyproject.toml").open("rb") as handle:
+            groups = tomllib.load(handle).get("dependency-groups", {})
+        for group in ("dev", "spike", "world"):
+            with self.subTest(group):
+                self.assertIsInstance(groups.get(group), list, f"pyproject.toml declares no group {group}")
+                self.assertTrue(groups[group], f"the group {group} names no package")
+        self.assertTrue((self.root / "uv.lock").is_file(), "uv.lock is missing")
 
     def test_every_decision_and_prompt_record_has_a_ledger_event(self) -> None:
         # A record is pinned by an event of its own kind, and only by such events. A pin that a

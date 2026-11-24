@@ -1,6 +1,9 @@
-"""Check T-DEP-02 offline: the order of the spike runs in the ledger and in time, the two services and
-their CPU allocation. Every ledger event and record here is a synthetic test double written to a
-temporary directory; the real ledger and the real records are never read."""
+"""The run-order comparison offline: the order of the spike runs in the ledger and in time, the two
+services and their CPU allocation. Every ledger event and record here is a synthetic test double
+written to a temporary directory; the real ledger and the real records are never read.
+
+Checks: T-DEP-02
+"""
 
 from __future__ import annotations
 

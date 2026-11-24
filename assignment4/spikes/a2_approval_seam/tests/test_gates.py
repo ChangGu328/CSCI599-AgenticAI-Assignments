@@ -142,6 +142,7 @@ def gate_statement(gate_id: str) -> str:
 
 class GateTest(unittest.TestCase):
     def test_trial_plan_has_three_trials_per_boundary_and_five_double_submits(self) -> None:
+        """Checks: T-GATE-11"""
         self.assertEqual(len(TRIAL_PLAN), 20)
         self.assertEqual({kind: TRIAL_PLAN.count(kind) for kind in BOUNDARIES}, dict.fromkeys(BOUNDARIES, 3))
         self.assertEqual(TRIAL_PLAN.count(DOUBLE_SUBMIT), 5)
@@ -149,6 +150,7 @@ class GateTest(unittest.TestCase):
         self.assertEqual((PAIRS, len(FORGED_PLAN)), (200, 6))
 
     def test_threshold_document_states_every_threshold_before_any_measurement(self) -> None:
+        """Checks: T-GATE-11, T-GATE-90"""
         document = gates.threshold_document({"run_schema": "a2_spike_000000000000"})
         self.assertEqual((document["schema"], document["status"], document["verdict"]), (gates.SCHEMA, "running", None))
         ids = [gate["id"] for gate in document["gates"]]
@@ -164,6 +166,7 @@ class GateTest(unittest.TestCase):
         self.assertEqual(recorded, [REDELIVERY_GATE, FORGED_GATE])
 
     def test_the_numeric_gates_of_the_plan_and_the_test_plan(self) -> None:
+        """Checks: T-GATE-11, T-GATE-90"""
         thresholds = {gate.gate_id: gate.threshold() for gate in gates.GATES}
         self.assertEqual(thresholds["trials-one-decision-one-payment-finalized"]["passing"], 20)
         self.assertEqual(thresholds["restart-trials-read-back-pending-interrupt"]["passing"], 15)
@@ -187,11 +190,13 @@ class GateTest(unittest.TestCase):
         self.assertEqual(thresholds[FORGED_GATE], {"items": 6, "passing": 6, "decided_or_paid": 0})
 
     def test_records_that_meet_every_threshold_pass_every_gate(self) -> None:
+        """Checks: T-GATE-11, T-GATE-90"""
         evaluated = gates.evaluate(passing_records())
         self.assertEqual([gate["id"] for gate in evaluated if gate["measured"] != gate["threshold"]], [])
         self.assertEqual(gates.verdict(evaluated), "pass")
 
     def test_a_second_payment_in_one_trial_fails_the_trial_gate(self) -> None:
+        """Checks: T-GATE-11"""
         records = passing_records()
         trials = list(records.trials)
         trials[3] = dataclasses.replace(trials[3], payments=2)
@@ -200,6 +205,7 @@ class GateTest(unittest.TestCase):
         self.assertEqual(gates.verdict(gates.evaluate(evaluated_records)), "fail")
 
     def test_a_restart_trial_without_a_kill_fails_the_read_back_gate(self) -> None:
+        """Checks: T-GATE-11"""
         records = passing_records()
         trials = list(records.trials)
         trials[0] = dataclasses.replace(trials[0], killed=False)
@@ -208,6 +214,7 @@ class GateTest(unittest.TestCase):
         )
 
     def test_missing_pairs_and_a_missing_run_wide_count_fail(self) -> None:
+        """Checks: T-GATE-11, T-GATE-90"""
         records = dataclasses.replace(passing_records(), pairs=(), cases_without_exactly_one_request=None)
         self.assertEqual(
             failed_gates(records),
@@ -215,12 +222,15 @@ class GateTest(unittest.TestCase):
         )
 
     def test_changed_rows_finds_added_removed_and_rewritten_rows(self) -> None:
+        """Checks: T-GATE-11"""
         before = {"payment": {"p1": "v1", "p2": "v2"}, "decision": {"d1": "v3"}}
         after = {"payment": {"p1": "v1", "p3": "v4"}, "decision": {"d1": "v5"}}
         self.assertEqual(gates.changed_rows(before, after), ["decision:d1", "payment:p2", "payment:p3"])
         self.assertEqual(gates.changed_rows(before, before), [])
 
     def test_second_entry_needs_a_first_entry_and_a_later_one_in_a_resume_run(self) -> None:
+        """Checks: T-GATE-90"""
+
         def entry(node: str, phase: str) -> dict[str, str]:
             return {"node": node, "phase": phase}
 
@@ -232,7 +242,10 @@ class GateTest(unittest.TestCase):
 
 
 class RedeliveryGateTest(unittest.TestCase):
-    """The gate on a redelivered resume counts the seam tables; LangGraph's rows are recorded beside it (ADR 0033)."""
+    """The gate on a redelivered resume counts the seam tables; LangGraph's rows are recorded beside it (ADR 0033).
+
+    Checks: T-GATE-11
+    """
 
     def test_the_gate_names_the_seam_tables_it_counts_and_cites_adr_0033(self) -> None:
         (gate,) = (gate for gate in gates.GATES if gate.gate_id == REDELIVERY_GATE)
@@ -326,6 +339,8 @@ class RedeliveryFormTest(unittest.TestCase):
 
     Item 7 of planning/evidence/m1-record-corrections-20261121.md: ADR 0033's account of LangGraph holds for a
     plain resume value sent to the thread's latest checkpoint only.
+
+    Checks: T-GATE-11
     """
 
     def test_the_gate_names_the_resume_form_and_the_checkpoint_it_applies_to(self) -> None:

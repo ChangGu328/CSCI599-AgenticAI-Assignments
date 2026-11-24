@@ -123,7 +123,10 @@ def hold_client(
 
 
 class ConnectionAttemptWiringTests(unittest.TestCase):
-    """Spike A-4 (supports T-DEP-01): desk's rights check tries a connection as desk_rw; gate's does not."""
+    """Spike A-4: desk's rights check tries a connection as desk_rw; gate's does not.
+
+    Checks: T-DEP-01
+    """
 
     def test_only_desk_gets_a_connection_attempt_bound_to_its_own_settings(self) -> None:
         def environment(role: str, user: str) -> dict[str, str]:
@@ -160,7 +163,10 @@ class ConnectionAttemptWiringTests(unittest.TestCase):
 
 
 class HoldTests(unittest.TestCase):
-    """Spike A-4 (supports T-DEP-01): the pools reach their ceiling at once and are counted meanwhile."""
+    """Spike A-4: the pools reach their ceiling at once and are counted meanwhile.
+
+    Checks: T-DEP-01
+    """
 
     def hold(self, client: TestClient) -> tuple[int, dict[str, Any]]:
         with client:

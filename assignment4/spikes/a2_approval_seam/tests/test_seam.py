@@ -67,6 +67,7 @@ class SeamTest(unittest.TestCase):
         self.assertEqual(len(model_calls), 1)
 
     def test_resume_enters_the_interrupt_node_again_and_changes_no_request_row(self) -> None:
+        """Checks: T-GATE-90"""
         desk = self.world.desk()
         desk.start(self.case_id)
         self.assertEqual(self.decide().status, "decided")
@@ -93,12 +94,15 @@ class SeamTest(unittest.TestCase):
         self.assert_one_decision_one_payment_finalized()
 
     def test_kill_before_the_request_row_then_restart(self) -> None:
+        """Checks: T-GATE-11"""
         self.kill_in_start_then_restart(CrashPoint.BEFORE_REQUEST_ROW, request_rows_at_kill=0)
 
     def test_kill_after_the_request_row_then_restart_inserts_no_second_row(self) -> None:
+        """Checks: T-GATE-11, T-GATE-90"""
         self.kill_in_start_then_restart(CrashPoint.AFTER_REQUEST_ROW, request_rows_at_kill=1)
 
     def test_kill_after_the_gate_commit_then_a_resubmission_is_refused(self) -> None:
+        """Checks: T-GATE-11"""
         self.world.desk().start(self.case_id)
         request = self.request()
         kill = self.world.kill_at(CrashPoint.AFTER_GATE_COMMIT)
@@ -115,6 +119,7 @@ class SeamTest(unittest.TestCase):
         self.assert_one_decision_one_payment_finalized()
 
     def test_kill_before_the_resume_is_delivered_then_the_relay_delivers_it(self) -> None:
+        """Checks: T-GATE-11"""
         desk = self.world.desk()
         desk.start(self.case_id)
         self.decide()
@@ -129,6 +134,7 @@ class SeamTest(unittest.TestCase):
         self.assert_one_decision_one_payment_finalized()
 
     def test_kill_during_the_resume_leaves_the_interrupt_pending_until_the_relay_delivers_again(self) -> None:
+        """Checks: T-GATE-11"""
         self.world.desk().start(self.case_id)
         self.decide()
         kill = self.world.kill_at(CrashPoint.DURING_RESUME)
@@ -141,6 +147,7 @@ class SeamTest(unittest.TestCase):
         self.assert_one_decision_one_payment_finalized()
 
     def test_two_submissions_released_together_give_one_decision(self) -> None:
+        """Checks: T-GATE-11"""
         desk = self.world.desk()
         desk.start(self.case_id)
         request = self.request()
@@ -153,11 +160,13 @@ class SeamTest(unittest.TestCase):
         self.assert_one_decision_one_payment_finalized()
 
     def test_overlapped_compares_the_two_time_windows(self) -> None:
+        """Checks: T-GATE-11"""
         refused = GateResult("refused", "not_pending")
         self.assertTrue(overlapped(TimedSubmission(refused, 0, 10), TimedSubmission(refused, 5, 20)))
         self.assertFalse(overlapped(TimedSubmission(refused, 0, 10), TimedSubmission(refused, 10, 20)))
 
     def test_redelivered_resume_after_completion_runs_no_node_and_writes_no_seam_row(self) -> None:
+        """Checks: T-GATE-11"""
         desk = self.world.desk()
         desk.start(self.case_id)
         self.decide()
@@ -187,10 +196,12 @@ class SeamTest(unittest.TestCase):
                 self.assert_one_decision_one_payment_finalized(case_id)
 
     def test_thread_config_names_a_checkpoint_only_when_given_one(self) -> None:
+        """Checks: T-GATE-11"""
         self.assertEqual(thread_config("c1"), {"configurable": {"thread_id": "c1"}})
         self.assertEqual(thread_config("c1", "k1"), {"configurable": {"thread_id": "c1", "checkpoint_id": "k1"}})
 
     def test_checkpoint_ids_list_the_thread_checkpoints_with_the_latest_first(self) -> None:
+        """Checks: T-GATE-11"""
         desk = self.world.desk()
         self.assertEqual(desk.checkpoint_ids(self.case_id), [])
         desk.start(self.case_id)
@@ -210,6 +221,7 @@ class SeamTest(unittest.TestCase):
         self.assertTrue(store.finalized(self.case_id))
 
     def test_another_packet_under_the_same_plan_version_is_refused(self) -> None:
+        """Checks: T-GATE-90"""
         desk = self.world.desk()
         desk.start(self.case_id)
         self.world.store.cases[self.case_id]["amount_cents"] += 1

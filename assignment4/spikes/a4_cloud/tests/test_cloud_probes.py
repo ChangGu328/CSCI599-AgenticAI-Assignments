@@ -1,7 +1,7 @@
-"""The A-1 gate (supports T-GATE-10) and the command-line entry points, which act only with --live
-and always write the record of a live run, also when the probe stops early. Error text that a
-record keeps in part is redacted before it is cut. The probes reach the services' health endpoint
-through a fake Cloud Run front end, which answers the paths that Cloud Run reserves itself."""
+"""The A-1 gate and the command-line entry points, which act only with --live and always write the
+record of a live run, also when the probe stops early. Error text that a record keeps in part is
+redacted before it is cut. The probes reach the services' health endpoint through a fake Cloud Run
+front end, which answers the paths that Cloud Run reserves itself."""
 
 from __future__ import annotations
 
@@ -87,6 +87,8 @@ def a1_record() -> dict[str, Any]:
 
 
 class A1GateTests(unittest.TestCase):
+    """Checks: T-GATE-10"""
+
     def test_a_passing_record_passes_and_proposes_blocking_sends(self) -> None:
         result = gate(a2a_probe.evaluate(a1_record()))
         self.assertEqual([c["name"] for c in result["conditions"] if not c["passed"]], [])
@@ -197,6 +199,7 @@ class HealthPathTests(unittest.TestCase):
     cold-start sample nor health read reached a container, and the probe read the 404 as a warm sample."""
 
     def test_the_probes_reach_each_containers_health_endpoint_through_the_front_end(self) -> None:
+        """Checks: T-DEP-01, T-GATE-10"""
         platform = front_end()
         with through(platform) as ctx:
             samples = db_probe.cold_samples(ctx)
@@ -213,6 +216,7 @@ class HealthPathTests(unittest.TestCase):
         self.assertEqual(read[names.DESK]["a2a_sdk_version"], a2a_probe.SDK_VERSION)
 
     def test_an_answer_of_the_front_end_is_recorded_as_not_measured(self) -> None:
+        """Checks: T-DEP-01"""
         platform = front_end()
         with through(platform) as ctx:
             sample = db_probe.cold_sample(names.DESK, ctx.call(names.DESK, "GET", "/healthz"))
@@ -223,6 +227,7 @@ class HealthPathTests(unittest.TestCase):
         self.assertEqual((first["measured"], first["requests_before"]), (True, 0))
 
     def test_a_health_read_that_the_container_did_not_give_says_so(self) -> None:
+        """Checks: T-GATE-10"""
         ctx = probe_context(text_answer(404, "<!DOCTYPE html><title>Error 404 (Not Found)!!1</title>"))
         self.addCleanup(ctx.http.close)
         read = health(ctx)
@@ -270,6 +275,7 @@ class ProbeContextTests(unittest.TestCase):
                 self.assertFalse(left_in_part(text, literal), text[-24:])
 
     def test_the_record_envelope_names_the_two_services(self) -> None:
+        """Checks: T-DEP-02"""
         record = new_record("A-8", ("T-GATE-31",))
         self.assertEqual(record["services"], [names.DESK, names.GATE])
         self.assertEqual(record["schema"], "a4-spike-result/1")
@@ -323,6 +329,7 @@ class EntryPointTests(unittest.TestCase):
         self.assertNotIn("{image}", printed)
 
     def test_the_a8_probe_refuses_fewer_than_ten_calls(self) -> None:
+        """Checks: T-GATE-31"""
         with tempfile.TemporaryDirectory() as temporary:
             target = str(Path(temporary) / "a8.json")
             with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):

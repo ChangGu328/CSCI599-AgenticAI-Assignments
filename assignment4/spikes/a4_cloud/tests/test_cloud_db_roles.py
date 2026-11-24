@@ -1,8 +1,11 @@
-"""Spike A-4 offline (supports T-DEP-01): the migration SQL gives desk_rw no DDL right and no payment
-insert, the census counts every session through a function with the migration role's rights, the
-in-service checks report what they find (desk's connection attempts included), and the probe's gate
-evaluates a record from measurements: a cold-start sample counts only when the container answered,
-and CREATE and TEMPORARY count on every database except one that refused desk_rw's connection."""
+"""Spike A-4 offline: the migration SQL gives desk_rw no DDL right and no payment insert, the
+census counts every session through a function with the migration role's rights, the in-service
+checks report what they find (desk's connection attempts included), and the probe's gate evaluates
+a record from measurements: a cold-start sample counts only when the container answered, and CREATE
+and TEMPORARY count on every database except one that refused desk_rw's connection.
+
+Checks: T-DEP-01
+"""
 
 from __future__ import annotations
 

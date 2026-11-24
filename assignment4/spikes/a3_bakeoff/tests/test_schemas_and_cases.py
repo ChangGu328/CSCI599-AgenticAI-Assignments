@@ -1,4 +1,7 @@
-"""The draft schemas, their portable copies, the 50 synthetic cases and the request each attempt sends."""
+"""The draft schemas, their portable copies, the 50 synthetic cases and the request each attempt sends.
+
+Checks: T-LLM-01
+"""
 
 import json
 import tempfile

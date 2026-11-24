@@ -1,4 +1,7 @@
-"""The PostgreSQL probe's row counts, on a connection test double that records queries. No database is opened."""
+"""The PostgreSQL probe's row counts, on a connection test double that records queries. No database is opened.
+
+Checks: T-GATE-11
+"""
 
 from __future__ import annotations
 

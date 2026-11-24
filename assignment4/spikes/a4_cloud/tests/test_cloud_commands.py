@@ -1,5 +1,5 @@
 """The deploy creates exactly the approved resources with explicit cost flags, and the teardown
-removes all of them (supports T-GATE-30 and the cost rule; T-DEP-01 and T-DEP-02 run on them)."""
+removes all of them (the removal step of the owner's go-ahead, and the cost rule); the spike probes run on them."""
 
 from __future__ import annotations
 

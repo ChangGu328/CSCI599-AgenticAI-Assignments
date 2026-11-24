@@ -1,6 +1,9 @@
-"""Spike A-1 offline (supports T-GATE-10): the SDK's server and client run in process over an ASGI
-transport. A test double replaces only the database task store (an in-memory store shared by two
-app instances stands in for the database row across a new revision) and the identity tokens."""
+"""Spike A-1 offline: the SDK's server and client run in process over an ASGI transport. A test
+double replaces only the database task store (an in-memory store shared by two app instances stands
+in for the database row across a new revision) and the identity tokens.
+
+Checks: T-GATE-10
+"""
 
 from __future__ import annotations
 

@@ -1,5 +1,8 @@
-"""Spike A-8 offline (supports T-GATE-31): calls with and without the caller's identity token are
-classified by who answered, against a fake platform that denies unauthenticated calls."""
+"""Spike A-8 offline: calls with and without the caller's identity token are classified by who
+answered, against a fake platform that denies unauthenticated calls.
+
+Checks: T-GATE-31
+"""
 
 from __future__ import annotations
 

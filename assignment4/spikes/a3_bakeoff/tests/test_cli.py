@@ -711,6 +711,7 @@ class CliTest(OfflineTestCase):
             self.assertIs(signal.getsignal(signum), guard, signal_name(signum))
 
     def test_preregistration_fixes_the_gate_and_the_threshold_without_any_key_or_call(self) -> None:
+        """Checks: T-LLM-01"""
         document = self.preregister()
         self.assertEqual(document["schema"], "a4-a3-bakeoff-preregistration/5")
         self.assertEqual(document["sustained_rate"]["threshold_rpm"], 10.0)
@@ -726,7 +727,10 @@ class CliTest(OfflineTestCase):
     def test_the_preregistered_rules_say_when_the_probe_ends_and_what_its_verdict_needs(self) -> None:
         """The texts that the pinned preregistration carries: the probe ends at the end of its window or when its
         request budget is used up, its ceiling is 40 usable replies, 20 per minute, and its verdict needs it to have
-        ended normally, not to have run its whole window."""
+        ended normally, not to have run its whole window.
+
+        Checks: T-LLM-01
+        """
         document = self.preregister()
         scope = " ".join(document["sustained_rate"]["scope"].split())
         for words in (
@@ -812,6 +816,7 @@ class CliTest(OfflineTestCase):
             self.assertEqual(self.result(candidate_id)["status"], "complete")
 
     def test_a_full_run_writes_one_result_per_candidate_and_records_no_key(self) -> None:
+        """Checks: T-LLM-01"""
         preregistration = self.preregister()
         env_file = self.root / "keys-for-test.env"
         env_file.write_text(
@@ -850,6 +855,7 @@ class CliTest(OfflineTestCase):
         self.assertNotIn(SENTINEL_GEMINI, out + err)
 
     def test_a_claude_result_records_its_route_its_request_style_and_its_effort(self) -> None:
+        """Checks: T-LLM-01"""
         self.preregister()
         code, out, err = self.cli("run", "--candidate", CLAUDE[2], "--candidate", GEMINI[0], environ=BOTH_KEYS)
         self.assertEqual(code, 0, out + err)
