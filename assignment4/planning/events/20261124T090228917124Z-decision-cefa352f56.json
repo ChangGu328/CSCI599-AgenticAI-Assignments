@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0051-coordination-of-m3-with-m2-in-parallel.md",
+      "sha256": "5833cea15fe5a67db1db85b5a37b99eb6bb004c020a41003979dea5f4044ad35"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "eb30e4f18d624b68b674af76fc8e8ca56e8df0b1"
+  },
+  "id": "20261124T090228917124Z-decision-cefa352f56",
+  "kind": "decision",
+  "previous": [
+    "20261124T082039225556Z-note-18fd770a42",
+    "20261124T082804350200Z-change-a2cd3a6256"
+  ],
+  "recorded_at_utc": "2026-11-24T09:02:28.917124Z",
+  "schema": "a4-ledger/1",
+  "seal": "6b3c8ad1d8e32742e01b28c81b18f5b87d5e9794dca96a7dc8a25208e34495f4",
+  "summary": "ADR 0051: coordination of M3 with M2 in parallel, agreed between the two sessions: decision ranges, file ownership, one M3 lock change merged first, separate local databases, merge order"
+}

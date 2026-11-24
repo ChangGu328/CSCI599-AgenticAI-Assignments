@@ -12,10 +12,14 @@ complete as of 2026-11-24: decision record 0039 pins the models
 (claude-haiku-5-5 as primary, gemini-3.5-flash-lite as fallback), and the spike
 code under `spikes/` stays out of the submission archive (decision record
 0034). The test world with its gold labels and oracles (M2), started on
-2026-11-20, is in progress. This directory holds
-the planning package and the development ledger. No application code exists
-yet, so this README has no setup, run or deployment instructions and no
-Capability-to-Code Map; they are written with the application and are
+2026-11-20, is in progress. The walking skeleton (M3) started on 2026-11-24
+with the parts that do not need M2's ledger schema (decision records 0051
+and 0052): the case graph with a stub node per feature, the state and trace
+schemas, the model factory with its meters, the guardrails built in as code,
+and the desk and gate services with health endpoints and the interface
+shell. What needs the ledger schema answers HTTP 503 with that reason until
+M2 merges. This README has no setup, run or deployment instructions and no
+Capability-to-Code Map yet; they are written with the application and are
 requirements `SRC-*` in the register.
 
 The owner accepted the application design on 2026-11-19 (decision record
@@ -37,15 +41,18 @@ over A2A is a gated fifth feature. All data is synthetic.
 | `AGENTS.md` | Rules for anyone, human or agent, who changes this directory |
 | `planning/` | Plan, requirement register, milestones, decisions, prompts, ledger, evidence |
 | `scripts/workflow.py` | Development ledger: status, check, trace, record, milestone, run |
+| `scripts/build_release.py`, `scripts/verify_map.py`, `scripts/fixed_schemas.py` | Release-builder skeleton, Capability-to-Code Map verifier, generator of the fixed schema files |
+| `src/` | The services: `desk` (case graph, model factory, guardrails), `gate` (approvals and payments, no model) and `servicekit` (what both share) |
 | `spikes/` | The M1 risk spikes: throwaway experiments, not part of the application and kept out of the submission archive (decision record 0034) |
-| `tests/` | Tests of the ledger and of this directory's records |
+| `tests/` | Tests of the ledger, of this directory's records, of the scripts and of the services |
 | `pyproject.toml` | Project metadata, dependency groups, and linter, formatter and type-checker settings |
 | `uv.lock` | The exact version of every package in the dependency groups, for every platform |
 
 ## Checks
 
 Run from this directory with Python 3.12 or later. These four commands need no
-third-party package.
+third-party package; on an interpreter without the locked packages the tests
+of the services are skipped, each module with its reason.
 
 ```sh
 python3 scripts/workflow.py status
@@ -66,10 +73,11 @@ outside the semester repository and outside Git.
 
 ## Dependencies
 
-`pyproject.toml` declares three dependency groups, and `uv.lock` pins every
-package in them: `dev` (ruff and mypy), `spike` (the packages that the M1 risk
-spikes import) and `world` (the packages of the synthetic world that M2
-builds). uv installs the groups only, never the project itself.
+`pyproject.toml` declares the runtime dependencies of the services and three
+dependency groups, and `uv.lock` pins every package in them: `dev` (ruff and
+mypy), `spike` (the packages that the M1 risk spikes import) and `world` (the
+packages of the synthetic world that M2 builds). uv installs the dependencies
+and the groups, never the project itself.
 
 ```sh
 uv lock --check

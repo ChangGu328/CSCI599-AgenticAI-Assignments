@@ -239,6 +239,20 @@ class RequestTimeTest(unittest.TestCase):
             self.assertEqual(client.get("/health").status_code, 200)
 
 
+class TickTest(unittest.TestCase):
+    """The tick answers HTTP 200 with its per-item outcomes, also while a dependency is broken.
+
+    Checks: T-GATE-38
+    """
+
+    def test_both_ticks_answer_with_an_item_list_under_a_broken_database(self) -> None:
+        with healthy_network():
+            for client in (desk_client(A4_FAULTS="database=refuse"), gate_client(A4_FAULTS="database=hang")):
+                answer = client.post("/internal/tick", headers={EDGE_TOKEN_HEADER: EDGE_SECRET_TICK})
+                self.assertEqual(answer.status_code, 200)
+                self.assertIsInstance(answer.json()["items"], list)
+
+
 class ImportBoundaryTest(unittest.TestCase):
     """gate runs no model: it imports no provider SDK, nothing from desk and no model module."""
 
