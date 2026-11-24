@@ -1,0 +1,68 @@
+{
+  "schema": "a4-license-review-delta/1",
+  "recorded_at_utc": "2026-11-24T08:25:46Z",
+  "milestone": "M3",
+  "branch": "a4/m3-lock-app",
+  "base_revision": "2d0df986876dc54c2f10b066499feb99eec54cbf",
+  "reviewer": "the agent of the M3 session (not the owner; not legal advice)",
+  "change": "The project declares the runtime dependencies of the application in [project].dependencies (ADR 0032, item 1: the application declares its own dependencies when it is written, in M3). It is the only lock change of M3 (plan Section 11.3), on a branch of its own that merges first. Eleven of the fourteen direct entries were already locked, directly or as a dependency, for the spike or world group (anthropic, google-auth with requests, google-genai, httpx, langgraph, langgraph-checkpoint-postgres, pdfplumber 0.11.10, psycopg with binary and pool, pydantic, starlette, uvicorn) and keep their locked versions. uv lock added four packages and changed no other package: itsdangerous 2.2.0, jinja2 3.1.6, markupsafe 3.0.4 (required by jinja2) and python-multipart 0.0.33.",
+  "basis_files": [
+    {"path": "pyproject.toml", "sha256": "71b342a4131dec792f24ba3c8f411827399532a0534adc379c970d82211b3fa7"},
+    {"path": "uv.lock", "sha256": "ec20c94cba56d768fca9539f19437efe0393d4d87a417b84c8ae28a2aecb7252"}
+  ],
+  "cooling_window": "Every locked artifact of the four packages was uploaded before the window's date of 2026-11-13, as uv.lock records: itsdangerous 2.2.0 on 2024-04-16, jinja2 3.1.6 on 2025-03-05, markupsafe 3.0.4 on 2026-10-02 and python-multipart 0.0.33 on 2026-10-31. The [tool.uv] table is unchanged.",
+  "method": "Three places per direct package: the metadata of the installed wheel (License, License-Expression and the license classifiers), the license files packaged in its dist-info directory, and the LICENSE.txt of the project's repository at the release tag, fetched from raw.githubusercontent.com and compared by SHA-256. markupsafe, which jinja2 requires, was checked in the same three places. The wheels read were those that uv installed on macOS for Python 3.13; markupsafe ships platform wheels, and its Linux wheels were not opened.",
+  "packages_added": [
+    {
+      "name": "itsdangerous",
+      "version": "2.2.0",
+      "role": "direct, [project].dependencies: signed session cookies (Starlette's session middleware)",
+      "license": "BSD-3-Clause",
+      "metadata": "classifier License :: OSI Approved :: BSD License; no License field",
+      "packaged_license_files": [
+        {"path": "itsdangerous-2.2.0.dist-info/LICENSE.txt", "sha256": "63af09891b6be8ad1a4252ed43af0f4efba7fc948e228367bed7f3c5ae0b09d7", "text": "the three-clause BSD license, copyright Pallets"}
+      ],
+      "repository": "pallets/itsdangerous at tag 2.2.0: LICENSE.txt has the same SHA-256 as the packaged file",
+      "three_places_agree": true
+    },
+    {
+      "name": "jinja2",
+      "version": "3.1.6",
+      "role": "direct, [project].dependencies: the server-rendered interface with autoescaping",
+      "license": "BSD-3-Clause",
+      "metadata": "classifier License :: OSI Approved :: BSD License; License-File LICENSE.txt",
+      "packaged_license_files": [
+        {"path": "jinja2-3.1.6.dist-info/licenses/LICENSE.txt", "sha256": "3b49dcee4105eb37bac10faf1be260408fe85d252b8e9df2e0979fc1e094437b", "text": "the three-clause BSD license, copyright Pallets"}
+      ],
+      "repository": "pallets/jinja at tag 3.1.6: LICENSE.txt has the same SHA-256 as the packaged file",
+      "three_places_agree": true
+    },
+    {
+      "name": "markupsafe",
+      "version": "3.0.4",
+      "role": "transitive, required by jinja2",
+      "license": "BSD-3-Clause",
+      "metadata": "License-Expression BSD-3-Clause; License-File LICENSE.txt",
+      "packaged_license_files": [
+        {"path": "markupsafe-3.0.4.dist-info/licenses/LICENSE.txt", "sha256": "489a8e1108509ed98a37bb983e11e0f7e1d31f0bd8f99a79c8448e7ff37d07ea", "text": "the three-clause BSD license, copyright Pallets"}
+      ],
+      "repository": "pallets/markupsafe at tag 3.0.4: LICENSE.txt has the same SHA-256 as the packaged file",
+      "three_places_agree": true
+    },
+    {
+      "name": "python-multipart",
+      "version": "0.0.33",
+      "role": "direct, [project].dependencies: form and upload parsing in Starlette",
+      "license": "Apache-2.0",
+      "metadata": "License-Expression Apache-2.0; classifier License :: OSI Approved :: Apache Software License; License-File LICENSE.txt",
+      "packaged_license_files": [
+        {"path": "python_multipart-0.0.33.dist-info/licenses/LICENSE.txt", "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30", "text": "the Apache License 2.0"}
+      ],
+      "repository": "Kludex/python-multipart at tag 0.0.33: LICENSE.txt has the same SHA-256 as the packaged file",
+      "three_places_agree": true
+    }
+  ],
+  "packages_removed": [],
+  "verdict": "No license forbids the project's use. The review of every other locked package stands: planning/evidence/m1-dependency-licenses-20261121.json and planning/evidence/m1-dependency-licenses-delta-20261121.json.",
+  "open": "ADR 0032, item 6: the spike group is to be removed or reduced so that the archived lock names only what the release uses. This change leaves the spike group as it is, because the spike tests still import it; the reduction is decided before the release candidate."
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-dependency-licenses-delta-20261124.json",
+      "sha256": "89cd0c80f4cd96f392adc8d75a0fc9b0997e0879123bc029845231082b82e16f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-lock-app",
+    "dirty": true,
+    "revision": "2d0df986876dc54c2f10b066499feb99eec54cbf"
+  },
+  "id": "20261124T082804350200Z-change-a2cd3a6256",
+  "kind": "change",
+  "previous": [
+    "20261124T075335297487Z-change-54d65c30e7"
+  ],
+  "recorded_at_utc": "2026-11-24T08:28:04.350200Z",
+  "schema": "a4-ledger/1",
+  "seal": "c580efc8d125c3e2d41189acb5a8e942f1aa7043f90acbbf90658b4e3ad5d19a",
+  "summary": "M3 lock change: the project declares the application runtime dependencies; uv lock adds itsdangerous 2.2.0, jinja2 3.1.6, markupsafe 3.0.4 and python-multipart 0.0.33, every other package unchanged; license delta reviewed"
+}
