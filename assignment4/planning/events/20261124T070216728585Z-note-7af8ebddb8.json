@@ -1,0 +1,38 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m1-acceptance-checks-20261124.json",
+      "sha256": "0bff24e1b689019845c87b39ebee6935808baa0c3ed1207ca640f3307df90e43"
+    },
+    {
+      "path": "planning/evidence/m1-acceptance-checks-20261124.py.txt",
+      "sha256": "ae2b9d07e333bc936b24ffa3e07a44a0722c5827773d92449e9a6b0f6d72e2c0"
+    },
+    {
+      "path": "planning/evidence/m1-a2-spike-source-20261121.py.txt",
+      "sha256": "2651e45976296378a9617928d056a79c40ff3b3f42847e84623d65920b3ddf84"
+    },
+    {
+      "path": "planning/evidence/m1-a3-harness-source-d318b11-20261121.py.txt",
+      "sha256": "7018cfc0725b4678db90706464efa3176498769f8fb55106598b6f04ab85ede8"
+    },
+    {
+      "path": "planning/evidence/m1-a3-harness-source-b60a0eb-20261124.py.txt",
+      "sha256": "7fab524d6cb74089e7d4a21a29c2edd974dd3c5a5d914241c430a9f3061709ba"
+    }
+  ],
+  "git": {
+    "branch": "a4/m1-risk-spikes",
+    "dirty": true,
+    "revision": "5828f8a26148c9e6931c885f85e14f2c4e58e9c7"
+  },
+  "id": "20261124T070216728585Z-note-7af8ebddb8",
+  "kind": "note",
+  "previous": [
+    "20261124T064502880898Z-change-ef49e7d4b1"
+  ],
+  "recorded_at_utc": "2026-11-24T07:02:16.728585Z",
+  "schema": "a4-ledger/1",
+  "seal": "e4f69a6b2c895e6d69f437f8cd37b23bda813d7cf31c1eeaba667dd20859edbc",
+  "summary": "Pins the M1 supporting checks: decision and prompt records by digest, T-GATE-30 approval before every creation (earliest 5 h 08 min later; the bucket deviation stated), rule-9 listing of the spike runs, tests by check (ADR 0040), and the A-2 and A-3 probe sources"
+}

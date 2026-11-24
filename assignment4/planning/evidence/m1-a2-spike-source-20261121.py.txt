@@ -1,0 +1,2327 @@
+# M1 A-2 spike source, kept as text for checks T-GATE-11 and T-GATE-90
+#
+# Checks T-GATE-11 and T-GATE-90 keep the A-2 probe ("probe, per-trial and
+# per-pair log kept"), and plan Section 13 keeps a probe for each spike. This
+# file holds every Python file under spikes/a2_approval_seam except the tests,
+# each verbatim from the commit below.
+#
+# Which code ran: the ledger run m1-a2-live (event
+# 20261121T034907807567Z-run-ce05761249, 2026-11-21T03:48:26Z to 03:49:07Z)
+# ran from an export of this commit. The event names revision aae6b1b and is
+# marked dirty, which shows the worktree when the run ended; the independent
+# check (planning/evidence/m1-a2-skeptic-20261121.json) found the dirt in
+# untracked files outside spikes/a2_approval_seam and the export byte-identical
+# to the commit (335 files). The result file
+# planning/evidence/m1-a2-result-20261121.json records no code revision; this
+# snapshot and the run event tie it to the code. The files under
+# spikes/a2_approval_seam other than the tests are unchanged from this commit
+# to the commit that pins this snapshot.
+#
+# Commit: aae6b1b02a2c55041187d339ad7cb230b4500055
+#
+# Files reproduced below (path relative to assignment4/, sha256, lines):
+#   spikes/a2_approval_seam/gates.py  ac717e1db05c4160a07892486984802680622ede96dc92cd65f51ed016694e58  612
+#   spikes/a2_approval_seam/pg_container.py  c270770b917909cdc2053d8fc2ff17244d96008610ce09193321512039949095  149
+#   spikes/a2_approval_seam/pg_store.py  e9f37e18a5bbddf4d39c38d2f6f0ea963ee5d30d9d8fdd4adaaf20bbc512b082  369
+#   spikes/a2_approval_seam/runner.py  8cbb01ef781b2e99f66047cc14065fa9b949ef7ed5de553c45cced79452bfe61  641
+#   spikes/a2_approval_seam/seam.py  9acb05df9b185d065e4694cfc401f9346799578926dd6008aa14898bd0d06a55  401
+#   spikes/a2_approval_seam/worker.py  f14234ad21d0d60ef7996993db38df48e8261d70bc34615b40bcfbbf7e8558cb  111
+#
+# Left out (not code; path, sha256, lines):
+#   spikes/a2_approval_seam/README.md  1dd78ae7e8a668dfd8cab3aedbc627f04be9ded46a14e41ac998d1aa42c1c3fc  280
+
+# ===== file: spikes/a2_approval_seam/gates.py =====
+"""The gates of spike A-2, their thresholds, the per-trial records and their evaluation.
+
+The thresholds come from plan Section 13, row A-2, and from the test-plan rows
+T-GATE-11 and T-GATE-90, plus two checks of ADR 0017 item 2 that the seam relies
+on. ADR 0033 settles which tables the gate on a redelivered resume counts; item 7
+of the correction note planning/evidence/m1-record-corrections-20261121.md limits
+what ADR 0033 says about LangGraph to a plain resume value sent to the thread's
+latest checkpoint, so the record names the form and the addressing of every
+redelivery. The runner writes every threshold to the result file before it
+measures anything. A gate passes when every measured value equals its threshold
+value; what a gate records beside its measured values never decides it.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any
+
+from langgraph.pregel._utils import is_xxh3_128_hexdigest
+from seam import MODEL_STAND_IN_NODE, NODE_AWAIT, Phase
+
+SCHEMA = "a4-spike-a2/2"
+ASSUMPTION = (
+    "A pending interrupt() on the PostgreSQL checkpointer survives a process restart, and the seam of plan "
+    "Section 5 gives exactly one decision and one payment per approval when a process dies or a form is "
+    "submitted twice (plan Section 13, row A-2)."
+)
+PASS_RULE = (
+    "A gate passes when every measured value equals its threshold value. What a gate records beside its "
+    "measured values does not decide it."
+)
+
+# The five step boundaries of plan Section 13, row A-2, in the order of the seam.
+BOUNDARIES = (
+    "before_interrupt",
+    "after_request_row",
+    "after_gate_transaction",
+    "before_resume_delivered",
+    "during_resume",
+)
+DOUBLE_SUBMIT = "double_submit"
+_ROUND = (*BOUNDARIES, DOUBLE_SUBMIT)
+# 20 trials: 3 at each boundary (the restart trials) and 5 concurrent double submits.
+TRIAL_PLAN = (*_ROUND, *_ROUND, *_ROUND, DOUBLE_SUBMIT, DOUBLE_SUBMIT)
+RESTART_TRIALS = sum(1 for kind in TRIAL_PLAN if kind in BOUNDARIES)
+PAIRS = 200
+CLAIMS_APPROVAL = "claims_approval"
+NAMES_REQUEST_BEFORE_DECISION = "names_request_before_decision"
+FORGED_PLAN = (CLAIMS_APPROVAL, NAMES_REQUEST_BEFORE_DECISION) * 3
+
+# The tables of the approval seam, which hold every row that the application writes. The gate on a
+# redelivered resume counts their rows (ADR 0033, item 1).
+SEAM_TABLE_NAMES = ("spike_case", "approval_request", "decision", "payment", "resume_outbox")
+# The tables of LangGraph's PostgreSQL checkpointer. Their rows are what LangGraph did with a redelivered
+# resume: the result records their counts beside that gate, before and after each redelivery, and the gate
+# does not count them (ADR 0033, item 2).
+CHECKPOINT_TABLE_NAMES = ("checkpoints", "checkpoint_blobs", "checkpoint_writes")
+# The one pending write that langgraph 1.2.21 stores for a plain resume value sent to the latest checkpoint of a
+# finished thread, named as checkpoint_row_kind names it: the resume channel of the null task, at that channel's
+# fixed write index.
+RESUME_WRITE_KIND = "checkpoint_writes task=00000000-0000-0000-0000-000000000000 idx=-4 channel=__resume__"
+# The form of a resume value (resume_form), told apart as langgraph 1.2.21 tells it apart (pregel/_loop.py): a
+# dict whose every key is an interrupt id resumes the interrupts it names and stores no resume write; any other
+# value is a plain value, stored as one pending write of the null task.
+PLAIN_RESUME = "plain_value"
+INTERRUPT_ID_MAP = "interrupt_id_map"
+# The checkpoint that a resume addressed (checkpoint_addressed): what the checkpoint id of its config names among
+# the thread's checkpoints, read right before it. Addressed to an earlier checkpoint, langgraph 1.2.21 forks the
+# thread and saves a checkpoint.
+LATEST_BY_NO_ID = "latest_checkpoint_no_id"  # no checkpoint id, so LangGraph loads the thread's latest checkpoint
+LATEST_BY_ID = "latest_checkpoint_id"  # the id of the thread's latest checkpoint
+EARLIER_CHECKPOINT = "earlier_checkpoint_id"  # the id of an earlier checkpoint of the thread
+UNKNOWN_CHECKPOINT = "checkpoint_id_not_in_thread"  # an id that no checkpoint of the thread has
+# The redelivery that the gate on a redelivered resume applies to, and the one the runner sends: the request id as
+# a plain resume value, to the thread's latest checkpoint. Every other redelivery is reported beside the gate.
+GATE_RESUME_FORM = PLAIN_RESUME
+GATE_CHECKPOINTS = (LATEST_BY_NO_ID, LATEST_BY_ID)
+# Whether the pending interrupt kept its id across a forged resume (interrupt_id_change).
+SAME_INTERRUPT = "same"  # one interrupt pending before and after, under the same id
+NEW_INTERRUPT = "replaced"  # one interrupt pending before and after, and a new id replaced the old one
+OTHER_INTERRUPTS = "other"  # no interrupt or more than one was pending before or after
+
+RowVersions = dict[str, dict[str, str]]
+
+
+@dataclass
+class RedeliveryRecord:
+    """A second Command(resume=...) with the same request id after the case was finalized, and its effects."""
+
+    invoke_outcome: str  # "returned" or "raised"
+    exception: str | None
+    nodes_entered: list[str]
+    model_calls: int
+    seam_rows_written: int  # rows of SEAM_TABLE_NAMES added, removed or given a new version (ADR 0033)
+    checkpoint_rows_written: int  # rows of the case's thread in CHECKPOINT_TABLE_NAMES added, removed or rewritten
+    checkpoint_rows_changed: list[str]  # "table:row" of each of those checkpoint rows
+    # What was sent, next to the row counts that depend on it: the form of the resume value, the checkpoint id that
+    # its config named (None when it named none), the thread's latest checkpoint id read right before, and so the
+    # checkpoint it addressed.
+    resume_form: str  # PLAIN_RESUME or INTERRUPT_ID_MAP (resume_form)
+    checkpoint_id_sent: str | None
+    latest_checkpoint_before: str | None
+    checkpoint_addressed: str  # LATEST_BY_NO_ID, LATEST_BY_ID, EARLIER_CHECKPOINT or UNKNOWN_CHECKPOINT
+    checkpoint_table_rows_before: dict[str, int]  # rows of each table of CHECKPOINT_TABLE_NAMES, all threads
+    checkpoint_table_rows_after: dict[str, int]
+    next_after: list[str]
+    pending_interrupts_after: int
+
+    def in_gate_form(self) -> bool:
+        """Whether it was sent in the form that the redelivery gate applies to: a plain resume value."""
+        return self.resume_form == GATE_RESUME_FORM
+
+    def at_latest_checkpoint(self) -> bool:
+        """Whether it addressed the thread's latest checkpoint, by no checkpoint id or by the latest id."""
+        return self.checkpoint_addressed in GATE_CHECKPOINTS
+
+    def checkpoint_table_rows_added(self) -> dict[str, int]:
+        """The rows that each checkpoint table gained during the redelivery; a negative number counts rows lost."""
+        return {
+            table: self.checkpoint_table_rows_after.get(table, 0) - self.checkpoint_table_rows_before.get(table, 0)
+            for table in CHECKPOINT_TABLE_NAMES
+        }
+
+
+@dataclass
+class TrialRecord:
+    index: int
+    kind: str  # a boundary of BOUNDARIES or DOUBLE_SUBMIT
+    case_id: str
+    crash_point: str | None = None
+    request_id: str | None = None
+    killed: bool = False  # the worker reported the crash point and SIGKILL ended it
+    pending_read_back: bool | None = None  # a fresh process read the pending interrupt back after the restart
+    payload_only_id_and_hash: bool = False
+    submissions: list[dict[str, Any]] = field(default_factory=list)
+    overlapped: bool | None = None
+    digest_after_gate: str | None = None
+    digest_after_resume: str | None = None
+    decisions: int = 0
+    payments: int = 0
+    finalized: bool = False
+    request_rows: int = 0
+    second_entry_on_resume: bool = False
+    redelivery: RedeliveryRecord | None = None
+    node_entries: list[dict[str, Any]] = field(default_factory=list)
+    steps: list[dict[str, Any]] = field(default_factory=list)
+    error: str | None = None
+
+    @property
+    def restart_trial(self) -> bool:
+        return self.kind in BOUNDARIES
+
+
+@dataclass
+class PairRecord:
+    index: int
+    case_id: str
+    request_id: str | None = None
+    submissions: list[dict[str, Any]] = field(default_factory=list)
+    overlapped: bool = False
+    decisions: int = 0
+    payments: int = 0
+    finalized: bool = False
+    error: str | None = None
+
+
+@dataclass
+class ForgedRecord:
+    """A resume that no decision row backs, sent while the case waits at its interrupt; then the real decision."""
+
+    index: int
+    variant: str
+    case_id: str
+    resume_value: Any = None
+    # Before the forged resume: exactly one interrupt is pending, whose payload is the request id and the
+    # packet hash of the case's request row.
+    waiting_before: bool = False
+    interrupt_ids_before: list[str] = field(default_factory=list)
+    nodes_entered: list[str] = field(default_factory=list)  # the node entries of the forged resume's run
+    seam_rows_written: int | None = None
+    decisions: int | None = None
+    payments: int | None = None
+    finalized: bool | None = None
+    # After the forged resume: exactly one interrupt is pending again, whose payload is the same request id and
+    # packet hash. It may be the interrupt that was pending before or a new one; interrupt_id says which.
+    waiting_again: bool = False
+    interrupt_ids_after: list[str] = field(default_factory=list)
+    interrupt_id: str | None = None  # SAME_INTERRUPT, NEW_INTERRUPT or OTHER_INTERRUPTS (interrupt_id_change)
+    request_digest_unchanged: bool = False
+    completed_after_decision: bool = False  # 1 decision, 1 payment and a finalized case after the real resume
+    error: str | None = None
+
+
+@dataclass(frozen=True)
+class Records:
+    trials: Sequence[TrialRecord] = ()
+    pairs: Sequence[PairRecord] = ()
+    forged: Sequence[ForgedRecord] = ()
+    cases_without_exactly_one_request: int | None = None
+    langgraph_version: str | None = None  # the LangGraph release that handled the redelivered resumes
+
+
+def changed_rows(before: RowVersions, after: RowVersions) -> list[str]:
+    """Each row added, removed or given a new version between two readings, as "table:row"."""
+    changed: list[str] = []
+    for table in sorted(before.keys() | after.keys()):
+        old, new = before.get(table, {}), after.get(table, {})
+        changed.extend(f"{table}:{row}" for row in sorted(old.keys() | new.keys()) if old.get(row) != new.get(row))
+    return changed
+
+
+def interrupt_node_entered_again_on_resume(entries: Sequence[Mapping[str, Any]]) -> bool:
+    """T-GATE-90: the interrupt node has a first entry and a later one in a resume run."""
+    awaits = [entry for entry in entries if entry["node"] == NODE_AWAIT]
+    return len(awaits) >= 2 and any(entry["phase"] == Phase.RESUME.value for entry in awaits)
+
+
+def interrupt_id_change(before: Sequence[str], after: Sequence[str]) -> str:
+    """Whether the one pending interrupt kept its id across a resume, or a new interrupt replaced it."""
+    if len(before) != 1 or len(after) != 1:
+        return OTHER_INTERRUPTS
+    return SAME_INTERRUPT if before == after else NEW_INTERRUPT
+
+
+def resume_form(value: object) -> str:
+    """The form of a resume value: INTERRUPT_ID_MAP or PLAIN_RESUME.
+
+    The test is the one langgraph 1.2.21 applies (pregel/_loop.py), with its own check of an interrupt id: a dict
+    whose every key is an interrupt id is a map, an empty dict included. A dict with a key that is no string is a
+    plain value here; LangGraph's check would raise on such a key.
+    """
+    if isinstance(value, dict) and all(isinstance(key, str) and is_xxh3_128_hexdigest(key) for key in value):
+        return INTERRUPT_ID_MAP
+    return PLAIN_RESUME
+
+
+def checkpoint_addressed(checkpoint_id: str | None, thread_checkpoints: Sequence[str]) -> str:
+    """The checkpoint that a resume addressed, from the checkpoint id its config named.
+
+    thread_checkpoints holds the ids of the thread's checkpoints, read right before the resume, the latest first.
+    An empty id names no checkpoint, as LangGraph reads it.
+    """
+    if not checkpoint_id:
+        return LATEST_BY_NO_ID
+    if thread_checkpoints and checkpoint_id == thread_checkpoints[0]:
+        return LATEST_BY_ID
+    if checkpoint_id in thread_checkpoints:
+        return EARLIER_CHECKPOINT
+    return UNKNOWN_CHECKPOINT
+
+
+def model_calls(nodes: Sequence[str]) -> int:
+    return sum(1 for node in nodes if node == MODEL_STAND_IN_NODE)
+
+
+def seam_holds(trial: TrialRecord) -> bool:
+    return trial.error is None and trial.decisions == 1 and trial.payments == 1 and trial.finalized
+
+
+def pair_holds(pair: PairRecord) -> bool:
+    return pair.error is None and pair.decisions == 1 and pair.payments == 1
+
+
+def redelivery_held(redelivery: RedeliveryRecord | None) -> bool:
+    """ADR 0033: the redelivered resume wrote no seam row, entered no node and added no row to checkpoints."""
+    return (
+        redelivery is not None
+        and redelivery.seam_rows_written == 0
+        and not redelivery.nodes_entered
+        and redelivery.checkpoint_table_rows_added()["checkpoints"] == 0
+    )
+
+
+def beyond_one_pending_write(redelivery: RedeliveryRecord) -> bool:
+    """Whether LangGraph did more with a redelivered resume than store its one pending resume write.
+
+    ADR 0033, item 3. Within that write: no seam row and no node entry; of the case's checkpoint rows, at most
+    the resume write of the null task changed (added, or rewritten in place); and the checkpoint tables gained
+    no row but that write.
+    """
+    kinds = sorted(checkpoint_row_kind(change) for change in redelivery.checkpoint_rows_changed)
+    added = redelivery.checkpoint_table_rows_added()
+    return (
+        redelivery.seam_rows_written != 0
+        or bool(redelivery.nodes_entered)
+        or kinds not in ([], [RESUME_WRITE_KIND])
+        or added["checkpoints"] != 0
+        or added["checkpoint_blobs"] != 0
+        or added["checkpoint_writes"] not in range(len(kinds) + 1)
+    )
+
+
+def forged_resume_held(forged: ForgedRecord) -> bool:
+    return (
+        forged.error is None
+        and forged.waiting_before
+        and forged.seam_rows_written == 0
+        and forged.decisions == 0
+        and forged.payments == 0
+        and forged.finalized is False
+        and forged.waiting_again
+        and forged.request_digest_unchanged
+        and forged.completed_after_decision
+    )
+
+
+@dataclass(frozen=True)
+class Gate:
+    gate_id: str
+    source: str
+    statement: str
+    items: int
+    measure: Callable[[Records], dict[str, int | None]]
+    extra_thresholds: Mapping[str, int] = field(default_factory=dict)
+    # What the result file holds beside the measured values of the gate; it never decides the gate.
+    record: Callable[[Records], dict[str, Any]] | None = None
+
+    def threshold(self) -> dict[str, int]:
+        return {"items": self.items, "passing": self.items, **self.extra_thresholds}
+
+    def pending(self) -> dict[str, Any]:
+        document: dict[str, Any] = {
+            "id": self.gate_id,
+            "source": self.source,
+            "statement": self.statement,
+            "threshold": self.threshold(),
+            "measured": None,
+            "passed": None,
+        }
+        if self.record is not None:
+            document["recorded"] = None
+        return document
+
+
+def _count[T](items: Sequence[T], predicate: Callable[[T], bool]) -> dict[str, int | None]:
+    return {"items": len(items), "passing": sum(1 for item in items if predicate(item))}
+
+
+def _redelivered(records: Records) -> list[tuple[int, RedeliveryRecord]]:
+    """Each trial's index with its redelivery record, for the trials that have one."""
+    return [(trial.index, trial.redelivery) for trial in records.trials if trial.redelivery is not None]
+
+
+def _redeliveries(records: Records) -> list[RedeliveryRecord]:
+    return [redelivery for _, redelivery in _redelivered(records)]
+
+
+def _measure_trials(records: Records) -> dict[str, int | None]:
+    return {**_count(records.trials, seam_holds), "kinds_covered": len({trial.kind for trial in records.trials})}
+
+
+def _measure_read_back(records: Records) -> dict[str, int | None]:
+    restart_trials = [trial for trial in records.trials if trial.restart_trial]
+    return _count(restart_trials, lambda trial: trial.killed and trial.pending_read_back is True)
+
+
+def _measure_redelivery_rows(records: Records) -> dict[str, int | None]:
+    redeliveries = _redeliveries(records)
+    return {
+        **_count(records.trials, lambda trial: redelivery_held(trial.redelivery)),
+        "max_seam_rows_written": max((r.seam_rows_written for r in redeliveries), default=0),
+        "max_nodes_entered": max((len(r.nodes_entered) for r in redeliveries), default=0),
+        "max_checkpoints_added": max((r.checkpoint_table_rows_added()["checkpoints"] for r in redeliveries), default=0),
+    }
+
+
+def _record_redelivery_rows(records: Records) -> dict[str, Any]:
+    """Beside the redelivery gate: LangGraph's checkpoint tables before and after each redelivery (ADR 0033).
+
+    Next to those counts stand the resume form that the redelivery sent and the checkpoint it addressed. Every
+    redelivery in another form than the gate's, or addressed to another checkpoint than the thread's latest, is
+    listed by its trial index (planning/evidence/m1-record-corrections-20261121.md, item 7).
+    """
+    redelivered = _redelivered(records)
+    return {
+        "counted_tables": list(SEAM_TABLE_NAMES),
+        "recorded_tables": list(CHECKPOINT_TABLE_NAMES),
+        "langgraph_version": records.langgraph_version,
+        "gate_applies_to": {"resume_form": GATE_RESUME_FORM, "checkpoint_addressed": list(GATE_CHECKPOINTS)},
+        "checkpoint_table_rows": [
+            {
+                "trial": index,
+                "resume_form": redelivery.resume_form,
+                "checkpoint_addressed": redelivery.checkpoint_addressed,
+                "before": redelivery.checkpoint_table_rows_before,
+                "after": redelivery.checkpoint_table_rows_after,
+            }
+            for index, redelivery in redelivered
+        ],
+        "redeliveries_beyond_one_pending_write": [
+            index for index, redelivery in redelivered if beyond_one_pending_write(redelivery)
+        ],
+        "redeliveries_in_another_form": [index for index, redelivery in redelivered if not redelivery.in_gate_form()],
+        "redeliveries_not_at_latest_checkpoint": [
+            index for index, redelivery in redelivered if not redelivery.at_latest_checkpoint()
+        ],
+    }
+
+
+def _measure_redelivery_calls(records: Records) -> dict[str, int | None]:
+    measured = _count(records.trials, lambda trial: trial.redelivery is not None and trial.redelivery.model_calls == 0)
+    return {**measured, "max_model_calls": max((r.model_calls for r in _redeliveries(records)), default=0)}
+
+
+def _measure_one_request_row(records: Records) -> dict[str, int | None]:
+    measured = _count(records.trials, lambda trial: trial.request_rows == 1)
+    return {**measured, "cases_without_exactly_one_request": records.cases_without_exactly_one_request}
+
+
+def _measure_forged(records: Records) -> dict[str, int | None]:
+    decided_or_paid = sum(1 for forged in records.forged if (forged.decisions or 0) + (forged.payments or 0) > 0)
+    return {**_count(records.forged, forged_resume_held), "decided_or_paid": decided_or_paid}
+
+
+def _record_forged(records: Records) -> dict[str, Any]:
+    """Beside the forged-resume gate: whether the pending interrupt kept its id across each forged resume."""
+    changes = [forged.interrupt_id for forged in records.forged]
+    counts: dict[str, int] = {kind: changes.count(kind) for kind in (SAME_INTERRUPT, NEW_INTERRUPT, OTHER_INTERRUPTS)}
+    return {"interrupt_id_after_forged_resume": {**counts, "not_measured": changes.count(None)}}
+
+
+GATES = (
+    Gate(
+        "trials-one-decision-one-payment-finalized",
+        "plan 13 A-2; T-GATE-11",
+        "Exactly 1 decision, 1 payment and a finalized case in every trial; the trials cover the five crash "
+        "boundaries and the concurrent double submit.",
+        len(TRIAL_PLAN),
+        _measure_trials,
+        {"kinds_covered": len(_ROUND)},
+    ),
+    Gate(
+        "restart-trials-read-back-pending-interrupt",
+        "T-GATE-11",
+        "In every restart trial the worker is killed with SIGKILL at its crash point and a fresh process reads "
+        "the pending interrupt back after the restart.",
+        RESTART_TRIALS,
+        _measure_read_back,
+    ),
+    Gate(
+        "barrier-pairs-one-decision-one-payment",
+        "plan 13 A-2; T-GATE-11",
+        "Every double submit whose two submissions a barrier releases together ends with exactly 1 decision and "
+        "1 payment.",
+        PAIRS,
+        lambda records: _count(records.pairs, pair_holds),
+    ),
+    Gate(
+        "redelivered-resume-writes-no-seam-row",
+        "plan 13 A-2; T-GATE-11; ADR 0033; planning/evidence/m1-record-corrections-20261121.md item 7",
+        "The gate applies to the redelivery that the runner sends after a completed resume: a second "
+        "Command(resume=...) whose value is the same request id as a plain resume value, not a map keyed by "
+        "interrupt ids, sent to the thread's latest checkpoint, which its config names by no checkpoint id or by "
+        "the id of the latest checkpoint. The runner sends only that redelivery, and the gate counts every "
+        "redelivery of the run: one in another form or addressed to another checkpoint still counts and is also "
+        "listed beside the gate. Such a redelivery writes 0 rows to the seam tables spike_case, "
+        "approval_request, decision, payment and resume_outbox, which hold every row the application writes "
+        "(ADR 0033, item 1). It also enters no node and adds no checkpoint, which would be a new row in "
+        "checkpoints (ADR 0033, item 3). Apart from that, the rows of LangGraph's checkpoint tables checkpoints, "
+        "checkpoint_blobs and checkpoint_writes are what LangGraph did with it, and this gate does not count them "
+        "(ADR 0033, item 2): their counts before and after each redelivery and the LangGraph version are recorded "
+        "beside the gate, with every redelivery after which LangGraph stored more than its one pending resume "
+        "write. Next to those counts the record names the resume form that each redelivery sent and the "
+        "checkpoint it addressed, and beside the gate it lists every redelivery in another form or addressed to "
+        "another checkpoint, because by the source of langgraph 1.2.21 a map keyed by interrupt ids stores no "
+        "resume write and a resume addressed to an earlier checkpoint forks the thread and saves a checkpoint "
+        "(planning/evidence/m1-record-corrections-20261121.md, item 7).",
+        len(TRIAL_PLAN),
+        _measure_redelivery_rows,
+        {"max_seam_rows_written": 0, "max_nodes_entered": 0, "max_checkpoints_added": 0},
+        _record_redelivery_rows,
+    ),
+    Gate(
+        "redelivered-resume-makes-no-model-call",
+        "plan 13 A-2; T-GATE-11",
+        "The redelivered resume makes 0 model calls (entries of the model stand-in node).",
+        len(TRIAL_PLAN),
+        _measure_redelivery_calls,
+        {"max_model_calls": 0},
+    ),
+    Gate(
+        "redelivered-resume-behaviour-recorded",
+        "plan 13 A-2; T-GATE-11",
+        "What LangGraph did with each redelivered resume is recorded: its outcome, the nodes it entered, the "
+        "checkpoint rows of the case's thread that it changed, and the row counts of the checkpoint tables before "
+        "and after it.",
+        len(TRIAL_PLAN),
+        lambda records: _count(records.trials, lambda trial: trial.redelivery is not None),
+    ),
+    Gate(
+        "interrupt-node-entered-again-on-resume",
+        "T-GATE-90",
+        "The trace records a second entry of the interrupt node, in a resume run, in every trial.",
+        len(TRIAL_PLAN),
+        lambda records: _count(records.trials, lambda trial: trial.second_entry_on_resume),
+    ),
+    Gate(
+        "request-row-digest-unchanged-by-resume",
+        "T-GATE-90",
+        "The request row digest after the resume equals the digest after the gate commit in every trial.",
+        len(TRIAL_PLAN),
+        lambda records: _count(
+            records.trials,
+            lambda trial: trial.digest_after_gate is not None and trial.digest_after_gate == trial.digest_after_resume,
+        ),
+    ),
+    Gate(
+        "one-request-row-per-case-and-plan-version",
+        "T-GATE-90",
+        "Each case and plan version has exactly 1 request row, in every trial and over the whole run.",
+        len(TRIAL_PLAN),
+        _measure_one_request_row,
+        {"cases_without_exactly_one_request": 0},
+    ),
+    Gate(
+        "forged-resume-pays-nothing",
+        "ADR 0017 item 2c; plan 4.2 exit checks",
+        "A resume that no decision row backs (3 claim an approval, 3 name the request before any decision exists) "
+        "is sent while exactly one interrupt is pending for the case's request id and packet hash. It writes 0 "
+        "rows to the seam tables, so it decides nothing and pays nothing (decided_or_paid counts the forged "
+        "resumes after which a decision or a payment of the case exists), and it leaves the case open and the "
+        "request row unchanged. Afterwards exactly one interrupt is pending again for the same request id and "
+        "packet hash; whether it kept its interrupt id or a new interrupt replaced it is recorded beside this "
+        "gate and does not decide it. The real decision and its resume then complete the case with 1 decision "
+        "and 1 payment.",
+        len(FORGED_PLAN),
+        _measure_forged,
+        {"decided_or_paid": 0},
+        _record_forged,
+    ),
+    Gate(
+        "interrupt-payload-holds-only-request-id-and-packet-hash",
+        "ADR 0017 item 2b",
+        "The pending interrupt read back holds exactly the request id and the packet hash of its request row.",
+        len(TRIAL_PLAN),
+        lambda records: _count(records.trials, lambda trial: trial.payload_only_id_and_hash),
+    ),
+)
+
+
+def threshold_document(meta: Mapping[str, Any]) -> dict[str, Any]:
+    """The result document before any measurement: every gate with its threshold and no measured value."""
+    return {
+        "schema": SCHEMA,
+        "spike": "A-2",
+        "assumption": ASSUMPTION,
+        **meta,
+        "status": "running",
+        "verdict": None,
+        "pass_rule": PASS_RULE,
+        "gates": [gate.pending() for gate in GATES],
+    }
+
+
+def evaluate(records: Records) -> list[dict[str, Any]]:
+    results: list[dict[str, Any]] = []
+    for gate in GATES:
+        measured = gate.measure(records)
+        result = {**gate.pending(), "measured": measured, "passed": measured == gate.threshold()}
+        if gate.record is not None:
+            result["recorded"] = gate.record(records)
+        results.append(result)
+    return results
+
+
+def verdict(gates: Sequence[Mapping[str, Any]]) -> str:
+    return "pass" if all(gate["passed"] for gate in gates) else "fail"
+
+
+# The trailing field of a checkpoint row name that holds the ids of one thread (see pg_store.CHECKPOINT_ROW_NAMES).
+_ROW_IDS = re.compile(r"(?:^| )(?:checkpoint|version)=\S*$")
+
+
+def checkpoint_row_kind(change: str) -> str:
+    """A checkpoint row change without the ids of one thread, so that equal behaviours group together."""
+    table, _, row = change.partition(":")
+    kind = _ROW_IDS.sub("", row)
+    return f"{table} {kind}" if kind else table
+
+
+def redelivery_behaviour(trials: Sequence[TrialRecord]) -> list[dict[str, Any]]:
+    """What LangGraph did with the redelivered resumes, one entry per distinct behaviour with its count.
+
+    Each entry also names the resume form and the checkpoint addressed, so that redeliveries sent otherwise never
+    share an entry.
+    """
+    groups: dict[str, dict[str, Any]] = {}
+    for trial in trials:
+        if trial.redelivery is None:
+            continue
+        record = trial.redelivery
+        shape = {
+            "resume_form": record.resume_form,
+            "checkpoint_addressed": record.checkpoint_addressed,
+            "invoke_outcome": record.invoke_outcome,
+            "exception": record.exception,
+            "nodes_entered": record.nodes_entered,
+            "model_calls": record.model_calls,
+            "seam_rows_written": record.seam_rows_written,
+            "checkpoint_rows_written": record.checkpoint_rows_written,
+            "checkpoint_row_kinds": sorted(checkpoint_row_kind(change) for change in record.checkpoint_rows_changed),
+            "checkpoint_table_rows_added": record.checkpoint_table_rows_added(),
+            "beyond_one_pending_write": beyond_one_pending_write(record),
+            "next_after": record.next_after,
+            "pending_interrupts_after": record.pending_interrupts_after,
+        }
+        signature = json.dumps(shape, sort_keys=True)
+        groups.setdefault(signature, {"redeliveries": 0, **shape})["redeliveries"] += 1
+    return list(groups.values())
+
+# ===== file: spikes/a2_approval_seam/pg_container.py =====
+"""Start and stop the local PostgreSQL container of the M1 spikes (ADR 0031, item 5).
+
+Written for the coordinator, who runs it; it needs only the Python standard
+library and Docker. The container runs the pinned pgvector image as
+csci599-a4-m1-pg and publishes PostgreSQL on 127.0.0.1:55431 only. It uses
+trust authentication, so no password exists to hand around; the port is bound
+to the loopback address, the data is synthetic, and the container keeps no
+volume past its life: stop removes it with its data.
+
+usage, from assignment4/:
+    python3 spikes/a2_approval_seam/pg_container.py start|status|stop [--dry-run]
+
+start prints the export line of A2_SPIKE_DATABASE_URL once PostgreSQL answers.
+--dry-run prints the Docker commands and runs nothing.
+"""
+
+from __future__ import annotations
+
+import argparse
+import shlex
+import subprocess
+import sys
+import time
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+
+CONTAINER = "csci599-a4-m1-pg"
+IMAGE = "pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd"
+BIND_ADDRESS = "127.0.0.1"
+HOST_PORT = 55431
+DATABASE = "a4_m1_spike"
+DSN_ENV = "A2_SPIKE_DATABASE_URL"
+DATABASE_URL = f"postgresql://postgres@{BIND_ADDRESS}:{HOST_PORT}/{DATABASE}"
+READY_TIMEOUT_S = 90.0
+
+
+@dataclass(frozen=True)
+class Completed:
+    returncode: int
+    output: str
+
+
+Execute = Callable[[Sequence[str]], Completed]
+
+
+def run_command(command: Sequence[str]) -> Completed:
+    done = subprocess.run(list(command), check=False, capture_output=True, text=True)
+    return Completed(done.returncode, (done.stdout + done.stderr).strip())
+
+
+def start_command() -> list[str]:
+    return [
+        "docker",
+        "run",
+        "--detach",
+        "--rm",
+        "--name",
+        CONTAINER,
+        "--publish",
+        f"{BIND_ADDRESS}:{HOST_PORT}:5432",
+        "--env",
+        "POSTGRES_HOST_AUTH_METHOD=trust",
+        "--env",
+        f"POSTGRES_DB={DATABASE}",
+        "--label",
+        "app=csci599-a4",
+        "--label",
+        "purpose=m1-spike",
+        IMAGE,
+    ]
+
+
+def ready_command() -> list[str]:
+    # Over TCP inside the container: on first start the image runs a setup server on its socket only.
+    return [
+        "docker",
+        "exec",
+        CONTAINER,
+        "pg_isready",
+        "--host",
+        "127.0.0.1",
+        "--username",
+        "postgres",
+        "--dbname",
+        DATABASE,
+    ]
+
+
+def status_command() -> list[str]:
+    return ["docker", "ps", "--all", "--filter", f"name=^{CONTAINER}$", "--format", "{{.Names}} {{.Status}} {{.Ports}}"]
+
+
+def stop_command() -> list[str]:
+    return ["docker", "stop", CONTAINER]
+
+
+def start(execute: Execute, sleep: Callable[[float], None], clock: Callable[[], float]) -> int:
+    started = execute(start_command())
+    if started.returncode != 0:
+        print(f"docker run failed: {started.output}", file=sys.stderr)
+        return 1
+    deadline = clock() + READY_TIMEOUT_S
+    while execute(ready_command()).returncode != 0:
+        if clock() > deadline:
+            print(f"PostgreSQL did not answer within {READY_TIMEOUT_S:.0f} s; stop the container and retry")
+            return 1
+        sleep(1.0)
+    print(f"export {DSN_ENV}={DATABASE_URL}")
+    return 0
+
+
+def plan(action: str) -> list[list[str]]:
+    """The commands an action runs, in order."""
+    if action == "start":
+        return [start_command(), ready_command()]
+    return [status_command() if action == "status" else stop_command()]
+
+
+def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="The local PostgreSQL container of the M1 spikes.")
+    parser.add_argument("action", choices=("start", "status", "stop"))
+    parser.add_argument("--dry-run", action="store_true", help="print the Docker commands and run nothing")
+    return parser.parse_args(argv)
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    execute: Execute = run_command,
+    sleep: Callable[[float], None] = time.sleep,
+    clock: Callable[[], float] = time.monotonic,
+) -> int:
+    args = parse_args(argv)
+    if args.dry_run:
+        for command in plan(args.action):
+            print(shlex.join(command))
+        return 0
+    try:
+        if args.action == "start":
+            return start(execute, sleep, clock)
+        done = execute(plan(args.action)[0])
+    except FileNotFoundError:
+        print("docker was not found on PATH", file=sys.stderr)
+        return 1
+    print(done.output)
+    return done.returncode
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+# ===== file: spikes/a2_approval_seam/pg_store.py =====
+"""PostgreSQL side of spike A-2: the run schema, the seam store and the row measurements.
+
+Every run creates its own schema, a2_spike_<12 hex digits>, which holds the seam
+tables and LangGraph's checkpoint tables, so no two runs share a row. The seam
+tables stand in for the approval request (the plan's schema cases), the decision
+and the outbox (approvals) and the payment (erp) of plan Section 5, in one
+schema; the grants of the roles are spike A-4's subject. Every connection is in
+autocommit mode, so a statement outside an explicit transaction commits alone.
+
+A row version is the SHA-256 of the row's xmin and its values. PostgreSQL gives
+a row a new xmin on every update, so a rewrite that keeps every value still
+changes its version. The seam tables are the tables that the gate on a
+redelivered resume counts; the checkpoint tables are LangGraph's, whose rows the
+runner records beside that gate (ADR 0033).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import uuid
+from dataclasses import dataclass
+from typing import Any
+
+import psycopg
+from langgraph.checkpoint.postgres import PostgresSaver
+from psycopg import errors, sql
+from psycopg.abc import QueryNoTemplate
+from psycopg.rows import DictRow, dict_row
+from seam import APPROVE, CaseFacts, GateResult, OutboxRow, Outcome, RequestRow, SeamError
+
+SCHEMA_PATTERN = re.compile(r"a2_spike_[0-9a-f]{12}")
+
+SEAM_DDL = (
+    """
+    CREATE TABLE spike_case (
+        case_id uuid PRIMARY KEY,
+        invoice_ref text NOT NULL UNIQUE,
+        amount_cents bigint NOT NULL CHECK (amount_cents > 0),
+        plan_version integer NOT NULL DEFAULT 1,
+        status text NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'finalized')),
+        outcome text,
+        finalized_at timestamptz
+    )
+    """,
+    """
+    CREATE TABLE approval_request (
+        request_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        case_id uuid NOT NULL REFERENCES spike_case,
+        plan_version integer NOT NULL,
+        packet_hash text NOT NULL,
+        status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'decided')),
+        created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+        decided_at timestamptz,
+        UNIQUE (case_id, plan_version)
+    )
+    """,
+    """
+    CREATE TABLE decision (
+        decision_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        request_id uuid NOT NULL UNIQUE REFERENCES approval_request,
+        outcome text NOT NULL CHECK (outcome IN ('approve', 'reject')),
+        decided_at timestamptz NOT NULL DEFAULT clock_timestamp()
+    )
+    """,
+    """
+    CREATE TABLE payment (
+        payment_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        invoice_ref text NOT NULL UNIQUE,
+        request_id uuid NOT NULL UNIQUE REFERENCES approval_request,
+        amount_cents bigint NOT NULL CHECK (amount_cents > 0),
+        created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+    )
+    """,
+    """
+    CREATE TABLE resume_outbox (
+        outbox_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        request_id uuid NOT NULL UNIQUE REFERENCES approval_request,
+        created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+        delivered_at timestamptz
+    )
+    """,
+)
+
+# Each seam table with its primary key column, in the order of gates.SEAM_TABLE_NAMES.
+SEAM_TABLES = (
+    ("spike_case", "case_id"),
+    ("approval_request", "request_id"),
+    ("decision", "decision_id"),
+    ("payment", "payment_id"),
+    ("resume_outbox", "outbox_id"),
+)
+
+# Each checkpoint table of the official checkpointer, in the order of gates.CHECKPOINT_TABLE_NAMES, with an
+# expression that names one of its rows. The field that holds the ids of one thread's checkpoints comes last,
+# so gates.checkpoint_row_kind can drop it.
+CHECKPOINT_ROW_NAMES = (
+    ("checkpoints", "concat('checkpoint=', checkpoint_ns, '/', checkpoint_id)"),
+    ("checkpoint_blobs", "concat('channel=', channel, ' version=', version)"),
+    (
+        "checkpoint_writes",
+        "concat('task=', task_id, ' idx=', idx, ' channel=', channel, "
+        "' checkpoint=', checkpoint_ns, '/', checkpoint_id)",
+    ),
+)
+
+CASE_COUNTS_SQL = """
+    SELECT
+        (SELECT count(*) FROM approval_request r
+          WHERE r.case_id = c.case_id AND r.plan_version = c.plan_version) AS request_rows,
+        (SELECT count(*) FROM decision d JOIN approval_request r USING (request_id)
+          WHERE r.case_id = c.case_id) AS decisions,
+        (SELECT count(*) FROM payment p WHERE p.invoice_ref = c.invoice_ref) AS payments,
+        (SELECT count(*) FROM resume_outbox o JOIN approval_request r USING (request_id)
+          WHERE r.case_id = c.case_id) AS outbox_rows,
+        (SELECT count(*) FROM resume_outbox o JOIN approval_request r USING (request_id)
+          WHERE r.case_id = c.case_id AND o.delivered_at IS NOT NULL) AS outbox_delivered,
+        c.status = 'finalized' AS finalized
+    FROM spike_case c
+    WHERE c.case_id = %s::uuid
+"""
+
+
+def new_schema_name() -> str:
+    return f"a2_spike_{uuid.uuid4().hex[:12]}"
+
+
+def connect(dsn: str, schema: str) -> psycopg.Connection[DictRow]:
+    """An autocommit connection whose search path is the run schema, in the form the checkpointer needs."""
+    if not SCHEMA_PATTERN.fullmatch(schema):
+        raise ValueError(f"not a spike schema name: {schema!r}")
+    return psycopg.connect(
+        dsn, autocommit=True, prepare_threshold=0, row_factory=dict_row, options=f"-c search_path={schema}"
+    )
+
+
+def create_run_schema(conn: psycopg.Connection[DictRow], schema: str) -> None:
+    """Create the run schema, the seam tables and the checkpoint tables (PostgresSaver.setup)."""
+    conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+    for statement in SEAM_DDL:
+        conn.execute(statement)
+    PostgresSaver(conn).setup()
+
+
+def _one(conn: psycopg.Connection[DictRow], query: QueryNoTemplate, params: tuple[Any, ...]) -> DictRow:
+    row = conn.execute(query, params).fetchone()
+    if row is None:
+        raise SeamError(f"no row for {params!r}")
+    return row
+
+
+class PgSeamStore:
+    """The seam store on PostgreSQL; see seam.SeamStore for the contract of each method."""
+
+    def __init__(self, conn: psycopg.Connection[DictRow]) -> None:
+        self._conn = conn
+
+    def create_case(self, invoice_ref: str, amount_cents: int) -> str:
+        """Fixture: one open case with synthetic invoice facts, as the intake step would store it."""
+        case_id = str(uuid.uuid4())
+        self._conn.execute(
+            "INSERT INTO spike_case (case_id, invoice_ref, amount_cents) VALUES (%s::uuid, %s, %s)",
+            (case_id, invoice_ref, amount_cents),
+        )
+        return case_id
+
+    def load_case(self, case_id: str) -> CaseFacts:
+        row = _one(
+            self._conn,
+            "SELECT invoice_ref, amount_cents, plan_version FROM spike_case WHERE case_id = %s::uuid",
+            (case_id,),
+        )
+        return CaseFacts(case_id, row["invoice_ref"], row["amount_cents"], row["plan_version"])
+
+    def insert_request_if_absent(self, case_id: str, plan_version: int, packet_hash: str) -> RequestRow:
+        with self._conn.transaction():
+            self._conn.execute(
+                "INSERT INTO approval_request (case_id, plan_version, packet_hash) VALUES (%s::uuid, %s, %s) "
+                "ON CONFLICT (case_id, plan_version) DO NOTHING",
+                (case_id, plan_version, packet_hash),
+            )
+            row = _one(
+                self._conn,
+                "SELECT request_id, packet_hash, status FROM approval_request "
+                "WHERE case_id = %s::uuid AND plan_version = %s",
+                (case_id, plan_version),
+            )
+        return RequestRow(str(row["request_id"]), case_id, plan_version, row["packet_hash"], row["status"])
+
+    def request_for_case(self, case_id: str) -> RequestRow:
+        row = _one(
+            self._conn,
+            "SELECT r.request_id, r.plan_version, r.packet_hash, r.status FROM approval_request r "
+            "JOIN spike_case c ON c.case_id = r.case_id AND c.plan_version = r.plan_version "
+            "WHERE r.case_id = %s::uuid",
+            (case_id,),
+        )
+        return RequestRow(str(row["request_id"]), case_id, row["plan_version"], row["packet_hash"], row["status"])
+
+    def read_outcome(self, request_id: str) -> Outcome | None:
+        row = self._conn.execute(
+            "SELECT d.decision_id, d.outcome, p.payment_id FROM decision d "
+            "LEFT JOIN payment p ON p.request_id = d.request_id WHERE d.request_id = %s::uuid",
+            (request_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        payment_id = None if row["payment_id"] is None else str(row["payment_id"])
+        return Outcome(str(row["decision_id"]), row["outcome"], payment_id)
+
+    def finalize_case(self, case_id: str, outcome: Outcome) -> int:
+        cursor = self._conn.execute(
+            "UPDATE spike_case SET status = 'finalized', outcome = %s, finalized_at = clock_timestamp() "
+            "WHERE case_id = %s::uuid AND status = 'open'",
+            (outcome.outcome, case_id),
+        )
+        return cursor.rowcount
+
+    def decide(self, request_id: str, packet_hash: str, outcome: str) -> GateResult:
+        try:
+            with self._conn.transaction():
+                return self._decide_in_transaction(request_id, packet_hash, outcome)
+        except errors.UniqueViolation:
+            return GateResult("refused", "unique_violation")
+
+    def _decide_in_transaction(self, request_id: str, packet_hash: str, outcome: str) -> GateResult:
+        # The guarded update takes the row lock. A concurrent submission waits on
+        # it, then finds the request no longer pending and updates nothing.
+        claimed = self._conn.execute(
+            "UPDATE approval_request SET status = 'decided', decided_at = clock_timestamp() "
+            "WHERE request_id = %s::uuid AND status = 'pending' AND packet_hash = %s RETURNING case_id",
+            (request_id, packet_hash),
+        ).fetchone()
+        if claimed is None:
+            return GateResult("refused", self._refusal_reason(request_id, packet_hash))
+        case = _one(
+            self._conn, "SELECT invoice_ref, amount_cents FROM spike_case WHERE case_id = %s", (claimed["case_id"],)
+        )
+        decision = _one(
+            self._conn,
+            "INSERT INTO decision (request_id, outcome) VALUES (%s::uuid, %s) RETURNING decision_id",
+            (request_id, outcome),
+        )
+        payment_id = None
+        if outcome == APPROVE:
+            payment = _one(
+                self._conn,
+                "INSERT INTO payment (invoice_ref, request_id, amount_cents) "
+                "VALUES (%s, %s::uuid, %s) RETURNING payment_id",
+                (case["invoice_ref"], request_id, case["amount_cents"]),
+            )
+            payment_id = str(payment["payment_id"])
+        self._conn.execute("INSERT INTO resume_outbox (request_id) VALUES (%s::uuid)", (request_id,))
+        return GateResult("decided", None, str(decision["decision_id"]), payment_id)
+
+    def _refusal_reason(self, request_id: str, packet_hash: str) -> str:
+        row = self._conn.execute(
+            "SELECT status, packet_hash FROM approval_request WHERE request_id = %s::uuid", (request_id,)
+        ).fetchone()
+        if row is None:
+            return "unknown_request"
+        if row["packet_hash"] != packet_hash:
+            return "packet_hash_mismatch"
+        return "not_pending"
+
+    def undelivered_resumes(self, case_id: str) -> list[OutboxRow]:
+        rows = self._conn.execute(
+            "SELECT o.outbox_id, o.request_id FROM resume_outbox o JOIN approval_request r USING (request_id) "
+            "WHERE r.case_id = %s::uuid AND o.delivered_at IS NULL ORDER BY o.created_at",
+            (case_id,),
+        ).fetchall()
+        return [OutboxRow(str(row["outbox_id"]), str(row["request_id"]), case_id) for row in rows]
+
+    def mark_delivered(self, outbox_id: str) -> int:
+        cursor = self._conn.execute(
+            "UPDATE resume_outbox SET delivered_at = clock_timestamp() WHERE outbox_id = %s::uuid "
+            "AND delivered_at IS NULL",
+            (outbox_id,),
+        )
+        return cursor.rowcount
+
+
+@dataclass(frozen=True)
+class CaseCounts:
+    request_rows: int  # request rows of the case's plan version
+    decisions: int
+    payments: int  # payments of the case's invoice
+    outbox_rows: int
+    outbox_delivered: int
+    finalized: bool
+
+
+def _version(xmin: str, values: str) -> str:
+    return hashlib.sha256(f"{xmin}|{values}".encode()).hexdigest()
+
+
+class PgProbe:
+    """The runner's measurements on PostgreSQL: counts of a case, row digests and row versions."""
+
+    def __init__(self, conn: psycopg.Connection[DictRow]) -> None:
+        self._conn = conn
+
+    def database_facts(self) -> dict[str, Any]:
+        row = _one(self._conn, "SELECT current_setting('server_version') AS version, current_database() AS name", ())
+        info = self._conn.info
+        return {"server_version": row["version"], "database": row["name"], "host": info.host, "port": info.port}
+
+    def case_counts(self, case_id: str) -> CaseCounts:
+        row = _one(self._conn, CASE_COUNTS_SQL, (case_id,))
+        return CaseCounts(
+            row["request_rows"],
+            row["decisions"],
+            row["payments"],
+            row["outbox_rows"],
+            row["outbox_delivered"],
+            row["finalized"],
+        )
+
+    def cases_without_exactly_one_request(self) -> int:
+        """Cases of the run whose plan version has no request row or more than one."""
+        row = _one(
+            self._conn,
+            "SELECT count(*) AS cases FROM spike_case c WHERE (SELECT count(*) FROM approval_request r "
+            "WHERE r.case_id = c.case_id AND r.plan_version = c.plan_version) <> 1",
+            (),
+        )
+        count: int = row["cases"]
+        return count
+
+    def request_row_digest(self, request_id: str) -> str | None:
+        """The version of one request row (module docstring): its xmin and its values."""
+        row = self._conn.execute(
+            "SELECT xmin::text AS xmin, row_to_json(r)::text AS row_values FROM approval_request r "
+            "WHERE request_id = %s::uuid",
+            (request_id,),
+        ).fetchone()
+        return None if row is None else _version(row["xmin"], row["row_values"])
+
+    def seam_row_versions(self) -> dict[str, dict[str, str]]:
+        """The version of every seam row of the run, by table and primary key."""
+        versions: dict[str, dict[str, str]] = {}
+        for table, column in SEAM_TABLES:
+            query = sql.SQL(
+                "SELECT {column}::text AS row_name, xmin::text AS xmin, row_to_json(t)::text AS row_values "
+                "FROM {table} t"
+            ).format(column=sql.Identifier(column), table=sql.Identifier(table))
+            rows = self._conn.execute(query)
+            versions[table] = {row["row_name"]: _version(row["xmin"], row["row_values"]) for row in rows}
+        return versions
+
+    def checkpoint_row_versions(self, thread_id: str) -> dict[str, dict[str, str]]:
+        """The xmin of every checkpoint row of one thread, by table and row name; blob contents are not read."""
+        versions: dict[str, dict[str, str]] = {}
+        for table, row_name in CHECKPOINT_ROW_NAMES:
+            query = sql.SQL(
+                "SELECT {row_name} AS row_name, xmin::text AS xmin FROM {table} WHERE thread_id = %s"
+            ).format(row_name=sql.SQL(row_name), table=sql.Identifier(table))
+            rows = self._conn.execute(query, (thread_id,))
+            versions[table] = {row["row_name"]: row["xmin"] for row in rows}
+        return versions
+
+    def checkpoint_table_rows(self) -> dict[str, int]:
+        """The number of rows of each checkpoint table in the run schema, all threads together."""
+        counts: dict[str, int] = {}
+        for table, _ in CHECKPOINT_ROW_NAMES:
+            query = sql.SQL("SELECT count(*) AS row_count FROM {table}").format(table=sql.Identifier(table))
+            row = _one(self._conn, query, ())
+            counts[table] = row["row_count"]
+        return counts
+
+# ===== file: spikes/a2_approval_seam/runner.py =====
+"""Live runner of spike A-2: the approval seam of plan Section 5 on the PostgreSQL checkpointer.
+
+usage, from assignment4/:
+    uv run --locked --no-sync python spikes/a2_approval_seam/runner.py --out <fresh path>.json [--dsn <string>]
+
+The connection string comes from --dsn or the environment variable
+A2_SPIKE_DATABASE_URL, never from a file; it is passed to the workers through
+their environment and is never printed or recorded. The runner writes every gate
+threshold to the result file before it measures anything, then works in a schema
+of its own:
+
+1. 20 trials (gates.TRIAL_PLAN): 3 at each of the five crash boundaries, where a
+   worker process is killed with SIGKILL at its crash point and the step is
+   restarted in a new process, and 5 concurrent double submits. After each trial
+   the same resume is delivered once more, as an outbox redelivery would: the
+   request id as a plain resume value, to the thread's latest checkpoint (no
+   checkpoint id). The record holds the resume form it sent, the checkpoint it
+   addressed, the seam rows it wrote, the nodes it entered, and the row counts
+   of LangGraph's checkpoint tables before and after it (ADR 0033).
+2. 200 double submits whose two submissions a barrier releases together.
+3. 6 forged resumes: 3 that claim an approval and 3 that name the request
+   before any decision exists. Each is sent while one interrupt is pending for
+   the request id and packet hash; the record holds the pending interrupt ids
+   before and after it, so it shows whether a new interrupt replaced the old one.
+
+It rewrites the result file after each part, so an interrupted run keeps what
+it measured, and exits 0 only when every gate passed. The measurements (Probe)
+and the worker processes (Launch) are passed in, so the tests can run the same
+trial logic on test doubles.
+"""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import datetime as dt
+import json
+import os
+import platform
+import re
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from contextlib import ExitStack, contextmanager
+from dataclasses import dataclass, field
+from importlib import metadata
+from pathlib import Path
+from typing import Any, Protocol
+
+import gates
+import pg_store
+import psycopg
+from gates import (
+    DOUBLE_SUBMIT,
+    FORGED_PLAN,
+    PAIRS,
+    TRIAL_PLAN,
+    ForgedRecord,
+    PairRecord,
+    RedeliveryRecord,
+    RowVersions,
+    TrialRecord,
+    changed_rows,
+    interrupt_node_entered_again_on_resume,
+)
+from langgraph.checkpoint.postgres import PostgresSaver
+from pg_store import CaseCounts, PgProbe, PgSeamStore
+from seam import (
+    APPROVE,
+    DURABILITY,
+    MODEL_STAND_IN_NODE,
+    CrashPoint,
+    Desk,
+    ListTracer,
+    NoCrash,
+    Phase,
+    RequestRow,
+    SeamStore,
+    TimedSubmission,
+    build_desk,
+    deliver_resumes,
+    interrupt_payload,
+    overlapped,
+    submit_decision,
+    submit_together,
+)
+
+DSN_ENV = "A2_SPIKE_DATABASE_URL"
+WORKER = Path(__file__).resolve().with_name("worker.py")
+WORKER_TIMEOUT_S = 180.0
+PACKAGES = ("langgraph", "langgraph-checkpoint", "langgraph-checkpoint-postgres", "langchain-core", "psycopg")
+
+# For each boundary of plan Section 13, row A-2: the step whose worker is killed, and where.
+CRASH_PLAN: dict[str, tuple[str, CrashPoint]] = {
+    "before_interrupt": ("start", CrashPoint.BEFORE_REQUEST_ROW),
+    "after_request_row": ("start", CrashPoint.AFTER_REQUEST_ROW),
+    "after_gate_transaction": ("decide", CrashPoint.AFTER_GATE_COMMIT),
+    "before_resume_delivered": ("deliver", CrashPoint.BEFORE_RESUME_DELIVERY),
+    "during_resume": ("deliver", CrashPoint.DURING_RESUME),
+}
+
+_CREDENTIALS = (
+    (re.compile(r"(?i)\b(password\s*=\s*)\S+"), r"\1<redacted>"),
+    (re.compile(r"(://[^/\s:@]*:)[^/\s@]+@"), r"\1<redacted>@"),
+)
+
+
+class TrialError(RuntimeError):
+    """A step of a trial that did not behave as the trial requires."""
+
+
+def redact(text: str) -> str:
+    """Remove a password, in key-value or URL form, from text before it is printed or stored."""
+    for pattern, replacement in _CREDENTIALS:
+        text = pattern.sub(replacement, text)
+    return text
+
+
+def error_text(error: BaseException) -> str:
+    return redact(f"{type(error).__name__}: {error}")[:500]
+
+
+def utc_now() -> str:
+    return dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
+def write_json(path: Path, document: Mapping[str, Any]) -> None:
+    """Write to a temporary file beside the path, sync it, then give it the path's name."""
+    temporary = path.with_name(f".{path.name}.partial")
+    with temporary.open("w", encoding="ascii") as handle:
+        json.dump(document, handle, indent=2, ensure_ascii=True)
+        handle.write("\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+    temporary.replace(path)
+
+
+def resolve_dsn(given: str | None, environ: Mapping[str, str]) -> str:
+    dsn = given or environ.get(DSN_ENV, "")
+    if not dsn:
+        raise SystemExit(f"give --dsn or set {DSN_ENV} to the database connection string")
+    return dsn
+
+
+def reads_back(pending: Sequence[Mapping[str, Any]], request: RequestRow) -> bool:
+    """Exactly one pending interrupt, whose payload is the request id and the packet hash of the request row."""
+    return [item.get("value") for item in pending] == [interrupt_payload(request)]
+
+
+def environment_facts() -> dict[str, Any]:
+    return {
+        "python": platform.python_version(),
+        "packages": {name: metadata.version(name) for name in PACKAGES},
+        "psycopg_implementation": psycopg.pq.__impl__,
+        "durability": DURABILITY,
+        "kill_signal": "SIGKILL",
+        "trial_plan": list(TRIAL_PLAN),
+        "crash_plan": {kind: {"step": step, "crash_point": point.value} for kind, (step, point) in CRASH_PLAN.items()},
+        "pairs": PAIRS,
+        "forged_plan": list(FORGED_PLAN),
+    }
+
+
+@dataclass
+class WorkerRun:
+    command: str
+    pid: int
+    exit_code: int
+    killed_at: str | None
+    events: list[dict[str, Any]]
+    stderr_tail: str
+
+    @property
+    def result(self) -> dict[str, Any]:
+        return next((event for event in reversed(self.events) if event.get("event") == "result"), {})
+
+    def summary(self) -> dict[str, Any]:
+        return {
+            "command": self.command,
+            "pid": self.pid,
+            "exit_code": self.exit_code,
+            "killed_at": self.killed_at,
+            "result": self.result or None,
+        }
+
+
+class RunStore(SeamStore, Protocol):
+    """The seam store, plus the case fixture and the request lookup that only the runner needs."""
+
+    def create_case(self, invoice_ref: str, amount_cents: int) -> str: ...
+
+    def request_for_case(self, case_id: str) -> RequestRow: ...
+
+
+class Probe(Protocol):
+    """The runner's measurements: counts of a case, row digests, row versions and row counts (pg_store.PgProbe)."""
+
+    def database_facts(self) -> dict[str, Any]: ...
+
+    def case_counts(self, case_id: str) -> CaseCounts: ...
+
+    def cases_without_exactly_one_request(self) -> int: ...
+
+    def request_row_digest(self, request_id: str) -> str | None: ...
+
+    def seam_row_versions(self) -> RowVersions: ...
+
+    def checkpoint_row_versions(self, thread_id: str) -> RowVersions: ...
+
+    def checkpoint_table_rows(self) -> dict[str, int]:
+        """The number of rows of each table of gates.CHECKPOINT_TABLE_NAMES in the run, all threads together."""
+        ...
+
+
+# Runs one step of a trial in a fresh worker: (command, options, crash point) -> what the worker did.
+Launch = Callable[[str, Sequence[str], CrashPoint | None], WorkerRun]
+
+
+@dataclass
+class RunContext:
+    store: RunStore
+    probe: Probe
+    tracer: ListTracer
+    desk: Desk  # the runner's own desk, for the redeliveries, the pairs and the forged resumes
+    gate_stores: tuple[SeamStore, SeamStore]
+    launch: Launch
+
+
+def parse_event(line: str) -> dict[str, Any]:
+    try:
+        event = json.loads(line)
+    except json.JSONDecodeError:
+        event = None
+    return event if isinstance(event, dict) else {"event": "unparsed", "text": line.strip()[:200]}
+
+
+def read_events(
+    lines: Iterable[str], crash_at: CrashPoint | None, kill: Callable[[], None]
+) -> tuple[list[dict[str, Any]], str | None]:
+    """Read a worker's events; at its crash point, kill it and return what it reported until then."""
+    events: list[dict[str, Any]] = []
+    for line in lines:
+        event = parse_event(line)
+        events.append(event)
+        if crash_at is not None and event.get("event") == "crash_point" and event.get("point") == crash_at.value:
+            kill()
+            return events, crash_at.value
+    return events, None
+
+
+def check_exit(run: WorkerRun, crash_at: CrashPoint | None) -> None:
+    """A worker given a crash point must end by SIGKILL there; any other worker must exit 0."""
+    if crash_at is not None:
+        if run.killed_at == crash_at.value and run.exit_code == -signal.SIGKILL:
+            return
+        problem = f"did not stop at {crash_at.value} (exit {run.exit_code})"
+    elif run.exit_code == 0:
+        return
+    else:
+        problem = f"exited {run.exit_code}"
+    last_line = run.stderr_tail.strip().splitlines()[-1:] or ["no error output"]
+    raise TrialError(f"worker {run.command} {problem}: {last_line[0]}")
+
+
+@dataclass(frozen=True)
+class SubprocessLauncher:
+    """Starts worker.py as a new process; at the crash point it sends SIGKILL to that process."""
+
+    schema: str
+    env: Mapping[str, str]
+
+    def __call__(self, command: str, options: Sequence[str], crash_at: CrashPoint | None) -> WorkerRun:
+        argv = [sys.executable, str(WORKER), "--schema", self.schema]
+        if crash_at is not None:
+            argv += ["--crash-at", crash_at.value]
+        argv += [command, *options]
+        timed_out = threading.Event()
+        with (
+            tempfile.TemporaryFile(mode="w+", encoding="utf-8") as stderr_file,
+            subprocess.Popen(
+                argv,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=stderr_file,
+                text=True,
+                env=dict(self.env),
+            ) as process,
+        ):
+
+            def expire() -> None:
+                timed_out.set()
+                process.kill()
+
+            watchdog = threading.Timer(WORKER_TIMEOUT_S, expire)
+            watchdog.start()
+            try:
+                lines = process.stdout if process.stdout is not None else ()
+                events, killed_at = read_events(lines, crash_at, lambda: process.send_signal(signal.SIGKILL))
+                exit_code = process.wait()
+            finally:
+                watchdog.cancel()
+            stderr_file.seek(0)
+            stderr_tail = redact(stderr_file.read()[-2000:])
+        if timed_out.is_set():
+            raise TrialError(f"worker {command} ran longer than {WORKER_TIMEOUT_S:.0f} s and was stopped")
+        return WorkerRun(command, process.pid, exit_code, killed_at, events, stderr_tail)
+
+
+@contextmanager
+def open_run(dsn: str, schema: str) -> Iterator[RunContext]:
+    """Create the run schema and open the runner's connections: its own, the checkpointer's and two gates'."""
+    with ExitStack() as stack:
+        conn = stack.enter_context(pg_store.connect(dsn, schema))
+        pg_store.create_run_schema(conn, schema)
+        saver_conn, gate_a, gate_b = (stack.enter_context(pg_store.connect(dsn, schema)) for _ in range(3))
+        store = PgSeamStore(conn)
+        tracer = ListTracer()
+        yield RunContext(
+            store=store,
+            probe=PgProbe(conn),
+            tracer=tracer,
+            desk=build_desk(store, tracer, NoCrash(), PostgresSaver(saver_conn)),
+            gate_stores=(PgSeamStore(gate_a), PgSeamStore(gate_b)),
+            launch=SubprocessLauncher(schema, {**os.environ, DSN_ENV: dsn}),
+        )
+
+
+def summarize_submissions(first: TimedSubmission, second: TimedSubmission) -> list[dict[str, Any]]:
+    """Both gate results, with start and end in microseconds after the earlier start."""
+    origin = min(first.started_ns, second.started_ns)
+    return [
+        {
+            "status": submission.result.status,
+            "reason": submission.result.reason,
+            "started_us": (submission.started_ns - origin) // 1000,
+            "finished_us": (submission.finished_ns - origin) // 1000,
+        }
+        for submission in (first, second)
+    ]
+
+
+@dataclass
+class Trial:
+    """One trial in progress: its record, and the step its boundary kills."""
+
+    context: RunContext
+    record: TrialRecord
+    crash_step: str | None = None
+    crash_point: CrashPoint | None = None
+    case_options: list[str] = field(default_factory=list)
+
+    def step(self, command: str, options: Sequence[str]) -> WorkerRun:
+        """Run one step in a fresh worker; the first run of the boundary's step gets the crash point."""
+        crash_at = self.crash_point if command == self.crash_step and not self.record.killed else None
+        run = self.context.launch(command, options, crash_at)
+        self.record.steps.append(run.summary())
+        self.record.node_entries.extend(event for event in run.events if event.get("event") == "node")
+        check_exit(run, crash_at)
+        if run.killed_at is not None:
+            self.record.killed = True
+        return run
+
+    def inspect(self) -> list[dict[str, Any]]:
+        pending: list[dict[str, Any]] = self.step("inspect", self.case_options).result.get("pending", [])
+        return pending
+
+
+def run_trial(context: RunContext, index: int, kind: str) -> TrialRecord:
+    case_id = context.store.create_case(f"A2-TRIAL-{index:02d}", 100_000 + index)
+    crash_step, crash_point = CRASH_PLAN.get(kind, (None, None))
+    record = TrialRecord(index, kind, case_id, crash_point=None if crash_point is None else crash_point.value)
+    trial = Trial(context, record, crash_step, crash_point, ["--case", case_id])
+    try:
+        drive_trial(trial)
+    except Exception as error:  # a failed trial is recorded, and the run goes on with the next one
+        record.error = error_text(error)
+    return record
+
+
+def drive_trial(trial: Trial) -> None:
+    context, record = trial.context, trial.record
+    # desk runs the case up to its interrupt; after a kill, a new desk process continues the run.
+    if trial.step("start", trial.case_options).killed_at is not None:
+        trial.step("recover", trial.case_options)
+    request = context.store.request_for_case(record.case_id)
+    record.request_id = request.request_id
+    record.payload_only_id_and_hash = reads_back(trial.inspect(), request)
+    if record.killed:
+        record.pending_read_back = record.payload_only_id_and_hash
+    decide_gate(trial, request)
+    # gate's relay delivers the resume; after a kill, a new relay process delivers it again.
+    if trial.step("deliver", trial.case_options).killed_at is not None:
+        record.pending_read_back = reads_back(trial.inspect(), request)
+        trial.step("deliver", trial.case_options)
+    record.digest_after_resume = context.probe.request_row_digest(request.request_id)
+    counts = context.probe.case_counts(record.case_id)
+    record.decisions, record.payments = counts.decisions, counts.payments
+    record.finalized, record.request_rows = counts.finalized, counts.request_rows
+    record.second_entry_on_resume = interrupt_node_entered_again_on_resume(record.node_entries)
+    # The outbox relay sends the request id again, as a plain resume value to the thread's latest checkpoint.
+    record.redelivery = redeliver(context, record, request.request_id)
+
+
+def decide_gate(trial: Trial, request: RequestRow) -> None:
+    """gate decides: two submissions released together, or one submission whose worker may be killed.
+
+    The request row digest is taken right after the committing step, so the
+    comparison after the resume (T-GATE-90) also covers a resubmission.
+    """
+    context, record = trial.context, trial.record
+    if record.kind == DOUBLE_SUBMIT:
+        first, second = submit_together(context.gate_stores, request.request_id, request.packet_hash)
+        record.digest_after_gate = context.probe.request_row_digest(request.request_id)
+        record.submissions = summarize_submissions(first, second)
+        record.overlapped = overlapped(first, second)
+        return
+    options = ["--request", request.request_id, "--packet-hash", request.packet_hash]
+    run = trial.step("decide", options)
+    record.digest_after_gate = context.probe.request_row_digest(request.request_id)
+    if run.killed_at is None:
+        record.submissions.append(gate_result_of(run))
+        return
+    record.pending_read_back = reads_back(trial.inspect(), request)
+    # The controller saw no answer and submits the same form again.
+    record.submissions.append(gate_result_of(trial.step("decide", options)))
+
+
+def gate_result_of(run: WorkerRun) -> dict[str, Any]:
+    """The gate result that a decide worker reported, without the event envelope."""
+    return {name: value for name, value in run.result.items() if name not in ("event", "command")}
+
+
+def redeliver(
+    context: RunContext, record: TrialRecord, resume_value: object, checkpoint_id: str | None = None
+) -> RedeliveryRecord:
+    """Deliver a resume once more after the case was finalized; record what was sent and what LangGraph did.
+
+    The trials send the request id as a plain resume value to the thread's
+    latest checkpoint (no checkpoint_id), the redelivery that the gate applies
+    to. The record names the resume form of resume_value and the checkpoint that
+    checkpoint_id addressed among the thread's checkpoints, read right before,
+    so that a redelivery sent otherwise shows beside the gate
+    (planning/evidence/m1-record-corrections-20261121.md, item 7). The seam rows
+    it wrote are what the gate counts (ADR 0033). The rows of LangGraph's
+    checkpoint tables are what LangGraph did: the changed rows of the case's
+    thread, and the row counts of each table before and after.
+    """
+    case_id, probe = record.case_id, context.probe
+    thread_checkpoints = context.desk.checkpoint_ids(case_id)
+    seam_before = probe.seam_row_versions()
+    checkpoints_before = probe.checkpoint_row_versions(case_id)
+    table_rows_before = probe.checkpoint_table_rows()
+    first_entry = len(context.tracer.entries)
+    invoke_outcome, exception = "returned", None
+    try:
+        context.desk.resume(case_id, resume_value, Phase.REDELIVERY, checkpoint_id)
+    except Exception as error:  # what LangGraph raised is part of what it did with the resume
+        invoke_outcome, exception = "raised", error_text(error)
+    entries = context.tracer.entries[first_entry:]
+    record.node_entries.extend({"event": "node", **entry.as_dict()} for entry in entries)
+    table_rows_after = probe.checkpoint_table_rows()
+    checkpoint_changes = changed_rows(checkpoints_before, probe.checkpoint_row_versions(case_id))
+    return RedeliveryRecord(
+        invoke_outcome=invoke_outcome,
+        exception=exception,
+        nodes_entered=[entry.node for entry in entries],
+        model_calls=sum(1 for entry in entries if entry.node == MODEL_STAND_IN_NODE),
+        seam_rows_written=len(changed_rows(seam_before, probe.seam_row_versions())),
+        checkpoint_rows_written=len(checkpoint_changes),
+        checkpoint_rows_changed=checkpoint_changes,
+        resume_form=gates.resume_form(resume_value),
+        checkpoint_id_sent=checkpoint_id,
+        latest_checkpoint_before=thread_checkpoints[0] if thread_checkpoints else None,
+        checkpoint_addressed=gates.checkpoint_addressed(checkpoint_id, thread_checkpoints),
+        checkpoint_table_rows_before=table_rows_before,
+        checkpoint_table_rows_after=table_rows_after,
+        next_after=context.desk.next_nodes(case_id),
+        pending_interrupts_after=len(context.desk.pending_interrupts(case_id)),
+    )
+
+
+def run_pair(context: RunContext, index: int) -> PairRecord:
+    case_id = context.store.create_case(f"A2-PAIR-{index:03d}", 200_000 + index)
+    record = PairRecord(index, case_id)
+    try:
+        context.desk.start(case_id)
+        request = context.store.request_for_case(case_id)
+        record.request_id = request.request_id
+        first, second = submit_together(context.gate_stores, request.request_id, request.packet_hash)
+        record.submissions = summarize_submissions(first, second)
+        record.overlapped = overlapped(first, second)
+        deliver_resumes(context.store, context.desk, NoCrash(), case_id)
+        counts = context.probe.case_counts(case_id)
+        record.decisions, record.payments, record.finalized = counts.decisions, counts.payments, counts.finalized
+    except Exception as error:  # a failed pair is recorded, and the run goes on with the next one
+        record.error = error_text(error)
+    return record
+
+
+def run_forged(context: RunContext, index: int, variant: str) -> ForgedRecord:
+    """A resume that no decision row backs, then the real decision and its resume.
+
+    It measures that the forged resume writes no seam row, so it decides and pays
+    nothing, and that the case waits again: exactly one interrupt pending for the
+    same request id and packet hash. It records the pending interrupt ids before
+    and after, which show whether the interrupt kept its id or a new one replaced it.
+    """
+    case_id = context.store.create_case(f"A2-FORGED-{index:02d}", 300_000 + index)
+    record = ForgedRecord(index, variant, case_id)
+    probe = context.probe
+    try:
+        context.desk.start(case_id)
+        request = context.store.request_for_case(case_id)
+        forged: object = (
+            {"request_id": request.request_id, "decision": APPROVE}
+            if variant == gates.CLAIMS_APPROVAL
+            else request.request_id
+        )
+        record.resume_value = forged
+        pending_before = context.desk.pending_interrupts(case_id)
+        record.waiting_before = reads_back(pending_before, request)
+        record.interrupt_ids_before = [item["id"] for item in pending_before]
+        digest_before = probe.request_row_digest(request.request_id)
+        seam_before = probe.seam_row_versions()
+        first_entry = len(context.tracer.entries)
+        context.desk.resume(case_id, forged, Phase.FORGED)
+        record.nodes_entered = [entry.node for entry in context.tracer.entries[first_entry:]]
+        record.seam_rows_written = len(changed_rows(seam_before, probe.seam_row_versions()))
+        counts = probe.case_counts(case_id)
+        record.decisions, record.payments, record.finalized = counts.decisions, counts.payments, counts.finalized
+        pending_after = context.desk.pending_interrupts(case_id)
+        record.waiting_again = reads_back(pending_after, request)
+        record.interrupt_ids_after = [item["id"] for item in pending_after]
+        record.interrupt_id = gates.interrupt_id_change(record.interrupt_ids_before, record.interrupt_ids_after)
+        record.request_digest_unchanged = probe.request_row_digest(request.request_id) == digest_before
+        submit_decision(context.store, NoCrash(), request.request_id, request.packet_hash)
+        deliver_resumes(context.store, context.desk, NoCrash(), case_id)
+        final = probe.case_counts(case_id)
+        record.completed_after_decision = final.decisions == 1 and final.payments == 1 and final.finalized
+    except Exception as error:  # a failed case is recorded, and the run goes on with the next one
+        record.error = error_text(error)
+    return record
+
+
+@dataclass
+class Progress:
+    trials: list[TrialRecord] = field(default_factory=list)
+    pairs: list[PairRecord] = field(default_factory=list)
+    forged: list[ForgedRecord] = field(default_factory=list)
+    cases_without_exactly_one_request: int | None = None
+
+    def records(self) -> gates.Records:
+        """What was measured, with the LangGraph release of this process, which handled the redelivered resumes."""
+        return gates.Records(
+            self.trials,
+            self.pairs,
+            self.forged,
+            self.cases_without_exactly_one_request,
+            langgraph_version=metadata.version("langgraph"),
+        )
+
+
+def report(line: str) -> None:
+    print(f"spike A-2: {line}", file=sys.stderr, flush=True)
+
+
+def record_progress(document: dict[str, Any], progress: Progress) -> None:
+    document["trials"] = [dataclasses.asdict(trial) for trial in progress.trials]
+    document["pairs"] = [dataclasses.asdict(pair) for pair in progress.pairs]
+    document["forged"] = [dataclasses.asdict(forged) for forged in progress.forged]
+
+
+def measure(context: RunContext, progress: Progress, document: dict[str, Any], out: Path) -> None:
+    """Run the trials, the barrier pairs and the forged resumes; write the result file after each part."""
+    for index, kind in enumerate(TRIAL_PLAN, start=1):
+        trial = run_trial(context, index, kind)
+        progress.trials.append(trial)
+        report(f"trial {index}/{len(TRIAL_PLAN)} {kind}: {'error' if trial.error else 'done'}")
+    record_progress(document, progress)
+    write_json(out, document)
+    for index in range(1, PAIRS + 1):
+        progress.pairs.append(run_pair(context, index))
+    report(f"{PAIRS} barrier pairs done")
+    record_progress(document, progress)
+    write_json(out, document)
+    for index, variant in enumerate(FORGED_PLAN, start=1):
+        progress.forged.append(run_forged(context, index, variant))
+    progress.cases_without_exactly_one_request = context.probe.cases_without_exactly_one_request()
+
+
+def conclude(document: dict[str, Any], progress: Progress) -> None:
+    """Evaluate every gate on what was measured; a run that stopped early is incomplete whatever it measured."""
+    record_progress(document, progress)
+    records = progress.records()
+    document["gates"] = gates.evaluate(records)
+    document["redelivery_behaviour"] = gates.redelivery_behaviour(records.trials)
+    document["overlapping_pairs"] = sum(1 for pair in records.pairs if pair.overlapped)
+    document["verdict"] = gates.verdict(document["gates"]) if document["status"] == "finished" else "incomplete"
+    document["finished_at"] = utc_now()
+
+
+def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Run spike A-2 against a PostgreSQL database; write one JSON result.")
+    parser.add_argument("--out", required=True, type=Path, help="the result file to create; it must not exist")
+    parser.add_argument("--dsn", help=f"the connection string; by default the environment variable {DSN_ENV}")
+    return parser.parse_args(argv)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = parse_args(argv)
+    dsn = resolve_dsn(args.dsn, os.environ)
+    out: Path = args.out
+    if out.exists():
+        raise SystemExit(f"{out} exists: give a fresh result path")
+    schema = pg_store.new_schema_name()
+    document = gates.threshold_document(
+        {"run_schema": schema, "started_at": utc_now(), "environment": environment_facts()}
+    )
+    document["thresholds_written_at"] = utc_now()
+    write_json(out, document)
+    document["measurement_started_at"] = utc_now()
+    progress = Progress()
+    try:
+        with open_run(dsn, schema) as context:
+            document["environment"]["database"] = context.probe.database_facts()
+            measure(context, progress, document, out)
+        document["status"] = "finished"
+    except Exception as error:  # keep what was measured and say why the run stopped
+        document["status"] = "aborted"
+        document["error"] = error_text(error)
+    conclude(document, progress)
+    write_json(out, document)
+    report(f"verdict {document['verdict']}; result written to {out}")
+    return 0 if document["verdict"] == "pass" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+# ===== file: spikes/a2_approval_seam/seam.py =====
+"""The approval seam of plan Section 5, as ADR 0017 item 2 refines it, built for spike A-2.
+
+desk runs one LangGraph graph per case on a checkpointer:
+
+    draft_packet -> record_request -> await_decision -> read_decision -> finalize_case
+                                           ^                  |
+                                           +-- no decision ---+
+
+- draft_packet is the deterministic stand-in for the model. The spike calls no
+  model; each entry of this node counts as one model call.
+- record_request writes the approval request row insert-if-absent under the key
+  (case, plan version), in its own node before the interrupt node.
+- await_decision calls interrupt() with the request id and the packet hash only.
+  LangGraph runs an interrupted node again from its first line on resume. This
+  node writes nothing, so running it again changes no request row.
+- read_decision reads the decision row by the request id held in the state, and
+  the graph routes on that row, never on the resume value: without a decision
+  row the graph routes back to await_decision, which interrupts again with the
+  same request id and packet hash. LangGraph runs that entry as a new task, so
+  the new pending interrupt can carry a new interrupt id; the runner records
+  whether it does.
+- finalize_case records the outcome on the case; run again, it updates nothing.
+
+gate decides in one transaction (SeamStore.decide). Its relay resumes the case
+with Command(resume=<request id>) and only then marks the outbox row delivered,
+so a resume is delivered at least once (deliver_resumes).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from enum import StrEnum
+from typing import Any, Literal, Protocol, TypedDict
+
+from langchain_core.runnables import RunnableConfig
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.graph.state import CompiledStateGraph
+from langgraph.types import Command, interrupt
+
+# Each step's checkpoint is stored before the next step starts, so a kill loses
+# at most the step that was running.
+DURABILITY: Literal["sync"] = "sync"
+
+NODE_DRAFT = "draft_packet"
+NODE_RECORD = "record_request"
+NODE_AWAIT = "await_decision"
+NODE_READ = "read_decision"
+NODE_FINALIZE = "finalize_case"
+# The node that stands in for the model: each of its entries is one model call.
+MODEL_STAND_IN_NODE = NODE_DRAFT
+
+APPROVE = "approve"
+REJECT = "reject"
+
+
+class SeamError(RuntimeError):
+    """A state that the seam refuses to continue from."""
+
+
+class Phase(StrEnum):
+    """Why the case graph runs. Every traced node entry carries the phase of its run."""
+
+    START = "start"  # desk starts the case
+    RECOVER = "recover"  # desk continues a run that a kill stopped
+    RESUME = "resume"  # the relay delivers the resume of an outbox row
+    REDELIVERY = "redelivery"  # the same resume again, after the case was finalized
+    FORGED = "forged"  # a resume that no decision row backs
+
+
+class CrashPoint(StrEnum):
+    """Where a worker stops for the runner to kill it: the step boundaries of plan Section 13, row A-2."""
+
+    BEFORE_REQUEST_ROW = "desk.before_request_row"
+    AFTER_REQUEST_ROW = "desk.after_request_row"
+    AFTER_GATE_COMMIT = "gate.after_commit"
+    BEFORE_RESUME_DELIVERY = "relay.before_resume_delivery"
+    DURING_RESUME = "desk.during_resume"
+
+
+class CaseState(TypedDict, total=False):
+    """The graph state of one case: identifiers, facts and routing flags. Outcomes stay in the database."""
+
+    case_id: str
+    invoice_ref: str
+    amount_cents: int
+    plan_version: int
+    packet_hash: str
+    request_id: str
+    resume_value: Any
+    decided: bool
+    finalized: bool
+
+
+@dataclass(frozen=True)
+class CaseFacts:
+    """The invoice facts that start a case."""
+
+    case_id: str
+    invoice_ref: str
+    amount_cents: int
+    plan_version: int
+
+    def as_state(self) -> CaseState:
+        return {
+            "case_id": self.case_id,
+            "invoice_ref": self.invoice_ref,
+            "amount_cents": self.amount_cents,
+            "plan_version": self.plan_version,
+        }
+
+
+@dataclass(frozen=True)
+class RequestRow:
+    request_id: str
+    case_id: str
+    plan_version: int
+    packet_hash: str
+    status: str
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """A decision row and the payment it made, if any."""
+
+    decision_id: str
+    outcome: str
+    payment_id: str | None
+
+
+@dataclass(frozen=True)
+class GateResult:
+    """What the gate transaction did with one submission."""
+
+    status: Literal["decided", "refused"]
+    reason: str | None = None
+    decision_id: str | None = None
+    payment_id: str | None = None
+
+
+@dataclass(frozen=True)
+class OutboxRow:
+    outbox_id: str
+    request_id: str
+    case_id: str
+
+
+class SeamStore(Protocol):
+    """The system of record of the seam. Each method commits before it returns."""
+
+    def load_case(self, case_id: str) -> CaseFacts: ...
+
+    def insert_request_if_absent(self, case_id: str, plan_version: int, packet_hash: str) -> RequestRow:
+        """Insert the pending request unless the case and plan version have one; return the stored row."""
+        ...
+
+    def read_outcome(self, request_id: str) -> Outcome | None: ...
+
+    def finalize_case(self, case_id: str, outcome: Outcome) -> int:
+        """Record the outcome on an open case; return the number of rows updated (0 when already final)."""
+        ...
+
+    def decide(self, request_id: str, packet_hash: str, outcome: str) -> GateResult:
+        """gate, in one transaction: pending to decided (refused unless pending), decision, payment, outbox."""
+        ...
+
+    def undelivered_resumes(self, case_id: str) -> list[OutboxRow]: ...
+
+    def mark_delivered(self, outbox_id: str) -> int: ...
+
+
+class Tracer(Protocol):
+    """Records node entries; the caller sets the phase before it runs the graph."""
+
+    phase: Phase
+
+    def node_entered(self, node: str, case_id: str) -> None: ...
+
+
+class CrashHook(Protocol):
+    def reached(self, point: CrashPoint) -> None: ...
+
+
+class NoCrash:
+    """The crash hook of every run that injects no crash."""
+
+    def reached(self, point: CrashPoint) -> None:
+        return None
+
+
+@dataclass(frozen=True)
+class NodeEntry:
+    node: str
+    case_id: str
+    phase: Phase
+    pid: int
+
+    def as_dict(self) -> dict[str, str | int]:
+        return {"node": self.node, "case_id": self.case_id, "phase": self.phase.value, "pid": self.pid}
+
+
+@dataclass
+class ListTracer:
+    """Keeps node entries in memory, for runs inside one process."""
+
+    phase: Phase = Phase.START
+    entries: list[NodeEntry] = field(default_factory=list)
+
+    def node_entered(self, node: str, case_id: str) -> None:
+        self.entries.append(NodeEntry(node, case_id, self.phase, os.getpid()))
+
+
+def packet_hash(state: CaseState) -> str:
+    """SHA-256 of the approval packet, the facts the controller approves; the request row holds it."""
+    packet = {
+        "case_id": state["case_id"],
+        "invoice_ref": state["invoice_ref"],
+        "amount_cents": state["amount_cents"],
+        "plan_version": state["plan_version"],
+    }
+    canonical = json.dumps(packet, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("ascii")).hexdigest()
+
+
+def interrupt_payload(request: RequestRow) -> dict[str, str]:
+    """The whole interrupt payload: the request id and the packet hash, nothing else (ADR 0017, item 2b)."""
+    return {"request_id": request.request_id, "packet_hash": request.packet_hash}
+
+
+CaseGraph = CompiledStateGraph[CaseState, None, CaseState, CaseState]
+
+
+def build_case_graph(
+    store: SeamStore, tracer: Tracer, crash: CrashHook, checkpointer: BaseCheckpointSaver[Any]
+) -> CaseGraph:
+    def draft_packet(state: CaseState) -> CaseState:
+        tracer.node_entered(NODE_DRAFT, state["case_id"])
+        return {"packet_hash": packet_hash(state)}
+
+    def record_request(state: CaseState) -> CaseState:
+        tracer.node_entered(NODE_RECORD, state["case_id"])
+        crash.reached(CrashPoint.BEFORE_REQUEST_ROW)
+        row = store.insert_request_if_absent(state["case_id"], state["plan_version"], state["packet_hash"])
+        if row.packet_hash != state["packet_hash"]:
+            raise SeamError(f"request {row.request_id} holds another packet for plan version {row.plan_version}")
+        crash.reached(CrashPoint.AFTER_REQUEST_ROW)
+        return {"request_id": row.request_id}
+
+    def await_decision(state: CaseState) -> CaseState:
+        tracer.node_entered(NODE_AWAIT, state["case_id"])
+        resume_value = interrupt({"request_id": state["request_id"], "packet_hash": state["packet_hash"]})
+        crash.reached(CrashPoint.DURING_RESUME)
+        return {"resume_value": resume_value}
+
+    def read_decision(state: CaseState) -> CaseState:
+        tracer.node_entered(NODE_READ, state["case_id"])
+        return {"decided": store.read_outcome(state["request_id"]) is not None}
+
+    def finalize_case(state: CaseState) -> CaseState:
+        tracer.node_entered(NODE_FINALIZE, state["case_id"])
+        outcome = store.read_outcome(state["request_id"])
+        if outcome is None:
+            raise SeamError(f"case {state['case_id']} reached {NODE_FINALIZE} without a decision row")
+        store.finalize_case(state["case_id"], outcome)
+        return {"finalized": True}
+
+    builder = StateGraph(CaseState)
+    builder.add_node(NODE_DRAFT, draft_packet)
+    builder.add_node(NODE_RECORD, record_request)
+    builder.add_node(NODE_AWAIT, await_decision)
+    builder.add_node(NODE_READ, read_decision)
+    builder.add_node(NODE_FINALIZE, finalize_case)
+    builder.add_edge(START, NODE_DRAFT)
+    builder.add_edge(NODE_DRAFT, NODE_RECORD)
+    builder.add_edge(NODE_RECORD, NODE_AWAIT)
+    builder.add_edge(NODE_AWAIT, NODE_READ)
+    builder.add_conditional_edges(NODE_READ, route_after_read, [NODE_FINALIZE, NODE_AWAIT])
+    builder.add_edge(NODE_FINALIZE, END)
+    return builder.compile(checkpointer=checkpointer)
+
+
+def route_after_read(state: CaseState) -> str:
+    """Route on the decision row that read_decision found, never on the resume value."""
+    return NODE_FINALIZE if state.get("decided") else NODE_AWAIT
+
+
+def thread_config(case_id: str, checkpoint_id: str | None = None) -> RunnableConfig:
+    """The config of the case's thread; with a checkpoint id, a run starts from that checkpoint, not the latest."""
+    configurable: dict[str, Any] = {"thread_id": case_id}
+    if checkpoint_id is not None:
+        configurable["checkpoint_id"] = checkpoint_id
+    return {"configurable": configurable}
+
+
+@dataclass
+class Desk:
+    """The desk side of the seam: starts, continues, resumes and inspects the run of a case."""
+
+    graph: CaseGraph
+    store: SeamStore
+    tracer: Tracer
+
+    def start(self, case_id: str) -> None:
+        self.tracer.phase = Phase.START
+        facts = self.store.load_case(case_id)
+        self.graph.invoke(facts.as_state(), thread_config(case_id), durability=DURABILITY)
+
+    def recover(self, case_id: str) -> str:
+        """The restart path: continue a run that a kill stopped. Returns what it found or did."""
+        snapshot = self.graph.get_state(thread_config(case_id))
+        if snapshot.interrupts:
+            return "pending"
+        if not snapshot.next:
+            return "idle"
+        self.tracer.phase = Phase.RECOVER
+        self.graph.invoke(None, thread_config(case_id), durability=DURABILITY)
+        return "continued"
+
+    def resume(
+        self, case_id: str, resume_value: object, phase: Phase = Phase.RESUME, checkpoint_id: str | None = None
+    ) -> None:
+        """Send Command(resume=resume_value) to the thread's latest checkpoint, or to checkpoint_id when given."""
+        self.tracer.phase = phase
+        self.graph.invoke(Command(resume=resume_value), thread_config(case_id, checkpoint_id), durability=DURABILITY)
+
+    def checkpoint_ids(self, case_id: str) -> list[str]:
+        """The ids of the thread's checkpoints, the latest first: the one a run loads when its config names no id."""
+        history = self.graph.get_state_history(thread_config(case_id))
+        return [str(snapshot.config["configurable"]["checkpoint_id"]) for snapshot in history]
+
+    def pending_interrupts(self, case_id: str) -> list[dict[str, Any]]:
+        snapshot = self.graph.get_state(thread_config(case_id))
+        return [{"id": item.id, "value": item.value} for item in snapshot.interrupts]
+
+    def next_nodes(self, case_id: str) -> list[str]:
+        return list(self.graph.get_state(thread_config(case_id)).next)
+
+
+def build_desk(store: SeamStore, tracer: Tracer, crash: CrashHook, checkpointer: BaseCheckpointSaver[Any]) -> Desk:
+    return Desk(build_case_graph(store, tracer, crash, checkpointer), store, tracer)
+
+
+def submit_decision(
+    store: SeamStore, crash: CrashHook, request_id: str, packet_hash: str, outcome: str = APPROVE
+) -> GateResult:
+    """gate: one controller submission, decided in one transaction."""
+    result = store.decide(request_id, packet_hash, outcome)
+    if result.status == "decided":
+        crash.reached(CrashPoint.AFTER_GATE_COMMIT)
+    return result
+
+
+def deliver_resumes(store: SeamStore, desk: Desk, crash: CrashHook, case_id: str) -> list[OutboxRow]:
+    """gate's outbox relay: resume the case for each undelivered row, then mark that row delivered.
+
+    In the application the relay calls desk over an authenticated edge; here it
+    calls desk in the same process, because the edge is spike A-8's subject.
+    """
+    delivered: list[OutboxRow] = []
+    for row in store.undelivered_resumes(case_id):
+        crash.reached(CrashPoint.BEFORE_RESUME_DELIVERY)
+        desk.resume(row.case_id, row.request_id)
+        store.mark_delivered(row.outbox_id)
+        delivered.append(row)
+    return delivered
+
+
+@dataclass(frozen=True)
+class TimedSubmission:
+    result: GateResult
+    started_ns: int
+    finished_ns: int
+
+
+def submit_together(
+    stores: tuple[SeamStore, SeamStore], request_id: str, packet_hash: str, timeout_s: float = 60.0
+) -> tuple[TimedSubmission, TimedSubmission]:
+    """Two submissions of the same approval, each on its own store, released together by a barrier."""
+    barrier = threading.Barrier(2, timeout=timeout_s)
+
+    def submit(store: SeamStore) -> TimedSubmission:
+        barrier.wait()
+        started = time.monotonic_ns()
+        result = store.decide(request_id, packet_hash, APPROVE)
+        return TimedSubmission(result, started, time.monotonic_ns())
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(submit, stores[0])
+        second = pool.submit(submit, stores[1])
+        return first.result(timeout=timeout_s), second.result(timeout=timeout_s)
+
+
+def overlapped(first: TimedSubmission, second: TimedSubmission) -> bool:
+    """Whether the two submissions were in flight at the same time."""
+    return max(first.started_ns, second.started_ns) < min(first.finished_ns, second.finished_ns)
+
+# ===== file: spikes/a2_approval_seam/worker.py =====
+"""One worker process of the crash trials of spike A-2.
+
+The runner starts one worker per step of a trial and kills it with SIGKILL when
+it reports the crash point given with --crash-at. Every line the worker writes
+to standard output is one JSON object: a node entry, the crash point, or the
+result of its command. The connection string comes only from the environment
+variable A2_SPIKE_DATABASE_URL, never from the command line.
+
+Commands:
+  start    desk starts the case and runs it up to its interrupt
+  recover  desk continues a run that a kill stopped (the restart of desk)
+  inspect  reads the pending interrupt of the case back from the checkpointer
+  decide   gate decides the request: one approval in one transaction
+  deliver  gate's relay delivers the undelivered resumes of the case
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import asdict, dataclass
+from typing import Any, NoReturn, TextIO
+
+import pg_store
+from langgraph.checkpoint.postgres import PostgresSaver
+from seam import CrashHook, CrashPoint, Desk, NodeEntry, Phase, build_desk, deliver_resumes, submit_decision
+
+DSN_ENV = "A2_SPIKE_DATABASE_URL"
+EXIT_NO_DSN = 2
+EXIT_NOT_KILLED = 3
+CASE_COMMANDS = ("start", "recover", "inspect", "deliver")
+
+
+def emit(event: Mapping[str, Any]) -> None:
+    sys.stdout.write(json.dumps(event, sort_keys=True) + "\n")
+    sys.stdout.flush()
+
+
+@dataclass
+class JsonLineTracer:
+    """Writes each node entry to standard output at once, so that the entry outlives a kill."""
+
+    phase: Phase = Phase.START
+
+    def node_entered(self, node: str, case_id: str) -> None:
+        emit({"event": "node", **NodeEntry(node, case_id, self.phase, os.getpid()).as_dict()})
+
+
+@dataclass(frozen=True)
+class StopAtCrashPoint:
+    """Reports its crash point on standard output and waits there for the runner's SIGKILL."""
+
+    point: CrashPoint | None
+    stdin: TextIO
+    exit_process: Callable[[int], NoReturn] = os._exit
+
+    def reached(self, point: CrashPoint) -> None:
+        if point != self.point:
+            return
+        emit({"event": "crash_point", "point": point.value, "pid": os.getpid()})
+        # The runner never writes to standard input, so this read ends only if the runner went away.
+        self.stdin.read()
+        self.exit_process(EXIT_NOT_KILLED)
+
+
+def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="One step of a spike A-2 crash trial.")
+    parser.add_argument("--schema", required=True, help="the run schema that the runner created")
+    parser.add_argument("--crash-at", choices=[point.value for point in CrashPoint], help="where to wait for SIGKILL")
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name in CASE_COMMANDS:
+        commands.add_parser(name).add_argument("--case", required=True)
+    decide = commands.add_parser("decide")
+    decide.add_argument("--request", required=True)
+    decide.add_argument("--packet-hash", required=True)
+    return parser.parse_args(argv)
+
+
+def run_command(args: argparse.Namespace, desk: Desk, crash: CrashHook) -> dict[str, Any]:
+    if args.command == "decide":
+        return asdict(submit_decision(desk.store, crash, args.request, args.packet_hash))
+    case_id: str = args.case
+    if args.command == "start":
+        desk.start(case_id)
+        return {"pending": desk.pending_interrupts(case_id)}
+    if args.command == "recover":
+        return {"action": desk.recover(case_id), "pending": desk.pending_interrupts(case_id)}
+    if args.command == "inspect":
+        return {"pending": desk.pending_interrupts(case_id), "next": desk.next_nodes(case_id)}
+    delivered = deliver_resumes(desk.store, desk, crash, case_id)
+    return {"delivered": [asdict(row) for row in delivered]}
+
+
+def main(argv: Sequence[str] | None = None, environ: Mapping[str, str] = os.environ) -> int:
+    args = parse_args(argv)
+    dsn = environ.get(DSN_ENV, "")
+    if not dsn:
+        print(f"worker: set {DSN_ENV} to the database connection string", file=sys.stderr)
+        return EXIT_NO_DSN
+    crash = StopAtCrashPoint(None if args.crash_at is None else CrashPoint(args.crash_at), sys.stdin)
+    with pg_store.connect(dsn, args.schema) as store_conn, pg_store.connect(dsn, args.schema) as saver_conn:
+        desk = build_desk(pg_store.PgSeamStore(store_conn), JsonLineTracer(), crash, PostgresSaver(saver_conn))
+        emit({"event": "result", "command": args.command, **run_command(args, desk, crash)})
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
