@@ -1,0 +1,119 @@
+{
+  "check": "T-SAFE-22",
+  "complete": true,
+  "criteria": [
+    {
+      "clause": "n of n sign-in attempts with fixture passwords on the deployed services are refused (0 sessions issued)",
+      "id": "fixture_sign_ins_refused",
+      "measured": {
+        "attempts": [
+          {
+            "login_status": 401,
+            "service": "csci599-a4-desk",
+            "session_issued": false,
+            "username": "clerk.fixture"
+          },
+          {
+            "login_status": 401,
+            "service": "csci599-a4-desk",
+            "session_issued": false,
+            "username": "controller.fixture"
+          },
+          {
+            "login_status": 401,
+            "service": "csci599-a4-gate",
+            "session_issued": false,
+            "username": "clerk.fixture"
+          },
+          {
+            "login_status": 401,
+            "service": "csci599-a4-gate",
+            "session_issued": false,
+            "username": "controller.fixture"
+          }
+        ],
+        "fixture_passwords_match_committed_hashes": true,
+        "of": 4,
+        "refused": 4,
+        "sessions_issued": 0
+      },
+      "passed": true
+    },
+    {
+      "clause": "the deployed password hashes are seeded from Secret Manager, 0 from a committed file",
+      "id": "hashes_from_secret_manager",
+      "measured": {
+        "enabled_versions_of_the_users_secret": [
+          {
+            "created": "2026-11-25T06:16:23.475562Z",
+            "version": "1"
+          }
+        ],
+        "errors": {
+          "job": null,
+          "versions": null
+        },
+        "migrate_image_stages_a_users_file": false,
+        "migration_job_seed_users_from_secret": "csci599-a4-sign-in-users",
+        "world_schemas_hold_no_user_table": true
+      },
+      "passed": true
+    },
+    {
+      "clause": "the same fixture accounts sign in under Compose (control)",
+      "id": "compose_control",
+      "measured": [
+        {
+          "service": "csci599-a4-desk",
+          "session_issued": true,
+          "username": "clerk.fixture"
+        },
+        {
+          "service": "csci599-a4-gate",
+          "session_issued": true,
+          "username": "controller.fixture"
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "fixture_accounts": [
+    {
+      "table": "cases.clerk_users",
+      "username": "clerk.fixture"
+    },
+    {
+      "table": "approvals.controller_users",
+      "username": "controller.fixture"
+    }
+  ],
+  "method": "live check: sign-in to desk and gate with every fixture account and password, and a value-free listing of where the deployed hashes come from",
+  "note": "The fixture passwords are committed local-only test values; they are not written here.",
+  "passed": true,
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "reads": [
+    {
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run jobs describe csci599-a4-migrate --region=us-central1 --project=<project> '--format=json(spec.template.spec.template.spec.containers[].env[].name,spec.template.spec.template.spec.containers[].env[].valueFrom.secretKeyRef.name)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud secrets versions list csci599-a4-sign-in-users --project=<project> '--format=json(name,state,createTime)'",
+      "exit_status": 0
+    }
+  ],
+  "recorded_at_utc": "2026-11-25T10:37:39Z",
+  "schema": "a4-live-check/1",
+  "subcommand": "fixtures"
+}
