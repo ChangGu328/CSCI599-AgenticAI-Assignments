@@ -7,12 +7,11 @@ tests implement their offline parts on the page as the service renders it (ADR 0
 
 from __future__ import annotations
 
-import ast
 import io
 import re
+import sys
 import unittest
 import uuid
-from pathlib import Path
 from typing import Any
 
 import app_path
@@ -32,36 +31,11 @@ from desk.state import LedgerCode, LedgerKind, LedgerRef, UntrustedText
 from desk.tracepanel import panel_columns
 from servicekit.trace_schema import PANEL_LABELS
 
-# Plan Section 5, "Names and starting points": identifiers that mark the public samples.
-SAMPLE_IDENTIFIERS = frozenset(
-    {
-        "PlanExecute",
-        "Act",
-        "Response",
-        "past_steps",
-        "should_end",
-        "human_approve",
-        "post_to_erp",
-        "escalate",
-        "notify_approver",
-        "AUTO_APPROVE_THRESHOLD",
-        "APState",
-        "grade_documents",
-        "transform_query",
-        "decide_to_generate",
-        "is_sufficient",
-        "knowledge_gap",
-        "follow_up_queries",
-        "save_memory",
-        "upsert_memory",
-        "manage_memory",
-        "send_task",
-        "list_remote_agents",
-        "RemoteAgentConnections",
-        "security_screen",
-        "require_user_input",
-    }
-)
+# The scan of plan Section 5's sample identifiers is scripts/sample_scan.py, which also writes the T-OBJ-12 report.
+if str(app_path.SRC.parent / "scripts") not in sys.path:
+    sys.path.insert(0, str(app_path.SRC.parent / "scripts"))
+
+import sample_scan
 
 
 def run_case(sink: MemorySink) -> uuid.UUID:
@@ -200,29 +174,16 @@ class UploadLimitsTest(unittest.TestCase):
 class SampleIdentifierScanTest(unittest.TestCase):
     """src/ defines none of the sample identifiers of plan Section 5 and no ap-invoice thread id.
 
+    The scan is the one of scripts/sample_scan.py (names, arguments, attributes, keywords, pattern captures, import
+    aliases and string constants of every module, whole words of every other text file), run here on the working
+    tree; the check's evidence is that script's report at the M3 exit commit (ADR 0040, item 5).
+
     Checks: T-OBJ-12
     """
 
     def test_no_project_defined_name_or_key_equals_a_listed_identifier(self) -> None:
-        found: list[str] = []
-        for path in sorted(Path(app_path.SRC).rglob("*.py")):
-            source = path.read_text(encoding="utf-8")
-            if re.search(r"ap-invoice-", source):
-                found.append(f"{path.name}: ap-invoice thread id")
-            for node in ast.walk(ast.parse(source)):
-                names: list[str] = []
-                if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
-                    names = [node.name]
-                elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
-                    names = [node.id]
-                elif isinstance(node, ast.arg):
-                    names = [node.arg]
-                elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-                    names = [node.value]
-                elif isinstance(node, ast.alias):
-                    names = [node.asname or node.name.rsplit(".", 1)[-1]]
-                found.extend(f"{path.name}: {name}" for name in names if name in SAMPLE_IDENTIFIERS)
-        self.assertEqual(found, [])
+        found = sample_scan.scan_files(sample_scan.worktree_files(app_path.SRC))
+        self.assertEqual([f"{item.path}:{item.line} {item.kind} {item.name}" for item in found], [])
 
 
 if __name__ == "__main__":
