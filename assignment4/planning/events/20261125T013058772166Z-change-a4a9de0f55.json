@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/ci-parallel-jobs",
+    "dirty": true,
+    "revision": "2dd48d3537fd3016c0f50b4484468d947301e70b"
+  },
+  "id": "20261125T013058772166Z-change-a4a9de0f55",
+  "kind": "change",
+  "previous": [
+    "20261125T013058633263Z-decision-a71a91b5f2"
+  ],
+  "recorded_at_utc": "2026-11-25T01:30:58.772166Z",
+  "schema": "a4-ledger/1",
+  "seal": "774f6f3552e5bf7dd084934e8017bbd01053797bed755d0920fee3c714549924",
+  "summary": "Root change: split the Assignment 4 offline verification workflow into three parallel jobs with a 120-minute limit each (ADR 0044)"
+}

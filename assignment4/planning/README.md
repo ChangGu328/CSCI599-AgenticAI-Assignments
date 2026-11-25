@@ -72,6 +72,7 @@ record's status cell names the later record and the part it changes.
 | [0038](decisions/0038-spike-a1-blocking-sends-only-and-the-first-a2a-go.md) | Spike A-1: blocking sends only, and the first A2A go | accepted; agent decision on the A-1 result under the owner's instruction to start M1 |
 | [0039](decisions/0039-a3-pins-claude-haiku-5-5-primary-and-gemini-3-5-flash-lite-fallback.md) | Spike A-3 pins claude-haiku-5-5 as primary and gemini-3.5-flash-lite as fallback | accepted; the primary is the owner's decision; the fallback and the way the results are reported are the agent's decision under ADR 0036, item 4 |
 | [0040](decisions/0040-tests-name-the-checks-they-implement.md) | Tests name the checks they implement | accepted; agent decision under the owner's instruction to continue M1; fixes the convention of rule 3 of the test plan |
+| [0044](decisions/0044-the-a4-workflow-runs-its-three-test-runs-as-parallel-jobs.md) | The A4 workflow runs its three test runs as parallel jobs | accepted; agent proposal under the owner's approval of a root CI change for M2 |
 
 ## Routine commands
 
