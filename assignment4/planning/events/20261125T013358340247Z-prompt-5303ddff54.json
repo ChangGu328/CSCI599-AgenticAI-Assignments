@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-25T013358Z-owner-approves-push-pr-and-merge-of-the-ci-branch.md",
+      "sha256": "ed6655f314bf0a5508e772a147c37cb4f86b29042c07f06930cd3e9205385a8d"
+    }
+  ],
+  "git": {
+    "branch": "a4/ci-parallel-jobs",
+    "dirty": true,
+    "revision": "61e42245a8c2326b419a9c71342993d3773724f6"
+  },
+  "id": "20261125T013358340247Z-prompt-5303ddff54",
+  "kind": "prompt",
+  "previous": [
+    "20261125T013058772166Z-change-a4a9de0f55"
+  ],
+  "recorded_at_utc": "2026-11-25T01:33:58.340247Z",
+  "schema": "a4-ledger/1",
+  "seal": "0a6fd881853e25b27821da94a23ce5772ffb55ebd8957ac8464eabc56c6fd827",
+  "summary": "Owner approves the push, pull request and merge of the CI branch"
+}
