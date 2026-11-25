@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-25T063622Z-owner-chooses-hybrid-retrieval-for-spike-a6.md",
+      "sha256": "1dc8da21d9525b1379f780199aad64f5a9a2fd7e4e1452557d181add01643483"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "eeda5c3fc46f8c367f11cc248e845dddc5e986c9"
+  },
+  "id": "20261125T063643783242Z-prompt-8bdb95fed4",
+  "kind": "prompt",
+  "previous": [
+    "20261125T055110787458Z-prompt-173b48b378"
+  ],
+  "recorded_at_utc": "2026-11-25T06:36:43.783242Z",
+  "schema": "a4-ledger/1",
+  "seal": "dadbeeb9455f96da19e244e8b4f63afd5bb43e3b08e7bd6387ee174a63936f37",
+  "summary": "Owner chooses PostgreSQL full-text hybrid retrieval for spike A-6 after the strict reading reached 35 of 40"
+}
