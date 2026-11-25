@@ -11,6 +11,7 @@ and refuses to run without: {image:<name>} (the digest reference of a built imag
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 
@@ -207,12 +208,21 @@ def pairs(values: Mapping[str, str]) -> str:
 # The case wirings of desk on Cloud Run (ADR 0054): the rules-only baseline or the thin agent, both with the
 # production reader, the model (A4_READER model); the layout reader of the test wiring is never deployed.
 CASE_WIRINGS = ("baseline", "agent")
+COMMIT = re.compile(r"[0-9a-f]{40}")
 
 
-def service_environment(project: str, service: str, *, case_wiring: str = "baseline") -> dict[str, str]:
-    """The plain environment of a service at deploy time; the URLs follow once they are known."""
+def service_environment(
+    project: str, service: str, *, case_wiring: str = "baseline", commit: str = ""
+) -> dict[str, str]:
+    """The plain environment of a service at deploy time; the URLs follow once they are known.
+
+    commit is the Git commit the images were built from (40 hexadecimal characters), or empty when
+    it is unknown or the working tree differed from it; the services show it beside the build id.
+    """
     if case_wiring not in CASE_WIRINGS:
         raise ValueError(f"the case wiring must be one of {', '.join(CASE_WIRINGS)}")
+    if commit and not COMMIT.fullmatch(commit):
+        raise ValueError("the commit must be 40 lowercase hexadecimal characters")
     spec = SERVICE_SPECS[service]
     environment = {
         "A4_IMAGE_DIGEST": digest_ref(spec.image),
@@ -220,6 +230,8 @@ def service_environment(project: str, service: str, *, case_wiring: str = "basel
         "A4_DB_NAME": names.DATABASE,
         "A4_DB_INSTANCE": names.instance_connection_name(project),
     }
+    if commit:
+        environment["A4_BUILD_COMMIT"] = commit
     if service == names.DESK:
         environment["A4_CASE_WIRING"] = case_wiring
         environment["A4_READER"] = "model"
@@ -536,7 +548,9 @@ def access_flags(service: str) -> Argv:
     return SERVICE_ACCESS_FLAGS if SERVICE_SPECS[service].serves_browsers else PRIVATE_SERVICE_ACCESS_FLAGS
 
 
-def deploy_service(project: str, service: str, *, model_keys: bool = True, case_wiring: str = "baseline") -> Argv:
+def deploy_service(
+    project: str, service: str, *, model_keys: bool = True, case_wiring: str = "baseline", commit: str = ""
+) -> Argv:
     spec = SERVICE_SPECS[service]
     return (
         "gcloud",
@@ -549,7 +563,7 @@ def deploy_service(project: str, service: str, *, model_keys: bool = True, case_
         *SERVICE_COST_FLAGS,
         f"--set-cloudsql-instances={names.instance_connection_name(project)}",
         f"--set-secrets={pairs(service_secret_env(service, model_keys=model_keys))}",
-        f"--set-env-vars={pairs(service_environment(project, service, case_wiring=case_wiring))}",
+        f"--set-env-vars={pairs(service_environment(project, service, case_wiring=case_wiring, commit=commit))}",
         _labels(),
         _region(),
         _project(project),

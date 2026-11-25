@@ -527,6 +527,55 @@ class LiveDeployTests(unittest.TestCase):
         self.assertEqual(len(data["failures"]), 1)
 
 
+class DeskConfigurationTests(unittest.TestCase):
+    """The case wiring and the source commit that the deploy gives the services."""
+
+    def test_desk_gets_the_chosen_case_wiring_and_always_the_model_reader(self) -> None:
+        for wiring in commands.CASE_WIRINGS:
+            with self.subTest(wiring=wiring):
+                environment = commands.service_environment(PROJECT, names.DESK, case_wiring=wiring)
+                self.assertEqual((environment["A4_CASE_WIRING"], environment["A4_READER"]), (wiring, "model"))
+        for service in (names.GATE, names.COUNTERPARTY):
+            self.assertNotIn("A4_CASE_WIRING", commands.service_environment(PROJECT, service))
+        with self.assertRaises(ValueError):
+            commands.service_environment(PROJECT, names.DESK, case_wiring="skeleton")
+        argvs = command_argvs(deploy.build_plan(PROJECT, case_wiring="agent"))
+        desk = next(argv for argv in argvs if argv[:4] == ("gcloud", "run", "deploy", names.DESK))
+        self.assertIn("A4_CASE_WIRING=agent", next(arg for arg in desk if arg.startswith("--set-env-vars=")))
+
+    def test_every_service_shows_the_commit_only_when_one_is_given(self) -> None:
+        commit = "0123456789abcdef0123456789abcdef01234567"
+        for service in names.SERVICES:
+            with self.subTest(service=service):
+                self.assertEqual(
+                    commands.service_environment(PROJECT, service, commit=commit)["A4_BUILD_COMMIT"], commit
+                )
+                self.assertNotIn("A4_BUILD_COMMIT", commands.service_environment(PROJECT, service))
+        for malformed in ("0123abc", commit.upper(), commit + "0"):
+            with self.subTest(malformed=malformed), self.assertRaises(ValueError):
+                commands.service_environment(PROJECT, names.DESK, commit=malformed)
+
+    def test_the_source_commit_is_read_only_from_a_clean_checkout(self) -> None:
+        if shutil.which("git") is None:
+            self.skipTest("git is not installed")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.assertEqual(deploy.source_commit(root)[0], "")
+
+            def git(*arguments: str) -> str:
+                done = subprocess.run(["git", *arguments], cwd=root, check=True, capture_output=True, text=True)
+                return done.stdout.strip()
+
+            git("init", "-q")
+            (root / "a.txt").write_text("a\n", encoding="ascii")
+            git("add", "a.txt")
+            git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "a")
+            head = git("rev-parse", "HEAD")
+            self.assertEqual(deploy.source_commit(root), (head, "the working tree equals its commit"))
+            (root / "b.txt").write_text("untracked\n", encoding="ascii")
+            self.assertEqual(deploy.source_commit(root)[0], "")
+
+
 class ProjectIdTests(unittest.TestCase):
     def test_the_project_comes_only_from_the_command_line(self) -> None:
         for given, other in ((PROJECT, OTHER_PROJECT), (OTHER_PROJECT, PROJECT)):

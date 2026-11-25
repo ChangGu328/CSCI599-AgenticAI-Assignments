@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -86,7 +87,7 @@ USERS_MISSING = (
 )
 
 
-def build_plan(project: str, *, model_keys: bool = True, case_wiring: str = "baseline") -> list[Step]:
+def build_plan(project: str, *, model_keys: bool = True, case_wiring: str = "baseline", commit: str = "") -> list[Step]:
     """The ordered steps of the deploy. Raises ValueError for a malformed project id."""
     p = names.check_project_id(project)
     steps: list[Step] = [
@@ -185,7 +186,7 @@ def build_plan(project: str, *, model_keys: bool = True, case_wiring: str = "bas
     steps += [
         Command(
             f"Deploy the service {service}",
-            commands.deploy_service(p, service, model_keys=model_keys, case_wiring=case_wiring),
+            commands.deploy_service(p, service, model_keys=model_keys, case_wiring=case_wiring, commit=commit),
         )
         for service in names.SERVICES
     ]
@@ -229,10 +230,14 @@ def dry_run_notes(project: str) -> list[str]:
     ]
 
 
-def deploy_record(ctx: Context, status: int, started: str, error: str | None) -> dict[str, object]:
+def deploy_record(
+    ctx: Context, status: int, started: str, error: str | None, commit: tuple[str, str] = ("", "not read")
+) -> dict[str, object]:
     project_number = ctx.values.get("project-number", names.PROJECT_NUMBER_PLACEHOLDER)
     return {
         **journal_record("deploy", ctx, status, error),
+        "source_commit": commit[0] or None,
+        "source_commit_note": commit[1],
         "billing_window_start_utc": started,
         "billing_window_note": (
             "the start of this live deploy; the first live deploy's record holds the start of the billing window"
@@ -256,6 +261,29 @@ def render_main(project: str | None, out: Path | None, model_keys: bool) -> int:
         print(f"the definitions could not be written: {type(error).__name__}", file=sys.stderr)
         return 1
     return 0
+
+
+def source_commit(directory: Path) -> tuple[str, str]:
+    """The commit of the checkout that holds directory and a note, or ("", why) when there is none or
+    the tree under directory differs from it (tracked changes or untracked files, which the staging
+    would copy). Reads Git only; a copy without Git deploys with an empty commit."""
+
+    def git(*arguments: str) -> str | None:
+        try:
+            done = subprocess.run(
+                ("git", "-C", str(directory), *arguments), capture_output=True, text=True, timeout=30, check=False
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        return done.stdout if done.returncode == 0 else None
+
+    head = git("rev-parse", "HEAD")
+    if head is None or not commands.COMMIT.fullmatch(head.strip()):
+        return "", "no Git checkout: the services show no commit"
+    changes = git("status", "--porcelain", "--", ".")
+    if changes is None or changes.strip():
+        return "", "the working tree differs from its commit: the services show no commit"
+    return head.strip(), "the working tree equals its commit"
 
 
 def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> int:
@@ -286,14 +314,17 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> 
         parser.error("--project is required unless --render-only is given")
     if args.out is not None:
         parser.error("--out belongs to --render-only")
+    # The commit is read from Git only for a real run; an injected runner (a test) deploys without one.
+    commit, commit_note = source_commit(build_context.ASSIGNMENT_DIR) if runner is None else ("", "not read")
     try:
-        steps = build_plan(args.project, model_keys=model_keys, case_wiring=args.case_wiring)
+        steps = build_plan(args.project, model_keys=model_keys, case_wiring=args.case_wiring, commit=commit)
     except ValueError as error:
         parser.error(str(error))
     if args.record is not None and args.record.exists():
         parser.error("the record file exists; give a new path")
     active = runner or SubprocessRunner(cwd=build_context.ASSIGNMENT_DIR)
     ctx = Context(runner=active, out=sys.stdout, live=args.live)
+    ctx.say(f"# source commit shown by the services: {commit or 'none'} ({commit_note})")
     if not args.live:
         reading = shown(commands.project_number(args.project))
         ctx.say(f"# read first (the project number, which the record redacts): {reading}")
@@ -315,7 +346,8 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> 
         if args.record is not None:
             urls = {key.removeprefix("url:"): value for key, value in ctx.values.items() if key.startswith("url:")}
             redactor = project_redactor(args.project, number, urls)
-            if not write_journal(args.record, deploy_record(ctx, status, started, stopped_by), redactor):
+            record = deploy_record(ctx, status, started, stopped_by, (commit, commit_note))
+            if not write_journal(args.record, record, redactor):
                 status = 1
     return status
 
