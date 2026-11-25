@@ -1,0 +1,30 @@
+{
+  "schema": "a4-merge-outcomes/1",
+  "recorded_at_utc": "2026-11-25T07:25:14Z",
+  "milestone": "M3",
+  "recorded_in": "the M3 work unit on a4/m3-walking-skeleton (AGENTS.md: record each merge outcome in the next work unit's evidence)",
+  "sources": "Every revision, time and run below was read with gh and git at the recording time.",
+  "authority": "planning/prompts/2026-11-25T054239Z-owner-approves-the-embedding-lock-change-and-weights.md (push, open the pull request and merge after the workflow passes on its exact head)",
+  "merges": [
+    {
+      "pull_request": {"number": 77, "path": "pull/77", "title": "A4 M3: add the in-process embedding packages (lock change)", "head_branch": "a4/m3-lock-embeddings", "head": "ce201447f340812ad81646aecb1f330f43ed9115", "base_revision": "f44686f8aa25ef500f7a989c6a85333c827084f1", "opened_at_utc": "2026-11-25T05:46:35Z"},
+      "license_review": "planning/evidence/m3-dependency-licenses-embeddings-20261125.json (on the merged branch)",
+      "workflow_run_on_head": {"run_id": 45555907667, "workflow": "Assignment 4 offline verification", "event": "pull_request", "jobs": [{"name": "Offline checks", "conclusion": "success", "duration": "52m3s"}, {"name": "Clean export in the locked environment", "conclusion": "success", "duration": "58m46s"}, {"name": "Clean export on the bare interpreter", "conclusion": "success", "duration": "1h13m35s"}]},
+      "merge_method": "merge commit, locked with --match-head-commit to the head the workflow passed",
+      "merge_commit": "ba9fa380ff3a00c7485b61d51c26b7f2a3aecd13",
+      "merged_at_utc": "2026-11-25T07:25:04Z",
+      "parents": ["f44686f8aa25ef500f7a989c6a85333c827084f1", "ce201447f340812ad81646aecb1f330f43ed9115"],
+      "run_on_main_after_the_merge": {"run_id": 45567971069, "event": "push", "status_at_recording": "in progress; its conclusion goes into a later record"}
+    }
+  ],
+  "completes_an_earlier_record": {
+    "record": "planning/evidence/m3-pr75-pr76-merges-20261125.json",
+    "run_id": 45536181516,
+    "workflow": "Assignment 4 offline verification",
+    "event": "push",
+    "head": "f44686f8aa25ef500f7a989c6a85333c827084f1",
+    "conclusion": "success",
+    "note": "the run on main after the merge of pull request 75, in progress when that record was written"
+  },
+  "for_m3": "the lock head ce201447 was already merged into a4/m3-walking-skeleton (merge f532d4b7) before this pull request merged; the branch needs no further merge of main for this change"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-pr77-merge-20261125.json",
+      "sha256": "03f2231326a19e70a6da2ae941b47657de0ae19a1897e1a6674b22924c1ca936"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "bae0b1213f0fdec96a0321e4bcc15e2c97da70d8"
+  },
+  "id": "20261125T072542793433Z-change-aa7815b0e8",
+  "kind": "change",
+  "previous": [
+    "20261125T065133254161Z-decision-4f434d779c"
+  ],
+  "recorded_at_utc": "2026-11-25T07:25:42.793433Z",
+  "schema": "a4-ledger/1",
+  "seal": "c7b65139a3a5bcd2a96fa187e990577113752a3b8663e6d9b6af841f53354f17",
+  "summary": "PR 77 (embedding lock change) merged as ba9fa380 after the workflow passed on head ce201447"
+}
