@@ -1,0 +1,38 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-a5-final-summary-20261125.json",
+      "sha256": "22957bd091f49e2855a72129f610e6a89b9538f7b275c497502e26c2ce2ff82a"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-51-a5-agent-final-20261125.json",
+      "sha256": "23592b7a61a77df7277812f77cde06bb8cf489a0a186732f6a78a834ae618a3f"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-51-a5-baseline-final-20261125.json",
+      "sha256": "b62e959e20f724520e2856aaf292798e4d6a0e1c3a65f9a729a16d3da9314107"
+    },
+    {
+      "path": "planning/evidence/m3-t-eval-11-agent-final-20261125.json",
+      "sha256": "9b971c0bcf26fd9254703ead9f54780d7c93964f5112b74528666fe2bf6dd021"
+    },
+    {
+      "path": "planning/evidence/m3-t-eval-11-baseline-final-20261125.json",
+      "sha256": "c38c5b1d03664844a2fc4645380850cc62a565a2ab45154ec2d98f2bef11a4b3"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "c3bd6dcc9eff302afed27a4a9a3beb799de4f88c"
+  },
+  "id": "20261125T121912053813Z-change-aabd44d5c9",
+  "kind": "change",
+  "previous": [
+    "20261125T120914712783Z-change-713dc98788"
+  ],
+  "recorded_at_utc": "2026-11-25T12:19:12.053813Z",
+  "schema": "a4-ledger/1",
+  "seal": "2c68b2471b154ff3b91d797b3e0f03bbd8ecbfad808ff0061de08d580dcbe4da",
+  "summary": "A-5 rerun on the final service sources (872b6632, build build-7f169be721ba): thin agent 26 of 34, baseline 3 of 34, T-EVAL-11 passes on both; USD 0.0404"
+}
