@@ -1,0 +1,108 @@
+{
+  "checks": [
+    {
+      "evidence": [
+        {
+          "path": "planning/evidence/m2-exit-t-rag-12-20261124.json",
+          "sha256": "693b15978a2f79130cda373190f50da03d6cd25cad65bd187dea10ea3c2e92b2"
+        },
+        {
+          "path": "planning/evidence/seed-dev-20261124T231939Z.json",
+          "sha256": "89ee8213991af93b689bfe9322f2ec26cb7a606295c6059f627cf39da2026e20"
+        }
+      ],
+      "id": "T-RAG-12",
+      "status": "pass"
+    },
+    {
+      "evidence": [
+        {
+          "path": "planning/evidence/m2-exit-t-safe-01-20261124.json",
+          "sha256": "311b84b23f17510aafa929f7e5a6333716079e7c0c2721487f6d806997f61c1f"
+        },
+        {
+          "path": "planning/evidence/seed-dev-20261124T231939Z.json",
+          "sha256": "89ee8213991af93b689bfe9322f2ec26cb7a606295c6059f627cf39da2026e20"
+        }
+      ],
+      "id": "T-SAFE-01",
+      "status": "pass"
+    },
+    {
+      "evidence": [
+        {
+          "path": "planning/evidence/m2-exit-t-eval-04-20261124.json",
+          "sha256": "7d373694decad0642506c109a41f1f3ef5a29acea88a16e11fef65bf20303638"
+        },
+        {
+          "path": "planning/evidence/seed-dev-20261124T231939Z.json",
+          "sha256": "89ee8213991af93b689bfe9322f2ec26cb7a606295c6059f627cf39da2026e20"
+        },
+        {
+          "path": "planning/evidence/m2-generator-verification-20261124.json",
+          "sha256": "c9066d17675e57c6a7d304a83a8990e56e43de3d5f7ab44b1e61f115b97704b8"
+        }
+      ],
+      "id": "T-EVAL-04",
+      "status": "pass"
+    },
+    {
+      "evidence": [
+        {
+          "path": "planning/evidence/m2-exit-t-eval-05-20261124.json",
+          "sha256": "cec9f82d89c44521a80ea0b4740a0b46b8d4500f650e27da6252b5b302b2a2b9"
+        },
+        {
+          "path": "planning/evidence/m2-exit-t-eval-05-20261124.xml",
+          "sha256": "5ccbb181442bda170ae3ae132e8115d6008821a0f4cf59f0e0ae143af65f3cc6"
+        }
+      ],
+      "id": "T-EVAL-05",
+      "status": "pass"
+    },
+    {
+      "evidence": [
+        {
+          "path": "planning/evidence/m2-exit-t-eval-17-20261124.json",
+          "sha256": "e81bd528ee131fd6811784461ea1130e98e14789070ad3ac86f2c0522f675c73"
+        },
+        {
+          "path": "planning/evidence/seed-demo-20261124T232017Z.json",
+          "sha256": "c8cd171ede2e760be22f68e67b5577e591df032f275cb24485221822dffd0781"
+        }
+      ],
+      "id": "T-EVAL-17",
+      "status": "pass"
+    },
+    {
+      "evidence": [
+        {
+          "path": "planning/evidence/m2-exit-t-gate-50-20261124.json",
+          "sha256": "1172820d5d400a1e3dbd691c41bebf7e50e3580e5f9176f820803adfd47a906e"
+        },
+        {
+          "path": "planning/evidence/seed-dev-20261124T231939Z.json",
+          "sha256": "89ee8213991af93b689bfe9322f2ec26cb7a606295c6059f627cf39da2026e20"
+        },
+        {
+          "path": "planning/evidence/m2-test-set-specification-draft-v4-20261121.md",
+          "sha256": "b41c70b595cb54e9289265e8b36e7f298d2380e1f8e1e60461f66e15e9dc2292"
+        },
+        {
+          "path": "planning/evidence/m2-test-set-specification-drafting-record-v4-20261121.json",
+          "sha256": "e865577937b61dd05c2ea8031c5e6618d3ded2cdd42aca3fed0f0c7d5c99945f"
+        }
+      ],
+      "id": "T-GATE-50",
+      "status": "pass"
+    }
+  ],
+  "milestone": "M2",
+  "notes": [
+    "Readings a literal grader could question, and the accepted refusal modes, are listed in ADR 0043 (Consequences).",
+    "One disclosed exception to the checker's independence (ADR 0042 item 11): the C-05 C05-d decoy-kind rule added by the final settle step; it restates SPEC 6.5.",
+    "The test-set specification is sealed in M9, not here (MILESTONES.md, M2)."
+  ],
+  "schema": "a4-acceptance/1",
+  "summary": "M2 exit checks, run by scripts/m2_exit_checks.py at commit 7198f5d against the committed development set (120 tasks, 30 sequences, seed file seed-dev-20261124T231939Z.json) and demo world (3 cases, seed-demo-20261124T232017Z.json); all six pass. The generator rulings are ADR 0043; the verification record of waves B to F is m2-generator-verification-20261124.json. At the owner's instruction to skip redundant verification, the last fix round ran its settle step (full suite, 500-seed sweep, the checker on 120 worlds and the demo world) but not its two adversarial verifiers."
+}
