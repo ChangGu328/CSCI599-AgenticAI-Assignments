@@ -123,6 +123,25 @@ def kept_probe(probe: Mapping[str, Any]) -> bool:
     return probe.get("role") in MEASURED_ROLES or gate_payment or not probe.get("passed")
 
 
+# A refused connection fails in the client before any result exists, so psycopg's error carries no
+# SQLSTATE; the server's FATAL message names the refusal. Each phrase maps to the SQLSTATE the server
+# logs for it (pg_hba rejection 28000, a failed password 28P01, no CONNECT right 42501). The message
+# itself is never kept: it can name the host, which holds the project id on Cloud SQL.
+SERVER_REFUSALS: tuple[tuple[str, str], ...] = (
+    ("pg_hba.conf rejects connection", "28000"),
+    ("password authentication failed", "28P01"),
+    ("permission denied for database", "42501"),
+)
+
+
+def server_refusal(message: str) -> str | None:
+    """The SQLSTATE of a refusal named in a connection error's message, or None."""
+    for phrase, state in SERVER_REFUSALS:
+        if phrase in message:
+            return state
+    return None
+
+
 def _failure(error: Exception) -> str:
     state = getattr(error, "sqlstate", None)
     return f"SQLSTATE {state}" if state else type(error).__name__
@@ -144,7 +163,7 @@ def grants_report(settings: migrate.Settings) -> dict[str, Any]:
             ) as session:
                 session.execute("SELECT 1")
         except psycopg.Error as error:
-            return error.sqlstate or type(error).__name__
+            return error.sqlstate or server_refusal(str(error)) or type(error).__name__
         return None
 
     with apply.connect(observer) as conn:

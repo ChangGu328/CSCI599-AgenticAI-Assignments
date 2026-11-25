@@ -829,6 +829,17 @@ class DbReportTests(unittest.TestCase):
     Checks: T-GATE-35
     """
 
+    def test_a_refusal_named_only_in_the_connection_message_gets_its_sqlstate(self) -> None:
+        rejected = (
+            'connection failed: FATAL:  pg_hba.conf rejects connection for host "[local]", '
+            'user "desk_rw", database "cloudsqladmin", no encryption'
+        )
+        self.assertEqual(db_report.server_refusal(rejected), "28000")
+        self.assertEqual(db_report.server_refusal("FATAL:  password authentication failed for user"), "28P01")
+        self.assertEqual(db_report.server_refusal("FATAL:  permission denied for database x"), "42501")
+        self.assertIsNone(db_report.server_refusal("connection timeout expired"))
+        self.assertTrue(live_grants.refused_by_rule(db_report.server_refusal(rejected)))
+
     def test_a_role_is_measured_with_an_attempt_on_every_database_it_may_connect_to(self) -> None:
         connection = FakeConnection(
             {
