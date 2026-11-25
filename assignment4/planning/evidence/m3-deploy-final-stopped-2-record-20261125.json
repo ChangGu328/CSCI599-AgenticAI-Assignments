@@ -1,0 +1,41 @@
+{
+  "billing_window_note": "the start of this live deploy; the first live deploy's record holds the start of the billing window",
+  "billing_window_start_utc": "2026-11-25T11:33:21Z",
+  "build_buckets": [
+    "<project>_cloudbuild",
+    "{project-number}-us-central1-cloudbuild-logs"
+  ],
+  "build_id": null,
+  "complete": false,
+  "error": "Read the project number (read only; the record redacts it): exit status 1\n        \"links\": [\n          {\n            \"description\": \"Request a higher quota limit.\",\n            \"url\": \"https://cloud.google.com/docs/quotas/help/request_increase\"\n          }\n        ]\n      }\n    ]\n  }\n}\n>\nThis may be due to network connectivity issues. Please check your network settings, and the status of the service you are trying to reach.",
+  "exit_status": 1,
+  "failures": [],
+  "image_references": {
+    "counterparty": null,
+    "desk": null,
+    "gate": null,
+    "migrate": null
+  },
+  "images": {
+    "counterparty": null,
+    "desk": null,
+    "gate": null,
+    "migrate": null
+  },
+  "kind": "deploy",
+  "region": "us-central1",
+  "schema": "a4-deploy-record/1",
+  "source_commit": "d1b7edb6166305b560f33c73b5d2dccf99f85cd3",
+  "source_commit_note": "the working tree equals its commit",
+  "steps": [
+    {
+      "at_utc": "2026-11-25T11:33:54Z",
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "status": "failed with exit status 1",
+      "step": "Read the project number (read only; the record redacts it)"
+    }
+  ],
+  "steps_attempted": 0,
+  "steps_total": 0,
+  "written_at_utc": "2026-11-25T11:33:54Z"
+}

@@ -1,0 +1,26 @@
+{
+ "schema": "a4-deploy-summary/1",
+ "recorded_at_utc": "2026-11-25T11:42:00Z",
+ "milestone": "M3",
+ "checks": [
+  "T-DEP-13"
+ ],
+ "source_revision": "d1b7edb6, deployed from a clean detached worktree of that commit with the pinned weights; the services show this commit",
+ "runs": [
+  {
+   "record": "planning/evidence/m3-deploy-final-stopped-1-record-20261125.json",
+   "outcome": "stopped at the billing check by a quota error (read requests per minute of the Cloud Resource Manager API, charged to the gcloud CLI's quota project); created nothing"
+  },
+  {
+   "record": "planning/evidence/m3-deploy-final-stopped-2-record-20261125.json",
+   "outcome": "stopped the same way a minute later; created nothing"
+  },
+  {
+   "record": "planning/evidence/m3-deploy-final-record-20261125.json",
+   "outcome": "complete: 67 of 67 steps, build build-939cd679f77c, the database kept (no schema change since c26fd7b5), desk with the agent wiring"
+  }
+ ],
+ "after_deploy": "desk, gate and counterparty report status ok with build build-939cd679f77c and commit d1b7edb6; desk's environment no longer holds the marker variable of the mechanics test, and its traffic routes to the latest revision; both scheduler jobs are enabled",
+ "mechanics_test_before": "at 11:18Z and 11:20Z the agent created two desk revisions with --no-traffic, moved traffic and deleted the old revisions (the second time with the old revision tagged and at 0 percent), timing each step for the a9 kill mode the owner chose (prompt record 2026-11-25T11:17:13Z): about 5 s to create, about 15 s to move traffic, about 2 s to delete; traffic was restored to the latest revision",
+ "inventory": "planning/evidence/m3-t-dep-13-inventory-final-20261125.json: 8 of 8 criteria pass on this deploy"
+}
