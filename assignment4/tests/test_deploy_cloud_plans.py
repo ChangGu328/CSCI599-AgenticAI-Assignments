@@ -198,6 +198,7 @@ class NamingTests(unittest.TestCase):
             names.REPOSITORY,
             *names.SERVICES,
             *names.JOBS,
+            *names.TRANSIENT_JOBS,
             *names.SERVICE_ACCOUNTS,
             *names.SCHEDULER_JOBS,
             *names.ALL_SECRETS,
@@ -343,6 +344,11 @@ class BuildBucketTests(unittest.TestCase):
         deletions = [step.argv for step in teardown.build_plan(PROJECT) if isinstance(step, Delete)]
         self.assertIn(commands.delete_bucket(PROJECT, f"{PROJECT}_cloudbuild"), deletions)
         self.assertIn(commands.delete_bucket(PROJECT, "{project-number}-us-central1-cloudbuild-logs"), deletions)
+
+    def test_the_teardown_plan_deletes_a_transient_probe_job_left_behind(self) -> None:
+        deletions = [step.argv for step in teardown.build_plan(PROJECT) if isinstance(step, Delete)]
+        self.assertIn(commands.delete_job(PROJECT, names.PROBE_DESK), deletions)
+        self.assertNotIn(names.PROBE_DESK, [arg for argv in command_argvs(deploy.build_plan(PROJECT)) for arg in argv])
 
     def test_both_dry_runs_name_both_build_buckets(self) -> None:
         for module in (deploy, teardown):

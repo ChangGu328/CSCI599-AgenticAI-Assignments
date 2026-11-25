@@ -108,7 +108,7 @@ def build_plan(project: str) -> list[Step]:
     ]
     steps += [
         Delete(f"Delete the job {job}", commands.delete_job(p, job), present=commands.job_exists(p, job))
-        for job in names.JOBS
+        for job in (*names.JOBS, *names.TRANSIENT_JOBS)
     ]
     steps += [
         Delete(

@@ -482,7 +482,7 @@ def evaluate(
     defined_buckets = set(names.build_buckets(project, number or names.PROJECT_NUMBER_PLACEHOLDER))
     undefined = (
         [f"Cloud Run service {name}" for name in service_names if name not in names.SERVICES]
-        + [f"Cloud Run job {row['name']}" for row in jobs if row["name"] not in names.JOBS]
+        + [f"Cloud Run job {row['name']}" for row in jobs if row["name"] not in (*names.JOBS, *names.TRANSIENT_JOBS)]
         + [f"scheduler job {row['name']}" for row in scheduler if row["name"] not in names.SCHEDULER_JOBS]
         + [f"Cloud SQL instance {row['name']}" for row in sql if row["name"] != names.SQL_INSTANCE]
         + [f"secret {name}" for name in secret_names if name not in names.ALL_SECRETS]

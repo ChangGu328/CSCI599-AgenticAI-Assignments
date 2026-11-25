@@ -36,6 +36,11 @@ MIGRATE = f"{PREFIX}-migrate"
 JOBS = (MIGRATE,)
 IMAGE_OF_JOB: dict[str, str] = {MIGRATE: "migrate"}
 IMAGES = ("desk", "gate", "counterparty", "migrate")
+# The transient one-off job of the live check T-GATE-35 (deploy/cloud/live_grants.py): desk's own
+# image, run once as csci599-a4-desk to attempt desk's boundary probe and deleted right after. The
+# deploy never creates it; the teardown deletes it when a stopped check left it behind.
+PROBE_DESK = f"{PREFIX}-probe-desk"
+TRANSIENT_JOBS = (PROBE_DESK,)
 # The world package that the migration job loads (deploy/migrate.py; the image carries dev and demo).
 WORLD = "dev"
 
