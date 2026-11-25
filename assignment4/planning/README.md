@@ -78,6 +78,7 @@ record's status cell names the later record and the part it changes.
 | [0044](decisions/0044-the-a4-workflow-runs-its-three-test-runs-as-parallel-jobs.md) | The A4 workflow runs its three test runs as parallel jobs | accepted; agent proposal under the owner's approval of a root CI change for M2 |
 | [0051](decisions/0051-coordination-of-m3-with-m2-in-parallel.md) | Coordination of M3 with M2, which run in parallel | accepted; agent decision agreed between the M3 and M2 sessions |
 | [0052](decisions/0052-design-of-the-m3-skeleton-before-m2-merges.md) | Design of the M3 skeleton built before M2 merges | accepted; agent decisions under the owner's instruction to start the M2-independent parts of M3 |
+| [0053](decisions/0053-the-oracle-snapshot-exporter-is-written-in-m3.md) | The oracle snapshot exporter is written in M3 | accepted; the owner's decision, relayed by the M2 session; changes item 2(b) of ADR 0051 |
 
 ## Routine commands
 

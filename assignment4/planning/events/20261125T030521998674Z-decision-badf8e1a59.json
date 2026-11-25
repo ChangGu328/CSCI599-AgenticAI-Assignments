@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0053-the-oracle-snapshot-exporter-is-written-in-m3.md",
+      "sha256": "493f4686e08d97bff3af2331206d7c049b017316c64cc3e10daa162f3b367b4a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "d48330f226c241166e5a2b867fd77c8ae1a81222"
+  },
+  "id": "20261125T030521998674Z-decision-badf8e1a59",
+  "kind": "decision",
+  "previous": [
+    "20261125T030457159103Z-prompt-8f8fba7808"
+  ],
+  "recorded_at_utc": "2026-11-25T03:05:21.998674Z",
+  "schema": "a4-ledger/1",
+  "seal": "d81237de4867bf16da06617a0f68c482d7416011646d48d110557a0c78968725",
+  "summary": "ADR 0053: the oracle snapshot exporter evals/oracles/export.py is written in M3, by the owner's relayed decision; changes item 2(b) of ADR 0051"
+}

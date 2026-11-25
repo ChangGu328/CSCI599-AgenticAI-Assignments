@@ -1,0 +1,24 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-25T030431Z-owner-asks-to-carry-m3-to-acceptance.md",
+      "sha256": "e48b317243ebe27b21ffc6b424ea7885144680603bbb156982c7f4790338abeb"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "d48330f226c241166e5a2b867fd77c8ae1a81222"
+  },
+  "id": "20261125T030445372514Z-prompt-b8b5770308",
+  "kind": "prompt",
+  "previous": [
+    "20261124T210706039907Z-note-ba594a8964",
+    "20261125T010052704326Z-prompt-ef7f823d2b",
+    "20261125T013358340247Z-prompt-5303ddff54"
+  ],
+  "recorded_at_utc": "2026-11-25T03:04:45.372514Z",
+  "schema": "a4-ledger/1",
+  "seal": "2970e4a45efca4f666f4a08edb78e71bba65c3844e14d1d1839cb73cd7bde6b0",
+  "summary": "Owner asks to carry M3 through to its acceptance; cloud and paid steps still wait for the cost report and the owner's go-ahead"
+}
