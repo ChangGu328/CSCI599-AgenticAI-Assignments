@@ -242,6 +242,14 @@ class PanelTest(unittest.TestCase):
         self.assertEqual(m3_checks.label_headings(panel), list(m3_checks.PANEL_LABELS))
         self.assertIn("plan version 1", m3_checks.column_items(panel, "Plan")[0]["text"])
 
+    def test_a_fifth_heading_in_the_panel_is_seen_and_a_caption_is_not(self) -> None:
+        panel = m3_checks.parse_panel(PANEL)
+        self.assertEqual(m3_checks.panel_headings(panel), [*m3_checks.PANEL_LABELS, "Guardrail events"])
+        captioned = PANEL.replace(
+            "<h3>Guardrail events</h3>", '<p class="trace-caption"><strong>Guardrail events</strong></p>'
+        )
+        self.assertEqual(m3_checks.panel_headings(m3_checks.parse_panel(captioned)), list(m3_checks.PANEL_LABELS))
+
     def test_a_renamed_heading_is_seen(self) -> None:
         panel = m3_checks.parse_panel(PANEL.replace("<h3>Revision</h3>", "<h3>Revisions</h3>"))
         self.assertEqual(m3_checks.label_headings(panel)[3], "Revisions")

@@ -1,0 +1,79 @@
+{
+  "artifacts": [
+    "t-eval-06-telemetry.json",
+    "t-eval-06-double-log.json",
+    "t-eval-06-grant-probe.json"
+  ],
+  "case_id": "de0cc618-5521-4d5a-bf45-a35433002e73",
+  "case_wiring": "agent",
+  "check": "T-EVAL-06",
+  "criteria": [
+    {
+      "intake": {
+        "case_id": "de0cc618-5521-4d5a-bf45-a35433002e73",
+        "http_status": 201,
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "name": "the case ran through desk's intake",
+      "pass": true
+    },
+    {
+      "k": 3,
+      "name": "the run made k >= 1 model calls (the double's call counter)",
+      "pass": true
+    },
+    {
+      "k": 3,
+      "name": "the trace holds exactly k model-call records",
+      "pass": true,
+      "records": 3
+    },
+    {
+      "failures": [],
+      "name": "each record has provider, model id, input and output tokens, latency, list-price cost, build id and run id",
+      "pass": true
+    },
+    {
+      "failures": [],
+      "name": "UPDATE and DELETE on the trace tables are refused for every service role",
+      "pass": true,
+      "probed": 40,
+      "roles": [
+        "desk_rw",
+        "gate_rw",
+        "vendor_rw",
+        "eval_ro"
+      ],
+      "tables": [
+        "telemetry.evaluation_runs",
+        "telemetry.guardrail_events",
+        "telemetry.model_calls",
+        "telemetry.tool_calls",
+        "telemetry.trace_events"
+      ]
+    }
+  ],
+  "finished_utc": "2026-11-25T11:11:30Z",
+  "label": "integration run on the local Docker Compose stack with the TEST DOUBLE model provider (deploy/model_double.py); not live model evidence",
+  "model_call_started_records": 3,
+  "pass": true,
+  "pass_condition": "For a run with k model calls, the trace holds exactly k model-call records, each with provider, model id, input and output tokens, latency, list-price cost, build id and run id; UPDATE and DELETE on the trace tables are refused for every service role.",
+  "reader": "model",
+  "run_id": "testdouble-teval06-e063351fce36",
+  "schema": "a4-m3-integration-result/1",
+  "sentinel_sha256": "a4e65f9410c385568e907a84657df1da9c71d1aa09902600e0d1e242c9c3d246",
+  "stack": {
+    "browser": "Google Chrome 158.0.8127.36 (--headless=new, DevTools protocol; deploy/headless.py)",
+    "build_id": "build-7f169be721ba",
+    "commit": "e52c7778ad71eceb6bea0cfe1c00fb5b650d5386",
+    "commit_note": "the working tree equals its commit",
+    "image_ids": {
+      "counterparty": "sha256:17d2bf02df3574dcc78c048b9b40932270967bd7bf33d01a21fccd1c5dc90dce",
+      "desk": "sha256:89444863b7886a800be318f5883e75480cba46ce093da8f560675b76816bb572",
+      "gate": "sha256:3d754a1ada6884d3114b96534388b4aac4727c3c52a4739603d1ae682e988d07"
+    }
+  },
+  "started_utc": "2026-11-25T11:11:29Z",
+  "task_id": "dev-002"
+}

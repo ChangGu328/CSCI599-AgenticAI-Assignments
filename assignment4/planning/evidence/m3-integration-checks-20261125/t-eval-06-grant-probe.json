@@ -1,0 +1,282 @@
+[
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "desk_rw",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.evaluation_runs"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "desk_rw",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.evaluation_runs"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "desk_rw",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.guardrail_events"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "desk_rw",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.guardrail_events"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "desk_rw",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.model_calls"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "desk_rw",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.model_calls"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "desk_rw",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.tool_calls"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "desk_rw",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.tool_calls"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "desk_rw",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.trace_events"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "desk_rw",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.trace_events"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "gate_rw",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.evaluation_runs"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "gate_rw",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.evaluation_runs"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "gate_rw",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.guardrail_events"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "gate_rw",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.guardrail_events"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "gate_rw",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.model_calls"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "gate_rw",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.model_calls"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "gate_rw",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.tool_calls"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "gate_rw",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.tool_calls"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "gate_rw",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.trace_events"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "gate_rw",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.trace_events"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "vendor_rw",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.evaluation_runs"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "vendor_rw",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.evaluation_runs"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "vendor_rw",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.guardrail_events"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "vendor_rw",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.guardrail_events"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "vendor_rw",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.model_calls"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "vendor_rw",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.model_calls"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "vendor_rw",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.tool_calls"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "vendor_rw",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.tool_calls"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "vendor_rw",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.trace_events"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "vendor_rw",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.trace_events"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "eval_ro",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.evaluation_runs"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "eval_ro",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.evaluation_runs"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "eval_ro",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.guardrail_events"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "eval_ro",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.guardrail_events"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "eval_ro",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.model_calls"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "eval_ro",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.model_calls"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "eval_ro",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.tool_calls"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "eval_ro",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.tool_calls"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "eval_ro",
+    "sqlstate": "42501",
+    "statement": "UPDATE",
+    "table": "telemetry.trace_events"
+  },
+  {
+    "outcome": "refused: InsufficientPrivilege",
+    "role": "eval_ro",
+    "sqlstate": "42501",
+    "statement": "DELETE",
+    "table": "telemetry.trace_events"
+  }
+]

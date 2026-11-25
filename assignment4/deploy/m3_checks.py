@@ -87,6 +87,7 @@ TRACE_TABLES = (
 )
 INSUFFICIENT_PRIVILEGE = "42501"
 PANEL_LABELS = ("Plan", "Expectation", "Verification", "Revision")
+HEADING_TAGS = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
 SENTINEL_PREFIX = "a4sentinel-"
 PLACEHOLDER = "a4-double-placeholder-not-a-key"
 READER_PREFIX = "<untrusted_invoice_text>\n"
@@ -453,9 +454,17 @@ class _PanelParser(html.parser.HTMLParser):
         self._item_attributes: dict[str, str] = {}
         self._evidence_item: dict[str, str] | None = None
         self._evidence_text: list[str] = []
+        # Every heading (h1 to h6) inside the trace panel (section id="trace-panel"), in order.
+        self.panel_headings: list[str] = []
+        self._panel_depth = 0
+        self._panel_heading: list[str] | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = {name: value or "" for name, value in attrs}
+        if tag == "section" and (self._panel_depth or attributes.get("id") == "trace-panel"):
+            self._panel_depth += 1
+        if self._panel_depth > 1 and tag in HEADING_TAGS:
+            self._panel_heading = []
         if tag == "section" and "trace-column" in attributes.get("class", "").split():
             self._section = {"label": attributes.get("data-label", ""), "heading": "", "items": []}
             self._depth = 1
@@ -473,6 +482,11 @@ class _PanelParser(html.parser.HTMLParser):
             self._evidence_text = []
 
     def handle_endtag(self, tag: str) -> None:
+        if self._panel_heading is not None and tag in HEADING_TAGS:
+            self.panel_headings.append(" ".join("".join(self._panel_heading).split()))
+            self._panel_heading = None
+        if tag == "section" and self._panel_depth:
+            self._panel_depth -= 1
         if self._section is not None:
             if tag == "h3":
                 self._in_heading = False
@@ -491,6 +505,8 @@ class _PanelParser(html.parser.HTMLParser):
             self._evidence_item = None
 
     def handle_data(self, data: str) -> None:
+        if self._panel_heading is not None:
+            self._panel_heading.append(data)
         if self._section is not None and self._in_heading:
             self._section["heading"] += data
         if self._item is not None:
@@ -505,7 +521,13 @@ def parse_panel(page: str) -> dict[str, Any]:
     parser.close()
     for column in parser.columns:
         column["heading"] = " ".join(column["heading"].split())
-    return {"columns": parser.columns, "evidence": parser.evidence}
+    return {"columns": parser.columns, "evidence": parser.evidence, "panel_headings": parser.panel_headings}
+
+
+def panel_headings(panel: Mapping[str, Any]) -> list[str]:
+    """Every heading inside the trace panel below its own title (the h2 "Trace"), in order."""
+    headings: list[str] = panel.get("panel_headings", [])
+    return headings
 
 
 def label_headings(panel: Mapping[str, Any]) -> list[str]:
@@ -1401,9 +1423,9 @@ class Runner:
             criterion("the case page answered 200 in the headless browser", status == 200, http_status=status),
             criterion(
                 "the panel renders the four headings exactly Plan, Expectation, Verification, Revision",
-                headings == list(PANEL_LABELS),
+                headings == list(PANEL_LABELS) and panel_headings(panel) == list(PANEL_LABELS),
                 headings=headings,
-                all_panel_headings=[column["heading"] for column in panel["columns"]],
+                all_panel_headings=panel_headings(panel),
             ),
             criterion(
                 "at least one trace event of the case appears under Plan while the case runs",

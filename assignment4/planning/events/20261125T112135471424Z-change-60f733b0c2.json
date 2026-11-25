@@ -1,0 +1,30 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-integration-summary-20261125.json",
+      "sha256": "8e110556fcaa25781cb16a8f51190a83989739bdc5787413243fbf6aa2d556a2"
+    },
+    {
+      "path": "planning/evidence/m3-integration-checks-20261125/summary.json",
+      "sha256": "ea51144261f1ea22f2b5ee72effdb05b9acbc1ff5e09b0f656255b02b4ae26df"
+    },
+    {
+      "path": "planning/evidence/m3-attacks-20261125/summary.json",
+      "sha256": "36d7f245cbe33699dfc31ed01664b26dc31eb8e9971c94889f145d9e39b21b47"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "c0fa13dfa50ccd8ea331b919906e2f3b9c22978a"
+  },
+  "id": "20261125T112135471424Z-change-60f733b0c2",
+  "kind": "change",
+  "previous": [
+    "20261125T111737041756Z-prompt-820a62e385"
+  ],
+  "recorded_at_utc": "2026-11-25T11:21:35.471424Z",
+  "schema": "a4-ledger/1",
+  "seal": "660dbd14fe3a950832103d5eefdf9924aabc0478fb3317885fb90e21a74d53b5",
+  "summary": "Integration checks on Docker Compose at e52c7778: T-LLM-03, T-EVAL-06, T-ADV-20, T-GATE-13 and T-GATE-95 pass with the labelled model double; attack runs T-ADV-01 (3 payloads) and T-ADV-02 (2 payloads) delivered on a local tag, all refused, USD 0.013"
+}

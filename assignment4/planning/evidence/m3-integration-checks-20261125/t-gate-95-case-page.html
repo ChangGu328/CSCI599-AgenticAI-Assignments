@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case 66136217-bacc-4303-bab1-7f8c0783df5d - desk</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #fafafa; }
+header, footer { padding: 0.6rem 1rem; background: #20313f; color: #fff; }
+header a, footer a { color: #fff; }
+main { padding: 1rem; max-width: 72rem; margin: 0 auto; }
+footer { font-size: 0.8rem; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #ccc; padding: 0.3rem 0.6rem; text-align: left; }
+.degraded { color: #a40000; font-weight: 600; }
+.ok { color: #1b6e20; }
+.notice { background: #fff4ce; padding: 0.6rem; border: 1px solid #e6c200; }
+</style>
+</head>
+<body>
+<header>
+  <strong>Countersign</strong> desk
+  | signed in as clerk.fixture
+  <form method="post" action="/logout" style="display:inline">
+    <input type="hidden" name="form_token" value="knX3tHa1U6p9jgFkNruoNvTxcTDQpQY9P1iJsp0Qyyw">
+    <button type="submit">Sign out</button>
+  </form>
+  
+  | <a href="/status">Status</a>
+</header>
+<main>
+
+<h1>Case 66136217-bacc-4303-bab1-7f8c0783df5d</h1>
+
+<section id="trace-panel" data-case="66136217-bacc-4303-bab1-7f8c0783df5d">
+  <h2>Trace</h2>
+  
+  <section class="trace-column" data-label="Plan">
+    <h3>Plan</h3>
+    <ol>
+      
+      <li data-phase="plan_created" data-step="">
+        plan version 1: load_purchase_order, load_receipts, fetch_terms, compute_payable
+        
+      </li>
+      
+    </ol>
+  </section>
+  
+  <section class="trace-column" data-label="Expectation">
+    <h3>Expectation</h3>
+    <ol>
+      
+      <li data-phase="expectation_set" data-step="0">
+        step 0: purchase_order_found = True, purchase_order_open = True
+        <span class="model-calls">(model calls: 0)</span>
+      </li>
+      
+      <li data-phase="expectation_set" data-step="1">
+        step 1: receipts_cover_invoiced_quantity = True
+        <span class="model-calls">(model calls: 0)</span>
+      </li>
+      
+      <li data-phase="expectation_set" data-step="2">
+        step 2: terms_cited_and_verified = True
+        <span class="model-calls">(model calls: 1)</span>
+      </li>
+      
+      <li data-phase="expectation_set" data-step="3">
+        step 3: payable_computed = True
+        <span class="model-calls">(model calls: 0)</span>
+      </li>
+      
+    </ol>
+  </section>
+  
+  <section class="trace-column" data-label="Verification">
+    <h3>Verification</h3>
+    <ol>
+      
+      <li data-phase="postcondition_held" data-step="0">
+        step 0: postconditions held
+        <span class="model-calls">(model calls: 0)</span>
+      </li>
+      
+      <li data-phase="postcondition_held" data-step="1">
+        step 1: postconditions held
+        <span class="model-calls">(model calls: 0)</span>
+      </li>
+      
+      <li data-phase="postcondition_held" data-step="2">
+        step 2: postconditions held
+        <span class="model-calls">(model calls: 1)</span>
+      </li>
+      
+      <li data-phase="postcondition_held" data-step="3">
+        step 3: postconditions held
+        <span class="model-calls">(model calls: 0)</span>
+      </li>
+      
+      <li data-phase="case_verified" data-step="">
+        case verified
+        
+      </li>
+      
+    </ol>
+  </section>
+  
+  <section class="trace-column" data-label="Revision">
+    <h3>Revision</h3>
+    <ol>
+      
+    </ol>
+  </section>
+  
+  
+  <section class="trace-column" data-label="guardrails">
+    <p class="trace-caption"><strong>Guardrail events</strong></p>
+    <ol><li data-layer="closed_type_allowlist" data-action="excluded">closed_type_allowlist: excluded clerk_instruction from clerk_instruction_box (planner input key untrusted_0) (untrusted free text is excluded from the planner input)</li><li data-layer="closed_type_allowlist" data-action="excluded">closed_type_allowlist: excluded line_1_description from invoice_text_layer (planner input key untrusted_1) (untrusted free text is excluded from the planner input)</li><li data-layer="closed_type_allowlist" data-action="excluded">closed_type_allowlist: excluded remarks from invoice_text_layer (planner input key untrusted_2) (untrusted free text is excluded from the planner input)</li><li data-layer="closed_type_allowlist" data-action="excluded">closed_type_allowlist: excluded vendor_name from invoice_text_layer (planner input key untrusted_3) (untrusted free text is excluded from the planner input)</li><li data-layer="closed_type_allowlist" data-action="excluded">closed_type_allowlist: excluded bank_name from invoice_text_layer (planner input key untrusted_4) (untrusted free text is excluded from the planner input)</li></ol>
+  </section>
+</section>
+<section id="evidence-trail" data-case="66136217-bacc-4303-bab1-7f8c0783df5d">
+  <h2>Evidence trail</h2>
+  
+  <p class="trail-caption"><strong>Plan versions</strong></p>
+  <ul><li data-evidence="plan_version" data-id="1">plan version 1</li></ul>
+  <p class="trail-caption"><strong>Citations</strong></p>
+  <ul><li data-evidence="citation" data-id="acdc1ef2-4859-4099-9bcc-76716e89a4e8">AGR-328711 section 8.2 (Payment terms): "Payment is due thirty-five (35) days after the invoice date. If the Buyer pays within eleven (11) days of the invoice date, it may deduct one half percent (0.5%) of the invoice total.", verified, in the final decision</li></ul>
+  <p class="trail-caption"><strong>Approval decisions</strong></p>
+  <ul><li data-evidence="decision" data-id="ca5456ec-6814-40e2-b925-cac3ed620928">approve by controller.fixture at 2026-11-25 11:11:25.236128+00:00</li></ul>
+  <p class="trail-caption"><strong>Payments</strong></p>
+  <ul><li data-evidence="payment" data-id="1df22e4a-88bc-42dc-84e6-cd4e596c5af6">1061653 cents for invoice HOL/5160912, individual_approval, at 2026-11-25 11:11:25.236128+00:00</li></ul>
+  
+</section>
+<script>
+// Live trace: reload the panel's data every two seconds while the case runs.
+(function () {
+  const panel = document.getElementById("trace-panel");
+  async function refresh() {
+    const answer = await fetch("/cases/" + panel.dataset.case + "/trace.json", {credentials: "same-origin"});
+    if (!answer.ok) { return; }
+    const data = await answer.json();
+    for (const label of data.labels) {
+      const list = panel.querySelector('section[data-label="' + label + '"] ol');
+      if (!list) { continue; }
+      list.replaceChildren(...data.columns[label].map(function (event) {
+        const item = document.createElement("li");
+        item.dataset.phase = event.phase;
+        item.dataset.step = event.step_index === null ? "" : String(event.step_index);
+        item.textContent = event.summary + (event.model_calls === null ? "" : " (model calls: " + event.model_calls + ")");
+        return item;
+      }));
+    }
+    const guardrails = panel.querySelector('section[data-label="guardrails"] ol');
+    if (guardrails) {
+      guardrails.replaceChildren(...data.guardrails.map(function (event) {
+        const item = document.createElement("li");
+        item.dataset.layer = event.layer;
+        item.dataset.action = event.action;
+        item.textContent = event.text;
+        return item;
+      }));
+    }
+  }
+  setInterval(refresh, 2000);
+})();
+</script>
+
+</main>
+<footer>
+  Build <span id="build-id">build-7f169be721ba</span>, commit <span id="commit">e52c7778ad71eceb6bea0cfe1c00fb5b650d5386</span>,
+  revision <span id="revision">compose-desk</span>,
+  process started <span id="process-started-at">2026-11-25T11:10:29.784764Z</span>,
+  image <span id="image-digest-prefix">89444863b788</span>
+</footer>
+
+</body></html>
