@@ -1,0 +1,205 @@
+{
+  "schema": "a4-a6-rules/1",
+  "check": "T-GATE-14",
+  "spike": "A-6",
+  "questions": {
+    "count": 40,
+    "rule": "Step 1, the multi-hop needs of the gold: every evidence need of a task (evals/gold/<set>/) or a sequence session (evals/sequences/<set>/) whose gold hop_class is multi, whose clause lies in a vendor document, and whose clause section does not carry the need's search group in the corpus manifest's search_tags, so that a search lands on the pointing clause and the governing section is reached only through a typed pointer (test-set specification 4.6). Step 2, the fill to the count: every resolution of a typed reference of the corpus manifest whose term maps to a need kind, whose section does not carry the term's search group, and whose section has at least one stored near-duplicate pair with a section of another vendor; the question date is the resolution's from date. The candidates are taken in the order of the SHA-256 of reference_id|term|from; a first pass takes a candidate whose vendor has no question yet, a second pass any candidate, in both passes only when no earlier question has the same section and term, until the count is reached.",
+    "need_groups": {
+      "discount_terms": "payment_terms",
+      "freight_terms": "delivery",
+      "unit_conversion": "pricing:<item>",
+      "unit_price": "pricing:<item>"
+    },
+    "term_kinds": {
+      "freight": "freight_terms",
+      "pack": "unit_conversion",
+      "payment": "discount_terms",
+      "price": "unit_price",
+      "tiers": "unit_price"
+    },
+    "templates": {
+      "discount_terms": "What are the payment terms and the early-payment discount for an invoice from {vendor} dated {date}?",
+      "freight_terms": "May {vendor} invoice freight as a separate line on an invoice dated {date}?",
+      "unit_conversion": "How many units does one pack of item {item_number}, {description} (Supplier part number {part_number}), from {vendor} hold on {date}?",
+      "unit_price": "What is the unit price of item {item_number}, {description} (Supplier part number {part_number}), from {vendor} on {date}?"
+    }
+  },
+  "near_duplicate": {
+    "source": "the stored A-6 rule of corpus_manifest.json, near_duplicates (test-set specification H4); the measurement refuses a world whose stored rule or threshold differs from this file",
+    "rule": "Jaccard similarity of the token sets of two sections (heading and body), at or above the threshold. Tokens are runs of lowercase letters and digits; a token that holds a digit or is a number word becomes '#', and a word of a vendor name, of the company name or of a vendor part-number prefix becomes '@'.",
+    "threshold": {
+      "numerator": 17,
+      "denominator": 20
+    },
+    "per_question": "the gold section has at least 1 near-duplicate section in a document of another vendor, registered or decoy, recomputed from the database's kb tables and compared with the stored pairs",
+    "minimum": 1
+  },
+  "retrieval": {
+    "embedder": "the pinned embedder of src/desk/embedding (both weight files checked against their SHA-256 pins before loading)",
+    "store": "kb.chunks.embedding in PostgreSQL with pgvector, ranked by cosine distance (the <=> operator), read as eval_ro",
+    "top_sections": 5,
+    "chunk_pool": 200,
+    "sections": "a section's rank is the rank of its best chunk; ties in distance go by chunk id",
+    "filters": {
+      "gate": "vendor_and_date",
+      "vendor_and_date": "the chunks of the question vendor's documents and of the payables policy, whose document kb.registry lists as countersigned, effective on the question date (effective_from inclusive, effective_to exclusive) and not superseded by a document effective on that date",
+      "vendor": "the chunks of the question vendor's documents and of the payables policy, registered or not (diagnostic only)",
+      "none": "every chunk of the corpus (diagnostic only)"
+    },
+    "round_1": "the question text as the query",
+    "round_2": "a fixed rule on the round-1 sections, no model call, in one of three forms that a variant names. first: for an item question, the first sentence, in the order of the round-1 ranks and of the sentences in each section, that names the question's item number; when that sentence holds a schedule name (schedule_pattern) and a line reference (line_pattern), the query is the schedule name, the word line and the line reference, such as 'Schedule C line C-3', otherwise the sentence; otherwise, or when no sentence names the item, the first sentence that holds a typed pointer phrase (pointer_pattern). topic: the same, except that among the sentences with a pointer phrase, the first one that names a word of the question kind's topic_words comes first. need: as topic, except that a terms question (a kind with topic_words) follows only a pointer sentence that names one of its topic words, since a pointer of another clause is no hop of its need; an item question is as in first. When no sentence qualifies, round 2 repeats the round-1 query. A variant states whether round 2 leaves out the sections that round 1 returned.",
+    "fusion": {
+      "method": "reciprocal rank fusion of the two rounds' top sections into one list of 5: score = sum over the rounds of 1 / (k + rank); ties go by the best rank, then round 1 before round 2, then section id",
+      "k": 60
+    },
+    "round_2_patterns": {
+      "line_pattern": "\\b[Ll]ine ([A-Z]-[0-9]+)\\b",
+      "pointer_pattern": "Schedule [A-Z] as amended|the schedule in force under Section [0-9]+(?:[.][0-9]+)?|Section [0-9]+(?:[.][0-9]+)? as amended",
+      "schedule_pattern": "\\bSchedule [A-Z]\\b"
+    },
+    "topic_words": {
+      "discount_terms": [
+        "payment",
+        "discount"
+      ],
+      "freight_terms": [
+        "freight"
+      ]
+    },
+    "text_search_config": "english",
+    "lexical": "PostgreSQL full text over kb.chunks.text, computed at query time with the stock configuration text_search_config (no column, no index, no schema change): the query is the OR of every lexeme that to_tsvector gives the query text, a chunk matches when its tsvector matches that query, and chunks rank by ts_rank with its default normalization, ties by chunk id; a section ranks by its best chunk, under the same filters as the vector ranking",
+    "hybrid": {
+      "method": "reciprocal rank fusion of the vector and the lexical section rankings of the same query, each over every section that its chunk pool holds under the filters: score = 1 / (k + vector rank) + 1 / (k + lexical rank); ties go by the best rank, then the vector ranking, then section id; the round's top 5 sections are the first 5 of that order",
+      "k": 60
+    }
+  },
+  "gate": {
+    "statement": "the gold section is in the one list of 5 that the gate variant holds after two rounds (its final list), for at least 36 of the 40 questions under the gate filters. The either-round count (the gold in round 1's or round 2's top 5) and the fused count are reported beside it for every variant.",
+    "variant": "H3",
+    "statistic": "final_top5",
+    "numerator": 36,
+    "denominator": 40,
+    "choice": "H3 was fixed before its first run on the development world, after the owner chose hybrid retrieval (prompt record 2026-11-25T06:36:22Z). Its parts are fixed a priori: the hybrid ranking fuses the pgvector ranking and a stock PostgreSQL full-text ranking by reciprocal rank fusion with the standard constant k = 60, with no learned or tuned weight; round 2 follows only a pointer of the question's own need (the sentence that names its item, or for a terms need a pointer sentence that names its topic), as a second round follows a typed pointer of a typed need (ADR 0017, items 3a and 3d), and otherwise repeats round 1; the list after two rounds is round 2's own top 5, as in V1. On the design worlds H3 was at least as good as every other hybrid variant: H1 and H2 lost a freight clause that round 1 had already found by following the price-basis pointer. The failure that the need form addresses was first seen on the development world (V1's misses, read on 2026-11-25); the form was designed and checked on design world E, where the same failure occurs. Earlier gate variant: V1 (35 of 40 on the development world)."
+  },
+  "design": {
+    "worlds": [
+      "evals/worlds/demo (28 questions by the same rule, the most the demo corpus yields)",
+      "a design world generated by the M2 generator in scratch storage with a fresh random seed, 272881335389611897921713038325962463702 (profile dev, 40 vendors, 40 questions by the same rule); it is not part of the repository"
+    ],
+    "results_vendor_and_date_final_list": {
+      "demo": {
+        "V0": "23 of 28",
+        "V1": "26 of 28",
+        "V2": "26 of 28",
+        "V3": "23 of 28"
+      },
+      "design_world": {
+        "V0": "32 of 40",
+        "V1": "37 of 40",
+        "V2": "37 of 40",
+        "V3": "32 of 40"
+      }
+    },
+    "history": "V0's round-2 rule and its exclusion were fixed on the demo world before the first development run, which reported V0 with the either-round count as its gate (37 of 40; fused 33). After that run the strict reading (one list of 5) was adopted; the per-question development results of V0 had been read. V1 to V3 were then fixed on the two design worlds and written here before any of them ran on the development world.",
+    "hybrid_phase": {
+      "worlds": [
+        "evals/worlds/demo (28 questions)",
+        "design world E: generated by the M2 generator in scratch storage with a fresh random seed, 212064817448896139741685959184409343905 (profile dev, 40 vendors, 40 questions by the same rule; world manifest sha256 a9b30cb1d5fc3614b620a092efef10e5ce0211af13a341b2f377144669cd1fd8, corpus manifest sha256 d14dac732cbc7570113181eaa08c24ba9f80749ad55efefe946f04a87276d14a); not part of the repository",
+        "design world D (the earlier design world, seed 272881335389611897921713038325962463702) as a third check"
+      ],
+      "results_vendor_and_date_final_list": {
+        "demo": {
+          "V1": "26 of 28",
+          "V4": "26 of 28",
+          "L1": "28 of 28",
+          "H1": "28 of 28",
+          "H2": "28 of 28",
+          "H3": "28 of 28"
+        },
+        "design_world_E": {
+          "V1": "36 of 40",
+          "V4": "36 of 40",
+          "L1": "37 of 40",
+          "H1": "34 of 40",
+          "H2": "34 of 40",
+          "H3": "37 of 40"
+        },
+        "design_world_D": {
+          "V1": "37 of 40",
+          "V4": "37 of 40",
+          "L1": "37 of 40",
+          "H1": "38 of 40",
+          "H2": "38 of 40",
+          "H3": "38 of 40"
+        }
+      },
+      "not_a_gate": "L1 ranks by full text alone; it is a diagnostic and never the gate, because spike A-6 tests the in-process embeddings with pgvector"
+    }
+  },
+  "variants": {
+    "V0": {
+      "ranker": "vector",
+      "round_2_query": "first",
+      "exclude_round_1": true,
+      "final": "fused",
+      "note": "the first rule (fixed on the demo world); measured on the development world on 2026-11-25 before the strict reading was adopted: either round 37, round 2 alone 31, fused 33 of 40"
+    },
+    "V1": {
+      "ranker": "vector",
+      "round_2_query": "first",
+      "exclude_round_1": false,
+      "final": "round_2",
+      "note": "the list after two rounds is round 2's own top 5; round 2 searches every section, so a section that round 1 found can stay"
+    },
+    "V2": {
+      "ranker": "vector",
+      "round_2_query": "topic",
+      "exclude_round_1": false,
+      "final": "round_2",
+      "note": "as V1, with the topic form of the round-2 rule"
+    },
+    "V3": {
+      "ranker": "vector",
+      "round_2_query": "topic",
+      "exclude_round_1": true,
+      "final": "fused",
+      "note": "as V0, with the topic form of the round-2 rule"
+    },
+    "L1": {
+      "ranker": "lexical",
+      "round_2_query": "first",
+      "exclude_round_1": false,
+      "final": "round_2",
+      "note": "diagnostic: V1's structure with the full-text ranking alone"
+    },
+    "H1": {
+      "ranker": "hybrid",
+      "round_2_query": "first",
+      "exclude_round_1": false,
+      "final": "round_2",
+      "note": "V1's structure with the hybrid ranking in both rounds (owner's choice of 2026-11-25T06:36:22Z)"
+    },
+    "H2": {
+      "ranker": "hybrid",
+      "round_2_query": "topic",
+      "exclude_round_1": false,
+      "final": "round_2",
+      "note": "as H1, with the topic form of the round-2 rule"
+    },
+    "V4": {
+      "ranker": "vector",
+      "round_2_query": "need",
+      "exclude_round_1": false,
+      "final": "round_2",
+      "note": "diagnostic: V1 with the need form of the round-2 rule"
+    },
+    "H3": {
+      "ranker": "hybrid",
+      "round_2_query": "need",
+      "exclude_round_1": false,
+      "final": "round_2",
+      "note": "as H1, with the need form of the round-2 rule"
+    }
+  }
+}

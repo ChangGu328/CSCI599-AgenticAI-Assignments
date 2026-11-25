@@ -11,6 +11,7 @@ Checks: T-DEP-13
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import re
@@ -21,12 +22,14 @@ import sys
 import tempfile
 import unittest
 from collections.abc import Mapping, Sequence
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
+from unittest import mock
 
 ASSIGNMENT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ASSIGNMENT_ROOT))
 
+from deploy import build_context  # noqa: E402
 from deploy.cloud import commands, deploy, leftovers, names, records, render, teardown  # noqa: E402
 from deploy.cloud.runner import Outcome  # noqa: E402
 from deploy.cloud.steps import (  # noqa: E402
@@ -46,6 +49,15 @@ NUMBER = "123456789012"
 DIGEST = "sha256:" + "ab" * 32
 HASH = "0" * 64
 DEPLOY_ROOT = ASSIGNMENT_ROOT / "deploy"
+# Synthetic stand-ins for the pinned embedding weights that the desk image carries (plan Section 8).
+FAKE_WEIGHTS = {"model.onnx": b"synthetic model\n", "tokenizer.json": b"{}\n"}
+FAKE_WEIGHTS_SOURCE = build_context.WeightsSource(
+    cache=PurePosixPath("build/embedding-weights/test"),
+    name="test-model",
+    repository="synthetic/test-model",
+    revision="0" * 40,
+    files=tuple((name, hashlib.sha256(data).hexdigest(), len(data)) for name, data in FAKE_WEIGHTS.items()),
+)
 
 
 def url_of(service: str) -> str:
@@ -142,6 +154,9 @@ def fake_tree(root: Path) -> None:
         (root / "evals" / "worlds" / world / "tables").mkdir(parents=True)
         (root / "evals" / "worlds" / world / "manifest.json").write_text("{}\n", encoding="ascii")
         (root / "evals" / "worlds" / world / "tables" / "erp.vendors.jsonl").write_text("{}\n", encoding="ascii")
+    (root / FAKE_WEIGHTS_SOURCE.cache).mkdir(parents=True)
+    for name, data in FAKE_WEIGHTS.items():
+        (root / FAKE_WEIGHTS_SOURCE.cache / name).write_bytes(data)
 
 
 def command_argvs(steps: Sequence[object]) -> list[tuple[str, ...]]:
@@ -388,6 +403,9 @@ class LiveDeployTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name) / "assignment"
         fake_tree(self.root)
+        weights = mock.patch.object(build_context, "pinned_weights", return_value=FAKE_WEIGHTS_SOURCE)
+        weights.start()
+        self.addCleanup(weights.stop)
 
     def run_deploy(self, runner: FakeRunner, *, model_keys: bool = True) -> tuple[int, Context]:
         self.http = FakeHttp()

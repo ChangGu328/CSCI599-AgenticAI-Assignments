@@ -6,6 +6,13 @@ repository check, outside the type checker's paths):
     Dockerfile, launch.sh      from deploy/
     requirements.txt           `uv export --frozen --offline --no-dev --no-emit-project` from uv.lock,
                                every package pinned with its hashes
+    models/                    manifest.json, which lists the weight files the image carries, and
+                               for desk alone the pinned embedding weights under models/<name>/
+                               (plan Section 8): the files of src/desk/embedding/pins.py, copied from
+                               the build cache that deploy/fetch_weights.py fills, each only after its
+                               size and SHA-256 match the pin; the staging of desk stops without them.
+                               Every other image's manifest lists no file, so that the one
+                               Dockerfile's COPY of models/ has a source in every context
     src/                       the packages of the image, and nothing else:
       desk, gate               src/servicekit and src/<service>
       counterparty             src/counterparty alone: it shares no code with desk, gate or
@@ -73,12 +80,43 @@ NOT_DIGESTED = frozenset({CLOUDBUILD, GCLOUDIGNORE})
 # command line, so no staged file holds the project id.
 DOCKER_BUILDER = "gcr.io/cloud-builders/docker"
 IGNORED = shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo", ".mypy_cache", ".ruff_cache")
+# The embedding weights (plan Section 8): only the desk image carries them, under models/<name>/.
+MODELS_DIR = "models"
+MODELS_MANIFEST = "manifest.json"
+WEIGHTS_IMAGES = frozenset({"desk"})
 
 Exporter = Callable[[tuple[str, ...]], None]
 
 
 class StagingError(RuntimeError):
     """A build context could not be staged; the message says which file or command failed."""
+
+
+@dataclass(frozen=True)
+class WeightsSource:
+    """Where the staging finds the pinned weight files and what each must be."""
+
+    cache: PurePosixPath  # relative to the assignment directory
+    name: str  # the directory under models/ in the image
+    repository: str
+    revision: str
+    files: tuple[tuple[str, str, int], ...]  # (file name, sha256, size)
+
+
+def pinned_weights() -> WeightsSource:
+    """The pins of src/desk/embedding/pins.py (standard library only) as a WeightsSource."""
+    src = str(ASSIGNMENT_DIR / "src")
+    if src not in sys.path:
+        sys.path.insert(0, src)
+    from desk.embedding import pins
+
+    return WeightsSource(
+        cache=pins.CACHE_DIR,
+        name=pins.WEIGHTS_NAME,
+        repository=pins.REPOSITORY,
+        revision=pins.REVISION,
+        files=tuple((pinned.name, pinned.sha256, pinned.size) for pinned in pins.FILES),
+    )
 
 
 @dataclass(frozen=True)
@@ -228,6 +266,34 @@ def _helper_package(root: Path, service: str, src: Path) -> None:
         _world_package(root, world, target / "worlds" / world)
 
 
+def _stage_models(root: Path, service: str, target: Path, weights: WeightsSource) -> None:
+    """models/ of one context: its manifest, and for desk the pinned weight files after their check."""
+    models = target / MODELS_DIR
+    models.mkdir()
+    listed: list[dict[str, object]] = []
+    if service in WEIGHTS_IMAGES:
+        (models / weights.name).mkdir()
+        for name, sha256, size in weights.files:
+            source = root / weights.cache / name
+            if not source.is_file():
+                raise StagingError(
+                    f"{weights.cache.as_posix()}/{name} is missing: run python3 -m deploy.fetch_weights first"
+                )
+            data = source.read_bytes()
+            if len(data) != size or hashlib.sha256(data).hexdigest() != sha256:
+                raise StagingError(f"{weights.cache.as_posix()}/{name} differs from its pin; delete it and fetch again")
+            staged = models / weights.name / name
+            staged.write_bytes(data)
+            # Readable by the image's non-root user whatever the cache's mode.
+            staged.chmod(0o644)
+            listed.append({"path": f"{weights.name}/{name}", "sha256": sha256, "size": size})
+    manifest: dict[str, object] = {"schema": "a4-image-models/1", "image": service, "files": listed}
+    if listed:
+        manifest["repository"] = weights.repository
+        manifest["revision"] = weights.revision
+    (models / MODELS_MANIFEST).write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="ascii")
+
+
 def cloudbuild_config(service: str, build_id: str) -> dict[str, object]:
     """The Cloud Build steps of one image; `gcloud builds submit` passes _IMAGE on its command line."""
     return {
@@ -275,11 +341,14 @@ def stage_images(
     build_root: PurePosixPath = BUILD_ROOT,
     *,
     test_wiring: bool = False,
+    weights: WeightsSource | None = None,
 ) -> StagedSet:
     """Stages one context per service under root/build_root and returns their build identifier.
 
     With test_wiring, the desk context also holds the M2 layout extractor (TEST_WIRING_FILES) under
-    src/evals, for the layout reader of the Compose stack's test wiring."""
+    src/evals, for the layout reader of the Compose stack's test wiring. weights defaults to the pins
+    of src/desk/embedding/pins.py."""
+    weights = weights or pinned_weights()
     unknown = [service for service in services if service not in IMAGES]
     if unknown or not services:
         raise StagingError(f"images must be chosen from {', '.join(IMAGES)}; got {', '.join(services) or 'none'}")
@@ -304,6 +373,7 @@ def stage_images(
         shutil.copy2(root / "deploy" / "launch.sh", target / "launch.sh")
         (target / "launch.sh").chmod(0o755)
         shutil.copy2(root / requirements, target / REQUIREMENTS)
+        _stage_models(root, service, target, weights)
         if service in SERVICE_PACKAGES:
             for package in SERVICE_PACKAGES[service]:
                 _copy_package(root / package, target / package, package)

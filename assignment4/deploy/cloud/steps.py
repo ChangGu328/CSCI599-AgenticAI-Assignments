@@ -338,8 +338,10 @@ class StageImages:
     def show(self, ctx: Context) -> None:
         ctx.say(f"# {self.title}")
         for image in self.images:
+            # models/ holds the pinned embedding weights in the desk image and only a manifest elsewhere.
             ctx.say(
-                f"#   refills {(self.build_root / image).as_posix()} (Dockerfile, launch.sh, requirements.txt, src)"
+                f"#   refills {(self.build_root / image).as_posix()} "
+                "(Dockerfile, launch.sh, requirements.txt, models, src)"
             )
         ctx.say("#   its build identifier becomes {build-id}; the requirements come from:")
         ctx.say(shown(build_context.export_command(self.build_root / build_context.REQUIREMENTS)))

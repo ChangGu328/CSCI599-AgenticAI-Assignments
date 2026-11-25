@@ -8,6 +8,7 @@ Checks: T-DEP-13
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -56,6 +57,7 @@ class DockerfileTests(unittest.TestCase):
             copies,
             [
                 "COPY requirements.txt ./requirements.txt",
+                "COPY models ./models",
                 "COPY launch.sh /usr/local/bin/a4-launch",
                 "COPY src ./src",
             ],
@@ -120,6 +122,19 @@ class FakeTree:
         self.write("src/gate/__init__.py", '"""Gate."""\n')
         self.write("src/other/__init__.py", '"""Not part of any image."""\n')
         self.write("notes-kept-out-of-images.txt", "local notes\n")
+        # Synthetic stand-ins for the pinned embedding weights, with their own digests as the pins.
+        weights = {"model.onnx": "synthetic model\n", "tokenizer.json": "{}\n"}
+        for name, text in weights.items():
+            self.write(f"build/embedding-weights/test/{name}", text)
+        self.weights = build_context.WeightsSource(
+            cache=PurePosixPath("build/embedding-weights/test"),
+            name="test-model",
+            repository="synthetic/test-model",
+            revision="0" * 40,
+            files=tuple(
+                (name, hashlib.sha256(text.encode("ascii")).hexdigest(), len(text)) for name, text in weights.items()
+            ),
+        )
         self.exports: list[tuple[str, ...]] = []
 
     def write(self, relative: str, text: str) -> None:
@@ -141,7 +156,7 @@ class StagingTests(unittest.TestCase):
         self.addCleanup(self.tree.close)
 
     def stage(self, *images: str) -> build_context.StagedSet:
-        return stage_images(self.tree.root, images, self.tree.exporter)
+        return stage_images(self.tree.root, images, self.tree.exporter, weights=self.tree.weights)
 
     def test_a_service_context_holds_exactly_what_the_dockerfile_copies(self) -> None:
         staged = self.stage("desk")
@@ -152,6 +167,9 @@ class StagingTests(unittest.TestCase):
             (
                 "Dockerfile",
                 "launch.sh",
+                "models/manifest.json",
+                "models/test-model/model.onnx",
+                "models/test-model/tokenizer.json",
                 "requirements.txt",
                 "src/desk/__init__.py",
                 "src/desk/__main__.py",

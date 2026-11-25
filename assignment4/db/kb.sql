@@ -20,8 +20,13 @@
 -- to, so that an amendment can restate it in full (test-set specification
 -- 3.1, 6.7 and 6.12).
 --
--- Embeddings are not generator output: kb.chunks.embedding stays NULL until
--- the pinned embedder fills it, and the dimension CHECK arrives with it (M5).
+-- Embeddings are not generator output: kb.chunks.embedding stays NULL in a
+-- world package, and the column has no dimension (ADR 0042, item 9). The
+-- pinned embedder (src/desk/embedding, spike A-6) fills it after the world
+-- load, as migrator (python3 -m db.embed), and the CHECK on kb.chunks below
+-- holds every vector to that embedder's dimension, 384
+-- (desk.embedding.pins.DIMENSION; tests/test_desk_embedding.py keeps the two
+-- equal).
 
 CREATE SCHEMA kb;
 
@@ -70,6 +75,7 @@ CREATE TABLE kb.chunks (
     embedding_model text,
     CHECK (char_end > char_start),
     CHECK ((embedding IS NULL) = (embedding_model IS NULL)),
+    CHECK (embedding IS NULL OR vector_dims(embedding) = 384),
     UNIQUE (section_id, ordinal)
 );
 -- @grant desk_rw: SELECT

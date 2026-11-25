@@ -3,6 +3,8 @@
 - `Dockerfile` and `launch.sh`: one image definition for desk, gate, counterparty, the migration
   job and the Compose tick driver, chosen by the build argument SERVICE.
 - `build_context`: stages the build context of each image with exactly the files it needs.
+- `fetch_weights`: fetches the pinned embedding weights once into the build cache, by SHA-256,
+  for the desk image (plan Section 8).
 - `compose/compose.yaml`, `compose_prepare`, `local_secrets`: the local Docker Compose stack.
 - `cloud/`: the Cloud Run, Cloud SQL, Secret Manager and Cloud Scheduler deploy and teardown,
   dry run by default.
