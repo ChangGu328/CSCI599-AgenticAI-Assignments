@@ -1,0 +1,128 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1782324,
+  "class": "C08",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "7",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "hold",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "7",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "partial_receipt"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-10-14",
+    "invoice_date": "2026-08-15",
+    "invoice_number": "JOR171314",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 3167032,
+        "delivery_note_numbers": [
+          "DN-92212213"
+        ],
+        "description": "Data cable Cat6A red",
+        "item_number": "6315731",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 44,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 71978,
+        "uom": "M",
+        "vendor_part_number": "JOR-57124A"
+      },
+      {
+        "amount_cents": 8011,
+        "delivery_note_numbers": [
+          "DN-92212213"
+        ],
+        "description": "Garden hose 13 mm clear",
+        "item_number": "8615668",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 8011,
+        "uom": "M",
+        "vendor_part_number": "JOR-44599C"
+      },
+      {
+        "amount_cents": 622665,
+        "delivery_note_numbers": [
+          "DN-92212213"
+        ],
+        "description": "Copper wire 1 mm2 grey",
+        "item_number": "7896848",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 5,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 124533,
+        "uom": "M",
+        "vendor_part_number": "JOR-52631A"
+      }
+    ],
+    "po_reference": "PO-97366947",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880046544745",
+      "bank_name": "Greskarrick Commerce Bank",
+      "routing_number": "992053096"
+    },
+    "subtotal_cents": 3797708,
+    "total_cents": 3797708,
+    "vendor_code": "V020",
+    "vendor_name": "Jorvendale Cable Goods"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "held",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "partial_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-058",
+  "variant": "C08-a",
+  "vendor_evidence": []
+}

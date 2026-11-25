@@ -1,0 +1,170 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 772164,
+  "class": "C04",
+  "clauses": [
+    {
+      "document_id": "2b696e44-3f3e-522f-bfda-0eb31e686b5f",
+      "section_number": "4.3",
+      "version_hash": "685abc3faddb2bef63a572cf749cb24878d87b82443093f9f871b08d15d630d7"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "2b696e44-3f3e-522f-bfda-0eb31e686b5f",
+        "section_number": "4.3",
+        "version_hash": "685abc3faddb2bef63a572cf749cb24878d87b82443093f9f871b08d15d630d7"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-06-25",
+        "item_number": "5460581"
+      }
+    }
+  ],
+  "exceptions": [
+    "volume_tier"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-306100",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-07-25",
+    "invoice_date": "2026-06-25",
+    "invoice_number": "INV-2055565",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 187467,
+        "delivery_note_numbers": [
+          "DN-11556603"
+        ],
+        "description": "Heat shrink tubing 9.5 mm green",
+        "item_number": "1837644",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 21,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 8927,
+        "uom": "EA",
+        "vendor_part_number": "FYR-99011"
+      },
+      {
+        "amount_cents": 108780,
+        "delivery_note_numbers": [
+          "DN-11556603"
+        ],
+        "description": "Circuit breaker 40 A black",
+        "item_number": "1546743",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 518,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 210,
+        "uom": "EA",
+        "vendor_part_number": "FYR-45251C"
+      },
+      {
+        "amount_cents": 440825,
+        "delivery_note_numbers": [
+          "DN-11556603"
+        ],
+        "description": "Wire ferrule 0.5 mm2 yellow",
+        "item_number": "5460581",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 175,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2519,
+        "uom": "EA",
+        "vendor_part_number": "FYR-72999A"
+      },
+      {
+        "amount_cents": 708,
+        "delivery_note_numbers": [
+          "DN-11556603"
+        ],
+        "description": "Corrugated sheet 1200 x 800 mm recycled",
+        "item_number": "9047252",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 236,
+        "uom": "EA",
+        "vendor_part_number": "FYR-72639C"
+      },
+      {
+        "amount_cents": 34384,
+        "delivery_note_numbers": [
+          "DN-11556603"
+        ],
+        "description": "Cable tie 200 mm grey",
+        "item_number": "7224003",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 16,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2149,
+        "uom": "EA",
+        "vendor_part_number": "FYR-51810"
+      }
+    ],
+    "po_reference": "PO-74828014",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880080745512",
+      "bank_name": "Jorveford Savings Bank",
+      "routing_number": "991600236"
+    },
+    "subtotal_cents": 772164,
+    "total_cents": 772164,
+    "vendor_code": "V016",
+    "vendor_name": "Fyrarrick Electrical Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880080745512",
+        "amount_cents": 692714,
+        "invoice_number": "INV-2055565",
+        "vendor_code": "V016"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 692714,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "volume_tier",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-113",
+  "variant": "C04-a",
+  "vendor_evidence": []
+}

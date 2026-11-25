@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-24T213526Z-owner-asks-to-push-m2-acceptance-and-skip-extra-verification.md",
+      "sha256": "3750519042b6553aca27ac284976c3996d3b273005fee960344cf73e9a2eff96"
+    }
+  ],
+  "git": {
+    "branch": "a4/m2-world-and-oracles",
+    "dirty": true,
+    "revision": "54e64858cc4fb371dc8ffc4b5ef1bb541972b0ac"
+  },
+  "id": "20261124T213526919721Z-prompt-3b5a8df267",
+  "kind": "prompt",
+  "previous": [
+    "20261121T015150491780Z-note-cdf1690737",
+    "20261121T031415271508Z-change-e391844487"
+  ],
+  "recorded_at_utc": "2026-11-24T21:35:26.919721Z",
+  "schema": "a4-ledger/1",
+  "seal": "8f561116a0dc147b107415325cbab7ad766e1e1bf164c1604fe8dac37bd64ec0",
+  "summary": "Owner asks to push M2 acceptance forward and skip redundant verification"
+}

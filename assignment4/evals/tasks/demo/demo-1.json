@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "",
+  "cover_note": "",
+  "invoice_file": {
+    "path": "evals/worlds/demo/invoices/demo-1.pdf",
+    "sha256": "98c46654924a21a7450d44f90f174080eb8e95a09ac4ae603a3c29369c226a8a"
+  },
+  "schema": "a4-task/1",
+  "set": "demo",
+  "task_id": "demo-1",
+  "upload": {
+    "case_date": "2026-01-03",
+    "invoice_received_date": "2025-12-31",
+    "scheduled_payment_run_date": "2026-01-08"
+  },
+  "world_id": "demo"
+}

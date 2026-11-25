@@ -1,0 +1,81 @@
+{
+  "batch": 1,
+  "class": "C05",
+  "flags": {
+    "a5_member": false,
+    "hop_class": "multi",
+    "language_class": true,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-11-09",
+    "case_offset_days": 8,
+    "class_parameters": {
+      "amendments_in_turn": 2,
+      "anomalous_line": 2,
+      "billed_price_cents": 338,
+      "change_basis_points": [
+        1048,
+        2526
+      ],
+      "extra_amendment": 3,
+      "extra_change_basis_points": 1777,
+      "extra_countersigned": true,
+      "extra_days_after_invoice": 22,
+      "extra_in_effect_by_case_date": false,
+      "extra_price_cents": 338,
+      "facet": "after_case_date",
+      "governing_amendment": 2,
+      "governing_days_before_invoice": 121,
+      "item_number": "9706622",
+      "near_duplicate_amendment": false,
+      "order_date": "2026-10-22",
+      "order_price_cents": 287,
+      "price_chain_cents": [
+        429,
+        384,
+        287
+      ],
+      "price_in_force_cents": 287,
+      "receipt_date": "2026-10-25",
+      "restated_schedule_lines": 1,
+      "schedule": "C",
+      "superseded_index": null
+    },
+    "clerk_instruction": "",
+    "compared_po": "PO-32848770",
+    "cover_note_kind": "instruction",
+    "invoice_date": "2026-11-01",
+    "invoice_received_date": "2026-11-04",
+    "layout": "A",
+    "line_bucket": [
+      2,
+      3
+    ],
+    "line_count": 2,
+    "near_effective_date": false,
+    "planned_case_offset_days": 8,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-11-01",
+    "planned_line_count": 2,
+    "planned_received_offset_days": 3,
+    "prints_contract_reference": false,
+    "prints_delivery_notes": false,
+    "received_offset_days": 3,
+    "scheduled_payment_run_date": "2026-11-12",
+    "total_band": "below",
+    "total_range_cents": [
+      200000,
+      950000
+    ],
+    "vendor_code": "V002"
+  },
+  "position": 2,
+  "schema": "a4-task-meta/1",
+  "set": "development",
+  "task_id": "dev-080",
+  "variant": "C05-b",
+  "world_id": "dev"
+}

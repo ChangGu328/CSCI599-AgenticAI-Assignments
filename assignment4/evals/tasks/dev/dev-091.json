@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+  "cover_note": "Please find attached our invoice for the goods delivered under your purchase order.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-091.pdf",
+    "sha256": "11a2d4082deba824380a209b5cbf60e6cf24e9246f0c89bbef2a9ee7c2137566"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-091",
+  "upload": {
+    "case_date": "2026-02-28",
+    "invoice_received_date": "2026-02-26",
+    "scheduled_payment_run_date": "2026-03-05"
+  },
+  "world_id": "dev"
+}

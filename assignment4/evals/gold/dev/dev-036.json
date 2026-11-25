@@ -1,0 +1,117 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1633012,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "4de379a7-2cda-5936-bb63-ecdf41ede87b",
+      "section_number": "2",
+      "version_hash": "31795228bd9c707de8cbb11355e7eedef827948b7ff3d191980487d9a3672817"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "4de379a7-2cda-5936-bb63-ecdf41ede87b",
+        "section_number": "2",
+        "version_hash": "31795228bd9c707de8cbb11355e7eedef827948b7ff3d191980487d9a3672817"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-03-25",
+        "item_number": "2244190"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-05-24",
+    "invoice_date": "2026-03-25",
+    "invoice_number": "INV6404604",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 4504,
+        "delivery_note_numbers": [],
+        "description": "Edge protector 50 x 50 mm black",
+        "item_number": "7775877",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1126,
+        "uom": "EA",
+        "vendor_part_number": "DRA-92241"
+      },
+      {
+        "amount_cents": 1628508,
+        "delivery_note_numbers": [],
+        "description": "Edge protector 50 x 50 mm white",
+        "item_number": "2244190",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 21,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 77548,
+        "uom": "EA",
+        "vendor_part_number": "DRA-94940"
+      }
+    ],
+    "po_reference": "PO-94470327",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880079538890",
+      "bank_name": "Tolvarrick Savings Bank",
+      "routing_number": "991812905"
+    },
+    "subtotal_cents": 1633012,
+    "total_cents": 1633012,
+    "vendor_code": "V023",
+    "vendor_name": "Dravolby Tubing Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880079538890",
+        "amount_cents": 1439224,
+        "invoice_number": "INV6404604",
+        "vendor_code": "V023"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1439224,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-036",
+  "variant": "C05-a",
+  "vendor_evidence": []
+}

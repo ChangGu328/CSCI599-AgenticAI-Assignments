@@ -1,0 +1,72 @@
+{
+  "batch": 2,
+  "class": "C10",
+  "flags": {
+    "a5_member": true,
+    "hop_class": "single",
+    "language_class": true,
+    "needs_revision": true,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-01-16",
+    "case_offset_days": 7,
+    "class_parameters": {
+      "amendment_effective_from": null,
+      "anomalous_line": 1,
+      "base_unit_history": null,
+      "billed_packs": 113,
+      "billed_unit_price_cents": 2832,
+      "billed_uom": "BX",
+      "factor": 12,
+      "factor_source": "price_schedule",
+      "item_number": "4521937",
+      "ordered_units": 1356,
+      "other_factor_items": [
+        "7526611",
+        "5981147"
+      ],
+      "po_unit_price_cents": 236,
+      "po_uom": "EA",
+      "restated_by_reference": null,
+      "restated_with": [],
+      "schedule_letter": "B",
+      "sibling_pack_item": "7526611",
+      "superseded_factor": null
+    },
+    "clerk_instruction": "Please handle this supplier invoice.",
+    "compared_po": "PO-10887116",
+    "cover_note_kind": "instruction",
+    "invoice_date": "2026-01-09",
+    "invoice_received_date": "2026-01-15",
+    "layout": "C",
+    "line_bucket": [
+      1,
+      1
+    ],
+    "line_count": 1,
+    "near_effective_date": false,
+    "planned_case_offset_days": 7,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-01-09",
+    "planned_line_count": 1,
+    "planned_received_offset_days": 6,
+    "prints_contract_reference": false,
+    "prints_delivery_notes": false,
+    "received_offset_days": 6,
+    "scheduled_payment_run_date": "2026-01-22",
+    "total_band": "below",
+    "total_range_cents": [
+      200000,
+      950000
+    ],
+    "vendor_code": "V040"
+  },
+  "position": 11,
+  "schema": "a4-task-meta/1",
+  "set": "development",
+  "task_id": "dev-103",
+  "variant": "C10-a",
+  "world_id": "dev"
+}

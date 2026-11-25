@@ -1,0 +1,105 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1467750,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "68676bf8-8bc2-54c0-a4c1-21181b6b50bd",
+      "section_number": "2",
+      "version_hash": "2e7ef699cac6a0ca3e62930b32169d3341f1670a91e07e1509d2438ad5411528"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "68676bf8-8bc2-54c0-a4c1-21181b6b50bd",
+        "section_number": "2",
+        "version_hash": "2e7ef699cac6a0ca3e62930b32169d3341f1670a91e07e1509d2438ad5411528"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2025-12-29",
+        "item_number": "7464788"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": "AGR-862092",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-01-28",
+    "invoice_date": "2025-12-29",
+    "invoice_number": "VAR-552438",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 1467750,
+        "delivery_note_numbers": [
+          "DN-22402923"
+        ],
+        "description": "Pipe nipple 1/2 in brass",
+        "item_number": "7464788",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1957,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 750,
+        "uom": "EA",
+        "vendor_part_number": "VAR-59345"
+      }
+    ],
+    "po_reference": "PO-55170824",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880049576640",
+      "bank_name": "Greskarrick Commerce Bank",
+      "routing_number": "992053096"
+    },
+    "subtotal_cents": 1467750,
+    "total_cents": 1467750,
+    "vendor_code": "V039",
+    "vendor_name": "Varrerith Abrasives"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880049576640",
+        "amount_cents": 1029382,
+        "invoice_number": "VAR-552438",
+        "vendor_code": "V039"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1029382,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-114",
+  "variant": "C05-a",
+  "vendor_evidence": []
+}

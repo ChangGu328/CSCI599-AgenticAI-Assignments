@@ -1,0 +1,103 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 1094676,
+  "class": "C07",
+  "clauses": [
+    {
+      "document_id": "bad72855-c62f-5ee1-96e1-cf5aac3a4fb1",
+      "section_number": "8.2",
+      "version_hash": "8cf810a56cec7d17dec4d815cb2d8becf58f570fa8da75041fa0415b1fa2df50"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "bad72855-c62f-5ee1-96e1-cf5aac3a4fb1",
+        "section_number": "8.2",
+        "version_hash": "8cf810a56cec7d17dec4d815cb2d8becf58f570fa8da75041fa0415b1fa2df50"
+      },
+      "kind": "discount_terms",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-10-31"
+      }
+    }
+  ],
+  "exceptions": [
+    "early_payment_discount"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-898116",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-12-15",
+    "invoice_date": "2026-10-31",
+    "invoice_number": "INV/4098922",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 1094676,
+        "delivery_note_numbers": [
+          "DN-98578345"
+        ],
+        "description": "Hose clamp 8-12 mm nickel plated",
+        "item_number": "1719572",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 44,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 24879,
+        "uom": "EA",
+        "vendor_part_number": "LOR-64703B"
+      }
+    ],
+    "po_reference": "PO-53313058",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880041614815",
+      "bank_name": "Kaldeford Mutual Bank",
+      "routing_number": "990078831"
+    },
+    "subtotal_cents": 1094676,
+    "total_cents": 1094676,
+    "vendor_code": "V007",
+    "vendor_name": "Lorrenby Fluid Fittings"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880041614815",
+        "amount_cents": 1072782,
+        "invoice_number": "INV/4098922",
+        "vendor_code": "V007"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1072782,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "early_payment_discount"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-050",
+  "variant": "C07-c",
+  "vendor_evidence": []
+}

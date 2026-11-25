@@ -1,0 +1,104 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 3001122,
+  "class": "C04",
+  "clauses": [
+    {
+      "document_id": "ec16fe02-9441-58c2-ba21-abd3e29b9102",
+      "section_number": "2",
+      "version_hash": "00b863795612129c28b9d15edd10d145d5f74e00916bb4ba54696cb6db4641ec"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "ec16fe02-9441-58c2-ba21-abd3e29b9102",
+        "section_number": "2",
+        "version_hash": "00b863795612129c28b9d15edd10d145d5f74e00916bb4ba54696cb6db4641ec"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2025-12-01",
+        "item_number": "3543369"
+      }
+    }
+  ],
+  "exceptions": [
+    "volume_tier"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-01-30",
+    "invoice_date": "2025-12-01",
+    "invoice_number": "INV/8105317",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 3001122,
+        "delivery_note_numbers": [],
+        "description": "Hex nut M20 stainless A4",
+        "item_number": "3543369",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 18,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 166729,
+        "uom": "EA",
+        "vendor_part_number": "CRE-34555"
+      }
+    ],
+    "po_reference": "PO-96745686",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880032808100",
+      "bank_name": "Eldourne Cooperative Bank",
+      "routing_number": "993967823"
+    },
+    "subtotal_cents": 3001122,
+    "total_cents": 3001122,
+    "vendor_code": "V008",
+    "vendor_name": "Creldivane Fasteners"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880032808100",
+        "amount_cents": 2737926,
+        "invoice_number": "INV/8105317",
+        "vendor_code": "V008"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2737926,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "volume_tier",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-083",
+  "variant": "C04-a",
+  "vendor_evidence": []
+}

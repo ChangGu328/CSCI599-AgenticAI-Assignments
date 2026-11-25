@@ -1,0 +1,132 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 212229,
+  "class": "C07",
+  "clauses": [
+    {
+      "document_id": "643193b0-e027-5c36-a08f-156be6d3765c",
+      "section_number": "6",
+      "version_hash": "0881e30359af5f97fc74fa8595642f1ad089fa95766a8a0f4f522db171a8faf4"
+    },
+    {
+      "document_id": "643193b0-e027-5c36-a08f-156be6d3765c",
+      "section_number": "8.2",
+      "version_hash": "0881e30359af5f97fc74fa8595642f1ad089fa95766a8a0f4f522db171a8faf4"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "643193b0-e027-5c36-a08f-156be6d3765c",
+        "section_number": "8.2",
+        "version_hash": "0881e30359af5f97fc74fa8595642f1ad089fa95766a8a0f4f522db171a8faf4"
+      },
+      "kind": "discount_terms",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-08-08"
+      }
+    },
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "643193b0-e027-5c36-a08f-156be6d3765c",
+        "section_number": "6",
+        "version_hash": "0881e30359af5f97fc74fa8595642f1ad089fa95766a8a0f4f522db171a8faf4"
+      },
+      "kind": "freight_terms",
+      "need_id": "N2",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2026-08-08"
+      }
+    }
+  ],
+  "exceptions": [
+    "early_payment_discount"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-09-07",
+    "invoice_date": "2026-08-08",
+    "invoice_number": "INV-998887",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 170951,
+        "delivery_note_numbers": [],
+        "description": "Mop head 300 g unscented",
+        "item_number": "3332470",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 11,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 15541,
+        "uom": "EA",
+        "vendor_part_number": "NYR-24532"
+      },
+      {
+        "amount_cents": 41278,
+        "delivery_note_numbers": [],
+        "description": "Freight",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 2,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-29516242",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880063356370",
+      "bank_name": "Kaldeford Mutual Bank",
+      "routing_number": "990078831"
+    },
+    "subtotal_cents": 212229,
+    "total_cents": 212229,
+    "vendor_code": "V022",
+    "vendor_name": "Nyranor Tubing Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880063356370",
+        "amount_cents": 210519,
+        "invoice_number": "INV-998887",
+        "vendor_code": "V022"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 210519,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "early_payment_discount"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-038",
+  "variant": "C07-b",
+  "vendor_evidence": []
+}

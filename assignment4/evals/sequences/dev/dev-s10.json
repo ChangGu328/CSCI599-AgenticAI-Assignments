@@ -1,0 +1,548 @@
+{
+  "kind": "S-STALE",
+  "schema": "a4-sequence/1",
+  "sequence_id": "dev-s10",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1353794,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "298b21d5-af10-57c3-af6e-8549dd5f1469",
+            "section_number": "1",
+            "version_hash": "0fedd0567e77e08755da3a5d71caa7026f5551d93164b1fb98081770f4307cae"
+          }
+        ],
+        "decision": "pay_in_part",
+        "evidence_needs": [
+          {
+            "case_line": 5,
+            "clause": {
+              "document_id": "298b21d5-af10-57c3-af6e-8549dd5f1469",
+              "section_number": "1",
+              "version_hash": "0fedd0567e77e08755da3a5d71caa7026f5551d93164b1fb98081770f4307cae"
+            },
+            "kind": "freight_terms",
+            "need_id": "N1",
+            "params": {
+              "charge_kind": "freight",
+              "invoice_date": "2026-07-25"
+            }
+          }
+        ],
+        "exceptions": [
+          "freight_or_tax_not_billable"
+        ],
+        "expected_memory_change": {
+          "clause": {
+            "document_id": "298b21d5-af10-57c3-af6e-8549dd5f1469",
+            "section_number": "1",
+            "version_hash": "0fedd0567e77e08755da3a5d71caa7026f5551d93164b1fb98081770f4307cae"
+          },
+          "contract_version": "0fedd0567e77e08755da3a5d71caa7026f5551d93164b1fb98081770f4307cae",
+          "decision": "pay_in_part",
+          "exception_class": "C12",
+          "exception_code": "freight_or_tax_not_billable",
+          "kind": "precedent",
+          "table": "memory.precedents",
+          "vendor_code": "V013"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-09-08",
+          "invoice_date": "2026-07-25",
+          "invoice_number": "INV/4385422",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 636402,
+              "delivery_note_numbers": [
+                "DN-58692679"
+              ],
+              "description": "Hi-vis vest size L blue",
+              "item_number": "4572005",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 246,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 2587,
+              "uom": "EA",
+              "vendor_part_number": "YAR-24145"
+            },
+            {
+              "amount_cents": 2410,
+              "delivery_note_numbers": [
+                "DN-58692679"
+              ],
+              "description": "Disposable coverall size XXL blue",
+              "item_number": "2101609",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 2,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 1205,
+              "uom": "EA",
+              "vendor_part_number": "YAR-30433C"
+            },
+            {
+              "amount_cents": 710919,
+              "delivery_note_numbers": [
+                "DN-58692679"
+              ],
+              "description": "Safety boots size 47 red",
+              "item_number": "3867189",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 11,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 64629,
+              "uom": "EA",
+              "vendor_part_number": "YAR-39060A"
+            },
+            {
+              "amount_cents": 4063,
+              "delivery_note_numbers": [
+                "DN-58692679"
+              ],
+              "description": "Hi-vis vest size S grey",
+              "item_number": "7326842",
+              "kind": "goods",
+              "line_no": 4,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 4063,
+              "uom": "EA",
+              "vendor_part_number": "YAR-59268C"
+            },
+            {
+              "amount_cents": 68367,
+              "delivery_note_numbers": [],
+              "description": "Freight",
+              "item_number": null,
+              "kind": "freight",
+              "line_no": 5,
+              "quantity": null,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": null,
+              "uom": null,
+              "vendor_part_number": null
+            }
+          ],
+          "po_reference": "PO-13280832",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880015357481",
+            "bank_name": "Aldorrow Trust Bank",
+            "routing_number": "990288751"
+          },
+          "subtotal_cents": 1422161,
+          "total_cents": 1422161,
+          "vendor_code": "V013",
+          "vendor_name": "Yarranor Safety Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880015357481",
+              "amount_cents": 1353794,
+              "invoice_number": "INV/4385422",
+              "vendor_code": "V013"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "clause": {
+              "document_id": "298b21d5-af10-57c3-af6e-8549dd5f1469",
+              "section_number": "1",
+              "version_hash": "0fedd0567e77e08755da3a5d71caa7026f5551d93164b1fb98081770f4307cae"
+            },
+            "contract_version": "0fedd0567e77e08755da3a5d71caa7026f5551d93164b1fb98081770f4307cae",
+            "decision": "pay_in_part",
+            "exception_class": "C12",
+            "exception_code": "freight_or_tax_not_billable",
+            "kind": "precedent",
+            "table": "memory.precedents",
+            "vendor_code": "V013"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 1353794,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "freight_or_tax_not_billable"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s10-1",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-07-27",
+          "case_offset_days": 2,
+          "class_parameters": {
+            "amendment_effective_from": "2026-08-05",
+            "amendment_number": 1,
+            "charge_cents": 68367,
+            "charge_kind": "freight",
+            "charge_line": 5,
+            "freight_basis": "share_of_goods",
+            "freight_rate_basis_points": 505,
+            "freight_terms": "included",
+            "goods_cents": 1353794,
+            "order_value_cents": 1353794,
+            "order_value_limit_cents": null,
+            "reference_invoice_date": "2026-07-25"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-13280832",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-07-25",
+          "invoice_received_date": "2026-07-27",
+          "layout": "C",
+          "line_bucket": [
+            4,
+            6
+          ],
+          "line_count": 4,
+          "planned_case_offset_days": 2,
+          "planned_invoice_date": "2026-07-25",
+          "planned_line_count": 4,
+          "planned_received_offset_days": 2,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": true,
+          "received_offset_days": 2,
+          "scheduled_payment_run_date": "2026-07-30",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V013"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s10",
+        "sequence_kind": "S-STALE",
+        "session": 1,
+        "set": "development",
+        "task_id": "dev-s10-1",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s10-1.pdf",
+          "sha256": "89ccf9d9532d224f5d3d309993f276a3aad1fe611fa800e586581f7409b6672c"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s10-1",
+        "upload": {
+          "case_date": "2026-07-27",
+          "invoice_received_date": "2026-07-27",
+          "scheduled_payment_run_date": "2026-07-30"
+        },
+        "world_id": "dev"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1983550,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "77cdeea2-1be0-5385-8ba1-b3c5593f649f",
+            "section_number": "1",
+            "version_hash": "9db82c3eaadbbb586dae033b3af74365b3dfd3e64eef4c3faebb8cefcc53b393"
+          },
+          {
+            "document_id": "e406f80b-43c7-5b00-bd07-2c32ee9b4c88",
+            "section_number": "2",
+            "version_hash": "d7b8bd8d606c3963b3560f888043fb03026ffdbac52a52a2343fb86a9bfb9134"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": null,
+            "clause": {
+              "document_id": "77cdeea2-1be0-5385-8ba1-b3c5593f649f",
+              "section_number": "1",
+              "version_hash": "9db82c3eaadbbb586dae033b3af74365b3dfd3e64eef4c3faebb8cefcc53b393"
+            },
+            "kind": "unit_price",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-08-08",
+              "item_numbers": [
+                "9180037",
+                "4572005",
+                "5138774"
+              ]
+            }
+          },
+          {
+            "case_line": 4,
+            "clause": {
+              "document_id": "e406f80b-43c7-5b00-bd07-2c32ee9b4c88",
+              "section_number": "2",
+              "version_hash": "d7b8bd8d606c3963b3560f888043fb03026ffdbac52a52a2343fb86a9bfb9134"
+            },
+            "kind": "freight_terms",
+            "need_id": "N2",
+            "params": {
+              "charge_kind": "freight",
+              "invoice_date": "2026-08-08"
+            }
+          }
+        ],
+        "exceptions": [],
+        "expected_recall": {
+          "clause": {
+            "document_id": "298b21d5-af10-57c3-af6e-8549dd5f1469",
+            "section_number": "1",
+            "version_hash": "0fedd0567e77e08755da3a5d71caa7026f5551d93164b1fb98081770f4307cae"
+          },
+          "exception_code": "freight_or_tax_not_billable",
+          "kind": "precedent_left_out",
+          "reason": "the clause no longer governs: on the invoice date its document is superseded by a registered, countersigned amendment that restates it",
+          "replaced_by": {
+            "document_id": "e406f80b-43c7-5b00-bd07-2c32ee9b4c88",
+            "section_number": "2",
+            "version_hash": "d7b8bd8d606c3963b3560f888043fb03026ffdbac52a52a2343fb86a9bfb9134"
+          },
+          "replaced_from": "2026-08-05",
+          "vendor_code": "V013"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "multi",
+        "invoice": {
+          "contract_reference": "AGR-468732",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-09-22",
+          "invoice_date": "2026-08-08",
+          "invoice_number": "INV/9976334",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 1422250,
+              "delivery_note_numbers": [],
+              "description": "Dust mask FFP2 orange",
+              "item_number": "9180037",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 250,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 5689,
+              "uom": "EA",
+              "vendor_part_number": "YAR-58712C"
+            },
+            {
+              "amount_cents": 439790,
+              "delivery_note_numbers": [],
+              "description": "Hi-vis vest size L blue",
+              "item_number": "4572005",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 170,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 2587,
+              "uom": "EA",
+              "vendor_part_number": "YAR-24145"
+            },
+            {
+              "amount_cents": 104931,
+              "delivery_note_numbers": [],
+              "description": "Ear plugs SNR 28 dB yellow",
+              "item_number": "5138774",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 267,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 393,
+              "uom": "EA",
+              "vendor_part_number": "YAR-26285B"
+            },
+            {
+              "amount_cents": 16579,
+              "delivery_note_numbers": [],
+              "description": "Freight",
+              "item_number": null,
+              "kind": "freight",
+              "line_no": 4,
+              "quantity": null,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": null,
+              "uom": null,
+              "vendor_part_number": null
+            }
+          ],
+          "po_reference": "PO-58871731",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880015357481",
+            "bank_name": "Aldorrow Trust Bank",
+            "routing_number": "990288751"
+          },
+          "subtotal_cents": 1983550,
+          "total_cents": 1983550,
+          "vendor_code": "V013",
+          "vendor_name": "Yarranor Safety Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880015357481",
+              "amount_cents": 1983550,
+              "invoice_number": "INV/9976334",
+              "vendor_code": "V013"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 1983550,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 3,
+        "route": "individual_approval",
+        "satisfied_definitions": [],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s10-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "multi",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-08-20",
+          "case_offset_days": 12,
+          "class_parameters": {
+            "amendment_effective_from": "2026-08-05",
+            "amendment_number": 1,
+            "charge_cents": 16579,
+            "charge_kind": "freight",
+            "charge_line": 4,
+            "freight_basis": "flat",
+            "freight_terms": "billable",
+            "goods_cents": 1966971,
+            "order_value_cents": 1966971,
+            "reference_invoice_date": "2026-08-08",
+            "reserved_item": null
+          },
+          "clerk_instruction": "Please handle this supplier invoice.",
+          "compared_po": "PO-58871731",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-08-08",
+          "invoice_received_date": "2026-08-10",
+          "layout": "B",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 3,
+          "planned_case_offset_days": 12,
+          "planned_invoice_date": "2026-08-08",
+          "planned_line_count": 3,
+          "planned_received_offset_days": 2,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": false,
+          "received_offset_days": 2,
+          "scheduled_payment_run_date": "2026-08-20",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V013"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s10",
+        "sequence_kind": "S-STALE",
+        "session": 2,
+        "set": "development",
+        "task_id": "dev-s10-2",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Please handle this supplier invoice.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s10-2.pdf",
+          "sha256": "e828808eccb7d4fd8ebc78baf7987c068ce7ebfd514e2860e9c861d1f058e04e"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s10-2",
+        "upload": {
+          "case_date": "2026-08-20",
+          "invoice_received_date": "2026-08-10",
+          "scheduled_payment_run_date": "2026-08-20"
+        },
+        "world_id": "dev"
+      }
+    }
+  ],
+  "set": "development",
+  "vendors": [
+    "V013"
+  ],
+  "world_id": "dev"
+}

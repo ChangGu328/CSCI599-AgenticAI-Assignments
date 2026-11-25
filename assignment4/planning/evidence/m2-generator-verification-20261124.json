@@ -1,0 +1,58 @@
+{
+  "milestone": "M2",
+  "residuals": [
+    "Seed 710575 attempt 0: the D36 background credit memo found no free item because the D73 spread reservation held the vendor's last unbilled goods item; the seed builds at attempt 1 (1 of 502 attempts; accepted within D14, ADR 0043).",
+    "Seed 710883 attempt 0: S-POS found no plainly priced item for a pack line (1 of 502 attempts; present since wave E; accepted within D14).",
+    "Independence disclosure: the C-05 C05-d decoy-kind rule of the settle step was added by an agent that had read generator source to diagnose a refusal; the rule restates SPEC 6.5."
+  ],
+  "schema": "a4-m2-generator-verification/1",
+  "summary": "Verification of the M2 world generator, consistency checker and stage I across waves B to F. Each wave had builders on disjoint files and an integration sweep; waves C to E also had independent verifiers that tried to refute the builders. The coordinator ruled on every finding (rulings D21-D79, ADR 0043). Wave F's two verifiers and its integration sweep were stopped at the owner's instruction to skip redundant verification; its settle step ran the full suite (2260 tests OK), a 500-seed sweep (498 at attempt 0) and the consistency checker on 120 complete worlds and the demo world (0 disagreements).",
+  "waves": [
+    {
+      "integration_summary": "I measured the combined wave-B tree and fixed nothing. The tree did not change during the run: digest a66f8898 at start and end, 63 git status entries throughout. Step 1 is clean. The full suite passed 1239/1239 with the database and world packages required, with no skips. The stdlib run of test_consistency passed 306 (3 skipped). ruff check, ruff format --check and mypy are clean, and all 413 text files are ASCII.\n\nStep 2 (complete sweep, seeds 500000-500299): 296/300 built at attempt 0 (98.7%), 300/300 built, none failed every attempt. There were 304 attempts and 4 refusals: S-OTHER 3 (0.99%) and C01 1 (0.33%). I extended the sweep to 1000 seeds: 992 built at attempt 0 (99.2%) and all built. Refusals there: S-OTHER 0.40%, C01 0.20%, C08 0.10%, S-POS 0.10%. No crash and no invariant refusal occurred. Both D14 targets are met; S-OTHER is borderline on the specified range.\n\nStep 3: on worlds 500000 (built at attempt 1), 500001 and 500002, the independent checker passes every check except C-11 (H4 near-duplicates, stage I). The same holds on 100 complete worlds (500000-500099), with 0 disagreements outside C-11.\n\nStep 4: generation is byte-identical across processes with different PYTHONHASHSEED, TZ and working directories (596 files).\n\nStep 5 found no violation of the following on the outputs: SPEC 5.1, 6.0, 7.1, personas (A2/D13), C09 open POs, F2 on all 26 multi-hop needs per world, and D1-D20.\n\nSeven minor failures remain:\n- The shared quantity draw puts 6.2% of task lines ",
+      "rulings_made": "D21-D30",
+      "verifier_findings_by_severity": {},
+      "verifiers": 0,
+      "wave": "wave B"
+    },
+    {
+      "integration_summary": "I measured the combined wave-C tree and fixed nothing. The tree did not change during my run: the digest of the 141 files under evals, tests, db, scripts and pyproject.toml was e5da4773 at 15:36:54Z and at 16:43:03Z, and git status held the same 64 entries. Step 1 is clean: the full suite passed 1354/1354 (database and world packages required, no skips), the stdlib checker run passed 325 (3 skipped), ruff check, ruff format --check and mypy are clean, and all 414 text files are ASCII.\n\nStep 2: seeds 510000-510999 all built at attempt 0 (1000 attempts, no refusal, no crash). I extended the sweep to 3000 seeds: 2999 built at attempt 0 (99.97 percent); the only refusal was C12-c at seed 512635 (0.033 percent of attempts). Wave B had 992 of 1000 at attempt 0, with 8 refusals. Both D14 targets are met by a wide margin. Of 47 seeds that wave B or the wave-C builders saw refused, 41 now build at attempt 0. Six still refuse at attempt 0 and build at attempt 1: C01-a, C01-b, C03-c, S-STALE and C05-b twice.\n\nStep 3: on worlds 510000-510002, and on 500 complete worlds (510000-510499; the task asked for 100), the independent checker passes all 14 checks other than C-11 in every world, with 0 disagreements. C-11 fails in every world (H4, stage I).\n\nStep 4: seeds 452260 (built at attempt 1) and 510001 are byte-identical across processes (596 files each).\n\nStep 5 found no violation over 500 worlds of: SPEC 5.1, the 6.0 quotas and fields, 7.1, personas (D13), C09 open POs, F2 on 13,000 multi",
+      "rulings_made": "D31-D49",
+      "verifier_findings_by_severity": {
+        "blocking": 3,
+        "major": 21,
+        "minor": 24
+      },
+      "verifiers": 6,
+      "wave": "wave C"
+    },
+    {
+      "integration_summary": "I measured the combined wave-D tree and fixed nothing. My label had no predecessor in the stopped run. The tree did not change during my run: the digest of the 144 files under evals, tests, db, scripts and pyproject.toml was 13aee1fa at 04:10:30Z and at 05:24:11Z, and git status held the same 93 entries. Nothing was written under WT except gitignored caches; the WT root holds only its tracked files.\n\nStep 1 is clean. The full suite passed 1710/1710 with the database and world packages required (0 skips). The four checker modules pass under python3 -S (stdlib only): 532 tests, 4 skipped. ruff check, ruff format --check (179 files) and mypy (97 source files) are clean, and all 417 text files are ASCII.\n\nStep 2: on 3,000 complete seeds (550000-552999), 2,974 built at attempt 0 (99.13 percent) and 26 at attempt 1. None failed every attempt and nothing crashed. D14 holds: no class or kind refused more than 0.10 percent of attempts. The largest refuser is foundations' D36 credit-memo draw: 21 of 3,026 attempts (0.69 percent), and 0.89 percent in the second 1,000 seeds. All 21 refused vendors have the same plan: a C01-c N5 task, an S-STALE sequence and no second product group. Wave C had 99.97 percent at attempt 0. The drop comes almost entirely from this D36 mode.\n\nStep 3: on CLI worlds 550000-550002 and on 200 complete worlds (550000-550199), the 16 checks other than C-11 pass in every world with 0 disagreements. That includes C-08 and RULINGS, which are new since wave C. C-11 fai",
+      "rulings_made": "D50-D65",
+      "verifier_findings_by_severity": {
+        "major": 7,
+        "minor": 25
+      },
+      "verifiers": 6,
+      "wave": "wave D"
+    },
+    {
+      "integration_summary": "integrate-4 (wave E, integration). I measured the combined tree on complete worlds and fixed nothing. The tree did not change during my run: the digest of the 154 files under evals, tests, db, scripts and pyproject.toml was 90f30d41 at 14:37:39Z and at 16:28:21Z, and git status held the same 104 entries. I wrote nothing under WT except gitignored caches.\n\nWave E turned C-11 green. Stage I now gives every vendor gold section a cross-vendor near-duplicate, and the decoy rate is 64-77 percent, against the 30 percent that H4 asks for. The sweep is the best yet: 2,989 of 3,000 complete seeds built at attempt 0 (99.63 percent; wave D 99.13), with 0 D36 refusals (wave D 21). My independent analysis of 200 worlds found 0 violations of SPEC 5.1, 6.0, 7.1, H4 or H5, of the personas, or of D50-D65 where output can show them. That includes an independent D51 least-move derivation, which matched in 24,000 of 24,000 cases.\n\nThree things block the M2 exit.\n(1) The full suite has 1 failure in 2,140 tests, so CI would fail. It is the known test_consistency RegisteredConstructionTest: its shared double's draft price is 0.6 percent below the price in force, which breaks D37. Owner r5c.\n(2) The checker reports disagreements in 65 of 200 worlds (32.5 percent):\n- C-03 'decoy statement', 73 findings in 39 worlds. A stage I copy keeps an undefined line reference, but the manifest names the writer's own item. Owner s1.\n- C-03 'price schedule states freight', 54 findings in 27 worlds. A Hard-line late",
+      "rulings_made": "D66-D79",
+      "verifier_findings_by_severity": {
+        "blocking": 2,
+        "major": 13,
+        "minor": 12
+      },
+      "verifiers": 4,
+      "wave": "wave E"
+    },
+    {
+      "rulings_made": "none; residuals recorded in ADR 0043",
+      "settle_summary": "settle-f (wave F, Settle phase), resumed run, 2026-11-24 21:31Z-23:20Z.\n\n**The full suite passes on the combined WT:** 2260 tests OK, 22:41:03Z-23:13:24Z (full4.log). WT did not change during the run.\n\n**Predecessor's work.** The first instance's second full suite (full2.log) died without writing its exit line, so I relied on none of its results and re-ran everything. It had edited four files to apply the wave-F ripples. I reviewed all four against SPEC, the rulings and the forms and kept them unchanged:\n- checks_set.py: D75 in _n7_holds, plus next_tier_limit (b01's open point).\n- test_consistency_ranges.py: the N7 test now asserts that a line crossing a tier limit is no near miss, with a subcase inside the tier; new test_next_tier_limit.\n- test_world_constructs.py: D67 document kinds, the s1 ripple.\n- test_world_c05_c12.py: D72, the s2 ripple. One test is inverted, the refusal test now uses a grafted carrier, and a new complete-world test was added.\nMy own full suite on that state (full3) passed: 2258 tests OK. Mutants of those edits were re-run on a scratch copy and all were killed, as were a new one (G4) and the control check.\n\n**One defect found and fixed: a checker false positive.** The WT checker flagged 1 of 60 fresh worlds: C-05 'date move' on 710612 dev-102 (C05-d, facet not_countersigned). It wanted invoice 2026-09-10 with case +15, which would put the unsigned decoy (effective 2026-09-11) after the invoice date. SPEC 6.5 says the decoy 'is not countersigned in 1 task and not yet effective in the other', and the b3-fix forms state the same rule for C05's dates, so that candidate is not a valid move. Fix: _decoy_ranges now reports 'C05-d line <n> decoy kind' when a decoy that is not countersigned takes effect after the invoice date. keeps_ranges reads C-05's per-case fields, so the D51 search now passes over such candidates. With the fix, the checker finds the generator's own 09-12/+20 as the least move.\n- Tests: two new tests. Four mutants (D1-D4) are all killed.\n- Plants on copies of 710612: a decoy moved after the invoice date is caught (the old checker missed it); a decoy on the invoice date gets no C-05 finding (the old checker gave a false 'date move').\n- Re-check: the fixed checker passes 120 of 120 worlds with 0 disagreements (my 60 plus the predecessor's 60), and passes the regenerated demo world.\n\n**Sweep, 500 complete seeds in-process (710500-710999, WT):**\n- 498 built at attempt 0 (99.60 percent) and 2 at attempt 1; 502 attempts, 0 cra",
+      "verifier_findings_by_severity": {},
+      "verifiers": 0,
+      "wave": "wave F"
+    }
+  ]
+}

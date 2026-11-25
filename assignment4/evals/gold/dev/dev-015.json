@@ -1,0 +1,159 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 407752,
+  "class": "C08",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "7",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "hold",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "7",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "partial_receipt"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-15",
+    "invoice_date": "2026-09-16",
+    "invoice_number": "INV/8636226",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 139828,
+        "delivery_note_numbers": [
+          "DN-16272063"
+        ],
+        "description": "Wire brush 125 mm P80",
+        "item_number": "1969773",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 13,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 10756,
+        "uom": "EA",
+        "vendor_part_number": "NYR-80268"
+      },
+      {
+        "amount_cents": 189192,
+        "delivery_note_numbers": [
+          "DN-16272063",
+          "DN-93186537"
+        ],
+        "description": "Sanding disc 150 mm coarse",
+        "item_number": "1961912",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 6,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 31532,
+        "uom": "EA",
+        "vendor_part_number": "NYR-48487"
+      },
+      {
+        "amount_cents": 4200,
+        "delivery_note_numbers": [
+          "DN-16272063"
+        ],
+        "description": "Sanding belt 50 x 686 mm P180",
+        "item_number": "1288949",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1050,
+        "uom": "EA",
+        "vendor_part_number": "NYR-55222C"
+      },
+      {
+        "amount_cents": 73998,
+        "delivery_note_numbers": [
+          "DN-16272063"
+        ],
+        "description": "Abrasive sheet 115 x 280 mm P120",
+        "item_number": "4591365",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 36999,
+        "uom": "EA",
+        "vendor_part_number": "NYR-96121"
+      },
+      {
+        "amount_cents": 95130,
+        "delivery_note_numbers": [
+          "DN-16272063"
+        ],
+        "description": "Cutting wheel 230 mm coarse",
+        "item_number": "1404615",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 90,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1057,
+        "uom": "EA",
+        "vendor_part_number": "NYR-67575C"
+      }
+    ],
+    "po_reference": "PO-59592284",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880099706851",
+      "bank_name": "Tolvorrow Savings Bank",
+      "routing_number": "991399067"
+    },
+    "subtotal_cents": 502348,
+    "total_cents": 502348,
+    "vendor_code": "V038",
+    "vendor_name": "Nyrivane Surface Finishing"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "held",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "partial_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-015",
+  "variant": "C08-c",
+  "vendor_evidence": []
+}

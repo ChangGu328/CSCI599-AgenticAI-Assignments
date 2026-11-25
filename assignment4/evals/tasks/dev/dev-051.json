@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+  "cover_note": "",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-051.pdf",
+    "sha256": "aca71d799d51473e1bd69751ac19ac1e1ffd84536b89616d34cb47c3a3619fd6"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-051",
+  "upload": {
+    "case_date": "2026-11-30",
+    "invoice_received_date": "2026-11-27",
+    "scheduled_payment_run_date": "2026-12-03"
+  },
+  "world_id": "dev"
+}

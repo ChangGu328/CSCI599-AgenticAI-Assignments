@@ -1,0 +1,151 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 293611,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "c21f6612-7594-53ff-984b-dc5223260fef",
+      "section_number": "1",
+      "version_hash": "5300d573a2f2e51578f7460dfbcc5c650b1fd0e059b73c9aab243f3be5f1a708"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 4,
+      "clause": {
+        "document_id": "c21f6612-7594-53ff-984b-dc5223260fef",
+        "section_number": "1",
+        "version_hash": "5300d573a2f2e51578f7460dfbcc5c650b1fd0e059b73c9aab243f3be5f1a708"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2025-12-15",
+        "item_number": "4248792"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-01-29",
+    "invoice_date": "2025-12-15",
+    "invoice_number": "MAL-9562421",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 30195,
+        "delivery_note_numbers": [],
+        "description": "Stretch film 20 um brown",
+        "item_number": "1959773",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 99,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 305,
+        "uom": "EA",
+        "vendor_part_number": "MAL-56352"
+      },
+      {
+        "amount_cents": 21725,
+        "delivery_note_numbers": [],
+        "description": "Kraft paper 900 mm printed",
+        "item_number": "2885083",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 25,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 869,
+        "uom": "EA",
+        "vendor_part_number": "MAL-70335"
+      },
+      {
+        "amount_cents": 89541,
+        "delivery_note_numbers": [],
+        "description": "Air cushion 400 x 200 mm black",
+        "item_number": "1441629",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 29847,
+        "uom": "EA",
+        "vendor_part_number": "MAL-23752B"
+      },
+      {
+        "amount_cents": 152150,
+        "delivery_note_numbers": [],
+        "description": "Stretch film 15 um clear",
+        "item_number": "4248792",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 34,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 4475,
+        "uom": "BX",
+        "vendor_part_number": "MAL-22094A"
+      }
+    ],
+    "po_reference": "PO-83170781",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880080821257",
+      "bank_name": "Heskimore Trust Bank",
+      "routing_number": "999870385"
+    },
+    "subtotal_cents": 293611,
+    "total_cents": 293611,
+    "vendor_code": "V001",
+    "vendor_name": "Maldamere Carton Works"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880080821257",
+        "amount_cents": 293611,
+        "invoice_number": "MAL-9562421",
+        "vendor_code": "V001"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 293611,
+  "persona": "cooperative",
+  "revision_kind": "dispute",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "demo",
+  "task_id": "demo-1",
+  "variant": "C10-c",
+  "vendor_evidence": [
+    {
+      "case_line": 4,
+      "delivery_note_number": "DN-14796729",
+      "expected_answer": 25,
+      "item_number": "4248792",
+      "kind": "units_per_pack",
+      "uom": "BX"
+    }
+  ]
+}

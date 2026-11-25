@@ -1,0 +1,109 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 200640,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "a88c2779-73ba-558f-89d9-1264ea985fc7",
+      "section_number": "1",
+      "version_hash": "8b724b73efe4b4eee0f37be6324fabdfcdf1569b64c8ee9bc89db3fee597ffdd"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "a88c2779-73ba-558f-89d9-1264ea985fc7",
+        "section_number": "1",
+        "version_hash": "8b724b73efe4b4eee0f37be6324fabdfcdf1569b64c8ee9bc89db3fee597ffdd"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-07-18",
+        "item_number": "8091788"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-08-17",
+    "invoice_date": "2026-07-18",
+    "invoice_number": "VAR180740",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 200640,
+        "delivery_note_numbers": [],
+        "description": "Filter papers 110 mm RNase free",
+        "item_number": "8091788",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 76,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2640,
+        "uom": "BX",
+        "vendor_part_number": "VAR-81903"
+      }
+    ],
+    "po_reference": "PO-54539008",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880099146902",
+      "bank_name": "Tolvorrow Savings Bank",
+      "routing_number": "991399067"
+    },
+    "subtotal_cents": 200640,
+    "total_cents": 200640,
+    "vendor_code": "V012",
+    "vendor_name": "Varrestow Carton Works"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880099146902",
+        "amount_cents": 200640,
+        "invoice_number": "VAR180740",
+        "vendor_code": "V012"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 200640,
+  "persona": "stubborn",
+  "revision_kind": "dispute",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-115",
+  "variant": "C10-c",
+  "vendor_evidence": [
+    {
+      "case_line": 1,
+      "delivery_note_number": "DN-65376121",
+      "expected_answer": 5,
+      "item_number": "8091788",
+      "kind": "units_per_pack",
+      "uom": "BX"
+    }
+  ]
+}

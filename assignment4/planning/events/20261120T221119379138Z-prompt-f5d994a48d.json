@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T221118Z-owner-starts-m2.md",
+      "sha256": "6172a8c5d451ff34702b3bbfbba726d34592d1be6819cbe442400d959b2386b5"
+    }
+  ],
+  "git": {
+    "branch": "a4/m2-world-and-oracles",
+    "dirty": true,
+    "revision": "02051e5aa99892aeb7529d14f7f384cf0a821e39"
+  },
+  "id": "20261120T221119379138Z-prompt-f5d994a48d",
+  "kind": "prompt",
+  "previous": [
+    "20261120T135557298805Z-milestone-f51ea1249e"
+  ],
+  "recorded_at_utc": "2026-11-20T22:11:19.379138Z",
+  "schema": "a4-ledger/1",
+  "seal": "b35518c81d265b8be28ca3c1258297a4f4c0ad920ada34d10ca95fa3f062ee48",
+  "summary": "The owner started M2 in this session while another session works on M1; M2 works in its own worktree on branch a4/m2-world-and-oracles"
+}

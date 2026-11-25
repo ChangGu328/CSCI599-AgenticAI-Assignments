@@ -1,0 +1,97 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2958478,
+  "class": "C08",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "7",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "hold",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "7",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "partial_receipt"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-12-17",
+    "invoice_date": "2026-10-18",
+    "invoice_number": "DRA-842446",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 3752216,
+        "delivery_note_numbers": [
+          "DN-51317663",
+          "DN-30184666"
+        ],
+        "description": "Hose clamp 16-25 mm zinc plated",
+        "item_number": "7251928",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 52,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 72158,
+        "uom": "EA",
+        "vendor_part_number": "DRA-35475"
+      }
+    ],
+    "po_reference": "PO-18419284",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880008759635",
+      "bank_name": "Aldorrow Trust Bank",
+      "routing_number": "990288751"
+    },
+    "subtotal_cents": 3752216,
+    "total_cents": 3752216,
+    "vendor_code": "V024",
+    "vendor_name": "Dravaston Valve Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "held",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "partial_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-052",
+  "variant": "C08-b",
+  "vendor_evidence": []
+}

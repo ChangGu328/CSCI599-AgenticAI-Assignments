@@ -1,0 +1,61 @@
+{
+  "constraints": null,
+  "environment": {
+    "python": "3.13.15",
+    "reportlab": "5.1.0"
+  },
+  "finished_at_utc": "2026-11-24T23:19:41Z",
+  "generator": {
+    "commit": "e3db12c1c20c6c0c4d160bf6cc26bbcd7860171f",
+    "spec": {
+      "sha256": "b41c70b595cb54e9289265e8b36e7f298d2380e1f8e1e60461f66e15e9dc2292",
+      "version": "4 (draft 2026-11-21)"
+    },
+    "version": "a4-world 0.4.0 (all classes)"
+  },
+  "output": {
+    "attempt": 0,
+    "classes": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08",
+      "C09",
+      "C10",
+      "C11",
+      "C12"
+    ],
+    "directories": [
+      "evals/worlds/dev",
+      "evals/tasks/dev",
+      "evals/meta/dev",
+      "evals/gold/dev",
+      "evals/sequences/dev"
+    ],
+    "files": 596,
+    "manifest": {
+      "path": "evals/worlds/dev/manifest.json",
+      "sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f"
+    },
+    "sequence_kinds": [
+      "S-OTHER",
+      "S-POS",
+      "S-STALE"
+    ],
+    "sequences": 30,
+    "tasks": 120,
+    "tree_sha256": "61e050ff12877973adf96c40627beef1fc93f382892ea3b04aa86d8db2816252"
+  },
+  "profile": "dev",
+  "purpose": "M2 development set: 120 tasks and 30 two-session sequences (SPEC 1, P02)",
+  "schema": "a4-seed-file/1",
+  "seed": "328798287495141371301249761785315065990",
+  "seed_hex": "0xf75c3f2b562989fa3db81ff2b3a00086",
+  "seed_source": "drawn from the operating system's random source (secrets)",
+  "set": "development",
+  "started_at_utc": "2026-11-24T23:19:39Z"
+}

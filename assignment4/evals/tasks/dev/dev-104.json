@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Please review this invoice for payment.",
+  "cover_note": "",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-104.pdf",
+    "sha256": "ded7d257e8e5d713f815e1b07c952d1d4671470c18d6e8bcda8ed5cd0894db87"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-104",
+  "upload": {
+    "case_date": "2026-08-14",
+    "invoice_received_date": "2026-08-14",
+    "scheduled_payment_run_date": "2026-08-20"
+  },
+  "world_id": "dev"
+}

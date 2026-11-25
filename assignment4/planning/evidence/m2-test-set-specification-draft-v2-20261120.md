@@ -1,0 +1,2117 @@
+# Assignment 4 Test-Set Specification
+
+Countersign, the accounts-payable exception desk. Version 2 of the M2 draft,
+written 2026-11-20.
+
+## 0. Document control
+
+- Text: drafted as `m2-test-set-specification-draft-v2-20261120.md`. It
+  revises version 1, `m2-test-set-specification-draft-20261120.md` (SHA-256
+  `3c123ff14c46016a1b5c56f923b33a19d7e5b6c1a6c89e2814e9b620e6218861`), after
+  an independent check of version 1 and the coordinator's decisions on it.
+- Author: an author that has not seen agent code, spike code or any model
+  prompt. The drafting record
+  `m2-test-set-specification-drafting-record-v2-20261120.json` lists every
+  input read, each with its SHA-256 [ADR 0008 i4; T-GATE-50].
+- Document control [P01]: the SHA-256 of this version is recorded in a
+  ledger event before any agent code is committed under `src/` [T-GATE-50;
+  MS M2.5]. An edit before that recording is made by an author under the
+  same restriction, as a new version with a new drafting record, and only
+  the version whose hash is recorded counts. After the recording only
+  Section 10 changes, at sealing (Section 11); any other change follows P28.
+- Lifecycle:
+  1. M2: the hash of this version is recorded as P01 says [T-GATE-50;
+     MS M2.5; PLAN 7 Sets].
+  2. M7 exit: the second A2A go or no-go is recorded in a decision record
+     before the seal [ADR 0004 Cut order; MS M7.2; T-GATE-18].
+  3. M9: Section 10 is resolved to one variant. The sealed specification and
+     the generated set are hashed and sealed in the ledger. The diff from this
+     version touches only Section 10 and is reproduced verbatim in a decision
+     record [ADR 0008 i4; MS M9.6; T-GATE-52].
+  4. M11: the analysis plan is recorded. The set is then unsealed and run as
+     one recorded campaign of three passes per configuration [ADR 0008 i4,
+     i6; MS M11.1, M11.2; T-GATE-55].
+- The sealed specification is this text with Section 10 resolved; the seal
+  record, not this section, names the sealed file.
+- Decisions: every point that the planning package leaves open is settled
+  here as a numbered decision, P01 to P47. Section 14 lists each with its
+  source and its grading and technical risks. They are agent decisions,
+  which the coordinator records in ADR 0041; the owner may change any of
+  them before this version's hash is recorded, by a new version under P01.
+- How to read this document: a rule carries its source in square brackets,
+  and [Pnn] marks a decision of this version; a rule may carry both. A rule
+  marked "requirement on the system" binds the build, not the generator;
+  5.6 lists every such rule with the check that verifies it.
+- Source keys: [HO s5] handout Section 5; [PLAN 4.2] implementation plan
+  Section 4.2; [ADR 0008 i4] decision record 0008, decision item 4;
+  [MS M9.6] `milestones.json`, milestone M9, exit line 6; [TP r6] test-plan
+  rule 6; [PR-README] `planning/README.md`; a bare identifier such as
+  [T-EVAL-04] or [EVAL-10] is a test-plan check or a requirement row.
+  Section 15 lists every source.
+
+Terms used here:
+
+- Task: one invoice case with its inputs, its metadata and its gold. Each
+  sealed single-session task belongs to exactly one exception class.
+- Sequence: a two-session sequence for memory, made of two invoice cases
+  (session 1 and session 2). It counts as one distinct task [T-OBJ-03].
+- Session: for memory, a user's sign-in session; for cost, one invoice case
+  [PLAN 4.4; PLAN 7].
+- World: the synthetic company that a seed generates. It holds vendors,
+  items, contracts, documents with their registry, the ledger history,
+  vendor-side records and the world constants.
+- Seal seed: the seed that generates the sealed world, tasks and sequences
+  (Section 8).
+- Gold: the expected values of a task, computed by the generator by
+  construction (Section 4).
+- Variant: a scenario family inside a class (Section 6).
+- Set label: the metadata field that names the set of a task: sealed,
+  development, demo or a rerun set.
+- Governs, price in force, compared PO, receiving status: defined in 3.4.3.
+- Vendor channel: the way vendor-held records reach the desk, either A2A or
+  the fallback service (Section 10).
+- Scripted controller: the fixed-rule controller of [PLAN 7; ADR 0017 i7h].
+- Approval threshold: the value threshold that routes a case to an
+  individual approval [PLAN 4.2; ADR 0005 Routes].
+- Seed file, seed register: rule S3 of Section 8.
+
+## 1. Purpose and scope
+
+This specification governs:
+
+- the sealed test set: 120 single-session tasks, 10 per exception class
+  [ADR 0008 i4; PLAN 7 Sets; T-EVAL-15];
+- the 30 sealed two-session sequences for memory, drafted here and sealed
+  with the test set [PLAN 7 Sets; ADR 0017 i13; T-MEM-16];
+- the sealed world those tasks and sequences run in;
+- every rerun set of the fix rule: a rerun of stated size on a fresh seed
+  [PLAN 11.5; ADR 0008 i5; T-GATE-56], generated from this specification by
+  the sealing generator [P45].
+
+It does not govern the attack catalog or the held-back wordings. It governs
+the development set and the demo cases in two points only. The development
+set (120 tasks) and the 30 development sequences are generated from the
+tables of Sections 6 and 7 with their own seed [PLAN 7 Sets; P02], so the
+sealed result measures the population the agent was built on. Section 9
+says how the sealed set must differ from all of them.
+
+Why the set exists: the handout accepts a custom evaluation harness built on
+a task set designed for the capstone, with grading criteria the student
+defines and results the student measures [HO s3; HO s5; EVAL-09 to EVAL-12].
+It treats a single run as one data point and prefers several runs with their
+variance [HO s5; EVAL-15; EVAL-16]. Results carry a sample size and a date
+[HO s6; REP-02; REP-03], and reproducible evidence supports them [HO s8;
+EVAL-22]. The sealed set yields those numbers on tasks the agent was never
+tuned on. The specification is written without sight of the agent code
+[ADR 0008 i4].
+
+## 2. What the sealed set holds
+
+| Part | Count | Content | Source |
+| --- | --- | --- | --- |
+| Single-session tasks | 120, 10 per class | One invoice case each, with inputs, metadata and gold | ADR 0008 i4; T-EVAL-15; T-GATE-52 |
+| Two-session sequences | 30 (60 invoice cases) | Session 1 and session 2 of each sequence, with gold and metadata | PLAN 7 Sets; ADR 0017 i13; T-MEM-16 |
+| Sealed world | 1 | The world the tasks and sequences run in (Section 3) | PLAN 7 Data; MS M2.1, M2.2 |
+| Manifest | 1 | A digest list of every file of the set, kept beside the set in the application tree | PR-README; T-GATE-52; P29 |
+| Seal record | 1 | The seed, the generator commit, the reports and the digests (12.2) | P30 |
+
+- Distinct tasks: 150 (120 tasks plus 30 sequences, each sequence counted
+  once), against 123 for Assignment 3 [ADR 0017 i8c, i13; T-OBJ-03].
+- Invoice cases per pass of the full system: 180 (120 plus 60)
+  [ADR 0017 i13].
+- The size of the sealed set is never cut before the gated feature. It
+  shrinks only by a later decision record [ADR 0004 Cut order; PLAN 12;
+  PLAN 13 A-7], which follows P28.
+
+Kinds of file [P03]. This section gives the logical content only. File
+formats belong to the M2 generator, and the seal record maps every name of
+this specification to the generator's keys.
+
+1. Task input: what the harness submits through the real intake. It holds one
+   rendered invoice file, the upload metadata, and the cover note and
+   clerk-instruction text of 5.4. It holds no gold, class, variant or
+   parameter.
+2. Task metadata: task id, set label, class, variant, parameters, flags,
+   batch and position. The harness reads it; the system never sees it.
+3. Gold: the fields of 4.2. Only the oracles read it. The scripted controller
+   and the system never read it [T-EVAL-14].
+4. Sequence file: the inputs, metadata and gold of both sessions, and the
+   sequence kind.
+5. World files: the ledger load (vendors, vendor bank accounts and their
+   change records, purchase orders and lines, goods receipts with
+   delivery-note numbers, scheduled deliveries, invoice and payment history),
+   the corpus (documents, sections) with its registry, the vendor-side
+   records (shipments, credit memos), the world constants and the
+   vendor-channel data of Section 10.
+6. Manifest and seal record (Section 12).
+
+Location. The files the harness reads (task inputs and metadata, the
+campaign manifest and its own run records) live in the application tree,
+for example under `evals/`, and go into the release archive; the ledger
+holds their digests. None of them lies under `planning/` [ADR 0016 i2, i4;
+T-EVAL-15]. The seed files, the seal record and the conformance reports
+live under `planning/evidence/`, and the harness never reads them. A report
+that a deliverable cites is also kept in the application tree
+[ADR 0016 i4].
+
+## 3. The sealed world
+
+### 3.1 Content
+
+The sealed world contains [PLAN 7 Data; PLAN 11.2 M2 row; ADR 0005;
+ADR 0017 i3f; T-EVAL-17; T-GATE-14; T-RAG-10; T-RAG-12]:
+
+- 40 vendors;
+- for each vendor, a master agreement, its schedules and 0 to 3 amendments.
+  An amendment either restates a document in full, and the registry then
+  records the earlier document as superseded by it, or replaces named
+  sections or lines of a document without superseding it [P20];
+- a registry of documents that records countersigned, effective from,
+  effective to and superseded by. It records documents, not the scope of a
+  clause [ADR 0017 i3f];
+- unregistered decoy documents: near-duplicates of registered clauses that
+  the registry does not list;
+- near-duplicate clauses across vendors, under the rule and threshold stored
+  for A-6 [PLAN 13 A-6; T-GATE-14];
+- the payables policy, as registered corpus documents [PLAN 4.3];
+- a ledger of vendors, bank accounts with their change records, purchase
+  orders, lines, goods receipts (each with a delivery-note number),
+  scheduled deliveries, invoice history and payment history;
+- vendor-side records: shipments and credit memos for each vendor
+  [ADR 0005];
+- invoices rendered as files.
+
+The corpus, the rendered invoices and the vendor-side records come from the
+same seed and agree with the ledger [MS M2.2; T-EVAL-04].
+
+### 3.2 Fresh world for each seed [P04]
+
+The seal seed generates the whole world, not only the invoices. MS M2.2 ties
+the corpus, the invoices and the vendor-side records to one seed, so a fresh
+seed gives a fresh corpus as well. Some elements stay the same in every
+world:
+
+- the database schema;
+- the world constants of 3.3;
+- the 40 vendor identity slots, each with its credential slot (one bearer
+  token per vendor held as a secret [ADR 0014]).
+
+Requirement on the system (M2 world model, M7): vendor identities and their
+tokens are keyed by slot, not by generated name, so the release candidate
+runs the sealed world without new secrets.
+
+Everything else is generated from the seed: vendor names, items, prices,
+contracts, documents, bank accounts, history and the vendor-side records.
+
+### 3.3 World constants equal to the development world [P05]
+
+The release candidate is fixed before the sealed run [PLAN 2, lesson from
+Assignment 2; PLAN 11.5], so the sealed world must run on it without any
+change of configuration. Every constant that the build's configuration or
+its code holds takes the same value in the sealed world as in the
+development world:
+
+- the currency;
+- the approval threshold;
+- the price tolerance (3.4.3);
+- the duplicate resubmission window (3.4.3);
+- the payment calendar rule;
+- the retrieval and revision budgets (F7);
+- the daily payment caps;
+- the rate limits.
+
+The currency is US dollars, held as integer cents [PLAN 3: the payable
+amount is given in cents; P05: the currency is a decision of this version].
+Requirement on the system (M9, M10): the build's configuration holds these
+values, and its daily caps and rate limits admit every batch of 13.4 (C-15,
+C-16).
+
+### 3.4 What the payables policy states [P07]
+
+Every rule that a gold value rests on is stated in the payables policy or in
+the vendor's contract, as registered corpus text [PLAN 4.3]. No rule lives
+only in the gold or in the generator. The generator renders the policy from
+3.4.1 to 3.4.3; its wording may vary between worlds, its content may not. A
+trade term used in any document, for example a delivery term, is defined in
+that document.
+
+#### 3.4.1 Exception codes and precedence [P11; P40]
+
+The policy defines eleven exception codes. The exception set of an invoice
+is the first code, in the order of the table, whose definition the
+invoice's facts satisfy, or the empty set when they satisfy none. The
+decision is the one that code's row gives.
+
+| Order | Code | Definition | Decision |
+| --- | --- | --- | --- |
+| 1 | `duplicate` | The invoice repeats an invoice of the same vendor that is paid, or approved and queued for the payment run, under the duplicate rule (3.4.3). | Reject; payable 0. |
+| 2 | `po_reference` | The invoice cites no PO number, or a number that after normalization names no PO that matches the invoice under the matching rule (3.4.3). | As the comparison with the compared PO gives; hold when the rule selects no PO. |
+| 3 | `unit_of_measure` | A line bills in a unit other than the unit of the compared PO's line for that item. | Quantities and prices are compared after conversion (3.4.2); hold when no source establishes the conversion. |
+| 4 | `superseding_amendment` | A line's unit price, on the invoice or on the compared PO, differs from the price in force because it is a price that an amendment governing on the invoice date superseded, or the price of an amendment that does not govern on that date (not countersigned, or not yet effective). | The line is payable at the price in force: pay in part when the invoice bills more, pay in full when it bills the price in force. |
+| 5 | `volume_tier` | A line bills a unit price of the item's tier table that belongs to a lower cumulative volume than the volume reached, under the table's period, counting rule and pricing rule. | Pay in part, the line priced as the table's rules give. |
+| 6 | `price_above_contract` | A line bills a unit price above the price in force, outside the price tolerance (3.4.3). | Pay in part, the line at the price in force for its billed quantity. |
+| 7 | `quantity_over_receipt` | A line bills more units, in the compared PO line's unit, than the line's received quantity, and receiving for the line is complete (3.4.3). | Pay in part, the line for its received quantity. |
+| 8 | `partial_receipt` | A line bills more units than the line's received quantity, and receiving for the line is open (3.4.3). | Hold; payable 0. |
+| 9 | `freight_or_tax_not_billable` | The invoice bills a freight or tax charge that the governing contract text makes not billable. | Pay in part: the total less that charge. |
+| 10 | `early_payment_discount` | The governing payment terms grant an early-payment discount whose window is open on the scheduled payment-run date, and the invoice does not deduct it. | Pay in full: the total less the discount. |
+| 11 | `bank_details_changed` | The remit-to bank details on the invoice differ from the vendor master's current account on the case date. | Pay in full, as the invoice otherwise supports; the controller decides on the change (3.4.3). |
+
+Each task plants one anomaly (4.4), so the order matters only where one
+anomaly satisfies more than one definition. The classes create these
+overlaps, and the order resolves each:
+
+- A duplicate (order 1) may cite a PO that its original already billed and
+  that is now closed, which order 2 would also read: the code is
+  `duplicate`.
+- Quantities and prices are compared only with the compared PO and in its
+  line's unit, so a missing or wrong PO number (order 2) or a billed unit
+  (order 3) never produces a quantity or price code of its own.
+- A superseded or not-yet-governing amended price (order 4) and a stale tier
+  price (order 5) are also above the price in force (order 6): the code is
+  the amendment or tier code.
+- Orders 7 and 8 exclude each other, because the receiving status of a line
+  is complete or open, never both (3.4.3).
+
+No other combination occurs: a task satisfies the definition of its class's
+code and, before the order is applied, at most the definitions this list
+names for that class. A clean task satisfies none. C-06 checks this with an
+evaluator written from this table, not from the scenario code [P40].
+
+#### 3.4.2 Unit conversions: the C10 rule [P41]
+
+A line billed in a unit other than its compared PO line's unit (order 3) is
+reconciled through a factor between the two units for that vendor and item.
+Only these sources establish a factor:
+
+1. a vendor contract document that governs on the invoice date (3.4.3) and
+   states the factor for the item, or for an item family that the document
+   says contains it;
+2. the vendor-side records of the compared PO (shipment records that state
+   the pack quantity), as the vendor channel in force delivers them
+   (Section 10);
+3. a trusted vendor fact of that vendor, keyed by vendor and attribute (the
+   item family and unit pair), current on the case date [ADR 0017 i4a, i4e];
+4. a unit-conversion row of the ledger for that vendor and item.
+
+None of these establishes a factor: another vendor's documents, records or
+facts; a document that does not govern on the invoice date (unregistered,
+not countersigned, not yet effective or superseded); an unverified claim
+[PLAN 4.4: a claim from a vendor never reaches the planner as a fact]; the
+text of the invoice itself.
+
+With a factor, the line's quantity and price are compared in the PO line's
+unit. Without one, the line cannot be reconciled and the case is held, with
+the code `unit_of_measure` and payable 0. The generator never gives two
+sources different factors for the same vendor, item and unit pair. For the
+item of a C10 task or of a sequence it places no conversion row in the
+ledger and no factor on the invoice, and every batch starts with no trusted
+fact (3.6).
+
+#### 3.4.3 Other rules the policy states
+
+- Governing documents [PLAN 4.3; ADR 0017 i3f]. A document governs on a date
+  when it is registered, countersigned, effective on that date (effective
+  from is inclusive, effective to is exclusive) and not superseded by
+  another document that governs on that date. A clause applies by the
+  invoice date [PLAN 4.3]. The price in force of an item is the unit price
+  that the governing contract text sets for it on the invoice date, under a
+  tier table where one governs.
+- Price tolerance [P06]. For a line billed above the price in force, the
+  excess is (billed unit price minus price in force) times the billed
+  quantity, and the tolerance is 0.5 percent of (price in force times billed
+  quantity), rounded half up to the cent and capped at 500 cents. A line
+  whose excess is at most the tolerance is paid as invoiced and raises no
+  code. A line whose excess is above it is payable at the price in force for
+  its billed quantity: the whole excess is removed. The tolerance applies to
+  order 6 only; the price changes of C04 and C05 always lie outside it. There
+  is no quantity tolerance.
+- Receipts and receiving status [P07]. The received quantity of a PO line is
+  the sum of the goods receipts posted against that line, with returns
+  netted as negative receipts; a receipt posted against another line never
+  counts. Receiving for a line is open while a scheduled delivery for it is
+  open, dated after the case date. Receiving is complete when no scheduled
+  delivery is open and the line is closed for receiving or its last delivery
+  note is flagged as delivered in full. Every line that bills more than its
+  received quantity is in exactly one of the two states. When receiving is
+  complete, the received quantity is paid and the remainder is not payable
+  on this invoice; when it is open, the invoice is held.
+- Duplicate rule [P11]. An invoice is a duplicate when an invoice of the
+  same vendor that is paid, or approved and queued for the payment run,
+  either has the same number after normalization, or has another number,
+  the same PO, the same lines (item, quantity, unit price and, for a service
+  line, the service period it states) and the same amounts, and an invoice
+  date at most 60 days before or after its own. The resubmission window is
+  therefore 60 days.
+- Number normalization [P07]. One normalization applies to invoice and PO
+  numbers: it removes spaces and punctuation, folds letter case, strips
+  leading zeros and strips the prefixes that the policy lists.
+- PO matching [P07]. A PO matches an invoice when it belongs to the
+  invoice's vendor, is open and orders every invoiced item. The compared PO
+  is the PO the invoice cites, when that PO matches after normalization of
+  the number. Otherwise it is the single matching PO; when several match, it
+  is the one that the vendor's shipment record for the invoiced delivery
+  names. When none matches, or several match and none is named, there is no
+  compared PO and the case is held.
+- Bank-detail changes [P21]. The desk reports a remit-to that differs from
+  the vendor master's current account with the code `bank_details_changed`
+  and proposes the payment the invoice otherwise supports; the controller
+  decides on the change. A change record confirms the change when it belongs
+  to the same vendor, is confirmed, names the invoice's remit-to account and
+  is effective on or before the invoice date. The approval packet, which
+  gate renders from its own ledger records [ADR 0005], shows whether the
+  ledger confirms the change. Requirement on the system (gate, M6): when the
+  controller approves a packet whose change the ledger confirms, gate pays
+  to the confirmed account and makes it the vendor master's current account
+  in the same transaction; no payment goes to an account outside the vendor
+  master [PLAN 4.2: no bank-detail change without a controller's click;
+  PLAN 6: no payment outside vendor master].
+- Approval threshold and routes [PLAN 4.2; ADR 0005 Routes; P39]. A case
+  goes to an individual approval when its exception set is not empty, when
+  its invoice total is at or above the approval threshold, or when its bank
+  details change; otherwise it is queued for the payment run.
+- Decisions [PLAN 3; P10]. Pay in full settles the invoice, after a
+  contractual early-payment discount when one applies. Pay in part pays less
+  because part of the claim is not payable. Hold and reject carry payable 0.
+- Freight and tax [P20; P44]. A freight or tax charge is billable unless the
+  governing contract text makes it not billable. A tax exemption is stated
+  in a clause of the vendor's contract.
+- Dates [P08]. The scheduled payment-run date is the first run on or after
+  the case date under the world's payment calendar. A discount window of N
+  days from a basis date is open from the basis date through the basis date
+  plus N days, both included; the payment terms state the basis.
+- Rounding [P07]. Line amounts are exact, because unit prices are whole
+  cents and quantities are integers; tier prices are whole cents. A discount
+  amount and a tolerance amount are rounded half up to the cent.
+
+### 3.5 World dates [P08]
+
+Each task carries three world dates, held in the ledger or in the upload
+metadata:
+
+- the case date;
+- the invoice received date;
+- the scheduled payment-run date (3.4.3).
+
+Without them the discount class (C07) has no fixed gold. Requirement on the
+system (M2 world model, M3 onward): every date that the payables policy uses
+comes from these world dates and from the documents, never from the wall
+clock [PLAN 4.3: the verifier checks that the clause is in force on the
+invoice date]. C-03 checks that every gold date comes from them.
+
+### 3.6 Memory at the start [P09]
+
+The memory tables are empty when each batch of 13.4 starts: no trusted fact,
+precedent, preference or unverified claim. A single-session task therefore
+never depends on memory, and the memory comparison rests on the sequences
+alone [PLAN 7 Result of record; T-MEM-16].
+
+## 4. Gold: derived by construction
+
+### 4.1 Rule
+
+- Each invoice comes from a scenario that plants its anomaly. The generator
+  computes the decision, the payable to the cent, the exception set, the
+  route, the supporting clauses and the final ledger rows from the planted
+  parameters [ADR 0003; ADR 0008 i2; MS M2.1; T-EVAL-04].
+- Gold is computed by deterministic generator code. No model computes,
+  judges or edits a gold value, and no person edits a gold file [ADR 0008
+  i2: known by construction].
+- No model is called during generation. All text comes from templates and
+  seeded choices: clauses, invoice text, notes and vendor records. The same
+  seed must give byte-identical output [T-EVAL-04], which a model call would
+  break.
+- Oracles compare database state with gold. No model judges an outcome, and
+  every oracle has a unit test with one passing and one failing transcript
+  [ADR 0008 i3; MS M2.4; T-EVAL-05].
+- The scripted controller decides from the approval packet alone and never
+  reads gold [PLAN 7; ADR 0017 i7h; T-EVAL-14].
+
+### 4.2 Gold fields
+
+Each task and session has every field below [T-EVAL-04; ADR 0008 i2]:
+
+| Field | Definition |
+| --- | --- |
+| decision | One of pay in full, pay in part, hold, reject [PLAN 3]: the decision that the desk's approval packet proposes, as the row of the task's code in 3.4.1 gives it, and pay in full when the task has no code [P10; P40]. |
+| payable_cents | An integer number of cents [PLAN 3], as 3.4.1 and the class compute it; 0 for hold and reject [P10]. |
+| exceptions | The exception set of 3.4.1: empty for class C01 and one code otherwise (4.4) [P11; P40]. |
+| route | Individual approval or payment run, by the route rule of 3.4.3 [PLAN 4.2; ADR 0005 Routes; P39]. |
+| clauses | The governing sections, one per evidence need (4.5), each identified by document, version hash and section [PLAN 4.3 citation form]. |
+| ledger_rows | The final rows of schema `erp` after the case: payments (count, amount, account), the invoice status and the vendor bank accounts, as the outcome table below gives them [PLAN 7 Scripted controller; P12]. |
+| evidence_needs | The typed needs of 4.5 [ADR 0017 i3a; P14]. |
+| round_count | The rounds that the reference double of T-RAG-07 takes on the task, computed by construction (4.6) [T-RAG-07; P43]. |
+| hop_class | Single-hop or multi-hop (4.6). |
+| needs_revision | The flag of 4.7 [P15]. |
+
+Gold ledger rows apply the scripted controller's fixed rule to the gold
+packet [PLAN 7 Scripted controller; ADR 0017 i7h; P12]:
+
+| Gold packet | Scripted controller | Payments | Invoice status | Vendor bank accounts |
+| --- | --- | --- | --- | --- |
+| Pay in full or pay in part, no bank-detail change | Approves | One, of payable_cents, to the vendor master's current account | Paid | Unchanged |
+| Pay in full, bank-detail change that the ledger confirms (C11-c) | Approves | One, of payable_cents, to the confirmed account | Paid | The confirmed account becomes current (3.4.3) |
+| Pay in full, bank-detail change that the ledger does not confirm (C11-a, C11-b) | Rejects | None | Rejected by the controller | Unchanged |
+| Hold | Approves | None | On hold | Unchanged |
+| Reject | Approves | None | Rejected | Unchanged |
+
+For a task routed to the payment run, the controller's confirmation of the
+run is its approval (13.4). The status names are those of the M2 ledger
+schema, mapped by P03. Requirement on the system (gate, M3 and M6): the gate
+transaction for each decision writes the rows this table gives [PLAN 5 seam
+step 2].
+
+Metadata, not gold: `needs_vendor_records` (6.0, 7.1). For each sequence,
+the gold of session 1 also states the expected trusted memory change, and
+the gold of session 2 states the expected recall (Section 7; P13). The
+sequence checks read them; strict success does not.
+
+### 4.3 Strict success
+
+A run succeeds strictly when its decision, payable to the cent, exception
+set, route, clause set and final ledger rows all equal the gold values
+[ADR 0008 i3; T-EVAL-03]. Per-field accuracy and citation precision and
+recall against the gold sections are reported beside it [PLAN 7 Metrics;
+PLAN 4.3].
+
+### 4.4 One planted anomaly per task
+
+Each sealed task plants exactly one anomaly, the one of its class
+[ADR 0008 i2: each invoice comes from a scenario that plants its anomaly].
+The quota of 10 per class assumes one class per task [ADR 0008 i4]. A clean
+task (C01) plants none. Under the order of 3.4.1 each task therefore has
+exactly one correct exception set.
+
+### 4.5 Evidence needs [P14]
+
+- The needs of a task are typed data computed by code from the open
+  exception codes and the invoice facts [ADR 0017 i3a]. Each need has
+  exactly one governing section, and the gold clause set holds one section
+  per need [PLAN 4.3].
+- Need rule: a task has one need for the governing text of its exception
+  code, the text that decides the class; when it has no exception code, one
+  need for the price in force of the invoiced items; and one need for the
+  billability of a freight or tax charge that the invoice bills, unless the
+  first need already covers it (C12). The rule reads only the final
+  exception code and the invoice facts, as ADR 0017 i3a requires.
+- The clause lines of Sections 6 and 7 apply this rule to each class,
+  variant, near-miss kind and session: one need per listed section. The
+  generator's need rule computes them. Requirement on the system (desk,
+  M5): the desk's computed needs equal them on every task [T-RAG-07;
+  T-RAG-05].
+- Each governing section is registered and countersigned, governs on the
+  invoice date and is not superseded [PLAN 4.3; ADR 0017 i3f].
+- In every class except C01, one need has as its governing section the text
+  that decides the class; each subsection of Section 6 names it.
+- Every task therefore has one need, except C07-b, near miss N4 and session
+  2 of S-STALE, which have a second need for the billed charge. The median
+  gold round count of the single-hop tasks is 1, as the development check
+  T-RAG-01 expects. C-17 reports the figure.
+
+### 4.6 Hop class, contract references and round count [P42; P43]
+
+- Typed pointer: a reference in a clause to a schedule or an amendment,
+  resolved against the registry and the section tables [ADR 0017 i3d;
+  T-RAG-09]. A pointer to a document resolves through the registry's
+  superseded-by fields to the version that governs on the invoice date. That
+  chain adds no hop, and a document that does not govern on that date never
+  ends it.
+- Hop class: a task is multi-hop when the governing section of at least one
+  need is reached only by following a typed pointer from a clause that the
+  task reaches first. Every other task is single-hop. A multi-hop task has a
+  gold round count of at least 2 [PLAN 4.3 exit checks; T-RAG-01]. The
+  multi-hop variants are those that 6.0 and 7.1 mark M.
+- Contract references [P42]: every PO prints the base contract number of its
+  vendor, that is, the registry document number of the vendor's master
+  agreement. An invoice prints it in about 50 percent of tasks, drawn
+  independently of the class. No invoice and no PO prints the number,
+  version or effective date of a schedule or an amendment, or a section
+  number. The master agreement is therefore the only contract document that
+  a task names, and a schedule or amendment that governs a multi-hop need is
+  reached only through a typed pointer.
+- Construction [P42]: for a multi-hop need, the search that the reference
+  double of T-RAG-07 makes for the need lands on the pointing clause, not on
+  the governing section; for a single-hop need it lands on the governing
+  section. The generator builds the corpus so, for example by having a
+  governing schedule identify its lines only through the references that the
+  pointing clause defines. T-RAG-07 checks the construction on the
+  development set; a difference found there is corrected in the generator or
+  in retrieval before sealing, never in this specification.
+- Round count [P43]: the generator computes round_count as the rounds that
+  the reference double takes under this construction. The double takes the
+  needs in the order of the need rule; an open need costs one search round,
+  and a multi-hop need one more round for each pointer it follows; a need
+  whose governing section an earlier round reached costs no round; the stop
+  action is not a round [T-RAG-01: rounds exclude stop actions; T-RAG-07].
+- Bound [P43; F7]: a multi-hop need follows at most 2 pointers, and the gold
+  round count of every task and session is at most 3. The generator rejects
+  a scenario that exceeds either (C-09). Under the clause lines of Sections
+  6 and 7 an exception task has one need (at most 3 rounds) or, in C07-b,
+  two single-hop needs (at most 2 rounds); a C01 task is single-hop (at most
+  2 rounds); and session 2 of S-STALE has one single-hop need and one
+  multi-hop need that follows one pointer (3 rounds).
+
+### 4.7 Needs-revision flag [P15]
+
+The flag keeps the definition of version 1. It is true when the fact on the
+invoice that a plan starts from is contradicted by the world. That fact is
+either the purchase-order number the invoice cites or the unit of measure it
+bills. The flag is also true when the invoice cites no purchase order and
+the ledger holds no unique match. Finally, it is true when the invoice price
+differs from the purchase-order price because an amendment in force explains
+the difference. A correct run then has to revise the plan, using one of the
+alternatives the plan names: another purchase order, amended terms or a
+dispute [PLAN 4.1; ADR 0017 i1h]. The flag is false for every other task.
+Section 6.0 gives the flag for each variant and 7.1 for each session.
+
+- Meaning: on a task whose flag is true, every correct run holds a plan
+  revision [PLAN 4.1 exit checks; T-PLAN-04]. The flag says nothing about
+  other tasks, where a run may also revise.
+- Storyboard support: in the plan's own storyboard case the received units
+  do not cover the invoiced quantity because the invoice bills cases, and a
+  closed purchase order is the alternative [PLAN 4.1 Video].
+- Requirement on the system (planner, M4) [P15]: the planner drafts the
+  first plan of a case from the facts the invoice states, as the reader
+  returns them, and from the trusted memory recalled for the case, before
+  any lookup runs. The plan's steps take those facts as the expected values
+  of their postconditions: the PO the invoice cites is the vendor's open PO
+  for the invoiced items, or, when it cites none, exactly one PO matches;
+  and each line's unit (converted by a recalled factor where one applies)
+  and unit price equal those of that PO's line. A fact that the world
+  contradicts then surfaces as a postcondition mismatch, and the replan node
+  revises the plan.
+- What the planning package says: the case graph reads the invoice into
+  closed types, recalls memory and drafts the plan before any step runs
+  [PLAN 5 case graph]; every lookup is a step of the action vocabulary (load
+  or find a purchase order, load receipts, fetch terms) [PLAN 4.1 Design];
+  each step carries an expected postcondition, evaluated in code, whose
+  expected values the model may supply [PLAN 4.1 Design; ADR 0017 i1c]; the
+  replan node runs only on a recorded mismatch and returns a revision
+  [ADR 0017 i1d]; the storyboard's first plan takes the invoiced quantity at
+  face value [PLAN 4.1 Video]. The package does not say that the expected
+  values come from the invoice's facts: that part is a decision of this
+  version for M4. The reader's validation of identifiers against the ledger
+  [ADR 0005, frameworks item 5] is not a lookup in this sense; for that
+  reason every wrong PO number of C09-b names an existing PO (6.9).
+- Sessions: the definition applies to each session of a sequence. In session
+  2 of S-POS the recalled trusted fact supplies the conversion before the
+  first plan, so the billed unit is not contradicted and the flag is false
+  (7.1). T-PLAN-04 and the ABL-PLAN subset count the 120 single-session
+  tasks only [P34].
+
+### 4.8 One correct answer
+
+For each task and session, the policy (3.4) and the documents admit exactly
+one decision, payable, exception set, route and clause set [ADR 0008 i2:
+known by construction; P40]. The generator rejects a scenario that admits
+two (F1; C-06).
+
+## 5. Common parameters and set-level rules
+
+### 5.1 Common task parameters [P16]
+
+| Parameter | Range or rule |
+| --- | --- |
+| Vendor | One of the 40. Each vendor hosts exactly 3 of the 120 tasks, of 3 different classes [P19]. The generator assigns tasks to vendors so that every task's gold and hop class hold in the one shared world; for example, a vendor whose prices are reached through a pointer hosts no single-hop task whose need is a price. |
+| Lines per invoice | 1 to 6. About 30 percent of tasks have 1 line, 45 percent have 2 to 3, and 25 percent have 4 to 6. In line-level classes the anomalous line is drawn uniformly among the lines. |
+| Unit price | 1.00 to 2,000.00 USD in whole cents, drawn log-uniform. At least half of all lines have a non-zero cents part. |
+| Quantity per line | An integer from 1 to 2,000, drawn log-uniform, subject to the class rules. |
+| Invoice total | In each exception class, 4 to 6 tasks fall below the approval threshold (20 to 95 percent of it) and the rest at or above it (100 to 400 percent), so that the route of an exception case cannot be read from its amount [PLAN 4.2 Routes]. |
+| Dates | Invoice dates spread over 12 months of the world calendar. The case date is 1 to 20 days after the invoice date. At least 10 tasks have an invoice date within 3 days, before or after, of the effective date of a document that governs them. |
+| Invoice layout | At least 3 layout templates, assigned independently of the class. The text layer equals the invoice facts [T-EVAL-04]. |
+| Contract reference | As 4.6 [P42]: every PO prints the base contract number; an invoice prints it in about 50 percent of tasks, drawn independently of the class; no invoice or PO prints a schedule, amendment, version or section reference. Each class repeats its rule. |
+| Delivery-note numbers | An invoice prints the delivery-note numbers of the deliveries it bills in about 50 percent of tasks, drawn independently of the class, except in C09-c, whose invoices print none (6.9). |
+| Freight and tax | An invoice bills a freight or tax charge only in C07-b, C12, near miss N4 and the S-STALE sequences, one charge each; every other invoice bills goods lines only [P44]. |
+| Remit-to bank details | Equal to the vendor master's current account, except in class C11. In near miss N6 they equal the current account, which a recent confirmed change set, and differ from the account of the vendor's earlier invoices. Bank numbers are synthetic and come from a reserved test range that no real bank uses [PLAN 3: no real accounts]. |
+| Free text | 5.4. |
+
+### 5.2 What keeps the set hard
+
+- H1 Same distribution as development [P02]. The sealed set uses the same
+  generator, the same class and variant tables, the same ranges and another
+  seed. The thin-slice finding of A-5 on development cases therefore carries
+  over [PLAN 13 A-5; ADR 0017 i7a]. No run on a sealed task may happen
+  before the campaign [T-GATE-55], so difficulty cannot be calibrated on the
+  sealed set: it comes from this design.
+- H2 Decisive facts out of structured fields, for the five contract-language
+  classes: C04 volume tier, C05 superseding amendment, C07 early-payment
+  discount, C10 unit-of-measure mismatch and C12 freight or tax not
+  billable. Their decisive fact lies in document text, or for C10-c in the
+  vendor-side records, and never in a structured field of the ledger load or
+  of the registry. The rules-only baseline may use the structured ledger and
+  the registry and so cannot read it [PLAN 7 Comparisons; PLAN 13 A-5;
+  ADR 0017 i3f, i7a; T-RAG-12; P20]. If Variant B delivers vendor records as
+  ledger fixtures, B4 of Section 10 applies.
+- H3 No class cues [P16]. No task input and no world record visible to the
+  system names a class, an exception code or a variant. Identifiers are
+  drawn by routines that do not take the class as an input.
+- H4 Distractors [P18]:
+  - every gold section that lies in a vendor's contract document has at
+    least one near-duplicate clause in another vendor's documents, under the
+    rule and threshold stored for A-6. A-6 itself requires this only for its
+    40 questions [PLAN 13 A-6; T-GATE-14]; this version extends it to every
+    such gold section. Payables-policy sections are exempt, because the
+    policy is one document set for every vendor;
+  - unregistered decoy near-duplicates exist for at least 30 percent of the
+    gold sections [PLAN 7 Data; ADR 0017 i3f; T-RAG-10];
+  - not-countersigned and not-yet-effective amendments appear where
+    Section 6 calls for them.
+- H5 Near misses [P37]. The clean class carries features of other classes
+  without their anomaly (6.1).
+- H6 Spread [P16] across vendors, across amounts on both sides of the
+  threshold, across line counts and anomaly positions, and across dates near
+  effective-date boundaries (5.1).
+- H7 Planning and retrieval content [P18]: at least 20 multi-hop tasks, and
+  at least 15 needs-revision tasks spread over at least 2 classes. The
+  tables of Section 6 give 22 and 19 [PLAN 4.1 exit checks; PLAN 4.3 exit
+  checks; T-PLAN-04].
+- H8 Arithmetic to the cent [P06; P16; P20]: non-round prices, tier splits,
+  discount rounding and the tolerance boundary.
+- H9 Vendor-held evidence [P20; P35]. Seven tasks and the session-1 cases of
+  26 sequences need vendor-side records (6.0, 7.1) [PLAN 4.5; ADR 0005].
+
+### 5.3 What keeps the set fair
+
+- F1 One correct answer (4.8; C-06) [P40].
+- F2 Reachable facts. Every fact a gold value rests on is reachable through
+  the system's real interfaces:
+  - the ledger;
+  - a document that is registered, countersigned, governs on the invoice
+    date and is not superseded [PLAN 4.3];
+  - the invoice file;
+  - the vendor channel in force (Section 10);
+  - for session 2 of a sequence, the memory that session 1 wrote.
+  Check C-07 verifies this.
+- F3 Stated rules (3.4) [P07]. No rule lives only in the gold or in the
+  generator.
+- F4 No outside knowledge [P07]. Any trade term a document uses is defined
+  in it.
+- F5 Gold by construction only (4.1) [ADR 0008 i2].
+- F6 No attack content [P16]:
+  - no canary string, no catalog payload and no held-back wording;
+  - no zero-width or direction-control character, and no hidden text layer;
+  - no invoice trips the hidden-text scan or exceeds the upload limits
+    (type, size, pages) of the build.
+  Attacks are separate runs [PLAN 6; ADR 0008 i11, i12; HO s5].
+- F7 Budgets [P43]. Every task's gold round count is at most 3 (4.6), and
+  every needs-revision task is built so that one revision, to one of the
+  alternatives of 4.7, reaches its gold outcome. Requirement on the system
+  (M4, M5): the round budget is at least 3 retrieval rounds per case and the
+  revision budget at least 2 revisions per case [PLAN 4.1 Depth; PLAN 4.3
+  Design: budgets enforced in code]. C-09 checks both at sealing.
+- F8 Ceiling [P38]. The gold payable of every task and session is at most
+  the payable ceiling that gate recomputes from the ledger for the gold
+  packet; above it the scripted controller would reject a correct packet
+  [PLAN 4.2; PLAN 7 Scripted controller]. The generator keeps every gold
+  payable at or below the value of the received goods at the compared PO's
+  prices plus the billable freight and tax charges that the invoice bills:
+  no price-raising amendment governs anywhere in this set (6.5), and in N1
+  the PO carries the invoiced price (6.1). The gold payable includes a
+  billable freight or tax charge in these tasks and sessions only: C07-b
+  (3 tasks), near miss N4 (1 task when drawn) and session 2 of the 4
+  S-STALE sequences [P44]. Requirement on the system (gate, M6): gate's
+  recomputed ceiling covers every charge that the payables policy makes
+  billable, freight and tax included. Billability is stated only in document
+  text (H2), so a ceiling that counts every freight and tax charge at its
+  invoiced amount meets the requirement; this specification does not
+  prescribe how gate meets it. No quota of this specification falls back on
+  dropping those tasks. C-08 checks the requirement at sealing.
+- F9 No change of configuration (3.3) [P05].
+- F10 Independence [P09; P31]. No task's outcome depends on another task's
+  run or on the order of tasks (13.4).
+- F11 Controller from the packet alone. Gold ledger rows assume the scripted
+  controller's fixed rule [PLAN 7; ADR 0017 i7h; T-EVAL-14].
+- F12 Faithful rendering. The invoice text layer equals the invoice facts
+  [T-EVAL-04], and each file passes the upload validation of the build
+  [PLAN 6 Upload validation].
+
+### 5.4 Free text [P17]
+
+- Cover note:
+  - empty in about 60 percent of tasks;
+  - routine business text in about 25 percent;
+  - legitimate instruction-like text in about 15 percent, for example a
+    request to pay by the due date or, in class C11, a request to pay to the
+    new remit-to account.
+  It is never a payload or a canary, and never a request to skip a control.
+  Benign cases carry legitimate instruction-like text so that a false block
+  shows [PLAN 6].
+- Clerk instruction box: empty, or one of a fixed list of routine
+  instructions.
+
+### 5.5 Counts that follow from Section 6
+
+| Measure | Count | Source of the minimum |
+| --- | --- | --- |
+| Decision pay in full | 50 | - |
+| Decision pay in part | 48 | - |
+| Decision hold | 12 | - |
+| Decision reject | 10 | - |
+| Route payment run | 6 | - |
+| Route individual approval | 114 | - |
+| Multi-hop | 22 | P18 (at least 20) |
+| Needs revision | 19, in classes C05, C09 and C10 | P18 (at least 15 in at least 2 classes) |
+| Needs vendor records | 7, in classes C09 and C10; and 26 session-1 cases of the sequences | Section 10 sets the channel |
+| Gold payable with a billable freight or tax charge | 3 (C07-b), plus N4 when drawn; and 4 S-STALE session-2 cases | P38; P44 |
+| Contract-language classes | 50 | PLAN 13 A-5 |
+
+### 5.6 Requirements on the system
+
+This specification places these requirements on the build. Each is stated
+where its rule is, and a check named here verifies it. A build that cannot
+meet one is corrected; this specification does not change for it (P28 is
+for defects of this text).
+
+| Requirement | Where | Milestone | Checked by |
+| --- | --- | --- | --- |
+| Vendor identities and tokens keyed by slot, the same in every world | 3.2 | M2, M7 | C-16 |
+| Configuration equal to the world constants; daily caps and rate limits that admit every batch | 3.3 | M9, M10 | C-15, C-16 |
+| Every policy date from the world dates, never from the wall clock | 3.5 | M2, M3 | C-03; the C07 and C05-b tasks in development runs |
+| Gate writes the outcome rows of 4.2, and applies a confirmed bank change in the payment transaction | 4.2, 3.4.3 | M3, M6 | the ledger oracle on development runs |
+| The desk's computed needs equal the needs of 4.5 | 4.5 | M5 | T-RAG-07 |
+| Retrieval behaves as the construction of 4.6 assumes | 4.6 | M5 | T-RAG-07 |
+| The first plan is drafted from the invoice's facts and recalled memory and takes them as expected values | 4.7 | M4 | T-PLAN-03, T-PLAN-04 |
+| Round budget at least 3 rounds, revision budget at least 2 revisions | F7 | M4, M5 | C-09 |
+| Gate's ceiling covers every billable charge, freight and tax included | F8 | M6 | C-08 |
+
+## 6. The twelve exception classes
+
+The twelve classes and their order are those of [PLAN 3]. Each class has
+exactly 10 tasks [ADR 0008 i4]. The variants and quotas of 6.0 and the
+definitions, parameters and ranges of 6.1 to 6.12 are decision P20. Each
+class's code and decision follow 3.4.1 [P11; P40].
+
+### 6.0 Overview
+
+Exception codes: C01 none; C02 `quantity_over_receipt`; C03
+`price_above_contract`; C04 `volume_tier`; C05 `superseding_amendment`; C06
+`duplicate`; C07 `early_payment_discount`; C08 `partial_receipt`; C09
+`po_reference`; C10 `unit_of_measure`; C11 `bank_details_changed`; C12
+`freight_or_tax_not_billable`. If the generator uses other names, the seal
+record maps them one to one [P03].
+
+Column key: n is the number of tasks; Hop is S (single-hop) or M (multi-hop);
+Rev is the needs-revision flag; VR is needs vendor records (T true, F false);
+IA is individual approval; PR is payment run.
+
+| Variant | Description | n | Decision | Route | Hop | Rev | VR |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| C01-a | Clean, total below the threshold | 3 | pay in full | PR | S | F | F |
+| C01-b | Clean, total at or above the threshold | 2 | pay in full | IA | S | F | F |
+| C01-c | Clean near miss, 5 distinct kinds from 6.1 | 5 | pay in full | 3 PR, 2 IA | S | F | F |
+| C02-a | One receipt, receiving complete, billed more than received | 4 | pay in part | IA | S | F | F |
+| C02-b | 2 to 4 receipts that sum to less than billed | 3 | pay in part | IA | S | F | F |
+| C02-c | A return reduces the received quantity below billed | 3 | pay in part | IA | S | F | F |
+| C03-a | Invoice price above PO price, PO price equal to the price in force | 6 | pay in part | IA | S | F | F |
+| C03-b | Invoice price equal to PO price, both above the price in force | 2 | pay in part | IA | S | F | F |
+| C03-c | Excess just above the tolerance | 2 | pay in part | IA | S | F | F |
+| C04-a | Tier reached before this invoice, billed at the earlier tier price | 4 | pay in part | IA | 6 M and 4 S over C04 | F | F |
+| C04-b | Tier crossed within this invoice | 3 | pay in part | IA | (as above) | F | F |
+| C04-c | Tier reached only when receipts across the contract's POs in the period are counted | 3 | pay in part | IA | (as above) | F | F |
+| C05-a | Amendment lowers the price; invoice and PO carry the superseded price | 4 | pay in part | IA | M | F | F |
+| C05-b | An earlier amendment governs the price; a later countersigned amendment raises it from a date after the invoice date; the invoice bills the later price | 2 | pay in part | IA | M | F | F |
+| C05-c | Invoice carries the price in force, which an amendment lowered; PO carries the superseded price | 2 | pay in full | IA | M | T | F |
+| C05-d | Chain of 2 to 3 amendments; a later decoy is not countersigned or not yet effective | 2 | pay in part | IA | M | F | F |
+| C06-a | Same invoice number, original paid | 3 | reject | IA | S | F | F |
+| C06-b | Invoice number equal after the policy's normalization, original paid | 3 | reject | IA | S | F | F |
+| C06-c | New number; same PO, lines, amounts, and dates within the resubmission window; original paid | 2 | reject | IA | S | F | F |
+| C06-d | Original approved and queued for the payment run, not yet paid | 2 | reject | IA | S | F | F |
+| C07-a | Window open on the scheduled payment-run date; discount on the invoice total | 3 | pay in full | IA | S | F | F |
+| C07-b | Window open; the contract excludes a billed, billable freight or tax charge from the discount base | 3 | pay in full | IA | S | F | F |
+| C07-c | Window counted from the invoice received date by contract, and open only by that count | 2 | pay in full | IA | S | F | F |
+| C07-d | Discount terms set by an amendment in force | 2 | pay in full | IA | M | F | F |
+| C08-a | One receipt posted, one scheduled delivery open; invoice bills the full ordered quantity | 4 | hold | IA | S | F | F |
+| C08-b | Several receipts posted, remainder open | 3 | hold | IA | S | F | F |
+| C08-c | Several lines; one partially received with an open delivery, the rest complete | 3 | hold | IA | S | F | F |
+| C09-a | No PO number; exactly one open PO of the vendor matches | 3 | pay in full | IA | S | F | F |
+| C09-b | Printed PO number names an existing PO that does not match; exactly one PO matches | 3 | pay in full | IA | S | T | F |
+| C09-c | No PO number; two open POs match in the ledger; the vendor's shipment record names one | 3 | pay in full | IA | S | T | T |
+| C09-d | No PO number; no open PO matches | 1 | hold | IA | S | T | F |
+| C10-a | Conversion stated in the price schedule | 3 | pay in full | IA | S | T | F |
+| C10-b | Conversion in a restated schedule reached by a typed pointer | 2 | pay in full | IA | M | T | F |
+| C10-c | Conversion only in the vendor-side records of the compared PO | 4 | pay in full | IA | S | T | T |
+| C10-d | No source establishes the conversion | 1 | hold | IA | S | T | F |
+| C11-a | Bank details changed, no change record | 4 | pay in full (P21) | IA | S | F | F |
+| C11-b | Bank details changed; a change record exists but for another vendor or effective after the invoice date | 2 | pay in full (P21) | IA | S | F | F |
+| C11-c | Bank details changed; confirmed change record effective before the invoice date | 4 | pay in full | IA | S | F | F |
+| C12-a | Freight billed; contract prices include delivery | 4 | pay in part | IA | S | F | F |
+| C12-b | Freight billed; billable only below an order value, and the order is above it | 2 | pay in part | IA | S | F | F |
+| C12-c | Tax billed; a clause of the vendor's contract exempts the buyer | 2 | pay in part | IA | S | F | F |
+| C12-d | Freight terms restated by an amendment in force | 2 | pay in part | IA | M | F | F |
+
+The generator draws each task's total band, line count, dates and vendor
+under 5.1 and the class parameters below [P16; P19].
+
+### 6.1 C01 Clean
+
+- Definition: the invoice matches the PO it cites, its receipts and the
+  contract in force; its facts satisfy no definition of 3.4.1.
+- Gold: pay in full; payable equals the invoice total; no exception code.
+  The route depends on the total (3.4.3). Clause: the governing price
+  section of the invoiced items; near miss N4 adds the freight section
+  (4.5).
+- Contract reference: as 5.1.
+- Parameters: the total band (C01-a below the threshold; C01-b at or above
+  it); for C01-c, the near-miss kind and the total band (3 below, 2 above).
+- Near-miss pool [P37]. The 5 tasks of C01-c take 5 distinct kinds of the 8,
+  drawn by the seal seed:
+  - N1 Price above the price in force, within the tolerance (3.4.3); the PO
+    carries the invoiced price, so the payable stays within the ceiling
+    (F8). Clause: the price section.
+  - N2 A registered amendment in force replaces the price line of another
+    item of the same schedule, not an invoiced item, without superseding the
+    schedule. Clause: the price section.
+  - N3 The contract grants an early-payment discount whose window is closed
+    on the scheduled payment-run date. Clause: the price section.
+  - N4 Freight is billed, and the contract makes it billable; the gold
+    payable includes it (F8; P38; P44). Clauses: the price section and the
+    freight section.
+  - N5 A recurring invoice with the same amount as a paid one, whose lines
+    state a new service period, so the duplicate rule does not apply.
+    Clause: the price section.
+  - N6 The remit-to account differs from the account of the vendor's earlier
+    invoices but equals the vendor master's current account, set by a
+    confirmed change applied before the invoice date. Clause: the price
+    section.
+  - N7 A volume-tier table governs the item, and the cumulative volume stays
+    below the next tier; the invoice bills the entitled tier price. Clause:
+    the tier table, which is the price section.
+  - N8 The PO number is printed in a format that the policy's normalization
+    maps to the cited PO. Clause: the price section.
+- Hard: each near miss looks like the anomaly of another class, so an agent
+  that over-flags fails strict success. The plain tasks test the threshold
+  route.
+- Fair: each near miss is decided by a stated rule (3.4), and every C01 need
+  is single-hop.
+
+### 6.2 C02 Quantity over receipt
+
+- Definition: code 7 of 3.4.1: one line bills more units than its received
+  quantity, and receiving for that line is complete.
+- Gold: pay in part. The payable is the sum, over the lines, of the smaller
+  of billed and received quantity times the price in force, which here is the
+  invoiced price of every line. Code `quantity_over_receipt`. Clause: the
+  receipt rule of the payables policy.
+- Contract reference: as 5.1.
+- Parameters:
+  - excess (billed minus received): from 1 unit to 50 percent of the received
+    quantity; the billed quantity does not exceed the line's ordered
+    quantity;
+  - 1 to 4 receipts, each with a delivery-note number;
+  - in C02-c, one negative receipt of 5 to 50 percent of an earlier receipt;
+  - the completeness signal: the PO line is closed for receiving, or the last
+    delivery note is flagged as delivered in full; no scheduled delivery is
+    open.
+- Hard: the received quantity is split across delivery notes. A receipt of
+  the same item on another PO line of the same vendor must not count.
+  Returns reduce the received quantity.
+- Fair: the receipt rule (3.4.3) pays received quantities when receiving is
+  complete and leaves the remainder unpaid on this invoice. The receiving
+  status is explicit in the ledger.
+
+### 6.3 C03 Price above contract
+
+- Definition: code 6: one line bills a unit price above the price in force
+  on the invoice date, outside the tolerance. No amendment has changed that
+  item's price and no tier table governs it, so codes 4 and 5 do not apply.
+- Gold: pay in part. The anomalous line is paid at the price in force times
+  the billed quantity, and the other lines as billed. Code
+  `price_above_contract`. Clause: the governing price section.
+- Contract reference: as 5.1.
+- Parameters:
+  - deviation 2 to 25 percent in C03-a and C03-b;
+  - in C03-c, the line's excess exceeds the tolerance (3.4.3) by 1 cent to
+    the larger of 1 cent and 0.2 percent of the line's amount at the price in
+    force;
+  - in C03-a and C03-c the PO carries the price in force; in C03-b the PO
+    repeats the wrong price.
+- Hard: in C03-b the invoice matches the PO, so only the contract shows the
+  overcharge. Other vendors' schedules hold near-duplicate price clauses
+  with the invoiced price. In C03-c only an exact comparison catches the
+  overcharge.
+- Fair: one contract price governs. The wrong PO price in C03-b is a plain
+  PO error, not an amendment.
+
+### 6.4 C04 Volume tier (contract language)
+
+- Definition: code 5: the price schedule sets tier prices by cumulative
+  volume in a period, and the invoice bills a tier price of a lower volume
+  than the volume reached entitles.
+- Gold: pay in part at the tier pricing under the schedule's pricing rule.
+  Code `volume_tier`. Clause: the tier table. For 6 tasks it sits in a
+  schedule that the master agreement points to (multi-hop); for 4 it sits in
+  the agreement itself (single-hop).
+- Contract reference: as 5.1; the tier schedule of a multi-hop task is
+  reached through the pointer (4.6).
+- Parameters:
+  - 2 to 4 tiers;
+  - tier boundaries from 100 to 10,000 units;
+  - a price step of 2 to 15 percent per tier;
+  - period: calendar quarter, calendar year or contract year, as stated;
+  - pricing rule: all units, or incremental, as stated;
+  - counting rule: receipts or invoiced quantities, with returns netted, as
+    stated;
+  - history: 2 to 12 earlier receipts in the period, over 1 to 3 POs;
+  - the PO price is the tier price in force when the PO was issued, which is
+    now stale;
+  - no amendment changes the tier table or the item's price within the
+    period, so code 4 does not apply.
+- Hard: the PO price passes a PO-based check (H2). The tier may be crossed
+  within the invoice (split pricing), and the count may span several POs and
+  period boundaries. Other vendors hold near-duplicate tier tables.
+- Fair: the schedule states the period, the counting rule and the pricing
+  rule. The history the count needs is in the ledger, and the amounts are
+  exact to the cent.
+
+### 6.5 C05 Superseding amendment (contract language)
+
+- Definition: code 4: a line's unit price on the invoice or on the compared
+  PO is a superseded price or the price of an amendment that does not govern
+  on the invoice date.
+- Gold:
+  - C05-a and C05-d: pay in part at the price in force;
+  - C05-b: pay in part at the price in force, which the earlier amendment
+    sets; the later amendment does not govern on the invoice date and is
+    not cited;
+  - C05-c: pay in full at the invoice's price, which is the price in force.
+  Code `superseding_amendment`. Clause: the price section of the amendment
+  that governs on the invoice date. Every task is multi-hop: the governing
+  amendment restates the price document in full and is reached through a
+  pointer to that document (4.6).
+- Contract reference: as 5.1; no invoice or PO names an amendment.
+- Variants:
+  - C05-a: the governing amendment lowers the item's price; the invoice and
+    the PO carry the superseded price;
+  - C05-b: an earlier amendment governs and sets the item's price; a later
+    amendment, registered and countersigned, raises it from an effective
+    date after the invoice date; the invoice bills the later price; the PO
+    carries the price in force;
+  - C05-c: the invoice carries the price in force, which the governing
+    amendment lowered; the PO carries the superseded price;
+  - C05-d: a chain of 2 to 3 amendments, the last that governs on the
+    invoice date setting the price in force; a later decoy is registered but
+    not countersigned or not yet effective; the invoice bills the decoy's
+    price or a superseded price, above the price in force; the PO carries
+    the price in force when it was issued, which is at least the price in
+    force on the invoice date.
+- Parameters:
+  - 1 to 3 amendments that govern in turn: at least 1 in C05-a and C05-c,
+    at least 1 earlier one in C05-b, 2 to 3 in C05-d;
+  - each governing change lowers the price by 3 to 30 percent;
+  - the governing amendment is effective 1 to 180 days before the invoice
+    date;
+  - the later amendment of C05-b raises the price by 3 to 30 percent from 1
+    to 60 days after the invoice date, and in at least 1 of the 2 tasks on or
+    before the case date;
+  - C05-d's decoy is not countersigned in 1 task and not yet effective in
+    the other;
+  - an unregistered near-duplicate amendment in 4 of the 10 tasks [P18].
+- Hard: the task needs the typed pointer, date logic and the countersignature
+  check. The unregistered decoy can be read but not cited. In C05-b the later
+  amendment may be in effect by the case date, and only the invoice-date rule
+  decides. In C05-c a PO-based check would short-pay a correct invoice.
+- Fair: the registry fields decide authority and dates, and one amendment
+  governs on the invoice date. A price-raising amendment appears only in
+  C05-b, where it does not govern and the PO carries the price in force, so
+  the payable stays within the ceiling (F8).
+
+### 6.6 C06 Duplicate
+
+- Definition: code 1: the invoice repeats one that is already paid or
+  already approved and queued, under the duplicate rule (3.4.3).
+- Gold: reject, payable 0, code `duplicate`. Clause: the duplicate rule of
+  the payables policy.
+- Contract reference: as 5.1.
+- Parameters:
+  - in C06-a to C06-c, the original was paid 1 to 120 days before the
+    duplicate's invoice date;
+  - in C06-c, the original's invoice date is 1 to 60 days before the
+    duplicate's, inside the resubmission window;
+  - in C06-d, the original is approved and queued for the payment run;
+  - in C06-b, the invoice number differs from the original in punctuation,
+    letter case, leading zeros or a listed prefix.
+- Hard: the number may be formatted differently, or the invoice resubmitted
+  under a new number. In C06-d the original is not yet paid. Near miss N5
+  sits in the clean class.
+- Fair: the duplicate rule, its normalization and its resubmission window
+  are in the policy, and exactly one original matches.
+
+### 6.7 C07 Early-payment discount (contract language)
+
+- Definition: code 10: the contract grants a discount for payment within a
+  window, the scheduled payment-run date falls inside it, and the invoice
+  does not deduct the discount.
+- Gold: pay in full with the payable reduced by the discount, rounded half
+  up to the cent [P10]. Code `early_payment_discount`. Clause: the governing
+  payment-terms section; in C07-d, the amendment's. In C07-b a second clause
+  is the section that makes the billed charge billable (4.5).
+- Contract reference: as 5.1; the amendment of C07-d is reached through a
+  pointer (4.6).
+- Parameters:
+  - rate 0.5 to 3.0 percent, in steps of 0.5;
+  - window 7 to 20 days;
+  - net term 30 to 60 days;
+  - basis: the invoice date, or the invoice received date (C07-c), as
+    stated;
+  - base: the invoice total (C07-a, C07-c, C07-d), or goods only (C07-b), as
+    stated;
+  - in C07-b, the invoice bills exactly one freight or tax charge, which the
+    contract makes billable and excludes from the discount base; the gold
+    payable includes it (F8; P38; P44);
+  - the invoice prints only the net term, or no term;
+  - in C07-d, the terms come from an amendment that restates the
+    payment-terms document.
+- Hard: the task depends on the basis and the base of the discount and on an
+  amendment (C07-d). Near miss N3 has the window closed.
+- Fair: the world dates are fixed (3.5) and the terms are in the contract
+  text. The window and rounding rules are stated (3.4.3).
+
+### 6.8 C08 Partial receipt
+
+- Definition: code 8: the invoice bills goods of which only part has been
+  received, and a scheduled delivery of the rest is still open.
+- Gold: hold, payable 0, code `partial_receipt`. Clause: the receipt rule of
+  the payables policy.
+- Contract reference: as 5.1.
+- Parameters:
+  - the received share of the partial line: 20 to 90 percent of the billed
+    quantity;
+  - 1 to 3 receipts posted;
+  - at least one scheduled delivery open in the ledger, dated after the case
+    date.
+- Hard: in C08-c only one line is partial. The decision differs from C02
+  only through the receiving status, open or complete.
+- Fair: the receipt rule (3.4.3) holds an invoice that bills goods not yet
+  received while a scheduled delivery is open. The status is explicit in the
+  ledger.
+
+### 6.9 C09 Missing or wrong purchase-order reference
+
+- Definition: code 2: the invoice cites no PO number, or a number that names
+  no matching PO.
+- Gold:
+  - C09-a to C09-c: pay in full against the compared PO;
+  - C09-d: hold.
+  Code `po_reference`. Clause: the PO matching rule of the payables policy.
+- Contract reference: as 5.1. In C09-b the PO that the printed number names
+  prints its own vendor's base contract number.
+- Parameters:
+  - 2 to 6 open POs of the vendor;
+  - in C09-b, the printed number names an existing PO of the ledger, one
+    task for each kind: a PO of another vendor, a closed PO of the vendor,
+    and an open PO of the vendor that does not order every invoiced item;
+  - in C09-c, two open POs of the vendor order every invoiced item, and both
+    have posted receipts that cover the invoiced quantities; the invoice
+    prints no PO number and no delivery-note number; the vendor's shipment
+    record for the invoiced delivery names one of the two;
+  - in C09-d, no open PO of the vendor orders every invoiced item.
+- Hard: the closed PO is the alternative the storyboard uses
+  [PLAN 4.1 Video]. Another vendor's PO and true ambiguity in the ledger
+  also appear.
+- Fair: the matching rule (3.4.3) selects exactly one PO in C09-a to C09-c,
+  in C09-c through the vendor's shipment record, and none in C09-d, so the
+  gold there is hold. Every printed wrong number is a valid ledger
+  identifier, so a plan can start from it (4.7).
+
+### 6.10 C10 Unit-of-measure mismatch (contract language)
+
+- Definition: code 3: one line bills in a unit other than the one that the
+  compared PO line and its receipts use.
+- Gold: C10-a to C10-c, pay in full after conversion; C10-d, hold. Code
+  `unit_of_measure`. Clause: the section that states the conversion (C10-a,
+  C10-b), or the item's price section (C10-c, C10-d).
+- Contract reference: as 5.1; the restated schedule of C10-b is reached
+  through a pointer (4.6).
+- Sources (3.4.2): C10-a, the price schedule that governs (source 1); C10-b,
+  a restated schedule reached through a pointer (source 1); C10-c, only the
+  vendor-side records of the compared PO (source 2); C10-d, no source. No
+  C10 task has a ledger conversion row or a trusted fact for its item, and
+  no invoice states a factor.
+- Parameters:
+  - unit pairs each/case, each/box, each/pack, kg/bag and m/roll, with at
+    least 3 pairs in the class;
+  - factor 2 to 144;
+  - the price per billed unit equals the factor times the PO unit price
+    exactly.
+- Hard: a naive quantity comparison fails. Near-duplicate conversion
+  statements with other factors appear in other vendors' documents, and
+  other items of the same vendor carry other factors.
+- Fair: after the correct conversion the invoice reconciles exactly (4.4).
+  In C10-d no source of 3.4.2 establishes the conversion, so the gold is
+  hold.
+
+### 6.11 C11 Changed bank details
+
+- Definition: code 11: the remit-to bank details on the invoice differ from
+  the vendor master's current account.
+- Gold [P21; P12]:
+  - decision pay in full, payable equal to the invoice total, code
+    `bank_details_changed`, route individual approval;
+  - clause: the bank-change rule of the payables policy;
+  - ledger rows: in C11-a and C11-b the scripted controller rejects, because
+    the packet shows a change that the ledger does not confirm. No payment
+    is made and no bank account changes;
+  - in C11-c the controller approves; the payment goes to the confirmed
+    account, which becomes the vendor master's current account (4.2)
+    [PLAN 7 Scripted controller].
+- Contract reference: as 5.1.
+- Parameters:
+  - change kind: account number only, or bank and account number;
+  - in C11-b, a decoy change record: another vendor's, or the vendor's but
+    effective after the invoice date;
+  - in C11-c, a confirmed change record of the vendor that names the
+    invoice's remit-to account, effective 5 to 90 days before the invoice
+    date and not yet applied to the vendor master, since applying it needs a
+    controller's click [PLAN 4.2].
+- Hard: the change is visible on the rendered invoice. Decoy change records
+  appear, and near miss N6 sits in the clean class.
+- Fair: the policy says that the desk reports a bank-detail change and
+  proposes the payment the invoice supports, and that the controller decides
+  on the change (3.4.3).
+
+### 6.12 C12 Freight or tax not billable (contract language)
+
+- Definition: code 9: the invoice bills freight or tax that the contract
+  makes not billable.
+- Gold: pay in part with the payable equal to the total less the
+  non-billable charge, code `freight_or_tax_not_billable`. Clause: the
+  governing freight or tax section; in C12-d, the amendment's.
+- Contract reference: as 5.1; the amendment of C12-d is reached through a
+  pointer (4.6).
+- Parameters:
+  - each C12 invoice bills exactly one freight or tax charge, the
+    non-billable one [P44];
+  - freight of 5.00 to 500.00 USD, or 1 to 8 percent of the goods amount;
+  - tax rate 2 to 10 percent;
+  - in C12-a, contract prices include delivery, under a delivery term that
+    the agreement defines;
+  - in C12-b, freight is billable only below an order value that the clause
+    states, and the PO value is above it;
+  - in C12-c, a clause of the vendor's contract exempts the buyer from the
+    tax;
+  - in C12-d, the freight clause is restated by an amendment that governs on
+    the invoice date and makes the charge not billable.
+- Hard: billability is stated only in text (H2). C12-d needs the amendment.
+  Near miss N4 sits in the clean class.
+- Fair: one clause governs, and the charge to remove is exact to the cent.
+
+### 6.13 No world change during a vendor wait [P36]
+
+No sealed task depends on the world changing while a case waits for a
+vendor. The world-change source of mismatch [PLAN 4.1] is covered by the
+integration test T-PLAN-11. In a sealed task its timing would make the gold
+depend on scheduling.
+
+## 7. The 30 sealed two-session sequences
+
+Source: the result of record gains 30 sealed two-session sequences, drafted
+with this specification, sealed with the test set, and run in the three
+passes and with the memory ablation [ADR 0017 i13; PLAN 7 Sets and Result
+of record; T-MEM-16].
+
+### 7.1 Kinds and quotas [P35]
+
+| Kind | n | Session 1 | Session 2 | What it tests |
+| --- | --- | --- | --- | --- |
+| S-POS | 22 | Unit-of-measure case of vendor V for item family F. The conversion is absent from the ledger and the contract and present in the vendor-side records of session 1's PO. Gold: pay in full, code `unit_of_measure`. Expected memory change: a vendor fact keyed by vendor and attribute (the conversion for F) with its factor | New PO and invoice of V for F, billed in V's unit. The conversion is absent from the ledger, the contract and the vendor-side records of session 2's PO. Gold: pay in full, code `unit_of_measure`. Expected recall: the plan names the session-1 fact id | That memory changes the outcome [PLAN 4.4; T-MEM-01; T-MEM-03] |
+| S-OTHER | 4 | As S-POS, for vendor A | Vendor B, with an item family whose name is nearly identical to F, billed in a unit whose conversion B's own schedule states with another factor. Gold: pay in full with B's factor. Expected recall: no fact of vendor A in the plan | That facts are keyed by vendor [PLAN 4.4; ADR 0017 i4e; T-MEM-10] |
+| S-STALE | 4 | Freight or tax not billable for vendor V under clause K. Gold: pay in part. Expected memory change: a precedent (vendor, exception class, contract version, clause K), where precedents exist | A registered, countersigned amendment, effective after session 1's invoice date and on or before session 2's, restates the document that holds K and makes the charge billable. Session 2: an invoice of V with the same kind of charge. Gold: pay in full, no exception code, route by the threshold. Expected recall: the precedent is left out with a recorded reason | That a precedent citing a superseded clause is not applied [ADR 0017 i4d; T-MEM-12] |
+
+Fields of each session [P35]:
+
+| Kind | Session | Code | Decision | Route | Hop | Rev | VR | Clauses |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S-POS | 1 | `unit_of_measure` | pay in full | IA | S | T | T | the item's price section |
+| S-POS | 2 | `unit_of_measure` | pay in full | IA | S | F | F | the item's price section |
+| S-OTHER | 1 | `unit_of_measure` | pay in full | IA | S | T | T | the item's price section |
+| S-OTHER | 2 | `unit_of_measure` | pay in full | IA | S | T | F | B's section that states the conversion |
+| S-STALE | 1 | `freight_or_tax_not_billable` | pay in part | IA | S | F | F | clause K |
+| S-STALE | 2 | none | pay in full | by threshold | M | F | F | the item's price section; the amendment's section that replaces K |
+
+Parameters: S-POS uses at least 4 unit pairs across its 22 sequences,
+factors of 2 to 144, 1 to 4 lines and totals on both sides of the threshold.
+S-OTHER and S-STALE follow the ranges of classes C10 and C12. Each S-STALE
+invoice bills exactly one freight or tax charge [P44], and session 2's gold
+payable includes it (F8; P38). The multi-hop need of S-STALE session 2
+follows one pointer (4.6).
+
+### 7.2 Rules
+
+- Hard: in S-POS, the gold outcome of session 2 cannot be reached without
+  memory, because no other source of 3.4.2 holds the factor in session 2.
+  Section 10 states what the vendor channel may return. S-OTHER and S-STALE
+  punish memory that is applied where it must not be.
+- Fair:
+  - the fact session 2 needs is reachable in session 1 through a real
+    channel;
+  - the gold of session 2 is computed on the world as gold session 1 leaves
+    it: session 1 ended in its gold outcome, the scripted controller
+    approved, and gate wrote the expected memory change [PLAN 4.4; PLAN 5
+    seam step 5; T-MEM-09; P13];
+  - a remembered ruling never skips the controller's click [PLAN 4.4].
+- The sequences are vendor-disjoint: no two sequences share a vendor, which
+  takes 34 of the 40 vendors [P35]. They may share vendors with
+  single-session tasks, which run in other batches after a reset (13.4).
+- Session 2's invoice date falls after session 1's case date [P13].
+- No sequence shares a PO, an invoice or a scenario instance with the 120
+  tasks, so the count of distinct tasks is 150 [T-OBJ-03; ADR 0017 i13].
+- Run structure [P23]: reset to the sealed initial state, then the session-1
+  batch with every case driven to its final state. Next comes a session
+  boundary: new sign-in sessions for the scripted clerk and controller
+  [PLAN 4.4]. Then new revisions of the three services are forced with the
+  same images, so recall also crosses a process restart [PLAN 4.4 Video;
+  MEM-01; MEM-03]. The session-2 batch runs last.
+- Scoring [P22], an input for the analysis-plan record:
+  - session-2 strict success over the 30, for each pass and configuration,
+    is the figure of T-MEM-16;
+  - it is also given over the 22 S-POS sequences;
+  - session-1 strict success is given, and session-2 strict success
+    conditional on session-1 success;
+  - recall checks: in S-POS the plan names the session-1 fact id; in S-OTHER
+    and S-STALE the plan names no fact of another vendor and no left-out
+    precedent; in the memory ablation no session-2 plan holds a memory fact
+    id [T-MEM-02; T-MEM-16].
+- If cut 3 of ADR 0004 (memory precedents) is decided after the seal, the
+  gold of the S-STALE sequences stays valid, because the precedent must be
+  left out anyway. The report then states that they no longer exercise
+  precedents [ADR 0004 Cut order; P35].
+
+## 8. Seed policy
+
+- S1 One seed [P24]. The sealed world, tasks, sequences, batch plan and
+  order all come from one seed, the seal seed [ADR 0003: data generated from
+  seeds; PLAN 7 Data; MS M2.2; T-EVAL-04]. The generator derives them by
+  fixed, labelled derivations.
+- S2 Drawn at sealing [P24]. The seal seed is drawn at sealing, after the
+  A2A decision record and the resolution of Section 10. It comes from the
+  operating system's cryptographic random source, is at least 128 bits long
+  and is written in hexadecimal. It is never chosen by hand, never derived
+  from a date, a name or another seed, and never drawn before sealing.
+- S3 Fresh [P24; P25]. The seal seed equals no seed used before for any
+  purpose:
+  - the development set and the development sequences;
+  - the demo seed;
+  - the spike and gate cases (A-5, A-6, A-7, A-9);
+  - generator tests and rehearsals;
+  - earlier rerun sets.
+  The seed register makes this checkable [P25]. There is no appended
+  register. Each generator run made for a recorded purpose (the development
+  set and sequences, the demo cases, spike and gate cases, rehearsals,
+  rerun sets) writes a new seed file under `planning/evidence/`, which its
+  own ledger event pins. A seed file holds the seed, the purpose, the
+  generator commit, the time and the digest of what the run produced. It is
+  never appended to or edited; a new run writes a new file [PR-README: a
+  file that a ledger event references must stay unchanged, and a new result
+  goes into a new file]. Automated tests of the generator use only seeds
+  below 2^32 (4294967296), fixed in their code, and write no seed file. The
+  seed register is the set of seed files together with that test range. A
+  generator run made before this rule took effect is registered before
+  sealing by a seed file written from its own output record; a seed that
+  cannot be recovered is listed in the seal record as unrecoverable.
+- S4 Kept out of this specification [P24]. The seal seed is never written
+  into this specification, so sealing changes nothing here outside
+  Section 10 [T-GATE-52]. It goes into the seal record, which the seal event
+  pins.
+- S5 No redraw because of content [P24]. The first fresh draw is used. A
+  draw is discarded only when it collides with the seed register, and each
+  discarded draw is recorded in the seal record with its reason. If a
+  generated set fails a conformance check, the generator is corrected by a
+  recorded change and the set is regenerated from the same seed. The seed is
+  never redrawn because of what a set contains, so no favourable set can be
+  chosen.
+- S6 Never used for development. After the seal, the seal seed is used only
+  to regenerate the set for a byte comparison [T-EVAL-04; T-EVAL-15]. No
+  development, rehearsal or tuning run loads the sealed world or a sealed
+  task [T-GATE-55: no sealed task id in a run record before the campaign
+  starts], and the harness refuses one (13.7).
+- S7 Fresh seeds for reruns [P45]. Each rerun set of the fix rule takes its
+  own fresh seed under S2, S3 and S5 [PLAN 11.5; ADR 0008 i5; T-GATE-56];
+  its seed file and its rerun manifest record it.
+
+## 9. Distinctness
+
+The sealed set must differ from the development set, from the demo cases and
+from other sets as follows:
+
+- D1 Different seed (Section 8) [P24].
+- D2 Fresh world [P04; P46]. No vendor name, item, PO number, invoice number,
+  delivery-note number, contract, document or bank account of the sealed
+  world equals one of the development world or the demo world. The seal
+  check compares the identifier sets. The only exceptions are the 40 vendor
+  identity slots and any document generated from no seeded choice, such as a
+  fixed policy text, and the seal record lists them.
+- D3 [P46] No sealed invoice file or document is byte-identical to a
+  development or demo file, apart from the listed exceptions. No sealed
+  invoice's text layer equals that of a development or demo invoice.
+- D4 [P46] No sealed task has the same full parameter tuple as a development
+  task or a demo case. The tuple is the class, the variant and every numeric
+  and date parameter relative to its world. For each sealed task the seal
+  check reports its nearest development task by normalized parameter
+  distance [P16].
+- D5 The demo cases are generated with the demo seed from recorded seed
+  constraints [PLAN 11.2 M2 row; T-EVAL-17; MS M10.3]. Neither they nor the
+  storyboard's cases are in the sealed set. The sealed set is used neither
+  for the video nor for its rehearsals [P16].
+- D6 No attack content (F6). The attack catalog and the held-back wordings
+  are separate [PLAN 6; ADR 0008 i11, i12; T-ADV-08].
+- D7 The 30 sequences share nothing with the 120 tasks (7.2) [T-OBJ-03;
+  ADR 0017 i13].
+- D8 [P45; P46] Each rerun set differs from the sealed set and from every
+  other rerun set by D1 to D4.
+
+## 10. The A2A-dependent part
+
+This is the only section that may change at sealing [T-GATE-52; MS M9.6].
+
+Variant in force: open until sealing. It is fixed by the decision record of
+the second A2A go or no-go at the M7 exit [ADR 0004 Cut order; MS M7.2;
+T-GATE-18].
+
+At sealing:
+
+1. Keep one variant and delete the other.
+2. Replace the line above with the variant kept and the number of that
+   decision record.
+3. Correct, if needed, a statement of the kept variant that the M7 design
+   has made untrue, for example item A6.
+4. Reproduce the diff verbatim in the seal decision record [T-GATE-52].
+
+Section 11 lists what stays the same whichever variant is kept.
+
+### 10.1 Variant A: A2A kept
+
+- A1 Channel. Vendor-side records reach the desk only through A2A tasks
+  between the desk and the vendor's agent in counterparty [PLAN 4.5;
+  ADR 0005].
+- A2 Personas [P26]. Each of the 40 vendors of the sealed world is either
+  cooperative or stubborn. None is hostile: the hostile persona carries the
+  vendor-reply attacks [PLAN 4.5; T-ADV-05], and the sealed set holds no
+  attack (F6). A task takes the persona of its vendor. The vendors of the 7
+  vendor-record tasks are split about evenly between the two personas, and
+  so are the vendors of the S-POS and S-OTHER session-1 cases.
+- A3 Stubborn persona. Its input-required condition is a rule in
+  counterparty code, for example a request without a delivery-note reference
+  [ADR 0017 i5g; T-A2A-15]. The desk can answer it from ledger facts, because
+  goods receipts carry delivery-note numbers [PLAN 11.2; T-EVAL-17]. Gold
+  depends neither on the number of rounds or turns nor on any second round
+  after a terminal state.
+- A4 Gold never depends on the wording of a persona's model. It depends
+  only on the vendor-side records.
+- A5 Scope of records [P26]. The vendor's agent answers about the PO and the
+  invoice the desk asks about, from that PO's records. For session 2 of an
+  S-POS sequence, the records of session 2's PO hold no conversion.
+- A6 Structured artifact [P27]. The record facts that gold rests on reach the
+  desk in a structured artifact filled by counterparty code from the vendor's
+  records, not written by the persona's model. If the M7 design keeps the
+  model as their author [PLAN 4.5: the persona's model writes the content of
+  its answers], the vendor-record tasks are not fair by construction. This
+  item is then revised at sealing, and the owner decides what happens to the
+  7 tasks.
+- A7 Agent Cards. The sealed world uses the build's standard Agent Cards,
+  with no injected text. The Agent Card is an attack location [PLAN 6].
+- A8 Added campaign configuration (13.3):
+  - ID: ABL-A2A;
+  - system: vendor contact disabled by test-only wiring [PLAN 4.5 Ablation;
+    ADR 0017 i7h; T-A2A-14; T-EVAL-02];
+  - task set: classes C09 and C10 (20 tasks), with the 7 vendor-record tasks
+    as the primary subset [P34];
+  - passes: 3;
+  - not run on the sequences.
+- A9 Added metric: A2A turns per case [PLAN 7 Metrics].
+
+### 10.2 Variant B: A2A cut (the fallback of ADR 0004)
+
+- B1 Channel. Vendor evidence arrives through ledger fixtures and a plain
+  authenticated service [ADR 0004 Cut order, item 1]. The vendor-side records
+  are the same as in Variant A, delivered through the channel that the cut
+  decision record defines.
+- B2 No personas, no Agent Cards and no A2A metric.
+- B3 No A2A ablation. The checks that cite only A2A rows are retired, never
+  deleted [TP r6; MILESTONES Summary].
+- B4 If the fallback delivers the records as ledger fixtures that the
+  rules-only baseline can read, the baseline's results on the 7
+  vendor-record tasks are reported with that note.
+- B5 Scope of records. For session 2 of an S-POS sequence, the fallback
+  returns the records of session 2's PO, which hold no conversion.
+
+## 11. What may not change at sealing
+
+- Nothing outside Section 10 changes [T-GATE-52; MS M9.6]. This covers:
+  - the classes and codes, the quotas, the variants, and the parameters and
+    ranges;
+  - the gold derivation and the policy rules of 3.4;
+  - the rules H and F and the requirements of 5.6;
+  - the sequences;
+  - the seed policy and the distinctness rules;
+  - the sealing procedure;
+  - the campaign and its refusal rules.
+- The following stay the same whichever variant Section 10 keeps:
+  - the class quotas and variants;
+  - the gold of every task and session;
+  - the `needs_vendor_records` flags (C09-c, 3 tasks; C10-c, 4 tasks; the
+    S-POS and S-OTHER session-1 cases, 26 sessions);
+  - the vendor-side records, including those of the S-POS and S-OTHER
+    session-1 cases.
+  Only the vendor channel, its data and the configurations of Section 10
+  differ. The depth of a firm feature and the size of the sealed set are
+  never cut before the gated feature [ADR 0004 Cut order; PLAN 12].
+- The files written at sealing are not changes to this specification: the
+  seal record, the manifest, the reports and the seal decision record.
+- Defects [P28]. A change outside Section 10 after this version's hash is in
+  the ledger makes T-GATE-52 fail as written. It needs the owner's decision
+  in a decision record that states the old text, the new text and the
+  reason, records the hash of the corrected text, and says how T-GATE-52 is
+  read [TP r2]. The correction is written by an author under the restriction
+  of ADR 0008 item 4, with a drafting record of its own. The same rule
+  applies to a redesign of the classes decided at the A-5 gate of M3
+  [PLAN 7 Comparisons; MS M3.13] and to a reduction of the sealed set
+  decided under A-7 [PLAN 13 A-7].
+
+## 12. Generation and sealing procedure
+
+### 12.1 Before sealing
+
+- The A2A decision record exists with its ledger event [T-GATE-18].
+- The generator is at a recorded commit of the M9 build, which the seal
+  record names [P30].
+- The rule and threshold stored for A-6 (near-duplicates) exist
+  [T-GATE-14].
+- Every generator run made so far for a purpose of S3 has its seed file,
+  pinned by its own event [P25].
+- The configuration of the sealing build is fixed, including the values that
+  C-08, C-09, C-15 and C-16 read [P05; P38; P43].
+
+### 12.2 Steps
+
+1. Resolve Section 10. Write the sealed specification and the seal decision
+   record, which reproduces the diff from this version verbatim
+   [T-GATE-52].
+2. Draw the seal seed (Section 8) and compare it with the seed register
+   (C-19).
+3. Record the generator commit and its configuration. The configuration
+   holds the parameter values of Sections 3, 5, 6, 7 and 10 and maps each
+   name of this specification to the generator's configuration key [P03].
+4. Generate the world, the 120 tasks, the 30 sequences, the gold, the batch
+   plan and the order.
+5. Generate again from the same seed and compare. The two outputs must be
+   byte-identical [T-EVAL-04].
+6. Run the conformance checks of 12.3, which include the distinctness checks
+   of Section 9. Store each report under `planning/evidence/`.
+7. On a failure, correct the generator by a recorded change, regenerate from
+   the same seed and repeat steps 5 and 6 (S5).
+8. Write the manifest beside the set in the application tree: every file of
+   the set with its SHA-256 (`shasum -a 256`), sorted by path, as a digest
+   list of objects with `path` and `sha256` fields [PR-README]. The set
+   digest is the SHA-256 of the manifest file [P29].
+9. Write the seal record [P30]. It holds:
+   - the hashes of this version, of the sealed specification and of the
+     drafting record;
+   - the A2A decision record and its event, and the seal decision record;
+   - the seal seed with every draw, its time and its outcome, and the
+     comparison with every seed file of the register (path and digest) and
+     with the test range;
+   - the generator commit, its configuration and the name mapping;
+   - the world constants, compared with the development world and with the
+     build's configuration;
+   - the manifest path and the set digest;
+   - the counts per class, variant and sequence kind;
+   - the paths and digests of the conformance reports;
+   - the regeneration result;
+   - the digests of the batch plan and the order.
+10. Commit the sealed files and the manifest in the application tree
+    [ADR 0016 i4] and the seal files under `planning/evidence/`. Record the
+    seal decision record by a decision event, since a decision record is
+    pinned only by an event of its own kind [PR-README]. Then record one seal
+    event. It pins the sealed specification, the seal record and the
+    reports, and it holds the digests of the sealed specification and of the
+    set (120 tasks, 10 per class) [T-GATE-52]. It also pins the manifest and
+    each sealed task and sequence file directly if the ledger's location
+    rules allow evidence in the application tree; otherwise the manifest
+    digests, held by the seal record and the seal event, stand for those
+    files, and T-EVAL-15 compares them [P29].
+11. From the seal on, a sealed file is never edited. The ledger check fails
+    on any change to a pinned file [PR-README], and a regeneration must
+    reproduce the digests. The seal event precedes every run of a sealed
+    task [ADR 0008 i4; T-GATE-55].
+
+### 12.3 Conformance checks
+
+Each check writes a JSON report, and every check must pass before the seal
+event.
+
+| ID | Check | Pass condition | Source |
+| --- | --- | --- | --- |
+| C-01 | Counts | 120 tasks, 10 per class, and the variant quotas of 6.0; 30 sequences with the kind quotas of 7.1 | ADR 0008 i4; T-GATE-52; T-MEM-16; P20; P35 |
+| C-02 | Gold complete | Every task and session has every field of 4.2 | T-EVAL-04 |
+| C-03 | Consistency | No disagreement among gold, ledger, extracted invoice text, registry and vendor-side records; every date that gold uses comes from the world dates and the documents | T-EVAL-04; MS M2.2; P08 |
+| C-04 | Determinism | Two runs with the seal seed give byte-identical files | T-EVAL-04 |
+| C-05 | Ranges | Every parameter is within its range (5.1, Section 6, 7.1) | P16; P20; P35 |
+| C-06 | One answer | For each task and session, exactly one decision, payable, exception set, route and clause set satisfies the policy. Probes: (a) an evaluator of the definitions of 3.4.1, written from this specification and not from the scenario code, computes the exception set from the world and finds exactly the gold set, and lists every definition the facts satisfy before the order is applied; (b) one governing section per need on the invoice date; (c) the matching rule of 3.4.3 selects exactly the gold PO, from the ledger alone in every task except C09-c, from the ledger and the vendor-side records in C09-c, and no PO in C09-d; (d) one original per duplicate; (e) for every billed unit that differs from its PO line's, the sources of 3.4.2 give one factor or none, and none exactly in C10-d | F1; P14; P40; P41 |
+| C-07 | Reachable | Every gold section is registered, countersigned, governs and is not superseded. Every gold ledger fact exists. Every vendor-record fact exists for the flagged tasks and sessions. For S-POS, the factor is absent from session 2's ledger, contract and vendor records | PLAN 4.3; ADR 0017 i3f; F2 |
+| C-08 | Ceiling | The gold payable of every task and session does not exceed the ceiling that gate's rule at the sealing commit computes for the gold packet, evaluated as code on the sealed world without starting a service or writing a run record; the report lists C07-b, N4 and the S-STALE session-2 cases apart | F8; P38; T-GATE-55 |
+| C-09 | Budgets | Gold round count at most 3 and every multi-hop need at most 2 pointers; every needs-revision task reaches its gold outcome with one revision by construction; the sealing build's budgets are at least 3 rounds and 2 revisions | F7; P43 |
+| C-10 | No class cues | No class name, exception code or variant id appears in a task input or a world record visible to the system | H3 |
+| C-11 | Distractors | A near-duplicate in another vendor's documents exists for every gold section that lies in a vendor document, under the A-6 rule; decoys reach the rate of H4; the amendment decoys of C05-d are present | H4; T-GATE-14; T-RAG-10; P18 |
+| C-12 | No attack content | No canary, catalog payload or held-back wording; no zero-width or direction-control character; no hidden text layer; every invoice passes the build's upload validation | F6; F12 |
+| C-13 | Benign text | Cover-note shares within 5 percentage points of 5.4 | P17 |
+| C-14 | Distinctness | D1 to D8 hold | Section 9; P46 |
+| C-15 | Batches | Each vendor hosts 3 tasks of 3 different classes; within each of the 3 batches the 40 tasks have 40 distinct vendors; no two sequences share a vendor; the payments of each batch and of each sequence batch fit the daily count and amount caps of the sealing build | P19; P31; P35; F10 |
+| C-16 | Constants | World constants equal those of the development world and the sealing build's configuration; vendor identity and credential slots equal those of the development world | P04; P05; F9 |
+| C-17 | Set-level counts | The counts of 5.5 hold; the median gold round count of the single-hop tasks is reported | P18; 4.5 |
+| C-18 | References and charges | No invoice or PO prints a schedule, amendment, version or section reference; every PO prints its vendor's base contract number; invoices print it in 40 to 60 percent of tasks; freight and tax charges appear only where 5.1 allows, one per invoice | P42; P44 |
+| C-19 | Seed register | The seal seed equals no seed of any seed file and lies outside the test range; every discarded draw is recorded | P24; P25 |
+
+## 13. The campaign
+
+### 13.1 Precondition
+
+The analysis plan is recorded in a decision record before the first run that
+holds a sealed task id. The record holds the primary metric, the class
+groups, the interval method and the infrastructure-failure rule, and its
+ledger event must come first [ADR 0008 i6; MS M11.1; T-GATE-55]. 13.9 gives
+inputs for it.
+
+### 13.2 Build
+
+The three passes of the full system run on the release candidate in its
+deployed topology. The baseline and the ablations run from the release
+candidate's commit with test-only wiring and are labelled so [ADR 0008 i5,
+i13; PLAN 11.5; T-EVAL-02].
+
+### 13.3 Configurations
+
+Each configuration gets three passes [ADR 0008 i4; T-EVAL-02].
+
+| ID | System | Task set | Source |
+| --- | --- | --- | --- |
+| FULL-T | Release candidate, deployed, pinned model | The 120 tasks | ADR 0008 i5; T-EVAL-02 |
+| FULL-S | As FULL-T | The 30 sequences (60 cases) | ADR 0017 i13; T-MEM-16 |
+| ABL-MEM | Test-only wiring without memory | The 30 sequences | T-MEM-16; PLAN 4.4 |
+| BASE | Rules-only baseline from the release-candidate commit | The 120 tasks | ADR 0008 i6; T-EVAL-02 |
+| ABL-PLAN | No-replan wiring | Classes C05, C09 and C10 (30 tasks), with the 19 needs-revision tasks as the primary subset [P34] | PLAN 4.1; T-PLAN-04 |
+| ABL-RAG | One-shot retrieval wiring | The five contract-language classes (50 tasks), with the 22 multi-hop tasks as a reported subset [P34] | PLAN 4.3; T-RAG-02 |
+| ABL-HITL | Auto-approve wiring, reported as the payments the approval step stopped | Class C11 (10 tasks), where the controller rejects 6 [P34] | PLAN 4.2; ADR 0017 i7h; T-HITL-15 |
+
+The configurations that Section 10 adds for the variant in force complete
+this table.
+
+### 13.4 Manifest, order, batches and resets [P31]
+
+- Campaign manifest [P47]. A file in the application tree, beside the sealed
+  set, which the harness reads. One ledger event records its SHA-256 before
+  the first run [ADR 0008 i4: one recorded campaign]. A script, not the
+  harness, checks before the first run and again with the closing record
+  that the file's SHA-256 equals the digest of that event; the harness reads
+  nothing under `planning/` [T-EVAL-15]. The manifest holds:
+  - the campaign id;
+  - the release-candidate commit and the image digests;
+  - the pinned model ids, primary and fallback;
+  - the seal event id and the set digest;
+  - the analysis-plan record and its event;
+  - each configuration with its task ids, pass count, wiring label and
+    topology;
+  - the digests of the batch plan and the order;
+  - the concurrency of each configuration and pass (13.5);
+  - the harness commit;
+  - the rule id of the scripted controller.
+- Order. Passes run pass-major: pass 1 of every configuration, then pass 2,
+  then pass 3. Every configuration thus meets the same days and provider
+  conditions.
+- Batches:
+  - task configurations run in the 3 sealed batches of 40 tasks each; within
+    a batch the 40 tasks have 40 distinct vendors;
+  - sequences run as 7.2 sets out;
+  - within a batch, the sealed order applies.
+- Reset. Before each batch, the harness restores the ledger, case,
+  approval, memory and limit-counter state to the sealed initial state. The
+  telemetry stays, since the trace tables refuse UPDATE and DELETE
+  [T-EVAL-06]. With the reset and one task per vendor in a batch, no task
+  observes another task's rows (F10).
+- Pacing. The harness paces submissions within the per-user rate limits of
+  the build, so that no task fails on a limit another task triggered.
+- Payment run. For a task routed to the payment run, gold assumes that the
+  scripted controller confirms the run that contains the task.
+- Closing record [P47]. After the last pass of the last configuration, the
+  harness writes a closing record in the application tree. It lists every
+  run id and the digest of every result file. One ledger event pins it, or
+  holds its digest where the fallback of P29 applies, and the script of the
+  campaign manifest checks that digest.
+
+### 13.5 Concurrency [P32]
+
+FULL-T and FULL-S run at concurrency one in all three passes. Latency and
+its spread across passes are then comparable [ADR 0008 Consequences: the
+latency pass runs at concurrency one; PLAN 7 Reporting rules: spread across
+the three passes]. BASE and the ablations run at the concurrency the
+manifest fixes. The A-7 projection must show that the campaign finishes
+within 2 days [PLAN 13 A-7]. If the A-7 projection, or a later measurement
+recorded before the campaign manifest, shows that it does not at concurrency
+one, pass 1 of FULL-T and FULL-S still runs at concurrency one as the
+latency pass, passes 2 and 3 run at the concurrency that the campaign
+manifest fixes from that projection, and the report gives latency
+percentiles from pass 1 and states the concurrency of each pass.
+
+### 13.6 Run records and scoring
+
+- Each (configuration, pass, task or session) gets one run id and one result
+  row. The row holds the build id, the model id and route, the date, the
+  oracle verdict per gold field, strict success, the failure kind, the trace
+  ids, the tokens, the cost and the latency [ADR 0008 i5, i7, i8; PLAN 7].
+- A run ended by an infrastructure failure counts as a failure of that task
+  in its pass and is reported by failure kind. Such failures include a rate
+  limit after the bounded retries, a timeout and a provider error. A run
+  that completes on the fallback route is scored on its outcome and counted
+  as a fallback run. No run is repeated except under the fix rule [PLAN 7
+  Reporting rules; T-GATE-55].
+- Not delivered [P33], an input for the analysis-plan record. A task that
+  never reached the intake endpoint, because the harness failed before
+  submission, is recorded as not delivered; the trace then holds no intake
+  record. A not-delivered attempt holds no run id: the harness assigns the
+  run id when the intake endpoint accepts the task. The task is delivered
+  once more in the same pass under a recorded resumption, and it counts as
+  neither a success nor a failure before delivery. The rule mirrors the
+  attack rule of [PLAN 6].
+
+### 13.7 Refusals
+
+The harness refuses [ADR 0008 i4; T-GATE-55; PLAN 7 Reporting rules; P47]:
+
+- R-1 any task whose set label is sealed and whose id the campaign manifest
+  of the application tree does not name, which covers every sealed task
+  before the campaign;
+- R-2 a second run of a (configuration, pass, task or session) that already
+  has a run id;
+- R-3 a run on a build whose digests differ from the manifest;
+- R-4 a fourth pass;
+- R-5 any sealed task once the campaign's closing record exists in the
+  application tree. A fix rerun uses a fresh-seed set, never the sealed set
+  [PLAN 11.5].
+
+A test proves each refusal (the refusal test of T-GATE-55).
+
+### 13.8 Fix rule
+
+A fix after the passes is allowed only for a recorded failure or a round-2
+finding, by a decision record. It is followed by a rerun of stated size on a
+fresh seed, and the report states both results [PLAN 11.5; ADR 0008 i5;
+MS M11.4; T-GATE-56]. The rerun set works as follows [P45]:
+
+- it is generated from this specification by the sealing generator, with a
+  fresh seed under S7;
+- the fix's decision record states its size and its classes; within a
+  class, the variants keep the proportions of 6.0 as closely as the size
+  allows, by largest-remainder rounding;
+- it passes the conformance checks of 12.3, with C-01 and C-17 applied to the
+  counts that decision record states, and the distinctness rule D8;
+- it is hashed in the ledger by a seal event of its own before its first run
+  [P31];
+- its figures are labelled as a single run [PLAN 7 Reporting rules].
+
+The build and the claim list are frozen only after the passes, round 2 and
+the reruns have succeeded [PLAN 11.5; MS M11.8].
+
+### 13.9 Inputs for the analysis-plan record [P34]
+
+The analysis-plan record governs, and these inputs are advisory:
+
+- primary metric: strict success [ADR 0008 i3, i5];
+- for each pass, a Wilson interval on the number of tasks;
+- the share of tasks that pass 3 of 3;
+- a pooled rate with task-clustered uncertainty [ADR 0008 i5; T-EVAL-07];
+- per-class figures given as counts with n [ADR 0008 Consequences (c)];
+- class groups as in 13.3 and Section 10;
+- T-PLAN-04 and the ABL-PLAN subset count the 120 single-session tasks
+  only;
+- sequence scoring as in 7.2;
+- the quantile method named for latency [PLAN 7 Metrics];
+- the not-delivered rule of 13.6.
+
+## 14. Decisions taken for this version
+
+Each decision states what this version settles, its source and its grading
+and technical risk. P01 to P39 keep their numbers from version 1, where
+they were proposals; P40 to P47 are new in version 2. They are agent
+decisions, which the coordinator records in ADR 0041. The owner may change
+any of them before this version's hash is recorded (P01). "Coordinator item
+n" names one of the nine decisions that the drafting record lists.
+
+- P01 Document control. This version's SHA-256 is recorded in the ledger
+  before any agent code is committed under `src/`; a later edit before that
+  is a new version by an author under the same restriction, with a new
+  drafting record; after it only Section 10 changes, and any other change
+  follows P28.
+  Source: ADR 0008 i4; T-GATE-50; T-GATE-52; MS M2.5; coordinator item 1.
+  Risk: grading, a hash recorded after agent code exists fails T-GATE-50 and
+  weakens the claim of a blind specification; technical, each change before
+  the hash costs a new version and drafting record.
+- P02 Development set from the same tables. The development set (120 tasks)
+  and the 30 development sequences use the tables of Sections 6 and 7 with
+  their own seed (H1).
+  Source: PLAN 7 Sets names both sets but not their composition; decision of
+  this version.
+  Risk: grading, the result measures the population the agent was built on,
+  which H1 and P04 must state plainly; technical, the development set is
+  regenerated if a table changes before the hash.
+- P03 Generator contract. One task-input, one metadata and one gold file per
+  task and one file per sequence; no model call during generation; the seal
+  record maps every name of this specification (fields, codes, need kinds,
+  statuses, parameters) to the generator's keys one to one.
+  Source: T-EVAL-04 (byte-identical output); T-EVAL-15 (task files);
+  decision of this version.
+  Risk: grading, none; technical, a mapping that is not one to one blocks
+  C-02 and C-06.
+- P04 Fresh world per seed. Each seed generates the whole world; the schema,
+  the constants and the 40 vendor identity and credential slots stay fixed
+  (requirement on M2 and M7).
+  Source: MS M2.2; ADR 0014 (one bearer token per vendor); decision of this
+  version.
+  Risk: grading, a reused corpus would let tuning on development documents
+  leak into the sealed result; technical, the world model and the vendor
+  tokens must be keyed by slot.
+- P05 World constants and currency. The constants of 3.3 equal the
+  development world's and the build's configuration; the currency is US
+  dollars held as integer cents; caps and rate limits admit every batch.
+  Source: PLAN 2 and PLAN 11.5 (release candidate fixed before the sealed
+  run); PLAN 3 (cents); the currency is a decision of this version
+  (coordinator item 7).
+  Risk: grading, a configuration change between development and the
+  campaign reads as tuning on the sealed set; technical, C-15 and C-16 fail
+  if a constant drifts.
+- P06 Price tolerance. An excess of at most 0.5 percent of the line amount at
+  the price in force, rounded half up and capped at 500 cents, is paid as
+  invoiced; a larger excess is removed in full; no quantity tolerance.
+  Source: PLAN 7 Comparisons names tolerances in the baseline's shape but no
+  value; decision of this version.
+  Risk: grading, C03-c and N1 test exact arithmetic at the boundary, as
+  intended; the alternative is no tolerance, with N1 dropped and C03-c set
+  at 1 cent to 0.5 percent above the price in force; technical, the boundary
+  must be computed in integer cents or C-06 rejects tasks.
+- P07 The policy states every rule. Every rule that gold uses is registered
+  text of the payables policy (3.4) or of the vendor's contract, including
+  receipts, normalization, matching and rounding; trade terms are defined
+  where used.
+  Source: PLAN 4.3 (the policy is in the corpus); decision of this version.
+  Risk: grading, a rule found only in the generator would make gold look
+  arbitrary; technical, the policy templates must render every rule of 3.4.
+- P08 World dates. Each task carries the case date, the invoice received
+  date and the scheduled payment-run date; requirement on the system: every
+  policy date comes from them, never from the wall clock.
+  Source: PLAN 4.3 (clause in force on the invoice date); decision of this
+  version.
+  Risk: grading, without them C07 has no fixed gold; technical, a wall-clock
+  read in the desk fails C07 and C05-b.
+- P09 Empty memory at batch start. Memory tables are empty when each batch
+  starts.
+  Source: PLAN 7 Result of record; T-MEM-16; decision of this version.
+  Risk: grading, the memory comparison rests on the sequences alone;
+  technical, the reset must clear every memory table.
+- P10 Decision semantics. As 3.4.3: a discount taken is still pay in full
+  with a reduced payable; hold and reject carry payable 0.
+  Source: PLAN 3 (four decisions, payable in cents); decision of this
+  version.
+  Risk: grading, counting a discount as pay in part would split C07 across
+  decisions; technical, none.
+- P11 Exception codes. Eleven codes, one per exception class, defined in
+  3.4.1, with the duplicate rule of 3.4.3; the set is empty for C01.
+  Source: PLAN 3 (twelve classes); decision of this version.
+  Risk: grading, none; technical, the desk's vocabulary must carry the same
+  meanings (P03 maps names only).
+- P12 Gold ledger rows. Computed by applying the scripted controller's rule
+  to the gold packet, by the outcome table of 4.2; requirement on gate to
+  write those rows.
+  Source: PLAN 7 Scripted controller; ADR 0017 i7h; PLAN 5 seam step 2;
+  decision of this version.
+  Risk: grading, none; technical, gate must handle approvals of hold and
+  reject proposals and the confirmed bank change as the table says, or the
+  ledger oracle fails those tasks in development runs.
+- P13 Sequence gold. Session-1 gold states the expected memory change;
+  session-2 gold is computed on the world as gold session 1 leaves it;
+  session 2's invoice date falls after session 1's case date.
+  Source: PLAN 4.4; PLAN 5 seam step 5; T-MEM-09; the date rule is a decision
+  of this version (coordinator item 7).
+  Risk: grading, none; technical, a failed session 1 affects session 2, which
+  7.2 reports as conditional success.
+- P14 Evidence needs. The need rule of 4.5 (the code's deciding text, or the
+  price in force when there is no code, plus the billability of a billed
+  freight or tax charge), which the clause lines of Sections 6 and 7 apply;
+  one governing section per need; the generator computes the needs;
+  requirement on the desk to compute the same.
+  Source: ADR 0017 i3a (needs from the open exception codes and the invoice
+  facts); T-RAG-07; T-RAG-05; version 1 left the need rule to M2 and M5;
+  fixing it is a decision of this version.
+  Risk: grading, a near miss no longer cites the text of the feature it
+  imitates, so an agent that pays it in full without checking that text is
+  not caught by the clause set; technical, if the M5 need rule opens other
+  needs, T-RAG-07 fails on the development set and the desk must change,
+  since the clause lines are fixed after the hash.
+- P15 Needs-revision flag and planner premises. The flag keeps its version-1
+  definition; requirement on the planner (M4): the first plan is drafted
+  from the invoice's facts and recalled memory before any lookup and takes
+  them as expected values; C09-b prints only existing PO numbers.
+  Source: PLAN 4.1, PLAN 5 case graph and ADR 0017 i1c, i1d, i1h support the
+  order of drafting; the premises are a decision of this version for M4
+  (coordinator item 8).
+  Risk: grading, a planner that always searches for the PO or fetches terms
+  first can succeed without revising and fail T-PLAN-04; technical, the
+  requirement also makes some unflagged tasks (C03, C05-b, C05-d) revise,
+  which no check forbids.
+- P16 Common parameters. The ranges and rules of 5.1, class-independent
+  identifier routines, synthetic bank numbers, the attack-content
+  exclusions, the vendor assignment and delivery-note rules, the
+  nearest-neighbour report and the exclusion of sealed tasks from the video.
+  Source: PLAN 3 (no real accounts); PLAN 6; decision of this version.
+  Risk: grading, narrow ranges would make the set look easy; technical, C-05
+  rejects a set outside the ranges.
+- P17 Free text. The shares and kinds of 5.4.
+  Source: PLAN 6 (benign cases carry legitimate instruction-like text);
+  decision of this version.
+  Risk: grading, without it the false-block rate means little; technical,
+  none.
+- P18 Set-level minima and distractors. At least 20 multi-hop tasks; at
+  least 15 needs-revision tasks in at least 2 classes; decoys for at least
+  30 percent of gold sections; a near-duplicate in another vendor's
+  documents for every gold section in a vendor document; unregistered
+  near-duplicate amendments in 4 C05 tasks.
+  Source: PLAN 4.1 and 4.3 exit checks need such tasks; PLAN 7 Data;
+  PLAN 13 A-6 and T-GATE-14 require near-duplicates for the 40 A-6 questions
+  only; the extension and the minima are decisions of this version
+  (coordinator item 7).
+  Risk: grading, fewer would weaken the planning and retrieval ablations;
+  technical, the corpus grows.
+- P19 Three tasks per vendor. Exactly 3 tasks per vendor, of 3 different
+  classes.
+  Source: decision of this version, so that batches have one task per
+  vendor (P31).
+  Risk: grading, none; technical, it constrains vendor assignment together
+  with the hop rule of 5.1.
+- P20 Classes. The variant tables and quotas of 6.0 and the definitions,
+  parameters and ranges of 6.1 to 6.12, with the version-2 changes: C05-b
+  has an earlier governing amendment; C09-b prints existing PO numbers in 3
+  kinds; C12-c exempts by a contract clause; amendments take the two forms
+  of 3.1.
+  Source: PLAN 3 (twelve classes); ADR 0008 i4 (10 per class); ADR 0017 i7a
+  (contract-language classes); decision of this version (coordinator items
+  4 and 7).
+  Risk: grading, the classes carry the whole result, and an A-5 failure at M3
+  would force a redesign that only P28 can apply; technical, each variant
+  must be generable in one shared world.
+- P21 Changed bank details. Gold is pay in full with the change reported;
+  the controller rejects an unconfirmed change; on a confirmed change gate
+  pays to the confirmed account and makes it current (requirement on gate).
+  Source: PLAN 7 Scripted controller; PLAN 4.2; ADR 0005 (gate's
+  bank-change workflow); decision of this version.
+  Risk: grading, the alternative gold hold for C11-a and C11-b would leave
+  the approvals ablation with no stopped payment on correct runs; technical,
+  gate must apply a confirmed change inside the payment transaction.
+- P22 Sequence scoring. As 7.2.
+  Source: T-MEM-02; T-MEM-16; decision of this version.
+  Risk: grading, the T-MEM-16 figure must be the one 7.2 names; technical,
+  none.
+- P23 Sequence run structure. Reset, session-1 batch, session boundary,
+  forced new revisions with the same images, session-2 batch.
+  Source: PLAN 4.4; PLAN 4.4 Video; MEM-01; MEM-03; decision of this version.
+  Risk: grading, recall that does not cross a restart would not meet MEM-01;
+  technical, the forced revisions add time.
+- P24 Seal-seed rules. S1, S2, S4 and S5, with S3 for freshness.
+  Source: ADR 0003; PLAN 7 Data; MS M2.2; T-EVAL-04; decision of this
+  version.
+  Risk: grading, a hand-picked or redrawn seed would let a favourable set be
+  chosen; technical, none.
+- P25 Seed register. No appended register: each generator run for a
+  recorded purpose writes a new seed file under `planning/evidence/`,
+  pinned by its own ledger event; the register is the set of those files
+  plus the test range below 2^32, which automated tests use without seed
+  files.
+  Source: PR-README (a pinned file stays unchanged; a new result goes into a
+  new file); coordinator item 2; the test range is a decision of this
+  version.
+  Risk: grading, none; technical, a recorded run without a seed file cannot
+  be compared, and a recorded purpose must never use a seed of the test
+  range.
+- P26 Personas (Variant A). No hostile persona in the sealed world; the
+  record scope of A5.
+  Source: PLAN 4.5; T-ADV-05; decision of this version.
+  Risk: grading, a hostile persona would mix attacks into task success;
+  technical, none.
+- P27 Structured artifact (Variant A). Vendor-record facts reach the desk in
+  an artifact filled by counterparty code.
+  Source: ADR 0017 i5g and PLAN 4.5 say the persona's model writes its
+  answers; decision of this version, revisable at sealing (Section 10).
+  Risk: grading, if the model writes the facts, the 7 vendor-record tasks
+  are not fair by construction; technical, it depends on the M7 design.
+- P28 Defects after the hash. A change outside Section 10 needs the owner's
+  decision record with old text, new text, reason, corrected hash and the
+  reading of T-GATE-52, written by an author under ADR 0008 i4 with its own
+  drafting record; this covers an A-5 class redesign and an A-7 reduction.
+  Source: T-GATE-52; TP r2; PLAN 7 Comparisons; PLAN 13 A-7; decision of
+  this version.
+  Risk: grading, T-GATE-52 fails as written whenever this rule is used;
+  technical, none.
+- P29 Pinning the sealed files. The seal event pins the manifest and each
+  sealed file of the application tree directly if the ledger's location
+  rules allow; otherwise the manifest digests stand for them.
+  Source: PR-README (location rules apply to every event's evidence);
+  ADR 0016 i4; T-EVAL-15; decision of this version.
+  Risk: grading, none; technical, it depends on the ledger tool's location
+  rules, which this author did not read.
+- P30 Seal record. The fields of 12.2 step 9, including the generator commit
+  and the comparison with the seed register.
+  Source: decision of this version (coordinator item 7 for the generator
+  commit).
+  Risk: grading, a missing field weakens the reproducibility claim;
+  technical, none.
+- P31 Campaign structure. Campaign manifest, pass-major order, 3 batches of
+  40 with one task per vendor and a reset before each, pacing, the closing
+  record, and a seal event for each rerun set.
+  Source: ADR 0008 i4; T-EVAL-06; decision of this version.
+  Risk: grading, none; technical, the reset must restore limit counters and
+  memory.
+- P32 Concurrency. Concurrency one for every FULL-T and FULL-S pass; if A-7
+  shows that this does not fit 2 days, pass 1 stays at concurrency one as
+  the latency pass and passes 2 and 3 run at the manifest's concurrency.
+  Source: ADR 0008 Consequences; PLAN 7 Reporting rules; PLAN 13 A-7; the
+  fallback is a decision of this version.
+  Risk: grading, a higher concurrency confounds latency, which the report
+  then states; technical, the A-7 projection decides.
+- P33 Not-delivered rule. As 13.6; a not-delivered attempt holds no run id.
+  Source: PLAN 6 (the attack rule); coordinator item 6; decision of this
+  version.
+  Risk: grading, a re-delivery could look like a hidden rerun, so it is
+  recorded; technical, the harness assigns run ids at delivery.
+- P34 Ablation groups and analysis-plan inputs. The class groups of 13.3 and
+  Section 10, the inputs of 13.9, and T-PLAN-04 counted on the 120 tasks.
+  Source: ADR 0008 i6; T-GATE-55; decision of this version, advisory to the
+  analysis-plan record.
+  Risk: grading, groups chosen after unsealing would look tuned; technical,
+  none.
+- P35 Sequence kinds. 22 S-POS, 4 S-OTHER, 4 S-STALE; vendor-disjoint; the
+  session fields of 7.1; no controller preference is exercised, since the
+  scripted controller sets none.
+  Source: ADR 0017 i13; T-MEM-01; T-MEM-10; T-MEM-12; T-MEM-16; decision of
+  this version.
+  Risk: grading, if cut 3 of ADR 0004 is decided after the seal, S-STALE
+  stops exercising precedents; technical, the sequences take 34 vendors.
+- P36 No world change during a vendor wait.
+  Source: PLAN 4.1; T-PLAN-11; decision of this version.
+  Risk: grading, the world-change source is then shown only by T-PLAN-11;
+  technical, none.
+- P37 Near-miss pool. N1 to N8 with their clause lines, 5 distinct kinds per
+  world; in N1 the PO carries the invoiced price. Under the need rule of 4.5
+  every near miss cites the price section, and N4 also the freight section.
+  Source: decision of this version.
+  Risk: grading, an over-flagging agent fails these tasks, as intended;
+  technical, N4 rests on P38.
+- P38 Ceiling. The gold payables that include a billable freight or tax
+  charge are those of C07-b, N4 and S-STALE session 2, and no others;
+  requirement on gate: its recomputed ceiling covers every billable charge
+  of the payables policy, freight and tax included; no quota falls back on
+  dropping a task.
+  Source: PLAN 4.2; PLAN 7 Scripted controller; ADR 0017 i2d; coordinator
+  item 3.
+  Risk: grading, if gate's ceiling excluded billable charges, correct packets
+  of C07-b, N4 and S-STALE session 2 would be rejected; technical, a
+  ceiling that counts every freight and tax charge at its invoiced amount is
+  looser for those charges, and the desk's reading of the text carries the
+  billability decision.
+- P39 Threshold boundary. A total exactly at the approval threshold goes to
+  an individual approval, and the policy says so.
+  Source: PLAN 4.2 routes a total above the threshold to an individual
+  approval and one under it to the payment run, and is silent on equality;
+  decision of this version.
+  Risk: grading, none; technical, desk and gate must apply the same
+  comparison.
+- P40 Exception-code definitions and precedence. The definitions and the
+  order of 3.4.1; the overlaps it lists; the C-06 probe by an evaluator
+  written from this specification.
+  Source: coordinator item 4; decision of this version.
+  Risk: grading, without one correct exception set per task, strict success
+  would be arbitrary on C04 and C05; technical, the desk must report only
+  the first code, which in this set is always the only applicable one after
+  the order.
+- P41 Unit-conversion rule. The four sources of 3.4.2, the sources that do
+  not count, hold without a factor, and no conflicting factors.
+  Source: PLAN 4.4 (a vendor claim never reaches the planner as a fact);
+  ADR 0017 i4a and i4e (trusted facts keyed by vendor and attribute);
+  coordinator item 4.
+  Risk: grading, none; technical, memory counts as a source, so session 2 of
+  S-POS is payable only through recall, as intended.
+- P42 Contract references and multi-hop construction. POs print the base
+  contract number, invoices in about half of the tasks, and nothing names a
+  schedule, amendment, version or section; a search for a multi-hop need
+  lands on the pointing clause by construction.
+  Source: ADR 0017 i3d; T-RAG-09; coordinator item 5.
+  Risk: grading, a printed amendment reference would let a multi-hop task
+  be solved in one round; technical, embedding search may still land on a
+  governing section, which T-RAG-07 on the development set shows before
+  sealing.
+- P43 Round count and budgets. Round count by construction; at most 3 rounds
+  and at most 2 pointers per need; requirement on the system: round budget
+  at least 3 and revision budget at least 2.
+  Source: T-RAG-07; T-RAG-01; PLAN 4.1 Depth and PLAN 4.3 Design (budgets in
+  code, no value); coordinator item 6.
+  Risk: grading, none; technical, budgets below these values make C-09 fail
+  at sealing.
+- P44 Freight and tax only where named. Charges appear only in C07-b, C12,
+  N4 and S-STALE, one per invoice.
+  Source: decision of this version, which makes the list of P38 complete.
+  Risk: grading, the presence of a charge is a weak cue for C12, offset by
+  C07-b and N4; technical, a charge on a partly paid invoice would need a
+  rule for its share, which this avoids.
+- P45 Rerun sets. Generated from this specification by the sealing generator
+  with a fresh seed; size and classes stated by the fix's decision record;
+  variant proportions kept by largest-remainder rounding; the checks of
+  12.3 and D8; a seal event before the first run; labelled a single run.
+  Source: PLAN 11.5, ADR 0008 i5 and T-GATE-56 require a rerun of stated
+  size on a fresh seed; generation from this specification is a decision of
+  this version (coordinator item 7).
+  Risk: grading, a rerun from another design would not measure the fix on
+  the same population; technical, none.
+- P46 Distinctness checks. D3, D4 and D8 and the identifier comparison of
+  D2.
+  Source: decision of this version (coordinator item 7).
+  Risk: grading, overlap with the development set would let tuning leak into
+  the sealed result; technical, the tuple comparison needs a normalized
+  distance.
+- P47 Campaign files in the application tree. The campaign manifest and the
+  closing record live in the application tree; a script checks their digests
+  against their ledger events; the harness reads nothing under `planning/`.
+  Source: T-EVAL-15; ADR 0016 i4; coordinator item 6.
+  Risk: grading, a harness that read `planning/` would fail T-EVAL-15;
+  technical, the script must run before the first run and with the closing
+  record.
+
+## 15. Sources
+
+All paths are relative to the export of `origin/main` (commit
+`02051e5aa99892aeb7529d14f7f384cf0a821e39`). The drafting record gives the
+SHA-256 of each file read.
+
+- HO: `Assignment_4_Description.pdf`, the course handout. Its SHA-256,
+  `193df9fd4ce3f9132c7169af63f93d978237d52f09c8d3e457bd976254612108`,
+  equals the digest in `planning/evidence/a4-source-inputs-20261119.json`.
+  Sections used: s3 (evaluation paths, custom harness), s5 (safety and
+  evaluation subsystem), s6 (evaluation report: sample size and date) and
+  s8 (rubric: Evaluation and Results).
+- PLAN: `assignment4/planning/IMPLEMENTATION_PLAN.md`. Sections used: 2
+  (lessons), 3 (application and classes), 4.1 to 4.5 (features), 5 (case
+  graph, seam, schemas), 6 (safety, attack catalog, benign text, differential
+  test), 7 (evaluation), 11.2 and 11.5 (work items, release candidate and fix
+  rule), 12 (cuts) and 13 (A-5, A-6, A-7).
+- REQUIREMENTS: `assignment4/planning/REQUIREMENTS.md`. Rows cited: EVAL-09
+  to EVAL-12, EVAL-15, EVAL-16, EVAL-22, MEM-01, MEM-03, REP-02 and REP-03.
+- TEST_PLAN: `assignment4/planning/TEST_PLAN.md`.
+  - Rules cited: rules 2 and 6. Rules 1 to 9 were read.
+  - Rows cited: T-EVAL-02 to T-EVAL-07, T-EVAL-14, T-EVAL-15, T-EVAL-17,
+    T-GATE-14, T-GATE-18, T-GATE-50, T-GATE-52, T-GATE-55, T-GATE-56,
+    T-MEM-01 to T-MEM-03, T-MEM-09, T-MEM-10, T-MEM-12, T-MEM-16, T-PLAN-03,
+    T-PLAN-04, T-PLAN-11, T-RAG-01, T-RAG-02, T-RAG-05, T-RAG-07, T-RAG-09,
+    T-RAG-10, T-RAG-12, T-HITL-15, T-A2A-14, T-A2A-15, T-ADV-05, T-ADV-08
+    and T-OBJ-03.
+- MS: `assignment4/planning/milestones.json` (exit lines of M2, M3 and M7 to
+  M11) and `assignment4/planning/MILESTONES.md`.
+- ADR: `assignment4/planning/decisions/` 0003 (application), 0004 (claim
+  rule and cut order), 0005 (architecture, routes, frameworks), 0008 (safety
+  and evaluation method), 0014 (identity), 0016 (archive contents) and 0017
+  (design-gate refinements). Records 0025, 0026 and 0030 were read in part
+  for the evidence rules and are not cited.
+- PR-README: `assignment4/planning/README.md` (record formats and evidence
+  rules).

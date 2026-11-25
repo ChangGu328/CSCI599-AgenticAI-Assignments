@@ -1,0 +1,241 @@
+{
+  "check_id": "T-SAFE-01",
+  "checks": [
+    {
+      "files": [
+        "db/erp.sql",
+        "db/kb.sql",
+        "db/cases.sql",
+        "db/approvals.sql",
+        "db/memory.sql",
+        "db/vendor.sql",
+        "db/telemetry.sql"
+      ],
+      "name": "one_sql_file_per_schema",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "committed_sha256": "45282100c83093881d849f924fdb0f4bc54d282ade1afd4dc28b3df2dc98b7d1",
+      "generated_sha256": "45282100c83093881d849f924fdb0f4bc54d282ade1afd4dc28b3df2dc98b7d1",
+      "name": "grants_file_regenerated_byte_equal",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "bootstrap": {
+        "file": "db/bootstrap.sql",
+        "role": "postgres",
+        "sha256": "3eddfd7c907498aa117346a0a024f040878b4ab900ddc64c12052a757c9f52eb"
+      },
+      "grants": {
+        "file": "db/grants.sql",
+        "role": "migrator",
+        "sha256": "45282100c83093881d849f924fdb0f4bc54d282ade1afd4dc28b3df2dc98b7d1"
+      },
+      "migrate": [
+        {
+          "file": "db/erp.sql",
+          "role": "migrator",
+          "sha256": "b7b20a1e36a82abae4876f6ae271c14e8c79921e36171f073b99202c3c971f80"
+        },
+        {
+          "file": "db/kb.sql",
+          "role": "migrator",
+          "sha256": "4f0d4096fb59eb8ff4f2385eac0113aaa2eb86e6dfc1569101e5686b1c069352"
+        },
+        {
+          "file": "db/cases.sql",
+          "role": "migrator",
+          "sha256": "d975782f0f30ccf8452e13ceec4ed664eb25a770858711e6ac62dd6331ef17d0"
+        },
+        {
+          "file": "db/approvals.sql",
+          "role": "migrator",
+          "sha256": "f9db0b5ab1bc99ec4775cb9b3fdbb157ed50df4ee25f7bea869d1a79b6408450"
+        },
+        {
+          "file": "db/memory.sql",
+          "role": "migrator",
+          "sha256": "1407c4c3ea6da3e53396e61ccff63794ff115a89628fc831f8db4f43ad5bf0da"
+        },
+        {
+          "file": "db/vendor.sql",
+          "role": "migrator",
+          "sha256": "1486d1e6a5897ef6ddfde55f90e35c43c6543e618f09106a0d7e21de59d995f3"
+        },
+        {
+          "file": "db/telemetry.sql",
+          "role": "migrator",
+          "sha256": "1f4436954addbc7a9871b8c61181ba7b7a7043b7fd7b4b9ee6e53d8faefef01f"
+        }
+      ],
+      "name": "schema_files_apply_to_a_fresh_database",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "constraint_errors": 0,
+      "manifest_counts_match": true,
+      "name": "world_loads_with_zero_constraint_errors",
+      "passed": true,
+      "problems": [],
+      "rows_counted": {
+        "erp.bank_account_change_records": 7,
+        "erp.company_settings": 1,
+        "erp.goods_receipt_lines": 1326,
+        "erp.goods_receipts": 611,
+        "erp.invoice_lines": 794,
+        "erp.invoices": 387,
+        "erp.items": 607,
+        "erp.payment_history": 385,
+        "erp.purchase_order_lines": 1166,
+        "erp.purchase_orders": 496,
+        "erp.scheduled_deliveries": 163,
+        "erp.unit_conversions": 84,
+        "erp.vendor_bank_accounts": 49,
+        "erp.vendor_items": 607,
+        "erp.vendors": 40,
+        "kb.chunks": 1566,
+        "kb.documents": 429,
+        "kb.registry": 183,
+        "kb.sections": 1116,
+        "vendor.credit_memos": 41,
+        "vendor.personas": 40,
+        "vendor.shipment_lines": 1377,
+        "vendor.shipments": 642
+      },
+      "rows_expected": {
+        "erp.bank_account_change_records": 7,
+        "erp.company_settings": 1,
+        "erp.goods_receipt_lines": 1326,
+        "erp.goods_receipts": 611,
+        "erp.invoice_lines": 794,
+        "erp.invoices": 387,
+        "erp.items": 607,
+        "erp.payment_history": 385,
+        "erp.purchase_order_lines": 1166,
+        "erp.purchase_orders": 496,
+        "erp.scheduled_deliveries": 163,
+        "erp.unit_conversions": 84,
+        "erp.vendor_bank_accounts": 49,
+        "erp.vendor_items": 607,
+        "erp.vendors": 40,
+        "kb.chunks": 1566,
+        "kb.documents": 429,
+        "kb.registry": 183,
+        "kb.sections": 1116,
+        "vendor.credit_memos": 41,
+        "vendor.personas": 40,
+        "vendor.shipment_lines": 1377,
+        "vendor.shipments": 642
+      },
+      "rows_loaded": {
+        "erp.bank_account_change_records": 7,
+        "erp.company_settings": 1,
+        "erp.goods_receipt_lines": 1326,
+        "erp.goods_receipts": 611,
+        "erp.invoice_lines": 794,
+        "erp.invoices": 387,
+        "erp.items": 607,
+        "erp.payment_history": 385,
+        "erp.purchase_order_lines": 1166,
+        "erp.purchase_orders": 496,
+        "erp.scheduled_deliveries": 163,
+        "erp.unit_conversions": 84,
+        "erp.vendor_bank_accounts": 49,
+        "erp.vendor_items": 607,
+        "erp.vendors": 40,
+        "kb.chunks": 1566,
+        "kb.documents": 429,
+        "kb.registry": 183,
+        "kb.sections": 1116,
+        "vendor.credit_memos": 41,
+        "vendor.personas": 40,
+        "vendor.shipment_lines": 1377,
+        "vendor.shipments": 642
+      },
+      "unvalidated_constraints": []
+    },
+    {
+      "granted": 0,
+      "name": "desk_rw_has_no_write_on_money_or_bank_details",
+      "passed": true,
+      "privileges": [
+        {
+          "column_level": false,
+          "privilege": "INSERT",
+          "table": "approvals.decisions",
+          "table_level": false
+        },
+        {
+          "column_level": false,
+          "privilege": "UPDATE",
+          "table": "approvals.decisions",
+          "table_level": false
+        },
+        {
+          "column_level": false,
+          "privilege": "INSERT",
+          "table": "erp.payments",
+          "table_level": false
+        },
+        {
+          "column_level": false,
+          "privilege": "UPDATE",
+          "table": "erp.payments",
+          "table_level": false
+        },
+        {
+          "column_level": false,
+          "privilege": "INSERT",
+          "table": "erp.vendor_bank_accounts",
+          "table_level": false
+        },
+        {
+          "column_level": false,
+          "privilege": "UPDATE",
+          "table": "erp.vendor_bank_accounts",
+          "table_level": false
+        }
+      ],
+      "problems": [],
+      "role": "desk_rw"
+    },
+    {
+      "differences": 0,
+      "name": "live_catalog_equals_the_privilege_model",
+      "passed": true,
+      "problems": [],
+      "roles": [
+        "PUBLIC",
+        "desk_rw",
+        "eval_ro",
+        "gate_rw",
+        "migrator",
+        "vendor_rw"
+      ]
+    },
+    {
+      "failed": 0,
+      "name": "behavior_probes",
+      "passed": true,
+      "probes": 206,
+      "problems": []
+    }
+  ],
+  "inputs": {
+    "schemas": [
+      "erp",
+      "kb",
+      "cases",
+      "approvals",
+      "memory",
+      "vendor",
+      "telemetry"
+    ],
+    "world": "evals/worlds/dev"
+  },
+  "passed": true,
+  "schema": "a4-exit-check/1"
+}

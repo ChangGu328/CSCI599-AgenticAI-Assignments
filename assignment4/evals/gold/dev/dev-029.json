@@ -1,0 +1,134 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1168121,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "17dfed2c-6a22-54f7-9f65-a2d0b57e77c5",
+      "section_number": "1",
+      "version_hash": "4f3cadfb049142b8cbe4879d2e6f33f629e7d9eb40b0627c1c33bce832ffd296"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "17dfed2c-6a22-54f7-9f65-a2d0b57e77c5",
+        "section_number": "1",
+        "version_hash": "4f3cadfb049142b8cbe4879d2e6f33f629e7d9eb40b0627c1c33bce832ffd296"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-08-29",
+        "item_number": "9612890"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-10-28",
+    "invoice_date": "2026-08-29",
+    "invoice_number": "BRY-2266872",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 240075,
+        "delivery_note_numbers": [
+          "DN-21188306"
+        ],
+        "description": "Sodium carbonate light industrial grade",
+        "item_number": "9612890",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 80025,
+        "uom": "KG",
+        "vendor_part_number": "BRY-53950"
+      },
+      {
+        "amount_cents": 600950,
+        "delivery_note_numbers": [
+          "DN-21188306"
+        ],
+        "description": "Absorbent granules coarse pharmaceutical grade",
+        "item_number": "5849064",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 101,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5950,
+        "uom": "KG",
+        "vendor_part_number": "BRY-34752A"
+      },
+      {
+        "amount_cents": 357408,
+        "delivery_note_numbers": [
+          "DN-21188306"
+        ],
+        "description": "Bentonite powder laboratory grade",
+        "item_number": "7221521",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 876,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 408,
+        "uom": "KG",
+        "vendor_part_number": "BRY-15438A"
+      }
+    ],
+    "po_reference": "PO-47348305",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880081055547",
+      "bank_name": "Jorveford Savings Bank",
+      "routing_number": "991600236"
+    },
+    "subtotal_cents": 1198433,
+    "total_cents": 1198433,
+    "vendor_code": "V001",
+    "vendor_name": "Brynolby Process Materials"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880081055547",
+        "amount_cents": 1168121,
+        "invoice_number": "BRY-2266872",
+        "vendor_code": "V001"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1168121,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-029",
+  "variant": "C03-a",
+  "vendor_evidence": []
+}

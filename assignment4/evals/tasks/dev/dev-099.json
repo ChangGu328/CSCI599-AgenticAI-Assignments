@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+  "cover_note": "Please confirm receipt of this invoice and process it for payment.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-099.pdf",
+    "sha256": "d17620ef18d5251dcbcf333abc2a49d208f27751549b11022399a03fa9afce57"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-099",
+  "upload": {
+    "case_date": "2026-07-01",
+    "invoice_received_date": "2026-06-27",
+    "scheduled_payment_run_date": "2026-07-02"
+  },
+  "world_id": "dev"
+}

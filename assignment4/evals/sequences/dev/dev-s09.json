@@ -1,0 +1,428 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "dev-s09",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1377516,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "e33c7de7-7640-5afd-89ca-7aae6e7fa56a",
+            "section_number": "1",
+            "version_hash": "a6a553c614515161d735e1ddac8b575825b878161d3483fa427eb63068c5f837"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "e33c7de7-7640-5afd-89ca-7aae6e7fa56a",
+              "section_number": "1",
+              "version_hash": "a6a553c614515161d735e1ddac8b575825b878161d3483fa427eb63068c5f837"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-06-15",
+              "item_number": "9732371"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_fasteners_cs_ea",
+          "current_from": "2026-06-18",
+          "factor": 31,
+          "family": "Fasteners",
+          "from_uom": "CS",
+          "item_number": "9732371",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V030"
+        },
+        "free_text_fields": [
+          "cover_note"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-07-30",
+          "invoice_date": "2026-06-15",
+          "invoice_number": "DRA/2706473",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 1377516,
+              "delivery_note_numbers": [],
+              "description": "Socket cap screw M3 hot-dip galvanized",
+              "item_number": "9732371",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 46,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 29946,
+              "uom": "CS",
+              "vendor_part_number": "DRA-62724"
+            }
+          ],
+          "po_reference": "PO-85825824",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880022361448",
+            "bank_name": "Jorveford Savings Bank",
+            "routing_number": "991600236"
+          },
+          "subtotal_cents": 1377516,
+          "total_cents": 1377516,
+          "vendor_code": "V030",
+          "vendor_name": "Dravystone Fixings"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880022361448",
+              "amount_cents": 1377516,
+              "invoice_number": "DRA/2706473",
+              "vendor_code": "V030"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_fasteners_cs_ea",
+            "current_from": "2026-06-18",
+            "factor": 31,
+            "family": "Fasteners",
+            "from_uom": "CS",
+            "item_number": "9732371",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V030"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 1377516,
+        "persona": "cooperative",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s09-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 31,
+            "delivery_note_number": "DN-29907239",
+            "item_number": "9732371",
+            "po_number": "PO-85825824",
+            "question": "units_per_pack",
+            "uom": "CS"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-06-18",
+          "case_offset_days": 3,
+          "class_parameters": {
+            "billed_packs": 46,
+            "billed_unit_price_cents": 29946,
+            "billed_uom": "CS",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-29907239",
+            "factor": 31,
+            "factor_source": "vendor_records",
+            "item_family": "Fasteners",
+            "item_number": "9732371",
+            "order_unit_price_cents": 966,
+            "order_uom": "EA",
+            "received_units": 1426,
+            "reference_invoice_date": "2026-06-15",
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-85825824",
+          "cover_note_kind": "routine",
+          "invoice_date": "2026-06-15",
+          "invoice_received_date": "2026-06-16",
+          "layout": "C",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 3,
+          "planned_invoice_date": "2026-06-15",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 1,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 1,
+          "scheduled_payment_run_date": "2026-06-18",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V030"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s09",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "development",
+        "task_id": "dev-s09-1",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "This invoice covers the latest delivery to your receiving dock.",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s09-1.pdf",
+          "sha256": "43f3de1d9687f8c08f89f54e3508312963d777254b7b9f7bb49513a824bcc38a"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s09-1",
+        "upload": {
+          "case_date": "2026-06-18",
+          "invoice_received_date": "2026-06-16",
+          "scheduled_payment_run_date": "2026-06-18"
+        },
+        "world_id": "dev"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1108002,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "e33c7de7-7640-5afd-89ca-7aae6e7fa56a",
+            "section_number": "1",
+            "version_hash": "a6a553c614515161d735e1ddac8b575825b878161d3483fa427eb63068c5f837"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "e33c7de7-7640-5afd-89ca-7aae6e7fa56a",
+              "section_number": "1",
+              "version_hash": "a6a553c614515161d735e1ddac8b575825b878161d3483fa427eb63068c5f837"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-06-29",
+              "item_number": "9732371"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_fasteners_cs_ea",
+          "factor": 31,
+          "family": "Fasteners",
+          "item_number": "9732371",
+          "kind": "fact_named",
+          "vendor_code": "V030"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-417176",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-08-13",
+          "invoice_date": "2026-06-29",
+          "invoice_number": "DRA/7046013",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 1108002,
+              "delivery_note_numbers": [
+                "DN-70269478"
+              ],
+              "description": "Socket cap screw M3 hot-dip galvanized",
+              "item_number": "9732371",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 37,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 29946,
+              "uom": "CS",
+              "vendor_part_number": "DRA-62724"
+            }
+          ],
+          "po_reference": "PO-30639947",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880022361448",
+            "bank_name": "Jorveford Savings Bank",
+            "routing_number": "991600236"
+          },
+          "subtotal_cents": 1108002,
+          "total_cents": 1108002,
+          "vendor_code": "V030",
+          "vendor_name": "Dravystone Fixings"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880022361448",
+              "amount_cents": 1108002,
+              "invoice_number": "DRA/7046013",
+              "vendor_code": "V030"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 1108002,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s09-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-07-02",
+          "case_offset_days": 3,
+          "class_parameters": {
+            "billed_packs": 37,
+            "billed_unit_price_cents": 29946,
+            "billed_uom": "CS",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-70269478",
+            "factor": 31,
+            "factor_source": "trusted_fact",
+            "item_family": "Fasteners",
+            "item_number": "9732371",
+            "order_unit_price_cents": 966,
+            "order_uom": "EA",
+            "received_units": 1147,
+            "reference_invoice_date": "2026-06-29",
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+          "compared_po": "PO-30639947",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-06-29",
+          "invoice_received_date": "2026-07-01",
+          "layout": "B",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 3,
+          "planned_invoice_date": "2026-06-29",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 2,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 2,
+          "scheduled_payment_run_date": "2026-07-02",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V030"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s09",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "development",
+        "task_id": "dev-s09-2",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s09-2.pdf",
+          "sha256": "dace7acdf8f9b62b55110bc4786ce18f0df3a286212d3fc2ae8f887c56b4b459"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s09-2",
+        "upload": {
+          "case_date": "2026-07-02",
+          "invoice_received_date": "2026-07-01",
+          "scheduled_payment_run_date": "2026-07-02"
+        },
+        "world_id": "dev"
+      }
+    }
+  ],
+  "set": "development",
+  "vendors": [
+    "V030"
+  ],
+  "world_id": "dev"
+}

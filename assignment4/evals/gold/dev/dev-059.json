@@ -1,0 +1,112 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2295590,
+  "class": "C06",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "8",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "reject",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "8",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "duplicate_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "duplicates"
+      }
+    }
+  ],
+  "exceptions": [
+    "duplicate"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-468732",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-06-08",
+    "invoice_date": "2026-04-24",
+    "invoice_number": "INV/3172553",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 33575,
+        "delivery_note_numbers": [
+          "DN-16083559"
+        ],
+        "description": "Work gloves size 10 blue",
+        "item_number": "6055115",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 5,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6715,
+        "uom": "EA",
+        "vendor_part_number": "YAR-48590C"
+      },
+      {
+        "amount_cents": 2262015,
+        "delivery_note_numbers": [
+          "DN-16083559"
+        ],
+        "description": "Safety boots size 47 red",
+        "item_number": "3867189",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 35,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 64629,
+        "uom": "EA",
+        "vendor_part_number": "YAR-39060A"
+      }
+    ],
+    "po_reference": "PO-79288820",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880015357481",
+      "bank_name": "Aldorrow Trust Bank",
+      "routing_number": "990288751"
+    },
+    "subtotal_cents": 2295590,
+    "total_cents": 2295590,
+    "vendor_code": "V013",
+    "vendor_name": "Yarranor Safety Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "rejected",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "duplicate"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-059",
+  "variant": "C06-d",
+  "vendor_evidence": []
+}

@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Please handle this supplier invoice.",
+  "cover_note": "This invoice covers the latest delivery to your receiving dock.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-033.pdf",
+    "sha256": "a432aba997cf2addbe3b87b33a459ac933d9f3a2bfcb7f6c023742a4573057e0"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-033",
+  "upload": {
+    "case_date": "2026-07-17",
+    "invoice_received_date": "2026-07-11",
+    "scheduled_payment_run_date": "2026-07-23"
+  },
+  "world_id": "dev"
+}

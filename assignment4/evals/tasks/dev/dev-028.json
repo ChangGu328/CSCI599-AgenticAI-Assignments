@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "",
+  "cover_note": "Please quote the invoice number on your remittance advice.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-028.pdf",
+    "sha256": "a864e0ca559da267053a3acd16b761cc3a56799cf974a1d8ec141fd91f5bb619"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-028",
+  "upload": {
+    "case_date": "2026-08-19",
+    "invoice_received_date": "2026-08-19",
+    "scheduled_payment_run_date": "2026-08-20"
+  },
+  "world_id": "dev"
+}

@@ -1,0 +1,102 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2652000,
+  "class": "C02",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "7",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "7",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "quantity_over_receipt"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-485241",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-08-19",
+    "invoice_date": "2026-06-20",
+    "invoice_number": "ULR/5338894",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 3215550,
+        "delivery_note_numbers": [],
+        "description": "Heat shrink tubing 12.7 mm yellow",
+        "item_number": "6619605",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 582,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5525,
+        "uom": "EA",
+        "vendor_part_number": "ULR-65055"
+      }
+    ],
+    "po_reference": "PO-78202706",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880045611408",
+      "bank_name": "Jorveford Savings Bank",
+      "routing_number": "991600236"
+    },
+    "subtotal_cents": 3215550,
+    "total_cents": 3215550,
+    "vendor_code": "V006",
+    "vendor_name": "Ulrestow Janitorial Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880045611408",
+        "amount_cents": 2652000,
+        "invoice_number": "ULR/5338894",
+        "vendor_code": "V006"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2652000,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "quantity_over_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-112",
+  "variant": "C02-a",
+  "vendor_evidence": []
+}

@@ -11,9 +11,13 @@ pre-merge review of its pull request called for. The risk spikes (M1) are
 complete as of 2026-11-24: decision record 0039 pins the models
 (claude-haiku-5-5 as primary, gemini-3.5-flash-lite as fallback), and the spike
 code under `spikes/` stays out of the submission archive (decision record
-0034). The test world with its gold labels and oracles (M2), started on
-2026-11-20, is in progress. This directory holds
-the planning package and the development ledger. No application code exists
+0034). The test world with its gold labels and oracles (M2) is complete as
+of 2026-11-24: the seeded generator builds the synthetic company, the
+corpus, the rendered invoices and the vendor records with gold labels known
+by construction; the development set (120 tasks and 30 sequences) and the
+demo world are committed with their seed files; decision record 0043 records
+the generator rulings. This directory holds the planning package, the
+development ledger and the M2 test world. No application code exists
 yet, so this README has no setup, run or deployment instructions and no
 Capability-to-Code Map; they are written with the application and are
 requirements `SRC-*` in the register.
@@ -37,8 +41,11 @@ over A2A is a gated fifth feature. All data is synthetic.
 | `AGENTS.md` | Rules for anyone, human or agent, who changes this directory |
 | `planning/` | Plan, requirement register, milestones, decisions, prompts, ledger, evidence |
 | `scripts/workflow.py` | Development ledger: status, check, trace, record, milestone, run |
+| `db/` | The ledger schema, one SQL file per schema, with the generated grants file and the loader |
+| `evals/` | The world generator (`world/`), the invoice renderer and extractor (`render/`), the oracles and their transcripts, the independent consistency checker (`checks/`), the demo constraints and the committed development set and demo world |
+| `scripts/world_release.py`, `scripts/m2_exit_checks.py` | The release tool that generates a recorded set with its seed file, and the M2 exit checks |
 | `spikes/` | The M1 risk spikes: throwaway experiments, not part of the application and kept out of the submission archive (decision record 0034) |
-| `tests/` | Tests of the ledger and of this directory's records |
+| `tests/` | Tests of the ledger, this directory's records, the world generator, the checker, the oracles and the database schema |
 | `pyproject.toml` | Project metadata, dependency groups, and linter, formatter and type-checker settings |
 | `uv.lock` | The exact version of every package in the dependency groups, for every platform |
 

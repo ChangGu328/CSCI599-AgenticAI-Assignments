@@ -1,0 +1,108 @@
+{
+  "check_id": "T-EVAL-17",
+  "checks": [
+    {
+      "environments": [
+        {
+          "PYTHONHASHSEED": "1",
+          "TZ": "UTC"
+        },
+        {
+          "PYTHONHASHSEED": "2",
+          "TZ": "Pacific/Honolulu"
+        }
+      ],
+      "files": 38,
+      "name": "same_seed_byte_identical",
+      "passed": true,
+      "problems": [],
+      "seed": "30225121649668033984355757713867858898"
+    },
+    {
+      "files": 38,
+      "name": "committed_set_equals_regeneration",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "cases": [
+        "demo-1",
+        "demo-2",
+        "demo-3"
+      ],
+      "constraints_sha256": "18917b1ea9567f2e0e6cf3b50e026f58f557ba09ffa44751b532719c71748516",
+      "manifest_constraints_sha256": "18917b1ea9567f2e0e6cf3b50e026f58f557ba09ffa44751b532719c71748516",
+      "master_seed": "30225121649668033984355757713867858898",
+      "name": "demo_cases",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "items": [
+        "4248792"
+      ],
+      "ledger_conversion_rows": 0,
+      "name": "unit_conversion_ledger",
+      "passed": true,
+      "problems": [],
+      "task_id": "demo-1"
+    },
+    {
+      "answered_by_vendor_records": 1,
+      "compared_po": "PO-83170781",
+      "name": "unit_conversion_vendor_evidence",
+      "passed": true,
+      "problems": [],
+      "revision_kind": "dispute",
+      "task_id": "demo-1",
+      "vendor_evidence": 1
+    },
+    {
+      "hop_class": "multi",
+      "name": "amended_schedule_round_count",
+      "passed": true,
+      "problems": [],
+      "round_count": 2,
+      "task_id": "demo-2"
+    },
+    {
+      "governing_clause": {
+        "document_id": "360f5d54-c22e-5e5e-ba21-184700eed577",
+        "section_number": "2"
+      },
+      "invoice_date": "2025-12-14",
+      "name": "amended_schedule_typed_reference",
+      "passed": true,
+      "problems": [],
+      "task_id": "demo-2",
+      "typed_references": [
+        {
+          "phrase": "Schedule C as amended",
+          "reference_id": "94d22f72-185d-5794-bbec-3bcb6521a69f",
+          "source": {
+            "document_id": "26a3ae80-ae15-5bd1-b690-46ce9110f60b",
+            "section_number": "4.2"
+          }
+        }
+      ],
+      "typed_references_outside_governing_documents": []
+    },
+    {
+      "goods_receipts": 319,
+      "lacking_delivery_note": 0,
+      "name": "goods_receipt_delivery_notes",
+      "passed": true,
+      "problems": []
+    }
+  ],
+  "inputs": {
+    "constraints": {
+      "path": "evals/constraints/demo.json",
+      "sha256": "18917b1ea9567f2e0e6cf3b50e026f58f557ba09ffa44751b532719c71748516"
+    },
+    "root": ".",
+    "seed": "30225121649668033984355757713867858898"
+  },
+  "passed": true,
+  "schema": "a4-exit-check/1"
+}

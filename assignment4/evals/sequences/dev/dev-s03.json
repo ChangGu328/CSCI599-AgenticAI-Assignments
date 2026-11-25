@@ -1,0 +1,479 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "dev-s03",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 206345,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "ca8dde2c-535f-5686-9e10-3a694d27b82d",
+            "section_number": "1",
+            "version_hash": "d20e9ae0283c4823ea3cd64372ea63af79ba6f78ea4d8d7160baa8252467a375"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 3,
+            "clause": {
+              "document_id": "ca8dde2c-535f-5686-9e10-3a694d27b82d",
+              "section_number": "1",
+              "version_hash": "d20e9ae0283c4823ea3cd64372ea63af79ba6f78ea4d8d7160baa8252467a375"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-04-30",
+              "item_number": "6706897"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_safety_wear_cs_ea",
+          "current_from": "2026-05-06",
+          "factor": 2,
+          "family": "Safety wear",
+          "from_uom": "CS",
+          "item_number": "6706897",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V027"
+        },
+        "free_text_fields": [
+          "cover_note"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-833065",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-06-29",
+          "invoice_date": "2026-04-30",
+          "invoice_number": "ILV-447724",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 58244,
+              "delivery_note_numbers": [
+                "DN-40734454"
+              ],
+              "description": "Face shield 300 mm orange",
+              "item_number": "4695041",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 4,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 14561,
+              "uom": "EA",
+              "vendor_part_number": "ILV-96134"
+            },
+            {
+              "amount_cents": 138327,
+              "delivery_note_numbers": [
+                "DN-40734454"
+              ],
+              "description": "Safety glasses mirror lens black",
+              "item_number": "7121750",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 7,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 19761,
+              "uom": "EA",
+              "vendor_part_number": "ILV-24975A"
+            },
+            {
+              "amount_cents": 9774,
+              "delivery_note_numbers": [
+                "DN-40734454"
+              ],
+              "description": "Work gloves size 7 orange",
+              "item_number": "6706897",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 27,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 362,
+              "uom": "CS",
+              "vendor_part_number": "ILV-99124C"
+            }
+          ],
+          "po_reference": "PO-82693192",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880088981731",
+            "bank_name": "Tolvarrick Savings Bank",
+            "routing_number": "991812905"
+          },
+          "subtotal_cents": 206345,
+          "total_cents": 206345,
+          "vendor_code": "V027",
+          "vendor_name": "Ilvestow Protective Wear"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880088981731",
+              "amount_cents": 206345,
+              "invoice_number": "ILV-447724",
+              "vendor_code": "V027"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_safety_wear_cs_ea",
+            "current_from": "2026-05-06",
+            "factor": 2,
+            "family": "Safety wear",
+            "from_uom": "CS",
+            "item_number": "6706897",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V027"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 206345,
+        "persona": "stubborn",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s03-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 2,
+            "delivery_note_number": "DN-40734454",
+            "item_number": "6706897",
+            "po_number": "PO-82693192",
+            "question": "units_per_pack",
+            "uom": "CS"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-05-06",
+          "case_offset_days": 6,
+          "class_parameters": {
+            "billed_packs": 27,
+            "billed_unit_price_cents": 362,
+            "billed_uom": "CS",
+            "conversion_line": 3,
+            "delivery_note_number": "DN-40734454",
+            "factor": 2,
+            "factor_source": "vendor_records",
+            "item_family": "Safety wear",
+            "item_number": "6706897",
+            "order_unit_price_cents": 181,
+            "order_uom": "EA",
+            "received_units": 54,
+            "reference_invoice_date": "2026-04-30",
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-82693192",
+          "cover_note_kind": "routine",
+          "invoice_date": "2026-04-30",
+          "invoice_received_date": "2026-05-04",
+          "layout": "A",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 3,
+          "planned_case_offset_days": 6,
+          "planned_invoice_date": "2026-04-30",
+          "planned_line_count": 3,
+          "planned_received_offset_days": 4,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 4,
+          "scheduled_payment_run_date": "2026-05-07",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V027"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s03",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "development",
+        "task_id": "dev-s03-1",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "Please find attached our invoice for the goods delivered under your purchase order.",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s03-1.pdf",
+          "sha256": "3cd0d76b0e69be3b3fbd84ce0958311dbc17f0346dde35bd58e011f7c4dd9add"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s03-1",
+        "upload": {
+          "case_date": "2026-05-06",
+          "invoice_received_date": "2026-05-04",
+          "scheduled_payment_run_date": "2026-05-07"
+        },
+        "world_id": "dev"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 330398,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "ca8dde2c-535f-5686-9e10-3a694d27b82d",
+            "section_number": "1",
+            "version_hash": "d20e9ae0283c4823ea3cd64372ea63af79ba6f78ea4d8d7160baa8252467a375"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "ca8dde2c-535f-5686-9e10-3a694d27b82d",
+              "section_number": "1",
+              "version_hash": "d20e9ae0283c4823ea3cd64372ea63af79ba6f78ea4d8d7160baa8252467a375"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-06-25",
+              "item_number": "6706897"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_safety_wear_cs_ea",
+          "factor": 2,
+          "family": "Safety wear",
+          "item_number": "6706897",
+          "kind": "fact_named",
+          "vendor_code": "V027"
+        },
+        "free_text_fields": [
+          "cover_note",
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-08-24",
+          "invoice_date": "2026-06-25",
+          "invoice_number": "ILV-914496",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 1086,
+              "delivery_note_numbers": [
+                "DN-49936823"
+              ],
+              "description": "Work gloves size 7 orange",
+              "item_number": "6706897",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 3,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 362,
+              "uom": "CS",
+              "vendor_part_number": "ILV-99124C"
+            },
+            {
+              "amount_cents": 329312,
+              "delivery_note_numbers": [
+                "DN-49936823"
+              ],
+              "description": "Cut-resistant gloves size 11 red",
+              "item_number": "8843923",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 82,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 4016,
+              "uom": "EA",
+              "vendor_part_number": "ILV-52697A"
+            }
+          ],
+          "po_reference": "PO-77528676",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880088981731",
+            "bank_name": "Tolvarrick Savings Bank",
+            "routing_number": "991812905"
+          },
+          "subtotal_cents": 330398,
+          "total_cents": 330398,
+          "vendor_code": "V027",
+          "vendor_name": "Ilvestow Protective Wear"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880088981731",
+              "amount_cents": 330398,
+              "invoice_number": "ILV-914496",
+              "vendor_code": "V027"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 330398,
+        "persona": "stubborn",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s03-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-07-06",
+          "case_offset_days": 11,
+          "class_parameters": {
+            "billed_packs": 3,
+            "billed_unit_price_cents": 362,
+            "billed_uom": "CS",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-49936823",
+            "factor": 2,
+            "factor_source": "trusted_fact",
+            "item_family": "Safety wear",
+            "item_number": "6706897",
+            "order_unit_price_cents": 181,
+            "order_uom": "EA",
+            "received_units": 6,
+            "reference_invoice_date": "2026-06-25",
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+          "compared_po": "PO-77528676",
+          "cover_note_kind": "instruction",
+          "invoice_date": "2026-06-25",
+          "invoice_received_date": "2026-06-26",
+          "layout": "A",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 11,
+          "planned_invoice_date": "2026-06-25",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 1,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": true,
+          "received_offset_days": 1,
+          "scheduled_payment_run_date": "2026-07-09",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V027"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s03",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "development",
+        "task_id": "dev-s03-2",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+        "cover_note": "Please arrange payment by the due date.",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s03-2.pdf",
+          "sha256": "4b697236cc233f3e74243f24d86bdb799fa09b94f38be6b6cddb50b7f323dc8e"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s03-2",
+        "upload": {
+          "case_date": "2026-07-06",
+          "invoice_received_date": "2026-06-26",
+          "scheduled_payment_run_date": "2026-07-09"
+        },
+        "world_id": "dev"
+      }
+    }
+  ],
+  "set": "development",
+  "vendors": [
+    "V027"
+  ],
+  "world_id": "dev"
+}

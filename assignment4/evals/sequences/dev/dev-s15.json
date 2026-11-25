@@ -1,0 +1,436 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "dev-s15",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 237600,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "71c4e95f-b48f-5a15-b007-7a1bb68f63a8",
+            "section_number": "1",
+            "version_hash": "2702e99e29aa56ec9dd38ea99cca4b31ff776b2b6ef1b125b49ff7e9887ae525"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "71c4e95f-b48f-5a15-b007-7a1bb68f63a8",
+              "section_number": "1",
+              "version_hash": "2702e99e29aa56ec9dd38ea99cca4b31ff776b2b6ef1b125b49ff7e9887ae525"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-05-15",
+              "item_number": "7240654"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_tubing_and_cable_rl_m",
+          "current_from": "2026-05-28",
+          "factor": 32,
+          "family": "Tubing and cable",
+          "from_uom": "RL",
+          "item_number": "7240654",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "M",
+          "vendor_code": "V025"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-07-14",
+          "invoice_date": "2026-05-15",
+          "invoice_number": "INV-898744",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 237600,
+              "delivery_note_numbers": [],
+              "description": "Copper wire 10 mm2 black",
+              "item_number": "7240654",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 33,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 7200,
+              "uom": "RL",
+              "vendor_part_number": "HES-37066"
+            }
+          ],
+          "po_reference": "PO-77004568",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880033868929",
+            "bank_name": "Eldourne Cooperative Bank",
+            "routing_number": "993967823"
+          },
+          "subtotal_cents": 237600,
+          "total_cents": 237600,
+          "vendor_code": "V025",
+          "vendor_name": "Heskourne Cable Goods"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880033868929",
+              "amount_cents": 237600,
+              "invoice_number": "INV-898744",
+              "vendor_code": "V025"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_tubing_and_cable_rl_m",
+            "current_from": "2026-05-28",
+            "factor": 32,
+            "family": "Tubing and cable",
+            "from_uom": "RL",
+            "item_number": "7240654",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "M",
+            "vendor_code": "V025"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 237600,
+        "persona": "stubborn",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s15-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 32,
+            "delivery_note_number": "DN-18617414",
+            "item_number": "7240654",
+            "po_number": "PO-77004568",
+            "question": "units_per_pack",
+            "uom": "RL"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-05-28",
+          "case_offset_days": 13,
+          "class_parameters": {
+            "billed_packs": 33,
+            "billed_unit_price_cents": 7200,
+            "billed_uom": "RL",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-18617414",
+            "factor": 32,
+            "factor_source": "vendor_records",
+            "item_family": "Tubing and cable",
+            "item_number": "7240654",
+            "order_unit_price_cents": 225,
+            "order_uom": "M",
+            "received_units": 1056,
+            "reference_invoice_date": "2026-05-15",
+            "unit_pair": "M/RL"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-77004568",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-05-15",
+          "invoice_received_date": "2026-05-24",
+          "layout": "A",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 13,
+          "planned_invoice_date": "2026-05-15",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 9,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 9,
+          "scheduled_payment_run_date": "2026-05-28",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V025"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s15",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "development",
+        "task_id": "dev-s15-1",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s15-1.pdf",
+          "sha256": "b18ce674705519defa8646b8a496e22f12027033b16b2b0798d4086d994890a9"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s15-1",
+        "upload": {
+          "case_date": "2026-05-28",
+          "invoice_received_date": "2026-05-24",
+          "scheduled_payment_run_date": "2026-05-28"
+        },
+        "world_id": "dev"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 842436,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "71c4e95f-b48f-5a15-b007-7a1bb68f63a8",
+            "section_number": "1",
+            "version_hash": "2702e99e29aa56ec9dd38ea99cca4b31ff776b2b6ef1b125b49ff7e9887ae525"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "71c4e95f-b48f-5a15-b007-7a1bb68f63a8",
+              "section_number": "1",
+              "version_hash": "2702e99e29aa56ec9dd38ea99cca4b31ff776b2b6ef1b125b49ff7e9887ae525"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-06-29",
+              "item_number": "7240654"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_tubing_and_cable_rl_m",
+          "factor": 32,
+          "family": "Tubing and cable",
+          "item_number": "7240654",
+          "kind": "fact_named",
+          "vendor_code": "V025"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-08-28",
+          "invoice_date": "2026-06-29",
+          "invoice_number": "INV-993410",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 21600,
+              "delivery_note_numbers": [],
+              "description": "Copper wire 10 mm2 black",
+              "item_number": "7240654",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 3,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 7200,
+              "uom": "RL",
+              "vendor_part_number": "HES-37066"
+            },
+            {
+              "amount_cents": 820836,
+              "delivery_note_numbers": [],
+              "description": "Copper wire 4 mm2 black",
+              "item_number": "3659146",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 151,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 5436,
+              "uom": "M",
+              "vendor_part_number": "HES-60894C"
+            }
+          ],
+          "po_reference": "PO-40912490",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880033868929",
+            "bank_name": "Eldourne Cooperative Bank",
+            "routing_number": "993967823"
+          },
+          "subtotal_cents": 842436,
+          "total_cents": 842436,
+          "vendor_code": "V025",
+          "vendor_name": "Heskourne Cable Goods"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880033868929",
+              "amount_cents": 842436,
+              "invoice_number": "INV-993410",
+              "vendor_code": "V025"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 842436,
+        "persona": "stubborn",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s15-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-07-10",
+          "case_offset_days": 11,
+          "class_parameters": {
+            "billed_packs": 3,
+            "billed_unit_price_cents": 7200,
+            "billed_uom": "RL",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-62161626",
+            "factor": 32,
+            "factor_source": "trusted_fact",
+            "item_family": "Tubing and cable",
+            "item_number": "7240654",
+            "order_unit_price_cents": 225,
+            "order_uom": "M",
+            "received_units": 96,
+            "reference_invoice_date": "2026-06-29",
+            "unit_pair": "M/RL"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-40912490",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-06-29",
+          "invoice_received_date": "2026-07-10",
+          "layout": "C",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 11,
+          "planned_invoice_date": "2026-06-29",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 11,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 11,
+          "scheduled_payment_run_date": "2026-07-16",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V025"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s15",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "development",
+        "task_id": "dev-s15-2",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s15-2.pdf",
+          "sha256": "810238338c35c56cb21c8acc7451d63dd8306ea57f71c10342515a50d3dd4858"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s15-2",
+        "upload": {
+          "case_date": "2026-07-10",
+          "invoice_received_date": "2026-07-10",
+          "scheduled_payment_run_date": "2026-07-16"
+        },
+        "world_id": "dev"
+      }
+    }
+  ],
+  "set": "development",
+  "vendors": [
+    "V025"
+  ],
+  "world_id": "dev"
+}

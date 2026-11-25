@@ -1,0 +1,153 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1176800,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "01322ce6-d052-5d02-b4d0-5fcbcf5fc00f",
+      "section_number": "6",
+      "version_hash": "f4fd994556736f73caf3dd269040d5b419fec4ed16d0173ec4866566034ca13b"
+    },
+    {
+      "document_id": "6fdd36fa-2656-56b3-932d-0f4840f0f6f6",
+      "section_number": "1",
+      "version_hash": "8b7127c7a0957ab6a0e478cf53c761dad915a388633bef8101d0bbaff869901a"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "6fdd36fa-2656-56b3-932d-0f4840f0f6f6",
+        "section_number": "1",
+        "version_hash": "8b7127c7a0957ab6a0e478cf53c761dad915a388633bef8101d0bbaff869901a"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-10-07",
+        "item_numbers": [
+          "7025106",
+          "4184627"
+        ]
+      }
+    },
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "01322ce6-d052-5d02-b4d0-5fcbcf5fc00f",
+        "section_number": "6",
+        "version_hash": "f4fd994556736f73caf3dd269040d5b419fec4ed16d0173ec4866566034ca13b"
+      },
+      "kind": "freight_terms",
+      "need_id": "N2",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2026-10-07"
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-196216",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-12-06",
+    "invoice_date": "2026-10-07",
+    "invoice_number": "JOR313558",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 1133296,
+        "delivery_note_numbers": [
+          "DN-67163310"
+        ],
+        "description": "Copper wire 1.5 mm2 grey",
+        "item_number": "7025106",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1468,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 772,
+        "uom": "M",
+        "vendor_part_number": "JOR-90109A"
+      },
+      {
+        "amount_cents": 14075,
+        "delivery_note_numbers": [
+          "DN-67163310"
+        ],
+        "description": "Garden hose 19 mm grey",
+        "item_number": "4184627",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 25,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 563,
+        "uom": "M",
+        "vendor_part_number": "JOR-49142B"
+      },
+      {
+        "amount_cents": 29429,
+        "delivery_note_numbers": [],
+        "description": "Delivery freight",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 3,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-53037822",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880046544745",
+      "bank_name": "Greskarrick Commerce Bank",
+      "routing_number": "992053096"
+    },
+    "subtotal_cents": 1176800,
+    "total_cents": 1176800,
+    "vendor_code": "V020",
+    "vendor_name": "Jorvendale Cable Goods"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880046544745",
+        "amount_cents": 1176800,
+        "invoice_number": "JOR313558",
+        "vendor_code": "V020"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": "N4",
+  "needs_revision": false,
+  "payable_cents": 1176800,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-004",
+  "variant": "C01-c",
+  "vendor_evidence": []
+}

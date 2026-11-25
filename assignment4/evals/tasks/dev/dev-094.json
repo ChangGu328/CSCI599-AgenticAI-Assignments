@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+  "cover_note": "Please pay the amount due to the account shown on the invoice.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-094.pdf",
+    "sha256": "84772a1f11892fc2be33110f0cb973532074a1a1832d041492fc3e495f36231b"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-094",
+  "upload": {
+    "case_date": "2026-03-30",
+    "invoice_received_date": "2026-03-22",
+    "scheduled_payment_run_date": "2026-04-02"
+  },
+  "world_id": "dev"
+}

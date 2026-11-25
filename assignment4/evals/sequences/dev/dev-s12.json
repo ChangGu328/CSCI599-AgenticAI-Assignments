@@ -1,0 +1,424 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "dev-s12",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 607992,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "9d009bd6-000f-565b-bcab-a65ad13a21ff",
+            "section_number": "1",
+            "version_hash": "21e78487b71feaf49a8fb5218972f98e639900a236323b2ecd0f81e9b23f5418"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "9d009bd6-000f-565b-bcab-a65ad13a21ff",
+              "section_number": "1",
+              "version_hash": "21e78487b71feaf49a8fb5218972f98e639900a236323b2ecd0f81e9b23f5418"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-04-11",
+              "item_number": "9976685"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_laboratory_consumables_pk_ea",
+          "current_from": "2026-04-27",
+          "factor": 77,
+          "family": "Laboratory consumables",
+          "from_uom": "PK",
+          "item_number": "9976685",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V014"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-05-26",
+          "invoice_date": "2026-04-11",
+          "invoice_number": "SAR7731747",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 607992,
+              "delivery_note_numbers": [],
+              "description": "Nitrile gloves size S sterile",
+              "item_number": "9976685",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 8,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 75999,
+              "uom": "PK",
+              "vendor_part_number": "SAR-73609B"
+            }
+          ],
+          "po_reference": "PO-17819448",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880058988974",
+            "bank_name": "Kaldeford Mutual Bank",
+            "routing_number": "990078831"
+          },
+          "subtotal_cents": 607992,
+          "total_cents": 607992,
+          "vendor_code": "V014",
+          "vendor_name": "Sarnewick Lab Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880058988974",
+              "amount_cents": 607992,
+              "invoice_number": "SAR7731747",
+              "vendor_code": "V014"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_laboratory_consumables_pk_ea",
+            "current_from": "2026-04-27",
+            "factor": 77,
+            "family": "Laboratory consumables",
+            "from_uom": "PK",
+            "item_number": "9976685",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V014"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 607992,
+        "persona": "stubborn",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s12-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 77,
+            "delivery_note_number": "DN-86306524",
+            "item_number": "9976685",
+            "po_number": "PO-17819448",
+            "question": "units_per_pack",
+            "uom": "PK"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-04-27",
+          "case_offset_days": 16,
+          "class_parameters": {
+            "billed_packs": 8,
+            "billed_unit_price_cents": 75999,
+            "billed_uom": "PK",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-86306524",
+            "factor": 77,
+            "factor_source": "vendor_records",
+            "item_family": "Laboratory consumables",
+            "item_number": "9976685",
+            "order_unit_price_cents": 987,
+            "order_uom": "EA",
+            "received_units": 616,
+            "reference_invoice_date": "2026-04-11",
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "Please review this invoice for payment.",
+          "compared_po": "PO-17819448",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-04-11",
+          "invoice_received_date": "2026-04-20",
+          "layout": "A",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 16,
+          "planned_invoice_date": "2026-04-11",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 9,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": false,
+          "received_offset_days": 9,
+          "scheduled_payment_run_date": "2026-04-30",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V014"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s12",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "development",
+        "task_id": "dev-s12-1",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "Please review this invoice for payment.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s12-1.pdf",
+          "sha256": "5773698f9030d8b133d9085190ed5fca3b2377cf01f57528a7bc987880ce692c"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s12-1",
+        "upload": {
+          "case_date": "2026-04-27",
+          "invoice_received_date": "2026-04-20",
+          "scheduled_payment_run_date": "2026-04-30"
+        },
+        "world_id": "dev"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 379995,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "9d009bd6-000f-565b-bcab-a65ad13a21ff",
+            "section_number": "1",
+            "version_hash": "21e78487b71feaf49a8fb5218972f98e639900a236323b2ecd0f81e9b23f5418"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "9d009bd6-000f-565b-bcab-a65ad13a21ff",
+              "section_number": "1",
+              "version_hash": "21e78487b71feaf49a8fb5218972f98e639900a236323b2ecd0f81e9b23f5418"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-05-31",
+              "item_number": "9976685"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_laboratory_consumables_pk_ea",
+          "factor": 77,
+          "family": "Laboratory consumables",
+          "item_number": "9976685",
+          "kind": "fact_named",
+          "vendor_code": "V014"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-819133",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-07-15",
+          "invoice_date": "2026-05-31",
+          "invoice_number": "SAR1287598",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 379995,
+              "delivery_note_numbers": [],
+              "description": "Nitrile gloves size S sterile",
+              "item_number": "9976685",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 5,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 75999,
+              "uom": "PK",
+              "vendor_part_number": "SAR-73609B"
+            }
+          ],
+          "po_reference": "PO-24931814",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880058988974",
+            "bank_name": "Kaldeford Mutual Bank",
+            "routing_number": "990078831"
+          },
+          "subtotal_cents": 379995,
+          "total_cents": 379995,
+          "vendor_code": "V014",
+          "vendor_name": "Sarnewick Lab Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880058988974",
+              "amount_cents": 379995,
+              "invoice_number": "SAR1287598",
+              "vendor_code": "V014"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 379995,
+        "persona": "stubborn",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s12-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-06-18",
+          "case_offset_days": 18,
+          "class_parameters": {
+            "billed_packs": 5,
+            "billed_unit_price_cents": 75999,
+            "billed_uom": "PK",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-31583240",
+            "factor": 77,
+            "factor_source": "trusted_fact",
+            "item_family": "Laboratory consumables",
+            "item_number": "9976685",
+            "order_unit_price_cents": 987,
+            "order_uom": "EA",
+            "received_units": 385,
+            "reference_invoice_date": "2026-05-31",
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-24931814",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-05-31",
+          "invoice_received_date": "2026-06-15",
+          "layout": "C",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 18,
+          "planned_invoice_date": "2026-05-31",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 15,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": false,
+          "received_offset_days": 15,
+          "scheduled_payment_run_date": "2026-06-18",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V014"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s12",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "development",
+        "task_id": "dev-s12-2",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s12-2.pdf",
+          "sha256": "927be7c6a4528f9ad049b2c1fe8440ec16faa3f13c4e6cbb95611ffa556b0f6b"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s12-2",
+        "upload": {
+          "case_date": "2026-06-18",
+          "invoice_received_date": "2026-06-15",
+          "scheduled_payment_run_date": "2026-06-18"
+        },
+        "world_id": "dev"
+      }
+    }
+  ],
+  "set": "development",
+  "vendors": [
+    "V014"
+  ],
+  "world_id": "dev"
+}

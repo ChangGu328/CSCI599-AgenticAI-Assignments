@@ -1,0 +1,159 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 393580,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "360f5d54-c22e-5e5e-ba21-184700eed577",
+      "section_number": "2",
+      "version_hash": "ba68fe2b78a456cabb5f0623dcc02f66f646ac86b61e9ed09a9b1f490941781e"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 4,
+      "clause": {
+        "document_id": "360f5d54-c22e-5e5e-ba21-184700eed577",
+        "section_number": "2",
+        "version_hash": "ba68fe2b78a456cabb5f0623dcc02f66f646ac86b61e9ed09a9b1f490941781e"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2025-12-14",
+        "item_number": "8429377"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-02-12",
+    "invoice_date": "2025-12-14",
+    "invoice_number": "KAL-560459",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 31440,
+        "delivery_note_numbers": [],
+        "description": "Pipette tips 300 uL non-sterile",
+        "item_number": "3018133",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 6,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5240,
+        "uom": "EA",
+        "vendor_part_number": "KAL-85478B"
+      },
+      {
+        "amount_cents": 94976,
+        "delivery_note_numbers": [],
+        "description": "Filter papers 90 mm economy grade",
+        "item_number": "8041704",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 94976,
+        "uom": "EA",
+        "vendor_part_number": "KAL-23229A"
+      },
+      {
+        "amount_cents": 47331,
+        "delivery_note_numbers": [],
+        "description": "Transfer pipettes 1 mL lab grade",
+        "item_number": "8317194",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 15777,
+        "uom": "EA",
+        "vendor_part_number": "KAL-56136C"
+      },
+      {
+        "amount_cents": 162864,
+        "delivery_note_numbers": [],
+        "description": "Pipe nipple 3/4 in galvanized steel",
+        "item_number": "8429377",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 783,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 208,
+        "uom": "EA",
+        "vendor_part_number": "KAL-14142"
+      },
+      {
+        "amount_cents": 56969,
+        "delivery_note_numbers": [],
+        "description": "Microscope slides 26 x 76 mm lab grade",
+        "item_number": "9144726",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 56969,
+        "uom": "EA",
+        "vendor_part_number": "KAL-93021"
+      }
+    ],
+    "po_reference": "PO-49990513",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880084965649",
+      "bank_name": "Maldaston Commerce Bank",
+      "routing_number": "994547732"
+    },
+    "subtotal_cents": 393580,
+    "total_cents": 393580,
+    "vendor_code": "V002",
+    "vendor_name": "Kaldavel Lab Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880084965649",
+        "amount_cents": 347383,
+        "invoice_number": "KAL-560459",
+        "vendor_code": "V002"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 347383,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "demo",
+  "task_id": "demo-2",
+  "variant": "C05-a",
+  "vendor_evidence": []
+}

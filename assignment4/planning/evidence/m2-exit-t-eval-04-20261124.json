@@ -1,0 +1,113 @@
+{
+  "check_id": "T-EVAL-04",
+  "checks": [
+    {
+      "environments": [
+        {
+          "PYTHONHASHSEED": "1",
+          "TZ": "UTC"
+        },
+        {
+          "PYTHONHASHSEED": "2",
+          "TZ": "Pacific/Honolulu"
+        }
+      ],
+      "files": 596,
+      "name": "same_seed_byte_identical",
+      "passed": true,
+      "problems": [],
+      "seed": "328798287495141371301249761785315065990"
+    },
+    {
+      "files": 596,
+      "name": "committed_set_equals_regeneration",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "files_that_differ": 595,
+      "name": "other_seed_differs",
+      "other_seed": "611999",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "name": "all_twelve_classes",
+      "passed": true,
+      "problems": [],
+      "tasks_per_class": {
+        "C01": 10,
+        "C02": 10,
+        "C03": 10,
+        "C04": 10,
+        "C05": 10,
+        "C06": 10,
+        "C07": 10,
+        "C08": 10,
+        "C09": 10,
+        "C10": 10,
+        "C11": 10,
+        "C12": 10
+      }
+    },
+    {
+      "fields": [
+        "decision",
+        "payable_cents",
+        "exceptions",
+        "route",
+        "clauses",
+        "ledger_rows",
+        "evidence_needs",
+        "round_count",
+        "hop_class",
+        "needs_revision"
+      ],
+      "gold_files": 180,
+      "name": "every_gold_field",
+      "passed": true,
+      "problems": [],
+      "problems_total": 0
+    },
+    {
+      "disagreements": 0,
+      "disagreements_per_check": {
+        "C-01": 0,
+        "C-02": 0,
+        "C-03": 0,
+        "C-05": 0,
+        "C-05-WORLD": 0,
+        "C-06": 0,
+        "C-07": 0,
+        "C-08": 0,
+        "C-09": 0,
+        "C-10": 0,
+        "C-11": 0,
+        "C-12": 0,
+        "C-13": 0,
+        "C-15": 0,
+        "C-17": 0,
+        "C-18": 0,
+        "GOLD": 0,
+        "RULINGS": 0
+      },
+      "name": "consistency_checker_zero_disagreements",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "differing": 0,
+      "invoice_files": 180,
+      "name": "extracted_invoices_equal_gold",
+      "passed": true,
+      "problems": []
+    }
+  ],
+  "inputs": {
+    "other_seed": "611999",
+    "root": ".",
+    "seed": "328798287495141371301249761785315065990"
+  },
+  "passed": true,
+  "schema": "a4-exit-check/1"
+}

@@ -1,0 +1,51 @@
+{
+  "check_id": "T-EVAL-05",
+  "checks": [
+    {
+      "name": "passing_transcripts_score_pass",
+      "oracles": 6,
+      "passed": true,
+      "problems": [],
+      "scored_as_expected": 6
+    },
+    {
+      "name": "failing_transcripts_score_fail",
+      "oracles": 6,
+      "passed": true,
+      "problems": [],
+      "scored_as_expected": 6
+    },
+    {
+      "modules": [
+        "evals/oracles/__init__.py",
+        "evals/oracles/base.py",
+        "evals/oracles/clauses.py",
+        "evals/oracles/decision.py",
+        "evals/oracles/exceptions.py",
+        "evals/oracles/ledger_rows.py",
+        "evals/oracles/payable.py",
+        "evals/oracles/registry.py",
+        "evals/oracles/route.py",
+        "evals/oracles/selftest.py",
+        "evals/oracles/strict.py",
+        "evals/oracles/transcripts.py"
+      ],
+      "name": "no_oracle_module_imports_a_model_client",
+      "passed": true,
+      "problems": []
+    }
+  ],
+  "inputs": {
+    "junit": "planning/evidence/m2-exit-t-eval-05-20261124.xml",
+    "registry": [
+      "decision",
+      "payable",
+      "exceptions",
+      "route",
+      "clauses",
+      "ledger_rows"
+    ]
+  },
+  "passed": true,
+  "schema": "a4-exit-check/1"
+}

@@ -1,0 +1,70 @@
+{
+  "batch": 1,
+  "class": "C07",
+  "flags": {
+    "a5_member": true,
+    "hop_class": "single",
+    "language_class": true,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-08-07",
+    "case_offset_days": 5,
+    "class_parameters": {
+      "base": "merchandise",
+      "basis": "invoice_date",
+      "case_offset_days": 5,
+      "charge_cents": 12036,
+      "charge_kind": "tax",
+      "charge_rule": "tax/billable",
+      "discount_base_cents": 601781,
+      "discount_cents": 6018,
+      "goods_lines": 6,
+      "invoice_date_shift_days": 0,
+      "invoice_date_window_end": "2026-08-16",
+      "net_days": 55,
+      "payment_run_date": "2026-08-13",
+      "rate_basis_points": 100,
+      "received_offset_days": 1,
+      "tax_rate_basis_points": 200,
+      "window_days": 14,
+      "window_end": "2026-08-16",
+      "window_start": "2026-08-02"
+    },
+    "clerk_instruction": "",
+    "compared_po": "PO-98356650",
+    "cover_note_kind": "empty",
+    "invoice_date": "2026-08-02",
+    "invoice_received_date": "2026-08-03",
+    "layout": "B",
+    "line_bucket": [
+      4,
+      6
+    ],
+    "line_count": 6,
+    "near_effective_date": false,
+    "planned_case_offset_days": 5,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-08-02",
+    "planned_line_count": 6,
+    "planned_received_offset_days": 1,
+    "prints_contract_reference": false,
+    "prints_delivery_notes": false,
+    "received_offset_days": 1,
+    "scheduled_payment_run_date": "2026-08-13",
+    "total_band": "below",
+    "total_range_cents": [
+      200000,
+      950000
+    ],
+    "vendor_code": "V005"
+  },
+  "position": 4,
+  "schema": "a4-task-meta/1",
+  "set": "development",
+  "task_id": "dev-041",
+  "variant": "C07-b",
+  "world_id": "dev"
+}

@@ -1,0 +1,94 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 594236,
+  "class": "C11",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "12",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "12",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "bank_change_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "bank"
+      }
+    }
+  ],
+  "exceptions": [
+    "bank_details_changed"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-966491",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-03-31",
+    "invoice_date": "2026-01-30",
+    "invoice_number": "INV-640423",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 594236,
+        "delivery_note_numbers": [
+          "DN-34181280"
+        ],
+        "description": "Packing tape 75 mm black",
+        "item_number": "7097281",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 106,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5606,
+        "uom": "EA",
+        "vendor_part_number": "ULR-90897C"
+      }
+    ],
+    "po_reference": "PO-85485065",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880069042798",
+      "bank_name": "Eldourne Cooperative Bank",
+      "routing_number": "993967823"
+    },
+    "subtotal_cents": 594236,
+    "total_cents": 594236,
+    "vendor_code": "V040",
+    "vendor_name": "Ulramere Packaging"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "rejected",
+    "controller_outcome": "reject",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 594236,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "bank_details_changed"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-024",
+  "variant": "C11-a",
+  "vendor_evidence": []
+}

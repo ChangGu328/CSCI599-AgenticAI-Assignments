@@ -1,0 +1,157 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 3384325,
+  "class": "C04",
+  "clauses": [
+    {
+      "document_id": "ea3d221f-4ffa-5cc0-bae4-8d9b4c489ad4",
+      "section_number": "2",
+      "version_hash": "cb3d5fc0db51f46f5fef1b8df30796cdba5692777709f6581847aeeba4bfd91b"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 5,
+      "clause": {
+        "document_id": "ea3d221f-4ffa-5cc0-bae4-8d9b4c489ad4",
+        "section_number": "2",
+        "version_hash": "cb3d5fc0db51f46f5fef1b8df30796cdba5692777709f6581847aeeba4bfd91b"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2025-12-29",
+        "item_number": "7438441"
+      }
+    }
+  ],
+  "exceptions": [
+    "volume_tier"
+  ],
+  "free_text_fields": [],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": "AGR-684828",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-02-12",
+    "invoice_date": "2025-12-29",
+    "invoice_number": "MAL/5527493",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 42216,
+        "delivery_note_numbers": [],
+        "description": "Ear plugs SNR 28 dB grey",
+        "item_number": "7281500",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 14072,
+        "uom": "EA",
+        "vendor_part_number": "MAL-42898A"
+      },
+      {
+        "amount_cents": 75856,
+        "delivery_note_numbers": [],
+        "description": "Stretch film 17 um brown",
+        "item_number": "2204661",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 8,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 9482,
+        "uom": "EA",
+        "vendor_part_number": "MAL-59429A"
+      },
+      {
+        "amount_cents": 21889,
+        "delivery_note_numbers": [],
+        "description": "Face shield 300 mm green",
+        "item_number": "8999995",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 59,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 371,
+        "uom": "EA",
+        "vendor_part_number": "MAL-91423A"
+      },
+      {
+        "amount_cents": 3202010,
+        "delivery_note_numbers": [],
+        "description": "Corrugated sheet 1200 x 800 mm heavy duty",
+        "item_number": "1599732",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 1043,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3070,
+        "uom": "EA",
+        "vendor_part_number": "MAL-73574"
+      },
+      {
+        "amount_cents": 42354,
+        "delivery_note_numbers": [],
+        "description": "Strapping band 13 mm black",
+        "item_number": "7438441",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 39,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1086,
+        "uom": "EA",
+        "vendor_part_number": "MAL-60788A"
+      }
+    ],
+    "po_reference": "PO-22673994",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880069028495",
+      "bank_name": "Jorveford Savings Bank",
+      "routing_number": "991600236"
+    },
+    "subtotal_cents": 3384325,
+    "total_cents": 3384325,
+    "vendor_code": "V003",
+    "vendor_name": "Maldaston Carton Works"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880069028495",
+        "amount_cents": 3378514,
+        "invoice_number": "MAL/5527493",
+        "vendor_code": "V003"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 3378514,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "volume_tier",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-107",
+  "variant": "C04-a",
+  "vendor_evidence": []
+}

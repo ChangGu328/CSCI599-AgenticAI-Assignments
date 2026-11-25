@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0042-design-of-m2-world-generator-schema-and-oracles.md",
+      "sha256": "b308414327c07747f2da1cd3a74c5920720309a0f294822c22fc796f39a60863"
+    }
+  ],
+  "git": {
+    "branch": "a4/m2-world-and-oracles",
+    "dirty": true,
+    "revision": "b2993416d0bff7596d2c9f4ee55f3e96b9da4e69"
+  },
+  "id": "20261121T031415163938Z-decision-1afb7af635",
+  "kind": "decision",
+  "previous": [
+    "20261121T031415057025Z-decision-bac98c9a51"
+  ],
+  "recorded_at_utc": "2026-11-21T03:14:15.163938Z",
+  "schema": "a4-ledger/1",
+  "seal": "0a1098e06b981497d863ceb18b8ac7134c834ef0a08c0f7cb896040a3e2fda08",
+  "summary": "ADR 0042: the design of M2, covering layout, packages and fonts, determinism, roles with a read-only evaluation role, payments and history, registry semantics, oracles, the independent checker, world constants and seeds"
+}

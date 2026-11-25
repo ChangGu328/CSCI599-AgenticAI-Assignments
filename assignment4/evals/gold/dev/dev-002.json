@@ -1,0 +1,169 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 735043,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "e61085ec-c293-5594-83ae-f2b30836b7bb",
+      "section_number": "2",
+      "version_hash": "fd54c3db1765fa5ba63b8bd727463eebde3afccf10f3f9a4eb496cca20bed198"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "e61085ec-c293-5594-83ae-f2b30836b7bb",
+        "section_number": "2",
+        "version_hash": "fd54c3db1765fa5ba63b8bd727463eebde3afccf10f3f9a4eb496cca20bed198"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-08-25",
+        "item_number": "2298207"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-10-09",
+    "invoice_date": "2026-08-25",
+    "invoice_number": "SAR3058109",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 365250,
+        "delivery_note_numbers": [
+          "DN-88432915"
+        ],
+        "description": "Nitrile gloves size M lab grade",
+        "item_number": "7825697",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 182625,
+        "uom": "EA",
+        "vendor_part_number": "SAR-48340C"
+      },
+      {
+        "amount_cents": 54264,
+        "delivery_note_numbers": [
+          "DN-88432915"
+        ],
+        "description": "Filter papers 150 mm RNase free",
+        "item_number": "2916484",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 51,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1064,
+        "uom": "EA",
+        "vendor_part_number": "SAR-82012"
+      },
+      {
+        "amount_cents": 22149,
+        "delivery_note_numbers": [
+          "DN-88432915"
+        ],
+        "description": "Nylon lock nut M16 black oxide",
+        "item_number": "2298207",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 9,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2461,
+        "uom": "EA",
+        "vendor_part_number": "SAR-43750B"
+      },
+      {
+        "amount_cents": 197114,
+        "delivery_note_numbers": [
+          "DN-88432915"
+        ],
+        "description": "Socket cap screw M16 stainless A2",
+        "item_number": "6820916",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 134,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1471,
+        "uom": "EA",
+        "vendor_part_number": "SAR-41584"
+      },
+      {
+        "amount_cents": 96266,
+        "delivery_note_numbers": [
+          "DN-88432915"
+        ],
+        "description": "Syringe filters 13 mm pyrogen free",
+        "item_number": "5495079",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 96266,
+        "uom": "EA",
+        "vendor_part_number": "SAR-67661B"
+      }
+    ],
+    "po_reference": "PO-38527771",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880058988974",
+      "bank_name": "Kaldeford Mutual Bank",
+      "routing_number": "990078831"
+    },
+    "subtotal_cents": 735043,
+    "total_cents": 735043,
+    "vendor_code": "V014",
+    "vendor_name": "Sarnewick Lab Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880058988974",
+        "amount_cents": 727375,
+        "invoice_number": "SAR3058109",
+        "vendor_code": "V014"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 727375,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-002",
+  "variant": "C05-a",
+  "vendor_evidence": []
+}

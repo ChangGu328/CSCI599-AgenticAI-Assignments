@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-20T223433Z-owner-chooses-docker-for-m2-database.md",
+      "sha256": "45c677d48e281b9798e67a26f0c83ab5372161174f83eaed4fb3e7ea101fae32"
+    }
+  ],
+  "git": {
+    "branch": "a4/m2-world-and-oracles",
+    "dirty": true,
+    "revision": "02051e5aa99892aeb7529d14f7f384cf0a821e39"
+  },
+  "id": "20261120T223433789029Z-prompt-60a513c34b",
+  "kind": "prompt",
+  "previous": [
+    "20261120T221119486734Z-milestone-df60fc81ee"
+  ],
+  "recorded_at_utc": "2026-11-20T22:34:33.789029Z",
+  "schema": "a4-ledger/1",
+  "seal": "37dc57eff58c3520eee6a3c15463a15b1fb163b1770a405b48eb24c0d34de354",
+  "summary": "The owner chose Docker for the database tests of M2: the pinned pgvector image in M2's own local container"
+}

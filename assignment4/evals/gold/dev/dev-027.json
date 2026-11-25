@@ -1,0 +1,137 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 3992257,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "77cdeea2-1be0-5385-8ba1-b3c5593f649f",
+      "section_number": "1",
+      "version_hash": "9db82c3eaadbbb586dae033b3af74365b3dfd3e64eef4c3faebb8cefcc53b393"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "77cdeea2-1be0-5385-8ba1-b3c5593f649f",
+        "section_number": "1",
+        "version_hash": "9db82c3eaadbbb586dae033b3af74365b3dfd3e64eef4c3faebb8cefcc53b393"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2025-12-24",
+        "item_number": "1242552"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-02-07",
+    "invoice_date": "2025-12-24",
+    "invoice_number": "INV/9262688",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 2587,
+        "delivery_note_numbers": [],
+        "description": "Hi-vis vest size L blue",
+        "item_number": "4572005",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2587,
+        "uom": "EA",
+        "vendor_part_number": "YAR-24145"
+      },
+      {
+        "amount_cents": 3887490,
+        "delivery_note_numbers": [],
+        "description": "Disposable coverall size 3XL black",
+        "item_number": "1242552",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1283,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3030,
+        "uom": "BX",
+        "vendor_part_number": "YAR-58145C"
+      },
+      {
+        "amount_cents": 102180,
+        "delivery_note_numbers": [],
+        "description": "Ear plugs SNR 28 dB yellow",
+        "item_number": "5138774",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 260,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 393,
+        "uom": "EA",
+        "vendor_part_number": "YAR-26285B"
+      }
+    ],
+    "po_reference": "PO-66039629",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880015357481",
+      "bank_name": "Aldorrow Trust Bank",
+      "routing_number": "990288751"
+    },
+    "subtotal_cents": 3992257,
+    "total_cents": 3992257,
+    "vendor_code": "V013",
+    "vendor_name": "Yarranor Safety Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880015357481",
+        "amount_cents": 3992257,
+        "invoice_number": "INV/9262688",
+        "vendor_code": "V013"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 3992257,
+  "persona": "cooperative",
+  "revision_kind": "dispute",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-027",
+  "variant": "C10-c",
+  "vendor_evidence": [
+    {
+      "case_line": 2,
+      "delivery_note_number": "DN-14984958",
+      "expected_answer": 5,
+      "item_number": "1242552",
+      "kind": "units_per_pack",
+      "uom": "BX"
+    }
+  ]
+}

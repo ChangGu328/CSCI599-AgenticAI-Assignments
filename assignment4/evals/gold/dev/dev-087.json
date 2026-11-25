@@ -1,0 +1,144 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 617437,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "6665e5ac-fb37-5665-bd5d-79e3184eede9",
+      "section_number": "2",
+      "version_hash": "6a6934b78d4a44e897c74a51d91558c3175d869a04d212113e7f92fa5ae7b296"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 4,
+      "clause": {
+        "document_id": "6665e5ac-fb37-5665-bd5d-79e3184eede9",
+        "section_number": "2",
+        "version_hash": "6a6934b78d4a44e897c74a51d91558c3175d869a04d212113e7f92fa5ae7b296"
+      },
+      "kind": "freight_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2026-09-01"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-10-16",
+    "invoice_date": "2026-09-01",
+    "invoice_number": "INV/4773325",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 41562,
+        "delivery_note_numbers": [],
+        "description": "Quick coupler 1/4 in carbon steel",
+        "item_number": "1087855",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 9,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 4618,
+        "uom": "EA",
+        "vendor_part_number": "LOR-89720C"
+      },
+      {
+        "amount_cents": 45184,
+        "delivery_note_numbers": [],
+        "description": "Elbow fitting 1/2 in PVC",
+        "item_number": "7045296",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 64,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 706,
+        "uom": "EA",
+        "vendor_part_number": "LOR-46334A"
+      },
+      {
+        "amount_cents": 530691,
+        "delivery_note_numbers": [],
+        "description": "Ball valve 3/4 in PVC",
+        "item_number": "7634816",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 683,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 777,
+        "uom": "EA",
+        "vendor_part_number": "LOR-14689B"
+      },
+      {
+        "amount_cents": 3749,
+        "delivery_note_numbers": [],
+        "description": "Freight and delivery",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 4,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-33329304",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880041614815",
+      "bank_name": "Kaldeford Mutual Bank",
+      "routing_number": "990078831"
+    },
+    "subtotal_cents": 621186,
+    "total_cents": 621186,
+    "vendor_code": "V007",
+    "vendor_name": "Lorrenby Fluid Fittings"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880041614815",
+        "amount_cents": 617437,
+        "invoice_number": "INV/4773325",
+        "vendor_code": "V007"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 617437,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-087",
+  "variant": "C12-d",
+  "vendor_evidence": []
+}

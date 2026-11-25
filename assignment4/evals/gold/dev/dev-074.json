@@ -1,0 +1,102 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 3876840,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "e26ccd9b-2cc2-5e44-aed1-c91e584c44ec",
+      "section_number": "2",
+      "version_hash": "7e664eee2aa93f7dceb45d5e6756511cf0ec47bcab77ff9d6e11024f7e576b63"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "e26ccd9b-2cc2-5e44-aed1-c91e584c44ec",
+        "section_number": "2",
+        "version_hash": "7e664eee2aa93f7dceb45d5e6756511cf0ec47bcab77ff9d6e11024f7e576b63"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-05-10",
+        "item_number": "4130333"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-06-09",
+    "invoice_date": "2026-05-10",
+    "invoice_number": "INV6412283",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 3876840,
+        "delivery_note_numbers": [],
+        "description": "Wire connector 1.5 mm2 green",
+        "item_number": "4130333",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 33,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 117480,
+        "uom": "CS",
+        "vendor_part_number": "MAL-29992"
+      }
+    ],
+    "po_reference": "PO-92288029",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880026919066",
+      "bank_name": "Tolvarrick Savings Bank",
+      "routing_number": "991812905"
+    },
+    "subtotal_cents": 3876840,
+    "total_cents": 3876840,
+    "vendor_code": "V010",
+    "vendor_name": "Maldendale Electrical Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880026919066",
+        "amount_cents": 3876840,
+        "invoice_number": "INV6412283",
+        "vendor_code": "V010"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 3876840,
+  "persona": "stubborn",
+  "revision_kind": "amended_terms",
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-074",
+  "variant": "C10-b",
+  "vendor_evidence": []
+}

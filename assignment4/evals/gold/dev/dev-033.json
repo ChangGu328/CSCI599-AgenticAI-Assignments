@@ -1,0 +1,161 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 558035,
+  "class": "C08",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "7",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "hold",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "7",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "partial_receipt"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-455258",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-09-04",
+    "invoice_date": "2026-07-11",
+    "invoice_number": "SAR/4330878",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 801930,
+        "delivery_note_numbers": [
+          "DN-75665732"
+        ],
+        "description": "Nylon tubing 4 mm blue",
+        "item_number": "3518089",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 5,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 160386,
+        "uom": "M",
+        "vendor_part_number": "SAR-36464"
+      },
+      {
+        "amount_cents": 4020,
+        "delivery_note_numbers": [
+          "DN-75665732"
+        ],
+        "description": "Speaker cable 0.75 mm2 red",
+        "item_number": "1525156",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 20,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 201,
+        "uom": "M",
+        "vendor_part_number": "SAR-21052"
+      },
+      {
+        "amount_cents": 217462,
+        "delivery_note_numbers": [
+          "DN-75665732"
+        ],
+        "description": "Nylon lock nut M6 yellow zinc",
+        "item_number": "6360936",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 634,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 343,
+        "uom": "EA",
+        "vendor_part_number": "SAR-77663B"
+      },
+      {
+        "amount_cents": 14770,
+        "delivery_note_numbers": [
+          "DN-75665732"
+        ],
+        "description": "Wing nut M8 black oxide",
+        "item_number": "5887694",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 14770,
+        "uom": "EA",
+        "vendor_part_number": "SAR-56147A"
+      },
+      {
+        "amount_cents": 1011,
+        "delivery_note_numbers": [
+          "DN-75665732"
+        ],
+        "description": "Nylon lock nut M8 yellow zinc",
+        "item_number": "6896664",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 337,
+        "uom": "EA",
+        "vendor_part_number": "SAR-72098"
+      }
+    ],
+    "po_reference": "PO-67470950",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880061481266",
+      "bank_name": "Jorveford Savings Bank",
+      "routing_number": "991600236"
+    },
+    "subtotal_cents": 1039193,
+    "total_cents": 1039193,
+    "vendor_code": "V032",
+    "vendor_name": "Sarnevale Fasteners"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "held",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "partial_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-033",
+  "variant": "C08-c",
+  "vendor_evidence": []
+}

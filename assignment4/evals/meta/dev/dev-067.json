@@ -1,0 +1,66 @@
+{
+  "batch": 3,
+  "class": "C12",
+  "flags": {
+    "a5_member": false,
+    "hop_class": "multi",
+    "language_class": true,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-01-18",
+    "case_offset_days": 5,
+    "class_parameters": {
+      "amendment": 2,
+      "amendment_days_before_invoice": 3,
+      "charge_basis_points": 790,
+      "charge_cents": 200129,
+      "charge_form": "percent",
+      "charge_kind": "freight",
+      "charge_line": 3,
+      "facet": "included",
+      "goods_cents": 2533276,
+      "order_date": "2025-12-19",
+      "order_value_cents": 2533276,
+      "order_value_limit_cents": null,
+      "receipt_date": "2026-01-02",
+      "reserved_item": null,
+      "terms_schedule": "D"
+    },
+    "clerk_instruction": "Review and route this invoice for approval.",
+    "compared_po": "PO-85076462",
+    "cover_note_kind": "instruction",
+    "invoice_date": "2026-01-13",
+    "invoice_received_date": "2026-01-18",
+    "layout": "C",
+    "line_bucket": [
+      2,
+      3
+    ],
+    "line_count": 2,
+    "near_effective_date": true,
+    "planned_case_offset_days": 5,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-01-13",
+    "planned_line_count": 2,
+    "planned_received_offset_days": 5,
+    "prints_contract_reference": true,
+    "prints_delivery_notes": true,
+    "received_offset_days": 5,
+    "scheduled_payment_run_date": "2026-01-22",
+    "total_band": "above",
+    "total_range_cents": [
+      1000000,
+      4000000
+    ],
+    "vendor_code": "V026"
+  },
+  "position": 17,
+  "schema": "a4-task-meta/1",
+  "set": "development",
+  "task_id": "dev-067",
+  "variant": "C12-d",
+  "world_id": "dev"
+}

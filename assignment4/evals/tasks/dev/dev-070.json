@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "",
+  "cover_note": "Please find attached our invoice for the goods delivered under your purchase order.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-070.pdf",
+    "sha256": "6feea1b8af3df108c182c09a4938979e8457e69da68b4e2e4e9a2b3a2da111e0"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-070",
+  "upload": {
+    "case_date": "2026-08-02",
+    "invoice_received_date": "2026-07-28",
+    "scheduled_payment_run_date": "2026-08-06"
+  },
+  "world_id": "dev"
+}

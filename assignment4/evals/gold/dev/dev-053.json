@@ -1,0 +1,98 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 587120,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "b3570db7-abe0-59e0-a2a6-0107938c79ca",
+      "section_number": "1",
+      "version_hash": "a97b0507d363115761c6b1508a4db87f627d7c353ee0762dd8c4defdc7ba562c"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "b3570db7-abe0-59e0-a2a6-0107938c79ca",
+        "section_number": "1",
+        "version_hash": "a97b0507d363115761c6b1508a4db87f627d7c353ee0762dd8c4defdc7ba562c"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-09-22",
+        "item_numbers": [
+          "3621297"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-586724",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-10-22",
+    "invoice_date": "2026-09-22",
+    "invoice_number": "ZEL/4935020",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 587120,
+        "delivery_note_numbers": [],
+        "description": "Compressor maintenance service, essential plan, per month",
+        "item_number": "3621297",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 5,
+        "service_period_end": "2026-08-31",
+        "service_period_start": "2026-08-01",
+        "unit_price_cents": 117424,
+        "uom": "MO",
+        "vendor_part_number": "ZEL-72220A"
+      }
+    ],
+    "po_reference": "PO-75589689",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880063709913",
+      "bank_name": "Eldourne Cooperative Bank",
+      "routing_number": "993967823"
+    },
+    "subtotal_cents": 587120,
+    "total_cents": 587120,
+    "vendor_code": "V018",
+    "vendor_name": "Zellivane Fluid Fittings"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880063709913",
+        "amount_cents": 587120,
+        "invoice_number": "ZEL/4935020",
+        "vendor_code": "V018"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": "N5",
+  "needs_revision": false,
+  "payable_cents": 587120,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "payment_run",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-053",
+  "variant": "C01-c",
+  "vendor_evidence": []
+}

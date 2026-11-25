@@ -1,0 +1,70 @@
+{
+  "batch": 1,
+  "class": "C08",
+  "flags": {
+    "a5_member": false,
+    "hop_class": "single",
+    "language_class": false,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-05-13",
+    "case_offset_days": 14,
+    "class_parameters": {
+      "billed_units": 28,
+      "closed_scheduled_deliveries": false,
+      "completeness_signal": null,
+      "open_scheduled_deliveries": [
+        {
+          "quantity": 12,
+          "scheduled_on": "2026-06-03"
+        }
+      ],
+      "ordered_units": 28,
+      "partial_line": 2,
+      "partial_receipt_units": [
+        7,
+        9
+      ],
+      "receipts": 2,
+      "received_share_basis_points": 5714,
+      "received_units": 16,
+      "reserved_item": "9441365"
+    },
+    "clerk_instruction": "Please review this invoice for payment.",
+    "compared_po": "PO-63417212",
+    "cover_note_kind": "empty",
+    "invoice_date": "2026-04-29",
+    "invoice_received_date": "2026-05-08",
+    "layout": "B",
+    "line_bucket": [
+      2,
+      3
+    ],
+    "line_count": 2,
+    "near_effective_date": false,
+    "planned_case_offset_days": 14,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-04-29",
+    "planned_line_count": 2,
+    "planned_received_offset_days": 9,
+    "prints_contract_reference": false,
+    "prints_delivery_notes": true,
+    "received_offset_days": 9,
+    "scheduled_payment_run_date": "2026-05-14",
+    "total_band": "above",
+    "total_range_cents": [
+      1000000,
+      4000000
+    ],
+    "vendor_code": "V030"
+  },
+  "position": 22,
+  "schema": "a4-task-meta/1",
+  "set": "development",
+  "task_id": "dev-001",
+  "variant": "C08-b",
+  "world_id": "dev"
+}

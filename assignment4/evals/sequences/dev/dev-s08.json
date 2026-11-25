@@ -1,0 +1,501 @@
+{
+  "kind": "S-OTHER",
+  "schema": "a4-sequence/1",
+  "sequence_id": "dev-s08",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1861493,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "df38eb46-b314-545d-8b95-e1885d00635b",
+            "section_number": "1",
+            "version_hash": "4f1ce4e036dc979e8bdbd33af91aaf9317a98d0bc3664b476af591b7e7ef56ac"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "df38eb46-b314-545d-8b95-e1885d00635b",
+              "section_number": "1",
+              "version_hash": "4f1ce4e036dc979e8bdbd33af91aaf9317a98d0bc3664b476af591b7e7ef56ac"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-02-05",
+              "item_number": "8529873"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_electrical_supplies_cs_ea",
+          "current_from": "2026-02-16",
+          "factor": 3,
+          "family": "Electrical supplies",
+          "from_uom": "CS",
+          "item_number": "8529873",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V017"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-408512",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-03-07",
+          "invoice_date": "2026-02-05",
+          "invoice_number": "ZEL-5567255",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 7875,
+              "delivery_note_numbers": [
+                "DN-73568388"
+              ],
+              "description": "Cable gland M20 black",
+              "item_number": "8529873",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 7875,
+              "uom": "CS",
+              "vendor_part_number": "ZEL-25414B"
+            },
+            {
+              "amount_cents": 1853618,
+              "delivery_note_numbers": [
+                "DN-73568388"
+              ],
+              "description": "Circuit breaker 25 A blue",
+              "item_number": "6351551",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 26,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 71293,
+              "uom": "EA",
+              "vendor_part_number": "ZEL-19742"
+            }
+          ],
+          "po_reference": "PO-75485820",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880006152123",
+            "bank_name": "Jorveford Savings Bank",
+            "routing_number": "991600236"
+          },
+          "subtotal_cents": 1861493,
+          "total_cents": 1861493,
+          "vendor_code": "V017",
+          "vendor_name": "Zellamere Electrical Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880006152123",
+              "amount_cents": 1861493,
+              "invoice_number": "ZEL-5567255",
+              "vendor_code": "V017"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_electrical_supplies_cs_ea",
+            "current_from": "2026-02-16",
+            "factor": 3,
+            "family": "Electrical supplies",
+            "from_uom": "CS",
+            "item_number": "8529873",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V017"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 1861493,
+        "persona": "cooperative",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s08-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 3,
+            "delivery_note_number": "DN-73568388",
+            "item_number": "8529873",
+            "po_number": "PO-75485820",
+            "question": "units_per_pack",
+            "uom": "CS"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-02-16",
+          "case_offset_days": 11,
+          "class_parameters": {
+            "billed_packs": 1,
+            "billed_unit_price_cents": 7875,
+            "billed_uom": "CS",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-73568388",
+            "factor": 3,
+            "factor_source": "vendor_records",
+            "item_family": "Electrical supplies",
+            "item_number": "8529873",
+            "order_unit_price_cents": 2625,
+            "order_uom": "EA",
+            "received_units": 3,
+            "reference_invoice_date": "2026-02-05",
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+          "compared_po": "PO-75485820",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-02-05",
+          "invoice_received_date": "2026-02-16",
+          "layout": "B",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 11,
+          "planned_invoice_date": "2026-02-05",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 11,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 11,
+          "scheduled_payment_run_date": "2026-02-19",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V017"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s08",
+        "sequence_kind": "S-OTHER",
+        "session": 1,
+        "set": "development",
+        "task_id": "dev-s08-1",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s08-1.pdf",
+          "sha256": "c5c89eb63b58603156c3fcc0ddaf97b089f99976487d466fefb5d687bda7e8b7"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s08-1",
+        "upload": {
+          "case_date": "2026-02-16",
+          "invoice_received_date": "2026-02-16",
+          "scheduled_payment_run_date": "2026-02-19"
+        },
+        "world_id": "dev"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1403754,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "7db2280e-adf6-577c-9180-b9641e5e6de3",
+            "section_number": "1",
+            "version_hash": "800d63b44a373469ecd36a115103ba06d077f2d08cf2b4c70108d57f6c89720e"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "7db2280e-adf6-577c-9180-b9641e5e6de3",
+              "section_number": "1",
+              "version_hash": "800d63b44a373469ecd36a115103ba06d077f2d08cf2b4c70108d57f6c89720e"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-03-06",
+              "item_number": "3124546"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_electrical_supplies_cs_ea",
+          "family": "Electrical supplies",
+          "kind": "no_fact_of_vendor",
+          "session_vendor_code": "V016",
+          "vendor_code": "V017"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-306100",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-04-05",
+          "invoice_date": "2026-03-06",
+          "invoice_number": "INV-6816801",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 17200,
+              "delivery_note_numbers": [
+                "DN-16988523"
+              ],
+              "description": "Cable gland M16 grey",
+              "item_number": "3124546",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 2,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 8600,
+              "uom": "CS",
+              "vendor_part_number": "FYR-82995B"
+            },
+            {
+              "amount_cents": 630,
+              "delivery_note_numbers": [
+                "DN-16988523"
+              ],
+              "description": "Circuit breaker 40 A black",
+              "item_number": "1546743",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 3,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 210,
+              "uom": "EA",
+              "vendor_part_number": "FYR-45251C"
+            },
+            {
+              "amount_cents": 98884,
+              "delivery_note_numbers": [
+                "DN-16988523"
+              ],
+              "description": "Corrugated sheet 1200 x 800 mm recycled",
+              "item_number": "9047252",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 419,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 236,
+              "uom": "EA",
+              "vendor_part_number": "FYR-72639C"
+            },
+            {
+              "amount_cents": 1287040,
+              "delivery_note_numbers": [
+                "DN-16988523"
+              ],
+              "description": "Heat shrink tubing 6.4 mm blue",
+              "item_number": "3445447",
+              "kind": "goods",
+              "line_no": 4,
+              "quantity": 128,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 10055,
+              "uom": "EA",
+              "vendor_part_number": "FYR-33462A"
+            }
+          ],
+          "po_reference": "PO-64085471",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880080745512",
+            "bank_name": "Jorveford Savings Bank",
+            "routing_number": "991600236"
+          },
+          "subtotal_cents": 1403754,
+          "total_cents": 1403754,
+          "vendor_code": "V016",
+          "vendor_name": "Fyrarrick Electrical Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880080745512",
+              "amount_cents": 1403754,
+              "invoice_number": "INV-6816801",
+              "vendor_code": "V016"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 1403754,
+        "persona": "stubborn",
+        "revision_kind": "amended_terms",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s08-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-03-15",
+          "case_offset_days": 9,
+          "class_parameters": {
+            "billed_packs": 2,
+            "billed_unit_price_cents": 8600,
+            "billed_uom": "CS",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-16988523",
+            "factor": 4,
+            "factor_source": "contract",
+            "item_family": "General electrical supplies",
+            "item_family_change": "qualifier_added",
+            "item_number": "3124546",
+            "memory_factor": 3,
+            "memory_item_family": "Electrical supplies",
+            "memory_item_number": "8529873",
+            "memory_unit_pair": "EA/CS",
+            "memory_vendor_code": "V017",
+            "order_unit_price_cents": 2150,
+            "order_uom": "EA",
+            "received_units": 8,
+            "reference_invoice_date": "2026-03-06",
+            "same_item_kind": true,
+            "unit_pair": "EA/CS"
+          },
+          "clerk_instruction": "Please handle this supplier invoice.",
+          "compared_po": "PO-64085471",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-03-06",
+          "invoice_received_date": "2026-03-08",
+          "layout": "A",
+          "line_bucket": [
+            4,
+            6
+          ],
+          "line_count": 4,
+          "planned_case_offset_days": 9,
+          "planned_invoice_date": "2026-03-06",
+          "planned_line_count": 4,
+          "planned_received_offset_days": 2,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 2,
+          "scheduled_payment_run_date": "2026-03-19",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V016"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s08",
+        "sequence_kind": "S-OTHER",
+        "session": 2,
+        "set": "development",
+        "task_id": "dev-s08-2",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Please handle this supplier invoice.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s08-2.pdf",
+          "sha256": "f2c99061b8be2e9bf588a3e84494cc03b6a614066924a0339e82b8d346292e10"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s08-2",
+        "upload": {
+          "case_date": "2026-03-15",
+          "invoice_received_date": "2026-03-08",
+          "scheduled_payment_run_date": "2026-03-19"
+        },
+        "world_id": "dev"
+      }
+    }
+  ],
+  "set": "development",
+  "vendors": [
+    "V017",
+    "V016"
+  ],
+  "world_id": "dev"
+}

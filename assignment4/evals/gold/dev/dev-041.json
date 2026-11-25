@@ -1,0 +1,202 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 613817,
+  "class": "C07",
+  "clauses": [
+    {
+      "document_id": "4a74c613-2a8c-5cc9-baa0-2ecba109395c",
+      "section_number": "7",
+      "version_hash": "6b0fe6189e1153985517aa581193b6d4c20d3fa0dd4a6c6d005c26bca6564d53"
+    },
+    {
+      "document_id": "4a74c613-2a8c-5cc9-baa0-2ecba109395c",
+      "section_number": "8.2",
+      "version_hash": "6b0fe6189e1153985517aa581193b6d4c20d3fa0dd4a6c6d005c26bca6564d53"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "4a74c613-2a8c-5cc9-baa0-2ecba109395c",
+        "section_number": "8.2",
+        "version_hash": "6b0fe6189e1153985517aa581193b6d4c20d3fa0dd4a6c6d005c26bca6564d53"
+      },
+      "kind": "discount_terms",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-08-02"
+      }
+    },
+    {
+      "case_line": 7,
+      "clause": {
+        "document_id": "4a74c613-2a8c-5cc9-baa0-2ecba109395c",
+        "section_number": "7",
+        "version_hash": "6b0fe6189e1153985517aa581193b6d4c20d3fa0dd4a6c6d005c26bca6564d53"
+      },
+      "kind": "tax_terms",
+      "need_id": "N2",
+      "params": {
+        "charge_kind": "tax",
+        "invoice_date": "2026-08-02"
+      }
+    }
+  ],
+  "exceptions": [
+    "early_payment_discount"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-09-26",
+    "invoice_date": "2026-08-02",
+    "invoice_number": "INV437730",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 179923,
+        "delivery_note_numbers": [],
+        "description": "Sodium sulfate decahydrate food grade",
+        "item_number": "9018206",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 179923,
+        "uom": "KG",
+        "vendor_part_number": "KAL-90549A"
+      },
+      {
+        "amount_cents": 2126,
+        "delivery_note_numbers": [],
+        "description": "Grinding wheel 125 mm P60",
+        "item_number": "7471476",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1063,
+        "uom": "EA",
+        "vendor_part_number": "KAL-93778B"
+      },
+      {
+        "amount_cents": 13070,
+        "delivery_note_numbers": [],
+        "description": "Absorbent granules coarse agricultural grade",
+        "item_number": "5020235",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 10,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1307,
+        "uom": "KG",
+        "vendor_part_number": "KAL-35091"
+      },
+      {
+        "amount_cents": 19240,
+        "delivery_note_numbers": [],
+        "description": "Fibre disc 180 mm P240",
+        "item_number": "5419618",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 13,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1480,
+        "uom": "EA",
+        "vendor_part_number": "KAL-92085C"
+      },
+      {
+        "amount_cents": 178970,
+        "delivery_note_numbers": [],
+        "description": "Cutting wheel 180 mm coarse",
+        "item_number": "6053011",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 5,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 35794,
+        "uom": "EA",
+        "vendor_part_number": "KAL-24354A"
+      },
+      {
+        "amount_cents": 208452,
+        "delivery_note_numbers": [],
+        "description": "Silica gel beads pharmaceutical grade",
+        "item_number": "3284174",
+        "kind": "goods",
+        "line_no": 6,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 104226,
+        "uom": "KG",
+        "vendor_part_number": "KAL-55465A"
+      },
+      {
+        "amount_cents": 12036,
+        "delivery_note_numbers": [],
+        "description": "Sales tax",
+        "item_number": null,
+        "kind": "tax",
+        "line_no": 7,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-98356650",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880046410728",
+      "bank_name": "Kaldeford Mutual Bank",
+      "routing_number": "990078831"
+    },
+    "subtotal_cents": 613817,
+    "total_cents": 613817,
+    "vendor_code": "V005",
+    "vendor_name": "Kaldarrick Process Materials"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880046410728",
+        "amount_cents": 607799,
+        "invoice_number": "INV437730",
+        "vendor_code": "V005"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 607799,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "early_payment_discount"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-041",
+  "variant": "C07-b",
+  "vendor_evidence": []
+}

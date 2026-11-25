@@ -1,0 +1,146 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 202761,
+  "class": "C04",
+  "clauses": [
+    {
+      "document_id": "4b67ad8f-24f3-578c-a0e0-acc470d0177b",
+      "section_number": "2",
+      "version_hash": "594ac4ab400fc33846d5bcd1e579238c88c31ae268d6faa24fd4fce75f71b6df"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "4b67ad8f-24f3-578c-a0e0-acc470d0177b",
+        "section_number": "2",
+        "version_hash": "594ac4ab400fc33846d5bcd1e579238c88c31ae268d6faa24fd4fce75f71b6df"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-02-20",
+        "item_number": "9723717"
+      }
+    }
+  ],
+  "exceptions": [
+    "volume_tier"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": "AGR-587701",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-04-21",
+    "invoice_date": "2026-02-20",
+    "invoice_number": "INV320770",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 1790,
+        "delivery_note_numbers": [],
+        "description": "Degreaser spray 500 mL concentrated",
+        "item_number": "8713528",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 10,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 179,
+        "uom": "EA",
+        "vendor_part_number": "BRY-50376B"
+      },
+      {
+        "amount_cents": 175483,
+        "delivery_note_numbers": [],
+        "description": "Degreaser spray 400 mL industrial",
+        "item_number": "1646841",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 175483,
+        "uom": "EA",
+        "vendor_part_number": "BRY-91100C"
+      },
+      {
+        "amount_cents": 11240,
+        "delivery_note_numbers": [],
+        "description": "Hand soap 300 mL lavender",
+        "item_number": "9723717",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 20,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 562,
+        "uom": "EA",
+        "vendor_part_number": "BRY-70396"
+      },
+      {
+        "amount_cents": 14248,
+        "delivery_note_numbers": [],
+        "description": "Mop head 300 g concentrated",
+        "item_number": "3718855",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3562,
+        "uom": "EA",
+        "vendor_part_number": "BRY-68490C"
+      }
+    ],
+    "po_reference": "PO-13239745",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880093601825",
+      "bank_name": "Tolvorrow Savings Bank",
+      "routing_number": "991399067"
+    },
+    "subtotal_cents": 202761,
+    "total_cents": 202761,
+    "vendor_code": "V028",
+    "vendor_name": "Brynerith Janitorial Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880093601825",
+        "amount_cents": 202411,
+        "invoice_number": "INV320770",
+        "vendor_code": "V028"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 202411,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "volume_tier",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-091",
+  "variant": "C04-b",
+  "vendor_evidence": []
+}

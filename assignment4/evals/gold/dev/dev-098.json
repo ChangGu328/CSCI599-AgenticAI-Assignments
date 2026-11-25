@@ -1,0 +1,143 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 436624,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "0e73dc25-0cd9-5833-a81d-c65d906a87be",
+      "section_number": "2",
+      "version_hash": "7489228b1dc002eb8c248eb5eb066ab120466fde8b3599b242365c7324784be5"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "0e73dc25-0cd9-5833-a81d-c65d906a87be",
+        "section_number": "2",
+        "version_hash": "7489228b1dc002eb8c248eb5eb066ab120466fde8b3599b242365c7324784be5"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-04-19",
+        "item_number": "7490291"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-05-19",
+    "invoice_date": "2026-04-19",
+    "invoice_number": "ORV-5060537",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 246141,
+        "delivery_note_numbers": [],
+        "description": "Surface sanitizer 1 L industrial",
+        "item_number": "1445515",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 82047,
+        "uom": "EA",
+        "vendor_part_number": "ORV-97077"
+      },
+      {
+        "amount_cents": 113176,
+        "delivery_note_numbers": [],
+        "description": "Elbow fitting 1 in bronze",
+        "item_number": "7753575",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 113176,
+        "uom": "EA",
+        "vendor_part_number": "ORV-32818"
+      },
+      {
+        "amount_cents": 5598,
+        "delivery_note_numbers": [],
+        "description": "Ball valve 1 in nickel plated",
+        "item_number": "7490291",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1866,
+        "uom": "EA",
+        "vendor_part_number": "ORV-36308C"
+      },
+      {
+        "amount_cents": 71709,
+        "delivery_note_numbers": [],
+        "description": "Bleach solution 1 L concentrated",
+        "item_number": "5811372",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 33,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2173,
+        "uom": "EA",
+        "vendor_part_number": "ORV-74008A"
+      }
+    ],
+    "po_reference": "PO-36368317",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880063695083",
+      "bank_name": "Jorveford Savings Bank",
+      "routing_number": "991600236"
+    },
+    "subtotal_cents": 436624,
+    "total_cents": 436624,
+    "vendor_code": "V031",
+    "vendor_name": "Orvenby Janitorial Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880063695083",
+        "amount_cents": 434482,
+        "invoice_number": "ORV-5060537",
+        "vendor_code": "V031"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 434482,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-098",
+  "variant": "C05-d",
+  "vendor_evidence": []
+}

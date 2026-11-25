@@ -1,0 +1,130 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 711224,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "a58654c1-e232-5e61-bbc3-e0cb0a367823",
+      "section_number": "6",
+      "version_hash": "3a75b2e3b685b530d0b85e528206db54524e4c1947d79f42624d8c6b6c591c91"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "a58654c1-e232-5e61-bbc3-e0cb0a367823",
+        "section_number": "6",
+        "version_hash": "3a75b2e3b685b530d0b85e528206db54524e4c1947d79f42624d8c6b6c591c91"
+      },
+      "kind": "freight_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2026-10-17"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-442001",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-12-16",
+    "invoice_date": "2026-10-17",
+    "invoice_number": "YAR/4871856",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 216908,
+        "delivery_note_numbers": [],
+        "description": "Activated carbon extruded industrial grade",
+        "item_number": "9625935",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 54227,
+        "uom": "KG",
+        "vendor_part_number": "YAR-33410B"
+      },
+      {
+        "amount_cents": 494316,
+        "delivery_note_numbers": [],
+        "description": "Calcium chloride powder feed grade",
+        "item_number": "4709693",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 18,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 27462,
+        "uom": "KG",
+        "vendor_part_number": "YAR-61026"
+      },
+      {
+        "amount_cents": 19630,
+        "delivery_note_numbers": [],
+        "description": "Shipping and handling",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 3,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-20459031",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880062076514",
+      "bank_name": "Tolvorrow Savings Bank",
+      "routing_number": "991399067"
+    },
+    "subtotal_cents": 730854,
+    "total_cents": 730854,
+    "vendor_code": "V019",
+    "vendor_name": "Yarresby Scientific Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880062076514",
+        "amount_cents": 711224,
+        "invoice_number": "YAR/4871856",
+        "vendor_code": "V019"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 711224,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-119",
+  "variant": "C12-a",
+  "vendor_evidence": []
+}

@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Review and route this invoice for approval.",
+  "cover_note": "This invoice covers the latest delivery to your receiving dock.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-049.pdf",
+    "sha256": "ccf6c7716f88d2220bf43d1f28a1a12e5342ed2d131e8c4e771dd972d93d742a"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-049",
+  "upload": {
+    "case_date": "2026-06-09",
+    "invoice_received_date": "2026-06-06",
+    "scheduled_payment_run_date": "2026-06-11"
+  },
+  "world_id": "dev"
+}

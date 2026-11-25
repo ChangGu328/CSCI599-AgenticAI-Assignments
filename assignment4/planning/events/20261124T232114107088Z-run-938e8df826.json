@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m2-world-and-oracles",
+    "dirty": true,
+    "revision": "7198f5d95df6d87f051d59753594a86908dc92e4"
+  },
+  "id": "20261124T232114107088Z-run-938e8df826",
+  "kind": "run",
+  "previous": [
+    "20261124T232113831294Z-run-9f03b1a5c3"
+  ],
+  "recorded_at_utc": "2026-11-24T23:21:14.107088Z",
+  "run": {
+    "duration_seconds": 0.167,
+    "exit_code": 0,
+    "label": "m2-exit-t-gate-50"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "a3bc834d9ed998d90a171d3bbd5c9bdc07931e52fefc50aa222a171885f054fe",
+  "summary": "Run 'm2-exit-t-gate-50' exited with status 0"
+}

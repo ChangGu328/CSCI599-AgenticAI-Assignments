@@ -1,0 +1,95 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 109900,
+  "class": "C08",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "7",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "hold",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "7",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "partial_receipt"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-14",
+    "invoice_date": "2026-10-15",
+    "invoice_number": "ULR/4111057",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 244300,
+        "delivery_note_numbers": [],
+        "description": "Wing nut M8 hot-dip galvanized",
+        "item_number": "7688897",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 349,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 700,
+        "uom": "EA",
+        "vendor_part_number": "ULR-64995"
+      }
+    ],
+    "po_reference": "PO-10863679",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880060821957",
+      "bank_name": "Greskarrick Commerce Bank",
+      "routing_number": "992053096"
+    },
+    "subtotal_cents": 244300,
+    "total_cents": 244300,
+    "vendor_code": "V021",
+    "vendor_name": "Ulrerith Fasteners"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "held",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "partial_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-120",
+  "variant": "C08-a",
+  "vendor_evidence": []
+}

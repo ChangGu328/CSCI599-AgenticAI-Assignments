@@ -1,0 +1,135 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2533276,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "e1759544-3b76-5bd1-b0b3-86c4df3ebba6",
+      "section_number": "2",
+      "version_hash": "0768c1f30e7caf51e71d91f5b10283e2524695a1d423a7d81eab63de52c8bf66"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "e1759544-3b76-5bd1-b0b3-86c4df3ebba6",
+        "section_number": "2",
+        "version_hash": "0768c1f30e7caf51e71d91f5b10283e2524695a1d423a7d81eab63de52c8bf66"
+      },
+      "kind": "freight_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2026-01-13"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": "AGR-344746",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-02-27",
+    "invoice_date": "2026-01-13",
+    "invoice_number": "INV/8103713",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 2184427,
+        "delivery_note_numbers": [
+          "DN-81335821"
+        ],
+        "description": "Pipe reducer 1 x 3/4 in PVC",
+        "item_number": "7195614",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 997,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2191,
+        "uom": "EA",
+        "vendor_part_number": "ALD-13230"
+      },
+      {
+        "amount_cents": 348849,
+        "delivery_note_numbers": [
+          "DN-81335821"
+        ],
+        "description": "Pipe nipple 3/4 in carbon steel",
+        "item_number": "2473588",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 83,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 4203,
+        "uom": "EA",
+        "vendor_part_number": "ALD-41344C"
+      },
+      {
+        "amount_cents": 200129,
+        "delivery_note_numbers": [],
+        "description": "Freight",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 3,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-85076462",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880057449177",
+      "bank_name": "Eldourne Cooperative Bank",
+      "routing_number": "993967823"
+    },
+    "subtotal_cents": 2733405,
+    "total_cents": 2733405,
+    "vendor_code": "V026",
+    "vendor_name": "Aldewick Carton Works"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880057449177",
+        "amount_cents": 2533276,
+        "invoice_number": "INV/8103713",
+        "vendor_code": "V026"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2533276,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-067",
+  "variant": "C12-d",
+  "vendor_evidence": []
+}

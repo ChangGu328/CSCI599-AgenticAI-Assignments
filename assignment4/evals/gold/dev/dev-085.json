@@ -1,0 +1,173 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 878949,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "9d009bd6-000f-565b-bcab-a65ad13a21ff",
+      "section_number": "1",
+      "version_hash": "21e78487b71feaf49a8fb5218972f98e639900a236323b2ecd0f81e9b23f5418"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "9d009bd6-000f-565b-bcab-a65ad13a21ff",
+        "section_number": "1",
+        "version_hash": "21e78487b71feaf49a8fb5218972f98e639900a236323b2ecd0f81e9b23f5418"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-10-07",
+        "item_number": "5246786"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-819133",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-21",
+    "invoice_date": "2026-10-07",
+    "invoice_number": "SAR2751787",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 5348,
+        "delivery_note_numbers": [],
+        "description": "Syringe filters 33 mm economy grade",
+        "item_number": "3221500",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5348,
+        "uom": "EA",
+        "vendor_part_number": "SAR-91616B"
+      },
+      {
+        "amount_cents": 2979,
+        "delivery_note_numbers": [],
+        "description": "Nitrile gloves size M gamma irradiated",
+        "item_number": "6063087",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2979,
+        "uom": "EA",
+        "vendor_part_number": "SAR-82587"
+      },
+      {
+        "amount_cents": 592172,
+        "delivery_note_numbers": [],
+        "description": "Nitrile gloves size XXL RNase free",
+        "item_number": "5246786",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 14,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 42298,
+        "uom": "EA",
+        "vendor_part_number": "SAR-29770B"
+      },
+      {
+        "amount_cents": 192532,
+        "delivery_note_numbers": [],
+        "description": "Syringe filters 13 mm pyrogen free",
+        "item_number": "5495079",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 96266,
+        "uom": "EA",
+        "vendor_part_number": "SAR-67661B"
+      },
+      {
+        "amount_cents": 19950,
+        "delivery_note_numbers": [],
+        "description": "Transfer pipettes 1 mL low retention",
+        "item_number": "5352155",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 10,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1995,
+        "uom": "EA",
+        "vendor_part_number": "SAR-94526"
+      },
+      {
+        "amount_cents": 65968,
+        "delivery_note_numbers": [],
+        "description": "Filter papers 150 mm RNase free",
+        "item_number": "2916484",
+        "kind": "goods",
+        "line_no": 6,
+        "quantity": 62,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1064,
+        "uom": "EA",
+        "vendor_part_number": "SAR-82012"
+      }
+    ],
+    "po_reference": "PO-23524378",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880058988974",
+      "bank_name": "Kaldeford Mutual Bank",
+      "routing_number": "990078831"
+    },
+    "subtotal_cents": 878949,
+    "total_cents": 878949,
+    "vendor_code": "V014",
+    "vendor_name": "Sarnewick Lab Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880058988974",
+        "amount_cents": 861141,
+        "invoice_number": "SAR2751787",
+        "vendor_code": "V014"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 861141,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-085",
+  "variant": "C03-b",
+  "vendor_evidence": []
+}

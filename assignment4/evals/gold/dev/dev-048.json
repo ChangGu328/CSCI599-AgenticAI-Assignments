@@ -1,0 +1,98 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 365424,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "cd0b90b3-dbe3-5150-bb07-9db6bb607752",
+      "section_number": "1",
+      "version_hash": "726b69fffb3c37e68fd17cdcc22f37d3e30581b56fc62d1e66661e7519a9005e"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "cd0b90b3-dbe3-5150-bb07-9db6bb607752",
+        "section_number": "1",
+        "version_hash": "726b69fffb3c37e68fd17cdcc22f37d3e30581b56fc62d1e66661e7519a9005e"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2025-12-24",
+        "item_numbers": [
+          "7395712"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-862092",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-01-23",
+    "invoice_date": "2025-12-24",
+    "invoice_number": "VAR-703289",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 365424,
+        "delivery_note_numbers": [],
+        "description": "Cutting wheel 100 mm P320",
+        "item_number": "7395712",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 12,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 30452,
+        "uom": "EA",
+        "vendor_part_number": "VAR-81041"
+      }
+    ],
+    "po_reference": "PO-82450292",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880049576640",
+      "bank_name": "Greskarrick Commerce Bank",
+      "routing_number": "992053096"
+    },
+    "subtotal_cents": 365424,
+    "total_cents": 365424,
+    "vendor_code": "V039",
+    "vendor_name": "Varrerith Abrasives"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880049576640",
+        "amount_cents": 365424,
+        "invoice_number": "VAR-703289",
+        "vendor_code": "V039"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 365424,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "payment_run",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-048",
+  "variant": "C01-a",
+  "vendor_evidence": []
+}

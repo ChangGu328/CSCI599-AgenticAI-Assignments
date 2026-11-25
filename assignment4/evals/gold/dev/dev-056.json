@@ -1,0 +1,103 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 578578,
+  "class": "C07",
+  "clauses": [
+    {
+      "document_id": "af14bdd6-47a7-5c19-9b35-15f0e2df4691",
+      "section_number": "2",
+      "version_hash": "9daeec63729c388e38da501d94429d0371c989e6b4a232a969cd16b34cb78759"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "af14bdd6-47a7-5c19-9b35-15f0e2df4691",
+        "section_number": "2",
+        "version_hash": "9daeec63729c388e38da501d94429d0371c989e6b4a232a969cd16b34cb78759"
+      },
+      "kind": "discount_terms",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-11-08"
+      }
+    }
+  ],
+  "exceptions": [
+    "early_payment_discount"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-12-13",
+    "invoice_date": "2026-11-08",
+    "invoice_number": "LOR-2721079",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 578578,
+        "delivery_note_numbers": [
+          "DN-25461716"
+        ],
+        "description": "Degreaser spray 400 mL hospital grade",
+        "item_number": "5019008",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 7,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 82654,
+        "uom": "EA",
+        "vendor_part_number": "LOR-16319"
+      }
+    ],
+    "po_reference": "PO-79822362",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880012860660",
+      "bank_name": "Kaldeford Mutual Bank",
+      "routing_number": "990078831"
+    },
+    "subtotal_cents": 578578,
+    "total_cents": 578578,
+    "vendor_code": "V037",
+    "vendor_name": "Lorrerith Cleaning Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880012860660",
+        "amount_cents": 569899,
+        "invoice_number": "LOR-2721079",
+        "vendor_code": "V037"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 569899,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "early_payment_discount"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-056",
+  "variant": "C07-d",
+  "vendor_evidence": []
+}

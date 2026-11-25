@@ -1,0 +1,108 @@
+{
+  "batch": 2,
+  "class": "C04",
+  "flags": {
+    "a5_member": true,
+    "hop_class": "single",
+    "language_class": true,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-07-02",
+    "case_offset_days": 7,
+    "class_parameters": {
+      "billed_cents": 440825,
+      "billed_tier": 1,
+      "billed_units": 175,
+      "counted_at_order": 1114,
+      "counted_before_line": 2313,
+      "counting_rule": "received",
+      "entitled_cents": 361375,
+      "goods_lines": 5,
+      "history_billed_prices": [
+        2519,
+        2519,
+        2519,
+        2519,
+        2317,
+        2065,
+        2065
+      ],
+      "history_order_numbers": [
+        "PO-70778722"
+      ],
+      "history_order_prices": [
+        2519
+      ],
+      "history_order_units": [
+        2313
+      ],
+      "history_receipts": 7,
+      "history_returns": 0,
+      "invoice_date_shift_days": 0,
+      "item_number": "5460581",
+      "order_cap_units": null,
+      "out_of_period_units": 0,
+      "period": "calendar_year",
+      "period_room_days": 175,
+      "period_start": "2026-01-01",
+      "placement": "agreement",
+      "pricing_rule": "incremental",
+      "reached_tier": 3,
+      "tier_line": 3,
+      "tiers": [
+        [
+          1,
+          2519
+        ],
+        [
+          1518,
+          2317
+        ],
+        [
+          2233,
+          2065
+        ],
+        [
+          2601,
+          1826
+        ]
+      ]
+    },
+    "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+    "compared_po": "PO-74828014",
+    "cover_note_kind": "routine",
+    "invoice_date": "2026-06-25",
+    "invoice_received_date": "2026-06-27",
+    "layout": "B",
+    "line_bucket": [
+      4,
+      6
+    ],
+    "line_count": 5,
+    "near_effective_date": false,
+    "planned_case_offset_days": 7,
+    "planned_hop_class": "single",
+    "planned_invoice_date": "2026-06-25",
+    "planned_line_count": 5,
+    "planned_received_offset_days": 2,
+    "prints_contract_reference": true,
+    "prints_delivery_notes": true,
+    "received_offset_days": 2,
+    "scheduled_payment_run_date": "2026-07-02",
+    "total_band": "below",
+    "total_range_cents": [
+      200000,
+      950000
+    ],
+    "vendor_code": "V016"
+  },
+  "position": 27,
+  "schema": "a4-task-meta/1",
+  "set": "development",
+  "task_id": "dev-113",
+  "variant": "C04-a",
+  "world_id": "dev"
+}

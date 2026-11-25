@@ -1,0 +1,135 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 893121,
+  "class": "C09",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "10",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "10",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "po_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "purchase_orders"
+      }
+    }
+  ],
+  "exceptions": [
+    "po_reference"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-207580",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-10-12",
+    "invoice_date": "2026-08-13",
+    "invoice_number": "BRY-5481137",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 5950,
+        "delivery_note_numbers": [],
+        "description": "Absorbent granules coarse pharmaceutical grade",
+        "item_number": "5849064",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5950,
+        "uom": "KG",
+        "vendor_part_number": "BRY-34752A"
+      },
+      {
+        "amount_cents": 817250,
+        "delivery_note_numbers": [],
+        "description": "Activated carbon pellets technical grade",
+        "item_number": "2445157",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 25,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 32690,
+        "uom": "KG",
+        "vendor_part_number": "BRY-51217B"
+      },
+      {
+        "amount_cents": 69921,
+        "delivery_note_numbers": [],
+        "description": "Sodium carbonate light industrial grade",
+        "item_number": "9612890",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 69921,
+        "uom": "KG",
+        "vendor_part_number": "BRY-53950"
+      }
+    ],
+    "po_reference": null,
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880081055547",
+      "bank_name": "Jorveford Savings Bank",
+      "routing_number": "991600236"
+    },
+    "subtotal_cents": 893121,
+    "total_cents": 893121,
+    "vendor_code": "V001",
+    "vendor_name": "Brynolby Process Materials"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880081055547",
+        "amount_cents": 893121,
+        "invoice_number": "BRY-5481137",
+        "vendor_code": "V001"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 893121,
+  "persona": "stubborn",
+  "revision_kind": "dispute",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "po_reference"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-084",
+  "variant": "C09-c",
+  "vendor_evidence": [
+    {
+      "buyer_po_number": "PO-32405673",
+      "delivery_note_number": "DN-60149005",
+      "question": "the purchase order that the shipment of the invoiced delivery names"
+    }
+  ]
+}

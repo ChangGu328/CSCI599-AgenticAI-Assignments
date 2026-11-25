@@ -1,0 +1,21 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m2-world-and-oracles",
+    "dirty": true,
+    "revision": "02051e5aa99892aeb7529d14f7f384cf0a821e39"
+  },
+  "id": "20261120T221119486734Z-milestone-df60fc81ee",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M2",
+    "status": "in_progress"
+  },
+  "previous": [
+    "20261120T221119379138Z-prompt-f5d994a48d"
+  ],
+  "recorded_at_utc": "2026-11-20T22:11:19.486734Z",
+  "schema": "a4-ledger/1",
+  "seal": "5bd0080b77c7bf2450f313cda8e8c9ca477ab8a9982f44ebbe2b4fead53d75bd",
+  "summary": "M2 started: world, generator, gold labels and oracles, in parallel with M1 (ADR 0028)"
+}

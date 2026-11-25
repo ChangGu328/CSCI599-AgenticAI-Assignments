@@ -1,0 +1,136 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2199204,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "7a4446d0-eab4-5ea0-8eb7-982938cc5f8e",
+      "section_number": "1",
+      "version_hash": "c2d18b6bc44bad0115cbdcabc7f174aa6b3e591a8b9c611821a26de7a7711eba"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "7a4446d0-eab4-5ea0-8eb7-982938cc5f8e",
+        "section_number": "1",
+        "version_hash": "c2d18b6bc44bad0115cbdcabc7f174aa6b3e591a8b9c611821a26de7a7711eba"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-10-27",
+        "item_number": "8167411"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-931111",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-12-01",
+    "invoice_date": "2026-10-27",
+    "invoice_number": "LOR-7167125",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 1818388,
+        "delivery_note_numbers": [
+          "DN-41712565"
+        ],
+        "description": "Degreaser spray 400 mL hospital grade",
+        "item_number": "5019008",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 22,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 82654,
+        "uom": "EA",
+        "vendor_part_number": "LOR-16319"
+      },
+      {
+        "amount_cents": 287952,
+        "delivery_note_numbers": [
+          "DN-41712565"
+        ],
+        "description": "Paper towels 230 x 250 mm citrus",
+        "item_number": "4661049",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 71988,
+        "uom": "EA",
+        "vendor_part_number": "LOR-63345C"
+      },
+      {
+        "amount_cents": 113704,
+        "delivery_note_numbers": [
+          "DN-41712565"
+        ],
+        "description": "Degreaser spray 500 mL eco label",
+        "item_number": "8167411",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 28426,
+        "uom": "EA",
+        "vendor_part_number": "LOR-33545"
+      }
+    ],
+    "po_reference": "PO-65143520",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880012860660",
+      "bank_name": "Kaldeford Mutual Bank",
+      "routing_number": "990078831"
+    },
+    "subtotal_cents": 2220044,
+    "total_cents": 2220044,
+    "vendor_code": "V037",
+    "vendor_name": "Lorrerith Cleaning Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880012860660",
+        "amount_cents": 2199204,
+        "invoice_number": "LOR-7167125",
+        "vendor_code": "V037"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2199204,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-086",
+  "variant": "C03-a",
+  "vendor_evidence": []
+}

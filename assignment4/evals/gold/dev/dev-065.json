@@ -1,0 +1,134 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 1215317,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "16febab9-6302-5b49-82e3-469315b94ab3",
+      "section_number": "6",
+      "version_hash": "cf446a15341285061ca69692db6b62f272e69b1e614eab77b52e64cc8b8c3261"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "16febab9-6302-5b49-82e3-469315b94ab3",
+        "section_number": "6",
+        "version_hash": "cf446a15341285061ca69692db6b62f272e69b1e614eab77b52e64cc8b8c3261"
+      },
+      "kind": "freight_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2026-06-13"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-07-13",
+    "invoice_date": "2026-06-13",
+    "invoice_number": "ZEL-1428860",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 2567,
+        "delivery_note_numbers": [
+          "DN-28976712"
+        ],
+        "description": "Cable gland M40 grey",
+        "item_number": "6275902",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 17,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 151,
+        "uom": "EA",
+        "vendor_part_number": "ZEL-90533B"
+      },
+      {
+        "amount_cents": 1212750,
+        "delivery_note_numbers": [
+          "DN-28976712"
+        ],
+        "description": "Wire ferrule 0.75 mm2 white",
+        "item_number": "4975130",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1386,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 875,
+        "uom": "EA",
+        "vendor_part_number": "ZEL-72991B"
+      },
+      {
+        "amount_cents": 527,
+        "delivery_note_numbers": [],
+        "description": "Freight and delivery",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 3,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-19328721",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880006152123",
+      "bank_name": "Jorveford Savings Bank",
+      "routing_number": "991600236"
+    },
+    "subtotal_cents": 1215844,
+    "total_cents": 1215844,
+    "vendor_code": "V017",
+    "vendor_name": "Zellamere Electrical Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880006152123",
+        "amount_cents": 1215317,
+        "invoice_number": "ZEL-1428860",
+        "vendor_code": "V017"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1215317,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-065",
+  "variant": "C12-a",
+  "vendor_evidence": []
+}

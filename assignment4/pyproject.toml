@@ -121,11 +121,18 @@ extend-exclude = [".artifacts", ".venv"]
 select = ["B", "C4", "E", "F", "I", "N", "PTH", "RUF", "SIM", "UP", "W"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["samples", "workflow"]
+known-first-party = ["db", "evals", "samples", "workflow"]
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["scripts", "tests"]
+files = ["db", "evals", "scripts", "tests"]
 mypy_path = "scripts"
 warn_unreachable = true
+
+# The world packages of M2 (reportlab, pdfplumber, psycopg) come from the lock
+# file's world group. Where mypy runs without them, their imports count as Any;
+# where they are installed, mypy reads their own types.
+[[tool.mypy.overrides]]
+module = ["pdfminer.*", "pdfplumber.*", "psycopg.*", "psycopg_binary.*", "reportlab.*"]
+ignore_missing_imports = true
