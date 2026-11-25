@@ -1,0 +1,133 @@
+{
+  "billing_window_note": "the start of this live deploy; the first live deploy's record holds the start of the billing window",
+  "billing_window_start_utc": "2026-11-25T05:50:16Z",
+  "build_buckets": [
+    "<project>_cloudbuild",
+    "<project-number>-us-central1-cloudbuild-logs"
+  ],
+  "build_id": null,
+  "complete": false,
+  "exit_status": 1,
+  "failures": [
+    {
+      "error": "Stop unless the owner has added a value to csci599-a4-anthropic-key (lists versions; reads no value): the secret has no enabled version; the owner adds the key with `gcloud secrets versions add csci599-a4-anthropic-key --data-file=- --project=<project>` and runs the deploy again (or deploys with --no-model-keys)",
+      "step": "Stop unless the owner has added a value to csci599-a4-anthropic-key (lists versions; reads no value)"
+    }
+  ],
+  "image_references": {
+    "counterparty": null,
+    "desk": null,
+    "gate": null,
+    "migrate": null
+  },
+  "images": {
+    "counterparty": null,
+    "desk": null,
+    "gate": null,
+    "migrate": null
+  },
+  "kind": "deploy",
+  "region": "us-central1",
+  "schema": "a4-deploy-record/1",
+  "steps": [
+    {
+      "at_utc": "2026-11-25T05:50:16Z",
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "status": "done",
+      "step": "Read the project number (read only; the record redacts it)"
+    },
+    {
+      "at_utc": "2026-11-25T05:50:17Z",
+      "command": "gcloud billing projects describe <project> '--format=value(billingEnabled)'",
+      "seconds": 0.6,
+      "status": "done",
+      "step": "Stop unless billing is enabled on the project (reads only)"
+    },
+    {
+      "at_utc": "2026-11-25T05:50:21Z",
+      "command": "gcloud services enable artifactregistry.googleapis.com cloudbuild.googleapis.com cloudresourcemanager.googleapis.com cloudscheduler.googleapis.com iam.googleapis.com logging.googleapis.com run.googleapis.com secretmanager.googleapis.com sqladmin.googleapis.com storage.googleapis.com --project=<project>",
+      "seconds": 4.6,
+      "status": "done",
+      "step": "Enable the APIs that the resources need (free)"
+    },
+    {
+      "at_utc": "2026-11-25T05:50:23Z",
+      "command": "gcloud iam service-accounts create csci599-a4-desk --display-name=csci599-a4-desk '--description=Identity of a Countersign component' --project=<project>",
+      "seconds": 1.3,
+      "status": "done",
+      "step": "Create the service account csci599-a4-desk"
+    },
+    {
+      "at_utc": "2026-11-25T05:50:25Z",
+      "command": "gcloud iam service-accounts create csci599-a4-gate --display-name=csci599-a4-gate '--description=Identity of a Countersign component' --project=<project>",
+      "seconds": 1.4,
+      "status": "done",
+      "step": "Create the service account csci599-a4-gate"
+    },
+    {
+      "at_utc": "2026-11-25T05:50:27Z",
+      "command": "gcloud iam service-accounts create csci599-a4-counterparty --display-name=csci599-a4-counterparty '--description=Identity of a Countersign component' --project=<project>",
+      "seconds": 1.2,
+      "status": "done",
+      "step": "Create the service account csci599-a4-counterparty"
+    },
+    {
+      "at_utc": "2026-11-25T05:50:29Z",
+      "command": "gcloud iam service-accounts create csci599-a4-sched --display-name=csci599-a4-sched '--description=Identity of a Countersign component' --project=<project>",
+      "seconds": 1.0,
+      "status": "done",
+      "step": "Create the service account csci599-a4-sched"
+    },
+    {
+      "at_utc": "2026-11-25T05:50:31Z",
+      "command": "gcloud iam service-accounts create csci599-a4-migrate --display-name=csci599-a4-migrate '--description=Identity of a Countersign component' --project=<project>",
+      "seconds": 1.1,
+      "status": "done",
+      "step": "Create the service account csci599-a4-migrate"
+    },
+    {
+      "at_utc": "2026-11-25T05:50:34Z",
+      "command": "gcloud artifacts repositories create csci599-a4 --repository-format=docker --location=us-central1 --labels=app=csci599-a4 '--description=Images of the Countersign walking skeleton' --project=<project>",
+      "seconds": 2.9,
+      "status": "done",
+      "step": "Create the Artifact Registry repository"
+    },
+    {
+      "at_utc": "2026-11-25T05:50:36Z",
+      "command": "gcloud secrets create csci599-a4-anthropic-key --replication-policy=user-managed --locations=us-central1 --labels=app=csci599-a4 --project=<project>",
+      "seconds": 1.0,
+      "status": "done",
+      "step": "Create the secret csci599-a4-anthropic-key empty, for the owner to fill"
+    },
+    {
+      "at_utc": "2026-11-25T05:50:37Z",
+      "command": "gcloud secrets create csci599-a4-gemini-key --replication-policy=user-managed --locations=us-central1 --labels=app=csci599-a4 --project=<project>",
+      "seconds": 0.9,
+      "status": "done",
+      "step": "Create the secret csci599-a4-gemini-key empty, for the owner to fill"
+    },
+    {
+      "at_utc": "2026-11-25T05:50:39Z",
+      "command": "gcloud secrets create csci599-a4-sign-in-users --replication-policy=user-managed --locations=us-central1 --labels=app=csci599-a4 --project=<project>",
+      "seconds": 1.1,
+      "status": "done",
+      "step": "Create the secret csci599-a4-sign-in-users empty, for the owner to fill"
+    },
+    {
+      "at_utc": "2026-11-25T05:50:40Z",
+      "command": "gcloud secrets versions list csci599-a4-anthropic-key --filter=state:ENABLED --limit=1 '--format=value(name)' --project=<project>",
+      "seconds": 0.6,
+      "status": "printed nothing",
+      "step": "Stop unless the owner has added a value to csci599-a4-anthropic-key (lists versions; reads no value)"
+    },
+    {
+      "at_utc": "2026-11-25T05:50:40Z",
+      "error": "Stop unless the owner has added a value to csci599-a4-anthropic-key (lists versions; reads no value): the secret has no enabled version; the owner adds the key with `gcloud secrets versions add csci599-a4-anthropic-key --data-file=- --project=<project>` and runs the deploy again (or deploys with --no-model-keys)",
+      "status": "stopped",
+      "step": "Stop unless the owner has added a value to csci599-a4-anthropic-key (lists versions; reads no value)"
+    }
+  ],
+  "steps_attempted": 12,
+  "steps_total": 67,
+  "written_at_utc": "2026-11-25T05:50:40Z"
+}

@@ -1,0 +1,56 @@
+{
+  "billing_window_note": "the start of this live deploy; the first live deploy's record holds the start of the billing window",
+  "billing_window_start_utc": "2026-11-25T06:20:41Z",
+  "build_buckets": [
+    "<project>_cloudbuild",
+    "<project-number>-us-central1-cloudbuild-logs"
+  ],
+  "build_id": null,
+  "complete": false,
+  "exit_status": 1,
+  "failures": [
+    {
+      "error": "Stop unless billing is enabled on the project (reads only): exit status 1\n        \"links\": [\n          {\n            \"description\": \"Request a higher quota limit.\",\n            \"url\": \"https://cloud.google.com/docs/quotas/help/request_increase\"\n          }\n        ]\n      }\n    ]\n  }\n}\n>\nThis may be due to network connectivity issues. Please check your network settings, and the status of the service you are trying to reach.",
+      "step": "Stop unless billing is enabled on the project (reads only)"
+    }
+  ],
+  "image_references": {
+    "counterparty": null,
+    "desk": null,
+    "gate": null,
+    "migrate": null
+  },
+  "images": {
+    "counterparty": null,
+    "desk": null,
+    "gate": null,
+    "migrate": null
+  },
+  "kind": "deploy",
+  "region": "us-central1",
+  "schema": "a4-deploy-record/1",
+  "steps": [
+    {
+      "at_utc": "2026-11-25T06:20:42Z",
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "status": "done",
+      "step": "Read the project number (read only; the record redacts it)"
+    },
+    {
+      "at_utc": "2026-11-25T06:21:19Z",
+      "command": "gcloud billing projects describe <project> '--format=value(billingEnabled)'",
+      "seconds": 37.4,
+      "status": "failed with exit status 1",
+      "step": "Stop unless billing is enabled on the project (reads only)"
+    },
+    {
+      "at_utc": "2026-11-25T06:21:19Z",
+      "error": "Stop unless billing is enabled on the project (reads only): exit status 1\n        \"links\": [\n          {\n            \"description\": \"Request a higher quota limit.\",\n            \"url\": \"https://cloud.google.com/docs/quotas/help/request_increase\"\n          }\n        ]\n      }\n    ]\n  }\n}\n>\nThis may be due to network connectivity issues. Please check your network settings, and the status of the service you are trying to reach.",
+      "status": "stopped",
+      "step": "Stop unless billing is enabled on the project (reads only)"
+    }
+  ],
+  "steps_attempted": 1,
+  "steps_total": 67,
+  "written_at_utc": "2026-11-25T06:21:19Z"
+}
