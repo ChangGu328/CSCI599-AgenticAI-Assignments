@@ -1,0 +1,157 @@
+{
+  "case_filter": [],
+  "cases": [
+    {
+      "after": {
+        "dom_dump": "desk-after.html",
+        "health": {
+          "build_id": "build-7f169be721ba",
+          "image_digest_prefix": "0ef0d453ee7a",
+          "process_started_at": "2026-11-25T12:07:18.388367Z",
+          "revision": "compose-desk",
+          "service": "desk"
+        },
+        "page": {
+          "build_id": "build-7f169be721ba",
+          "image_digest_prefix": "0ef0d453ee7a",
+          "process_started_at": "2026-11-25T12:07:18.388367Z",
+          "revision": "compose-desk"
+        }
+      },
+      "before": {
+        "dom_dump": "desk-before.html",
+        "health": {
+          "build_id": "build-7f169be721ba",
+          "image_digest_prefix": "0ef0d453ee7a",
+          "process_started_at": "2026-11-25T12:06:47.329326Z",
+          "revision": "compose-desk",
+          "service": "desk"
+        },
+        "page": {
+          "build_id": "build-7f169be721ba",
+          "image_digest_prefix": "0ef0d453ee7a",
+          "process_started_at": "2026-11-25T12:06:47.329326Z",
+          "revision": "compose-desk"
+        }
+      },
+      "container_image_id": "sha256:0ef0d453ee7a50cea4a3726c7d06ce1804e79e4d2833b18f4bfee2695711d438",
+      "failures": [],
+      "pass": true,
+      "service": "desk"
+    },
+    {
+      "after": {
+        "dom_dump": "gate-after.html",
+        "health": {
+          "build_id": "build-7f169be721ba",
+          "image_digest_prefix": "233421b642eb",
+          "process_started_at": "2026-11-25T12:07:20.431747Z",
+          "revision": "compose-gate",
+          "service": "gate"
+        },
+        "page": {
+          "build_id": "build-7f169be721ba",
+          "image_digest_prefix": "233421b642eb",
+          "process_started_at": "2026-11-25T12:07:20.431747Z",
+          "revision": "compose-gate"
+        }
+      },
+      "before": {
+        "dom_dump": "gate-before.html",
+        "health": {
+          "build_id": "build-7f169be721ba",
+          "image_digest_prefix": "233421b642eb",
+          "process_started_at": "2026-11-25T12:06:56.510630Z",
+          "revision": "compose-gate",
+          "service": "gate"
+        },
+        "page": {
+          "build_id": "build-7f169be721ba",
+          "image_digest_prefix": "233421b642eb",
+          "process_started_at": "2026-11-25T12:06:56.510630Z",
+          "revision": "compose-gate"
+        }
+      },
+      "container_image_id": "sha256:233421b642ebc6c18c04ce3703dd6fc9c8eac7b1fa69f9accb559bd8b6a5407f",
+      "failures": [],
+      "pass": true,
+      "service": "gate"
+    },
+    {
+      "after": {
+        "dom_dump": "counterparty-after.html",
+        "health": {
+          "build_id": "build-7f169be721ba",
+          "image_digest_prefix": "c7bfe5f556f1",
+          "process_started_at": "2026-11-25T12:07:22.681842Z",
+          "revision": "compose-counterparty",
+          "service": "counterparty"
+        },
+        "page": {
+          "build_id": "build-7f169be721ba",
+          "image_digest_prefix": "c7bfe5f556f1",
+          "process_started_at": "2026-11-25T12:07:22.681842Z",
+          "revision": "compose-counterparty"
+        }
+      },
+      "before": {
+        "dom_dump": "counterparty-before.html",
+        "health": {
+          "build_id": "build-7f169be721ba",
+          "image_digest_prefix": "c7bfe5f556f1",
+          "process_started_at": "2026-11-25T12:07:14.686473Z",
+          "revision": "compose-counterparty",
+          "service": "counterparty"
+        },
+        "page": {
+          "build_id": "build-7f169be721ba",
+          "image_digest_prefix": "c7bfe5f556f1",
+          "process_started_at": "2026-11-25T12:07:14.686473Z",
+          "revision": "compose-counterparty"
+        }
+      },
+      "container_image_id": "sha256:c7bfe5f556f10aa14db2a565113f78752f804c48e154750e4578e2eaa24b9607",
+      "failures": [],
+      "pass": true,
+      "service": "counterparty"
+    }
+  ],
+  "check": "T-GATE-92",
+  "failure_kinds": {
+    "absent": "a case override drops the secret from the service's Compose secrets (variable unset)",
+    "hang": "database and peers: the container is paused; model provider: at start-up A4_FAULTS model_provider=hang, under load a real hang (a tarpit container that never answers takes the provider hosts)",
+    "http_429": "peers: a stub container under the peer's alias answers 429; model provider: A4_FAULTS",
+    "http_5xx": "peers: a stub container under the peer's alias answers 503; model provider: A4_FAULTS",
+    "malformed": "a case override mounts the 9-character value 'malformed'",
+    "refuse": "database and peers: the container is stopped; model provider: at start-up A4_FAULTS model_provider=refuse, under load a real refusal (the provider hosts resolve to desk's loopback)"
+  },
+  "finished_utc": "2026-11-25T12:07:23.892701Z",
+  "pass_condition": "3 of 3 status pages show the build identifier, revision, process start time and image digest prefix, each equal to that service's health endpoint; after each service restarts, its page shows a later process start time and the same build identifier",
+  "reader": "headless Chrome (--headless=new --dump-dom) at /Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "schema": "a4-drill-result/1",
+  "stack": {
+    "build_id": "build-7f169be721ba",
+    "case_wiring": "baseline (rules-only, test wiring); reader: layout unless a case says model",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml",
+      "deploy/compose/compose.drill.yaml"
+    ],
+    "image_id_note": "a local image id: the SHA-256 digest of the image configuration (never pushed)",
+    "image_ids": {
+      "counterparty": "sha256:c7bfe5f556f10aa14db2a565113f78752f804c48e154750e4578e2eaa24b9607",
+      "desk": "sha256:0ef0d453ee7a50cea4a3726c7d06ce1804e79e4d2833b18f4bfee2695711d438",
+      "gate": "sha256:233421b642ebc6c18c04ce3703dd6fc9c8eac7b1fa69f9accb559bd8b6a5407f"
+    },
+    "images_from": "a clean git worktree export of commit c0fa13df (build-7f169be721ba); the database was reset (down -v, up with migrate) just before the run",
+    "model_key_file": "a placeholder for each provider, not a key; the provider hosts resolve to desk's loopback address (compose.drill.yaml), so no model call can leave",
+    "project": "csci599-a4",
+    "tick_container": "stopped during the drills; ticks are direct calls with the tick edge secret"
+  },
+  "started_utc": "2026-11-25T12:07:15.765187Z",
+  "summary": {
+    "cases": 3,
+    "failed": 0,
+    "passed": 3
+  }
+}

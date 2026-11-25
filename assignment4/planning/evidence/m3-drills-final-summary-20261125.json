@@ -1,0 +1,71 @@
+{
+ "schema": "a4-drills-summary/1",
+ "recorded_at_utc": "2026-11-25T12:12:00Z",
+ "milestone": "M3",
+ "checks": [
+  "T-GATE-36",
+  "T-GATE-37",
+  "T-GATE-38",
+  "T-GATE-39",
+  "T-GATE-92"
+ ],
+ "runner": "deploy/drills.py, run under Docker Compose on this machine from 11:30:18Z to 12:07:24Z",
+ "images": "build build-7f169be721ba, staged from a clean detached worktree of c0fa13df; its service sources equal those of the deployed final build d1b7edb6 (git diff c0fa13df..d1b7edb6 touches no file under src/ or db/ and none of the image files) and of the integration checks' build",
+ "model_calls": "none: the provider hosts resolve to desk's own loopback or a tarpit container, and the key file is a placeholder",
+ "result": "79 of 79 cases pass: T-GATE-36 30 of 30, T-GATE-37 18 of 18, T-GATE-38 16 of 16, T-GATE-39 12 of 12, T-GATE-92 3 of 3",
+ "attempt_set_aside": "a first attempt of this rerun failed the 6 database cases of T-GATE-36 because the Compose volume held a database from another stack whose role passwords differed from this worktree's local secrets ('password authentication failed'); the stack was reset (down -v, migrate) and every check rerun into this result. The runner now starts T-GATE-36 from a fresh database too (638bc0ad).",
+ "supersedes": "planning/evidence/m3-drills-summary-20261125.json (the same 79 cases on the sources of 221989b0, before the review fixes)",
+ "note": "the pages show commit 'unknown' because the drill runner does not set A4_BUILD_COMMIT; the commit above comes from Git",
+ "runs": {
+  "T-GATE-36": {
+   "file": "planning/evidence/m3-t-gate-36-drills-final-20261125.json",
+   "sha256": "05cedffca9d6a0c5bc1e6879633d7f9a9a896ec705784430a2d9235bbdd322ac",
+   "summary": {
+    "cases": 30,
+    "failed": 0,
+    "passed": 30
+   },
+   "finished_utc": "2026-11-25T11:47:24.506806Z"
+  },
+  "T-GATE-37": {
+   "file": "planning/evidence/m3-t-gate-37-drills-final-20261125.json",
+   "sha256": "0e441e3e4d9ea3cfee2c170d28a64a5ead5c5add127c02715eb4c60fb1cb7e57",
+   "summary": {
+    "cases": 18,
+    "failed": 0,
+    "passed": 18
+   },
+   "finished_utc": "2026-11-25T11:54:40.179628Z"
+  },
+  "T-GATE-38": {
+   "file": "planning/evidence/m3-t-gate-38-drills-final-20261125.json",
+   "sha256": "dbf0c3ef4b969f7b282a8f17d22bfcd4838aa90810fb5f041b0976a1e48bd7f5",
+   "summary": {
+    "cases": 16,
+    "failed": 0,
+    "passed": 16
+   },
+   "finished_utc": "2026-11-25T12:03:39.171819Z"
+  },
+  "T-GATE-39": {
+   "file": "planning/evidence/m3-t-gate-39-drills-final-20261125.json",
+   "sha256": "28d5f5bc8ac8e64a58a43690836b723a12e184b976771a44aae37a0cc6b07034",
+   "summary": {
+    "cases": 12,
+    "failed": 0,
+    "passed": 12
+   },
+   "finished_utc": "2026-11-25T12:07:15.763459Z"
+  },
+  "T-GATE-92": {
+   "file": "planning/evidence/m3-t-gate-92-drills-final-20261125.json",
+   "sha256": "0300a3750bc264112e51f08b9c38bc4760eeed655d5bad1c784fc4048c775a7e",
+   "summary": {
+    "cases": 3,
+    "failed": 0,
+    "passed": 3
+   },
+   "finished_utc": "2026-11-25T12:07:23.892701Z"
+  }
+ }
+}

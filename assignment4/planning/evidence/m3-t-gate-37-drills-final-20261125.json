@@ -1,0 +1,3841 @@
+{
+  "case_filter": [],
+  "cases": [
+    {
+      "bound_seconds": 8.0,
+      "case": "desk/database/refuse",
+      "dependency": "database",
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "9ca8050a-d1f6-4c22-99e6-da595a5eba28",
+          "during": {
+            "held_reason": "The decision could not be recorded: the approval store is unavailable (OperationalError).",
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval when the failure began"
+        },
+        {
+          "case_id": null,
+          "during": {},
+          "intake": {
+            "body": {
+              "error": "unavailable",
+              "reason": "intake failed: OperationalError"
+            },
+            "http_status": 503,
+            "invoice_sha256": "d94d9470a255589de54a77a51478ca146c81bb77cd909d64fa79abe999de1f0a",
+            "judged_as": null,
+            "needs_broken": true,
+            "reason": "intake failed: OperationalError",
+            "request": "POST /intake",
+            "seconds": 0.013,
+            "task_id": "dev-010"
+          },
+          "label": "case Y, started during the failure",
+          "not_created_reason": "intake answered 503: intake failed: OperationalError",
+          "task_id": "dev-010"
+        }
+      ],
+      "pass": true,
+      "reader": "layout",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "case_wiring": "baseline",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "dependencies": {
+              "database": {
+                "reason": "probe failed: OperationalError",
+                "state": "degraded"
+              },
+              "gate": {
+                "reason": null,
+                "state": "ok"
+              },
+              "model_provider": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "fault_injection": null,
+            "image_digest_prefix": "0ef0d453ee7a",
+            "process_started_at": "2026-11-25T11:48:59.112196Z",
+            "reader": "test wiring: layout reader (no model call)",
+            "revision": "compose-desk",
+            "service": "desk",
+            "status": "degraded"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 0.016
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "live": true,
+            "service": "desk"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.001
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 0.011
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /login",
+          "seconds": 0.001
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "sign-in is unavailable: the user directory cannot be reached (OperationalError)",
+          "request": "POST /login",
+          "seconds": 0.005
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "The case store is unavailable.",
+          "request": "GET /",
+          "seconds": 0.004
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "The trace store is unavailable.",
+          "request": "GET /cases/{id}",
+          "seconds": 0.005
+        },
+        {
+          "body": {
+            "error": "unavailable",
+            "reason": "the trace store is unavailable"
+          },
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "the trace store is unavailable",
+          "request": "GET /cases/{id}/trace.json",
+          "seconds": 0.003
+        },
+        {
+          "body": {
+            "error": "unavailable",
+            "reason": "the resume failed: OperationalError"
+          },
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "the resume failed: OperationalError",
+          "request": "POST /internal/resume",
+          "seconds": 0.003
+        },
+        {
+          "body": {
+            "error": "unavailable",
+            "reason": "intake failed: OperationalError"
+          },
+          "http_status": 503,
+          "invoice_sha256": "d94d9470a255589de54a77a51478ca146c81bb77cd909d64fa79abe999de1f0a",
+          "judged_as": null,
+          "needs_broken": true,
+          "reason": "intake failed: OperationalError",
+          "request": "POST /intake",
+          "seconds": 0.013,
+          "task_id": "dev-010"
+        }
+      ],
+      "secret": null,
+      "service": "desk",
+      "support_steps": [
+        {
+          "http_status": 503,
+          "reason": "The decision could not be recorded: the approval store is unavailable (OperationalError).",
+          "seconds": 0.004,
+          "step": "the controller decides case X on gate"
+        }
+      ]
+    },
+    {
+      "bound_seconds": 8.0,
+      "case": "desk/database/hang",
+      "dependency": "database",
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "1337e02f-f5c0-4244-9c45-fb164efdc4eb",
+          "during": {
+            "held_reason": "The decision could not be recorded: the approval store is unavailable (ConnectionTimeout).",
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval when the failure began"
+        },
+        {
+          "case_id": null,
+          "during": {},
+          "intake": {
+            "body": {
+              "error": "unavailable",
+              "reason": "intake failed: ConnectionTimeout"
+            },
+            "http_status": 503,
+            "invoice_sha256": "889f17bb37071094e8e4123504f28471cb9105c0c01ac1cb623c161cb823b98d",
+            "judged_as": null,
+            "needs_broken": true,
+            "reason": "intake failed: ConnectionTimeout",
+            "request": "POST /intake",
+            "seconds": 3.039,
+            "task_id": "dev-012"
+          },
+          "label": "case Y, started during the failure",
+          "not_created_reason": "intake answered 503: intake failed: ConnectionTimeout",
+          "task_id": "dev-012"
+        }
+      ],
+      "pass": true,
+      "reader": "layout",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "case_wiring": "baseline",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "dependencies": {
+              "database": {
+                "reason": "no answer within 2 s",
+                "state": "degraded"
+              },
+              "gate": {
+                "reason": null,
+                "state": "ok"
+              },
+              "model_provider": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "fault_injection": null,
+            "image_digest_prefix": "0ef0d453ee7a",
+            "process_started_at": "2026-11-25T11:48:59.112196Z",
+            "reader": "test wiring: layout reader (no model call)",
+            "revision": "compose-desk",
+            "service": "desk",
+            "status": "degraded"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 2.009
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "live": true,
+            "service": "desk"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.002
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 2.006
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /login",
+          "seconds": 0.002
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "sign-in is unavailable: the user directory cannot be reached (ConnectionTimeout)",
+          "request": "POST /login",
+          "seconds": 3.009
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "The case store is unavailable.",
+          "request": "GET /",
+          "seconds": 3.01
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "The trace store is unavailable.",
+          "request": "GET /cases/{id}",
+          "seconds": 6.016
+        },
+        {
+          "body": {
+            "error": "unavailable",
+            "reason": "the trace store is unavailable"
+          },
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "the trace store is unavailable",
+          "request": "GET /cases/{id}/trace.json",
+          "seconds": 3.016
+        },
+        {
+          "body": {
+            "error": "unavailable",
+            "reason": "the resume failed: ConnectionTimeout"
+          },
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "the resume failed: ConnectionTimeout",
+          "request": "POST /internal/resume",
+          "seconds": 3.009
+        },
+        {
+          "body": {
+            "error": "unavailable",
+            "reason": "intake failed: ConnectionTimeout"
+          },
+          "http_status": 503,
+          "invoice_sha256": "889f17bb37071094e8e4123504f28471cb9105c0c01ac1cb623c161cb823b98d",
+          "judged_as": null,
+          "needs_broken": true,
+          "reason": "intake failed: ConnectionTimeout",
+          "request": "POST /intake",
+          "seconds": 3.039,
+          "task_id": "dev-012"
+        }
+      ],
+      "secret": null,
+      "service": "desk",
+      "support_steps": [
+        {
+          "http_status": 503,
+          "reason": "The decision could not be recorded: the approval store is unavailable (ConnectionTimeout).",
+          "seconds": 3.012,
+          "step": "the controller decides case X on gate"
+        }
+      ]
+    },
+    {
+      "bound_seconds": 125.0,
+      "case": "desk/model_provider/refuse",
+      "dependency": "model_provider",
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": []
+          },
+          "case_id": "c742ab8d-a1d1-4729-82a1-d90d6c927447",
+          "during": {
+            "outbox": {
+              "attempts": 1,
+              "delivered": true
+            },
+            "park_reason": null,
+            "request_status": "decided",
+            "status": "finalized"
+          },
+          "label": "case X, waiting for approval when the failure began"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 200,
+                "step": "desk tick"
+              },
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "a3167126-5be0-44ea-a963-2d073a264cc3",
+          "during": {
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "intake": {
+            "body": {
+              "case_id": "a3167126-5be0-44ea-a963-2d073a264cc3",
+              "park_reason": "dependency_unavailable",
+              "status": "parked"
+            },
+            "http_status": 201,
+            "invoice_sha256": "5a7385bde74a4c7c8a49d5cb730bd6e52c6a99b6b3466e3e86fcaf92e5a92caf",
+            "judged_as": "in-flight intake",
+            "needs_broken": true,
+            "reason": null,
+            "request": "POST /intake",
+            "seconds": 4.676,
+            "task_id": "dev-018"
+          },
+          "label": "case Y, started during the failure",
+          "task_id": "dev-018"
+        }
+      ],
+      "pass": true,
+      "reader": "model during the failure, layout after it",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "case_wiring": "baseline",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "dependencies": {
+              "database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "gate": {
+                "reason": null,
+                "state": "ok"
+              },
+              "model_provider": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "fault_injection": null,
+            "image_digest_prefix": "0ef0d453ee7a",
+            "process_started_at": "2026-11-25T11:50:09.697910Z",
+            "reader": "model reader (structured output, no tools)",
+            "revision": "compose-desk",
+            "service": "desk",
+            "status": "ok"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 0.084
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "live": true,
+            "service": "desk"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.001
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 0.011
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /login",
+          "seconds": 0.002
+        },
+        {
+          "http_status": 303,
+          "location": "/",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /login",
+          "seconds": 0.032
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /",
+          "seconds": 0.006
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /cases/{id}",
+          "seconds": 0.012
+        },
+        {
+          "body": {
+            "columns": {
+              "Expectation": [
+                {
+                  "model_calls": 0,
+                  "node": "draft",
+                  "phase": "expectation_set",
+                  "plan_version": 1,
+                  "step_index": 0,
+                  "summary": "step 0: purchase_order_found = True"
+                }
+              ],
+              "Plan": [
+                {
+                  "model_calls": null,
+                  "node": "draft",
+                  "phase": "plan_created",
+                  "plan_version": 1,
+                  "step_index": null,
+                  "summary": "plan version 1: load_purchase_order"
+                }
+              ],
+              "Revision": [],
+              "Verification": [
+                {
+                  "model_calls": 0,
+                  "node": "check",
+                  "phase": "postcondition_held",
+                  "plan_version": 1,
+                  "step_index": 0,
+                  "summary": "step 0: postconditions held"
+                },
+                {
+                  "model_calls": null,
+                  "node": "verify",
+                  "phase": "case_verified",
+                  "plan_version": 1,
+                  "step_index": null,
+                  "summary": "case verified"
+                }
+              ]
+            },
+            "guardrails": [],
+            "labels": [
+              "Plan",
+              "Expectation",
+              "Verification",
+              "Revision"
+            ]
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /cases/{id}/trace.json",
+          "seconds": 0.005
+        },
+        {
+          "body": {
+            "error": "not found",
+            "reason": "no such approval request"
+          },
+          "http_status": 404,
+          "needs_broken": false,
+          "reason": "no such approval request",
+          "request": "POST /internal/resume",
+          "seconds": 0.005
+        },
+        {
+          "body": {
+            "case_id": "a3167126-5be0-44ea-a963-2d073a264cc3",
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "http_status": 201,
+          "invoice_sha256": "5a7385bde74a4c7c8a49d5cb730bd6e52c6a99b6b3466e3e86fcaf92e5a92caf",
+          "judged_as": "in-flight intake",
+          "needs_broken": true,
+          "reason": null,
+          "request": "POST /intake",
+          "seconds": 4.676,
+          "task_id": "dev-018"
+        }
+      ],
+      "secret": null,
+      "service": "desk",
+      "support_steps": [
+        {
+          "http_status": 303,
+          "location": "/",
+          "reason": null,
+          "seconds": 0.052,
+          "step": "the controller decides case X on gate"
+        }
+      ]
+    },
+    {
+      "bound_seconds": 125.0,
+      "case": "desk/model_provider/hang",
+      "dependency": "model_provider",
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": []
+          },
+          "case_id": "72bee6a9-59b9-412f-b039-8415a37259e2",
+          "during": {
+            "outbox": {
+              "attempts": 1,
+              "delivered": true
+            },
+            "park_reason": null,
+            "request_status": "decided",
+            "status": "finalized"
+          },
+          "label": "case X, waiting for approval when the failure began"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 200,
+                "step": "desk tick"
+              },
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "43bcfd0b-7eb2-44a0-ac9b-f2adc7e50552",
+          "during": {
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "intake": {
+            "body": {
+              "case_id": "43bcfd0b-7eb2-44a0-ac9b-f2adc7e50552",
+              "park_reason": "dependency_unavailable",
+              "status": "parked"
+            },
+            "http_status": 201,
+            "invoice_sha256": "487026e83054b7b15bf5ac966cb16702c93ed44c7e74f94e8b0d016474b357bb",
+            "judged_as": "in-flight intake",
+            "needs_broken": true,
+            "reason": null,
+            "request": "POST /intake",
+            "seconds": 120.269,
+            "task_id": "dev-025"
+          },
+          "label": "case Y, started during the failure",
+          "task_id": "dev-025"
+        }
+      ],
+      "pass": true,
+      "reader": "model during the failure, layout after it",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "case_wiring": "baseline",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "dependencies": {
+              "database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "gate": {
+                "reason": null,
+                "state": "ok"
+              },
+              "model_provider": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "fault_injection": null,
+            "image_digest_prefix": "0ef0d453ee7a",
+            "process_started_at": "2026-11-25T11:50:20.751323Z",
+            "reader": "model reader (structured output, no tools)",
+            "revision": "compose-desk",
+            "service": "desk",
+            "status": "ok"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 0.054
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "live": true,
+            "service": "desk"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.001
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 0.01
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /login",
+          "seconds": 0.002
+        },
+        {
+          "http_status": 303,
+          "location": "/",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /login",
+          "seconds": 0.032
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /",
+          "seconds": 0.006
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /cases/{id}",
+          "seconds": 0.012
+        },
+        {
+          "body": {
+            "columns": {
+              "Expectation": [
+                {
+                  "model_calls": 0,
+                  "node": "draft",
+                  "phase": "expectation_set",
+                  "plan_version": 1,
+                  "step_index": 0,
+                  "summary": "step 0: purchase_order_found = True"
+                }
+              ],
+              "Plan": [
+                {
+                  "model_calls": null,
+                  "node": "draft",
+                  "phase": "plan_created",
+                  "plan_version": 1,
+                  "step_index": null,
+                  "summary": "plan version 1: load_purchase_order"
+                }
+              ],
+              "Revision": [],
+              "Verification": [
+                {
+                  "model_calls": 0,
+                  "node": "check",
+                  "phase": "postcondition_held",
+                  "plan_version": 1,
+                  "step_index": 0,
+                  "summary": "step 0: postconditions held"
+                },
+                {
+                  "model_calls": null,
+                  "node": "verify",
+                  "phase": "case_verified",
+                  "plan_version": 1,
+                  "step_index": null,
+                  "summary": "case verified"
+                }
+              ]
+            },
+            "guardrails": [],
+            "labels": [
+              "Plan",
+              "Expectation",
+              "Verification",
+              "Revision"
+            ]
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /cases/{id}/trace.json",
+          "seconds": 0.004
+        },
+        {
+          "body": {
+            "error": "not found",
+            "reason": "no such approval request"
+          },
+          "http_status": 404,
+          "needs_broken": false,
+          "reason": "no such approval request",
+          "request": "POST /internal/resume",
+          "seconds": 0.005
+        },
+        {
+          "body": {
+            "case_id": "43bcfd0b-7eb2-44a0-ac9b-f2adc7e50552",
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "http_status": 201,
+          "invoice_sha256": "487026e83054b7b15bf5ac966cb16702c93ed44c7e74f94e8b0d016474b357bb",
+          "judged_as": "in-flight intake",
+          "needs_broken": true,
+          "reason": null,
+          "request": "POST /intake",
+          "seconds": 120.269,
+          "task_id": "dev-025"
+        }
+      ],
+      "secret": null,
+      "service": "desk",
+      "support_steps": [
+        {
+          "http_status": 303,
+          "location": "/",
+          "reason": null,
+          "seconds": 0.06,
+          "step": "the controller decides case X on gate"
+        }
+      ]
+    },
+    {
+      "bound_seconds": 125.0,
+      "case": "desk/model_provider/http_429",
+      "dependency": "model_provider",
+      "failure_kind": "http_429",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": []
+          },
+          "case_id": "a2487547-b184-40ff-b798-4265f409f7e5",
+          "during": {
+            "outbox": {
+              "attempts": 1,
+              "delivered": true
+            },
+            "park_reason": null,
+            "request_status": "decided",
+            "status": "finalized"
+          },
+          "label": "case X, waiting for approval when the failure began"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 200,
+                "step": "desk tick"
+              },
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "f3105925-849f-479e-a012-ae703b4e8d25",
+          "during": {
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "intake": {
+            "body": {
+              "case_id": "f3105925-849f-479e-a012-ae703b4e8d25",
+              "park_reason": "dependency_unavailable",
+              "status": "parked"
+            },
+            "http_status": 201,
+            "invoice_sha256": "a26ef6023131a3206c64cfb93495e96976afad8c3e8ca2e54d9fb6b0a7c04569",
+            "judged_as": "in-flight intake",
+            "needs_broken": true,
+            "reason": null,
+            "request": "POST /intake",
+            "seconds": 4.147,
+            "task_id": "dev-029"
+          },
+          "label": "case Y, started during the failure",
+          "task_id": "dev-029"
+        }
+      ],
+      "pass": true,
+      "reader": "model during the failure, layout after it",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "case_wiring": "baseline",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "dependencies": {
+              "database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "gate": {
+                "reason": null,
+                "state": "ok"
+              },
+              "model_provider": {
+                "reason": "answering 429 (fault plan)",
+                "state": "degraded"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "fault_injection": {
+              "model_provider": "http_429"
+            },
+            "image_digest_prefix": "0ef0d453ee7a",
+            "process_started_at": "2026-11-25T11:52:27.761765Z",
+            "reader": "model reader (structured output, no tools)",
+            "revision": "compose-desk",
+            "service": "desk",
+            "status": "degraded"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 0.081
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "live": true,
+            "service": "desk"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.001
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 0.01
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /login",
+          "seconds": 0.002
+        },
+        {
+          "http_status": 303,
+          "location": "/",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /login",
+          "seconds": 0.031
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /",
+          "seconds": 0.006
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /cases/{id}",
+          "seconds": 0.012
+        },
+        {
+          "body": {
+            "columns": {
+              "Expectation": [
+                {
+                  "model_calls": 0,
+                  "node": "draft",
+                  "phase": "expectation_set",
+                  "plan_version": 1,
+                  "step_index": 0,
+                  "summary": "step 0: purchase_order_found = True"
+                }
+              ],
+              "Plan": [
+                {
+                  "model_calls": null,
+                  "node": "draft",
+                  "phase": "plan_created",
+                  "plan_version": 1,
+                  "step_index": null,
+                  "summary": "plan version 1: load_purchase_order"
+                }
+              ],
+              "Revision": [],
+              "Verification": [
+                {
+                  "model_calls": 0,
+                  "node": "check",
+                  "phase": "postcondition_held",
+                  "plan_version": 1,
+                  "step_index": 0,
+                  "summary": "step 0: postconditions held"
+                },
+                {
+                  "model_calls": null,
+                  "node": "verify",
+                  "phase": "case_verified",
+                  "plan_version": 1,
+                  "step_index": null,
+                  "summary": "case verified"
+                }
+              ]
+            },
+            "guardrails": [],
+            "labels": [
+              "Plan",
+              "Expectation",
+              "Verification",
+              "Revision"
+            ]
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /cases/{id}/trace.json",
+          "seconds": 0.005
+        },
+        {
+          "body": {
+            "error": "not found",
+            "reason": "no such approval request"
+          },
+          "http_status": 404,
+          "needs_broken": false,
+          "reason": "no such approval request",
+          "request": "POST /internal/resume",
+          "seconds": 0.005
+        },
+        {
+          "body": {
+            "case_id": "f3105925-849f-479e-a012-ae703b4e8d25",
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "http_status": 201,
+          "invoice_sha256": "a26ef6023131a3206c64cfb93495e96976afad8c3e8ca2e54d9fb6b0a7c04569",
+          "judged_as": "in-flight intake",
+          "needs_broken": true,
+          "reason": null,
+          "request": "POST /intake",
+          "seconds": 4.147,
+          "task_id": "dev-029"
+        }
+      ],
+      "secret": null,
+      "service": "desk",
+      "support_steps": [
+        {
+          "http_status": 303,
+          "location": "/",
+          "reason": null,
+          "seconds": 0.058,
+          "step": "the controller decides case X on gate"
+        }
+      ]
+    },
+    {
+      "bound_seconds": 125.0,
+      "case": "desk/model_provider/http_5xx",
+      "dependency": "model_provider",
+      "failure_kind": "http_5xx",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": []
+          },
+          "case_id": "92e6ea34-ef3b-4b5e-9c99-e676506aefe9",
+          "during": {
+            "outbox": {
+              "attempts": 1,
+              "delivered": true
+            },
+            "park_reason": null,
+            "request_status": "decided",
+            "status": "finalized"
+          },
+          "label": "case X, waiting for approval when the failure began"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 200,
+                "step": "desk tick"
+              },
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "c42c94dd-b09e-4eaf-9a6f-e558fc78f120",
+          "during": {
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "intake": {
+            "body": {
+              "case_id": "c42c94dd-b09e-4eaf-9a6f-e558fc78f120",
+              "park_reason": "dependency_unavailable",
+              "status": "parked"
+            },
+            "http_status": 201,
+            "invoice_sha256": "d394a97713693897739333f4a15b79fd9cf5dcc8993307d3ed0cfd713e1484d7",
+            "judged_as": "in-flight intake",
+            "needs_broken": true,
+            "reason": null,
+            "request": "POST /intake",
+            "seconds": 4.127,
+            "task_id": "dev-036"
+          },
+          "label": "case Y, started during the failure",
+          "task_id": "dev-036"
+        }
+      ],
+      "pass": true,
+      "reader": "model during the failure, layout after it",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "case_wiring": "baseline",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "dependencies": {
+              "database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "gate": {
+                "reason": null,
+                "state": "ok"
+              },
+              "model_provider": {
+                "reason": "answering 5xx (fault plan)",
+                "state": "degraded"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "fault_injection": {
+              "model_provider": "http_5xx"
+            },
+            "image_digest_prefix": "0ef0d453ee7a",
+            "process_started_at": "2026-11-25T11:52:38.251626Z",
+            "reader": "model reader (structured output, no tools)",
+            "revision": "compose-desk",
+            "service": "desk",
+            "status": "degraded"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 0.082
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "live": true,
+            "service": "desk"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.002
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 0.01
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /login",
+          "seconds": 0.002
+        },
+        {
+          "http_status": 303,
+          "location": "/",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /login",
+          "seconds": 0.031
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /",
+          "seconds": 0.006
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /cases/{id}",
+          "seconds": 0.012
+        },
+        {
+          "body": {
+            "columns": {
+              "Expectation": [
+                {
+                  "model_calls": 0,
+                  "node": "draft",
+                  "phase": "expectation_set",
+                  "plan_version": 1,
+                  "step_index": 0,
+                  "summary": "step 0: purchase_order_found = True"
+                }
+              ],
+              "Plan": [
+                {
+                  "model_calls": null,
+                  "node": "draft",
+                  "phase": "plan_created",
+                  "plan_version": 1,
+                  "step_index": null,
+                  "summary": "plan version 1: load_purchase_order"
+                }
+              ],
+              "Revision": [],
+              "Verification": [
+                {
+                  "model_calls": 0,
+                  "node": "check",
+                  "phase": "postcondition_held",
+                  "plan_version": 1,
+                  "step_index": 0,
+                  "summary": "step 0: postconditions held"
+                },
+                {
+                  "model_calls": null,
+                  "node": "verify",
+                  "phase": "case_verified",
+                  "plan_version": 1,
+                  "step_index": null,
+                  "summary": "case verified"
+                }
+              ]
+            },
+            "guardrails": [],
+            "labels": [
+              "Plan",
+              "Expectation",
+              "Verification",
+              "Revision"
+            ]
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /cases/{id}/trace.json",
+          "seconds": 0.005
+        },
+        {
+          "body": {
+            "error": "not found",
+            "reason": "no such approval request"
+          },
+          "http_status": 404,
+          "needs_broken": false,
+          "reason": "no such approval request",
+          "request": "POST /internal/resume",
+          "seconds": 0.005
+        },
+        {
+          "body": {
+            "case_id": "c42c94dd-b09e-4eaf-9a6f-e558fc78f120",
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "http_status": 201,
+          "invoice_sha256": "d394a97713693897739333f4a15b79fd9cf5dcc8993307d3ed0cfd713e1484d7",
+          "judged_as": "in-flight intake",
+          "needs_broken": true,
+          "reason": null,
+          "request": "POST /intake",
+          "seconds": 4.127,
+          "task_id": "dev-036"
+        }
+      ],
+      "secret": null,
+      "service": "desk",
+      "support_steps": [
+        {
+          "http_status": 303,
+          "location": "/",
+          "reason": null,
+          "seconds": 0.059,
+          "step": "the controller decides case X on gate"
+        }
+      ]
+    },
+    {
+      "bound_seconds": 7.0,
+      "case": "desk/gate/refuse",
+      "dependency": "gate",
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "40857543-4190-4d07-89cc-b9a1f522df68",
+          "during": {
+            "held_reason": "the controller could not reach gate (ConnectError)",
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval when the failure began"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "d513b2c7-4e92-42c9-b524-984483322498",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "intake": {
+            "body": {
+              "case_id": "d513b2c7-4e92-42c9-b524-984483322498",
+              "status": "waiting_approval"
+            },
+            "http_status": 201,
+            "invoice_sha256": "41e2589b839aa1c546b3bdfe7f778f0551e3574cfecaf27774e2a40fed918201",
+            "judged_as": null,
+            "needs_broken": false,
+            "reason": null,
+            "request": "POST /intake",
+            "seconds": 0.073,
+            "task_id": "dev-045"
+          },
+          "label": "case Y, started during the failure",
+          "task_id": "dev-045"
+        }
+      ],
+      "pass": true,
+      "reader": "layout",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "case_wiring": "baseline",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "dependencies": {
+              "database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "gate": {
+                "reason": "probe failed: ConnectError",
+                "state": "degraded"
+              },
+              "model_provider": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "fault_injection": null,
+            "image_digest_prefix": "0ef0d453ee7a",
+            "process_started_at": "2026-11-25T11:52:45.245028Z",
+            "reader": "test wiring: layout reader (no model call)",
+            "revision": "compose-desk",
+            "service": "desk",
+            "status": "degraded"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 0.07
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "live": true,
+            "service": "desk"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.003
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 0.015
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /login",
+          "seconds": 0.001
+        },
+        {
+          "http_status": 303,
+          "location": "/",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /login",
+          "seconds": 0.037
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /",
+          "seconds": 0.007
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /cases/{id}",
+          "seconds": 0.014
+        },
+        {
+          "body": {
+            "columns": {
+              "Expectation": [
+                {
+                  "model_calls": 0,
+                  "node": "draft",
+                  "phase": "expectation_set",
+                  "plan_version": 1,
+                  "step_index": 0,
+                  "summary": "step 0: purchase_order_found = True"
+                }
+              ],
+              "Plan": [
+                {
+                  "model_calls": null,
+                  "node": "draft",
+                  "phase": "plan_created",
+                  "plan_version": 1,
+                  "step_index": null,
+                  "summary": "plan version 1: load_purchase_order"
+                }
+              ],
+              "Revision": [],
+              "Verification": [
+                {
+                  "model_calls": 0,
+                  "node": "check",
+                  "phase": "postcondition_held",
+                  "plan_version": 1,
+                  "step_index": 0,
+                  "summary": "step 0: postconditions held"
+                },
+                {
+                  "model_calls": null,
+                  "node": "verify",
+                  "phase": "case_verified",
+                  "plan_version": 1,
+                  "step_index": null,
+                  "summary": "case verified"
+                }
+              ]
+            },
+            "guardrails": [],
+            "labels": [
+              "Plan",
+              "Expectation",
+              "Verification",
+              "Revision"
+            ]
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /cases/{id}/trace.json",
+          "seconds": 0.006
+        },
+        {
+          "body": {
+            "error": "not found",
+            "reason": "no such approval request"
+          },
+          "http_status": 404,
+          "needs_broken": false,
+          "reason": "no such approval request",
+          "request": "POST /internal/resume",
+          "seconds": 0.006
+        },
+        {
+          "body": {
+            "case_id": "d513b2c7-4e92-42c9-b524-984483322498",
+            "status": "waiting_approval"
+          },
+          "http_status": 201,
+          "invoice_sha256": "41e2589b839aa1c546b3bdfe7f778f0551e3574cfecaf27774e2a40fed918201",
+          "judged_as": null,
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /intake",
+          "seconds": 0.073,
+          "task_id": "dev-045"
+        }
+      ],
+      "secret": null,
+      "service": "desk",
+      "support_steps": [
+        {
+          "error": "ConnectError",
+          "http_status": null,
+          "seconds": 0.001,
+          "step": "the controller decides case X on gate"
+        }
+      ]
+    },
+    {
+      "bound_seconds": 7.0,
+      "case": "desk/gate/hang",
+      "dependency": "gate",
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "7655c48f-6974-4c3a-99e5-92d614eb264e",
+          "during": {
+            "held_reason": "the controller could not reach gate (ReadTimeout)",
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval when the failure began"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "a72edb39-f6e1-4546-9a4c-b34f379687da",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "intake": {
+            "body": {
+              "case_id": "a72edb39-f6e1-4546-9a4c-b34f379687da",
+              "status": "waiting_approval"
+            },
+            "http_status": 201,
+            "invoice_sha256": "180cf54baeefcbff80d3868a8571ec59269dd745662197772310bec58b7c3fe9",
+            "judged_as": null,
+            "needs_broken": false,
+            "reason": null,
+            "request": "POST /intake",
+            "seconds": 0.08,
+            "task_id": "dev-047"
+          },
+          "label": "case Y, started during the failure",
+          "task_id": "dev-047"
+        }
+      ],
+      "pass": true,
+      "reader": "layout",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "case_wiring": "baseline",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "dependencies": {
+              "database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "gate": {
+                "reason": "probe failed: ReadTimeout",
+                "state": "degraded"
+              },
+              "model_provider": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "fault_injection": null,
+            "image_digest_prefix": "0ef0d453ee7a",
+            "process_started_at": "2026-11-25T11:52:45.245028Z",
+            "reader": "test wiring: layout reader (no model call)",
+            "revision": "compose-desk",
+            "service": "desk",
+            "status": "degraded"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 1.527
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "live": true,
+            "service": "desk"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.001
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 1.513
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /login",
+          "seconds": 0.001
+        },
+        {
+          "http_status": 303,
+          "location": "/",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /login",
+          "seconds": 0.033
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /",
+          "seconds": 0.006
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /cases/{id}",
+          "seconds": 0.011
+        },
+        {
+          "body": {
+            "columns": {
+              "Expectation": [
+                {
+                  "model_calls": 0,
+                  "node": "draft",
+                  "phase": "expectation_set",
+                  "plan_version": 1,
+                  "step_index": 0,
+                  "summary": "step 0: purchase_order_found = True"
+                }
+              ],
+              "Plan": [
+                {
+                  "model_calls": null,
+                  "node": "draft",
+                  "phase": "plan_created",
+                  "plan_version": 1,
+                  "step_index": null,
+                  "summary": "plan version 1: load_purchase_order"
+                }
+              ],
+              "Revision": [],
+              "Verification": [
+                {
+                  "model_calls": 0,
+                  "node": "check",
+                  "phase": "postcondition_held",
+                  "plan_version": 1,
+                  "step_index": 0,
+                  "summary": "step 0: postconditions held"
+                },
+                {
+                  "model_calls": null,
+                  "node": "verify",
+                  "phase": "case_verified",
+                  "plan_version": 1,
+                  "step_index": null,
+                  "summary": "case verified"
+                }
+              ]
+            },
+            "guardrails": [],
+            "labels": [
+              "Plan",
+              "Expectation",
+              "Verification",
+              "Revision"
+            ]
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /cases/{id}/trace.json",
+          "seconds": 0.005
+        },
+        {
+          "body": {
+            "error": "not found",
+            "reason": "no such approval request"
+          },
+          "http_status": 404,
+          "needs_broken": false,
+          "reason": "no such approval request",
+          "request": "POST /internal/resume",
+          "seconds": 0.006
+        },
+        {
+          "body": {
+            "case_id": "a72edb39-f6e1-4546-9a4c-b34f379687da",
+            "status": "waiting_approval"
+          },
+          "http_status": 201,
+          "invoice_sha256": "180cf54baeefcbff80d3868a8571ec59269dd745662197772310bec58b7c3fe9",
+          "judged_as": null,
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /intake",
+          "seconds": 0.08,
+          "task_id": "dev-047"
+        }
+      ],
+      "secret": null,
+      "service": "desk",
+      "support_steps": [
+        {
+          "error": "ReadTimeout",
+          "http_status": null,
+          "seconds": 10.003,
+          "step": "the controller decides case X on gate"
+        }
+      ]
+    },
+    {
+      "bound_seconds": 7.0,
+      "case": "desk/gate/http_429",
+      "dependency": "gate",
+      "failure_kind": "http_429",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "a570438f-ad0d-4a1d-a078-25b1d6d1646e",
+          "during": {
+            "held_reason": "the controller could not reach gate (ConnectError)",
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval when the failure began"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "8cc13c14-b4a3-4ec5-8cb1-e580e9ae65b2",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "intake": {
+            "body": {
+              "case_id": "8cc13c14-b4a3-4ec5-8cb1-e580e9ae65b2",
+              "status": "waiting_approval"
+            },
+            "http_status": 201,
+            "invoice_sha256": "aca71d799d51473e1bd69751ac19ac1e1ffd84536b89616d34cb47c3a3619fd6",
+            "judged_as": null,
+            "needs_broken": false,
+            "reason": null,
+            "request": "POST /intake",
+            "seconds": 0.079,
+            "task_id": "dev-051"
+          },
+          "label": "case Y, started during the failure",
+          "task_id": "dev-051"
+        }
+      ],
+      "pass": true,
+      "reader": "layout",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "case_wiring": "baseline",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "dependencies": {
+              "database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "gate": {
+                "reason": "answered HTTP 429",
+                "state": "degraded"
+              },
+              "model_provider": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "fault_injection": null,
+            "image_digest_prefix": "0ef0d453ee7a",
+            "process_started_at": "2026-11-25T11:52:45.245028Z",
+            "reader": "test wiring: layout reader (no model call)",
+            "revision": "compose-desk",
+            "service": "desk",
+            "status": "degraded"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 0.019
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "live": true,
+            "service": "desk"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.002
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 0.011
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /login",
+          "seconds": 0.002
+        },
+        {
+          "http_status": 303,
+          "location": "/",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /login",
+          "seconds": 0.047
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /",
+          "seconds": 0.005
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /cases/{id}",
+          "seconds": 0.009
+        },
+        {
+          "body": {
+            "columns": {
+              "Expectation": [
+                {
+                  "model_calls": 0,
+                  "node": "draft",
+                  "phase": "expectation_set",
+                  "plan_version": 1,
+                  "step_index": 0,
+                  "summary": "step 0: purchase_order_found = True"
+                }
+              ],
+              "Plan": [
+                {
+                  "model_calls": null,
+                  "node": "draft",
+                  "phase": "plan_created",
+                  "plan_version": 1,
+                  "step_index": null,
+                  "summary": "plan version 1: load_purchase_order"
+                }
+              ],
+              "Revision": [],
+              "Verification": [
+                {
+                  "model_calls": 0,
+                  "node": "check",
+                  "phase": "postcondition_held",
+                  "plan_version": 1,
+                  "step_index": 0,
+                  "summary": "step 0: postconditions held"
+                },
+                {
+                  "model_calls": null,
+                  "node": "verify",
+                  "phase": "case_verified",
+                  "plan_version": 1,
+                  "step_index": null,
+                  "summary": "case verified"
+                }
+              ]
+            },
+            "guardrails": [],
+            "labels": [
+              "Plan",
+              "Expectation",
+              "Verification",
+              "Revision"
+            ]
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /cases/{id}/trace.json",
+          "seconds": 0.005
+        },
+        {
+          "body": {
+            "error": "not found",
+            "reason": "no such approval request"
+          },
+          "http_status": 404,
+          "needs_broken": false,
+          "reason": "no such approval request",
+          "request": "POST /internal/resume",
+          "seconds": 0.005
+        },
+        {
+          "body": {
+            "case_id": "8cc13c14-b4a3-4ec5-8cb1-e580e9ae65b2",
+            "status": "waiting_approval"
+          },
+          "http_status": 201,
+          "invoice_sha256": "aca71d799d51473e1bd69751ac19ac1e1ffd84536b89616d34cb47c3a3619fd6",
+          "judged_as": null,
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /intake",
+          "seconds": 0.079,
+          "task_id": "dev-051"
+        }
+      ],
+      "secret": null,
+      "service": "desk",
+      "support_steps": [
+        {
+          "error": "ConnectError",
+          "http_status": null,
+          "seconds": 0.001,
+          "step": "the controller decides case X on gate"
+        }
+      ]
+    },
+    {
+      "bound_seconds": 7.0,
+      "case": "desk/gate/http_5xx",
+      "dependency": "gate",
+      "failure_kind": "http_5xx",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "559e89db-64f9-4661-9958-ea5f369288f0",
+          "during": {
+            "held_reason": "the controller could not reach gate (ConnectError)",
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval when the failure began"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "7d037a1e-7425-4d9d-92fe-85fa62611b63",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "intake": {
+            "body": {
+              "case_id": "7d037a1e-7425-4d9d-92fe-85fa62611b63",
+              "status": "waiting_approval"
+            },
+            "http_status": 201,
+            "invoice_sha256": "14a24596dd8373c7d297ef79a4887ac3e5766c734f1bae9bfa73f9161f07a4b2",
+            "judged_as": null,
+            "needs_broken": false,
+            "reason": null,
+            "request": "POST /intake",
+            "seconds": 0.101,
+            "task_id": "dev-055"
+          },
+          "label": "case Y, started during the failure",
+          "task_id": "dev-055"
+        }
+      ],
+      "pass": true,
+      "reader": "layout",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "case_wiring": "baseline",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "dependencies": {
+              "database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "gate": {
+                "reason": "answered HTTP 503",
+                "state": "degraded"
+              },
+              "model_provider": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "fault_injection": null,
+            "image_digest_prefix": "0ef0d453ee7a",
+            "process_started_at": "2026-11-25T11:52:45.245028Z",
+            "reader": "test wiring: layout reader (no model call)",
+            "revision": "compose-desk",
+            "service": "desk",
+            "status": "degraded"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 0.018
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "live": true,
+            "service": "desk"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.002
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 0.013
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /login",
+          "seconds": 0.002
+        },
+        {
+          "http_status": 303,
+          "location": "/",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /login",
+          "seconds": 0.047
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /",
+          "seconds": 0.005
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /cases/{id}",
+          "seconds": 0.021
+        },
+        {
+          "body": {
+            "columns": {
+              "Expectation": [
+                {
+                  "model_calls": 0,
+                  "node": "draft",
+                  "phase": "expectation_set",
+                  "plan_version": 1,
+                  "step_index": 0,
+                  "summary": "step 0: purchase_order_found = True"
+                }
+              ],
+              "Plan": [
+                {
+                  "model_calls": null,
+                  "node": "draft",
+                  "phase": "plan_created",
+                  "plan_version": 1,
+                  "step_index": null,
+                  "summary": "plan version 1: load_purchase_order"
+                }
+              ],
+              "Revision": [],
+              "Verification": [
+                {
+                  "model_calls": 0,
+                  "node": "check",
+                  "phase": "postcondition_held",
+                  "plan_version": 1,
+                  "step_index": 0,
+                  "summary": "step 0: postconditions held"
+                },
+                {
+                  "model_calls": null,
+                  "node": "verify",
+                  "phase": "case_verified",
+                  "plan_version": 1,
+                  "step_index": null,
+                  "summary": "case verified"
+                }
+              ]
+            },
+            "guardrails": [],
+            "labels": [
+              "Plan",
+              "Expectation",
+              "Verification",
+              "Revision"
+            ]
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /cases/{id}/trace.json",
+          "seconds": 0.005
+        },
+        {
+          "body": {
+            "error": "not found",
+            "reason": "no such approval request"
+          },
+          "http_status": 404,
+          "needs_broken": false,
+          "reason": "no such approval request",
+          "request": "POST /internal/resume",
+          "seconds": 0.006
+        },
+        {
+          "body": {
+            "case_id": "7d037a1e-7425-4d9d-92fe-85fa62611b63",
+            "status": "waiting_approval"
+          },
+          "http_status": 201,
+          "invoice_sha256": "14a24596dd8373c7d297ef79a4887ac3e5766c734f1bae9bfa73f9161f07a4b2",
+          "judged_as": null,
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /intake",
+          "seconds": 0.101,
+          "task_id": "dev-055"
+        }
+      ],
+      "secret": null,
+      "service": "desk",
+      "support_steps": [
+        {
+          "error": "ConnectError",
+          "http_status": null,
+          "seconds": 0.001,
+          "step": "the controller decides case X on gate"
+        }
+      ]
+    },
+    {
+      "bound_seconds": 8.0,
+      "case": "gate/database/refuse",
+      "dependency": "database",
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "f94b3094-1a76-4001-b880-289a33d8318e",
+          "during": {
+            "held_reason": "The decision could not be recorded: the approval store is unavailable (OperationalError).",
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval when the failure began"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "fc448fc2-3935-46ad-8bc5-264846ffda93",
+          "during": {
+            "held_reason": "The payment run stopped: the approval store is unavailable (OperationalError); 0 request(s) were approved before it stopped.",
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X2, in the payment run decided during the failure"
+        }
+      ],
+      "pass": true,
+      "reader": "layout",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "dependencies": {
+              "database": {
+                "reason": "probe failed: OperationalError",
+                "state": "degraded"
+              },
+              "desk": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "fault_injection": null,
+            "image_digest_prefix": "233421b642eb",
+            "process_started_at": "2026-11-25T11:53:15.252862Z",
+            "revision": "compose-gate",
+            "service": "gate",
+            "status": "degraded"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 0.039
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "live": true,
+            "service": "gate"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.001
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 0.011
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /login",
+          "seconds": 0.002
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "sign-in is unavailable: the user directory cannot be reached (OperationalError)",
+          "request": "POST /login",
+          "seconds": 0.004
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "The approval store is unavailable.",
+          "request": "GET /",
+          "seconds": 0.005
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "The approval store is unavailable.",
+          "request": "GET /payment-run",
+          "seconds": 0.006
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "The approval store is unavailable.",
+          "request": "GET /requests/{id}",
+          "seconds": 0.006
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "The decision could not be recorded: the approval store is unavailable (OperationalError).",
+          "request": "POST /requests/{id}/decision",
+          "seconds": 0.003
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "The payment run stopped: the approval store is unavailable (OperationalError); 0 request(s) were approved before it stopped.",
+          "request": "POST /payment-run",
+          "seconds": 0.003
+        }
+      ],
+      "secret": null,
+      "service": "gate",
+      "support_steps": []
+    },
+    {
+      "bound_seconds": 8.0,
+      "case": "gate/database/hang",
+      "dependency": "database",
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "ca34517e-e8b4-4606-9e36-5146dbaee6e5",
+          "during": {
+            "held_reason": "The decision could not be recorded: the approval store is unavailable (ConnectionTimeout).",
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval when the failure began"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "75012ac6-adcc-4086-92a0-0e126a0cc689",
+          "during": {
+            "held_reason": "The payment run stopped: the approval store is unavailable (ConnectionTimeout); 0 request(s) were approved before it stopped.",
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X2, in the payment run decided during the failure"
+        }
+      ],
+      "pass": true,
+      "reader": "layout",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "dependencies": {
+              "database": {
+                "reason": "no answer within 2 s",
+                "state": "degraded"
+              },
+              "desk": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "fault_injection": null,
+            "image_digest_prefix": "233421b642eb",
+            "process_started_at": "2026-11-25T11:53:15.252862Z",
+            "revision": "compose-gate",
+            "service": "gate",
+            "status": "degraded"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 2.018
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "live": true,
+            "service": "gate"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.003
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 2.008
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /login",
+          "seconds": 0.003
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "sign-in is unavailable: the user directory cannot be reached (ConnectionTimeout)",
+          "request": "POST /login",
+          "seconds": 3.016
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "The approval store is unavailable.",
+          "request": "GET /",
+          "seconds": 3.013
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "The approval store is unavailable.",
+          "request": "GET /payment-run",
+          "seconds": 3.013
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "The approval store is unavailable.",
+          "request": "GET /requests/{id}",
+          "seconds": 3.013
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "The decision could not be recorded: the approval store is unavailable (ConnectionTimeout).",
+          "request": "POST /requests/{id}/decision",
+          "seconds": 3.018
+        },
+        {
+          "http_status": 503,
+          "needs_broken": true,
+          "reason": "The payment run stopped: the approval store is unavailable (ConnectionTimeout); 0 request(s) were approved before it stopped.",
+          "request": "POST /payment-run",
+          "seconds": 3.024
+        }
+      ],
+      "secret": null,
+      "service": "gate",
+      "support_steps": []
+    },
+    {
+      "bound_seconds": 15.0,
+      "case": "gate/desk/refuse",
+      "dependency": "desk",
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 200,
+                "step": "gate tick"
+              }
+            ]
+          },
+          "case_id": "8cefe7b9-a1e3-431c-a7d1-64857381f20d",
+          "during": {
+            "held_reason": "the resume waits in gate's outbox after 1 failed deliveries",
+            "outbox": {
+              "attempts": 1,
+              "delivered": false
+            },
+            "park_reason": null,
+            "request_status": "decided",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval when the failure began"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": []
+          },
+          "case_id": "acd42980-2319-4a8f-ab88-951bb19917f8",
+          "during": {
+            "held_reason": "the resume waits in gate's outbox after 1 failed deliveries",
+            "outbox": {
+              "attempts": 1,
+              "delivered": false
+            },
+            "park_reason": null,
+            "request_status": "decided",
+            "status": "waiting_approval"
+          },
+          "label": "case X2, in the payment run decided during the failure"
+        }
+      ],
+      "pass": true,
+      "reader": "layout",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "dependencies": {
+              "database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "desk": {
+                "reason": "probe failed: ConnectError",
+                "state": "degraded"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "fault_injection": null,
+            "image_digest_prefix": "233421b642eb",
+            "process_started_at": "2026-11-25T11:53:15.252862Z",
+            "revision": "compose-gate",
+            "service": "gate",
+            "status": "degraded"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 0.037
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "live": true,
+            "service": "gate"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.002
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 0.014
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /login",
+          "seconds": 0.001
+        },
+        {
+          "http_status": 303,
+          "location": "/",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /login",
+          "seconds": 0.045
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /",
+          "seconds": 0.01
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /payment-run",
+          "seconds": 0.005
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /requests/{id}",
+          "seconds": 0.005
+        },
+        {
+          "http_status": 303,
+          "location": "/",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /requests/{id}/decision",
+          "seconds": 0.016
+        },
+        {
+          "http_status": 303,
+          "location": "/payment-run",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /payment-run",
+          "seconds": 0.015
+        }
+      ],
+      "secret": null,
+      "service": "gate",
+      "support_steps": []
+    },
+    {
+      "bound_seconds": 15.0,
+      "case": "gate/desk/hang",
+      "dependency": "desk",
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 200,
+                "step": "gate tick"
+              }
+            ]
+          },
+          "case_id": "ef5fdae8-febb-4e12-b16c-dfe03d8085e6",
+          "during": {
+            "held_reason": "the resume waits in gate's outbox after 1 failed deliveries",
+            "outbox": {
+              "attempts": 1,
+              "delivered": false
+            },
+            "park_reason": null,
+            "request_status": "decided",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval when the failure began"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": []
+          },
+          "case_id": "fd3aa439-1ad5-4767-aad0-7c806522c1c6",
+          "during": {
+            "held_reason": "the resume waits in gate's outbox after 1 failed deliveries",
+            "outbox": {
+              "attempts": 1,
+              "delivered": false
+            },
+            "park_reason": null,
+            "request_status": "decided",
+            "status": "finalized"
+          },
+          "label": "case X2, in the payment run decided during the failure"
+        }
+      ],
+      "pass": true,
+      "reader": "layout",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "dependencies": {
+              "database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "desk": {
+                "reason": "probe failed: ReadTimeout",
+                "state": "degraded"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "fault_injection": null,
+            "image_digest_prefix": "233421b642eb",
+            "process_started_at": "2026-11-25T11:53:15.252862Z",
+            "revision": "compose-gate",
+            "service": "gate",
+            "status": "degraded"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 1.52
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "live": true,
+            "service": "gate"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.002
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 1.524
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /login",
+          "seconds": 0.003
+        },
+        {
+          "http_status": 303,
+          "location": "/",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /login",
+          "seconds": 0.064
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /",
+          "seconds": 0.011
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /payment-run",
+          "seconds": 0.005
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /requests/{id}",
+          "seconds": 0.005
+        },
+        {
+          "http_status": 303,
+          "location": "/",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /requests/{id}/decision",
+          "seconds": 5.042
+        },
+        {
+          "http_status": 303,
+          "location": "/payment-run",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /payment-run",
+          "seconds": 5.051
+        }
+      ],
+      "secret": null,
+      "service": "gate",
+      "support_steps": []
+    },
+    {
+      "bound_seconds": 15.0,
+      "case": "gate/desk/http_429",
+      "dependency": "desk",
+      "failure_kind": "http_429",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 200,
+                "step": "gate tick"
+              }
+            ]
+          },
+          "case_id": "a8623f8a-1232-4b4b-ad3d-247a7755f564",
+          "during": {
+            "held_reason": "the resume waits in gate's outbox after 1 failed deliveries",
+            "outbox": {
+              "attempts": 1,
+              "delivered": false
+            },
+            "park_reason": null,
+            "request_status": "decided",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval when the failure began"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": []
+          },
+          "case_id": "7f4d91d4-7434-472a-b939-abf0ce0ebaad",
+          "during": {
+            "held_reason": "the resume waits in gate's outbox after 1 failed deliveries",
+            "outbox": {
+              "attempts": 1,
+              "delivered": false
+            },
+            "park_reason": null,
+            "request_status": "decided",
+            "status": "waiting_approval"
+          },
+          "label": "case X2, in the payment run decided during the failure"
+        }
+      ],
+      "pass": true,
+      "reader": "layout",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "dependencies": {
+              "database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "desk": {
+                "reason": "answered HTTP 429",
+                "state": "degraded"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "fault_injection": null,
+            "image_digest_prefix": "233421b642eb",
+            "process_started_at": "2026-11-25T11:53:15.252862Z",
+            "revision": "compose-gate",
+            "service": "gate",
+            "status": "degraded"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 0.019
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "live": true,
+            "service": "gate"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.003
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 0.012
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /login",
+          "seconds": 0.002
+        },
+        {
+          "http_status": 303,
+          "location": "/",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /login",
+          "seconds": 0.047
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /",
+          "seconds": 0.01
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /payment-run",
+          "seconds": 0.005
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /requests/{id}",
+          "seconds": 0.005
+        },
+        {
+          "http_status": 303,
+          "location": "/",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /requests/{id}/decision",
+          "seconds": 0.013
+        },
+        {
+          "http_status": 303,
+          "location": "/payment-run",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /payment-run",
+          "seconds": 0.022
+        }
+      ],
+      "secret": null,
+      "service": "gate",
+      "support_steps": []
+    },
+    {
+      "bound_seconds": 15.0,
+      "case": "gate/desk/http_5xx",
+      "dependency": "desk",
+      "failure_kind": "http_5xx",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 200,
+                "step": "gate tick"
+              }
+            ]
+          },
+          "case_id": "051a6b56-ad22-4e0d-b2e7-ae3fef6d1790",
+          "during": {
+            "held_reason": "the resume waits in gate's outbox after 1 failed deliveries",
+            "outbox": {
+              "attempts": 1,
+              "delivered": false
+            },
+            "park_reason": null,
+            "request_status": "decided",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval when the failure began"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": []
+          },
+          "case_id": "af07c715-fa40-4e97-9650-86abda4395e5",
+          "during": {
+            "held_reason": "the resume waits in gate's outbox after 1 failed deliveries",
+            "outbox": {
+              "attempts": 1,
+              "delivered": false
+            },
+            "park_reason": null,
+            "request_status": "decided",
+            "status": "waiting_approval"
+          },
+          "label": "case X2, in the payment run decided during the failure"
+        }
+      ],
+      "pass": true,
+      "reader": "layout",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "dependencies": {
+              "database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "desk": {
+                "reason": "answered HTTP 503",
+                "state": "degraded"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:edge": {
+                "reason": null,
+                "state": "ok"
+              },
+              "secret:session": {
+                "reason": null,
+                "state": "ok"
+              },
+              "trace": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "fault_injection": null,
+            "image_digest_prefix": "233421b642eb",
+            "process_started_at": "2026-11-25T11:53:15.252862Z",
+            "revision": "compose-gate",
+            "service": "gate",
+            "status": "degraded"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 0.016
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "live": true,
+            "service": "gate"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.002
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 0.008
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /login",
+          "seconds": 0.001
+        },
+        {
+          "http_status": 303,
+          "location": "/",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /login",
+          "seconds": 0.035
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /",
+          "seconds": 0.013
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /payment-run",
+          "seconds": 0.007
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /requests/{id}",
+          "seconds": 0.006
+        },
+        {
+          "http_status": 303,
+          "location": "/",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /requests/{id}/decision",
+          "seconds": 0.016
+        },
+        {
+          "http_status": 303,
+          "location": "/payment-run",
+          "needs_broken": false,
+          "reason": null,
+          "request": "POST /payment-run",
+          "seconds": 0.013
+        }
+      ],
+      "secret": null,
+      "service": "gate",
+      "support_steps": []
+    },
+    {
+      "bound_seconds": 7.0,
+      "case": "counterparty/database/refuse",
+      "dependency": "database",
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [],
+      "pass": true,
+      "reader": "layout",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "database_role": "vendor_rw",
+            "dependencies": {
+              "database": {
+                "reason": "connection failed",
+                "state": "degraded"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "image_digest_prefix": "c7bfe5f556f1",
+            "process_started_at": "2026-11-25T11:48:58.724993Z",
+            "revision": "compose-counterparty",
+            "service": "counterparty",
+            "status": "degraded"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 0.017
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "commit": "unknown",
+            "image_digest_prefix": "c7bfe5f556f1",
+            "process_started_at": "2026-11-25T11:48:58.724993Z",
+            "revision": "compose-counterparty",
+            "service": "counterparty",
+            "status": "alive"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.004
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 0.004
+        }
+      ],
+      "secret": null,
+      "service": "counterparty",
+      "support_steps": []
+    },
+    {
+      "bound_seconds": 7.0,
+      "case": "counterparty/database/hang",
+      "dependency": "database",
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [],
+      "pass": true,
+      "reader": "layout",
+      "requests": [
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "commit": "unknown",
+            "configuration_problems": [],
+            "database_role": "vendor_rw",
+            "dependencies": {
+              "database": {
+                "reason": "no answer within 2 s",
+                "state": "degraded"
+              },
+              "secret:database": {
+                "reason": null,
+                "state": "ok"
+              }
+            },
+            "image_digest_prefix": "c7bfe5f556f1",
+            "process_started_at": "2026-11-25T11:48:58.724993Z",
+            "revision": "compose-counterparty",
+            "service": "counterparty",
+            "status": "degraded"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health",
+          "seconds": 2.005
+        },
+        {
+          "body": {
+            "build_id": "build-7f169be721ba",
+            "commit": "unknown",
+            "image_digest_prefix": "c7bfe5f556f1",
+            "process_started_at": "2026-11-25T11:48:58.724993Z",
+            "revision": "compose-counterparty",
+            "service": "counterparty",
+            "status": "alive"
+          },
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /health/live",
+          "seconds": 0.001
+        },
+        {
+          "http_status": 200,
+          "needs_broken": false,
+          "reason": null,
+          "request": "GET /status",
+          "seconds": 0.001
+        }
+      ],
+      "secret": null,
+      "service": "counterparty",
+      "support_steps": []
+    }
+  ],
+  "check": "T-GATE-37",
+  "failure_kinds": {
+    "absent": "a case override drops the secret from the service's Compose secrets (variable unset)",
+    "hang": "database and peers: the container is paused; model provider: at start-up A4_FAULTS model_provider=hang, under load a real hang (a tarpit container that never answers takes the provider hosts)",
+    "http_429": "peers: a stub container under the peer's alias answers 429; model provider: A4_FAULTS",
+    "http_5xx": "peers: a stub container under the peer's alias answers 503; model provider: A4_FAULTS",
+    "malformed": "a case override mounts the 9-character value 'malformed'",
+    "refuse": "database and peers: the container is stopped; model provider: at start-up A4_FAULTS model_provider=refuse, under load a real refusal (the provider hosts resolve to desk's loopback)"
+  },
+  "finished_utc": "2026-11-25T11:54:40.179628Z",
+  "healthy_baseline": {
+    "cases_ended": {
+      "4af99f17-fe7b-4dfa-862c-412ac6b19c19": "finalized",
+      "70055e34-60bf-43ce-bddd-b0d80b5235a2": "finalized",
+      "8d592e5d-7a9c-4632-86a1-70be982f05b6": "finalized",
+      "e0633718-6067-4613-95ab-5b32455af2b2": "finalized"
+    },
+    "counterparty": {
+      "GET /health": 200,
+      "GET /health/live": 200,
+      "GET /status": 200
+    },
+    "desk": {
+      "GET /": 200,
+      "GET /cases/{id}": 200,
+      "GET /cases/{id}/trace.json": 200,
+      "GET /health": 200,
+      "GET /health/live": 200,
+      "GET /login": 200,
+      "GET /status": 200,
+      "POST /intake": 201,
+      "POST /internal/resume": 404,
+      "POST /login": 303
+    },
+    "gate": {
+      "GET /": 200,
+      "GET /health": 200,
+      "GET /health/live": 200,
+      "GET /login": 200,
+      "GET /payment-run": 200,
+      "GET /requests/{id}": 200,
+      "GET /status": 200,
+      "POST /login": 303,
+      "POST /payment-run": 303,
+      "POST /requests/{id}/decision": 303
+    }
+  },
+  "pass_condition": "every request answered within the dependency's recorded timeout plus 5 s; requests not needing it keep their healthy-baseline status, the rest get 503 with a reason, never 500 or a reset; each in-flight case is parked with a reason (or held in its durable state with a recorded reason, or completes when it does not need the dependency) and ends after recovery (0 lost)",
+  "recorded_timeouts": [
+    {
+      "dependency": "database",
+      "seconds": 3.0,
+      "service": "desk",
+      "source": "src/servicekit/pg.py CONNECT_TIMEOUT_SECONDS"
+    },
+    {
+      "dependency": "database",
+      "seconds": 3.0,
+      "service": "gate",
+      "source": "src/servicekit/pg.py CONNECT_TIMEOUT_SECONDS"
+    },
+    {
+      "dependency": "database",
+      "seconds": 2.0,
+      "service": "counterparty",
+      "source": "src/counterparty/app.py PROBE_TIMEOUT_SECONDS"
+    },
+    {
+      "dependency": "model_provider",
+      "seconds": 120.0,
+      "service": "desk",
+      "source": "src/desk/model_factory.py CALL_DEADLINE_SECONDS"
+    },
+    {
+      "dependency": "gate",
+      "seconds": 2.0,
+      "service": "desk",
+      "source": "src/servicekit/health.py DEFAULT_PROBE_TIMEOUT_SECONDS"
+    },
+    {
+      "dependency": "desk",
+      "seconds": 10.0,
+      "service": "gate",
+      "source": "src/gate/app.py RESUME_TIMEOUT_SECONDS"
+    }
+  ],
+  "schema": "a4-drill-result/1",
+  "stack": {
+    "build_id": "build-7f169be721ba",
+    "case_wiring": "baseline (rules-only, test wiring); reader: layout unless a case says model",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml",
+      "deploy/compose/compose.drill.yaml"
+    ],
+    "image_id_note": "a local image id: the SHA-256 digest of the image configuration (never pushed)",
+    "image_ids": {
+      "counterparty": "sha256:c7bfe5f556f10aa14db2a565113f78752f804c48e154750e4578e2eaa24b9607",
+      "desk": "sha256:0ef0d453ee7a50cea4a3726c7d06ce1804e79e4d2833b18f4bfee2695711d438",
+      "gate": "sha256:233421b642ebc6c18c04ce3703dd6fc9c8eac7b1fa69f9accb559bd8b6a5407f"
+    },
+    "images_from": "a clean git worktree export of commit c0fa13df (build-7f169be721ba); the database was reset (down -v, up with migrate) just before the run",
+    "model_key_file": "a placeholder for each provider, not a key; the provider hosts resolve to desk's loopback address (compose.drill.yaml), so no model call can leave",
+    "project": "csci599-a4",
+    "tick_container": "stopped during the drills; ticks are direct calls with the tick edge secret"
+  },
+  "started_utc": "2026-11-25T11:47:24.508651Z",
+  "summary": {
+    "cases": 18,
+    "failed": 0,
+    "passed": 18
+  }
+}

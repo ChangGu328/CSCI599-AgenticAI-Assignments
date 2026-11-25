@@ -1,0 +1,1965 @@
+{
+  "case_filter": [],
+  "cases": [
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T11:56:41Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.046
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T11:56:41Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.018
+      },
+      "case": "desk/database/refuse",
+      "deadline_seconds": 30.0,
+      "dependency": "database",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "item": "boundary_probe",
+              "outcome": "pending",
+              "reason": "OperationalError"
+            },
+            {
+              "item": "cases",
+              "outcome": "pending",
+              "reason": "the case store: OperationalError"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.044
+      },
+      "failure_kind": "refuse",
+      "failures": [],
+      "parked_case": null,
+      "pass": true,
+      "payments_before_and_after_the_ticks": [
+        0,
+        0
+      ],
+      "secret": null,
+      "service": "desk"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T11:56:53Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.03
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T11:56:53Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.017
+      },
+      "case": "desk/database/hang",
+      "deadline_seconds": 30.0,
+      "dependency": "database",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "item": "boundary_probe",
+              "outcome": "pending",
+              "reason": "ConnectionTimeout"
+            },
+            {
+              "item": "cases",
+              "outcome": "pending",
+              "reason": "the case store: ConnectionTimeout"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 6.012
+      },
+      "failure_kind": "hang",
+      "failures": [],
+      "parked_case": null,
+      "pass": true,
+      "payments_before_and_after_the_ticks": [
+        0,
+        0
+      ],
+      "secret": null,
+      "service": "desk"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T11:57:07Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            },
+            {
+              "case_id": "b81b35e7-7c92-402d-a6de-140ed0dbf702",
+              "from": "parked: dependency_unavailable",
+              "item": "case",
+              "outcome": "waiting_approval",
+              "resumed": "from its stored upload"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.195
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T11:57:07Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.015
+      },
+      "case": "desk/model_provider/refuse",
+      "deadline_seconds": 30.0,
+      "dependency": "model_provider",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T11:57:01Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            },
+            {
+              "case_id": "b81b35e7-7c92-402d-a6de-140ed0dbf702",
+              "from": "parked: dependency_unavailable",
+              "item": "case",
+              "outcome": "parked",
+              "reason": "dependency_unavailable",
+              "resumed": "from its stored upload"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 4.186
+      },
+      "failure_kind": "refuse",
+      "failures": [],
+      "parked_case": {
+        "after": {
+          "final_outcome": "paid",
+          "outbox_delivered": true,
+          "park_reason": null,
+          "payments": 1,
+          "status": "finalized",
+          "steps": [
+            {
+              "http_status": 303,
+              "step": "the controller approves"
+            }
+          ]
+        },
+        "case_id": "b81b35e7-7c92-402d-a6de-140ed0dbf702",
+        "during": {
+          "park_reason": "dependency_unavailable",
+          "status": "parked"
+        },
+        "intake": {
+          "body": {
+            "case_id": "b81b35e7-7c92-402d-a6de-140ed0dbf702",
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "http_status": 201,
+          "invoice_sha256": "fe6538a240bb978e1c7a35d55dc3d183e4998448063adfec011b05f3bcb41e2f",
+          "reason": null,
+          "seconds": 4.718,
+          "task_id": "dev-003"
+        },
+        "label": "case P, parked by the failing model provider",
+        "picked_up": [
+          {
+            "case_id": "b81b35e7-7c92-402d-a6de-140ed0dbf702",
+            "from": "parked: dependency_unavailable",
+            "item": "case",
+            "outcome": "waiting_approval",
+            "resumed": "from its stored upload"
+          }
+        ]
+      },
+      "pass": true,
+      "payments_before_and_after_the_ticks": [
+        0,
+        0
+      ],
+      "secret": null,
+      "service": "desk"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T11:59:34Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            },
+            {
+              "case_id": "64aeb87f-abeb-4de1-a8b6-25bbb04ed222",
+              "from": "open with no live segment",
+              "item": "case",
+              "outcome": "waiting_approval",
+              "resumed": "from its stored upload"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.206
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T11:59:34Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.015
+      },
+      "case": "desk/model_provider/hang",
+      "deadline_seconds": 30.0,
+      "dependency": "model_provider",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T11:59:11Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            },
+            {
+              "case_id": "64aeb87f-abeb-4de1-a8b6-25bbb04ed222",
+              "item": "case",
+              "outcome": "running",
+              "reason": "still running when the tick's budget ended; it holds the case's lock and goes on"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 20.093
+      },
+      "failure_kind": "hang",
+      "failures": [],
+      "parked_case": {
+        "after": {
+          "final_outcome": "paid",
+          "outbox_delivered": true,
+          "park_reason": null,
+          "payments": 1,
+          "status": "finalized",
+          "steps": [
+            {
+              "http_status": 303,
+              "step": "the controller approves"
+            }
+          ]
+        },
+        "case_id": "64aeb87f-abeb-4de1-a8b6-25bbb04ed222",
+        "during": {
+          "park_reason": null,
+          "status": "open"
+        },
+        "intake": {
+          "body": {
+            "case_id": "64aeb87f-abeb-4de1-a8b6-25bbb04ed222",
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "http_status": 201,
+          "invoice_sha256": "67bb84ba925ee94429374294dff5fe3f285b03270ca879de79dbc2d62908f1f6",
+          "reason": null,
+          "seconds": 120.25,
+          "task_id": "dev-004"
+        },
+        "label": "case P, parked by the failing model provider",
+        "picked_up": [
+          {
+            "case_id": "64aeb87f-abeb-4de1-a8b6-25bbb04ed222",
+            "from": "open with no live segment",
+            "item": "case",
+            "outcome": "waiting_approval",
+            "resumed": "from its stored upload"
+          }
+        ]
+      },
+      "pass": true,
+      "payments_before_and_after_the_ticks": [
+        1,
+        1
+      ],
+      "secret": null,
+      "service": "desk"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T11:59:48Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            },
+            {
+              "case_id": "28724a32-b2ef-4f4a-afb3-e4669446b951",
+              "from": "parked: dependency_unavailable",
+              "item": "case",
+              "outcome": "waiting_approval",
+              "resumed": "from its stored upload"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.188
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T11:59:48Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.014
+      },
+      "case": "desk/model_provider/http_429",
+      "deadline_seconds": 30.0,
+      "dependency": "model_provider",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T11:59:41Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            },
+            {
+              "case_id": "28724a32-b2ef-4f4a-afb3-e4669446b951",
+              "from": "parked: dependency_unavailable",
+              "item": "case",
+              "outcome": "parked",
+              "reason": "dependency_unavailable",
+              "resumed": "from its stored upload"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 4.156
+      },
+      "failure_kind": "http_429",
+      "failures": [],
+      "parked_case": {
+        "after": {
+          "final_outcome": "paid",
+          "outbox_delivered": true,
+          "park_reason": null,
+          "payments": 1,
+          "status": "finalized",
+          "steps": [
+            {
+              "http_status": 303,
+              "step": "the controller approves"
+            }
+          ]
+        },
+        "case_id": "28724a32-b2ef-4f4a-afb3-e4669446b951",
+        "during": {
+          "park_reason": "dependency_unavailable",
+          "status": "parked"
+        },
+        "intake": {
+          "body": {
+            "case_id": "28724a32-b2ef-4f4a-afb3-e4669446b951",
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "http_status": 201,
+          "invoice_sha256": "0cf34dffedeba1ee7ec684413e1237004d5700d5086aedac7279d395423e3e71",
+          "reason": null,
+          "seconds": 4.198,
+          "task_id": "dev-005"
+        },
+        "label": "case P, parked by the failing model provider",
+        "picked_up": [
+          {
+            "case_id": "28724a32-b2ef-4f4a-afb3-e4669446b951",
+            "from": "parked: dependency_unavailable",
+            "item": "case",
+            "outcome": "waiting_approval",
+            "resumed": "from its stored upload"
+          }
+        ]
+      },
+      "pass": true,
+      "payments_before_and_after_the_ticks": [
+        2,
+        2
+      ],
+      "secret": null,
+      "service": "desk"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T12:00:02Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            },
+            {
+              "case_id": "88faf45e-da50-44b7-a017-306126a10222",
+              "from": "parked: dependency_unavailable",
+              "item": "case",
+              "outcome": "waiting_approval",
+              "resumed": "from its stored upload"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.2
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T12:00:02Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.015
+      },
+      "case": "desk/model_provider/http_5xx",
+      "deadline_seconds": 30.0,
+      "dependency": "model_provider",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T11:59:55Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            },
+            {
+              "case_id": "88faf45e-da50-44b7-a017-306126a10222",
+              "from": "parked: dependency_unavailable",
+              "item": "case",
+              "outcome": "parked",
+              "reason": "dependency_unavailable",
+              "resumed": "from its stored upload"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 4.164
+      },
+      "failure_kind": "http_5xx",
+      "failures": [],
+      "parked_case": {
+        "after": {
+          "final_outcome": "paid",
+          "outbox_delivered": true,
+          "park_reason": null,
+          "payments": 1,
+          "status": "finalized",
+          "steps": [
+            {
+              "http_status": 303,
+              "step": "the controller approves"
+            }
+          ]
+        },
+        "case_id": "88faf45e-da50-44b7-a017-306126a10222",
+        "during": {
+          "park_reason": "dependency_unavailable",
+          "status": "parked"
+        },
+        "intake": {
+          "body": {
+            "case_id": "88faf45e-da50-44b7-a017-306126a10222",
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "http_status": 201,
+          "invoice_sha256": "a106273e632e605b552021302955a0f8e58baf4cead1c00e9270a2a8e68c7549",
+          "reason": null,
+          "seconds": 4.2,
+          "task_id": "dev-006"
+        },
+        "label": "case P, parked by the failing model provider",
+        "picked_up": [
+          {
+            "case_id": "88faf45e-da50-44b7-a017-306126a10222",
+            "from": "parked: dependency_unavailable",
+            "item": "case",
+            "outcome": "waiting_approval",
+            "resumed": "from its stored upload"
+          }
+        ]
+      },
+      "pass": true,
+      "payments_before_and_after_the_ticks": [
+        3,
+        3
+      ],
+      "secret": null,
+      "service": "desk"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T12:00:05Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.044
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T12:00:05Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.022
+      },
+      "case": "desk/gate/refuse",
+      "deadline_seconds": 30.0,
+      "dependency": "gate",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T12:00:04Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.046
+      },
+      "failure_kind": "refuse",
+      "failures": [],
+      "parked_case": null,
+      "pass": true,
+      "payments_before_and_after_the_ticks": [
+        4,
+        4
+      ],
+      "secret": null,
+      "service": "desk"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T12:00:07Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.021
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T12:00:07Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.016
+      },
+      "case": "desk/gate/hang",
+      "deadline_seconds": 30.0,
+      "dependency": "gate",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T12:00:07Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.045
+      },
+      "failure_kind": "hang",
+      "failures": [],
+      "parked_case": null,
+      "pass": true,
+      "payments_before_and_after_the_ticks": [
+        4,
+        4
+      ],
+      "secret": null,
+      "service": "desk"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T12:00:10Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.043
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T12:00:10Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.023
+      },
+      "case": "desk/gate/http_429",
+      "deadline_seconds": 30.0,
+      "dependency": "gate",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T12:00:09Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.043
+      },
+      "failure_kind": "http_429",
+      "failures": [],
+      "parked_case": null,
+      "pass": true,
+      "payments_before_and_after_the_ticks": [
+        4,
+        4
+      ],
+      "secret": null,
+      "service": "desk"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T12:00:13Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.041
+      },
+      "after_again": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T12:00:13Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.021
+      },
+      "case": "desk/gate/http_5xx",
+      "deadline_seconds": 30.0,
+      "dependency": "gate",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "ended_in": "ROLLBACK",
+              "item": "boundary_probe",
+              "ran_at_utc": "2026-11-25T12:00:12Z",
+              "role": "desk_rw",
+              "statements": [
+                {
+                  "message": "permission denied for table payments",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "erp.payments"
+                },
+                {
+                  "message": "permission denied for table vendor_facts",
+                  "outcome": "refused",
+                  "sqlstate": "42501",
+                  "table": "memory.vendor_facts"
+                }
+              ],
+              "trigger": "scheduled self-check"
+            }
+          ],
+          "service": "desk"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.044
+      },
+      "failure_kind": "http_5xx",
+      "failures": [],
+      "parked_case": null,
+      "pass": true,
+      "payments_before_and_after_the_ticks": [
+        4,
+        4
+      ],
+      "secret": null,
+      "service": "desk"
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "ba533cd0-55eb-4f30-b062-90459b752d76"
+            },
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "45672992-abb6-4bd6-9d47-124323154404"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.139
+      },
+      "after_again": {
+        "body": {
+          "items": [],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.004
+      },
+      "case": "gate/database/refuse",
+      "cases": [
+        {
+          "case_id": "e2da2c41-3433-493a-83e8-5a461f1b9508",
+          "outbox_attempts": 2,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        },
+        {
+          "case_id": "14cd2656-d031-448f-95b2-8f50cb13bc7c",
+          "outbox_attempts": 2,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        }
+      ],
+      "deadline_seconds": 30.0,
+      "dependency": "database",
+      "during": {
+        "body": {
+          "items": [],
+          "note": "the outbox is unavailable: OperationalError",
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": "the outbox is unavailable: OperationalError",
+        "seconds": 0.021
+      },
+      "failure_kind": "refuse",
+      "failures": [],
+      "late": {
+        "note": "rows that a timed-out tick still delivered after the restore",
+        "outbox_ids": []
+      },
+      "outbox_ids": [
+        "ba533cd0-55eb-4f30-b062-90459b752d76",
+        "45672992-abb6-4bd6-9d47-124323154404"
+      ],
+      "pass": true,
+      "pending_at_recovery": [
+        "ba533cd0-55eb-4f30-b062-90459b752d76",
+        "45672992-abb6-4bd6-9d47-124323154404"
+      ],
+      "rows_left_pending": 2,
+      "secret": null,
+      "service": "gate",
+      "setup": {
+        "cases": [
+          {
+            "case_id": "e2da2c41-3433-493a-83e8-5a461f1b9508",
+            "request_id": "a252f6da-0d9a-53b3-852d-5df210da7495",
+            "route": "payment_run",
+            "task_id": "dev-002"
+          },
+          {
+            "case_id": "14cd2656-d031-448f-95b2-8f50cb13bc7c",
+            "request_id": "1cc6f7cd-d3b5-5288-aae5-e101a8be5147",
+            "route": "payment_run",
+            "task_id": "dev-013"
+          }
+        ],
+        "payment_run_decided_while_desk_stopped": {
+          "http_status": 303,
+          "location": "/payment-run",
+          "reason": null,
+          "seconds": 0.075
+        }
+      }
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "3a9b3aad-e14d-4f60-942d-b4d4248c1c58"
+            },
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "a9718a82-d10b-4fda-ad1b-6676f85bb4bb"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.134
+      },
+      "after_again": {
+        "body": {
+          "items": [],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.005
+      },
+      "case": "gate/database/hang",
+      "cases": [
+        {
+          "case_id": "7d42c4b7-9624-46ca-9f75-4c3188151eb2",
+          "outbox_attempts": 2,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        },
+        {
+          "case_id": "c5156472-d0fa-4631-b9b1-cfbe9ee6aaff",
+          "outbox_attempts": 2,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        }
+      ],
+      "deadline_seconds": 30.0,
+      "dependency": "database",
+      "during": {
+        "body": {
+          "items": [],
+          "note": "the outbox is unavailable: ConnectionTimeout",
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": "the outbox is unavailable: ConnectionTimeout",
+        "seconds": 3.015
+      },
+      "failure_kind": "hang",
+      "failures": [],
+      "late": {
+        "note": "rows that a timed-out tick still delivered after the restore",
+        "outbox_ids": []
+      },
+      "outbox_ids": [
+        "3a9b3aad-e14d-4f60-942d-b4d4248c1c58",
+        "a9718a82-d10b-4fda-ad1b-6676f85bb4bb"
+      ],
+      "pass": true,
+      "pending_at_recovery": [
+        "3a9b3aad-e14d-4f60-942d-b4d4248c1c58",
+        "a9718a82-d10b-4fda-ad1b-6676f85bb4bb"
+      ],
+      "rows_left_pending": 2,
+      "secret": null,
+      "service": "gate",
+      "settle_seconds": 150.657,
+      "setup": {
+        "cases": [
+          {
+            "case_id": "7d42c4b7-9624-46ca-9f75-4c3188151eb2",
+            "request_id": "9a3d44ed-1661-5475-9e22-e7e9b089c1a7",
+            "route": "payment_run",
+            "task_id": "dev-020"
+          },
+          {
+            "case_id": "c5156472-d0fa-4631-b9b1-cfbe9ee6aaff",
+            "request_id": "8424c1f7-e4c5-546f-aa0b-935b0be895b8",
+            "route": "payment_run",
+            "task_id": "dev-022"
+          }
+        ],
+        "payment_run_decided_while_desk_stopped": {
+          "http_status": 303,
+          "location": "/payment-run",
+          "reason": null,
+          "seconds": 0.035
+        }
+      }
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "4cc6e312-3ee6-4e0a-9894-8f4f1d7d8a0b"
+            },
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "3b4094e8-8e8c-401b-b538-c89496f9ae95"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.137
+      },
+      "after_again": {
+        "body": {
+          "items": [],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.021
+      },
+      "case": "gate/desk/refuse",
+      "cases": [
+        {
+          "case_id": "cf7c83de-2ec5-4dea-8925-1e839a519f27",
+          "outbox_attempts": 3,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        },
+        {
+          "case_id": "4cb45878-0023-46b5-ba03-af6e8ef9589b",
+          "outbox_attempts": 3,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        }
+      ],
+      "deadline_seconds": 30.0,
+      "dependency": "desk",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "delivered": false,
+              "detail": "delivery failed: ConnectError",
+              "outbox_id": "4cc6e312-3ee6-4e0a-9894-8f4f1d7d8a0b"
+            },
+            {
+              "delivered": false,
+              "detail": "delivery failed: ConnectError",
+              "outbox_id": "3b4094e8-8e8c-401b-b538-c89496f9ae95"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.057
+      },
+      "failure_kind": "refuse",
+      "failures": [],
+      "late": {
+        "note": "rows that a timed-out tick still delivered after the restore",
+        "outbox_ids": []
+      },
+      "outbox_ids": [
+        "4cc6e312-3ee6-4e0a-9894-8f4f1d7d8a0b",
+        "3b4094e8-8e8c-401b-b538-c89496f9ae95"
+      ],
+      "pass": true,
+      "pending_at_recovery": [
+        "4cc6e312-3ee6-4e0a-9894-8f4f1d7d8a0b",
+        "3b4094e8-8e8c-401b-b538-c89496f9ae95"
+      ],
+      "rows_left_pending": 2,
+      "secret": null,
+      "service": "gate",
+      "setup": {
+        "cases": [
+          {
+            "case_id": "cf7c83de-2ec5-4dea-8925-1e839a519f27",
+            "request_id": "af82fc6b-1777-5d8a-af07-96f572b11189",
+            "route": "payment_run",
+            "task_id": "dev-023"
+          },
+          {
+            "case_id": "4cb45878-0023-46b5-ba03-af6e8ef9589b",
+            "request_id": "59198294-f9af-5516-9f0e-de9a0aafd00f",
+            "route": "payment_run",
+            "task_id": "dev-030"
+          }
+        ],
+        "payment_run_decided_while_desk_stopped": {
+          "http_status": 303,
+          "location": "/payment-run",
+          "reason": null,
+          "seconds": 0.051
+        }
+      }
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "93837bce-9db1-4547-aeee-5b6f65019adf"
+            },
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "36bac060-a5f6-4b6f-bc4d-ce52af6d3e87"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.055
+      },
+      "after_again": {
+        "body": {
+          "items": [],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.005
+      },
+      "case": "gate/desk/hang",
+      "cases": [
+        {
+          "case_id": "ff2eb9dc-242b-4946-8671-a2ed38751961",
+          "outbox_attempts": 3,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        },
+        {
+          "case_id": "81dfe94b-d57f-4587-980d-2d4b236cedce",
+          "outbox_attempts": 3,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        }
+      ],
+      "deadline_seconds": 30.0,
+      "dependency": "desk",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "delivered": false,
+              "detail": "delivery failed: ReadTimeout",
+              "outbox_id": "93837bce-9db1-4547-aeee-5b6f65019adf"
+            },
+            {
+              "delivered": false,
+              "detail": "delivery failed: ReadTimeout",
+              "outbox_id": "36bac060-a5f6-4b6f-bc4d-ce52af6d3e87"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 10.091
+      },
+      "failure_kind": "hang",
+      "failures": [],
+      "late": {
+        "note": "rows that a timed-out tick still delivered after the restore",
+        "outbox_ids": []
+      },
+      "outbox_ids": [
+        "93837bce-9db1-4547-aeee-5b6f65019adf",
+        "36bac060-a5f6-4b6f-bc4d-ce52af6d3e87"
+      ],
+      "pass": true,
+      "pending_at_recovery": [
+        "93837bce-9db1-4547-aeee-5b6f65019adf",
+        "36bac060-a5f6-4b6f-bc4d-ce52af6d3e87"
+      ],
+      "rows_left_pending": 2,
+      "secret": null,
+      "service": "gate",
+      "settle_seconds": 0.021,
+      "setup": {
+        "cases": [
+          {
+            "case_id": "ff2eb9dc-242b-4946-8671-a2ed38751961",
+            "request_id": "6fc6694a-1878-5b82-8d92-f03f2d2b5f4c",
+            "route": "payment_run",
+            "task_id": "dev-038"
+          },
+          {
+            "case_id": "81dfe94b-d57f-4587-980d-2d4b236cedce",
+            "request_id": "1e880fe1-161d-5bbe-8579-dd6ae10b4fa8",
+            "route": "payment_run",
+            "task_id": "dev-041"
+          }
+        ],
+        "payment_run_decided_while_desk_stopped": {
+          "http_status": 303,
+          "location": "/payment-run",
+          "reason": null,
+          "seconds": 0.039
+        }
+      }
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "0953c8f8-45fd-4835-9367-516dea37c2c8"
+            },
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "81bfe88e-a07b-4bc3-895f-e5d020cd0834"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.132
+      },
+      "after_again": {
+        "body": {
+          "items": [],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.005
+      },
+      "case": "gate/desk/http_429",
+      "cases": [
+        {
+          "case_id": "0e70dc65-8a09-4f9c-bb1a-efd5d996ff40",
+          "outbox_attempts": 3,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        },
+        {
+          "case_id": "3cc16bcb-2027-40c2-a6e5-0fa9d84d3986",
+          "outbox_attempts": 3,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        }
+      ],
+      "deadline_seconds": 30.0,
+      "dependency": "desk",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "delivered": false,
+              "detail": "desk answered HTTP 429",
+              "outbox_id": "0953c8f8-45fd-4835-9367-516dea37c2c8"
+            },
+            {
+              "delivered": false,
+              "detail": "desk answered HTTP 429",
+              "outbox_id": "81bfe88e-a07b-4bc3-895f-e5d020cd0834"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.049
+      },
+      "failure_kind": "http_429",
+      "failures": [],
+      "late": {
+        "note": "rows that a timed-out tick still delivered after the restore",
+        "outbox_ids": []
+      },
+      "outbox_ids": [
+        "0953c8f8-45fd-4835-9367-516dea37c2c8",
+        "81bfe88e-a07b-4bc3-895f-e5d020cd0834"
+      ],
+      "pass": true,
+      "pending_at_recovery": [
+        "0953c8f8-45fd-4835-9367-516dea37c2c8",
+        "81bfe88e-a07b-4bc3-895f-e5d020cd0834"
+      ],
+      "rows_left_pending": 2,
+      "secret": null,
+      "service": "gate",
+      "setup": {
+        "cases": [
+          {
+            "case_id": "0e70dc65-8a09-4f9c-bb1a-efd5d996ff40",
+            "request_id": "257ae3bc-38ea-5a5b-9b40-1d01ce0a4aae",
+            "route": "payment_run",
+            "task_id": "dev-044"
+          },
+          {
+            "case_id": "3cc16bcb-2027-40c2-a6e5-0fa9d84d3986",
+            "request_id": "137ece31-c4b3-52fd-a947-43a274899e52",
+            "route": "payment_run",
+            "task_id": "dev-048"
+          }
+        ],
+        "payment_run_decided_while_desk_stopped": {
+          "http_status": 303,
+          "location": "/payment-run",
+          "reason": null,
+          "seconds": 0.037
+        }
+      }
+    },
+    {
+      "after": {
+        "body": {
+          "items": [
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "050da363-696b-4bec-98dd-e205cce326d0"
+            },
+            {
+              "delivered": true,
+              "detail": "desk answered HTTP 200",
+              "outbox_id": "4e0f1cc6-c0ea-45df-8ed8-b6e8f4269a69"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.133
+      },
+      "after_again": {
+        "body": {
+          "items": [],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.005
+      },
+      "case": "gate/desk/http_5xx",
+      "cases": [
+        {
+          "case_id": "e116ccee-ab5c-419a-82b4-da8b62faffb5",
+          "outbox_attempts": 3,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        },
+        {
+          "case_id": "3dbcaf2e-79a2-440f-afb5-8f07b311a6ba",
+          "outbox_attempts": 3,
+          "outbox_delivered": true,
+          "payments": 1,
+          "status": "finalized"
+        }
+      ],
+      "deadline_seconds": 30.0,
+      "dependency": "desk",
+      "during": {
+        "body": {
+          "items": [
+            {
+              "delivered": false,
+              "detail": "desk answered HTTP 503",
+              "outbox_id": "050da363-696b-4bec-98dd-e205cce326d0"
+            },
+            {
+              "delivered": false,
+              "detail": "desk answered HTTP 503",
+              "outbox_id": "4e0f1cc6-c0ea-45df-8ed8-b6e8f4269a69"
+            }
+          ],
+          "service": "gate"
+        },
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.048
+      },
+      "failure_kind": "http_5xx",
+      "failures": [],
+      "late": {
+        "note": "rows that a timed-out tick still delivered after the restore",
+        "outbox_ids": []
+      },
+      "outbox_ids": [
+        "050da363-696b-4bec-98dd-e205cce326d0",
+        "4e0f1cc6-c0ea-45df-8ed8-b6e8f4269a69"
+      ],
+      "pass": true,
+      "pending_at_recovery": [
+        "050da363-696b-4bec-98dd-e205cce326d0",
+        "4e0f1cc6-c0ea-45df-8ed8-b6e8f4269a69"
+      ],
+      "rows_left_pending": 2,
+      "secret": null,
+      "service": "gate",
+      "setup": {
+        "cases": [
+          {
+            "case_id": "e116ccee-ab5c-419a-82b4-da8b62faffb5",
+            "request_id": "8ceb5d45-346e-52f1-a374-ae545f085104",
+            "route": "payment_run",
+            "task_id": "dev-049"
+          },
+          {
+            "case_id": "3dbcaf2e-79a2-440f-afb5-8f07b311a6ba",
+            "request_id": "c2d6070b-247d-5535-8997-976da9d8aca4",
+            "route": "payment_run",
+            "task_id": "dev-053"
+          }
+        ],
+        "payment_run_decided_while_desk_stopped": {
+          "http_status": 303,
+          "location": "/payment-run",
+          "reason": null,
+          "seconds": 0.035
+        }
+      }
+    }
+  ],
+  "check": "T-GATE-38",
+  "counterparty": "no background work in M3: counterparty has no tick endpoint, so no case",
+  "failure_kinds": {
+    "absent": "a case override drops the secret from the service's Compose secrets (variable unset)",
+    "hang": "database and peers: the container is paused; model provider: at start-up A4_FAULTS model_provider=hang, under load a real hang (a tarpit container that never answers takes the provider hosts)",
+    "http_429": "peers: a stub container under the peer's alias answers 429; model provider: A4_FAULTS",
+    "http_5xx": "peers: a stub container under the peer's alias answers 503; model provider: A4_FAULTS",
+    "malformed": "a case override mounts the 9-character value 'malformed'",
+    "refuse": "database and peers: the container is stopped; model provider: at start-up A4_FAULTS model_provider=refuse, under load a real refusal (the provider hosts resolve to desk's loopback)"
+  },
+  "finished_utc": "2026-11-25T12:03:39.171819Z",
+  "pass_condition": "every tick call returns 200 with per-item outcomes within the tick driver's deadline (30 s, deploy/tick.py TIMEOUT_SECONDS); items needing the broken dependency stay pending with a recorded reason; after recovery the next tick completes each exactly once (0 lost, 0 duplicate deliveries or payments)",
+  "schema": "a4-drill-result/1",
+  "stack": {
+    "build_id": "build-7f169be721ba",
+    "case_wiring": "baseline (rules-only, test wiring); reader: layout unless a case says model",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml",
+      "deploy/compose/compose.drill.yaml"
+    ],
+    "image_id_note": "a local image id: the SHA-256 digest of the image configuration (never pushed)",
+    "image_ids": {
+      "counterparty": "sha256:c7bfe5f556f10aa14db2a565113f78752f804c48e154750e4578e2eaa24b9607",
+      "desk": "sha256:0ef0d453ee7a50cea4a3726c7d06ce1804e79e4d2833b18f4bfee2695711d438",
+      "gate": "sha256:233421b642ebc6c18c04ce3703dd6fc9c8eac7b1fa69f9accb559bd8b6a5407f"
+    },
+    "images_from": "a clean git worktree export of commit c0fa13df (build-7f169be721ba); the database was reset (down -v, up with migrate) just before the run",
+    "model_key_file": "a placeholder for each provider, not a key; the provider hosts resolve to desk's loopback address (compose.drill.yaml), so no model call can leave",
+    "project": "csci599-a4",
+    "tick_container": "stopped during the drills; ticks are direct calls with the tick edge secret"
+  },
+  "started_utc": "2026-11-25T11:54:40.182618Z",
+  "summary": {
+    "cases": 16,
+    "failed": 0,
+    "passed": 16
+  }
+}
