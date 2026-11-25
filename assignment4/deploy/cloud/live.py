@@ -40,8 +40,8 @@ Reads only, free, no password (the agent may run these):
 The Cloud SQL reads of T-GATE-35 run in the cloud (the coordinator runs them):
 
     uv run --no-sync python -m deploy.cloud.live grants --project PROJECT --plan
-        Prints the commands: stage deploy/db_report.py and db/catalog.py in the migrate image and
-        redeploy (a change of files and a deploy, missing today); one execution of the migration job
+        Prints the commands: one execution of the migration job (its image carries
+        deploy/db_report.py and db/catalog.py since the M3 redeploy)
         with `python -m deploy.db_report grants`; a one-off job of the desk identity that runs
         desk's boundary probe, run once and deleted. Runs nothing.
     uv run --no-sync python -m deploy.cloud.live grants --project PROJECT --out FILE \\
@@ -67,11 +67,12 @@ stored, never on the command line) and asks for a yes before it sends anything:
             --clerk-user CLERK --controller-user CONTROLLER [--task dev-013]
         T-GATE-33. Prompts: both passwords. Checks the 3 health endpoints, signs in, uploads one clean
         invoice, clicks the payment-run form for its one request and waits until the case is
-        finalized. 1 model call through desk's reader, about USD 0.002 at list price; 1 to 8 minutes.
+        finalized. With the agent wiring about 3 model calls (the reader, the planner and the clause
+        reader), under USD 0.01 at list price; 1 to 8 minutes.
         A paid invoice is a duplicate afterwards: use the next of dev-013, dev-048, dev-053, dev-061,
         dev-100 for another run. The payment row count then comes from the rows report:
             gcloud run jobs execute csci599-a4-migrate --args=python,-m,deploy.db_report,rows,--case,CASE \\
-                --wait --region=us-central1 --project=PROJECT      (needs the staged deploy/db_report.py)
+                --wait --region=us-central1 --project=PROJECT
             uv run --no-sync python -m deploy.cloud.live rows --project PROJECT --case CASE \\
                 --execution EXECUTION --out FILE
 
@@ -79,11 +80,11 @@ stored, never on the command line) and asks for a yes before it sends anything:
             [--segments 20] [--kills 5] [--max-kill-attempts 10] [--kill-after SECONDS] [--tick wait|call]
         T-DEP-03. Prompts: the clerk's password. 20 timed uploads, then up to 10 uploads abandoned by
         the client mid-segment until 5 cases are orphaned, then the wait for the next scheduler tick
-        (up to about 7 minutes). Up to 30 model calls, about USD 0.06 at list price; 10 to 20
+        (up to about 7 minutes). With the agent wiring up to about 90 model calls, about USD 0.20 at
+        list price; 10 to 20
         minutes. Uses development tasks other than the e2e invoices (--tasks to choose), never the
         same task twice on the deployed database. --tick call needs a token of csci599-a4-sched as
-        above. Known gap: desk's tick resumes no orphaned case in the deployed build, so the second
-        criterion is expected to fail until it does.
+        above. Desk's tick resumes orphaned cases since the M3 redeploy (ADR 0057, item 6).
 
 Results of edges, e2e and a9 leave rows on the deployed database (cases, trace events, one payment for
 e2e). Nothing here changes a cloud resource; only grants --plan names commands that do, for the
