@@ -1,7 +1,10 @@
 """One harness run over a task set, through the running services (check T-EVAL-01; ADR 0054, item 6).
 
     python -m evals.harness.run --set dev --desk URL --gate URL --run-id ID --out FILE \
-        [--database-url EVAL_RO_URL] [--limit N]
+        [--database-url EVAL_RO_URL] [--limit N] [--task ID ...] [--case-set a5]
+
+--case-set a5 runs the case set of the thin-slice gate A-5 (evals/harness/score.py names the rule);
+the result file names the case set it ran.
 
 The clerk's and the controller's user names and passwords come from A4_HARNESS_CLERK,
 A4_HARNESS_CLERK_PASSWORD, A4_HARNESS_CONTROLLER and A4_HARNESS_CONTROLLER_PASSWORD, and the tick
@@ -61,6 +64,7 @@ def run(
     scorer: Scorer | None = None,
     limit: int | None = None,
     only: list[str] | None = None,
+    case_set: str | None = None,
 ) -> dict[str, Any]:
     started = datetime.datetime.now(datetime.UTC)
     health = httpx.get(f"{desk_url.rstrip('/')}/health", timeout=30).json()
@@ -108,6 +112,7 @@ def run(
         "reader": health.get("reader"),
         "controller_rule": RULE,
         "label": "single run",
+        "case_set": case_set or ("named tasks" if only else "all"),
         "tasks": rows,
         "controller_decisions": decisions,
         "harness_database_writes": 0,
@@ -128,7 +133,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--database-url", help="a connection URL of the role eval_ro, for the snapshot export")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--task", action="append", help="run only this task id; repeatable")
+    parser.add_argument("--case-set", choices=("a5",), help="run a named case set (a5: the A-5 gate's cases)")
     arguments = parser.parse_args(argv)
+    only = arguments.task
+    case_set = None
+    if arguments.case_set == "a5":
+        from .score import a5_gate_task_ids
+
+        if only:
+            parser.error("--case-set and --task exclude each other")
+        only = a5_gate_task_ids(arguments.set)
+        case_set = f"a5 gate ({len(only)} cases: the generator's A-5 flag and every case of class C05)"
     scorer = None
     if arguments.database_url:
         from .score import oracle_scorer
@@ -142,7 +157,8 @@ def main(argv: list[str] | None = None) -> int:
         env=dict(os.environ),
         scorer=scorer,
         limit=arguments.limit,
-        only=arguments.task,
+        only=only,
+        case_set=case_set,
     )
     arguments.out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return 0
