@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0055-m3-implementation-choices-and-deployed-secrets.md",
+      "sha256": "dcb6411aa3c1081efb35133e7143d42215f41714020e7d2abc7e278f321500dd"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "2cfd2232d18c17d8b6c4ae640e2cb1584e703ac4"
+  },
+  "id": "20261125T052450201240Z-decision-eeae298bf6",
+  "kind": "decision",
+  "previous": [
+    "20261125T052416734708Z-prompt-7f40ea5476"
+  ],
+  "recorded_at_utc": "2026-11-25T05:24:50.201240Z",
+  "schema": "a4-ledger/1",
+  "seal": "a1ea8eba679cecd38788df40d7ac3bd03ea44937a68ffc3e06f9c407e749205d",
+  "summary": "ADR 0055: M3 implementation choices (checkpoint tables by library setup, server seal, Compose passwords, layout reader test wiring, baseline boundary and two rules, citations, interim ceiling) and the owner's decisions on deployed secrets and sign-in passwords"
+}
