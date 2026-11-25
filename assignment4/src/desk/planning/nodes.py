@@ -152,11 +152,23 @@ def _revised_after(state: CaseState, mismatch: MismatchRecord) -> bool:
     return any(plan.caused_by == mismatch.mismatch_id for plan in state.get("plans") or [])
 
 
+def requested_park(services: CaseServices, state: CaseState) -> ParkReason | None:
+    """A park that the planner asks for because the case cannot proceed (a dependency or the trace failed, the
+    evidence has a gap, a budget or the tool policy stopped it); planners without the question ask for none."""
+    ask = getattr(services.planner, "park_reason", None)
+    reason = ask(state) if callable(ask) else None
+    return reason if isinstance(reason, ParkReason) else None
+
+
 def make_replan(services: CaseServices) -> Any:
     def replan(state: CaseState) -> dict[str, Any]:
         use = _budget(state)
         mismatches = state.get("mismatches") or []
         mismatch = mismatches[-1] if mismatches else None
+        park = requested_park(services, state)
+        if park is not None:
+            case_event(services, state, "replan", CasePhase.CASE_PARKED, f"parked for a person: {park.value}")
+            return {"status": CaseStatus.PARKED, "park_reason": park}
         if use.revisions >= services.budget.max_revisions or use.steps >= services.budget.max_steps:
             case_event(
                 services, state, "replan", CasePhase.CASE_PARKED, "revision budget exhausted; parked for a person"
