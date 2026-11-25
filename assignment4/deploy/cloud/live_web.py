@@ -36,6 +36,7 @@ _RUN_COUNT = re.compile(r"Payment run \((\d+) pending\)")
 _ATTRIBUTE = re.compile(r'data-([a-z-]+)="([^"]*)"')
 _FOOTER = {
     "build_id": re.compile(r'<span id="build-id">([^<]*)</span>'),
+    "commit": re.compile(r'<span id="commit">([^<]*)</span>'),
     "revision": re.compile(r'<span id="revision">([^<]*)</span>'),
     "image_digest_prefix": re.compile(r'<span id="image-digest-prefix">([^<]*)</span>'),
 }

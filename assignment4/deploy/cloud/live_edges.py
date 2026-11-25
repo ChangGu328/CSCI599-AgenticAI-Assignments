@@ -12,9 +12,8 @@ queue, gate's inbox and payment run), every refused call, the rows again, then t
   read with getpass). The accepted call is GET / (the queue, the inbox: read only); the call without
   a credential is a POST to the edge's writing route (desk /intake, gate /payment-run) with no
   session; the wrong credential is a forged session cookie, and sign-in with a random wrong password
-  is recorded beside it. Both services answer a call without a session with a redirect to the
-  sign-in page (303), not 401 or 403: the result shows the status codes, and the strict criterion
-  fails on them until the application or a decision record settles what a refusal is there.
+  is recorded beside it. Both services answer a call without a session with 401 (ADR 0057, item 4);
+  the result shows the status codes, and only 401 and 403 count as refused.
 - Service edges: the credential is an identity token of the allowed account (gate on resume,
   csci599-a4-sched on both ticks) for the target's URL, from `gcloud auth print-identity-token
   --impersonate-service-account`, which needs roles/iam.serviceAccountTokenCreator on that account
@@ -351,10 +350,7 @@ def run_edges(
         sign_in=sessions,
         edges=edges,
         rows=rows,
-        note=(
-            "Browser edges answer a call without a session with 303 to the sign-in page; the criterion counts only "
-            "401 and 403 as refused. Passwords and tokens were held in memory only."
-        ),
+        note=("Only 401 and 403 count as refused (ADR 0057, item 4). Passwords and tokens were held in memory only."),
         reads=live.reads,
     )
 

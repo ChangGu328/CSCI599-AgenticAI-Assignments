@@ -147,7 +147,7 @@ def build_parser() -> argparse.ArgumentParser:
     fixtures.add_argument("--compose-desk", help="desk of the running Compose stack, for the control")
     fixtures.add_argument("--compose-gate", help="gate of the running Compose stack, for the control")
     fixtures.add_argument("--repeat", type=int, default=1)
-    e2e = sub.add_parser("e2e", help="T-GATE-33: one clean invoice end to end (owner; 1 model call)")
+    e2e = sub.add_parser("e2e", help="T-GATE-33: one clean invoice end to end (owner; about 3 model calls)")
     _common(e2e)
     e2e.add_argument("--clerk-user", required=True)
     e2e.add_argument("--controller-user", required=True)
@@ -158,7 +158,7 @@ def build_parser() -> argparse.ArgumentParser:
     rows.add_argument("--case", required=True)
     rows.add_argument("--execution", help="the execution of csci599-a4-migrate that printed the rows")
     rows.add_argument("--rows-file", type=Path)
-    a9 = sub.add_parser("a9", help="T-DEP-03: gate A-9 on the deployed skeleton (owner; up to 30 model calls)")
+    a9 = sub.add_parser("a9", help="T-DEP-03: gate A-9 on the deployed skeleton (owner; up to about 90 model calls)")
     _common(a9)
     a9.add_argument("--clerk-user", required=True)
     a9.add_argument("--tasks", help="comma-separated development task ids (default: dev tasks without the e2e ones)")
@@ -252,7 +252,7 @@ def main(
             scheduler_runs=args.scheduler_runs,
         )
     elif args.command == "e2e":
-        text = f"e2e uploads {args.task} (1 model call, about USD {live_cases.COST_PER_CASE_USD}) and pays it."
+        text = f"e2e uploads {args.task} (about 3 model calls, about USD {live_cases.COST_PER_CASE_USD}) and pays it."
         if not confirm(text, ask, args.yes):
             return 1
         record = live_cases.run_e2e(
@@ -270,7 +270,7 @@ def main(
         )
         calls = args.segments + args.max_kill_attempts
         text = (
-            f"a9 uploads up to {calls} development invoices (up to {calls} model calls, about USD "
+            f"a9 uploads up to {calls} development invoices (about {3 * calls} model calls, about USD "
             f"{round(calls * live_cases.COST_PER_CASE_USD, 3)}) and waits for a scheduler tick."
         )
         if not confirm(text, ask, args.yes):

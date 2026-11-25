@@ -12,8 +12,9 @@ one request that appeared on the payment-run page since the upload is ticked and
 submitted, and desk's queue is polled until the case is finalized. The page shows no payment row,
 so the count of payment rows for the case comes from the rows report (deploy/db_report.py rows, an
 execution of the migration job, judged by the `rows` subcommand); the e2e result names the command.
-The footer shows the build identifier (a content digest of the staged images, which the deploy
-summary ties to the commit), the revision and the image digest prefix, not the commit itself.
+The footer and the health endpoints show the build identifier (a content digest of the staged
+images), the commit the deploy read from Git (A4_BUILD_COMMIT; ADR 0057, item 5), the revision and
+the image digest prefix; each is compared with what the serving revision runs.
 
 a9. 20 timed segments: 20 tasks uploaded one by one, each intake request timed from the client;
 each must end (201) under desk's request timeout, which is read from the service and recorded. Then
@@ -77,7 +78,9 @@ TASKS_DIR = Path("evals/tasks/dev")
 E2E_TASKS = ("dev-013", "dev-048", "dev-053", "dev-061", "dev-100")
 DEFAULT_REFERENCE = Path("planning/evidence/m3-t-eval-01-baseline-compose-20261125.json")
 END_STATES = frozenset({"waiting_approval", "parked", "finalized", "waiting_vendor"})
-COST_PER_CASE_USD = 0.002
+# About 3 model calls per case with the agent wiring (reader, planner, clause reader): the A-7 pilot
+# measured USD 0.00184 per case; rounded up.
+COST_PER_CASE_USD = 0.003
 TICK_MINUTES = 5
 # A client limit below this would end the request before desk opens the case (the read alone takes longer).
 MIN_KILL_AFTER_SECONDS = 1.0
@@ -132,6 +135,17 @@ def upload(clerk: Browser, task: Mapping[str, Any], run_id: str, *, timeout: flo
     }
 
 
+BUILD_KEYS = ("build_id", "commit", "revision", "image_digest_prefix")
+
+
+def _env_value(env: Any, name: str) -> str | None:
+    """A plain variable of a container's env list (a commit id; never a secret reference)."""
+    for entry in items(env):
+        if isinstance(entry, Mapping) and entry.get("name") == name and isinstance(entry.get("value"), str):
+            return str(entry["value"])
+    return None
+
+
 def deployed_builds(live: Live) -> dict[str, dict[str, Any]]:
     """Per service: the serving revision, the digest it runs, the build tag of that digest and the timeout."""
     services, _ = live.json(services_listing(live.project))
@@ -147,16 +161,14 @@ def deployed_builds(live: Live) -> dict[str, dict[str, Any]]:
             "image_digest": digest,
             "image_digest_prefix": digest.removeprefix("sha256:")[:12] if digest else None,
             "build_id": build_tags[0] if len(build_tags) == 1 else None,
+            "commit": _env_value(dig(item, "spec", "template", "spec", "containers", 0, "env"), "A4_BUILD_COMMIT"),
             "timeout_seconds": dig(item, "spec", "template", "spec", "timeoutSeconds"),
         }
     return builds
 
 
 def shows_build(shown_values: Mapping[str, Any], expected: Mapping[str, Any]) -> bool:
-    return all(
-        shown_values.get(key) is not None and shown_values.get(key) == expected.get(key)
-        for key in ("build_id", "revision", "image_digest_prefix")
-    )
+    return all(shown_values.get(key) is not None and shown_values.get(key) == expected.get(key) for key in BUILD_KEYS)
 
 
 def health_of(live: Live, transport: Transport, builds: Mapping[str, Any]) -> dict[str, Any]:
@@ -173,18 +185,12 @@ def health_of(live: Live, transport: Transport, builds: Mapping[str, Any]) -> di
             headers = {"Authorization": f"Bearer {token}"} if token else {}
         answer = Browser(url, transport).get(names.HEALTH_PATH, headers=headers)
         body = answer.json() if answer.status == 200 else None
-        values = (
-            {key: body.get(key) for key in ("build_id", "revision", "image_digest_prefix")}
-            if isinstance(body, Mapping)
-            else {}
-        )
+        values = {key: body.get(key) for key in BUILD_KEYS} if isinstance(body, Mapping) else {}
         found[service] = {
             "http_status": answer.status,
             "status": body.get("status") if isinstance(body, Mapping) else None,
             **values,
-            "expected": {
-                key: builds.get(service, {}).get(key) for key in ("build_id", "revision", "image_digest_prefix")
-            },
+            "expected": {key: builds.get(service, {}).get(key) for key in BUILD_KEYS},
         }
         found[service]["shows_build"] = shows_build(values, builds.get(service, {}))
     return found
@@ -283,8 +289,8 @@ def run_e2e(
             "the clerk page and the controller page show the build identifier of the revision that serves them",
             all(page.get("shows_build") for page in pages.values()) if len(pages) == 2 else None,
             pages,
-            "the footer shows the build id, the revision and the image digest prefix; the build id is a content "
-            "digest of the staged images, not the commit",
+            "the footer shows the build id, the commit, the revision and the image digest prefix, each compared with "
+            "the serving revision",
         ),
         Criterion(
             "health_shows_build",
@@ -543,9 +549,6 @@ def run_a9(
             "cases": len(timed) + len(killed),
             "list_price_usd": round((len(timed) + len(killed)) * COST_PER_CASE_USD, 4),
         },
-        note=(
-            "desk's tick runs the boundary probe only and resumes no case in the deployed build; until it does, the "
-            "second criterion cannot pass"
-        ),
+        note="desk's tick resumes a case orphaned mid-segment from its last checkpoint (ADR 0057, item 6)",
         reads=live.reads,
     )

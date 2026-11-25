@@ -40,6 +40,7 @@ CONTROLLER = ("controller.owner", "Sentinel-Controller-Password-4712")
 COMPOSE = {"desk": "http://127.0.0.1:8080", "gate": "http://127.0.0.1:8081"}
 DIGESTS = {image: "sha256:" + (f"{index:x}" * 64)[:64] for index, image in enumerate(names.IMAGES, start=10)}
 BUILD = "build-0123456789ab"
+COMMIT = "0123456789abcdef0123456789abcdef01234567"
 
 
 def url_of(image: str) -> str:
@@ -121,7 +122,7 @@ class FakeServices:
     def _footer(self, service: str) -> str:
         image = names.IMAGE_OF_SERVICE[service]
         return (
-            f'<footer>Build <span id="build-id">{BUILD}</span>, '
+            f'<footer>Build <span id="build-id">{BUILD}</span>, commit <span id="commit">{COMMIT}</span>, '
             f'revision <span id="revision">{service}-00002-abc</span>, '
             f'image <span id="image-digest-prefix">{DIGESTS[image][7:19]}</span></footer>'
         )
@@ -160,6 +161,7 @@ class FakeServices:
                 {
                     "status": "ok",
                     "build_id": BUILD,
+                    "commit": COMMIT,
                     "revision": f"{service}-00002-abc",
                     "image_digest_prefix": DIGESTS[image][7:19],
                 },
@@ -323,6 +325,11 @@ class FakeRunner:
         return self.answer(argv)
 
 
+def image_reference(service: str) -> str:
+    image = names.IMAGE_OF_SERVICE[service]
+    return f"x/{image}@{DIGESTS[image]}"
+
+
 def services_listing() -> list[dict[str, Any]]:
     return [
         {
@@ -332,7 +339,10 @@ def services_listing() -> list[dict[str, Any]]:
                     "spec": {
                         "timeoutSeconds": 300,
                         "containers": [
-                            {"image": f"x/{names.IMAGE_OF_SERVICE[service]}@{DIGESTS[names.IMAGE_OF_SERVICE[service]]}"}
+                            {
+                                "image": image_reference(service),
+                                "env": [{"name": "A4_BUILD_COMMIT", "value": COMMIT}],
+                            }
                         ],
                     }
                 }
@@ -393,10 +403,10 @@ class WebTests(unittest.TestCase):
         )
         self.assertEqual(
             live_web.footer(
-                '<span id="build-id">b-1</span> <span id="revision">r-1</span> '
+                '<span id="build-id">b-1</span> <span id="commit">c-1</span> <span id="revision">r-1</span> '
                 '<span id="image-digest-prefix">abc</span>'
             ),
-            {"build_id": "b-1", "revision": "r-1", "image_digest_prefix": "abc"},
+            {"build_id": "b-1", "commit": "c-1", "revision": "r-1", "image_digest_prefix": "abc"},
         )
 
     def test_a_password_is_read_without_echo_and_never_empty(self) -> None:
