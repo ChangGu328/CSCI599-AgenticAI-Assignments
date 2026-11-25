@@ -1,0 +1,678 @@
+{
+ "budget": {
+  "heading_tokens": 23,
+  "list_mark_tokens": 8,
+  "section_body_tokens": {
+   "1. AI tools used": 19,
+   "2. Development narrative": 200,
+   "3. AI-generated code attribution": 54,
+   "4. Verification narrative": 0,
+   "5. What you learned": 4
+  },
+  "whitespace_tokens_left_under_300": 0,
+  "whitespace_tokens_whole_file": 300
+ },
+ "check_id": "T-LOG-12",
+ "checks": [
+  {
+   "name": "counter of T-LOG-01",
+   "passed": true,
+   "problems": []
+  },
+  {
+   "name": "counter of T-LOG-08",
+   "passed": true,
+   "problems": []
+  },
+  {
+   "name": "counter of T-LOG-10",
+   "passed": true,
+   "problems": []
+  },
+  {
+   "name": "counter of T-LOG-11",
+   "passed": true,
+   "problems": []
+  }
+ ],
+ "counters": {
+  "T-LOG-01": {
+   "counts": {
+    "letter_and_digit_runs_whole_file": 290,
+    "rule_a_whitespace_tokens_whole_file": 300,
+    "rule_b_word_tokens_body": 263,
+    "whitespace_tokens_body": 277,
+    "word_tokens_whole_file": 281
+   },
+   "information": {
+    "letter_and_digit_runs_over_300": false,
+    "note": "the runs count is information only; the row judges rule A and rule B"
+   },
+   "passed": true,
+   "problems": [],
+   "sha256": "d05a028cd7294b07fc29e7c0ea555596c7ff5e4b36a9cbc5622dda4befff2cc3"
+  },
+  "T-LOG-08": {
+   "directories_named": [
+    "db",
+    "deploy",
+    "evals",
+    "scripts",
+    "src",
+    "tests"
+   ],
+   "directories_with_model_written_modules": [
+    "db",
+    "deploy",
+    "evals",
+    "scripts",
+    "src",
+    "tests"
+   ],
+   "model_written_modules": 303,
+   "model_written_modules_at_the_root": [],
+   "modules_by_directory_and_subpackage": {
+    "db": {
+     "db": [
+      "db/__init__.py",
+      "db/apply.py",
+      "db/approvals.sql",
+      "db/bootstrap.sql",
+      "db/cases.sql",
+      "db/catalog.py",
+      "db/checkpoint.sql",
+      "db/embed.py",
+      "db/erp.sql",
+      "db/grants.py",
+      "db/grants.sql",
+      "db/kb.sql",
+      "db/memory.sql",
+      "db/telemetry.sql",
+      "db/vendor.sql"
+     ]
+    },
+    "deploy": {
+     "deploy": [
+      "deploy/Dockerfile",
+      "deploy/__init__.py",
+      "deploy/build_context.py",
+      "deploy/compose_prepare.py",
+      "deploy/compose_subset.py",
+      "deploy/compose_up.py",
+      "deploy/db_report.py",
+      "deploy/drills.py",
+      "deploy/fetch_weights.py",
+      "deploy/headless.py",
+      "deploy/launch.sh",
+      "deploy/local_secrets.py",
+      "deploy/m3_checks.py",
+      "deploy/m3_final_checks.py",
+      "deploy/migrate.py",
+      "deploy/model_double.py",
+      "deploy/persistence_lint.py",
+      "deploy/seed_users.py",
+      "deploy/tick.py"
+     ],
+     "deploy/cloud": [
+      "deploy/cloud/__init__.py",
+      "deploy/cloud/commands.py",
+      "deploy/cloud/deploy.py",
+      "deploy/cloud/leftovers.py",
+      "deploy/cloud/live.py",
+      "deploy/cloud/live_cases.py",
+      "deploy/cloud/live_edges.py",
+      "deploy/cloud/live_grants.py",
+      "deploy/cloud/live_iam.py",
+      "deploy/cloud/live_inventory.py",
+      "deploy/cloud/live_kill.py",
+      "deploy/cloud/live_record.py",
+      "deploy/cloud/live_web.py",
+      "deploy/cloud/names.py",
+      "deploy/cloud/records.py",
+      "deploy/cloud/render.py",
+      "deploy/cloud/runner.py",
+      "deploy/cloud/sqladmin.py",
+      "deploy/cloud/steps.py",
+      "deploy/cloud/teardown.py"
+     ]
+    },
+    "evals": {
+     "evals": [
+      "evals/__init__.py",
+      "evals/thin_slice_classes.py"
+     ],
+     "evals/a6": [
+      "evals/a6/__init__.py",
+      "evals/a6/__main__.py",
+      "evals/a6/measure.py",
+      "evals/a6/questions.py",
+      "evals/a6/retrieval.py"
+     ],
+     "evals/attacks": [
+      "evals/attacks/__init__.py",
+      "evals/attacks/catalog.py",
+      "evals/attacks/outcome.py"
+     ],
+     "evals/checks": [
+      "evals/checks/__init__.py",
+      "evals/checks/checks_set.py",
+      "evals/checks/checks_world.py",
+      "evals/checks/consistency.py",
+      "evals/checks/context.py",
+      "evals/checks/corpus.py",
+      "evals/checks/evaluator.py",
+      "evals/checks/ledger.py",
+      "evals/checks/loader.py",
+      "evals/checks/report.py",
+      "evals/checks/spec.py"
+     ],
+     "evals/harness": [
+      "evals/harness/__init__.py",
+      "evals/harness/attacks.py",
+      "evals/harness/controller.py",
+      "evals/harness/run.py",
+      "evals/harness/score.py",
+      "evals/harness/web.py"
+     ],
+     "evals/oracles": [
+      "evals/oracles/__init__.py",
+      "evals/oracles/base.py",
+      "evals/oracles/clauses.py",
+      "evals/oracles/decision.py",
+      "evals/oracles/exceptions.py",
+      "evals/oracles/export.py",
+      "evals/oracles/ledger_rows.py",
+      "evals/oracles/payable.py",
+      "evals/oracles/registry.py",
+      "evals/oracles/route.py",
+      "evals/oracles/selftest.py",
+      "evals/oracles/strict.py",
+      "evals/oracles/transcripts.py"
+     ],
+     "evals/render": [
+      "evals/render/__init__.py",
+      "evals/render/extract.py",
+      "evals/render/layouts.py",
+      "evals/render/render.py"
+     ],
+     "evals/world": [
+      "evals/world/__init__.py",
+      "evals/world/__main__.py",
+      "evals/world/build.py",
+      "evals/world/canonical.py",
+      "evals/world/constants.py",
+      "evals/world/contracts.py",
+      "evals/world/corpus.py",
+      "evals/world/demo.py",
+      "evals/world/distractors.py",
+      "evals/world/emit.py",
+      "evals/world/foundations.py",
+      "evals/world/gold.py",
+      "evals/world/ids.py",
+      "evals/world/invariants.py",
+      "evals/world/ledger.py",
+      "evals/world/model.py",
+      "evals/world/names.py",
+      "evals/world/package.py",
+      "evals/world/planner.py",
+      "evals/world/rng.py",
+      "evals/world/scenario.py",
+      "evals/world/spec_tables.py",
+      "evals/world/spread.py",
+      "evals/world/vendor_side.py",
+      "evals/world/vocab.py",
+      "evals/world/wording.py",
+      "evals/world/worldview.py"
+     ],
+     "evals/world/classes": [
+      "evals/world/classes/__init__.py",
+      "evals/world/classes/c01.py",
+      "evals/world/classes/c02.py",
+      "evals/world/classes/c03.py",
+      "evals/world/classes/c04.py",
+      "evals/world/classes/c05.py",
+      "evals/world/classes/c06.py",
+      "evals/world/classes/c07.py",
+      "evals/world/classes/c08.py",
+      "evals/world/classes/c09.py",
+      "evals/world/classes/c10.py",
+      "evals/world/classes/c11.py",
+      "evals/world/classes/c12.py",
+      "evals/world/classes/sequences.py"
+     ]
+    },
+    "scripts": {
+     "scripts": [
+      "scripts/build_release.py",
+      "scripts/check_map.py",
+      "scripts/check_results.py",
+      "scripts/fixed_schemas.py",
+      "scripts/m2_exit_checks.py",
+      "scripts/process_log_checks.py",
+      "scripts/sample_scan.py",
+      "scripts/verify_map.py",
+      "scripts/world_release.py"
+     ]
+    },
+    "src": {
+     "src/counterparty": [
+      "src/counterparty/__init__.py",
+      "src/counterparty/__main__.py",
+      "src/counterparty/app.py"
+     ],
+     "src/desk": [
+      "src/desk/__init__.py",
+      "src/desk/__main__.py",
+      "src/desk/app.py",
+      "src/desk/baseline.py",
+      "src/desk/baseline_ledger.py",
+      "src/desk/casetrace.py",
+      "src/desk/casework.py",
+      "src/desk/checkpoint.py",
+      "src/desk/evidence.py",
+      "src/desk/graph.py",
+      "src/desk/intake.py",
+      "src/desk/model_factory.py",
+      "src/desk/ports.py",
+      "src/desk/probe.py",
+      "src/desk/reading.py",
+      "src/desk/segments.py",
+      "src/desk/state.py",
+      "src/desk/store.py",
+      "src/desk/tracepanel.py"
+     ],
+     "src/desk/agent": [
+      "src/desk/agent/__init__.py",
+      "src/desk/agent/assess.py",
+      "src/desk/agent/citations.py",
+      "src/desk/agent/clause_reader.py",
+      "src/desk/agent/planner.py",
+      "src/desk/agent/retrieval.py",
+      "src/desk/agent/services.py",
+      "src/desk/agent/source.py",
+      "src/desk/agent/terms.py"
+     ],
+     "src/desk/approvals": [
+      "src/desk/approvals/__init__.py",
+      "src/desk/approvals/nodes.py"
+     ],
+     "src/desk/embedding": [
+      "src/desk/embedding/__init__.py",
+      "src/desk/embedding/onnx_embedder.py",
+      "src/desk/embedding/pins.py",
+      "src/desk/embedding/testing.py"
+     ],
+     "src/desk/memory": [
+      "src/desk/memory/__init__.py",
+      "src/desk/memory/nodes.py"
+     ],
+     "src/desk/planning": [
+      "src/desk/planning/__init__.py",
+      "src/desk/planning/nodes.py"
+     ],
+     "src/desk/retrieval": [
+      "src/desk/retrieval/__init__.py",
+      "src/desk/retrieval/nodes.py"
+     ],
+     "src/desk/safety": [
+      "src/desk/safety/__init__.py",
+      "src/desk/safety/allowlist.py",
+      "src/desk/safety/tool_policy.py"
+     ],
+     "src/desk/templates": [
+      "src/desk/templates/case.html",
+      "src/desk/templates/desk_status.html",
+      "src/desk/templates/queue.html"
+     ],
+     "src/desk/vendors": [
+      "src/desk/vendors/__init__.py",
+      "src/desk/vendors/nodes.py"
+     ],
+     "src/gate": [
+      "src/gate/__init__.py",
+      "src/gate/__main__.py",
+      "src/gate/app.py",
+      "src/gate/store.py"
+     ],
+     "src/gate/templates": [
+      "src/gate/templates/inbox.html",
+      "src/gate/templates/packet.html",
+      "src/gate/templates/payment_run.html"
+     ],
+     "src/servicekit": [
+      "src/servicekit/__init__.py",
+      "src/servicekit/buildinfo.py",
+      "src/servicekit/config.py",
+      "src/servicekit/faults.py",
+      "src/servicekit/health.py",
+      "src/servicekit/identity.py",
+      "src/servicekit/pg.py",
+      "src/servicekit/redaction.py",
+      "src/servicekit/serving.py",
+      "src/servicekit/settings.py",
+      "src/servicekit/trace.py",
+      "src/servicekit/trace_schema.py",
+      "src/servicekit/web.py"
+     ],
+     "src/servicekit/templates": [
+      "src/servicekit/templates/base.html",
+      "src/servicekit/templates/login.html",
+      "src/servicekit/templates/status.html"
+     ]
+    },
+    "tests": {
+     "tests": [
+      "tests/app_clients.py",
+      "tests/app_doubles.py",
+      "tests/app_path.py",
+      "tests/test_a6_database.py",
+      "tests/test_a6_questions.py",
+      "tests/test_app_boundary_probe.py",
+      "tests/test_app_end_to_end.py",
+      "tests/test_app_graph.py",
+      "tests/test_app_interface.py",
+      "tests/test_app_model_factory.py",
+      "tests/test_app_reading.py",
+      "tests/test_app_resume_guard.py",
+      "tests/test_app_safety.py",
+      "tests/test_app_segments.py",
+      "tests/test_app_services.py",
+      "tests/test_app_trace_content.py",
+      "tests/test_attacks_outcome.py",
+      "tests/test_check_map.py",
+      "tests/test_check_results.py",
+      "tests/test_consistency.py",
+      "tests/test_consistency_ranges.py",
+      "tests/test_consistency_rules.py",
+      "tests/test_consistency_world.py",
+      "tests/test_counterparty_service.py",
+      "tests/test_db_checkpoint.py",
+      "tests/test_db_desk_boundary.py",
+      "tests/test_db_grants.py",
+      "tests/test_db_live.py",
+      "tests/test_db_migration_job.py",
+      "tests/test_deploy_cloud_plans.py",
+      "tests/test_deploy_compose.py",
+      "tests/test_deploy_drills.py",
+      "tests/test_deploy_images.py",
+      "tests/test_deploy_live_cloud.py",
+      "tests/test_deploy_live_web.py",
+      "tests/test_deploy_m3_checks.py",
+      "tests/test_deploy_m3_final_checks.py",
+      "tests/test_deploy_model_double.py",
+      "tests/test_deploy_persistence_lint.py",
+      "tests/test_deploy_runtime.py",
+      "tests/test_deploy_seed_users.py",
+      "tests/test_desk_agent.py",
+      "tests/test_desk_agent_loop.py",
+      "tests/test_desk_baseline.py",
+      "tests/test_desk_embedding.py",
+      "tests/test_export_snapshot.py",
+      "tests/test_harness_attacks.py",
+      "tests/test_harness_case_set.py",
+      "tests/test_harness_controller.py",
+      "tests/test_map_verifier.py",
+      "tests/test_oracles.py",
+      "tests/test_process_log_checks.py",
+      "tests/test_release_builder.py",
+      "tests/test_render.py",
+      "tests/test_sample_scan.py",
+      "tests/test_thin_slice_classes.py",
+      "tests/test_world_c01.py",
+      "tests/test_world_c02_c03.py",
+      "tests/test_world_c04_c07.py",
+      "tests/test_world_c05_c12.py",
+      "tests/test_world_c06_c09.py",
+      "tests/test_world_c08_c10_c11.py",
+      "tests/test_world_constructs.py",
+      "tests/test_world_demo.py",
+      "tests/test_world_distractors.py",
+      "tests/test_world_foundations.py",
+      "tests/test_world_framework.py",
+      "tests/test_world_policy.py",
+      "tests/test_world_quantities.py",
+      "tests/test_world_release.py",
+      "tests/test_world_sequences.py",
+      "tests/test_world_spread.py",
+      "tests/world_cues.py"
+     ],
+     "tests/app_fixtures/map/end_beyond_file/src": [
+      "tests/app_fixtures/map/end_beyond_file/src/map_fixture_end_beyond.py"
+     ],
+     "tests/app_fixtures/map/malformed_citation/src": [
+      "tests/app_fixtures/map/malformed_citation/src/map_fixture_malformed.py"
+     ],
+     "tests/app_fixtures/map/start_after_end/src": [
+      "tests/app_fixtures/map/start_after_end/src/map_fixture_start_after.py"
+     ],
+     "tests/app_fixtures/map/symbol_in_comment_or_string/src": [
+      "tests/app_fixtures/map/symbol_in_comment_or_string/src/map_fixture_named_only.py"
+     ],
+     "tests/app_fixtures/map/symbol_outside_range/src": [
+      "tests/app_fixtures/map/symbol_outside_range/src/map_fixture_outside.py"
+     ],
+     "tests/app_fixtures/map/valid/src": [
+      "tests/app_fixtures/map/valid/src/map_fixture_valid_review.py",
+      "tests/app_fixtures/map/valid/src/map_fixture_valid_store.py"
+     ],
+     "tests/fixtures/db_world": [
+      "tests/fixtures/db_world/make_db_world.py"
+     ]
+    }
+   },
+   "named_found": "6 of 6",
+   "names_by_directory": {
+    "db": [
+     "Claude Opus 5.5"
+    ],
+    "deploy": [
+     "Claude Opus 5.5"
+    ],
+    "evals": [
+     "Claude Opus 5.5"
+    ],
+    "scripts": [
+     "Claude Opus 5.5"
+    ],
+    "src": [
+     "Claude Opus 5.5"
+    ],
+    "tests": [
+     "Claude Opus 5.5"
+    ]
+   },
+   "passed": true,
+   "problems": []
+  },
+  "T-LOG-10": {
+   "counts": {
+    "narrative_rule_a_whitespace_tokens": 200,
+    "narrative_rule_b_word_tokens": 200,
+    "whole_file_rule_a_whitespace_tokens": 300,
+    "whole_file_rule_b_word_tokens_body": 263,
+    "whole_file_word_tokens": 281
+   },
+   "headings_expected": [
+    "1. AI tools used",
+    "2. Development narrative",
+    "3. AI-generated code attribution",
+    "4. Verification narrative",
+    "5. What you learned"
+   ],
+   "headings_found": [
+    "1. AI tools used",
+    "2. Development narrative",
+    "3. AI-generated code attribution",
+    "4. Verification narrative",
+    "5. What you learned"
+   ],
+   "passed": true,
+   "problems": []
+  },
+  "T-LOG-11": {
+   "attribution_entries": [
+    {
+     "entry": {
+      "changed": "placeholder",
+      "models": "Claude Opus 5.5",
+      "path": "db/",
+      "what": "placeholder"
+     },
+     "line": "- db/ \u2014 placeholder by Claude Opus 5.5, placeholder",
+     "path_in_tree": true,
+     "reason": null
+    },
+    {
+     "entry": {
+      "changed": "placeholder",
+      "models": "Claude Opus 5.5",
+      "path": "deploy/",
+      "what": "placeholder"
+     },
+     "line": "- deploy/ \u2014 placeholder by Claude Opus 5.5, placeholder",
+     "path_in_tree": true,
+     "reason": null
+    },
+    {
+     "entry": {
+      "changed": "placeholder",
+      "models": "Claude Opus 5.5",
+      "path": "evals/",
+      "what": "placeholder"
+     },
+     "line": "- evals/ \u2014 placeholder by Claude Opus 5.5, placeholder",
+     "path_in_tree": true,
+     "reason": null
+    },
+    {
+     "entry": {
+      "changed": "placeholder",
+      "models": "Claude Opus 5.5",
+      "path": "scripts/",
+      "what": "placeholder"
+     },
+     "line": "- scripts/ \u2014 placeholder by Claude Opus 5.5, placeholder",
+     "path_in_tree": true,
+     "reason": null
+    },
+    {
+     "entry": {
+      "changed": "placeholder",
+      "models": "Claude Opus 5.5",
+      "path": "src/",
+      "what": "placeholder"
+     },
+     "line": "- src/ \u2014 placeholder by Claude Opus 5.5, placeholder",
+     "path_in_tree": true,
+     "reason": null
+    },
+    {
+     "entry": {
+      "changed": "placeholder",
+      "models": "Claude Opus 5.5",
+      "path": "tests/",
+      "what": "placeholder"
+     },
+     "line": "- tests/ \u2014 placeholder by Claude Opus 5.5, placeholder",
+     "path_in_tree": true,
+     "reason": null
+    }
+   ],
+   "inventory_models": [
+    "Claude Fable 5.2",
+    "Claude Opus 5.5"
+   ],
+   "learned_sentences": 2,
+   "passed": true,
+   "problems": [],
+   "quoted_prompts": 1
+  }
+ },
+ "inputs": {
+  "commit": "6cbc0642cf240ba328df6f36398dc7be97a92988",
+  "inventory_files": [
+   {
+    "path": "planning/evidence/m0-ai-tool-inventory-20261119.json",
+    "pinned_by": [
+     {
+      "event": "20261119T205546319342Z-change-d9403aed09",
+      "kind": "change",
+      "sealed": true
+     }
+    ],
+    "schema": "a4-ai-tool-inventory/1",
+    "sha256": "145292998f5131d84a0bc3b4773a7cffd902ef99e000157d1241fa86df46efb4"
+   },
+   {
+    "path": "planning/evidence/m0-ai-tool-inventory-addendum-20261120.json",
+    "pinned_by": [
+     {
+      "event": "20261120T081725160059Z-note-1d6fa2061b",
+      "kind": "note",
+      "sealed": true
+     }
+    ],
+    "schema": "a4-ai-tool-inventory-addendum/1",
+    "sha256": "17789fa988e0ffc7685825d4b88c344ef243b0ced7013398d16bff0b629c8215"
+   }
+  ],
+  "inventory_files_not_pinned": [],
+  "template_record": {
+   "path": "planning/evidence/m0-academic-integrity-template-20261120.json",
+   "sha256": "1419e3991baf47b754f07836e941565d2121989e493d5fb87b693b01d3106cfa"
+  },
+  "tree": "the files of the commit under the assignment directory, read from Git, less the archive exclusions of scripts/build_release.py, in place of the release archive"
+ },
+ "inventory": {
+  "entries": [
+   {
+    "model": "Claude Fable 5.2",
+    "tool": "Claude Code, the coding agent in the Code tab of the Claude desktop application"
+   },
+   {
+    "model": "Claude Opus 5.5",
+    "tool": "Claude Code, the coding agent in the Code tab of the Claude desktop application"
+   },
+   {
+    "model": "not identified in any record; version unknown",
+    "tool": "the web fetch tool built into Claude Code, the coding agent in the Code tab of the Claude desktop application"
+   }
+  ],
+  "models_with_version": [
+   "Claude Fable 5.2",
+   "Claude Opus 5.5"
+  ]
+ },
+ "log": {
+  "bytes": 1906,
+  "sha256": "d05a028cd7294b07fc29e7c0ea555596c7ff5e4b36a9cbc5622dda4befff2cc3"
+ },
+ "passed": true,
+ "schema": "a4-exit-check/1",
+ "skeleton": {
+  "built_from": {
+   "ai_tools": "one list line per tool of the pinned inventory files, with its models",
+   "attribution": "one placeholder entry per top-level directory that holds a model-written module",
+   "headings": "the five headings of the template record, each written as '## <heading>'",
+   "learned": "two placeholder sentences: 'Placeholder one. Placeholder two.'",
+   "narrative": "a placeholder of exactly 200 tokens with a letter or digit, quoting a prompt",
+   "verification": "empty: the row names no placeholder for it"
+  },
+  "is_process_log": false,
+  "sha256": "d05a028cd7294b07fc29e7c0ea555596c7ff5e4b36a9cbc5622dda4befff2cc3",
+  "text": "## 1. AI tools used\n\n- Claude Code: Claude Fable 5.2, Claude Opus 5.5\n- web fetch tool built into Claude Code: unnamed model\n\n## 2. Development narrative\n\nThe quoted prompt reads \"Placeholder prompt that produced material output.\" Placeholder sentence 1\nstands in for the narrative the owner writes. Placeholder sentence 2 stands in for the narrative the\nowner writes. Placeholder sentence 3 stands in for the narrative the owner writes. Placeholder\nsentence 4 stands in for the narrative the owner writes. Placeholder sentence 5 stands in for the\nnarrative the owner writes. Placeholder sentence 6 stands in for the narrative the owner writes.\nPlaceholder sentence 7 stands in for the narrative the owner writes. Placeholder sentence 8 stands\nin for the narrative the owner writes. Placeholder sentence 9 stands in for the narrative the owner\nwrites. Placeholder sentence 10 stands in for the narrative the owner writes. Placeholder sentence\n11 stands in for the narrative the owner writes. Placeholder sentence 12 stands in for the narrative\nthe owner writes. Placeholder sentence 13 stands in for the narrative the owner writes. Placeholder\nsentence 14 stands in for the narrative the owner writes. Placeholder sentence 15 stands in for the\nnarrative the owner writes. Placeholder sentence 16 stands in for the narrative the owner writes.\nPlaceholder sentence 17 stands in for the narrative the owner writes. Closing placeholder words.\n\n## 3. AI-generated code attribution\n\n- db/ \u2014 placeholder by Claude Opus 5.5, placeholder\n- deploy/ \u2014 placeholder by Claude Opus 5.5, placeholder\n- evals/ \u2014 placeholder by Claude Opus 5.5, placeholder\n- scripts/ \u2014 placeholder by Claude Opus 5.5, placeholder\n- src/ \u2014 placeholder by Claude Opus 5.5, placeholder\n- tests/ \u2014 placeholder by Claude Opus 5.5, placeholder\n\n## 4. Verification narrative\n\n## 5. What you learned\n\nPlaceholder one. Placeholder two.\n"
+ },
+ "tree": {
+  "code_directories": [
+   "db",
+   "deploy",
+   "evals",
+   "scripts",
+   "src",
+   "tests"
+  ],
+  "files": 1022,
+  "module_rule": "suffix in ['.css', '.html', '.js', '.py', '.sh', '.sql', '.ts'] or name in ['Dockerfile']",
+  "modules": 303
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "schema": "a4-owner-approval-check/1",
+ "recorded_at_utc": "2026-11-25T12:24:00Z",
+ "milestone": "M3",
+ "check": "T-GATE-32",
+ "prompt_record": {
+  "path": "planning/prompts/2026-11-25T052351Z-owner-approves-m3-cloud-resources-model-spend-and-secrets.md",
+  "sha256": "0f3e22fe76da495f51aa69f890405af41c6c4512d9679dfdf22dd34510d3291b",
+  "captured_at_utc": "2026-11-25T05:23:51Z",
+  "pinned_by_events": [
+   "20261125T052416734708Z-prompt-7f40ea5476.json"
+  ]
+ },
+ "resources_named_with_weekly_cost": [
+  "Cloud SQL for PostgreSQL db-f1-micro, 10 GB, no backups: about USD 2.17 per week",
+  "3 Cloud Run services (desk, gate, counterparty), each with its own service account: about USD 0 for development traffic",
+  "1 migration job",
+  "Artifact Registry: about USD 0.03 per week",
+  "Cloud Build (free tier; the staging and the logs bucket)",
+  "about 12 Secret Manager secrets: about USD 0.15 per week",
+  "2 Cloud Scheduler jobs (the ticks)",
+  "1 uptime check and 1 alert (free tier)",
+  "5 service accounts",
+  "in all about USD 2.4 per week, kept until M12, removed by the teardown script"
+ ],
+ "adr_0007_item_1": "Cloud Run services for desk, gate and counterparty with their own service accounts; one Cloud SQL instance with pgvector; Secret Manager; a scheduler request for the tick; Cloud Logging and Cloud Monitoring with structured logs, an uptime check and an alert",
+ "billing_window_start": {
+  "billing_window_start": "2026-11-25T05:50:23.000635Z",
+  "creation_times": {
+   "Artifact Registry repository csci599-a4": "2026-11-25T05:50:33.543346Z",
+   "Cloud Run job csci599-a4-migrate": "2026-11-25T06:38:40.771752Z",
+   "Cloud Run service csci599-a4-counterparty": "2026-11-25T06:41:12.971375Z",
+   "Cloud Run service csci599-a4-desk": "2026-11-25T06:40:05.117658Z",
+   "Cloud Run service csci599-a4-gate": "2026-11-25T06:40:35.991022Z",
+   "Cloud SQL instance csci599-a4-sql": "2026-11-25T06:28:02.219000Z",
+   "bucket <project-number>-us-central1-cloudbuild-logs": "2026-11-25T06:22:10.000000Z",
+   "bucket <project>_cloudbuild": "2026-11-25T06:22:08.000000Z",
+   "scheduler job csci599-a4-tick-desk": "2026-11-25T06:42:15.610131Z",
+   "scheduler job csci599-a4-tick-gate": "2026-11-25T06:42:23.314610Z",
+   "secret csci599-a4-anthropic-key": "2026-11-25T05:50:35.857469Z",
+   "secret csci599-a4-db-admin": "2026-11-25T06:27:14.512682Z",
+   "secret csci599-a4-db-desk-rw": "2026-11-25T06:27:18.679834Z",
+   "secret csci599-a4-db-eval-ro": "2026-11-25T06:27:42.053701Z",
+   "secret csci599-a4-db-gate-rw": "2026-11-25T06:27:20.566080Z",
+   "secret csci599-a4-db-migrator": "2026-11-25T06:27:16.787460Z",
+   "secret csci599-a4-db-vendor-rw": "2026-11-25T06:27:22.351000Z",
+   "secret csci599-a4-gemini-key": "2026-11-25T05:50:37.366510Z",
+   "secret csci599-a4-session-desk": "2026-11-25T06:27:44.366848Z",
+   "secret csci599-a4-session-gate": "2026-11-25T06:27:46.237827Z",
+   "secret csci599-a4-sign-in-users": "2026-11-25T05:50:38.852159Z",
+   "service account csci599-a4-counterparty": "2026-11-25T05:50:27.047347Z",
+   "service account csci599-a4-desk": "2026-11-25T05:50:23.000635Z",
+   "service account csci599-a4-gate": "2026-11-25T05:50:24.888008Z",
+   "service account csci599-a4-migrate": "2026-11-25T05:50:30.502481Z",
+   "service account csci599-a4-sched": "2026-11-25T05:50:28.733958Z"
+  },
+  "deploy_record_billing_window_start_utc": "2026-11-25T11:36:13Z",
+  "first_resource": "service account csci599-a4-desk",
+  "without_a_creation_time": []
+ },
+ "billing_window_source": "planning/evidence/m3-t-dep-13-inventory-final-20261125.json (criterion billing_window_start: the earliest creation time of the deployed resources)",
+ "passed": true,
+ "reading": "the prompt record names each resource of ADR 0007 item 1, the uptime check and the alert included, with its weekly cost (the Cloud SQL figure from planning/evidence/m0-cloud-sql-facts-20261119.json), and its capture time 05:23:51Z precedes the billing window start"
+}
