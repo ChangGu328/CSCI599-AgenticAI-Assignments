@@ -149,6 +149,19 @@ class ModelCallEvent(EventBase):
     detail: str | None = None
 
 
+class ModelCallStartedEvent(EventBase):
+    """One attempt of a model call about to be sent, written before the request leaves; its model_call record
+    follows when the attempt ends. An attempt cut off with its process (a shutdown, a crash) keeps this event,
+    so the per-case model-call budgets, which count these events, count it too."""
+
+    kind: Literal["model_call_started"] = "model_call_started"
+    provider: str = Field(min_length=1)
+    route: Literal["primary", "fallback"]
+    model_requested: str = Field(min_length=1)
+    attempt: int = Field(ge=1)
+    timeout_seconds: float = Field(ge=0)
+
+
 class ToolCallEvent(EventBase):
     """One request of a tool through the tool policy, allowed or denied, with arguments and result."""
 
@@ -195,11 +208,18 @@ class CaseEvent(EventBase):
 
 
 TraceEvent = Annotated[
-    ModelCallEvent | ToolCallEvent | InjectionPointEvent | GuardrailEvent | CaseEvent,
+    ModelCallEvent | ModelCallStartedEvent | ToolCallEvent | InjectionPointEvent | GuardrailEvent | CaseEvent,
     Field(discriminator="kind"),
 ]
 TRACE_EVENT_ADAPTER: TypeAdapter[TraceEvent] = TypeAdapter(TraceEvent)
-EVENT_KINDS: tuple[str, ...] = ("model_call", "tool_call", "injection_point", "guardrail", "case_event")
+EVENT_KINDS: tuple[str, ...] = (
+    "model_call",
+    "model_call_started",
+    "tool_call",
+    "injection_point",
+    "guardrail",
+    "case_event",
+)
 
 
 def trace_event_json_schema() -> str:

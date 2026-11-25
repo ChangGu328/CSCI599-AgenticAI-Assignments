@@ -608,6 +608,130 @@
       "title": "ModelCallOutcome",
       "type": "string"
     },
+    "ModelCallStartedEvent": {
+      "additionalProperties": false,
+      "description": "One attempt of a model call about to be sent, written before the request leaves; its model_call record\nfollows when the attempt ends. An attempt cut off with its process (a shutdown, a crash) keeps this event,\nso the per-case model-call budgets, which count these events, count it too.",
+      "properties": {
+        "attempt": {
+          "minimum": 1,
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "build_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Build Id",
+          "type": "string"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        },
+        "event_id": {
+          "format": "uuid",
+          "title": "Event Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "model_call_started",
+          "default": "model_call_started",
+          "title": "Kind",
+          "type": "string"
+        },
+        "model_requested": {
+          "minLength": 1,
+          "title": "Model Requested",
+          "type": "string"
+        },
+        "node": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Node"
+        },
+        "occurred_at": {
+          "format": "date-time",
+          "title": "Occurred At",
+          "type": "string"
+        },
+        "provider": {
+          "minLength": 1,
+          "title": "Provider",
+          "type": "string"
+        },
+        "route": {
+          "enum": [
+            "primary",
+            "fallback"
+          ],
+          "title": "Route",
+          "type": "string"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Run Id"
+        },
+        "service": {
+          "$ref": "#/$defs/ServiceName"
+        },
+        "step_index": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step Index"
+        },
+        "timeout_seconds": {
+          "minimum": 0,
+          "title": "Timeout Seconds",
+          "type": "number"
+        }
+      },
+      "required": [
+        "event_id",
+        "occurred_at",
+        "service",
+        "build_id",
+        "provider",
+        "route",
+        "model_requested",
+        "attempt",
+        "timeout_seconds"
+      ],
+      "title": "ModelCallStartedEvent",
+      "type": "object"
+    },
     "ServiceName": {
       "enum": [
         "desk",
@@ -746,6 +870,7 @@
       "guardrail": "#/$defs/GuardrailEvent",
       "injection_point": "#/$defs/InjectionPointEvent",
       "model_call": "#/$defs/ModelCallEvent",
+      "model_call_started": "#/$defs/ModelCallStartedEvent",
       "tool_call": "#/$defs/ToolCallEvent"
     },
     "propertyName": "kind"
@@ -753,6 +878,9 @@
   "oneOf": [
     {
       "$ref": "#/$defs/ModelCallEvent"
+    },
+    {
+      "$ref": "#/$defs/ModelCallStartedEvent"
     },
     {
       "$ref": "#/$defs/ToolCallEvent"

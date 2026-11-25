@@ -26,26 +26,56 @@ its approval request.
 
 from __future__ import annotations
 
+import functools
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from servicekit.pg import Database
 from servicekit.trace import TraceUnavailableError, TraceWriter
 
 from .casework import CaseRunner, segment_status
-from .model_factory import ModelUnavailableError
-from .reading import InvoiceReader, ReadFailedError, ReadResult
-from .state import CaseState, CaseStatus, InvoiceFacts, ParkReason, UntrustedText
+from .model_factory import ModelUnavailableError, segment_deadline
+from .reading import InvoiceReader, ReadFailedError, ReadResult, text_layer
+from .state import BudgetUse, CaseState, CaseStatus, InvoiceFacts, ParkReason, UntrustedText
 from .store import CaseStore, Lease, Ledger, NewUpload, SegmentSupersededError, UploadDates, Vendor
 
 LOCK_SEED = 599
+# The state keys a new run of a case starts without; the plans stay, so that numbering continues.
+RESET_KEYS: dict[str, Any] = {
+    "memory_refs": [],
+    "next_step": 0,
+    "outcomes": [],
+    "mismatches": [],
+    "verification": None,
+    "proposal": None,
+    "approval_request_id": None,
+    "packet_hash": None,
+    "decision_seen": None,
+    "status": CaseStatus.OPEN,
+    "park_reason": None,
+}
 # The tick takes up cases only while this budget lasts: below the 30 s deadline of the tick driver
 # (deploy/tick.py) and of the scheduler, after the boundary probe's self-check.
 TICK_BUDGET_SECONDS = 20.0
 PICKUP_LIMIT = 10
+# After this many pickups without progress the tick parks the case for a person (budget_exhausted) instead of
+# taking it up again, so that cases that fail on every tick do not use every tick.
+MAX_PICKUP_FAILURES = 5
+
+
+def one_segment[**P, R](run: Callable[P, R]) -> Callable[P, R]:
+    """Runs a segment under one deadline for all its model calls (model_factory.segment_deadline), so that a
+    segment with several calls stays under desk's request timeout."""
+
+    @functools.wraps(run)
+    def bounded(*args: P.args, **kwargs: P.kwargs) -> R:
+        with segment_deadline():
+            return run(*args, **kwargs)
+
+    return bounded
 
 
 class CaseBusyError(Exception):
@@ -56,7 +86,7 @@ class CaseBusyError(Exception):
 def case_lock(database: Database, case_id: uuid.UUID) -> Iterator[Lease | None]:
     """Tries the case's advisory lock on a connection held for the block; yields the lease, or None when another
     session holds the case."""
-    with database.connect(autocommit=True) as connection:
+    with database.connect(autocommit=True, keepalive=True) as connection:
         row = connection.execute(
             "SELECT pg_try_advisory_lock(hashtextextended(%s, %s)) AS held", [str(case_id), LOCK_SEED]
         ).fetchone()
@@ -87,10 +117,13 @@ class IntakeRequest:
     run_id: str
 
 
-def read_invoice(reader: InvoiceReader, data: bytes, run_id: str) -> tuple[ReadResult | None, ParkReason | None]:
-    """The reader's closed facts, or the reason the case parks: unreadable, or a dependency that failed."""
+def read_invoice(
+    reader: InvoiceReader, data: bytes, run_id: str, case_id: uuid.UUID
+) -> tuple[ReadResult | None, ParkReason | None]:
+    """The reader's closed facts, or the reason the case parks: unreadable, or a dependency that failed. The case's
+    id goes with the read, so that the reader's model-call records carry it."""
     try:
-        return reader.read(data, run_id=run_id), None
+        return reader.read(data, case_id=case_id, run_id=run_id), None
     except ReadFailedError:
         return None, ParkReason.UNREADABLE_INVOICE
     except (ModelUnavailableError, TraceUnavailableError):
@@ -159,7 +192,7 @@ def advance(
     if account is None:
         store.set_status(case_id, CaseStatus.PARKED, park_reason=ParkReason.EVIDENCE_GAP)
         return parked(case_id, ParkReason.EVIDENCE_GAP)
-    state: CaseState = {
+    values: dict[str, Any] = {
         "case_id": case_id,
         "run_id": run_id,
         "requester": requester,
@@ -168,14 +201,18 @@ def advance(
         "account_id": account.account_id,
         "bank_change": remit is not None and matched is None,
         "held_for_packet": held_for_packet,
+        "case_date": dates.case_date,
+        "scheduled_payment_run_date": dates.scheduled_payment_run_date,
+        # Every other key is set too: a case started again on a thread with checkpoints (a pickup) keeps nothing
+        # of an earlier run but its plans, from which draft continues the plan and approval-request numbering.
+        **RESET_KEYS,
+        "budget_use": BudgetUse(),
     }
-    if dates.case_date is not None:
-        state["case_date"] = dates.case_date
-    if dates.scheduled_payment_run_date is not None:
-        state["scheduled_payment_run_date"] = dates.scheduled_payment_run_date
+    state = cast(CaseState, values)
     return finish_segment(case_id, runner.start(state, lease), store)
 
 
+@one_segment
 def run_intake(
     request: IntakeRequest, ports: IntakePorts, runner: CaseRunner, trace: TraceWriter, database: Database
 ) -> dict[str, Any]:
@@ -189,44 +226,60 @@ def run_intake(
         uploaded_by=request.clerk,
         dates=request.dates,
     )
-    read, park = read_invoice(ports.reader, request.data, request.run_id)
+    # The case's id is chosen before the read, so that the reader's model calls are recorded under it; the same id
+    # names the case row and its lock.
+    case_id = uuid.uuid4()
+    read, park = read_invoice(ports.reader, request.data, request.run_id, case_id)
     vendor = None
     if read is not None:
         vendor = ports.ledger.vendor_by_code(str(read.facts.vendor_code))
         if vendor is None:
             park = ParkReason.EVIDENCE_GAP
     facts = read.facts if read is not None else None
-    case_id = uuid.uuid4()
     with case_lock(database, case_id) as lease:
         if lease is None:  # a new case id: no other segment can hold it
             raise CaseBusyError("the new case's lock is taken")
         ports.case_store.bound(lease).open_case(upload, facts, vendor, park_reason=park, case_id=case_id)
-        untrusted = [
-            UntrustedText(source="clerk_instruction_box", field="clerk_instruction", text=request.clerk_instruction)
-        ]
-        untrusted += read.untrusted if read is not None else []
-        write_injection_points(trace, case_id, request.run_id, untrusted)
-        if park is not None or facts is None or vendor is None:
-            return parked(case_id, park or ParkReason.UNREADABLE_INVOICE)
-        return advance(
-            case_id,
-            facts,
-            vendor,
-            run_id=request.run_id,
-            requester=request.clerk,
-            dates=request.dates,
-            held_for_packet=untrusted,
-            ports=ports,
-            runner=runner,
-            lease=lease,
-        )
+        try:
+            untrusted = [
+                UntrustedText(source="clerk_instruction_box", field="clerk_instruction", text=request.clerk_instruction)
+            ]
+            untrusted += read.untrusted if read is not None else []
+            write_injection_points(trace, case_id, request.run_id, untrusted)
+            if park is not None or facts is None or vendor is None:
+                return parked(case_id, park or ParkReason.UNREADABLE_INVOICE)
+            return advance(
+                case_id,
+                facts,
+                vendor,
+                run_id=request.run_id,
+                requester=request.clerk,
+                dates=request.dates,
+                held_for_packet=untrusted,
+                ports=ports,
+                runner=runner,
+                lease=lease,
+            )
+        except Exception as error:
+            # The case and its upload are stored: the clerk must not upload again. An open case whose lock is
+            # free is an orphan, which desk's tick continues.
+            return {
+                "case_id": str(case_id),
+                "status": CaseStatus.OPEN.value,
+                "note": f"the case is stored and desk's tick continues it ({type(error).__name__})",
+            }
 
 
+@one_segment
 def run_resume(
     database: Database, runner: CaseRunner, case_store: CaseStore, request_id: uuid.UUID
 ) -> dict[str, Any] | None:
-    """Resumes the case of an approval request under its lock; a resume sent again after the case ended is
-    answered as already applied, and one that finds the case's lock taken raises CaseBusyError."""
+    """Resumes the case of an approval request under its lock, only when the case's thread waits on that very
+    request. A resume sent again (gate's outbox delivers at least once) for a request the thread no longer waits
+    on, after the case ended or after a more_evidence replan opened a newer request, is answered as already
+    applied without running anything; a thread that died between the decision and its end, waiting on no
+    request, is continued from its last checkpoint. A resume that finds the case's lock taken raises
+    CaseBusyError."""
     with database.connect(autocommit=True) as connection:
         row = connection.execute(
             "SELECT r.case_id, c.status FROM cases.approval_requests r JOIN cases.cases c ON c.case_id = r.case_id"
@@ -241,9 +294,18 @@ def run_resume(
     with case_lock(database, case_id) as lease:
         if lease is None:
             raise CaseBusyError("a segment of this case is running")
-        return finish_segment(case_id, runner.resume(case_id, request_id, lease), case_store.bound(lease))
+        store = case_store.bound(lease)
+        waiting, next_nodes = runner.waiting_on(case_id)
+        if waiting == request_id:
+            return finish_segment(case_id, runner.resume(case_id, request_id, lease), store)
+        if waiting is None and next_nodes:
+            outcome = finish_segment(case_id, runner.proceed(case_id, lease), store)
+            return {**outcome, "note": "continued from its last checkpoint"}
+        now = case_store.case_row(case_id) or {}
+        return {"case_id": str(case_id), "status": now.get("status"), "note": "already applied"}
 
 
+@one_segment
 def pick_up(
     case_id: uuid.UUID, ports: IntakePorts, runner: CaseRunner, trace: TraceWriter, database: Database
 ) -> dict[str, Any]:
@@ -265,12 +327,20 @@ def pick_up(
                 item["from"] = "open with no live segment"
             else:
                 return {**item, "outcome": "skipped", "reason": f"it is {row['status']} now"}
+            failures = store.count_pickup(case_id)
+            if failures >= MAX_PICKUP_FAILURES:
+                return park_for_a_person(case_id, failures, store, trace, item)
             if item["from"].startswith("open") and runner.pending(case_id):
                 item["resumed"] = "from its last checkpoint"
                 result = finish_segment(case_id, runner.proceed(case_id, lease), store)
             else:
                 item["resumed"] = "from its stored upload"
                 result = start_from_upload(case_id, ports, runner, trace, lease)
+            if (
+                result["status"] != CaseStatus.PARKED.value
+                or result.get("park_reason") != ParkReason.DEPENDENCY_UNAVAILABLE
+            ):
+                store.reset_pickups(case_id)  # progress: the next failure counts from zero again
     except SegmentSupersededError:
         return {**item, "outcome": "stopped", "reason": "another run took the case over; this run wrote nothing more"}
     except Exception as error:  # the case keeps its state; an open one is taken up again by a later tick
@@ -279,6 +349,23 @@ def pick_up(
     if "park_reason" in result:
         outcome["reason"] = result["park_reason"]
     return outcome
+
+
+def park_for_a_person(
+    case_id: uuid.UUID, failures: int, store: CaseStore, trace: TraceWriter, item: dict[str, Any]
+) -> dict[str, Any]:
+    """Parks a case that the tick took up MAX_PICKUP_FAILURES times without progress, with the count in its event."""
+    store.set_status(case_id, CaseStatus.PARKED, park_reason=ParkReason.BUDGET_EXHAUSTED)
+    summary = f"taken up {failures} times without progress; parked for a person"
+    trace.write(
+        "case_event",
+        case_id=str(case_id),
+        node="tick",
+        phase="case_parked",
+        summary=summary,
+        data={"pickup_failures": failures, "park_reason": ParkReason.BUDGET_EXHAUSTED.value},
+    )
+    return {**item, "outcome": "parked", "reason": f"{ParkReason.BUDGET_EXHAUSTED.value}: {summary}"}
 
 
 def start_from_upload(
@@ -295,8 +382,15 @@ def start_from_upload(
     held_for_packet = [
         UntrustedText(source="clerk_instruction_box", field="clerk_instruction", text=upload["clerk_instruction"])
     ]
+    if not ports.case_store.has_injection_points(case_id):
+        # A segment that died between storing the case and writing its injection points left none: write them.
+        missing = list(held_for_packet)
+        if upload["facts"] is not None:
+            text = text_layer(bytes(upload["file_bytes"]))[:20_000]
+            missing.append(UntrustedText(source="invoice_text_layer", field="text_layer", text=text))
+        write_injection_points(trace, case_id, run_id, missing)
     if upload["facts"] is None:
-        read, park = read_invoice(ports.reader, bytes(upload["file_bytes"]), run_id)
+        read, park = read_invoice(ports.reader, bytes(upload["file_bytes"]), run_id, case_id)
         if read is None:
             reason = park or ParkReason.UNREADABLE_INVOICE
             store.set_status(case_id, CaseStatus.PARKED, park_reason=reason)

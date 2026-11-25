@@ -248,6 +248,86 @@ class DeadlineTest(unittest.TestCase):
         self.assertLess(clock.now, 10.0)
 
 
+class StartedCallTest(unittest.TestCase):
+    """Each attempt is recorded as started before it leaves, and as a model-call record once it ends; an attempt
+    cut off with its process keeps its started record (review finding 4).
+
+    Checks: T-EVAL-06
+    """
+
+    def test_every_attempt_is_started_then_recorded_and_k_calls_keep_k_model_call_records(self) -> None:
+        sink = MemorySink()
+        limited = [ProviderFailureError(ModelCallOutcome.RATE_LIMITED, "HTTP 429", retryable=True)]
+        models = factory(sink, StubProvider(failures=limited))
+        for _ in range(3):
+            models.call(request())
+        kinds = [event.kind for event in sink.events if event.kind in ("model_call_started", "model_call")]
+        self.assertEqual(kinds, ["model_call_started", "model_call"] * 4)
+        self.assertEqual(sum(1 for e in sink.events if isinstance(e, ModelCallEvent)), 4, "one record per attempt")
+
+    def test_an_attempt_cut_off_with_its_process_keeps_its_started_record(self) -> None:
+        class CutOff(BaseException):
+            pass
+
+        class Cut(StubProvider):  # TEST DOUBLE: the process ends while the request is out
+            def send(self, route: Any, request: Any) -> Any:
+                raise CutOff()
+
+        sink = MemorySink()
+        with self.assertRaises(CutOff):
+            factory(sink, Cut()).call(request())
+        self.assertEqual([event.kind for event in sink.events], ["model_call_started"])
+
+
+class SegmentDeadlineTest(unittest.TestCase):
+    """A run segment's model calls together end within the segment's deadline (review finding 6).
+
+    Checks: T-GATE-37
+    """
+
+    def test_several_calls_of_one_segment_share_its_deadline(self) -> None:
+        clock = FakeClock()
+        primary, fallback = HangingProvider("claude_api", clock), HangingProvider("gemini_api", clock)
+        sink = MemorySink()
+        models = ModelFactory(
+            routes(), {"claude_api": primary, "gemini_api": fallback}, writer(sink), clock=clock, sleep=clock.sleep
+        )
+        with model_factory.segment_deadline(150.0, clock=clock):
+            for _ in range(3):
+                with self.assertRaises(ModelUnavailableError):
+                    models.call(request())
+        self.assertLessEqual(clock.now, 150.0)
+        self.assertGreater(clock.now, model_factory.CALL_DEADLINE_SECONDS, "the second call used what was left")
+        started = sum(1 for event in sink.events if event.kind == "model_call_started")
+        self.assertEqual(started, len(primary.timeouts) + len(fallback.timeouts), "no attempt once the time is spent")
+        self.assertIsNone(model_factory.segment_left(clock), "the deadline ends with its block")
+
+    def test_the_segment_deadline_reaches_the_graphs_nodes_and_keeps_the_earlier_end_when_nested(self) -> None:
+        from typing import TypedDict
+
+        from langgraph.graph import END, START, StateGraph
+
+        class Seen(TypedDict, total=False):
+            left: float | None
+
+        def node(state: Seen) -> Seen:
+            return {"left": model_factory.segment_left()}
+
+        built: StateGraph[Seen] = StateGraph(Seen)
+        built.add_node("node", node)
+        built.add_edge(START, "node")
+        built.add_edge("node", END)
+        app = built.compile()
+        self.assertIsNone(app.invoke({})["left"])
+        with model_factory.segment_deadline(100.0):
+            left = app.invoke({})["left"]
+            with model_factory.segment_deadline(500.0):
+                nested = model_factory.segment_left()
+        self.assertTrue(left is not None and 90.0 < left <= 100.0)
+        self.assertTrue(nested is not None and nested <= 100.0)
+        self.assertLessEqual(model_factory.SEGMENT_DEADLINE_SECONDS + 30, 300, "a segment ends well under 300 s")
+
+
 class BilledFailureTest(unittest.TestCase):
     """A reply that arrives but cannot be used is still metered with its billed tokens.
 

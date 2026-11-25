@@ -37,6 +37,11 @@ def _budget(state: CaseState) -> BudgetUse:
 def make_draft(services: CaseServices) -> Any:
     def draft(state: CaseState) -> dict[str, Any]:
         plan = services.planner.draft(state)
+        # A case started again (desk's tick takes up a parked case) drafts after earlier plan versions, whose
+        # approval requests may be decided: the new plan's version continues after the highest, never reuses one.
+        earlier = max((done.version for done in state.get("plans") or []), default=0)
+        if earlier:
+            plan = plan.model_copy(update={"version": earlier + plan.version})
         kinds = ", ".join(step.action.kind for step in plan.steps)
         case_event(
             services,

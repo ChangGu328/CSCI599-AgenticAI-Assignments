@@ -135,7 +135,7 @@ class GraphRoutingTest(unittest.TestCase):
         second = app.invoke(Command(resume={"request_id": str(first["approval_request_id"])}), config)
         self.assertEqual(second["status"], state.CaseStatus.WAITING_APPROVAL)
         self.assertIn("__interrupt__", second)
-        self.assertNotIn("decision_seen", second)
+        self.assertIsNone(second.get("decision_seen"), "no decision is seen, and none is kept from earlier")
 
     def test_the_thread_id_is_not_of_the_sample_form(self) -> None:
         thread = thread_config("00000000-0000-0000-0000-000000000001")["configurable"]["thread_id"]

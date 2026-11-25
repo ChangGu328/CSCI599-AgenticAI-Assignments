@@ -99,7 +99,7 @@ GRANT SELECT, UPDATE (decided_at, status) ON TABLE cases.approval_requests TO ga
 GRANT SELECT, INSERT ON TABLE cases.case_exceptions TO desk_rw;
 GRANT SELECT ON TABLE cases.case_exceptions TO eval_ro;
 GRANT SELECT ON TABLE cases.case_exceptions TO gate_rw;
-GRANT SELECT, INSERT, UPDATE (final_outcome, park_reason, status, tamper_flag, vendor_id, vendor_invoice_number) ON TABLE cases.cases TO desk_rw;
+GRANT SELECT, INSERT, UPDATE (final_outcome, park_reason, pickup_failures, status, tamper_flag, vendor_id, vendor_invoice_number) ON TABLE cases.cases TO desk_rw;
 GRANT SELECT ON TABLE cases.cases TO eval_ro;
 GRANT SELECT ON TABLE cases.cases TO gate_rw;
 GRANT SELECT, INSERT ON TABLE cases.citations TO desk_rw;

@@ -31,7 +31,7 @@
     },
     {
       "path": "servicekit/schemas/trace_event.schema.json",
-      "sha256": "ea6406237cf08d2d191f7a73221797a359914bfb7335c6a860b6096bb3b0649f"
+      "sha256": "c2419ef4db150ae4ab908371bf18b804e347cb6b293a199689b60982c8d0f638"
     }
   ]
 }

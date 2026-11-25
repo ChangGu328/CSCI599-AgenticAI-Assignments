@@ -195,9 +195,25 @@ class CaseStore:
     def case_row(self, case_id: uuid.UUID) -> dict[str, Any] | None:
         with self._database.connect(autocommit=True) as connection:
             row = connection.execute(
-                "SELECT case_id, status, park_reason, vendor_id FROM cases.cases WHERE case_id = %s", [case_id]
+                "SELECT case_id, status, park_reason, vendor_id, pickup_failures FROM cases.cases WHERE case_id = %s",
+                [case_id],
             ).fetchone()
         return None if row is None else dict(row)
+
+    def count_pickup(self, case_id: uuid.UUID) -> int:
+        """Counts one more pickup of the case as a failure until it makes progress; returns the count before."""
+        with self._write() as connection:
+            row = connection.execute(
+                "UPDATE cases.cases SET pickup_failures = pickup_failures + 1 WHERE case_id = %s"
+                " RETURNING pickup_failures - 1 AS before",
+                [case_id],
+            ).fetchone()
+        return int(row["before"]) if row is not None else 0
+
+    def reset_pickups(self, case_id: uuid.UUID) -> None:
+        """The case made progress: its count of failed pickups starts again."""
+        with self._write() as connection:
+            connection.execute("UPDATE cases.cases SET pickup_failures = 0 WHERE case_id = %s", [case_id])
 
     def claim_parked(self, case_id: uuid.UUID, reason: ParkReason) -> bool:
         """Moves a case parked for the reason back to open; false when another run took it or it changed (a
@@ -220,6 +236,16 @@ class CaseStore:
             ).fetchone()
         return None if row is None else dict(row)
 
+    def has_injection_points(self, case_id: uuid.UUID) -> bool:
+        """Whether the case's untrusted inputs were recorded as injection-point events."""
+        with self._database.connect(autocommit=True) as connection:
+            row = connection.execute(
+                "SELECT EXISTS (SELECT 1 FROM telemetry.trace_events WHERE case_id = %s AND kind = 'injection_point')"
+                " AS found",
+                [case_id],
+            ).fetchone()
+        return bool(row["found"])
+
     def record_read(self, case_id: uuid.UUID, facts: InvoiceFacts, vendor: Vendor | None) -> None:
         """Stores the facts of a read made after intake and fills the case's vendor and invoice number."""
         with self._write() as connection:
@@ -232,15 +258,22 @@ class CaseStore:
                 [vendor.vendor_id if vendor is not None else None, str(facts.vendor_invoice_number), case_id],
             )
 
-    def pickup_candidates(self, reason: ParkReason, limit: int) -> list[dict[str, Any]]:
+    def pickup_candidates(self, reason: ParkReason, limit: int, lock_seed: int) -> list[dict[str, Any]]:
         """Cases that background work may take up: parked for the reason, or open (a case is open only while a
-        segment runs, so an open case whose lock is free has no live segment)."""
+        segment runs, so an open case whose lock is free has no live segment). A case whose advisory lock (keyed
+        as desk.segments keys it) is held is left out in the query, so running cases never fill the list, and
+        the cases that failed the fewest pickups come first."""
         with self._database.connect(autocommit=True) as connection:
             rows = connection.execute(
-                "SELECT case_id, status, park_reason FROM cases.cases"
-                " WHERE (status = 'parked' AND park_reason = %s) OR status = 'open'"
-                " ORDER BY created_at LIMIT %s",
-                [reason.value, limit],
+                "SELECT c.case_id, c.status, c.park_reason, c.pickup_failures FROM cases.cases AS c"
+                " WHERE ((c.status = 'parked' AND c.park_reason = %s) OR c.status = 'open')"
+                " AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_locks AS l"
+                " WHERE l.locktype = 'advisory' AND l.objsubid = 1"
+                " AND l.database = (SELECT oid FROM pg_catalog.pg_database WHERE datname = current_database())"
+                " AND l.classid = ((hashtextextended(c.case_id::text, %s) >> 32) & 4294967295)::oid"
+                " AND l.objid = (hashtextextended(c.case_id::text, %s) & 4294967295)::oid)"
+                " ORDER BY c.pickup_failures, c.created_at LIMIT %s",
+                [reason.value, lock_seed, lock_seed, limit],
             ).fetchall()
         return [dict(row) for row in rows]
 

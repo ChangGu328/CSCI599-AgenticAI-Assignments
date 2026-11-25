@@ -67,6 +67,7 @@ from .ports import CaseServices
 from .probe import run_boundary_probe
 from .reading import InvoiceReader, LayoutReader, ModelReader
 from .segments import (
+    LOCK_SEED,
     PICKUP_LIMIT,
     TICK_BUDGET_SECONDS,
     CaseBusyError,
@@ -369,7 +370,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
         intake_ports = IntakePorts(ports.case_store, ports.ledger, ports.reader)
         try:
             listed = await asyncio.to_thread(
-                intake_ports.case_store.pickup_candidates, ParkReason.DEPENDENCY_UNAVAILABLE, PICKUP_LIMIT
+                intake_ports.case_store.pickup_candidates, ParkReason.DEPENDENCY_UNAVAILABLE, PICKUP_LIMIT, LOCK_SEED
             )
         except Exception as error:
             items.append({"item": "cases", "outcome": "pending", "reason": f"the case store: {type(error).__name__}"})

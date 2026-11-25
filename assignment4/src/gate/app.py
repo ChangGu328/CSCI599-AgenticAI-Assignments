@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import threading
 import time
 import uuid
 from collections.abc import Mapping
@@ -86,6 +87,33 @@ RESUME_TIMEOUT = {"connect": 2.0, "write": 2.0, "read": 5.0, "pool": 1.0}
 TICK_BUDGET_SECONDS = 20.0
 
 
+def post_within(url: str, body: dict[str, Any], headers: Mapping[str, str]) -> Any:
+    """POSTs under the per-phase timeouts and, since a peer that answers slowly byte by byte would pass them,
+    under a wall-clock bound too: the request runs in a daemon thread and the caller stops waiting at
+    RESUME_TIMEOUT_SECONDS. A request given up on may still reach desk later, which answers a resume it already
+    applied as applied; the outbox row stays undelivered and the tick sends it again."""
+    import httpx
+
+    outcome: dict[str, Any] = {}
+
+    def send() -> None:
+        try:
+            outcome["answer"] = httpx.post(
+                url, json=body, headers=dict(headers), timeout=httpx.Timeout(**RESUME_TIMEOUT)
+            )
+        except Exception as error:
+            outcome["error"] = error
+
+    worker = threading.Thread(target=send, daemon=True)
+    worker.start()
+    worker.join(RESUME_TIMEOUT_SECONDS)
+    if worker.is_alive():
+        raise TimeoutError(f"desk gave no whole answer within {RESUME_TIMEOUT_SECONDS:g} s")
+    if "error" in outcome:
+        raise outcome["error"]
+    return outcome["answer"]
+
+
 def deliver(
     store: GateStore,
     desk_url: str | None,
@@ -95,7 +123,6 @@ def deliver(
 ) -> list[dict[str, Any]]:
     """Sends each outbox row's resume to desk (seam step 3); a failure leaves the row for the next tick, and
     with a budget a row is started only when it can finish inside it."""
-    import httpx
 
     started = time.monotonic()
     outcomes: list[dict[str, Any]] = []
@@ -109,12 +136,7 @@ def deliver(
         if desk_url is not None and credentials is not None:
             try:
                 headers = credentials.headers_for(desk_url)
-                answer = httpx.post(
-                    f"{desk_url}/internal/resume",
-                    json={"request_id": str(row["request_id"])},
-                    headers=headers,
-                    timeout=httpx.Timeout(**RESUME_TIMEOUT),
-                )
+                answer = post_within(f"{desk_url}/internal/resume", {"request_id": str(row["request_id"])}, headers)
                 delivered = 200 <= answer.status_code < 300
                 detail = f"desk answered HTTP {answer.status_code}"
             except Exception as error:

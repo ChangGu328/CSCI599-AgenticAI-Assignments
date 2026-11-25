@@ -47,15 +47,17 @@ def make_decision_read(services: CaseServices) -> Any:
     def decision_read(state: CaseState) -> dict[str, Any]:
         seen = services.approvals.read_decision(state["approval_request_id"])
         if seen is None:
-            # A resume that claims a decision while no decision row exists finalizes nothing.
-            return {"status": CaseStatus.WAITING_APPROVAL}
+            # A resume that claims a decision while no decision row exists finalizes nothing, and a decision of an
+            # earlier request (a more_evidence before a replan) is cleared so that nothing routes on it.
+            return {"status": CaseStatus.WAITING_APPROVAL, "decision_seen": None}
         return {"decision_seen": seen}
 
     return decision_read
 
 
 def route_after_decision_read(state: CaseState) -> str:
+    """Routes on the decision of the request the case waits on, and on no other: without one it waits again."""
     seen = state.get("decision_seen")
-    if seen is None:
+    if seen is None or seen.request_id != state.get("approval_request_id"):
         return "interrupt"
     return "replan" if seen.outcome == "more_evidence" else "finalize"

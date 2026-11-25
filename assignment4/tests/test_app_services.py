@@ -452,6 +452,74 @@ class FailureHandlingTest(unittest.TestCase):
         self.assertIn("the attempt was not recorded (OSError)", outcomes[0]["detail"])
         self.assertLess(gate_app.TICK_BUDGET_SECONDS + gate_app.RESUME_TIMEOUT_SECONDS, 31)
 
+    def test_a_slow_desk_is_cut_by_the_wall_clock_and_the_budget_leaves_rows_for_the_next_tick(self) -> None:
+        import socket
+        import threading
+        import time
+
+        def serve(mode: str) -> tuple[str, threading.Event]:
+            """A TEST DOUBLE desk on a local port: it never answers, or it answers a byte every half second."""
+            server = socket.socket()
+            server.bind(("127.0.0.1", 0))
+            server.listen(8)
+            stop = threading.Event()
+
+            def run() -> None:
+                server.settimeout(0.2)
+                while not stop.is_set():
+                    try:
+                        connection, _ = server.accept()
+                    except TimeoutError:
+                        continue
+                    connection.recv(65536)
+                    if mode == "drip":
+                        connection.sendall(b"HTTP/1.1 200 OK\r\ncontent-length: 100\r\n\r\n")
+                        while not stop.is_set():
+                            try:
+                                connection.sendall(b"x")
+                            except OSError:
+                                break
+                            time.sleep(0.5)
+                    else:
+                        stop.wait(10)
+                    connection.close()
+                server.close()
+
+            threading.Thread(target=run, daemon=True).start()
+            return f"http://127.0.0.1:{server.getsockname()[1]}", stop
+
+        class Store:  # TEST DOUBLE that records the outbox marks
+            def __init__(self) -> None:
+                self.marks: list[tuple[Any, bool]] = []
+
+            def mark(self, outbox_id: Any, delivered: bool) -> None:
+                self.marks.append((outbox_id, delivered))
+
+        class Credentials:  # TEST DOUBLE edge credentials
+            def headers_for(self, audience: str) -> dict[str, str]:
+                return {}
+
+        timeouts = {"connect": 1.0, "write": 1.0, "read": 1.5, "pool": 0.5}
+        with (
+            mock.patch.object(gate_app, "RESUME_TIMEOUT_SECONDS", 2.0),
+            mock.patch.object(gate_app, "RESUME_TIMEOUT", timeouts),
+        ):
+            for mode in ("hang", "drip"):
+                url, stop = serve(mode)
+                try:
+                    store = Store()
+                    rows = [{"outbox_id": "o-1", "request_id": "r-1"}, {"outbox_id": "o-2", "request_id": "r-2"}]
+                    started = time.monotonic()
+                    outcomes = gate_app.deliver(store, url, Credentials(), rows, budget=3.0)  # type: ignore[arg-type]
+                    elapsed = time.monotonic() - started
+                finally:
+                    stop.set()
+                with self.subTest(mode=mode):
+                    self.assertLess(elapsed, 3.0, "the slow row ends at the wall-clock bound, under the budget")
+                    self.assertIn("delivery failed", outcomes[0]["detail"])
+                    self.assertIn("left for the next tick", outcomes[1]["detail"])
+                    self.assertEqual(store.marks, [("o-1", False)])
+
     def test_the_intake_needs_the_form_token_of_the_clerks_queue_page(self) -> None:
         with healthy_network():
             client = desk_client()
@@ -464,7 +532,10 @@ class FailureHandlingTest(unittest.TestCase):
                     answer = client.post("/intake", files={"invoice": ("a.pdf", b"%PDF-1.4")}, data=data)
                     self.assertEqual(answer.status_code, 403)
             answer = client.post("/intake", files={"invoice": ("a.pdf", b"%PDF-1.4")}, data={"form_token": token})
-            self.assertNotEqual(answer.status_code, 403)
+            # Past the token these ports, with no case store, refuse the upload itself; the database-backed test
+            # (tests/test_app_segments.py) shows the same token opening a case with 201.
+            self.assertEqual(answer.status_code, 422)
+            self.assertIn("reason", answer.json())
 
 
 class HealthReasonTest(unittest.TestCase):

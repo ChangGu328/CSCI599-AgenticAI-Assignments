@@ -15,7 +15,9 @@ route's attempts; then the fallback route is tried; when no route answers, Model
 tells the caller to park the case. A call is not made while the trace cannot be written. One call,
 all its attempts and the fallback together, ends within CALL_DEADLINE_SECONDS: each attempt's
 timeout is cut to what is left of it, with time kept for the fallback, so a provider that hangs
-cannot hold a request past desk's request timeout.
+cannot hold a request past desk's request timeout. A run segment (intake, resume, a pickup) makes several
+calls; segment_deadline gives the segment one end for all of them together, and each call's deadline is
+cut to what is left of it.
 
 This is the only module that imports a provider SDK (check T-LLM-03, import scan).
 """
@@ -26,7 +28,9 @@ import copy
 import dataclasses
 import json
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
@@ -49,6 +53,33 @@ CALL_DEADLINE_SECONDS = 120.0
 # Kept for the fallback route while the primary is tried, and the least time an attempt is started with.
 FALLBACK_RESERVE_SECONDS = 30.0
 MIN_ATTEMPT_SECONDS = 5.0
+# The longest a run segment's model calls may take together, so that one segment, with every call of the agent
+# wiring, ends well under desk's request timeout on Cloud Run (300 s).
+SEGMENT_DEADLINE_SECONDS = 240.0
+# When the current segment's model calls must have ended, on the factory's clock; carried with the request (a
+# context variable, copied into the graph's worker threads), None outside a segment.
+_SEGMENT_ENDS: ContextVar[float | None] = ContextVar("a4_segment_ends", default=None)
+
+
+@contextmanager
+def segment_deadline(
+    seconds: float = SEGMENT_DEADLINE_SECONDS, clock: Callable[[], float] = time.monotonic
+) -> Iterator[None]:
+    """Gives the block one end for all its model calls; a nested block keeps the earlier end."""
+    ends = clock() + seconds
+    current = _SEGMENT_ENDS.get()
+    token = _SEGMENT_ENDS.set(ends if current is None else min(current, ends))
+    try:
+        yield
+    finally:
+        _SEGMENT_ENDS.reset(token)
+
+
+def segment_left(clock: Callable[[], float] = time.monotonic) -> float | None:
+    """What is left of the current segment's deadline, or None outside a segment."""
+    ends = _SEGMENT_ENDS.get()
+    return None if ends is None else ends - clock()
+
 
 ProviderName = Literal["claude_api", "gemini_api"]
 
@@ -517,6 +548,10 @@ class ModelFactory:
             raise TraceUnavailableError("no model call is made while the trace cannot be written")
         attempts = 0
         call_started = self._clock()
+        deadline = self._deadline
+        left_in_segment = segment_left(self._clock)
+        if left_in_segment is not None:
+            deadline = min(deadline, left_in_segment)
         routes = self.routes.routes()
         for index, route in enumerate(routes):
             later = any(self._adapters.get(other.provider) is not None for other in routes[index + 1 :])
@@ -539,11 +574,24 @@ class ModelFactory:
                 )
                 continue
             for attempt in range(1, route.max_attempts + 1):
-                left = self._deadline - (self._clock() - call_started)
+                left = deadline - (self._clock() - call_started)
                 budget = min(route.timeout_seconds, left - reserve)
                 if budget < MIN_ATTEMPT_SECONDS:
                     break  # the rest of the call's deadline belongs to the fallback, or is spent
                 attempts += 1
+                # Written before the request leaves: an attempt cut off with the process keeps this record.
+                self._trace.write(
+                    "model_call_started",
+                    case_id=str(case_id) if case_id is not None else None,
+                    run_id=run_id,
+                    node=request.node,
+                    step_index=request.step_index,
+                    provider=route.provider,
+                    route=route.role,
+                    model_requested=route.model,
+                    attempt=attempt,
+                    timeout_seconds=budget,
+                )
                 started = self._clock()
                 try:
                     reply = self._send(adapter, dataclasses.replace(route, timeout_seconds=budget), request)
@@ -566,7 +614,7 @@ class ModelFactory:
                     if not failure.retryable:
                         break
                     if attempt < route.max_attempts:
-                        left = self._deadline - (self._clock() - call_started)
+                        left = deadline - (self._clock() - call_started)
                         self._sleep(max(0.0, min(2.0**attempt, 8.0, left - reserve - MIN_ATTEMPT_SECONDS)))
                     continue
                 latency = self._elapsed_ms(started)

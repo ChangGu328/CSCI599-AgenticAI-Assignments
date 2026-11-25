@@ -100,6 +100,18 @@ class CaseRunner:
             snapshot = graph.get_state(thread_config(str(case_id)))
         return tuple(snapshot.next)
 
+    def waiting_on(self, case_id: uuid.UUID) -> tuple[uuid.UUID | None, tuple[str, ...]]:
+        """The approval request the case's thread waits on at its interrupt (None when it waits on none), and the
+        nodes it would run next from its last checkpoint."""
+        with self._graph() as graph:
+            snapshot = graph.get_state(thread_config(str(case_id)))
+        request: uuid.UUID | None = None
+        for pending in snapshot.interrupts:
+            value = getattr(pending, "value", None)
+            if isinstance(value, dict) and value.get("request_id"):
+                request = uuid.UUID(str(value["request_id"]))
+        return request, tuple(snapshot.next)
+
     def proceed(self, case_id: uuid.UUID, lease: Lease | None = None) -> dict[str, Any]:
         """Continues a case's thread from its last checkpoint (a segment that died with its instance)."""
         with self._graph(lease) as graph:

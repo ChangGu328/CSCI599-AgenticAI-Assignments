@@ -113,7 +113,9 @@ _DATES = (
 )
 _WEEKDAY = "SELECT payment_run_weekday FROM erp.company_settings WHERE settings_id = 1"
 _USAGE = (
-    "SELECT (SELECT count(*) FROM telemetry.model_calls WHERE case_id = %s) AS model_calls,"
+    # Model calls are counted as started attempts, so that an attempt cut off with its process counts too.
+    "SELECT (SELECT count(*) FROM telemetry.trace_events WHERE case_id = %s AND kind = 'model_call_started')"
+    " AS model_calls,"
     " (SELECT coalesce(sum((payload->>'input_tokens')::bigint + (payload->>'output_tokens')::bigint), 0)"
     " FROM telemetry.model_calls WHERE case_id = %s) AS model_tokens,"
     " (SELECT count(*) FROM telemetry.tool_calls WHERE case_id = %s) AS tool_calls"
