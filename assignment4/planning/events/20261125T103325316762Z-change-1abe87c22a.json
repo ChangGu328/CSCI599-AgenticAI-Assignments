@@ -1,0 +1,50 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-redeploy-summary-20261125.json",
+      "sha256": "50272b784675a7facabe806ab03fd5164cde82e19bb0229de014e43c9d64f63f"
+    },
+    {
+      "path": "planning/evidence/m3-deploy-agent-stopped-oom-record-20261125.json",
+      "sha256": "e69f9db5a95334621072ee3905965d2937e6c2a9d896e272587b9d5605e3bff3"
+    },
+    {
+      "path": "planning/evidence/m3-deploy-agent-record-20261125.json",
+      "sha256": "010d9876f47ea0fbee6e1de3b7a38afd6f4e2fa50bc7ac72cdbd05316c5dd2b4"
+    },
+    {
+      "path": "planning/evidence/m3-deploy-agent-redeploy-record-20261125.json",
+      "sha256": "ee9dab04723383903c30b3015115508073608d8b6243abaeccc9229e956feb83"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-35-grants-first-20261125.json",
+      "sha256": "309b58ad0785bdb98f40c086a478e7202b148113cc42ffca08d4d15924559be7"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-35-grants-20261125.json",
+      "sha256": "7d15903979a40d23fb949ab46eaa29d8aac97dd6ee7013c24960c1f51f32203e"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-35-probe-job-run-20261125.json",
+      "sha256": "88d24cfb3f4380e3ae4aabfb2c71b3c88bde28c1b6dbdaa3b2603e83c48464ec"
+    },
+    {
+      "path": "planning/evidence/m3-t-dep-13-inventory-redeploy-20261125.json",
+      "sha256": "3ae1a3f0904ff0a3b56c028cac121ccaccbbb38250dc08cd39b3707de217248a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "c26fd7b5c37d717c1a04b963d392dc9119f6444b"
+  },
+  "id": "20261125T103325316762Z-change-1abe87c22a",
+  "kind": "change",
+  "previous": [
+    "20261125T094123398033Z-prompt-124dc7da79"
+  ],
+  "recorded_at_utc": "2026-11-25T10:33:25.316762Z",
+  "schema": "a4-ledger/1",
+  "seal": "cc13bcf5274527992348492c7a04064454f8a8bc59b65c9600b60602f96ebf52",
+  "summary": "Redeploy with the thin agent and the drill and review fixes; deployed database rebuilt by the owner's decision; T-GATE-35 passes 4 of 4; T-DEP-13 inventory passes 8 of 8 on the latest deploy"
+}

@@ -1,0 +1,59 @@
+{
+ "schema": "a4-deploy-summary/1",
+ "recorded_at_utc": "2026-11-25T10:36:00Z",
+ "milestone": "M3",
+ "checks": [
+  "T-DEP-13",
+  "T-GATE-35"
+ ],
+ "recorded_by": "the agent of the M3 session",
+ "authority": [
+  "planning/prompts/2026-11-25T094102Z-owner-approves-recreating-the-deployed-database.md",
+  "planning/prompts/2026-11-25T090608Z-owner-approves-the-t-gate-35-probe-job.md",
+  "planning/prompts/2026-11-25T052351Z-owner-approves-m3-cloud-resources-model-spend-and-secrets.md"
+ ],
+ "project": "the dedicated Assignment 4 project; its id and number are left out of every repository file",
+ "sequence": [
+  {
+   "utc": "2026-11-25T09:42:00Z",
+   "event": "paused the Cloud Scheduler jobs csci599-a4-tick-desk and csci599-a4-tick-gate"
+  },
+  {
+   "utc": "2026-11-25T09:42-09:44Z",
+   "event": "gcloud sql databases delete countersign failed six times: the Cloud SQL API reported 'must be owner of database countersign' (the administrator created it with SQL); nothing was deleted"
+  },
+  {
+   "utc": "2026-11-25T09:47:37Z",
+   "event": "deploy from a clean worktree of 4ab0f538 with --case-wiring agent --recreate-database; stopped at the migration job: the container was killed by the out-of-memory killer at 512 MiB while embedding (record m3-deploy-agent-stopped-oom-record-20261125.json); the job had dropped and partly rebuilt the database"
+  },
+  {
+   "utc": "2026-11-25T09:58:53Z",
+   "event": "deploy from a clean worktree of 77aaab70 (migration job memory 2 GiB) with --case-wiring agent --recreate-database: 67 of 67 steps; the migration job reported recreate dropped, database created, schema created, the dev world loaded, 1566 chunks embedded with the pinned model, 1 clerk and 1 controller seeded from the owner's secret (record m3-deploy-agent-record-20261125.json)"
+  },
+  {
+   "utc": "2026-11-25T10:12:25Z",
+   "event": "resumed both scheduler jobs; desk, gate and counterparty report status ok with build build-5f8d0aa41273 and commit 77aaab70; desk's case wiring is agent"
+  },
+  {
+   "utc": "2026-11-25T10:13:20Z",
+   "event": "T-GATE-35 grants report, execution csci599-a4-migrate-hrhsd; judged with the probe below it failed one condition: the system database cloudsqladmin refused desk_rw and vendor_rw but the report recorded the refusal as OperationalError, with no SQLSTATE (m3-t-gate-35-grants-first-20261125.json)"
+  },
+  {
+   "utc": "2026-11-25T10:14:03Z",
+   "event": "created the transient job csci599-a4-probe-desk on the deployed desk image as csci599-a4-desk; executed once (csci599-a4-probe-desk-rdcfs, 10:14:07Z to 10:15:38Z); deleted at 10:15:39Z (m3-t-gate-35-probe-job-run-20261125.json)"
+  },
+  {
+   "utc": "2026-11-25T10:18:10Z",
+   "event": "deploy from a clean worktree of c26fd7b5 (the reporter maps the server's refusal message to its SQLSTATE) with --case-wiring agent, database kept: 67 of 67 steps, build build-69f7155afec7 (m3-deploy-agent-redeploy-record-20261125.json)"
+  },
+  {
+   "utc": "2026-11-25T10:30:07Z",
+   "event": "T-GATE-35 grants report again, execution csci599-a4-migrate-bzwqt; judged with the same probe execution: passed, 4 of 4 criteria; cloudsqladmin refuses both roles with SQLSTATE 28000 (pg_hba) (m3-t-gate-35-grants-20261125.json)"
+  },
+  {
+   "utc": "2026-11-25T10:34Z",
+   "event": "T-DEP-13 inventory against the latest deploy record: passed, 8 of 8 criteria; no transient job is left (m3-t-dep-13-inventory-redeploy-20261125.json)"
+  }
+ ],
+ "not_covered_here": "The owner's live checks that sign in (T-GATE-40, T-SAFE-22, T-GATE-33, T-DEP-03) run next on this deployment."
+}

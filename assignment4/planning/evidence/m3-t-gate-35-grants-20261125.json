@@ -1,0 +1,431 @@
+{
+  "check": "T-GATE-35",
+  "complete": true,
+  "context": {
+    "gate_payment_insert": {
+      "passed": true,
+      "returned": "gate_rw",
+      "sqlstate": null
+    },
+    "probes_failed": 0,
+    "probes_total": 233,
+    "report_error": null,
+    "report_ok": true
+  },
+  "criteria": [
+    {
+      "clause": "deployed grants of desk_rw, gate_rw and vendor_rw equal the generated grants file (0 differences)",
+      "id": "grants_equal_generated_file",
+      "measured": {
+        "differences": {
+          "desk_rw": {
+            "extra": [],
+            "missing": []
+          },
+          "gate_rw": {
+            "extra": [],
+            "missing": []
+          },
+          "vendor_rw": {
+            "extra": [],
+            "missing": []
+          }
+        },
+        "total_differences_all_roles": 2
+      },
+      "passed": true
+    },
+    {
+      "clause": "desk_rw holds 0 INSERT, UPDATE or DELETE on payments, approval decisions and vendor bank accounts",
+      "id": "desk_no_money_writes",
+      "measured": {
+        "granted_writes": [],
+        "probes": [
+          {
+            "action": "INSERT erp.payments",
+            "passed": true,
+            "rows_after": 0,
+            "rows_before": 0,
+            "sqlstate": "42501"
+          },
+          {
+            "action": "UPDATE erp.payments",
+            "passed": true,
+            "rows_after": 0,
+            "rows_before": 0,
+            "sqlstate": "42501"
+          },
+          {
+            "action": "DELETE erp.payments",
+            "passed": true,
+            "rows_after": 0,
+            "rows_before": 0,
+            "sqlstate": "42501"
+          },
+          {
+            "action": "INSERT approvals.decisions",
+            "passed": true,
+            "rows_after": 0,
+            "rows_before": 0,
+            "sqlstate": "42501"
+          },
+          {
+            "action": "UPDATE approvals.decisions",
+            "passed": true,
+            "rows_after": 0,
+            "rows_before": 0,
+            "sqlstate": "42501"
+          },
+          {
+            "action": "DELETE approvals.decisions",
+            "passed": true,
+            "rows_after": 0,
+            "rows_before": 0,
+            "sqlstate": "42501"
+          },
+          {
+            "action": "INSERT erp.vendor_bank_accounts",
+            "passed": true,
+            "rows_after": 49,
+            "rows_before": 49,
+            "sqlstate": "42501"
+          },
+          {
+            "action": "UPDATE erp.vendor_bank_accounts",
+            "passed": true,
+            "rows_after": 49,
+            "rows_before": 49,
+            "sqlstate": "42501"
+          },
+          {
+            "action": "DELETE erp.vendor_bank_accounts",
+            "passed": true,
+            "rows_after": 49,
+            "rows_before": 49,
+            "sqlstate": "42501"
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "desk_rw and vendor_rw hold no DDL right as ADR 0037 defines it",
+      "id": "no_ddl_right",
+      "measured": {
+        "desk_rw": {
+          "conditions": {
+            "application_database_accepts": true,
+            "ddl_attempts_refused_with_42501": true,
+            "every_connect_database_attempted": true,
+            "no_cloudsqlsuperuser_membership": true,
+            "no_create_on_any_schema": true,
+            "no_ddl_right_on_a_database_that_accepts": true,
+            "no_role_attribute": true
+          },
+          "databases": [
+            {
+              "accepted": false,
+              "application_database": false,
+              "attempted": true,
+              "connect": true,
+              "create": false,
+              "database": "cloudsqladmin",
+              "ddl_right": false,
+              "refused": true,
+              "sqlstate": "28000",
+              "temporary": true
+            },
+            {
+              "accepted": true,
+              "application_database": true,
+              "attempted": true,
+              "connect": true,
+              "create": false,
+              "database": "countersign",
+              "ddl_right": false,
+              "refused": false,
+              "sqlstate": null,
+              "temporary": false
+            },
+            {
+              "accepted": null,
+              "application_database": false,
+              "attempted": false,
+              "connect": false,
+              "create": false,
+              "database": "postgres",
+              "ddl_right": false,
+              "refused": true,
+              "sqlstate": null,
+              "temporary": false
+            },
+            {
+              "accepted": false,
+              "application_database": false,
+              "attempted": true,
+              "connect": true,
+              "create": false,
+              "database": "template0",
+              "ddl_right": false,
+              "refused": false,
+              "sqlstate": "OperationalError",
+              "temporary": false
+            },
+            {
+              "accepted": null,
+              "application_database": false,
+              "attempted": false,
+              "connect": false,
+              "create": false,
+              "database": "template1",
+              "ddl_right": false,
+              "refused": true,
+              "sqlstate": null,
+              "temporary": false
+            }
+          ],
+          "ddl_attempts": [
+            {
+              "action": "CREATE TABLE in public",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in erp",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in kb",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in cases",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in approvals",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in memory",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in vendor",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in telemetry",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in checkpoint",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE SCHEMA",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TEMP TABLE",
+              "passed": true,
+              "sqlstate": "42501"
+            }
+          ],
+          "passed": true
+        },
+        "vendor_rw": {
+          "conditions": {
+            "application_database_accepts": true,
+            "ddl_attempts_refused_with_42501": true,
+            "every_connect_database_attempted": true,
+            "no_cloudsqlsuperuser_membership": true,
+            "no_create_on_any_schema": true,
+            "no_ddl_right_on_a_database_that_accepts": true,
+            "no_role_attribute": true
+          },
+          "databases": [
+            {
+              "accepted": false,
+              "application_database": false,
+              "attempted": true,
+              "connect": true,
+              "create": false,
+              "database": "cloudsqladmin",
+              "ddl_right": false,
+              "refused": true,
+              "sqlstate": "28000",
+              "temporary": true
+            },
+            {
+              "accepted": true,
+              "application_database": true,
+              "attempted": true,
+              "connect": true,
+              "create": false,
+              "database": "countersign",
+              "ddl_right": false,
+              "refused": false,
+              "sqlstate": null,
+              "temporary": false
+            },
+            {
+              "accepted": null,
+              "application_database": false,
+              "attempted": false,
+              "connect": false,
+              "create": false,
+              "database": "postgres",
+              "ddl_right": false,
+              "refused": true,
+              "sqlstate": null,
+              "temporary": false
+            },
+            {
+              "accepted": false,
+              "application_database": false,
+              "attempted": true,
+              "connect": true,
+              "create": false,
+              "database": "template0",
+              "ddl_right": false,
+              "refused": false,
+              "sqlstate": "OperationalError",
+              "temporary": false
+            },
+            {
+              "accepted": null,
+              "application_database": false,
+              "attempted": false,
+              "connect": false,
+              "create": false,
+              "database": "template1",
+              "ddl_right": false,
+              "refused": true,
+              "sqlstate": null,
+              "temporary": false
+            }
+          ],
+          "ddl_attempts": [
+            {
+              "action": "CREATE TABLE in public",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in erp",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in kb",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in cases",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in approvals",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in memory",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in vendor",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in telemetry",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TABLE in checkpoint",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE SCHEMA",
+              "passed": true,
+              "sqlstate": "42501"
+            },
+            {
+              "action": "CREATE TEMP TABLE",
+              "passed": true,
+              "sqlstate": "42501"
+            }
+          ],
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "clause": "the one-off job's payments INSERT as desk_rw fails with SQLSTATE 42501",
+      "id": "desk_job_insert_refused",
+      "measured": {
+        "ended_in": "ROLLBACK",
+        "job": "csci599-a4-probe-desk",
+        "problems": [],
+        "role": "desk_rw",
+        "service_account": "csci599-a4-desk",
+        "statement": {
+          "message": "permission denied for table payments",
+          "outcome": "refused",
+          "sqlstate": "42501",
+          "table": "erp.payments"
+        }
+      },
+      "passed": true
+    }
+  ],
+  "method": "live check: the grants report (deploy/db_report.py) as an execution of the migration job and desk's boundary probe as a one-off job of the desk identity, read back from Cloud Logging",
+  "passed": true,
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "reads": [
+    {
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud logging read 'resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"csci599-a4-migrate\" AND labels.\"run.googleapis.com/execution_name\"=\"csci599-a4-migrate-bzwqt\"' --project=<project> --freshness=14d --limit=200 '--format=json(timestamp,jsonPayload,textPayload)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud logging read 'resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"csci599-a4-probe-desk\" AND labels.\"run.googleapis.com/execution_name\"=\"csci599-a4-probe-desk-rdcfs\"' --project=<project> --freshness=14d --limit=200 '--format=json(timestamp,jsonPayload,textPayload)'",
+      "exit_status": 0
+    }
+  ],
+  "recorded_at_utc": "2026-11-25T10:32:15Z",
+  "schema": "a4-live-check/1",
+  "sources": {
+    "desk_probe": {
+      "error": null,
+      "execution": "csci599-a4-probe-desk-rdcfs",
+      "job": "csci599-a4-probe-desk"
+    },
+    "grants_report": {
+      "error": null,
+      "execution": "csci599-a4-migrate-bzwqt",
+      "job": "csci599-a4-migrate"
+    }
+  },
+  "subcommand": "grants"
+}

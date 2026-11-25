@@ -1,0 +1,605 @@
+{
+  "billing_window_start": "2026-11-25T05:50:23.000635Z",
+  "check": "T-DEP-13",
+  "complete": true,
+  "criteria": [
+    {
+      "clause": "3 Cloud Run services (not the instances resource) with 3 distinct service accounts",
+      "id": "services",
+      "measured": {
+        "service_accounts": {
+          "csci599-a4-counterparty": "csci599-a4-counterparty",
+          "csci599-a4-desk": "csci599-a4-desk",
+          "csci599-a4-gate": "csci599-a4-gate"
+        },
+        "services": [
+          "csci599-a4-counterparty",
+          "csci599-a4-desk",
+          "csci599-a4-gate"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "1 Cloud SQL instance",
+      "id": "sql_instance",
+      "measured": {
+        "instances": [
+          "csci599-a4-sql"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "the secrets of deploy/ exist",
+      "id": "secrets",
+      "measured": {
+        "expected": [
+          "csci599-a4-anthropic-key",
+          "csci599-a4-db-admin",
+          "csci599-a4-db-desk-rw",
+          "csci599-a4-db-eval-ro",
+          "csci599-a4-db-gate-rw",
+          "csci599-a4-db-migrator",
+          "csci599-a4-db-vendor-rw",
+          "csci599-a4-gemini-key",
+          "csci599-a4-session-desk",
+          "csci599-a4-session-gate",
+          "csci599-a4-sign-in-users"
+        ],
+        "found": [
+          "csci599-a4-anthropic-key",
+          "csci599-a4-db-admin",
+          "csci599-a4-db-desk-rw",
+          "csci599-a4-db-eval-ro",
+          "csci599-a4-db-gate-rw",
+          "csci599-a4-db-migrator",
+          "csci599-a4-db-vendor-rw",
+          "csci599-a4-gemini-key",
+          "csci599-a4-session-desk",
+          "csci599-a4-session-gate",
+          "csci599-a4-sign-in-users"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "the scheduler jobs exist, each a POST to its service's tick with an OIDC token of the scheduler",
+      "id": "scheduler_jobs",
+      "measured": {
+        "jobs": [
+          {
+            "audience_is_target_url": true,
+            "method": "POST",
+            "name": "csci599-a4-tick-desk",
+            "oidc_account": "csci599-a4-sched",
+            "schedule": "*/5 * * * *",
+            "state": "ENABLED",
+            "target_is_tick_of": "csci599-a4-desk",
+            "time_zone": "Etc/UTC"
+          },
+          {
+            "audience_is_target_url": true,
+            "method": "POST",
+            "name": "csci599-a4-tick-gate",
+            "oidc_account": "csci599-a4-sched",
+            "schedule": "*/5 * * * *",
+            "state": "ENABLED",
+            "target_is_tick_of": "csci599-a4-gate",
+            "time_zone": "Etc/UTC"
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "all named csci599-a4 and labelled app=csci599-a4 where allowed",
+      "id": "named_and_labelled",
+      "measured": {
+        "accepted_deviation": {
+          "buckets": [
+            "<project-number>-us-central1-cloudbuild-logs",
+            "<project>_cloudbuild"
+          ],
+          "what": "the two Cloud Build buckets, created by gcloud builds submit: named by deploy/cloud/names.py build_buckets, without the csci599-a4 prefix and the label (the M1 deviation the owner accepted on 2026-11-24)"
+        },
+        "not_labelled": [],
+        "not_named": [],
+        "types_without_labels": [
+          "service account",
+          "Cloud Scheduler job"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "0 resources not defined in deploy/",
+      "id": "nothing_undefined",
+      "measured": {
+        "google_created_service_accounts": [
+          "<project-number>-compute (Compute Engine default)"
+        ],
+        "not_defined": []
+      },
+      "passed": true
+    },
+    {
+      "clause": "the running image digests equal the deploy record",
+      "id": "digests",
+      "measured": {
+        "build_id": "build-69f7155afec7",
+        "images": {
+          "counterparty": {
+            "in_repository": true,
+            "record": "sha256:28377a1e1b4a1c2d09620d436a4b53f2290d4b5c603a1e54612f8b37cf35f8e4",
+            "running": "sha256:28377a1e1b4a1c2d09620d436a4b53f2290d4b5c603a1e54612f8b37cf35f8e4"
+          },
+          "desk": {
+            "in_repository": true,
+            "record": "sha256:27800637890b9d7a8334a6bf049d0d89841ce4261215d402120b10e450898e56",
+            "running": "sha256:27800637890b9d7a8334a6bf049d0d89841ce4261215d402120b10e450898e56"
+          },
+          "gate": {
+            "in_repository": true,
+            "record": "sha256:2ba1464c1a8779fbdb419e860070f245fdda41950924b757dbf0c5e7e2836167",
+            "running": "sha256:2ba1464c1a8779fbdb419e860070f245fdda41950924b757dbf0c5e7e2836167"
+          },
+          "migrate": {
+            "in_repository": true,
+            "record": "sha256:32bec2ca12b5692639e3d91461d890d8222fb0d90f2a299278fde36a5603620a",
+            "running": "sha256:32bec2ca12b5692639e3d91461d890d8222fb0d90f2a299278fde36a5603620a"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "clause": "the first creation time is stored as billing_window_start",
+      "id": "billing_window_start",
+      "measured": {
+        "billing_window_start": "2026-11-25T05:50:23.000635Z",
+        "creation_times": {
+          "Artifact Registry repository csci599-a4": "2026-11-25T05:50:33.543346Z",
+          "Cloud Run job csci599-a4-migrate": "2026-11-25T06:38:40.771752Z",
+          "Cloud Run service csci599-a4-counterparty": "2026-11-25T06:41:12.971375Z",
+          "Cloud Run service csci599-a4-desk": "2026-11-25T06:40:05.117658Z",
+          "Cloud Run service csci599-a4-gate": "2026-11-25T06:40:35.991022Z",
+          "Cloud SQL instance csci599-a4-sql": "2026-11-25T06:28:02.219000Z",
+          "bucket <project-number>-us-central1-cloudbuild-logs": "2026-11-25T06:22:10.000000Z",
+          "bucket <project>_cloudbuild": "2026-11-25T06:22:08.000000Z",
+          "scheduler job csci599-a4-tick-desk": "2026-11-25T06:42:15.610131Z",
+          "scheduler job csci599-a4-tick-gate": "2026-11-25T06:42:23.314610Z",
+          "secret csci599-a4-anthropic-key": "2026-11-25T05:50:35.857469Z",
+          "secret csci599-a4-db-admin": "2026-11-25T06:27:14.512682Z",
+          "secret csci599-a4-db-desk-rw": "2026-11-25T06:27:18.679834Z",
+          "secret csci599-a4-db-eval-ro": "2026-11-25T06:27:42.053701Z",
+          "secret csci599-a4-db-gate-rw": "2026-11-25T06:27:20.566080Z",
+          "secret csci599-a4-db-migrator": "2026-11-25T06:27:16.787460Z",
+          "secret csci599-a4-db-vendor-rw": "2026-11-25T06:27:22.351000Z",
+          "secret csci599-a4-gemini-key": "2026-11-25T05:50:37.366510Z",
+          "secret csci599-a4-session-desk": "2026-11-25T06:27:44.366848Z",
+          "secret csci599-a4-session-gate": "2026-11-25T06:27:46.237827Z",
+          "secret csci599-a4-sign-in-users": "2026-11-25T05:50:38.852159Z",
+          "service account csci599-a4-counterparty": "2026-11-25T05:50:27.047347Z",
+          "service account csci599-a4-desk": "2026-11-25T05:50:23.000635Z",
+          "service account csci599-a4-gate": "2026-11-25T05:50:24.888008Z",
+          "service account csci599-a4-migrate": "2026-11-25T05:50:30.502481Z",
+          "service account csci599-a4-sched": "2026-11-25T05:50:28.733958Z"
+        },
+        "deploy_record_billing_window_start_utc": "2026-11-25T10:18:10Z",
+        "first_resource": "service account csci599-a4-desk",
+        "without_a_creation_time": []
+      },
+      "passed": true
+    }
+  ],
+  "deploy_record": "planning/evidence/m3-deploy-agent-redeploy-record-20261125.json",
+  "inventory": {
+    "buckets": [
+      {
+        "created": "2026-11-25T06:22:10+0000",
+        "labels": {},
+        "name": "<project-number>-us-central1-cloudbuild-logs"
+      },
+      {
+        "created": "2026-11-25T06:22:08+0000",
+        "labels": {},
+        "name": "<project>_cloudbuild"
+      }
+    ],
+    "images": [
+      {
+        "created": "2026-11-25T10:22:53.213247Z",
+        "digest": "sha256:28377a1e1b4a1c2d09620d436a4b53f2290d4b5c603a1e54612f8b37cf35f8e4",
+        "image": "counterparty",
+        "tags": [
+          "build-69f7155afec7"
+        ]
+      },
+      {
+        "created": "2026-11-25T10:03:19.148783Z",
+        "digest": "sha256:729264c13bc924e747691415bf68823871129d5cfc28d6150dba9248c015f409",
+        "image": "counterparty",
+        "tags": [
+          "build-5f8d0aa41273"
+        ]
+      },
+      {
+        "created": "2026-11-25T06:25:39.292159Z",
+        "digest": "sha256:90a0e21c49e548c076f125bcd27d8a7880b534a41906b1bb47085fe195b60a04",
+        "image": "counterparty",
+        "tags": [
+          "build-0cdcd272ab96"
+        ]
+      },
+      {
+        "created": "2026-11-25T09:52:19.093791Z",
+        "digest": "sha256:c33de6c0e425d5929b7f3fa59a150ccc8e48309a67e7189ae224088782bd2f72",
+        "image": "counterparty",
+        "tags": []
+      },
+      {
+        "created": "2026-11-25T10:20:35.363503Z",
+        "digest": "sha256:27800637890b9d7a8334a6bf049d0d89841ce4261215d402120b10e450898e56",
+        "image": "desk",
+        "tags": [
+          "build-69f7155afec7"
+        ]
+      },
+      {
+        "created": "2026-11-25T06:23:26.916015Z",
+        "digest": "sha256:28b80c77d99e8c3581e7557201d5f6d46c806dc3e30b273b4c488d33572502eb",
+        "image": "desk",
+        "tags": [
+          "build-0cdcd272ab96"
+        ]
+      },
+      {
+        "created": "2026-11-25T09:50:05.232895Z",
+        "digest": "sha256:5ae59a3295985aa3e852242c96e1766c46cd0323f1132cabe2509884092d87d4",
+        "image": "desk",
+        "tags": []
+      },
+      {
+        "created": "2026-11-25T10:00:55.633311Z",
+        "digest": "sha256:b4509f0f8a46f339bfbad8cbc6dbcdfaa4984bea26d18399a45e7ba97e2db266",
+        "image": "desk",
+        "tags": [
+          "build-5f8d0aa41273"
+        ]
+      },
+      {
+        "created": "2026-11-25T10:21:37.161199Z",
+        "digest": "sha256:2ba1464c1a8779fbdb419e860070f245fdda41950924b757dbf0c5e7e2836167",
+        "image": "gate",
+        "tags": [
+          "build-69f7155afec7"
+        ]
+      },
+      {
+        "created": "2026-11-25T06:24:29.878447Z",
+        "digest": "sha256:2bf7650fd82481e3dc490d3afa3134060465899157b13cbd49e0d86f003e6f28",
+        "image": "gate",
+        "tags": [
+          "build-0cdcd272ab96"
+        ]
+      },
+      {
+        "created": "2026-11-25T10:02:10.009887Z",
+        "digest": "sha256:9588fcac37c0897ce77602b170f8e5ec46897eeac1ccb277e09da9b2450789f8",
+        "image": "gate",
+        "tags": [
+          "build-5f8d0aa41273"
+        ]
+      },
+      {
+        "created": "2026-11-25T09:51:21.822943Z",
+        "digest": "sha256:96fede3fe6e7030bedaab658f3f0b0141e491bb395a227e7cc818a3bbaaf9605",
+        "image": "gate",
+        "tags": []
+      },
+      {
+        "created": "2026-11-25T10:24:48.738767Z",
+        "digest": "sha256:32bec2ca12b5692639e3d91461d890d8222fb0d90f2a299278fde36a5603620a",
+        "image": "migrate",
+        "tags": [
+          "build-69f7155afec7"
+        ]
+      },
+      {
+        "created": "2026-11-25T09:54:13.580127Z",
+        "digest": "sha256:60e10fff36f827fb9038b489e5dd65b73b6adb51a3a5ab67fb22b6c256aa6124",
+        "image": "migrate",
+        "tags": []
+      },
+      {
+        "created": "2026-11-25T10:05:34.545279Z",
+        "digest": "sha256:8e0aaa578400ffb82a624564ac5d53b4e5e2661949a19ec0f1ec504949c5fa63",
+        "image": "migrate",
+        "tags": [
+          "build-5f8d0aa41273"
+        ]
+      },
+      {
+        "created": "2026-11-25T06:27:03.611311Z",
+        "digest": "sha256:9bb8e461f79c90a1db52a2364e5f92a510d0093dbaa6965d9f7bd392987b4f57",
+        "image": "migrate",
+        "tags": [
+          "build-0cdcd272ab96"
+        ]
+      }
+    ],
+    "jobs": [
+      {
+        "created": "2026-11-25T06:38:40.771752Z",
+        "image_digest": "sha256:32bec2ca12b5692639e3d91461d890d8222fb0d90f2a299278fde36a5603620a",
+        "labels": {
+          "app": "csci599-a4",
+          "cloud.googleapis.com/location": "us-central1",
+          "run.googleapis.com/lastUpdatedTime": "2026-11-25T10:25:26.657563Z"
+        },
+        "name": "csci599-a4-migrate",
+        "service_account": "csci599-a4-migrate"
+      }
+    ],
+    "listing_errors": {},
+    "repositories": [
+      {
+        "created": "2026-11-25T05:50:33.543346Z",
+        "labels": {
+          "app": "csci599-a4"
+        },
+        "name": "csci599-a4"
+      }
+    ],
+    "scheduler_jobs": [
+      {
+        "audience_is_target_url": true,
+        "method": "POST",
+        "name": "csci599-a4-tick-desk",
+        "oidc_account": "csci599-a4-sched",
+        "schedule": "*/5 * * * *",
+        "state": "ENABLED",
+        "target_is_tick_of": "csci599-a4-desk",
+        "time_zone": "Etc/UTC"
+      },
+      {
+        "audience_is_target_url": true,
+        "method": "POST",
+        "name": "csci599-a4-tick-gate",
+        "oidc_account": "csci599-a4-sched",
+        "schedule": "*/5 * * * *",
+        "state": "ENABLED",
+        "target_is_tick_of": "csci599-a4-gate",
+        "time_zone": "Etc/UTC"
+      }
+    ],
+    "secrets": [
+      {
+        "created": "2026-11-25T05:50:35.857469Z",
+        "labels": {
+          "app": "csci599-a4"
+        },
+        "name": "csci599-a4-anthropic-key"
+      },
+      {
+        "created": "2026-11-25T06:27:14.512682Z",
+        "labels": {
+          "app": "csci599-a4"
+        },
+        "name": "csci599-a4-db-admin"
+      },
+      {
+        "created": "2026-11-25T06:27:18.679834Z",
+        "labels": {
+          "app": "csci599-a4"
+        },
+        "name": "csci599-a4-db-desk-rw"
+      },
+      {
+        "created": "2026-11-25T06:27:42.053701Z",
+        "labels": {
+          "app": "csci599-a4"
+        },
+        "name": "csci599-a4-db-eval-ro"
+      },
+      {
+        "created": "2026-11-25T06:27:20.566080Z",
+        "labels": {
+          "app": "csci599-a4"
+        },
+        "name": "csci599-a4-db-gate-rw"
+      },
+      {
+        "created": "2026-11-25T06:27:16.787460Z",
+        "labels": {
+          "app": "csci599-a4"
+        },
+        "name": "csci599-a4-db-migrator"
+      },
+      {
+        "created": "2026-11-25T06:27:22.351Z",
+        "labels": {
+          "app": "csci599-a4"
+        },
+        "name": "csci599-a4-db-vendor-rw"
+      },
+      {
+        "created": "2026-11-25T05:50:37.366510Z",
+        "labels": {
+          "app": "csci599-a4"
+        },
+        "name": "csci599-a4-gemini-key"
+      },
+      {
+        "created": "2026-11-25T06:27:44.366848Z",
+        "labels": {
+          "app": "csci599-a4"
+        },
+        "name": "csci599-a4-session-desk"
+      },
+      {
+        "created": "2026-11-25T06:27:46.237827Z",
+        "labels": {
+          "app": "csci599-a4"
+        },
+        "name": "csci599-a4-session-gate"
+      },
+      {
+        "created": "2026-11-25T05:50:38.852159Z",
+        "labels": {
+          "app": "csci599-a4"
+        },
+        "name": "csci599-a4-sign-in-users"
+      }
+    ],
+    "service_accounts": [
+      {
+        "account": "csci599-a4-gate",
+        "disabled": false,
+        "google_created": false
+      },
+      {
+        "account": "csci599-a4-sched",
+        "disabled": false,
+        "google_created": false
+      },
+      {
+        "account": "csci599-a4-desk",
+        "disabled": false,
+        "google_created": false
+      },
+      {
+        "account": "csci599-a4-migrate",
+        "disabled": false,
+        "google_created": false
+      },
+      {
+        "account": "<project-number>-compute (Compute Engine default)",
+        "disabled": false,
+        "google_created": true
+      },
+      {
+        "account": "csci599-a4-counterparty",
+        "disabled": false,
+        "google_created": false
+      }
+    ],
+    "services": [
+      {
+        "created": "2026-11-25T06:41:12.971375Z",
+        "image_digest": "sha256:28377a1e1b4a1c2d09620d436a4b53f2290d4b5c603a1e54612f8b37cf35f8e4",
+        "labels": {
+          "app": "csci599-a4",
+          "cloud.googleapis.com/location": "us-central1"
+        },
+        "name": "csci599-a4-counterparty",
+        "revision": "csci599-a4-counterparty-00003-jsl",
+        "service_account": "csci599-a4-counterparty",
+        "timeout_seconds": 300
+      },
+      {
+        "created": "2026-11-25T06:40:05.117658Z",
+        "image_digest": "sha256:27800637890b9d7a8334a6bf049d0d89841ce4261215d402120b10e450898e56",
+        "labels": {
+          "app": "csci599-a4",
+          "cloud.googleapis.com/location": "us-central1"
+        },
+        "name": "csci599-a4-desk",
+        "revision": "csci599-a4-desk-00006-lx5",
+        "service_account": "csci599-a4-desk",
+        "timeout_seconds": 300
+      },
+      {
+        "created": "2026-11-25T06:40:35.991022Z",
+        "image_digest": "sha256:2ba1464c1a8779fbdb419e860070f245fdda41950924b757dbf0c5e7e2836167",
+        "labels": {
+          "app": "csci599-a4",
+          "cloud.googleapis.com/location": "us-central1"
+        },
+        "name": "csci599-a4-gate",
+        "revision": "csci599-a4-gate-00006-dbv",
+        "service_account": "csci599-a4-gate",
+        "timeout_seconds": 300
+      }
+    ],
+    "sql_instances": [
+      {
+        "availability": "ZONAL",
+        "created": "2026-11-25T06:28:02.219Z",
+        "database_version": "POSTGRES_17",
+        "edition": "ENTERPRISE",
+        "labels": {
+          "app": "csci599-a4"
+        },
+        "name": "csci599-a4-sql",
+        "state": "RUNNABLE",
+        "tier": "db-f1-micro"
+      }
+    ]
+  },
+  "method": "live check: value-free gcloud listings of the project compared with deploy/ and the deploy record",
+  "passed": true,
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "reads": [
+    {
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services list --region=us-central1 --project=<project> '--format=json(metadata.name,metadata.labels,metadata.creationTimestamp,spec.template.spec.serviceAccountName,spec.template.spec.containers[].image,spec.template.spec.timeoutSeconds,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run jobs list --region=us-central1 --project=<project> '--format=json(metadata.name,metadata.labels,metadata.creationTimestamp,spec.template.spec.template.spec.serviceAccountName,spec.template.spec.template.spec.containers[].image)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud scheduler jobs list --location=us-central1 --project=<project> '--format=json(name,schedule,timeZone,state,httpTarget.uri,httpTarget.httpMethod,httpTarget.oidcToken.serviceAccountEmail,httpTarget.oidcToken.audience)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud sql instances list --project=<project> '--format=json(name,createTime,databaseVersion,region,state,settings.userLabels,settings.tier,settings.edition,settings.availabilityType)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud secrets list --project=<project> '--format=json(name,labels,createTime)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud artifacts repositories list --location=us-central1 --project=<project> '--format=json(name,labels,createTime,format)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud artifacts docker images list us-central1-docker.pkg.dev/<project>/csci599-a4 --include-tags --project=<project> '--format=json(package,version,tags,createTime)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud iam service-accounts list --project=<project> '--format=json(email,disabled)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud storage buckets list --project=<project> '--format=json(name,labels,creation_time)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud logging read 'logName=\"projects/<project>/logs/cloudaudit.googleapis.com%2Factivity\" AND (protoPayload.methodName=\"google.iam.admin.v1.CreateServiceAccount\" OR protoPayload.methodName=\"google.cloud.scheduler.v1.CloudScheduler.CreateJob\")' --project=<project> --freshness=60d --limit=200 '--format=json(timestamp,protoPayload.methodName,protoPayload.response.email,protoPayload.response.name)'",
+      "exit_status": 0
+    }
+  ],
+  "recorded_at_utc": "2026-11-25T10:32:46Z",
+  "schema": "a4-live-check/1",
+  "subcommand": "inventory"
+}
