@@ -1439,7 +1439,8 @@ class Drill:
             " needing no broken dependency answer 200; once restored the same process reports ok within 60 s (a"
             " secret or A4_FAULTS is read at start-up: restored by a restart)"
         )
-        self.stack.heal()
+        # A fresh database, as for the other drills: a volume left by another stack can hold other role passwords.
+        self.stack.fresh()
         for key, group in episodes(cases):
             self.log(f"T-GATE-36 episode {key}: {[case.case_id for case in group]}")
             try:
