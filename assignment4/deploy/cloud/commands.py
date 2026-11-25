@@ -11,9 +11,10 @@ and refuses to run without: {image:<name>} (the digest reference of a built imag
 
 from __future__ import annotations
 
-import re
 from collections.abc import Mapping
 from dataclasses import dataclass
+
+from deploy import build_context
 
 from . import names
 
@@ -208,7 +209,7 @@ def pairs(values: Mapping[str, str]) -> str:
 # The case wirings of desk on Cloud Run (ADR 0054): the rules-only baseline or the thin agent, both with the
 # production reader, the model (A4_READER model); the layout reader of the test wiring is never deployed.
 CASE_WIRINGS = ("baseline", "agent")
-COMMIT = re.compile(r"[0-9a-f]{40}")
+COMMIT = build_context.COMMIT
 
 
 def service_environment(

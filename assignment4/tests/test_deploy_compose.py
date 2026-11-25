@@ -121,6 +121,7 @@ class ComposeFileTests(unittest.TestCase):
                 "A4_READER",
                 "A4_MODEL_KEY_FILE",
                 "A4_IMAGE_DIGEST",
+                "A4_BUILD_COMMIT",
                 "A4_FAULTS",
             },
             "gate": {
@@ -135,6 +136,7 @@ class ComposeFileTests(unittest.TestCase):
                 "A4_IDENTITY_MODE",
                 "A4_DESK_URL",
                 "A4_IMAGE_DIGEST",
+                "A4_BUILD_COMMIT",
                 "A4_FAULTS",
             },
             "counterparty": {
@@ -145,6 +147,7 @@ class ComposeFileTests(unittest.TestCase):
                 "A4_DB_HOST",
                 "A4_DB_PORT",
                 "A4_IMAGE_DIGEST",
+                "A4_BUILD_COMMIT",
             },
             "tick": {"A4_TICK_TARGETS", "A4_TICK_INTERVAL_SECONDS"},
         }
@@ -156,6 +159,7 @@ class ComposeFileTests(unittest.TestCase):
         for name in ("desk", "gate", "counterparty"):
             with self.subTest(service=name):
                 self.assertEqual(self.environment(name)["A4_IMAGE_DIGEST"], f"${{A4_IMAGE_DIGEST_{name.upper()}:-}}")
+                self.assertEqual(self.environment(name)["A4_BUILD_COMMIT"], "${A4_BUILD_COMMIT:-}")
         for name in ("desk", "gate"):
             with self.subTest(service=name):
                 self.assertEqual(self.environment(name)["A4_FAULTS"], f"${{A4_FAULTS_{name.upper()}:-}}")

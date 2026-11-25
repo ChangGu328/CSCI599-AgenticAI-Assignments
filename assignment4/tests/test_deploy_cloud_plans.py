@@ -560,7 +560,7 @@ class DeskConfigurationTests(unittest.TestCase):
             self.skipTest("git is not installed")
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            self.assertEqual(deploy.source_commit(root)[0], "")
+            self.assertEqual(build_context.source_commit(root)[0], "")
 
             def git(*arguments: str) -> str:
                 done = subprocess.run(["git", *arguments], cwd=root, check=True, capture_output=True, text=True)
@@ -571,9 +571,9 @@ class DeskConfigurationTests(unittest.TestCase):
             git("add", "a.txt")
             git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "a")
             head = git("rev-parse", "HEAD")
-            self.assertEqual(deploy.source_commit(root), (head, "the working tree equals its commit"))
+            self.assertEqual(build_context.source_commit(root), (head, "the working tree equals its commit"))
             (root / "b.txt").write_text("untracked\n", encoding="ascii")
-            self.assertEqual(deploy.source_commit(root)[0], "")
+            self.assertEqual(build_context.source_commit(root)[0], "")
 
 
 class ProjectIdTests(unittest.TestCase):

@@ -29,7 +29,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -263,29 +262,6 @@ def render_main(project: str | None, out: Path | None, model_keys: bool) -> int:
     return 0
 
 
-def source_commit(directory: Path) -> tuple[str, str]:
-    """The commit of the checkout that holds directory and a note, or ("", why) when there is none or
-    the tree under directory differs from it (tracked changes or untracked files, which the staging
-    would copy). Reads Git only; a copy without Git deploys with an empty commit."""
-
-    def git(*arguments: str) -> str | None:
-        try:
-            done = subprocess.run(
-                ("git", "-C", str(directory), *arguments), capture_output=True, text=True, timeout=30, check=False
-            )
-        except (OSError, subprocess.TimeoutExpired):
-            return None
-        return done.stdout if done.returncode == 0 else None
-
-    head = git("rev-parse", "HEAD")
-    if head is None or not commands.COMMIT.fullmatch(head.strip()):
-        return "", "no Git checkout: the services show no commit"
-    changes = git("status", "--porcelain", "--", ".")
-    if changes is None or changes.strip():
-        return "", "the working tree differs from its commit: the services show no commit"
-    return head.strip(), "the working tree equals its commit"
-
-
 def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Deploy the Countersign walking skeleton. Dry run unless --live; --render-only prints definitions."
@@ -315,7 +291,9 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> 
     if args.out is not None:
         parser.error("--out belongs to --render-only")
     # The commit is read from Git only for a real run; an injected runner (a test) deploys without one.
-    commit, commit_note = source_commit(build_context.ASSIGNMENT_DIR) if runner is None else ("", "not read")
+    commit, commit_note = (
+        build_context.source_commit(build_context.ASSIGNMENT_DIR) if runner is None else ("", "not read")
+    )
     try:
         steps = build_plan(args.project, model_keys=model_keys, case_wiring=args.case_wiring, commit=commit)
     except ValueError as error:

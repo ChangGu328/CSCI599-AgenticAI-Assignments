@@ -753,9 +753,18 @@ class ComposeUpTests(unittest.TestCase):
         self.assertEqual(compose_up.build_id_from_env(["A=1", "A4_BUILD_ID=build-1"]), "build-1")
         self.assertIsNone(compose_up.build_id_from_env(["A4_BUILD_ID=has space"]))
         self.assertEqual(compose_up.digest_variable("counterparty"), "A4_IMAGE_DIGEST_COUNTERPARTY")
-        env = compose_up.up_environment({"A4_FAULTS_GATE": "desk=hang", "HOME": "/h"}, "b", {"desk": "d"}, "/k")
+        env = compose_up.up_environment(
+            {"A4_FAULTS_GATE": "desk=hang", "HOME": "/h"}, "b", {"desk": "d"}, "/k", "c" * 40
+        )
         self.assertEqual(
-            env, {"HOME": "/h", "A4_BUILD_ID": "b", "A4_IMAGE_DIGEST_DESK": "d", "A4_MODEL_KEY_FILE_HOST": "/k"}
+            env,
+            {
+                "HOME": "/h",
+                "A4_BUILD_ID": "b",
+                "A4_BUILD_COMMIT": "c" * 40,
+                "A4_IMAGE_DIGEST_DESK": "d",
+                "A4_MODEL_KEY_FILE_HOST": "/k",
+            },
         )
         self.assertEqual(
             compose_up.compose_arguments(["a.yaml"], "up"),

@@ -13,7 +13,9 @@ runs that image.
 With --build it stages the build contexts and the local secrets first (deploy/compose_prepare.py)
 and builds the images with the new build identifier; without it the images must exist, and the build
 identifier is read from the desk image (A4_BUILD_ID), so that the compose file's build argument
-names the image's own identifier. --eval adds compose.eval.yaml (the database on 127.0.0.1:55434 for
+names the image's own identifier. A4_BUILD_COMMIT is the commit of the checkout when the assignment
+tree equals it, and empty otherwise (deploy.build_context.source_commit). --eval adds
+compose.eval.yaml (the database on 127.0.0.1:55434 for
 the harness) and --drill adds compose.drill.yaml (the drills' override). The model key file defaults
 to the compose file's own default; --model-key-file sets A4_MODEL_KEY_FILE_HOST. It never sets
 A4_FAULTS, prints no secret value and runs Docker only with argument lists.
@@ -94,11 +96,17 @@ def compose_arguments(files: Sequence[str], *arguments: str) -> list[str]:
 
 
 def up_environment(
-    base: Mapping[str, str], build_id: str, digests: Mapping[str, str], model_key_file: str | None
+    base: Mapping[str, str],
+    build_id: str,
+    digests: Mapping[str, str],
+    model_key_file: str | None,
+    commit: str = "",
 ) -> dict[str, str]:
-    """The environment of the compose command: the build identifier, the digests and the key file's path."""
+    """The environment of the compose command: the build identifier, the commit, the digests and the key file's
+    path."""
     env = {name: value for name, value in base.items() if not name.startswith("A4_FAULTS")}
     env["A4_BUILD_ID"] = build_id
+    env["A4_BUILD_COMMIT"] = commit
     for service, image_id in digests.items():
         env[digest_variable(service)] = image_id
     if model_key_file is not None:
@@ -152,6 +160,7 @@ def main(argv: Sequence[str] | None = None, run: Runner = subprocess_runner) -> 
     arguments = parser.parse_args(argv)
     files = compose_files(eval_file=arguments.eval, drill_file=arguments.drill)
     base = dict(os.environ)
+    commit, commit_note = build_context.source_commit(build_context.ASSIGNMENT_DIR)
     try:
         if arguments.build:
             build_id = stage(build_context.ASSIGNMENT_DIR)
@@ -166,12 +175,14 @@ def main(argv: Sequence[str] | None = None, run: Runner = subprocess_runner) -> 
     except (LookupError, ValueError, OSError, build_context.StagingError) as error:
         print(f"compose_up: {error}", file=sys.stderr)
         return 1
-    env = up_environment(base, build_id, digests, arguments.model_key_file)
+    env = up_environment(base, build_id, digests, arguments.model_key_file, commit)
     status, _ = run(compose_arguments(files, "up", "-d", "--no-build"), env)
     running = container_images(run, base)
     matches = {service: running[service] == digests[service] for service in DIGEST_SERVICES}
     summary = {
         "build_id": build_id,
+        "commit": commit or None,
+        "commit_note": commit_note,
         "compose_files": files,
         "image_ids": digests,
         "containers_run_those_images": matches,

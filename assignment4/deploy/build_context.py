@@ -42,6 +42,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -98,6 +99,33 @@ MODELS_MANIFEST = "manifest.json"
 WEIGHTS_IMAGES = frozenset({"desk", "migrate"})
 
 Exporter = Callable[[tuple[str, ...]], None]
+
+
+# A Git commit as the services show it (A4_BUILD_COMMIT): 40 lowercase hexadecimal characters.
+COMMIT = re.compile(r"[0-9a-f]{40}")
+
+
+def source_commit(directory: Path) -> tuple[str, str]:
+    """The commit of the checkout that holds directory and a note, or ("", why) when there is none or
+    the tree under directory differs from it (tracked changes or untracked files, which the staging
+    would copy). Reads Git only; a copy without Git deploys with an empty commit."""
+
+    def git(*arguments: str) -> str | None:
+        try:
+            done = subprocess.run(
+                ("git", "-C", str(directory), *arguments), capture_output=True, text=True, timeout=30, check=False
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        return done.stdout if done.returncode == 0 else None
+
+    head = git("rev-parse", "HEAD")
+    if head is None or not COMMIT.fullmatch(head.strip()):
+        return "", "no Git checkout: the services show no commit"
+    changes = git("status", "--porcelain", "--", ".")
+    if changes is None or changes.strip():
+        return "", "the working tree differs from its commit: the services show no commit"
+    return head.strip(), "the working tree equals its commit"
 
 
 class StagingError(RuntimeError):
