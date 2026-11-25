@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0044-the-a4-workflow-runs-its-three-test-runs-as-parallel-jobs.md",
+      "sha256": "3ea11e3855569677deaeb69f67e03eaac19d938cdef0e34201343580765a14c3"
+    }
+  ],
+  "git": {
+    "branch": "a4/ci-parallel-jobs",
+    "dirty": true,
+    "revision": "2dd48d3537fd3016c0f50b4484468d947301e70b"
+  },
+  "id": "20261125T013058633263Z-decision-a71a91b5f2",
+  "kind": "decision",
+  "previous": [
+    "20261125T012938823557Z-prompt-d3d5ee1824"
+  ],
+  "recorded_at_utc": "2026-11-25T01:30:58.633263Z",
+  "schema": "a4-ledger/1",
+  "seal": "4c59d728f10b88a06e245dcdb6aa0612919721daa441221bea81cee380ec6654",
+  "summary": "ADR 0044: the A4 workflow runs its three test runs as parallel jobs"
+}
