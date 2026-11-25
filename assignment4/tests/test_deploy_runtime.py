@@ -139,6 +139,17 @@ class MigrationRunnerTests(unittest.TestCase):
         self.assertEqual((url.hostname, url.path), (None, "/postgres"))
         self.assertEqual(urllib.parse.parse_qs(url.query), {"host": [settings.host]})
 
+    def test_recreating_the_database_must_name_it_and_is_off_by_default(self) -> None:
+        settings, _ = migrate.read_settings(self.ENV)
+        assert settings is not None
+        self.assertFalse(settings.recreate)
+        settings, problems = migrate.read_settings({**self.ENV, "A4_RECREATE_DATABASE": "countersign"})
+        assert settings is not None, problems
+        self.assertTrue(settings.recreate)
+        settings, problems = migrate.read_settings({**self.ENV, "A4_RECREATE_DATABASE": "postgres"})
+        self.assertIsNone(settings)
+        self.assertEqual(problems, ["A4_RECREATE_DATABASE must name the application database or be unset"])
+
     def test_the_compose_settings_use_host_and_port(self) -> None:
         env = {**self.ENV, "A4_DB_HOST": "db", "A4_DB_PORT": "5433", "A4_DB_NAME": "other", "A4_WORLD": "demo"}
         del env["A4_DB_INSTANCE"]

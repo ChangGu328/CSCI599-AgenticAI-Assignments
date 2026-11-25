@@ -665,8 +665,10 @@ def deploy_migrate_job(project: str) -> Argv:
     )
 
 
-def execute_job(project: str, job: str) -> Argv:
-    return ("gcloud", "run", "jobs", "execute", job, "--wait", _region(), _project(project))
+def execute_job(project: str, job: str, *, env: Mapping[str, str] | None = None) -> Argv:
+    """Executes a job and waits; env overrides variables for this execution only."""
+    overrides = (f"--update-env-vars={pairs(env)}",) if env else ()
+    return ("gcloud", "run", "jobs", "execute", job, "--wait", *overrides, _region(), _project(project))
 
 
 def job_exists(project: str, job: str) -> Argv:

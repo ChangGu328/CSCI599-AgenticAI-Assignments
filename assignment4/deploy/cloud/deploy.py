@@ -86,7 +86,14 @@ USERS_MISSING = (
 )
 
 
-def build_plan(project: str, *, model_keys: bool = True, case_wiring: str = "baseline", commit: str = "") -> list[Step]:
+def build_plan(
+    project: str,
+    *,
+    model_keys: bool = True,
+    case_wiring: str = "baseline",
+    commit: str = "",
+    recreate_database: bool = False,
+) -> list[Step]:
     """The ordered steps of the deploy. Raises ValueError for a malformed project id."""
     p = names.check_project_id(project)
     steps: list[Step] = [
@@ -180,7 +187,13 @@ def build_plan(project: str, *, model_keys: bool = True, case_wiring: str = "bas
     ]
     steps += [
         Command("Deploy the migration job", commands.deploy_migrate_job(p)),
-        Command("Run the migration job once and wait for it", commands.execute_job(p, names.MIGRATE)),
+        Command(
+            "Run the migration job once and wait for it"
+            + (" (it drops and rebuilds the database first: --recreate-database)" if recreate_database else ""),
+            commands.execute_job(
+                p, names.MIGRATE, env={"A4_RECREATE_DATABASE": names.DATABASE} if recreate_database else None
+            ),
+        ),
     ]
     steps += [
         Command(
@@ -275,6 +288,11 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> 
     parser.add_argument(
         "--case-wiring", choices=commands.CASE_WIRINGS, default="baseline", help="desk's case wiring (ADR 0054)"
     )
+    parser.add_argument(
+        "--recreate-database",
+        action="store_true",
+        help="drop and rebuild the deployed database in this run's migration (the owner's decision only)",
+    )
     args = parser.parse_args(argv)
     model_keys = not args.no_model_keys
     if args.render_only:
@@ -295,7 +313,13 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> 
         build_context.source_commit(build_context.ASSIGNMENT_DIR) if runner is None else ("", "not read")
     )
     try:
-        steps = build_plan(args.project, model_keys=model_keys, case_wiring=args.case_wiring, commit=commit)
+        steps = build_plan(
+            args.project,
+            model_keys=model_keys,
+            case_wiring=args.case_wiring,
+            commit=commit,
+            recreate_database=args.recreate_database,
+        )
     except ValueError as error:
         parser.error(str(error))
     if args.record is not None and args.record.exists():

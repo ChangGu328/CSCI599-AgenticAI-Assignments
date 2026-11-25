@@ -24,6 +24,7 @@ Checks: T-DEP-09, T-SAFE-22
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import importlib
 import io
 import json
@@ -193,6 +194,25 @@ class MigrationJobTests(unittest.TestCase):
         finally:
             with apply.connect(migrator) as conn:
                 conn.execute("ALTER TABLE cases.invoice_uploads_old RENAME TO invoice_uploads")
+
+    def test_a_recreating_run_drops_the_database_and_builds_it_again(self) -> None:
+        name = apply.FRESH_PREFIX + secrets.token_hex(6)
+        self.addCleanup(apply.drop_database, self.admin_url, name)
+        settings = settings_for(self.admin_url, name)
+        migrate.run_migration(settings, FIXTURE_WORLD, load_embedder=HashingTestEmbedder)
+        url = apply.database_url(self.admin_url, name)
+        with apply.connect(url) as conn:
+            conn.execute("CREATE TABLE public.left_from_the_old_schema (x int)")
+        held = apply.connect(url)
+        self.addCleanup(held.close)
+        recreated = dataclasses.replace(settings, recreate=True)
+        summary = migrate.run_migration(recreated, FIXTURE_WORLD, load_embedder=HashingTestEmbedder)
+        outcome = (summary["recreate"], summary["database"], summary["schema"])
+        self.assertEqual(outcome, ("dropped", "created", "created"))
+        self.assertEqual(summary["embeddings"]["state"], "embedded")
+        with apply.connect(url) as conn:
+            left = conn.execute("SELECT to_regclass('public.left_from_the_old_schema')").fetchone()
+        self.assertEqual(tuple(left or ()), (None,))
 
     def test_the_printed_line_holds_no_password(self) -> None:
         settings = self.settings

@@ -4,7 +4,10 @@ It runs in its own container (the `migrate` service of the compose file, or a Cl
 in a service, so no service role runs DDL (plan Section 5; ADR 0054, item 9). In order:
 
 1. as the administrator, connected to the maintenance database postgres, create the application
-   database when it is absent;
+   database when it is absent; when A4_RECREATE_DATABASE names the application database, drop it
+   first (WITH (FORCE), which ends its sessions), so the job rebuilds it with the current schema:
+   the owner's decision for a deployed database that cannot take a schema change in place
+   (prompt record 2026-11-25T09:41:02Z), never a default;
 2. bootstrap: db/bootstrap.sql as the administrator (the vector extension, the five roles
    migrator, desk_rw, gate_rw, vendor_rw and eval_ro, and the database privileges);
 3. as the administrator, set the password of each of the five roles from its secret, as the SCRAM
@@ -42,7 +45,8 @@ Environment: A4_DB_ADMIN_USER (default postgres), A4_DB_ADMIN_PASSWORD, A4_DB_NA
 countersign), A4_DB_INSTANCE (the Cloud SQL connection name; the socket directory is
 /cloudsql/<connection name>) or A4_DB_HOST and A4_DB_PORT, the five role passwords
 A4_DB_MIGRATOR_PASSWORD, A4_DB_DESK_RW_PASSWORD, A4_DB_GATE_RW_PASSWORD,
-A4_DB_VENDOR_RW_PASSWORD and A4_DB_EVAL_RO_PASSWORD, A4_WORLD (default dev) and A4_SEED_USERS.
+A4_DB_VENDOR_RW_PASSWORD and A4_DB_EVAL_RO_PASSWORD, A4_WORLD (default dev), A4_SEED_USERS and,
+for one run only, A4_RECREATE_DATABASE (equal to the database name, or the job refuses to start).
 """
 
 from __future__ import annotations
@@ -79,6 +83,7 @@ ROLE_PASSWORDS: dict[str, str] = {
     "eval_ro": "A4_DB_EVAL_RO_PASSWORD",
 }
 WORLD_NAME = re.compile(r"[a-z][a-z0-9_-]{0,31}", re.ASCII)
+RECREATE_VARIABLE = "A4_RECREATE_DATABASE"
 
 
 @dataclass(frozen=True)
@@ -91,6 +96,7 @@ class Settings:
     role_passwords: Mapping[str, str] = field(repr=False)
     world: str
     users: str | None = field(repr=False)
+    recreate: bool = False
 
     def admin_url(self, database: str | None = None) -> str:
         """The administrator's URL for a database; it holds the password, so it is never printed."""
@@ -133,7 +139,10 @@ def read_settings(env: Mapping[str, str]) -> tuple[Settings | None, list[str]]:
         return None, problems
     database = env.get("A4_DB_NAME", "").strip() or DEFAULT_DATABASE
     users = env.get("A4_SEED_USERS") or None
-    return Settings(admin, admin_password, database, host, port, passwords, world, users), []
+    recreate = env.get(RECREATE_VARIABLE, "").strip()
+    if recreate and recreate != database:
+        return None, [f"{RECREATE_VARIABLE} must name the application database or be unset"]
+    return Settings(admin, admin_password, database, host, port, passwords, world, users, bool(recreate)), []
 
 
 def world_directory(name: str, here: Path | None = None) -> Path | None:
@@ -157,6 +166,22 @@ class MigrationError(RuntimeError):
 def _sqlstate(error: Exception) -> str:
     state = getattr(error, "sqlstate", None)
     return f"SQLSTATE {state}" if state else type(error).__name__
+
+
+def drop_database(settings: Settings) -> str:
+    """Drop the application database, ending its sessions; "dropped" or "absent"."""
+    import psycopg
+    from psycopg import sql
+
+    try:
+        with apply.connect(settings.admin_url(MAINTENANCE_DATABASE)) as conn:
+            found = conn.execute("SELECT 1 FROM pg_database WHERE datname = %s", (settings.database,)).fetchone()
+            if found is None:
+                return "absent"
+            conn.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(settings.database)))
+    except psycopg.Error as error:
+        raise MigrationError("drop the database", _sqlstate(error)) from None
+    return "dropped"
 
 
 def ensure_database(settings: Settings) -> str:
@@ -292,7 +317,10 @@ def run_migration(
 
     url = settings.admin_url()
     passwords = settings.role_passwords
-    summary: dict[str, Any] = {"database": ensure_database(settings)}
+    summary: dict[str, Any] = {}
+    if settings.recreate:
+        summary["recreate"] = drop_database(settings)
+    summary["database"] = ensure_database(settings)
     summary["bootstrap"] = apply.bootstrap(url)["sha256"]
     summary["passwords_set"] = set_role_passwords(url, passwords)
     summary["seal"] = apply.seal(url)

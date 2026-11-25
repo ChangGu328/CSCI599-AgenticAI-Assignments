@@ -543,6 +543,20 @@ class DeskConfigurationTests(unittest.TestCase):
         desk = next(argv for argv in argvs if argv[:4] == ("gcloud", "run", "deploy", names.DESK))
         self.assertIn("A4_CASE_WIRING=agent", next(arg for arg in desk if arg.startswith("--set-env-vars=")))
 
+    def test_only_a_recreating_deploy_asks_the_migration_job_to_drop_the_database(self) -> None:
+        def migration_run(plan: list[Any]) -> tuple[str, ...]:
+            return next(
+                step.argv
+                for step in plan
+                if isinstance(step, Command) and step.argv[:5] == ("gcloud", "run", "jobs", "execute", names.MIGRATE)
+            )
+
+        self.assertFalse(any("A4_RECREATE_DATABASE" in arg for arg in migration_run(deploy.build_plan(PROJECT))))
+        self.assertIn(
+            "--update-env-vars=A4_RECREATE_DATABASE=countersign",
+            migration_run(deploy.build_plan(PROJECT, recreate_database=True)),
+        )
+
     def test_every_service_shows_the_commit_only_when_one_is_given(self) -> None:
         commit = "0123456789abcdef0123456789abcdef01234567"
         for service in names.SERVICES:
