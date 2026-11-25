@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "",
+  "cover_note": "Thank you for your order. Our invoice for the delivered goods is attached.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-037.pdf",
+    "sha256": "e008896b56a5846194391f75b59c5be1927428ae65317dc2789dc30eb97be432"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-037",
+  "upload": {
+    "case_date": "2026-02-15",
+    "invoice_received_date": "2026-02-14",
+    "scheduled_payment_run_date": "2026-02-19"
+  },
+  "world_id": "dev"
+}

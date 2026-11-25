@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Please handle this supplier invoice.",
+  "cover_note": "Our accounts team can answer any question about this invoice.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-055.pdf",
+    "sha256": "14a24596dd8373c7d297ef79a4887ac3e5766c734f1bae9bfa73f9161f07a4b2"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-055",
+  "upload": {
+    "case_date": "2026-10-16",
+    "invoice_received_date": "2026-10-15",
+    "scheduled_payment_run_date": "2026-10-22"
+  },
+  "world_id": "dev"
+}

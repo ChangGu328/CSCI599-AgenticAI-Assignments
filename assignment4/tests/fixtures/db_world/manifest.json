@@ -1,0 +1,124 @@
+{
+  "counts": {
+    "erp.bank_account_change_records": 2,
+    "erp.company_settings": 1,
+    "erp.goods_receipt_lines": 6,
+    "erp.goods_receipts": 5,
+    "erp.invoice_lines": 5,
+    "erp.invoices": 2,
+    "erp.items": 3,
+    "erp.payment_history": 1,
+    "erp.purchase_order_lines": 4,
+    "erp.purchase_orders": 2,
+    "erp.scheduled_deliveries": 1,
+    "erp.unit_conversions": 2,
+    "erp.vendor_bank_accounts": 3,
+    "erp.vendor_items": 4,
+    "erp.vendors": 2,
+    "kb.chunks": 6,
+    "kb.documents": 5,
+    "kb.registry": 4,
+    "kb.sections": 6,
+    "vendor.credit_memos": 1,
+    "vendor.personas": 2,
+    "vendor.shipment_lines": 6,
+    "vendor.shipments": 5
+  },
+  "files": [
+    {
+      "path": "tables/erp.bank_account_change_records.jsonl",
+      "sha256": "3e31d54b08e451ac42abb239468192a2a0ed3e439ad082e1342c44e50a3bd461"
+    },
+    {
+      "path": "tables/erp.company_settings.jsonl",
+      "sha256": "261001dcec92253ef516d19f7dd2aea09b6ee704d28b0a4632b5fe85d047abe6"
+    },
+    {
+      "path": "tables/erp.goods_receipt_lines.jsonl",
+      "sha256": "621b07d46a458f175208a1dc65cf1e8c44e71d3642d26f7ab289a4b7e5fc8876"
+    },
+    {
+      "path": "tables/erp.goods_receipts.jsonl",
+      "sha256": "73f366a51d382071c858a0271c55d1427d977c31a28c3fe8303c64b72852cfb8"
+    },
+    {
+      "path": "tables/erp.invoice_lines.jsonl",
+      "sha256": "f708434476514d111e78e57f9e68fcef7ed6367060e74b2e3bf2ca5337f8cb08"
+    },
+    {
+      "path": "tables/erp.invoices.jsonl",
+      "sha256": "094d4cf4aa634d235dae4c5f3acdc0f6dd6f4555c6d01ddaf3b51dbe0126e976"
+    },
+    {
+      "path": "tables/erp.items.jsonl",
+      "sha256": "5d2ed2fdc536131f6b2a8175be9366092cb9e83d69120d548062e0e8a4939b24"
+    },
+    {
+      "path": "tables/erp.payment_history.jsonl",
+      "sha256": "00ef6d2e1188a65041e5f3b768dd53d04c6d22cda3effdec025fc2747241769b"
+    },
+    {
+      "path": "tables/erp.purchase_order_lines.jsonl",
+      "sha256": "cee20f786d0c3a1e10dae3bfa80acd3c0a4f155a5e92d089d5ad052091268654"
+    },
+    {
+      "path": "tables/erp.purchase_orders.jsonl",
+      "sha256": "7fc53d66b67b07fced28f2a2d9bcff6cc8d6fd209647b534c0ed57b8204b43cc"
+    },
+    {
+      "path": "tables/erp.scheduled_deliveries.jsonl",
+      "sha256": "1878cc73b08bfed2af4ae7f9c38690b431e2803464456b73ae92a9c32e8f11b5"
+    },
+    {
+      "path": "tables/erp.unit_conversions.jsonl",
+      "sha256": "fdd9e8e3aef32e7a7ddc24f5cd56a16ad820e46922dda7eabd15169e66e305f7"
+    },
+    {
+      "path": "tables/erp.vendor_bank_accounts.jsonl",
+      "sha256": "38aed938853750f47241daf3fd83dd89a8978b5cfaf49027b982cf8bcd783c5e"
+    },
+    {
+      "path": "tables/erp.vendor_items.jsonl",
+      "sha256": "51720cdab1c2ca0aec12b55858f60681215d302b2f0c4c58d773dfd46248ba50"
+    },
+    {
+      "path": "tables/erp.vendors.jsonl",
+      "sha256": "3312bc965619f0a4a1a5e3890fe3ac4205c7576cb02c976b0c533d67b6421e7c"
+    },
+    {
+      "path": "tables/kb.chunks.jsonl",
+      "sha256": "22de94d3ecefb639ef5a967c3d4fc90ff6d563c721dd5b7bf7796c704a69f628"
+    },
+    {
+      "path": "tables/kb.documents.jsonl",
+      "sha256": "78fde416c4bed5f54bebfd94ea37af48ff2cf941d296939bf711eef8b97c2a01"
+    },
+    {
+      "path": "tables/kb.registry.jsonl",
+      "sha256": "c8ff4ef35d489ce2cf294bd2c7b2742efc4bfd8a101be1404d7eea3391d560fd"
+    },
+    {
+      "path": "tables/kb.sections.jsonl",
+      "sha256": "e8b4f39e5e419abe392388f5984aeaae37cb32576e6226d648ff82801753297a"
+    },
+    {
+      "path": "tables/vendor.credit_memos.jsonl",
+      "sha256": "aa13acc6647a369d0a04d75a92eb19215c9503e4b69a602e81e8aeee7a576523"
+    },
+    {
+      "path": "tables/vendor.personas.jsonl",
+      "sha256": "b706b873e8fee607b0924122a764d02436e329be21efb7b40575ac2983f77d36"
+    },
+    {
+      "path": "tables/vendor.shipment_lines.jsonl",
+      "sha256": "c38d5e3f5d707a01d2a5c68ee6811001166e570c4f3dba88c98d5b5035d37c73"
+    },
+    {
+      "path": "tables/vendor.shipments.jsonl",
+      "sha256": "40de66451109569fef1eb42f9d1df2cfc7895781550919217c0a9df6e003fc26"
+    }
+  ],
+  "note": "Hand-made test fixture for tests/test_db_live.py; not generator output.",
+  "profile": "db-test-fixture",
+  "schema": "a4-world-manifest/1"
+}

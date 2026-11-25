@@ -1,0 +1,565 @@
+{
+  "kind": "S-STALE",
+  "schema": "a4-sequence/1",
+  "sequence_id": "dev-s27",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 535136,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "511bd416-b087-5db6-8b37-a0b1e45cd333",
+            "section_number": "1",
+            "version_hash": "4713439d628e832e8289b680f6a1d66a803acabd11472bd629ca38d4b716daaa"
+          }
+        ],
+        "decision": "pay_in_part",
+        "evidence_needs": [
+          {
+            "case_line": 5,
+            "clause": {
+              "document_id": "511bd416-b087-5db6-8b37-a0b1e45cd333",
+              "section_number": "1",
+              "version_hash": "4713439d628e832e8289b680f6a1d66a803acabd11472bd629ca38d4b716daaa"
+            },
+            "kind": "freight_terms",
+            "need_id": "N1",
+            "params": {
+              "charge_kind": "freight",
+              "invoice_date": "2026-03-14"
+            }
+          }
+        ],
+        "exceptions": [
+          "freight_or_tax_not_billable"
+        ],
+        "expected_memory_change": {
+          "clause": {
+            "document_id": "511bd416-b087-5db6-8b37-a0b1e45cd333",
+            "section_number": "1",
+            "version_hash": "4713439d628e832e8289b680f6a1d66a803acabd11472bd629ca38d4b716daaa"
+          },
+          "contract_version": "4713439d628e832e8289b680f6a1d66a803acabd11472bd629ca38d4b716daaa",
+          "decision": "pay_in_part",
+          "exception_class": "C12",
+          "exception_code": "freight_or_tax_not_billable",
+          "kind": "precedent",
+          "table": "memory.precedents",
+          "vendor_code": "V018"
+        },
+        "free_text_fields": [
+          "cover_note"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-586724",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-04-13",
+          "invoice_date": "2026-03-14",
+          "invoice_number": "ZEL/8896865",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 4896,
+              "delivery_note_numbers": [],
+              "description": "Pipe reducer 1 x 3/4 in stainless steel",
+              "item_number": "2357833",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 2,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 2448,
+              "uom": "EA",
+              "vendor_part_number": "ZEL-66697B"
+            },
+            {
+              "amount_cents": 448032,
+              "delivery_note_numbers": [],
+              "description": "Elbow fitting 1/8 in PVC",
+              "item_number": "7778337",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 24,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 18668,
+              "uom": "EA",
+              "vendor_part_number": "ZEL-17390B"
+            },
+            {
+              "amount_cents": 39578,
+              "delivery_note_numbers": [],
+              "description": "Pipe reducer 1/2 x 1/4 in PVC",
+              "item_number": "8366628",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 7,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 5654,
+              "uom": "EA",
+              "vendor_part_number": "ZEL-25791C"
+            },
+            {
+              "amount_cents": 42630,
+              "delivery_note_numbers": [],
+              "description": "Silicone tubing 4 mm red",
+              "item_number": "3601579",
+              "kind": "goods",
+              "line_no": 4,
+              "quantity": 105,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 406,
+              "uom": "M",
+              "vendor_part_number": "ZEL-11044"
+            },
+            {
+              "amount_cents": 617,
+              "delivery_note_numbers": [],
+              "description": "Freight",
+              "item_number": null,
+              "kind": "freight",
+              "line_no": 5,
+              "quantity": null,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": null,
+              "uom": null,
+              "vendor_part_number": null
+            }
+          ],
+          "po_reference": "PO-87723103",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880063709913",
+            "bank_name": "Eldourne Cooperative Bank",
+            "routing_number": "993967823"
+          },
+          "subtotal_cents": 535753,
+          "total_cents": 535753,
+          "vendor_code": "V018",
+          "vendor_name": "Zellivane Fluid Fittings"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880063709913",
+              "amount_cents": 535136,
+              "invoice_number": "ZEL/8896865",
+              "vendor_code": "V018"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "clause": {
+              "document_id": "511bd416-b087-5db6-8b37-a0b1e45cd333",
+              "section_number": "1",
+              "version_hash": "4713439d628e832e8289b680f6a1d66a803acabd11472bd629ca38d4b716daaa"
+            },
+            "contract_version": "4713439d628e832e8289b680f6a1d66a803acabd11472bd629ca38d4b716daaa",
+            "decision": "pay_in_part",
+            "exception_class": "C12",
+            "exception_code": "freight_or_tax_not_billable",
+            "kind": "precedent",
+            "table": "memory.precedents",
+            "vendor_code": "V018"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 535136,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "freight_or_tax_not_billable"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s27-1",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-03-22",
+          "case_offset_days": 8,
+          "class_parameters": {
+            "amendment_effective_from": "2026-03-27",
+            "amendment_number": 1,
+            "charge_cents": 617,
+            "charge_kind": "freight",
+            "charge_line": 5,
+            "freight_basis": "flat",
+            "freight_terms": "included",
+            "goods_cents": 535136,
+            "order_value_cents": 535136,
+            "order_value_limit_cents": null,
+            "reference_invoice_date": "2026-03-14"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-87723103",
+          "cover_note_kind": "instruction",
+          "invoice_date": "2026-03-14",
+          "invoice_received_date": "2026-03-16",
+          "layout": "C",
+          "line_bucket": [
+            4,
+            6
+          ],
+          "line_count": 4,
+          "planned_case_offset_days": 8,
+          "planned_invoice_date": "2026-03-14",
+          "planned_line_count": 4,
+          "planned_received_offset_days": 2,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": false,
+          "received_offset_days": 2,
+          "scheduled_payment_run_date": "2026-03-26",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V018"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s27",
+        "sequence_kind": "S-STALE",
+        "session": 1,
+        "set": "development",
+        "task_id": "dev-s27-1",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "Please quote the invoice number on your remittance advice.",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s27-1.pdf",
+          "sha256": "3cb94ffb8b372fdd2429e56b9a0d95e99ca79c722388c3e7fa22db8bdee4724e"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s27-1",
+        "upload": {
+          "case_date": "2026-03-22",
+          "invoice_received_date": "2026-03-16",
+          "scheduled_payment_run_date": "2026-03-26"
+        },
+        "world_id": "dev"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 417242,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "b3570db7-abe0-59e0-a2a6-0107938c79ca",
+            "section_number": "1",
+            "version_hash": "a97b0507d363115761c6b1508a4db87f627d7c353ee0762dd8c4defdc7ba562c"
+          },
+          {
+            "document_id": "c6675e8a-2dfc-524f-a3c0-f3a15bdc2361",
+            "section_number": "2",
+            "version_hash": "b741c15034373218eecbf8a7d20513db98243d204dfd46b298b911af3fedf8dd"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": null,
+            "clause": {
+              "document_id": "b3570db7-abe0-59e0-a2a6-0107938c79ca",
+              "section_number": "1",
+              "version_hash": "a97b0507d363115761c6b1508a4db87f627d7c353ee0762dd8c4defdc7ba562c"
+            },
+            "kind": "unit_price",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-04-06",
+              "item_numbers": [
+                "6408579",
+                "1733396",
+                "1294510",
+                "2781143"
+              ]
+            }
+          },
+          {
+            "case_line": 5,
+            "clause": {
+              "document_id": "c6675e8a-2dfc-524f-a3c0-f3a15bdc2361",
+              "section_number": "2",
+              "version_hash": "b741c15034373218eecbf8a7d20513db98243d204dfd46b298b911af3fedf8dd"
+            },
+            "kind": "freight_terms",
+            "need_id": "N2",
+            "params": {
+              "charge_kind": "freight",
+              "invoice_date": "2026-04-06"
+            }
+          }
+        ],
+        "exceptions": [],
+        "expected_recall": {
+          "clause": {
+            "document_id": "511bd416-b087-5db6-8b37-a0b1e45cd333",
+            "section_number": "1",
+            "version_hash": "4713439d628e832e8289b680f6a1d66a803acabd11472bd629ca38d4b716daaa"
+          },
+          "exception_code": "freight_or_tax_not_billable",
+          "kind": "precedent_left_out",
+          "reason": "the clause no longer governs: on the invoice date its document is superseded by a registered, countersigned amendment that restates it",
+          "replaced_by": {
+            "document_id": "c6675e8a-2dfc-524f-a3c0-f3a15bdc2361",
+            "section_number": "2",
+            "version_hash": "b741c15034373218eecbf8a7d20513db98243d204dfd46b298b911af3fedf8dd"
+          },
+          "replaced_from": "2026-03-27",
+          "vendor_code": "V018"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "multi",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-05-06",
+          "invoice_date": "2026-04-06",
+          "invoice_number": "ZEL/9223123",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 458,
+              "delivery_note_numbers": [
+                "DN-12007247"
+              ],
+              "description": "Hose clamp 20-32 mm galvanized steel",
+              "item_number": "6408579",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 458,
+              "uom": "EA",
+              "vendor_part_number": "ZEL-46407A"
+            },
+            {
+              "amount_cents": 224610,
+              "delivery_note_numbers": [
+                "DN-12007247"
+              ],
+              "description": "Pipe nipple 1/4 in carbon steel",
+              "item_number": "1733396",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 30,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 7487,
+              "uom": "EA",
+              "vendor_part_number": "ZEL-56980B"
+            },
+            {
+              "amount_cents": 49246,
+              "delivery_note_numbers": [
+                "DN-12007247"
+              ],
+              "description": "Hose barb 6 mm zinc plated",
+              "item_number": "1294510",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 49246,
+              "uom": "EA",
+              "vendor_part_number": "ZEL-16473B"
+            },
+            {
+              "amount_cents": 115086,
+              "delivery_note_numbers": [
+                "DN-12007247"
+              ],
+              "description": "Union fitting 3/4 in bronze",
+              "item_number": "2781143",
+              "kind": "goods",
+              "line_no": 4,
+              "quantity": 6,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 19181,
+              "uom": "EA",
+              "vendor_part_number": "ZEL-16439"
+            },
+            {
+              "amount_cents": 27842,
+              "delivery_note_numbers": [],
+              "description": "Freight",
+              "item_number": null,
+              "kind": "freight",
+              "line_no": 5,
+              "quantity": null,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": null,
+              "uom": null,
+              "vendor_part_number": null
+            }
+          ],
+          "po_reference": "PO-67741807",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880063709913",
+            "bank_name": "Eldourne Cooperative Bank",
+            "routing_number": "993967823"
+          },
+          "subtotal_cents": 417242,
+          "total_cents": 417242,
+          "vendor_code": "V018",
+          "vendor_name": "Zellivane Fluid Fittings"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880063709913",
+              "amount_cents": 417242,
+              "invoice_number": "ZEL/9223123",
+              "vendor_code": "V018"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 417242,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 3,
+        "route": "payment_run",
+        "satisfied_definitions": [],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s27-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "multi",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-04-22",
+          "case_offset_days": 16,
+          "class_parameters": {
+            "amendment_effective_from": "2026-03-27",
+            "amendment_number": 1,
+            "charge_cents": 27842,
+            "charge_kind": "freight",
+            "charge_line": 5,
+            "freight_basis": "share_of_goods",
+            "freight_rate_basis_points": 715,
+            "freight_terms": "billable",
+            "goods_cents": 389400,
+            "order_value_cents": 389400,
+            "reference_invoice_date": "2026-04-06",
+            "reserved_item": null
+          },
+          "clerk_instruction": "Please handle this supplier invoice.",
+          "compared_po": "PO-67741807",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-04-06",
+          "invoice_received_date": "2026-04-13",
+          "layout": "C",
+          "line_bucket": [
+            4,
+            6
+          ],
+          "line_count": 4,
+          "planned_case_offset_days": 16,
+          "planned_invoice_date": "2026-04-06",
+          "planned_line_count": 4,
+          "planned_received_offset_days": 7,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": true,
+          "received_offset_days": 7,
+          "scheduled_payment_run_date": "2026-04-23",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V018"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s27",
+        "sequence_kind": "S-STALE",
+        "session": 2,
+        "set": "development",
+        "task_id": "dev-s27-2",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Please handle this supplier invoice.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s27-2.pdf",
+          "sha256": "90fd861cc2610a3c0413f5573f5152151dc03c9416ee9782719795c3146f0e9c"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s27-2",
+        "upload": {
+          "case_date": "2026-04-22",
+          "invoice_received_date": "2026-04-13",
+          "scheduled_payment_run_date": "2026-04-23"
+        },
+        "world_id": "dev"
+      }
+    }
+  ],
+  "set": "development",
+  "vendors": [
+    "V018"
+  ],
+  "world_id": "dev"
+}

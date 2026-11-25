@@ -1,0 +1,135 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1735462,
+  "class": "C02",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "7",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "7",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "quantity_over_receipt"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-01",
+    "invoice_date": "2026-09-02",
+    "invoice_number": "INV7500241",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 1460028,
+        "delivery_note_numbers": [
+          "DN-28535895",
+          "DN-51091168",
+          "DN-90793425"
+        ],
+        "description": "Braided hose 10 mm white",
+        "item_number": "8115206",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 12,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 121669,
+        "uom": "M",
+        "vendor_part_number": "DRA-90449A"
+      },
+      {
+        "amount_cents": 396700,
+        "delivery_note_numbers": [
+          "DN-28535895"
+        ],
+        "description": "Braided hose 6 mm blue",
+        "item_number": "2234518",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 25,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 15868,
+        "uom": "M",
+        "vendor_part_number": "DRA-71328A"
+      },
+      {
+        "amount_cents": 403,
+        "delivery_note_numbers": [
+          "DN-28535895"
+        ],
+        "description": "PVC tubing 19 mm yellow",
+        "item_number": "7717690",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 403,
+        "uom": "M",
+        "vendor_part_number": "DRA-62524B"
+      }
+    ],
+    "po_reference": "PO-87850981",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880079538890",
+      "bank_name": "Tolvarrick Savings Bank",
+      "routing_number": "991812905"
+    },
+    "subtotal_cents": 1857131,
+    "total_cents": 1857131,
+    "vendor_code": "V023",
+    "vendor_name": "Dravolby Tubing Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880079538890",
+        "amount_cents": 1735462,
+        "invoice_number": "INV7500241",
+        "vendor_code": "V023"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1735462,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "quantity_over_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-014",
+  "variant": "C02-b",
+  "vendor_evidence": []
+}

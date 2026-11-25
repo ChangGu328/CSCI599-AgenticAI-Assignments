@@ -1,0 +1,102 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 349825,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "de87932f-c889-5c86-b337-9d9a0c219491",
+      "section_number": "1",
+      "version_hash": "7fcabf664161b68958e7eb60c27353e410a7841b28b3c11ccd532dff4b474524"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "de87932f-c889-5c86-b337-9d9a0c219491",
+        "section_number": "1",
+        "version_hash": "7fcabf664161b68958e7eb60c27353e410a7841b28b3c11ccd532dff4b474524"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-05-25",
+        "item_numbers": [
+          "5759764"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-07-24",
+    "invoice_date": "2026-05-25",
+    "invoice_number": "INV-860311",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 349825,
+        "delivery_note_numbers": [
+          "DN-68217651"
+        ],
+        "description": "Zeolite powder reagent grade",
+        "item_number": "5759764",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 5,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 69965,
+        "uom": "KG",
+        "vendor_part_number": "RUS-81627"
+      }
+    ],
+    "po_reference": "PO-46702235",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880021777317",
+      "bank_name": "Eldourne Cooperative Bank",
+      "routing_number": "993967823"
+    },
+    "subtotal_cents": 349825,
+    "total_cents": 349825,
+    "vendor_code": "V015",
+    "vendor_name": "Ruskenby Process Materials"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880021777317",
+        "amount_cents": 349825,
+        "invoice_number": "INV-860311",
+        "vendor_code": "V015"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 349825,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "payment_run",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-061",
+  "variant": "C01-a",
+  "vendor_evidence": []
+}

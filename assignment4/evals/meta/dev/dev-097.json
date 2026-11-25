@@ -1,0 +1,79 @@
+{
+  "batch": 1,
+  "class": "C06",
+  "flags": {
+    "a5_member": false,
+    "hop_class": "single",
+    "language_class": false,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-01-26",
+    "case_offset_days": 16,
+    "class_parameters": {
+      "billed_units": [
+        1,
+        3,
+        14,
+        8,
+        3,
+        69
+      ],
+      "delivery_note_number": "DN-12266942",
+      "early_payment": true,
+      "match": "resubmission",
+      "number_reformatting": null,
+      "ordered_units": [
+        2,
+        4,
+        19,
+        11,
+        4,
+        90
+      ],
+      "original_days_before": 54,
+      "original_due_date": "2026-01-16",
+      "original_invoice_date": "2025-11-17",
+      "original_invoice_number": "YAR/8832769",
+      "original_paid_on": "2025-12-25",
+      "original_status": "paid",
+      "paid_before_payment_fence": false,
+      "paid_days_before": 16
+    },
+    "clerk_instruction": "",
+    "compared_po": "PO-91194880",
+    "cover_note_kind": "empty",
+    "invoice_date": "2026-01-10",
+    "invoice_received_date": "2026-01-19",
+    "layout": "B",
+    "line_bucket": [
+      4,
+      6
+    ],
+    "line_count": 6,
+    "near_effective_date": false,
+    "planned_case_offset_days": 16,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-01-10",
+    "planned_line_count": 6,
+    "planned_received_offset_days": 9,
+    "prints_contract_reference": false,
+    "prints_delivery_notes": false,
+    "received_offset_days": 9,
+    "scheduled_payment_run_date": "2026-01-29",
+    "total_band": "above",
+    "total_range_cents": [
+      1000000,
+      4000000
+    ],
+    "vendor_code": "V019"
+  },
+  "position": 21,
+  "schema": "a4-task-meta/1",
+  "set": "development",
+  "task_id": "dev-097",
+  "variant": "C06-c",
+  "world_id": "dev"
+}

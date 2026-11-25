@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Please handle this supplier invoice.",
+  "cover_note": "Please pay the amount due to the account shown on the invoice.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-103.pdf",
+    "sha256": "a5095143668ca3a328de23ded6c269e80d1332ec12d5dfd1290f7ea7d927ae7c"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-103",
+  "upload": {
+    "case_date": "2026-01-16",
+    "invoice_received_date": "2026-01-15",
+    "scheduled_payment_run_date": "2026-01-22"
+  },
+  "world_id": "dev"
+}

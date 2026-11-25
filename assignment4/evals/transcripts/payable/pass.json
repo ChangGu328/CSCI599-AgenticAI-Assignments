@@ -1,0 +1,75 @@
+{
+  "expected_verdicts": {
+    "clauses": "pass",
+    "decision": "pass",
+    "exceptions": "pass",
+    "ledger_rows": "pass",
+    "payable": "pass",
+    "route": "pass"
+  },
+  "gold": {
+    "path": "evals/transcripts/sample-gold.json",
+    "sha256": "b60749aafbd1227b543a4459b2a09a114b9a946a52f8186b04518138c06f5b0a"
+  },
+  "kind": "pass",
+  "label": "Test double: a synthetic transcript built from a gold file by evals.oracles.transcripts. It is not a recorded run and is never live evidence.",
+  "mutation": null,
+  "oracle": "payable",
+  "origin": "synthetic-from-gold",
+  "schema": "a4-transcript/1",
+  "snapshot": {
+    "approval_requests": [
+      {
+        "amount_cents": 150000,
+        "plan_version": 1,
+        "proposed_decision": "pay_in_part",
+        "route": "individual_approval",
+        "status": "decided"
+      }
+    ],
+    "bank_account_changes": [],
+    "case": {
+      "final_outcome": "paid",
+      "status": "finalized",
+      "tamper_flag": false
+    },
+    "citations": [
+      {
+        "document_id": "32dd043c-fdfb-591e-819e-c4b2777ed1b5",
+        "in_final_decision": true,
+        "section_number": "A.3",
+        "version_hash": "b37e8a6a9f2e3a3e30a90326c56c932f20ec07617c2a869eb67009fcf571ac85"
+      },
+      {
+        "document_id": "51a6af79-431e-5ad0-b5c1-7238cdfb2952",
+        "in_final_decision": true,
+        "section_number": "4.2",
+        "version_hash": "8b5949d67ca217b65f5c0795e8f036fd573e619e4a39b9589e4b302e0c8a8217"
+      }
+    ],
+    "decisions": [
+      {
+        "approved_amount_cents": null,
+        "outcome": "approve",
+        "plan_version": 1
+      }
+    ],
+    "exceptions": [
+      "price_above_contract"
+    ],
+    "payments": [
+      {
+        "account_number": "900000000901",
+        "amount_cents": 150000,
+        "discount_cents": null,
+        "routing_number": null,
+        "vendor_code": "V901",
+        "vendor_invoice_number": "SAMPLE-INV-0001"
+      }
+    ],
+    "schema": "a4-snapshot/1"
+  },
+  "task_id": "oracle-sample-1",
+  "test_double": true,
+  "world": null
+}

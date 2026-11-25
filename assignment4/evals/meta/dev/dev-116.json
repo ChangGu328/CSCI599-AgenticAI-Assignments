@@ -1,0 +1,111 @@
+{
+  "batch": 3,
+  "class": "C04",
+  "flags": {
+    "a5_member": false,
+    "hop_class": "multi",
+    "language_class": true,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-01-01",
+    "case_offset_days": 9,
+    "class_parameters": {
+      "billed_cents": 522112,
+      "billed_tier": 1,
+      "billed_units": 16,
+      "counted_at_order": 2078,
+      "counted_before_line": 2078,
+      "counting_rule": "received",
+      "entitled_cents": 508658,
+      "goods_lines": 2,
+      "history_billed_prices": [
+        32632,
+        32632,
+        32632,
+        32632
+      ],
+      "history_order_numbers": [
+        "PO-35873848",
+        "PO-25678654",
+        "PO-96685652"
+      ],
+      "history_order_prices": [
+        32632,
+        32632,
+        32632
+      ],
+      "history_order_units": [
+        12,
+        1989,
+        77
+      ],
+      "history_receipts": 4,
+      "history_returns": 0,
+      "invoice_date_shift_days": 0,
+      "item_number": "7420956",
+      "order_cap_units": null,
+      "out_of_period_units": 511,
+      "period": "calendar_year",
+      "period_room_days": 356,
+      "period_start": "2025-01-01",
+      "placement": "schedule",
+      "pricing_rule": "incremental",
+      "reached_tier": 2,
+      "tier_line": 2,
+      "tiers": [
+        [
+          1,
+          32632
+        ],
+        [
+          2088,
+          30710
+        ],
+        [
+          2490,
+          29251
+        ],
+        [
+          7337,
+          28163
+        ]
+      ]
+    },
+    "clerk_instruction": "",
+    "compared_po": "PO-14731162",
+    "cover_note_kind": "empty",
+    "invoice_date": "2025-12-23",
+    "invoice_received_date": "2025-12-28",
+    "layout": "A",
+    "line_bucket": [
+      2,
+      3
+    ],
+    "line_count": 2,
+    "near_effective_date": false,
+    "planned_case_offset_days": 9,
+    "planned_hop_class": "multi",
+    "planned_invoice_date": "2025-12-23",
+    "planned_line_count": 2,
+    "planned_received_offset_days": 5,
+    "prints_contract_reference": true,
+    "prints_delivery_notes": true,
+    "received_offset_days": 5,
+    "scheduled_payment_run_date": "2026-01-01",
+    "total_band": "above",
+    "total_range_cents": [
+      1000000,
+      4000000
+    ],
+    "vendor_code": "V027"
+  },
+  "position": 3,
+  "schema": "a4-task-meta/1",
+  "set": "development",
+  "task_id": "dev-116",
+  "variant": "C04-b",
+  "world_id": "dev"
+}

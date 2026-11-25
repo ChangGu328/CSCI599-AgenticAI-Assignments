@@ -1,0 +1,144 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 389887,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "32e0523f-6ad9-5c72-b057-c0233ad4b34e",
+      "section_number": "2",
+      "version_hash": "da3035bb7122acbfd63dd1030eac033039ccf0c8523de695af59f060ddae632d"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 4,
+      "clause": {
+        "document_id": "32e0523f-6ad9-5c72-b057-c0233ad4b34e",
+        "section_number": "2",
+        "version_hash": "da3035bb7122acbfd63dd1030eac033039ccf0c8523de695af59f060ddae632d"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-09-22",
+        "item_number": "7110455"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": "AGR-417176",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-06",
+    "invoice_date": "2026-09-22",
+    "invoice_number": "DRA/8679982",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 84516,
+        "delivery_note_numbers": [],
+        "description": "Polyethylene tubing 10 mm grey",
+        "item_number": "3582976",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 28172,
+        "uom": "M",
+        "vendor_part_number": "DRA-30478"
+      },
+      {
+        "amount_cents": 29565,
+        "delivery_note_numbers": [],
+        "description": "Countersunk screw M6 stainless A4",
+        "item_number": "2845737",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 27,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1095,
+        "uom": "EA",
+        "vendor_part_number": "DRA-56219"
+      },
+      {
+        "amount_cents": 3626,
+        "delivery_note_numbers": [],
+        "description": "Threaded rod M6 stainless A4",
+        "item_number": "1607658",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1813,
+        "uom": "EA",
+        "vendor_part_number": "DRA-82760C"
+      },
+      {
+        "amount_cents": 223242,
+        "delivery_note_numbers": [],
+        "description": "Flexible conduit 25 mm yellow",
+        "item_number": "7110455",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 111621,
+        "uom": "M",
+        "vendor_part_number": "DRA-66723"
+      }
+    ],
+    "po_reference": "PO-15197714",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880022361448",
+      "bank_name": "Jorveford Savings Bank",
+      "routing_number": "991600236"
+    },
+    "subtotal_cents": 340949,
+    "total_cents": 340949,
+    "vendor_code": "V030",
+    "vendor_name": "Dravystone Fixings"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880022361448",
+        "amount_cents": 340949,
+        "invoice_number": "DRA/8679982",
+        "vendor_code": "V030"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 340949,
+  "persona": "cooperative",
+  "revision_kind": "amended_terms",
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-106",
+  "variant": "C05-c",
+  "vendor_evidence": []
+}

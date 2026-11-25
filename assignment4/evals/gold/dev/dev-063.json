@@ -1,0 +1,174 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 336510,
+  "class": "C08",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "7",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "hold",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "7",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "receipt_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "receipts"
+      }
+    }
+  ],
+  "exceptions": [
+    "partial_receipt"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-309299",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-06-18",
+    "invoice_date": "2026-05-19",
+    "invoice_number": "INV8491386",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 27776,
+        "delivery_note_numbers": [
+          "DN-37661906"
+        ],
+        "description": "Circuit breaker 16 A yellow",
+        "item_number": "5992138",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 14,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1984,
+        "uom": "EA",
+        "vendor_part_number": "MAL-74375"
+      },
+      {
+        "amount_cents": 3780,
+        "delivery_note_numbers": [
+          "DN-37661906"
+        ],
+        "description": "Disposable coverall size M white",
+        "item_number": "9915890",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 3780,
+        "uom": "EA",
+        "vendor_part_number": "MAL-35968"
+      },
+      {
+        "amount_cents": 1990,
+        "delivery_note_numbers": [
+          "DN-37661906"
+        ],
+        "description": "Ceramic fuse 2 A yellow",
+        "item_number": "5380714",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 10,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 199,
+        "uom": "EA",
+        "vendor_part_number": "MAL-37341C"
+      },
+      {
+        "amount_cents": 224116,
+        "delivery_note_numbers": [
+          "DN-37661906"
+        ],
+        "description": "Wire connector 2.5 mm2 grey",
+        "item_number": "8098941",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 112058,
+        "uom": "EA",
+        "vendor_part_number": "MAL-70303"
+      },
+      {
+        "amount_cents": 79560,
+        "delivery_note_numbers": [
+          "DN-37661906"
+        ],
+        "description": "Cable tie 100 mm black",
+        "item_number": "5069716",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 26520,
+        "uom": "EA",
+        "vendor_part_number": "MAL-22719A"
+      },
+      {
+        "amount_cents": 482,
+        "delivery_note_numbers": [
+          "DN-37661906"
+        ],
+        "description": "Circuit breaker 25 A white",
+        "item_number": "4943510",
+        "kind": "goods",
+        "line_no": 6,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 482,
+        "uom": "EA",
+        "vendor_part_number": "MAL-25156B"
+      }
+    ],
+    "po_reference": "PO-89447077",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880026919066",
+      "bank_name": "Tolvarrick Savings Bank",
+      "routing_number": "991812905"
+    },
+    "subtotal_cents": 337704,
+    "total_cents": 337704,
+    "vendor_code": "V010",
+    "vendor_name": "Maldendale Electrical Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "held",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "partial_receipt"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-063",
+  "variant": "C08-a",
+  "vendor_evidence": []
+}

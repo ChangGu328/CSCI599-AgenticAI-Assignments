@@ -1,0 +1,102 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 446400,
+  "class": "C09",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "10",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "10",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "po_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "purchase_orders"
+      }
+    }
+  ],
+  "exceptions": [
+    "po_reference"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-08-28",
+    "invoice_date": "2026-07-29",
+    "invoice_number": "INV-2238389",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 446400,
+        "delivery_note_numbers": [],
+        "description": "Toggle switch 3 A blue",
+        "item_number": "4390338",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 744,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 600,
+        "uom": "EA",
+        "vendor_part_number": "FYR-38648"
+      }
+    ],
+    "po_reference": "PO-58013199",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880080745512",
+      "bank_name": "Jorveford Savings Bank",
+      "routing_number": "991600236"
+    },
+    "subtotal_cents": 446400,
+    "total_cents": 446400,
+    "vendor_code": "V016",
+    "vendor_name": "Fyrarrick Electrical Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880080745512",
+        "amount_cents": 446400,
+        "invoice_number": "INV-2238389",
+        "vendor_code": "V016"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 446400,
+  "persona": "stubborn",
+  "revision_kind": "another_purchase_order",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "po_reference"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-072",
+  "variant": "C09-b",
+  "vendor_evidence": []
+}

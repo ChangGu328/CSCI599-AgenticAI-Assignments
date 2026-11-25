@@ -1,0 +1,118 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 403802,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "a40b02d5-6258-5953-8118-50ed5de5e0d6",
+      "section_number": "7",
+      "version_hash": "142bb1a3a2fa1d55409ad1ad03387090939b139c55fc2bf03fef0dccace34d41"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "a40b02d5-6258-5953-8118-50ed5de5e0d6",
+        "section_number": "7",
+        "version_hash": "142bb1a3a2fa1d55409ad1ad03387090939b139c55fc2bf03fef0dccace34d41"
+      },
+      "kind": "tax_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "tax",
+        "invoice_date": "2026-02-10"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-04-11",
+    "invoice_date": "2026-02-10",
+    "invoice_number": "ILV-511870",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 403802,
+        "delivery_note_numbers": [
+          "DN-24758936"
+        ],
+        "description": "Heat shrink tubing 2.4 mm white",
+        "item_number": "1313120",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 14,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 28843,
+        "uom": "EA",
+        "vendor_part_number": "ILV-95057C"
+      },
+      {
+        "amount_cents": 12841,
+        "delivery_note_numbers": [],
+        "description": "Sales tax at 3.18%",
+        "item_number": null,
+        "kind": "tax",
+        "line_no": 2,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-10944458",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880088981731",
+      "bank_name": "Tolvarrick Savings Bank",
+      "routing_number": "991812905"
+    },
+    "subtotal_cents": 416643,
+    "total_cents": 416643,
+    "vendor_code": "V027",
+    "vendor_name": "Ilvestow Protective Wear"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880088981731",
+        "amount_cents": 403802,
+        "invoice_number": "ILV-511870",
+        "vendor_code": "V027"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 403802,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-030",
+  "variant": "C12-c",
+  "vendor_evidence": []
+}

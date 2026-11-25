@@ -1,0 +1,102 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2113144,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "df38eb46-b314-545d-8b95-e1885d00635b",
+      "section_number": "1",
+      "version_hash": "4f1ce4e036dc979e8bdbd33af91aaf9317a98d0bc3664b476af591b7e7ef56ac"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "df38eb46-b314-545d-8b95-e1885d00635b",
+        "section_number": "1",
+        "version_hash": "4f1ce4e036dc979e8bdbd33af91aaf9317a98d0bc3664b476af591b7e7ef56ac"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-08-12",
+        "item_number": "5219335"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-09-11",
+    "invoice_date": "2026-08-12",
+    "invoice_number": "ZEL-8889453",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 2114442,
+        "delivery_note_numbers": [],
+        "description": "Wire ferrule 4 mm2 black",
+        "item_number": "5219335",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 118,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 17919,
+        "uom": "EA",
+        "vendor_part_number": "ZEL-71809B"
+      }
+    ],
+    "po_reference": "PO-90203371",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880006152123",
+      "bank_name": "Jorveford Savings Bank",
+      "routing_number": "991600236"
+    },
+    "subtotal_cents": 2114442,
+    "total_cents": 2114442,
+    "vendor_code": "V017",
+    "vendor_name": "Zellamere Electrical Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880006152123",
+        "amount_cents": 2113144,
+        "invoice_number": "ZEL-8889453",
+        "vendor_code": "V017"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2113144,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-104",
+  "variant": "C03-c",
+  "vendor_evidence": []
+}

@@ -1,0 +1,150 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1302946,
+  "class": "C09",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "10",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "10",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "po_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "purchase_orders"
+      }
+    }
+  ],
+  "exceptions": [
+    "po_reference"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-741873",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-05-31",
+    "invoice_date": "2026-04-01",
+    "invoice_number": "LOR771825",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 282504,
+        "delivery_note_numbers": [],
+        "description": "Quick coupler 1/2 in zinc plated",
+        "item_number": "6331785",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 6,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 47084,
+        "uom": "EA",
+        "vendor_part_number": "LOR-97657"
+      },
+      {
+        "amount_cents": 966238,
+        "delivery_note_numbers": [],
+        "description": "Elbow fitting 1 in zinc plated",
+        "item_number": "1998442",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 26,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 37163,
+        "uom": "EA",
+        "vendor_part_number": "LOR-17355A"
+      },
+      {
+        "amount_cents": 48852,
+        "delivery_note_numbers": [],
+        "description": "Hose barb 12 mm bronze",
+        "item_number": "2714193",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 92,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 531,
+        "uom": "EA",
+        "vendor_part_number": "LOR-48349"
+      },
+      {
+        "amount_cents": 5352,
+        "delivery_note_numbers": [],
+        "description": "Ball valve 1-1/4 in PVC",
+        "item_number": "5304642",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 24,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 223,
+        "uom": "EA",
+        "vendor_part_number": "LOR-70927"
+      }
+    ],
+    "po_reference": null,
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880029682460",
+      "bank_name": "Greskarrick Commerce Bank",
+      "routing_number": "992053096"
+    },
+    "subtotal_cents": 1302946,
+    "total_cents": 1302946,
+    "vendor_code": "V011",
+    "vendor_name": "Lorrimore Valve Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880029682460",
+        "amount_cents": 1302946,
+        "invoice_number": "LOR771825",
+        "vendor_code": "V011"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 1302946,
+  "persona": "cooperative",
+  "revision_kind": "dispute",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "po_reference"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-062",
+  "variant": "C09-c",
+  "vendor_evidence": [
+    {
+      "buyer_po_number": "PO-27159323",
+      "delivery_note_number": "DN-25533998",
+      "question": "the purchase order that the shipment of the invoiced delivery names"
+    }
+  ]
+}

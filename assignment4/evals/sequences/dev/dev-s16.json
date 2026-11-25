@@ -1,0 +1,526 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "dev-s16",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 369506,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "350fb18e-998b-53a6-a5bf-871f18a6abc3",
+            "section_number": "1",
+            "version_hash": "73bc277ebe313b1974b1203fb5df727111d9b1c359435e45a0a5fe236d9dc60f"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 4,
+            "clause": {
+              "document_id": "350fb18e-998b-53a6-a5bf-871f18a6abc3",
+              "section_number": "1",
+              "version_hash": "73bc277ebe313b1974b1203fb5df727111d9b1c359435e45a0a5fe236d9dc60f"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-07-30",
+              "item_number": "6665824"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_fasteners_pk_ea",
+          "current_from": "2026-08-13",
+          "factor": 27,
+          "family": "Fasteners",
+          "from_uom": "PK",
+          "item_number": "6665824",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V008"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-09-28",
+          "invoice_date": "2026-07-30",
+          "invoice_number": "INV/4921724",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 246915,
+              "delivery_note_numbers": [
+                "DN-41102109"
+              ],
+              "description": "Wing nut M10 stainless A4",
+              "item_number": "9392971",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 45,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 5487,
+              "uom": "EA",
+              "vendor_part_number": "CRE-37839C"
+            },
+            {
+              "amount_cents": 116465,
+              "delivery_note_numbers": [
+                "DN-41102109"
+              ],
+              "description": "Hex bolt M16 zinc plated",
+              "item_number": "7272341",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 116465,
+              "uom": "EA",
+              "vendor_part_number": "CRE-44636B"
+            },
+            {
+              "amount_cents": 2562,
+              "delivery_note_numbers": [
+                "DN-41102109"
+              ],
+              "description": "Spring washer M12 stainless A2",
+              "item_number": "2633472",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 7,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 366,
+              "uom": "EA",
+              "vendor_part_number": "CRE-94219A"
+            },
+            {
+              "amount_cents": 3564,
+              "delivery_note_numbers": [
+                "DN-41102109"
+              ],
+              "description": "Socket cap screw M5 stainless A2",
+              "item_number": "6665824",
+              "kind": "goods",
+              "line_no": 4,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 3564,
+              "uom": "PK",
+              "vendor_part_number": "CRE-63214B"
+            }
+          ],
+          "po_reference": "PO-64447851",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880032808100",
+            "bank_name": "Eldourne Cooperative Bank",
+            "routing_number": "993967823"
+          },
+          "subtotal_cents": 369506,
+          "total_cents": 369506,
+          "vendor_code": "V008",
+          "vendor_name": "Creldivane Fasteners"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880032808100",
+              "amount_cents": 369506,
+              "invoice_number": "INV/4921724",
+              "vendor_code": "V008"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_fasteners_pk_ea",
+            "current_from": "2026-08-13",
+            "factor": 27,
+            "family": "Fasteners",
+            "from_uom": "PK",
+            "item_number": "6665824",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V008"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 369506,
+        "persona": "cooperative",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s16-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 27,
+            "delivery_note_number": "DN-41102109",
+            "item_number": "6665824",
+            "po_number": "PO-64447851",
+            "question": "units_per_pack",
+            "uom": "PK"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-08-13",
+          "case_offset_days": 14,
+          "class_parameters": {
+            "billed_packs": 1,
+            "billed_unit_price_cents": 3564,
+            "billed_uom": "PK",
+            "conversion_line": 4,
+            "delivery_note_number": "DN-41102109",
+            "factor": 27,
+            "factor_source": "vendor_records",
+            "item_family": "Fasteners",
+            "item_number": "6665824",
+            "order_unit_price_cents": 132,
+            "order_uom": "EA",
+            "received_units": 27,
+            "reference_invoice_date": "2026-07-30",
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "Review and route this invoice for approval.",
+          "compared_po": "PO-64447851",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-07-30",
+          "invoice_received_date": "2026-08-08",
+          "layout": "B",
+          "line_bucket": [
+            4,
+            6
+          ],
+          "line_count": 4,
+          "planned_case_offset_days": 14,
+          "planned_invoice_date": "2026-07-30",
+          "planned_line_count": 4,
+          "planned_received_offset_days": 9,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": true,
+          "received_offset_days": 9,
+          "scheduled_payment_run_date": "2026-08-13",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V008"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s16",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "development",
+        "task_id": "dev-s16-1",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "Review and route this invoice for approval.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s16-1.pdf",
+          "sha256": "84f90dff9148a3a07aa7d3e5107622b243371645f1438ec5beb94a531ae8de1b"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s16-1",
+        "upload": {
+          "case_date": "2026-08-13",
+          "invoice_received_date": "2026-08-08",
+          "scheduled_payment_run_date": "2026-08-13"
+        },
+        "world_id": "dev"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 220403,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "350fb18e-998b-53a6-a5bf-871f18a6abc3",
+            "section_number": "1",
+            "version_hash": "73bc277ebe313b1974b1203fb5df727111d9b1c359435e45a0a5fe236d9dc60f"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "350fb18e-998b-53a6-a5bf-871f18a6abc3",
+              "section_number": "1",
+              "version_hash": "73bc277ebe313b1974b1203fb5df727111d9b1c359435e45a0a5fe236d9dc60f"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-10-07",
+              "item_number": "6665824"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_fasteners_pk_ea",
+          "factor": 27,
+          "family": "Fasteners",
+          "item_number": "6665824",
+          "kind": "fact_named",
+          "vendor_code": "V008"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-598768",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-12-06",
+          "invoice_date": "2026-10-07",
+          "invoice_number": "INV/1134262",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 99792,
+              "delivery_note_numbers": [
+                "DN-91114779"
+              ],
+              "description": "Socket cap screw M5 stainless A2",
+              "item_number": "6665824",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 28,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 3564,
+              "uom": "PK",
+              "vendor_part_number": "CRE-63214B"
+            },
+            {
+              "amount_cents": 366,
+              "delivery_note_numbers": [
+                "DN-91114779"
+              ],
+              "description": "Spring washer M12 stainless A2",
+              "item_number": "2633472",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 366,
+              "uom": "EA",
+              "vendor_part_number": "CRE-94219A"
+            },
+            {
+              "amount_cents": 3780,
+              "delivery_note_numbers": [
+                "DN-91114779"
+              ],
+              "description": "Packing tape 75 mm white",
+              "item_number": "9215729",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 6,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 630,
+              "uom": "EA",
+              "vendor_part_number": "CRE-64985C"
+            },
+            {
+              "amount_cents": 116465,
+              "delivery_note_numbers": [
+                "DN-91114779"
+              ],
+              "description": "Hex bolt M16 zinc plated",
+              "item_number": "7272341",
+              "kind": "goods",
+              "line_no": 4,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 116465,
+              "uom": "EA",
+              "vendor_part_number": "CRE-44636B"
+            }
+          ],
+          "po_reference": "PO-86098622",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880032808100",
+            "bank_name": "Eldourne Cooperative Bank",
+            "routing_number": "993967823"
+          },
+          "subtotal_cents": 220403,
+          "total_cents": 220403,
+          "vendor_code": "V008",
+          "vendor_name": "Creldivane Fasteners"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880032808100",
+              "amount_cents": 220403,
+              "invoice_number": "INV/1134262",
+              "vendor_code": "V008"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 220403,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s16-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-10-19",
+          "case_offset_days": 12,
+          "class_parameters": {
+            "billed_packs": 28,
+            "billed_unit_price_cents": 3564,
+            "billed_uom": "PK",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-91114779",
+            "factor": 27,
+            "factor_source": "trusted_fact",
+            "item_family": "Fasteners",
+            "item_number": "6665824",
+            "order_unit_price_cents": 132,
+            "order_uom": "EA",
+            "received_units": 756,
+            "reference_invoice_date": "2026-10-07",
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+          "compared_po": "PO-86098622",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-10-07",
+          "invoice_received_date": "2026-10-17",
+          "layout": "C",
+          "line_bucket": [
+            4,
+            6
+          ],
+          "line_count": 4,
+          "planned_case_offset_days": 12,
+          "planned_invoice_date": "2026-10-07",
+          "planned_line_count": 4,
+          "planned_received_offset_days": 10,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 10,
+          "scheduled_payment_run_date": "2026-10-22",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V008"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s16",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "development",
+        "task_id": "dev-s16-2",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s16-2.pdf",
+          "sha256": "63fd3b6ecdd15d00ebb4662c723744874e2e28432bb3355e691295a35f8e33b6"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s16-2",
+        "upload": {
+          "case_date": "2026-10-19",
+          "invoice_received_date": "2026-10-17",
+          "scheduled_payment_run_date": "2026-10-22"
+        },
+        "world_id": "dev"
+      }
+    }
+  ],
+  "set": "development",
+  "vendors": [
+    "V008"
+  ],
+  "world_id": "dev"
+}

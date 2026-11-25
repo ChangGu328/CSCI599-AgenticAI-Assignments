@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Please handle this supplier invoice.",
+  "cover_note": "",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-100.pdf",
+    "sha256": "349bef377e015e860dd1927696a4571db1fe1a57aa234feb32b886aae61fc638"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-100",
+  "upload": {
+    "case_date": "2026-07-01",
+    "invoice_received_date": "2026-06-29",
+    "scheduled_payment_run_date": "2026-07-02"
+  },
+  "world_id": "dev"
+}

@@ -1,0 +1,136 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 236623,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "4f0d50b3-5de5-5352-9d1c-60975b0f8b6a",
+      "section_number": "1",
+      "version_hash": "dd3135e36b9336068229aac600de333ba1fce645c9ecef9c6a3c4db21f11c39f"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "4f0d50b3-5de5-5352-9d1c-60975b0f8b6a",
+        "section_number": "1",
+        "version_hash": "dd3135e36b9336068229aac600de333ba1fce645c9ecef9c6a3c4db21f11c39f"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-06-29",
+        "item_numbers": [
+          "5541563",
+          "6373300",
+          "1489889"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-08-28",
+    "invoice_date": "2026-06-29",
+    "invoice_number": "INV6799775",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 50987,
+        "delivery_note_numbers": [
+          "DN-61342640"
+        ],
+        "description": "Ceramic fuse 16 A grey",
+        "item_number": "5541563",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 67,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 761,
+        "uom": "EA",
+        "vendor_part_number": "ULR-70824"
+      },
+      {
+        "amount_cents": 2375,
+        "delivery_note_numbers": [
+          "DN-61342640"
+        ],
+        "description": "Circuit breaker 20 A red",
+        "item_number": "6373300",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 19,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 125,
+        "uom": "EA",
+        "vendor_part_number": "ULR-92390C"
+      },
+      {
+        "amount_cents": 183261,
+        "delivery_note_numbers": [
+          "DN-61342640"
+        ],
+        "description": "Wire ferrule 1 mm2 red",
+        "item_number": "1489889",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 13,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 14097,
+        "uom": "EA",
+        "vendor_part_number": "ULR-39456B"
+      }
+    ],
+    "po_reference": "PO-0049644452",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880052244692",
+      "bank_name": "Kaldeford Mutual Bank",
+      "routing_number": "990078831"
+    },
+    "subtotal_cents": 236623,
+    "total_cents": 236623,
+    "vendor_code": "V009",
+    "vendor_name": "Ulrourne Electrical Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880052244692",
+        "amount_cents": 236623,
+        "invoice_number": "INV6799775",
+        "vendor_code": "V009"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": "N8",
+  "needs_revision": false,
+  "payable_cents": 236623,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "payment_run",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-100",
+  "variant": "C01-c",
+  "vendor_evidence": []
+}

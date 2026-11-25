@@ -1,0 +1,462 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "dev-s28",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1398826,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "d34d737e-b762-5a81-b314-6e4940bbb77e",
+            "section_number": "1",
+            "version_hash": "88e41a495bdb56ee9a2d9a6764887b40a4bf82dd71df349c9e3a289e8e329be1"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 2,
+            "clause": {
+              "document_id": "d34d737e-b762-5a81-b314-6e4940bbb77e",
+              "section_number": "1",
+              "version_hash": "88e41a495bdb56ee9a2d9a6764887b40a4bf82dd71df349c9e3a289e8e329be1"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-01-04",
+              "item_number": "8431399"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_abrasives_bx_ea",
+          "current_from": "2026-01-10",
+          "factor": 9,
+          "family": "Abrasives",
+          "from_uom": "BX",
+          "item_number": "8431399",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V036"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-519196",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-02-18",
+          "invoice_date": "2026-01-04",
+          "invoice_number": "ORV-1726687",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 1095292,
+              "delivery_note_numbers": [
+                "DN-95578631"
+              ],
+              "description": "Sanding sponge 98 x 120 mm P180",
+              "item_number": "8963595",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 22,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 49786,
+              "uom": "EA",
+              "vendor_part_number": "ORV-48082"
+            },
+            {
+              "amount_cents": 303534,
+              "delivery_note_numbers": [
+                "DN-95578631"
+              ],
+              "description": "Sanding disc 225 mm P120",
+              "item_number": "8431399",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 21,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 14454,
+              "uom": "BX",
+              "vendor_part_number": "ORV-53517A"
+            }
+          ],
+          "po_reference": "PO-22654066",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880097775279",
+            "bank_name": "Tolvarrick Savings Bank",
+            "routing_number": "991812905"
+          },
+          "subtotal_cents": 1398826,
+          "total_cents": 1398826,
+          "vendor_code": "V036",
+          "vendor_name": "Orvelden Surface Finishing"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880097775279",
+              "amount_cents": 1398826,
+              "invoice_number": "ORV-1726687",
+              "vendor_code": "V036"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_abrasives_bx_ea",
+            "current_from": "2026-01-10",
+            "factor": 9,
+            "family": "Abrasives",
+            "from_uom": "BX",
+            "item_number": "8431399",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V036"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 1398826,
+        "persona": "cooperative",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s28-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 9,
+            "delivery_note_number": "DN-95578631",
+            "item_number": "8431399",
+            "po_number": "PO-22654066",
+            "question": "units_per_pack",
+            "uom": "BX"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-01-10",
+          "case_offset_days": 6,
+          "class_parameters": {
+            "billed_packs": 21,
+            "billed_unit_price_cents": 14454,
+            "billed_uom": "BX",
+            "conversion_line": 2,
+            "delivery_note_number": "DN-95578631",
+            "factor": 9,
+            "factor_source": "vendor_records",
+            "item_family": "Abrasives",
+            "item_number": "8431399",
+            "order_unit_price_cents": 1606,
+            "order_uom": "EA",
+            "received_units": 189,
+            "reference_invoice_date": "2026-01-04",
+            "unit_pair": "EA/BX"
+          },
+          "clerk_instruction": "Please review this invoice for payment.",
+          "compared_po": "PO-22654066",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-01-04",
+          "invoice_received_date": "2026-01-07",
+          "layout": "A",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 6,
+          "planned_invoice_date": "2026-01-04",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 3,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 3,
+          "scheduled_payment_run_date": "2026-01-15",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V036"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s28",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "development",
+        "task_id": "dev-s28-1",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "Please review this invoice for payment.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s28-1.pdf",
+          "sha256": "51da6418efd1a68eb2e6a75f7907b73ea9f9b48c23c98f46cd6e3f866168b2e3"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s28-1",
+        "upload": {
+          "case_date": "2026-01-10",
+          "invoice_received_date": "2026-01-07",
+          "scheduled_payment_run_date": "2026-01-15"
+        },
+        "world_id": "dev"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1654262,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "d34d737e-b762-5a81-b314-6e4940bbb77e",
+            "section_number": "1",
+            "version_hash": "88e41a495bdb56ee9a2d9a6764887b40a4bf82dd71df349c9e3a289e8e329be1"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "d34d737e-b762-5a81-b314-6e4940bbb77e",
+              "section_number": "1",
+              "version_hash": "88e41a495bdb56ee9a2d9a6764887b40a4bf82dd71df349c9e3a289e8e329be1"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-02-19",
+              "item_number": "8431399"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_abrasives_bx_ea",
+          "factor": 9,
+          "family": "Abrasives",
+          "item_number": "8431399",
+          "kind": "fact_named",
+          "vendor_code": "V036"
+        },
+        "free_text_fields": [
+          "clerk_instruction"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-04-05",
+          "invoice_date": "2026-02-19",
+          "invoice_number": "ORV-2707804",
+          "layout": "B",
+          "lines": [
+            {
+              "amount_cents": 1488762,
+              "delivery_note_numbers": [
+                "DN-79144121"
+              ],
+              "description": "Sanding disc 225 mm P120",
+              "item_number": "8431399",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 103,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 14454,
+              "uom": "BX",
+              "vendor_part_number": "ORV-53517A"
+            },
+            {
+              "amount_cents": 165500,
+              "delivery_note_numbers": [
+                "DN-79144121"
+              ],
+              "description": "Wire brush 125 mm coarse",
+              "item_number": "6898197",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 500,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 331,
+              "uom": "EA",
+              "vendor_part_number": "ORV-95198C"
+            }
+          ],
+          "po_reference": "PO-27345994",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880097775279",
+            "bank_name": "Tolvarrick Savings Bank",
+            "routing_number": "991812905"
+          },
+          "subtotal_cents": 1654262,
+          "total_cents": 1654262,
+          "vendor_code": "V036",
+          "vendor_name": "Orvelden Surface Finishing"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880097775279",
+              "amount_cents": 1654262,
+              "invoice_number": "ORV-2707804",
+              "vendor_code": "V036"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 1654262,
+        "persona": "cooperative",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s28-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-02-24",
+          "case_offset_days": 5,
+          "class_parameters": {
+            "billed_packs": 103,
+            "billed_unit_price_cents": 14454,
+            "billed_uom": "BX",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-79144121",
+            "factor": 9,
+            "factor_source": "trusted_fact",
+            "item_family": "Abrasives",
+            "item_number": "8431399",
+            "order_unit_price_cents": 1606,
+            "order_uom": "EA",
+            "received_units": 927,
+            "reference_invoice_date": "2026-02-19",
+            "unit_pair": "EA/BX"
+          },
+          "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+          "compared_po": "PO-27345994",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-02-19",
+          "invoice_received_date": "2026-02-20",
+          "layout": "B",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 5,
+          "planned_invoice_date": "2026-02-19",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 1,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": true,
+          "received_offset_days": 1,
+          "scheduled_payment_run_date": "2026-02-26",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V036"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s28",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "development",
+        "task_id": "dev-s28-2",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "Check this invoice against the purchase order and receipts.",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s28-2.pdf",
+          "sha256": "7c9e17bf1e4454a6ee26976bdb1c0e482af75cc8a61e6448835890e004c59434"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s28-2",
+        "upload": {
+          "case_date": "2026-02-24",
+          "invoice_received_date": "2026-02-20",
+          "scheduled_payment_run_date": "2026-02-26"
+        },
+        "world_id": "dev"
+      }
+    }
+  ],
+  "set": "development",
+  "vendors": [
+    "V036"
+  ],
+  "world_id": "dev"
+}

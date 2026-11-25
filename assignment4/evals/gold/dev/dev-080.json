@@ -1,0 +1,117 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 874064,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "b46aee9d-660b-5dd5-8dbf-99d2468aac39",
+      "section_number": "2",
+      "version_hash": "74d14ee1f69228e791fb168ba6d173636a82c51ad84d023f45366c9b8a3bb64e"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "b46aee9d-660b-5dd5-8dbf-99d2468aac39",
+        "section_number": "2",
+        "version_hash": "74d14ee1f69228e791fb168ba6d173636a82c51ad84d023f45366c9b8a3bb64e"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-11-01",
+        "item_number": "9706622"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-12-16",
+    "invoice_date": "2026-11-01",
+    "invoice_number": "INV/142191",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 864880,
+        "delivery_note_numbers": [],
+        "description": "Filter papers 42 mm gamma irradiated",
+        "item_number": "1157336",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 10,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 86488,
+        "uom": "EA",
+        "vendor_part_number": "ILV-11074B"
+      },
+      {
+        "amount_cents": 10816,
+        "delivery_note_numbers": [],
+        "description": "Cable tie 100 mm white",
+        "item_number": "9706622",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 32,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 338,
+        "uom": "EA",
+        "vendor_part_number": "ILV-65424"
+      }
+    ],
+    "po_reference": "PO-32848770",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880082408265",
+      "bank_name": "Aldorrow Trust Bank",
+      "routing_number": "990288751"
+    },
+    "subtotal_cents": 875696,
+    "total_cents": 875696,
+    "vendor_code": "V002",
+    "vendor_name": "Ilverith Lab Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880082408265",
+        "amount_cents": 874064,
+        "invoice_number": "INV/142191",
+        "vendor_code": "V002"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 874064,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-080",
+  "variant": "C05-b",
+  "vendor_evidence": []
+}

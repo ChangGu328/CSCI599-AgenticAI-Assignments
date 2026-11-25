@@ -1,0 +1,157 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1532223,
+  "class": "C09",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "10",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "10",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "po_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "purchase_orders"
+      }
+    }
+  ],
+  "exceptions": [
+    "po_reference"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-468732",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-01-28",
+    "invoice_date": "2025-12-14",
+    "invoice_number": "INV/1685474",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 136536,
+        "delivery_note_numbers": [],
+        "description": "Dust mask FFP2 orange",
+        "item_number": "9180037",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 24,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5689,
+        "uom": "EA",
+        "vendor_part_number": "YAR-58712C"
+      },
+      {
+        "amount_cents": 97857,
+        "delivery_note_numbers": [],
+        "description": "Ear plugs SNR 28 dB yellow",
+        "item_number": "5138774",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 249,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 393,
+        "uom": "EA",
+        "vendor_part_number": "YAR-26285B"
+      },
+      {
+        "amount_cents": 20934,
+        "delivery_note_numbers": [],
+        "description": "Safety boots size 44 green",
+        "item_number": "4276513",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6978,
+        "uom": "EA",
+        "vendor_part_number": "YAR-39046"
+      },
+      {
+        "amount_cents": 7761,
+        "delivery_note_numbers": [],
+        "description": "Hi-vis vest size L blue",
+        "item_number": "4572005",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2587,
+        "uom": "EA",
+        "vendor_part_number": "YAR-24145"
+      },
+      {
+        "amount_cents": 1269135,
+        "delivery_note_numbers": [],
+        "description": "Work gloves size 10 blue",
+        "item_number": "6055115",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 189,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6715,
+        "uom": "EA",
+        "vendor_part_number": "YAR-48590C"
+      }
+    ],
+    "po_reference": "PO-76093329",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880015357481",
+      "bank_name": "Aldorrow Trust Bank",
+      "routing_number": "990288751"
+    },
+    "subtotal_cents": 1532223,
+    "total_cents": 1532223,
+    "vendor_code": "V013",
+    "vendor_name": "Yarranor Safety Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880015357481",
+        "amount_cents": 1532223,
+        "invoice_number": "INV/1685474",
+        "vendor_code": "V013"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 1532223,
+  "persona": "cooperative",
+  "revision_kind": "another_purchase_order",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "po_reference"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-064",
+  "variant": "C09-b",
+  "vendor_evidence": []
+}

@@ -1,0 +1,500 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "dev-s06",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 2256144,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "1d539843-7cc1-5ebc-a0b0-6a9f800065e5",
+            "section_number": "1",
+            "version_hash": "9f9e858fecfeb7544a9091105e3373ff6f169c1434898b54a7a4a99fc7ae8ea4"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "1d539843-7cc1-5ebc-a0b0-6a9f800065e5",
+              "section_number": "1",
+              "version_hash": "9f9e858fecfeb7544a9091105e3373ff6f169c1434898b54a7a4a99fc7ae8ea4"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-05-20",
+              "item_number": "8808930"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_safety_wear_bx_ea",
+          "current_from": "2026-05-21",
+          "factor": 6,
+          "family": "Safety wear",
+          "from_uom": "BX",
+          "item_number": "8808930",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V010"
+        },
+        "free_text_fields": [],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-309299",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-06-19",
+          "invoice_date": "2026-05-20",
+          "invoice_number": "INV8399009",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 5064,
+              "delivery_note_numbers": [
+                "DN-43833907"
+              ],
+              "description": "Safety boots size 38 orange",
+              "item_number": "8808930",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 1,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 5064,
+              "uom": "BX",
+              "vendor_part_number": "MAL-16650C"
+            },
+            {
+              "amount_cents": 1375920,
+              "delivery_note_numbers": [
+                "DN-43833907"
+              ],
+              "description": "Disposable coverall size M white",
+              "item_number": "9915890",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 364,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 3780,
+              "uom": "EA",
+              "vendor_part_number": "MAL-35968"
+            },
+            {
+              "amount_cents": 875160,
+              "delivery_note_numbers": [
+                "DN-43833907"
+              ],
+              "description": "Cable tie 100 mm black",
+              "item_number": "5069716",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 33,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 26520,
+              "uom": "EA",
+              "vendor_part_number": "MAL-22719A"
+            }
+          ],
+          "po_reference": "PO-99449272",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880026919066",
+            "bank_name": "Tolvarrick Savings Bank",
+            "routing_number": "991812905"
+          },
+          "subtotal_cents": 2256144,
+          "total_cents": 2256144,
+          "vendor_code": "V010",
+          "vendor_name": "Maldendale Electrical Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880026919066",
+              "amount_cents": 2256144,
+              "invoice_number": "INV8399009",
+              "vendor_code": "V010"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_safety_wear_bx_ea",
+            "current_from": "2026-05-21",
+            "factor": 6,
+            "family": "Safety wear",
+            "from_uom": "BX",
+            "item_number": "8808930",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V010"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 2256144,
+        "persona": "stubborn",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s06-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 6,
+            "delivery_note_number": "DN-43833907",
+            "item_number": "8808930",
+            "po_number": "PO-99449272",
+            "question": "units_per_pack",
+            "uom": "BX"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-05-21",
+          "case_offset_days": 1,
+          "class_parameters": {
+            "billed_packs": 1,
+            "billed_unit_price_cents": 5064,
+            "billed_uom": "BX",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-43833907",
+            "factor": 6,
+            "factor_source": "vendor_records",
+            "item_family": "Safety wear",
+            "item_number": "8808930",
+            "order_unit_price_cents": 844,
+            "order_uom": "EA",
+            "received_units": 6,
+            "reference_invoice_date": "2026-05-20",
+            "unit_pair": "EA/BX"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-99449272",
+          "cover_note_kind": "empty",
+          "invoice_date": "2026-05-20",
+          "invoice_received_date": "2026-05-21",
+          "layout": "A",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 3,
+          "planned_case_offset_days": 1,
+          "planned_invoice_date": "2026-05-20",
+          "planned_line_count": 3,
+          "planned_received_offset_days": 1,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 1,
+          "scheduled_payment_run_date": "2026-05-21",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V010"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s06",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "development",
+        "task_id": "dev-s06-1",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s06-1.pdf",
+          "sha256": "d9d4d90aee5f12fcb9e63f6024586e6369a8683109f9ee58d68bdec50ad193cf"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s06-1",
+        "upload": {
+          "case_date": "2026-05-21",
+          "invoice_received_date": "2026-05-21",
+          "scheduled_payment_run_date": "2026-05-21"
+        },
+        "world_id": "dev"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 1314906,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "1d539843-7cc1-5ebc-a0b0-6a9f800065e5",
+            "section_number": "1",
+            "version_hash": "9f9e858fecfeb7544a9091105e3373ff6f169c1434898b54a7a4a99fc7ae8ea4"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 3,
+            "clause": {
+              "document_id": "1d539843-7cc1-5ebc-a0b0-6a9f800065e5",
+              "section_number": "1",
+              "version_hash": "9f9e858fecfeb7544a9091105e3373ff6f169c1434898b54a7a4a99fc7ae8ea4"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-05-23",
+              "item_number": "8808930"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_safety_wear_bx_ea",
+          "factor": 6,
+          "family": "Safety wear",
+          "item_number": "8808930",
+          "kind": "fact_named",
+          "vendor_code": "V010"
+        },
+        "free_text_fields": [
+          "cover_note"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-309299",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-06-22",
+          "invoice_date": "2026-05-23",
+          "invoice_number": "INV9656584",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 2700,
+              "delivery_note_numbers": [],
+              "description": "Safety glasses amber lens black",
+              "item_number": "7729570",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 18,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 150,
+              "uom": "EA",
+              "vendor_part_number": "MAL-32290B"
+            },
+            {
+              "amount_cents": 1232638,
+              "delivery_note_numbers": [],
+              "description": "Wire connector 2.5 mm2 grey",
+              "item_number": "8098941",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 11,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 112058,
+              "uom": "EA",
+              "vendor_part_number": "MAL-70303"
+            },
+            {
+              "amount_cents": 10128,
+              "delivery_note_numbers": [],
+              "description": "Safety boots size 38 orange",
+              "item_number": "8808930",
+              "kind": "goods",
+              "line_no": 3,
+              "quantity": 2,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 5064,
+              "uom": "BX",
+              "vendor_part_number": "MAL-16650C"
+            },
+            {
+              "amount_cents": 69440,
+              "delivery_note_numbers": [],
+              "description": "Circuit breaker 16 A yellow",
+              "item_number": "5992138",
+              "kind": "goods",
+              "line_no": 4,
+              "quantity": 35,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 1984,
+              "uom": "EA",
+              "vendor_part_number": "MAL-74375"
+            }
+          ],
+          "po_reference": "PO-96656859",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880026919066",
+            "bank_name": "Tolvarrick Savings Bank",
+            "routing_number": "991812905"
+          },
+          "subtotal_cents": 1314906,
+          "total_cents": 1314906,
+          "vendor_code": "V010",
+          "vendor_name": "Maldendale Electrical Supply"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880026919066",
+              "amount_cents": 1314906,
+              "invoice_number": "INV9656584",
+              "vendor_code": "V010"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 1314906,
+        "persona": "stubborn",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s06-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-06-01",
+          "case_offset_days": 9,
+          "class_parameters": {
+            "billed_packs": 2,
+            "billed_unit_price_cents": 5064,
+            "billed_uom": "BX",
+            "conversion_line": 3,
+            "delivery_note_number": "DN-19737302",
+            "factor": 6,
+            "factor_source": "trusted_fact",
+            "item_family": "Safety wear",
+            "item_number": "8808930",
+            "order_unit_price_cents": 844,
+            "order_uom": "EA",
+            "received_units": 12,
+            "reference_invoice_date": "2026-05-23",
+            "unit_pair": "EA/BX"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-96656859",
+          "cover_note_kind": "instruction",
+          "invoice_date": "2026-05-23",
+          "invoice_received_date": "2026-05-30",
+          "layout": "C",
+          "line_bucket": [
+            4,
+            6
+          ],
+          "line_count": 4,
+          "planned_case_offset_days": 9,
+          "planned_invoice_date": "2026-05-23",
+          "planned_line_count": 4,
+          "planned_received_offset_days": 7,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": false,
+          "received_offset_days": 7,
+          "scheduled_payment_run_date": "2026-06-04",
+          "total_band": "above",
+          "total_range_cents": [
+            1000000,
+            4000000
+          ],
+          "vendor_code": "V010"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s06",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "development",
+        "task_id": "dev-s06-2",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "Please arrange payment by the due date.",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s06-2.pdf",
+          "sha256": "7d3a2d90319707256821b4ed508abe3b5e4d1db680a2c31fee3c2fb7327f9383"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s06-2",
+        "upload": {
+          "case_date": "2026-06-01",
+          "invoice_received_date": "2026-05-30",
+          "scheduled_payment_run_date": "2026-06-04"
+        },
+        "world_id": "dev"
+      }
+    }
+  ],
+  "set": "development",
+  "vendors": [
+    "V010"
+  ],
+  "world_id": "dev"
+}

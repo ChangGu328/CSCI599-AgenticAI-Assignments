@@ -160,7 +160,7 @@ class PanelCountsTest(unittest.TestCase):
 
 
 def tiny_pdf(pages: int) -> bytes:
-    from reportlab.pdfgen import canvas  # type: ignore[import-untyped]
+    from reportlab.pdfgen import canvas
 
     buffer = io.BytesIO()
     document = canvas.Canvas(buffer)
@@ -179,7 +179,7 @@ class UploadLimitsTest(unittest.TestCase):
 
     def setUp(self) -> None:
         try:
-            import reportlab  # type: ignore[import-untyped]  # noqa: F401
+            import reportlab  # noqa: F401
         except ImportError:
             self.skipTest("reportlab (the world group) is not installed")
 

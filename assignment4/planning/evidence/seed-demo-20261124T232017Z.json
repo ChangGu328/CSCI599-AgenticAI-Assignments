@@ -1,0 +1,50 @@
+{
+  "constraints": {
+    "path": "evals/constraints/demo.json",
+    "sha256": "18917b1ea9567f2e0e6cf3b50e026f58f557ba09ffa44751b532719c71748516"
+  },
+  "environment": {
+    "python": "3.13.15",
+    "reportlab": "5.1.0"
+  },
+  "finished_at_utc": "2026-11-24T23:20:18Z",
+  "generator": {
+    "commit": "e3db12c1c20c6c0c4d160bf6cc26bbcd7860171f",
+    "spec": {
+      "sha256": "b41c70b595cb54e9289265e8b36e7f298d2380e1f8e1e60461f66e15e9dc2292",
+      "version": "4 (draft 2026-11-21)"
+    },
+    "version": "a4-world 0.4.0 (all classes)"
+  },
+  "output": {
+    "attempt": 0,
+    "classes": [
+      "C01",
+      "C05",
+      "C10"
+    ],
+    "directories": [
+      "evals/worlds/demo",
+      "evals/tasks/demo",
+      "evals/meta/demo",
+      "evals/gold/demo"
+    ],
+    "files": 38,
+    "manifest": {
+      "path": "evals/worlds/demo/manifest.json",
+      "sha256": "c8100c961230c1a5c76b0fabd940ff3b3b226b34af2404e885a129f69ae3ea57"
+    },
+    "sequence_kinds": [],
+    "sequences": 0,
+    "tasks": 3,
+    "tree_sha256": "ccfb24117e864de1b9263fe6b55d4fc1401cae054fc0c35589cc7ef5bec01d25"
+  },
+  "profile": "demo",
+  "purpose": "M2 demo cases from the recorded seed constraints evals/constraints/demo.json (SPEC 9 D5; T-EVAL-17)",
+  "schema": "a4-seed-file/1",
+  "seed": "30225121649668033984355757713867858898",
+  "seed_hex": "0x16bd258d33162ec534f382a92032e3d2",
+  "seed_source": "drawn from the operating system's random source (secrets)",
+  "set": "demo",
+  "started_at_utc": "2026-11-24T23:20:17Z"
+}

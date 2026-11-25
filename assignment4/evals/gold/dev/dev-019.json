@@ -1,0 +1,112 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1084172,
+  "class": "C06",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "8",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "reject",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "8",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "duplicate_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "duplicates"
+      }
+    }
+  ],
+  "exceptions": [
+    "duplicate"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-862092",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-05-09",
+    "invoice_date": "2026-04-09",
+    "invoice_number": "VAR258247",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 200688,
+        "delivery_note_numbers": [
+          "DN-20396282"
+        ],
+        "description": "Cutting wheel 76 mm coarse",
+        "item_number": "7797869",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 296,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 678,
+        "uom": "EA",
+        "vendor_part_number": "VAR-27275B"
+      },
+      {
+        "amount_cents": 883484,
+        "delivery_note_numbers": [
+          "DN-20396282"
+        ],
+        "description": "Sanding sponge 70 x 100 mm P320",
+        "item_number": "1813563",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 1946,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 454,
+        "uom": "EA",
+        "vendor_part_number": "VAR-25626"
+      }
+    ],
+    "po_reference": "PO-60273818",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880049576640",
+      "bank_name": "Greskarrick Commerce Bank",
+      "routing_number": "992053096"
+    },
+    "subtotal_cents": 1084172,
+    "total_cents": 1084172,
+    "vendor_code": "V039",
+    "vendor_name": "Varrerith Abrasives"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "rejected",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 0,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "duplicate"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-019",
+  "variant": "C06-b",
+  "vendor_evidence": []
+}

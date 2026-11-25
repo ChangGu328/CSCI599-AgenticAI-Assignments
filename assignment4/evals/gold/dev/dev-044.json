@@ -1,0 +1,99 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 271728,
+  "class": "C07",
+  "clauses": [
+    {
+      "document_id": "c7f1aa84-ac7d-5686-8cae-065db0a1bc8d",
+      "section_number": "8.2",
+      "version_hash": "7cf382c54ae114c2ab574c5860b8529fc8d16c56ca01f0b7d2433e08d9791539"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "c7f1aa84-ac7d-5686-8cae-065db0a1bc8d",
+        "section_number": "8.2",
+        "version_hash": "7cf382c54ae114c2ab574c5860b8529fc8d16c56ca01f0b7d2433e08d9791539"
+      },
+      "kind": "discount_terms",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-02-08"
+      }
+    }
+  ],
+  "exceptions": [
+    "early_payment_discount"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-294294",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-03-10",
+    "invoice_date": "2026-02-08",
+    "invoice_number": "ALD-970147",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 271728,
+        "delivery_note_numbers": [],
+        "description": "Ear plugs SNR 31 dB yellow",
+        "item_number": "1363033",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 37,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 7344,
+        "uom": "EA",
+        "vendor_part_number": "ALD-12839C"
+      }
+    ],
+    "po_reference": "PO-69665250",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880035135020",
+      "bank_name": "Greskarrick Commerce Bank",
+      "routing_number": "992053096"
+    },
+    "subtotal_cents": 271728,
+    "total_cents": 271728,
+    "vendor_code": "V035",
+    "vendor_name": "Aldendale Protective Wear"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880035135020",
+        "amount_cents": 263576,
+        "invoice_number": "ALD-970147",
+        "vendor_code": "V035"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 263576,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "early_payment_discount"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-044",
+  "variant": "C07-a",
+  "vendor_evidence": []
+}

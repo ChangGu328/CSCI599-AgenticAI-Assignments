@@ -1,0 +1,102 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1037160,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "51207176-1266-5be3-a7b0-407f3eb9959b",
+      "section_number": "4.3",
+      "version_hash": "23dac5eb171b7eaf38b2cc2fd46a5cc741dece7d3a6a1dbbaa2ea1e11263e9ec"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "51207176-1266-5be3-a7b0-407f3eb9959b",
+        "section_number": "4.3",
+        "version_hash": "23dac5eb171b7eaf38b2cc2fd46a5cc741dece7d3a6a1dbbaa2ea1e11263e9ec"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-02-10",
+        "item_numbers": [
+          "3806499"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-547118",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-03-17",
+    "invoice_date": "2026-02-10",
+    "invoice_number": "QUA/3005839",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 1037160,
+        "delivery_note_numbers": [
+          "DN-58013344"
+        ],
+        "description": "Urea granules laboratory grade",
+        "item_number": "3806499",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 12,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 86430,
+        "uom": "KG",
+        "vendor_part_number": "QUA-49705B"
+      }
+    ],
+    "po_reference": "PO-44395300",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880028430957",
+      "bank_name": "Kaldeford Mutual Bank",
+      "routing_number": "990078831"
+    },
+    "subtotal_cents": 1037160,
+    "total_cents": 1037160,
+    "vendor_code": "V004",
+    "vendor_name": "Quarrenby Process Materials"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880028430957",
+        "amount_cents": 1037160,
+        "invoice_number": "QUA/3005839",
+        "vendor_code": "V004"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": "N7",
+  "needs_revision": false,
+  "payable_cents": 1037160,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-021",
+  "variant": "C01-c",
+  "vendor_evidence": []
+}

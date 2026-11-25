@@ -5,3 +5,11 @@
 # converts line endings (core.autocrlf, the default of Git for Windows) would
 # change those bytes, so Git never converts anything below planning/.
 planning/** -text
+
+# The generated grants file, the generated world packages, the task and gold
+# files, the oracle transcripts and the test fixtures are compared byte for byte
+# with what their generators produce, or pinned by digest (T-SAFE-01,
+# T-EVAL-04, T-EVAL-05), so Git never converts them either.
+db/** -text
+evals/** -text
+tests/fixtures/** -text

@@ -1,0 +1,27 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-acceptance-report-20261124.json",
+      "sha256": "b313d47196e6175800e7208fa323d54a523ee191cdb49eba82bed0ed867c5398"
+    }
+  ],
+  "git": {
+    "branch": "a4/m2-world-and-oracles",
+    "dirty": true,
+    "revision": "37c912ca6bf622a2bd2ad4d36bd34b5fab4e468f"
+  },
+  "id": "20261124T232515585370Z-milestone-2fd55c8b4b",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M2",
+    "status": "complete"
+  },
+  "previous": [
+    "20261124T082804350200Z-change-a2cd3a6256",
+    "20261124T232156690113Z-run-2eb818f948"
+  ],
+  "recorded_at_utc": "2026-11-24T23:25:15.585370Z",
+  "schema": "a4-ledger/1",
+  "seal": "3e63bf1cc68aae795b3fa5283f3b162671d38b209656d78aee23b9d69b414a62",
+  "summary": "M2 complete: generator, oracles, checker, development set and demo world; all six exit checks pass (T-RAG-12, T-SAFE-01, T-EVAL-04, T-EVAL-05, T-EVAL-17, T-GATE-50)"
+}

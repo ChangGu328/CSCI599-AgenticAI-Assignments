@@ -1,0 +1,98 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 205654,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "5311772c-7589-50b0-bb15-3c43f7f6f6c7",
+      "section_number": "1",
+      "version_hash": "f5c8d0b3c90b1a73100458a04e23ee11a3b71628545c473e3b66b603a3e63f69"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "5311772c-7589-50b0-bb15-3c43f7f6f6c7",
+        "section_number": "1",
+        "version_hash": "f5c8d0b3c90b1a73100458a04e23ee11a3b71628545c473e3b66b603a3e63f69"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-08-23",
+        "item_numbers": [
+          "6948789"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-10-07",
+    "invoice_date": "2026-08-23",
+    "invoice_number": "ORV-4333613",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 205654,
+        "delivery_note_numbers": [],
+        "description": "Ceramic fuse 1 A black",
+        "item_number": "6948789",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1922,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 107,
+        "uom": "EA",
+        "vendor_part_number": "ORV-98439"
+      }
+    ],
+    "po_reference": "PO-80659437",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880097775279",
+      "bank_name": "Tolvarrick Savings Bank",
+      "routing_number": "991812905"
+    },
+    "subtotal_cents": 205654,
+    "total_cents": 205654,
+    "vendor_code": "V036",
+    "vendor_name": "Orvelden Surface Finishing"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880097775279",
+        "amount_cents": 205654,
+        "invoice_number": "ORV-4333613",
+        "vendor_code": "V036"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 205654,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "payment_run",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-078",
+  "variant": "C01-a",
+  "vendor_evidence": []
+}

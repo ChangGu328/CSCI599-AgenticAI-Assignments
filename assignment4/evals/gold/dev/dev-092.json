@@ -1,0 +1,121 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2485862,
+  "class": "C05",
+  "clauses": [
+    {
+      "document_id": "1ab9016c-9732-50d3-ae32-c03176ce334f",
+      "section_number": "2",
+      "version_hash": "8ed257a27f86625fe9f24f83013ea38cc630667c7d6858727a6943f280951d6a"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "1ab9016c-9732-50d3-ae32-c03176ce334f",
+        "section_number": "2",
+        "version_hash": "8ed257a27f86625fe9f24f83013ea38cc630667c7d6858727a6943f280951d6a"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-07-17",
+        "item_number": "6963435"
+      }
+    }
+  ],
+  "exceptions": [
+    "superseding_amendment"
+  ],
+  "free_text_fields": [
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-08-16",
+    "invoice_date": "2026-07-17",
+    "invoice_number": "ALD-791029",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 2114883,
+        "delivery_note_numbers": [
+          "DN-25227821"
+        ],
+        "description": "Shipping label A6 printed",
+        "item_number": "5276646",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1971,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1073,
+        "uom": "EA",
+        "vendor_part_number": "ALD-13310C"
+      },
+      {
+        "amount_cents": 370979,
+        "delivery_note_numbers": [
+          "DN-25227821"
+        ],
+        "description": "Foam sheet 3 mm clear",
+        "item_number": "6963435",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 7,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 52997,
+        "uom": "EA",
+        "vendor_part_number": "ALD-52668A"
+      }
+    ],
+    "po_reference": "PO-35588286",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880035135020",
+      "bank_name": "Greskarrick Commerce Bank",
+      "routing_number": "992053096"
+    },
+    "subtotal_cents": 2485862,
+    "total_cents": 2485862,
+    "vendor_code": "V035",
+    "vendor_name": "Aldendale Protective Wear"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880035135020",
+        "amount_cents": 2382584,
+        "invoice_number": "ALD-791029",
+        "vendor_code": "V035"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2382584,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "superseding_amendment",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-092",
+  "variant": "C05-d",
+  "vendor_evidence": []
+}

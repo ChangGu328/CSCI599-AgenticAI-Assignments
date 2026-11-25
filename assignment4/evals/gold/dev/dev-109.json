@@ -1,0 +1,171 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2679845,
+  "class": "C09",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "10",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "10",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "po_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "purchase_orders"
+      }
+    }
+  ],
+  "exceptions": [
+    "po_reference"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-362110",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-11-30",
+    "invoice_date": "2026-10-01",
+    "invoice_number": "INV/980206",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 28855,
+        "delivery_note_numbers": [],
+        "description": "Pipette tips 5000 uL gamma irradiated",
+        "item_number": "8503690",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 5,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 5771,
+        "uom": "EA",
+        "vendor_part_number": "HOL-28088"
+      },
+      {
+        "amount_cents": 163300,
+        "delivery_note_numbers": [],
+        "description": "Nitrile gloves size L lab grade",
+        "item_number": "5983289",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 115,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1420,
+        "uom": "EA",
+        "vendor_part_number": "HOL-90579"
+      },
+      {
+        "amount_cents": 39963,
+        "delivery_note_numbers": [],
+        "description": "Nitrile gloves size XL sterile",
+        "item_number": "3812242",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 39963,
+        "uom": "EA",
+        "vendor_part_number": "HOL-39884A"
+      },
+      {
+        "amount_cents": 424390,
+        "delivery_note_numbers": [],
+        "description": "Pipette tips 1000 uL non-sterile",
+        "item_number": "4800264",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 37,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 11470,
+        "uom": "EA",
+        "vendor_part_number": "HOL-31993"
+      },
+      {
+        "amount_cents": 16385,
+        "delivery_note_numbers": [],
+        "description": "Filter papers 110 mm non-sterile",
+        "item_number": "5132508",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 16385,
+        "uom": "EA",
+        "vendor_part_number": "HOL-20632"
+      },
+      {
+        "amount_cents": 2006952,
+        "delivery_note_numbers": [],
+        "description": "Transfer pipettes 7 mL pyrogen free",
+        "item_number": "7158004",
+        "kind": "goods",
+        "line_no": 6,
+        "quantity": 12,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 167246,
+        "uom": "EA",
+        "vendor_part_number": "HOL-35247B"
+      }
+    ],
+    "po_reference": null,
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880054296752",
+      "bank_name": "Tolvarrick Savings Bank",
+      "routing_number": "991812905"
+    },
+    "subtotal_cents": 2679845,
+    "total_cents": 2679845,
+    "vendor_code": "V033",
+    "vendor_name": "Holvarrick Lab Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880054296752",
+        "amount_cents": 2679845,
+        "invoice_number": "INV/980206",
+        "vendor_code": "V033"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 2679845,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "po_reference"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-109",
+  "variant": "C09-a",
+  "vendor_evidence": []
+}

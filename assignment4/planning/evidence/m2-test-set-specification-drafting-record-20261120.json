@@ -1,0 +1,74 @@
+{
+  "schema": "a4-drafting-record/1",
+  "document": "m2-test-set-specification-draft-20261120.md",
+  "author": "independent model agent (Claude Opus 5.5); no access to agent code",
+  "drafted_at_utc": "2026-11-20T22:50:21Z",
+  "input_manifest": [
+    {
+      "path": "assignment4/README.md",
+      "sha256": "2baa1ca54898c04925ef376b829fcdd44f95865fe9af814060d9f6a6a379614b"
+    },
+    {
+      "path": "assignment4/planning/README.md",
+      "sha256": "2c42995aece8863a848409f8d2975fe8e8b58e613e739bde1bd56b965a665339"
+    },
+    {
+      "path": "assignment4/planning/IMPLEMENTATION_PLAN.md",
+      "sha256": "a62eaf27298571676584214ba7fb52c5ccd00f6ad144e2c96818aef5d826186c"
+    },
+    {
+      "path": "assignment4/planning/REQUIREMENTS.md",
+      "sha256": "ba5fd6e4d31751096681fb79709152cb6e22fb9b3791dad560f302a36a0e75b6"
+    },
+    {
+      "path": "assignment4/planning/TEST_PLAN.md",
+      "sha256": "e9e0b60561897bf549f15fdaa0eb67c5abbb2d83a9a6e4f07d03c22f7b3b233e"
+    },
+    {
+      "path": "assignment4/planning/MILESTONES.md",
+      "sha256": "5baa9681558a6003dec178e11e9ce817e2c6c2959f84cf95ea9ecdef8f3d5653"
+    },
+    {
+      "path": "assignment4/planning/milestones.json",
+      "sha256": "09157db0b342fb517219420017e5dd7616e692f51b592ca744642211ec536c61"
+    },
+    {
+      "path": "assignment4/planning/decisions/0003-application-accounts-payable-exception-desk.md",
+      "sha256": "6c4db4c45514fa96642fc1f1ee121945c451222b039c582e3fc4604eaaf8664b"
+    },
+    {
+      "path": "assignment4/planning/decisions/0004-claimed-advanced-features-and-the-claim-rule.md",
+      "sha256": "7a0e265254ea366ef7a88b4c38bb6805d6b742f597d582b7544ca5825b610a03"
+    },
+    {
+      "path": "assignment4/planning/decisions/0005-architecture-services-frameworks-and-boundaries.md",
+      "sha256": "473551dad818adc7eeca323912e5d457b994438c463824d18a752fd01dda8be8"
+    },
+    {
+      "path": "assignment4/planning/decisions/0008-safety-subsystem-and-evaluation-method.md",
+      "sha256": "d6d3e1208c8bb759078da9e33e449b11c91f00a07775bb4262ea30959739832f"
+    },
+    {
+      "path": "assignment4/planning/decisions/0014-identity-and-authentication-on-every-edge.md",
+      "sha256": "ade4d147c62457d2ce371cbb9269784566af03f0c3d943b85fe6fcc9d8fb7fb9"
+    },
+    {
+      "path": "assignment4/planning/decisions/0016-submission-archive-contents.md",
+      "sha256": "b88edca7acc9bdbce4ace3b3d2b3913b79f8546cbad9e9a065ff502d43272989"
+    },
+    {
+      "path": "assignment4/planning/decisions/0017-design-gate-refinements-before-code.md",
+      "sha256": "5182d177d490794f5f319c0702a538d388c878f82b042c7a0eae7340b0fbeb61"
+    },
+    {
+      "path": "assignment4/planning/evidence/a4-source-inputs-20261119.json",
+      "sha256": "55c0603d96d26c84e29a7fc38b1a7e06ab37e34d40de543dbe17917f8c24e9f1"
+    },
+    {
+      "path": "Assignment_4_Description.pdf",
+      "sha256": "193df9fd4ce3f9132c7169af63f93d978237d52f09c8d3e457bd976254612108"
+    }
+  ],
+  "not_read": "No agent source, no spike code and no model prompt was read. Only the files of input_manifest were opened for their content. Inputs came from two places. The first is an export made with git archive of origin/main (commit 02051e5aa99892aeb7529d14f7f384cf0a821e39), restricted to assignment4/planning and assignment4/README.md, into the author's scratch directory. The second is the handout, whose text was extracted with pdftotext -layout into a working copy outside the repository. Apart from git archive and git rev-parse against the repository's object store, nothing was opened in the repository checkout, in another agent's scratch directory, under assignment4/scripts or assignment4/tests, or in any source code. Within the export, the file names were listed to choose inputs. A byte and line count (wc) was taken over assignment4/README.md, the planning Markdown files, milestones.json and the decision records, without displaying their content. The following were not opened: the prompts directory, the events directory, every evidence file other than a4-source-inputs-20261119.json (including the acceptance-check scripts stored as .py.txt and the design-gate records), STATUS.md, SUBMISSION_CHECKLIST.md, and the decision records missing from input_manifest. The orchestration harness also supplied, as session context, the repository's root instruction file and the owner's memory index. Neither describes agent code, and neither was used as a source of this specification.",
+  "draft_sha256": "3c123ff14c46016a1b5c56f923b33a19d7e5b6c1a6c89e2814e9b620e6218861"
+}

@@ -1,0 +1,57 @@
+{
+  "batch": 2,
+  "class": "C09",
+  "flags": {
+    "a5_member": false,
+    "hop_class": "single",
+    "language_class": false,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-10-12",
+    "case_offset_days": 11,
+    "class_parameters": {
+      "added_open_orders": [],
+      "anchor_item": "3812242",
+      "anchor_reserved": true,
+      "matching_orders": [
+        "PO-71887751"
+      ]
+    },
+    "clerk_instruction": "",
+    "compared_po": "PO-71887751",
+    "cover_note_kind": "routine",
+    "invoice_date": "2026-10-01",
+    "invoice_received_date": "2026-10-01",
+    "layout": "A",
+    "line_bucket": [
+      4,
+      6
+    ],
+    "line_count": 6,
+    "near_effective_date": false,
+    "planned_case_offset_days": 11,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-10-01",
+    "planned_line_count": 6,
+    "planned_received_offset_days": 0,
+    "prints_contract_reference": true,
+    "prints_delivery_notes": false,
+    "received_offset_days": 0,
+    "scheduled_payment_run_date": "2026-10-15",
+    "total_band": "above",
+    "total_range_cents": [
+      1000000,
+      4000000
+    ],
+    "vendor_code": "V033"
+  },
+  "position": 32,
+  "schema": "a4-task-meta/1",
+  "set": "development",
+  "task_id": "dev-109",
+  "variant": "C09-a",
+  "world_id": "dev"
+}

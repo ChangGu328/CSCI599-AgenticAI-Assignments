@@ -1,0 +1,294 @@
+%PDF-1.3
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R /F3 4 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/BaseFont /Helvetica-Oblique /Encoding /WinAnsiEncoding /Name /F3 /Subtype /Type1 /Type /Font
+>>
+endobj
+5 0 obj
+<<
+/Contents 9 0 R /MediaBox [ 0 0 612 792 ] /Parent 8 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+6 0 obj
+<<
+/PageMode /UseNone /Pages 8 0 R /Type /Catalog
+>>
+endobj
+7 0 obj
+<<
+/Author () /CreationDate (D:20000101000000+00'00') /Creator (a4-world) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (a4-world) 
+  /Subject () /Title (Invoice INV9214667) /Trapped /False
+>>
+endobj
+8 0 obj
+<<
+/Count 1 /Kids [ 5 0 R ] /Type /Pages
+>>
+endobj
+9 0 obj
+<<
+/Length 6829
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.88 g
+n 40 728.4 532 28.8 re f*
+Q
+BT /F2 16 Tf 19.2 TL ET
+BT 1 0 0 1 278.432 738 Tm (Invoice) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 40 708 Tm (Supplier) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 150 708 Tm (Pelleford Surface Finishing) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 40 695.5 Tm (Supplier code) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 150 695.5 Tm (V029) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 40 683 Tm (Invoice no.) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 150 683 Tm (INV9214667) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 40 670.5 Tm (Issued) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 150 670.5 Tm (2026-01-22) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 40 658 Tm (Payment due) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 150 658 Tm (2026-02-21) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 40 645.5 Tm (Currency) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 150 645.5 Tm (USD) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 40 633 Tm (Purchase order) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 150 633 Tm (PO-97891265) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 40 620.5 Tm (Agreement) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 150 620.5 Tm (AGR-954984) Tj T* ET
+q
+.88 g
+n 40 596 532 16 re f*
+Q
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 49.112 600 Tm (No.) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 70 600 Tm (Kind) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 114 600 Tm (Supplier part) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 204 600 Tm (Our item) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 258 600 Tm (Delivery note) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 345.552 600 Tm (Quantity) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 386 600 Tm (UoM) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 470.432 600 Tm (Price) Tj T* ET
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 532.44 600 Tm (Line total) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 57.552 585 Tm (1) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 70 585 Tm (goods) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 114 585 Tm (PEL-24567A) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 204 585 Tm (3524977) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 258 585 Tm (DN-69513792) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 364.656 585 Tm (122) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 386 585 Tm (EA) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 474.432 585 Tm (2.31) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 543.536 585 Tm (281.82) Tj T* ET
+BT /F3 7.5 Tf 9 TL ET
+BT 1 0 0 1 70 574.5 Tm (Hose barb 8 mm bronze) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 57.552 561 Tm (2) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 70 561 Tm (goods) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 114 561 Tm (PEL-16367A) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 204 561 Tm (2622996) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 258 561 Tm (DN-69513792) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 373.552 561 Tm (1) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 386 561 Tm (EA) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 465.536 561 Tm (353.49) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 543.536 561 Tm (353.49) Tj T* ET
+BT /F3 7.5 Tf 9 TL ET
+BT 1 0 0 1 70 550.5 Tm (Flap disc 115 mm P60) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 57.552 537 Tm (3) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 70 537 Tm (goods) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 114 537 Tm (PEL-71664A) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 204 537 Tm (4015042) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 258 537 Tm (DN-69513792) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 373.552 537 Tm (1) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 386 537 Tm (EA) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 465.536 537 Tm (244.13) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 543.536 537 Tm (244.13) Tj T* ET
+BT /F3 7.5 Tf 9 TL ET
+BT 1 0 0 1 70 526.5 Tm (Polishing mop 150 mm P240) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 57.552 513 Tm (4) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 70 513 Tm (goods) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 114 513 Tm (PEL-77237A) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 204 513 Tm (5978671) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 258 513 Tm (DN-69513792) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 373.552 513 Tm (3) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 386 513 Tm (EA) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 465.536 513 Tm (408.95) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 536.864 513 Tm (1,226.85) Tj T* ET
+BT /F3 7.5 Tf 9 TL ET
+BT 1 0 0 1 70 502.5 Tm (Wire brush 100 mm P60) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 57.552 489 Tm (5) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 70 489 Tm (goods) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 114 489 Tm (PEL-68996A) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 204 489 Tm (5600517) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 258 489 Tm (DN-69513792) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 369.104 489 Tm (11) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 386 489 Tm (EA) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 474.432 489 Tm (1.35) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 547.984 489 Tm (14.85) Tj T* ET
+BT /F3 7.5 Tf 9 TL ET
+BT 1 0 0 1 70 478.5 Tm (Cutting wheel 230 mm P180) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 57.552 465 Tm (6) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 70 465 Tm (goods) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 114 465 Tm (PEL-31950) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 204 465 Tm (7828650) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 258 465 Tm (DN-69513792) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 373.552 465 Tm (1) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 386 465 Tm (EA) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 465.536 465 Tm (149.44) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 543.536 465 Tm (149.44) Tj T* ET
+BT /F3 7.5 Tf 9 TL ET
+BT 1 0 0 1 70 454.5 Tm (Elbow fitting 3/8 in galvanized steel) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 57.552 441 Tm (7) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 70 441 Tm (freight) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 543.536 441 Tm (221.50) Tj T* ET
+BT /F3 7.5 Tf 9 TL ET
+BT 1 0 0 1 70 430.5 Tm (Freight) Tj T* ET
+BT /F2 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 330 411 Tm (Lines total) Tj T* ET
+BT /F1 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 534.918 411 Tm (2,492.08) Tj T* ET
+BT /F2 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 330 399 Tm (Amount payable) Tj T* ET
+BT /F1 8.5 Tf 10.2 TL ET
+BT 1 0 0 1 534.918 399 Tm (2,492.08) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 40 379 Tm (Payment details) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 40 366.5 Tm (Bank name) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 150 366.5 Tm (Eldourne Cooperative Bank) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 40 354 Tm (Routing) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 150 354 Tm (993967823) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 40 341.5 Tm (Account) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+BT 1 0 0 1 150 341.5 Tm (880069842121) Tj T* ET
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 294.527 32 Tm (Form B) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000061 00000 n 
+0000000112 00000 n 
+0000000219 00000 n 
+0000000331 00000 n 
+0000000446 00000 n 
+0000000639 00000 n 
+0000000707 00000 n 
+0000000927 00000 n 
+0000000986 00000 n 
+trailer
+<<
+/ID 
+[<225551da7c08ada862356501eb2aeff0><225551da7c08ada862356501eb2aeff0>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 7 0 R
+/Root 6 0 R
+/Size 10
+>>
+startxref
+7866
+%%EOF

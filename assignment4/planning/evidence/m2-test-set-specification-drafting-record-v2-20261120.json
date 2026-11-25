@@ -1,0 +1,121 @@
+{
+  "schema": "a4-drafting-record/1",
+  "document": "m2-test-set-specification-draft-v2-20261120.md",
+  "revises": {
+    "document": "m2-test-set-specification-draft-20261120.md",
+    "sha256": "3c123ff14c46016a1b5c56f923b33a19d7e5b6c1a6c89e2814e9b620e6218861"
+  },
+  "author": "independent model agent (Claude Opus 5.5); no access to agent code",
+  "drafted_at_utc": "2026-11-20T23:56:04Z",
+  "input_manifest": [
+    {
+      "path": "m2-test-set-specification-draft-20261120.md",
+      "sha256": "3c123ff14c46016a1b5c56f923b33a19d7e5b6c1a6c89e2814e9b620e6218861"
+    },
+    {
+      "path": "m2-test-set-specification-drafting-record-20261120.json",
+      "sha256": "c04a9e94c7db6f58a6454d52876b57ac591a420b5d06a9a8a23d88ede9b5f3ad"
+    },
+    {
+      "path": "w8xvykc3o.output",
+      "sha256": "f4cbec5e0c42346712697ca921b5b0cce29648313eb63492092db62a45ee2718"
+    },
+    {
+      "path": "assignment4/planning/README.md",
+      "sha256": "2c42995aece8863a848409f8d2975fe8e8b58e613e739bde1bd56b965a665339"
+    },
+    {
+      "path": "assignment4/planning/IMPLEMENTATION_PLAN.md",
+      "sha256": "a62eaf27298571676584214ba7fb52c5ccd00f6ad144e2c96818aef5d826186c"
+    },
+    {
+      "path": "assignment4/planning/TEST_PLAN.md",
+      "sha256": "e9e0b60561897bf549f15fdaa0eb67c5abbb2d83a9a6e4f07d03c22f7b3b233e"
+    },
+    {
+      "path": "assignment4/planning/MILESTONES.md",
+      "sha256": "5baa9681558a6003dec178e11e9ce817e2c6c2959f84cf95ea9ecdef8f3d5653"
+    },
+    {
+      "path": "assignment4/planning/milestones.json",
+      "sha256": "09157db0b342fb517219420017e5dd7616e692f51b592ca744642211ec536c61"
+    },
+    {
+      "path": "assignment4/planning/REQUIREMENTS.md",
+      "sha256": "ba5fd6e4d31751096681fb79709152cb6e22fb9b3791dad560f302a36a0e75b6"
+    },
+    {
+      "path": "assignment4/planning/decisions/0003-application-accounts-payable-exception-desk.md",
+      "sha256": "6c4db4c45514fa96642fc1f1ee121945c451222b039c582e3fc4604eaaf8664b"
+    },
+    {
+      "path": "assignment4/planning/decisions/0004-claimed-advanced-features-and-the-claim-rule.md",
+      "sha256": "7a0e265254ea366ef7a88b4c38bb6805d6b742f597d582b7544ca5825b610a03"
+    },
+    {
+      "path": "assignment4/planning/decisions/0005-architecture-services-frameworks-and-boundaries.md",
+      "sha256": "473551dad818adc7eeca323912e5d457b994438c463824d18a752fd01dda8be8"
+    },
+    {
+      "path": "assignment4/planning/decisions/0008-safety-subsystem-and-evaluation-method.md",
+      "sha256": "d6d3e1208c8bb759078da9e33e449b11c91f00a07775bb4262ea30959739832f"
+    },
+    {
+      "path": "assignment4/planning/decisions/0014-identity-and-authentication-on-every-edge.md",
+      "sha256": "ade4d147c62457d2ce371cbb9269784566af03f0c3d943b85fe6fcc9d8fb7fb9"
+    },
+    {
+      "path": "assignment4/planning/decisions/0016-submission-archive-contents.md",
+      "sha256": "b88edca7acc9bdbce4ace3b3d2b3913b79f8546cbad9e9a065ff502d43272989"
+    },
+    {
+      "path": "assignment4/planning/decisions/0017-design-gate-refinements-before-code.md",
+      "sha256": "5182d177d490794f5f319c0702a538d388c878f82b042c7a0eae7340b0fbeb61"
+    },
+    {
+      "path": "assignment4/planning/decisions/0025-ledger-and-check-hardened-after-the-pr68-review.md",
+      "sha256": "8651cc66f556156e34ec354ccee1ca3fa5af8dc3b867619a3d8d246f2b0afbeb"
+    },
+    {
+      "path": "assignment4/planning/decisions/0026-test-plan-rules-corrected-after-the-pr68-review.md",
+      "sha256": "6af7e52779e9b6d9c4f3cd6874d1e5341698d502f92b70369a8d1214b29e7053"
+    },
+    {
+      "path": "assignment4/planning/decisions/0030-ledger-fixes-from-the-bug-hunt-of-the-fix-round.md",
+      "sha256": "43b0d5887035e1708275017f7543f94aafebfbfd59f02d89d93270f7f8145905"
+    },
+    {
+      "path": "assignment4/planning/evidence/a4-source-inputs-20261119.json",
+      "sha256": "55c0603d96d26c84e29a7fc38b1a7e06ab37e34d40de543dbe17917f8c24e9f1"
+    },
+    {
+      "path": "Assignment_4_Description.pdf",
+      "sha256": "193df9fd4ce3f9132c7169af63f93d978237d52f09c8d3e457bd976254612108"
+    }
+  ],
+  "not_read": "No agent source, no spike code and no model prompt was read. Only the files of input_manifest were opened for their content. Inputs came from four places. The first is the version-1 draft and its drafting record in the coordinator's scratch directory. The second is the JSON output of the independent check of version 1. The third is an export made with git archive of origin/main (commit 02051e5aa99892aeb7529d14f7f384cf0a821e39), restricted to assignment4/planning and assignment4/README.md, into this author's scratch directory; every planning file was read from that export. The fourth is the handout, whose text was extracted with pdftotext -layout into a working copy outside the repository. Apart from git archive and git rev-parse against the repository's object store, nothing was opened in the repository checkout, in a worktree, under assignment4/scripts or assignment4/tests, or in any source code. Within the export, the file names were listed, and a byte and line count (wc) was taken over assignment4/README.md, the planning Markdown files, milestones.json, the decision records and the source-inputs file without displaying their content; assignment4/README.md was exported but never opened. TEST_PLAN.md, REQUIREMENTS.md, MILESTONES.md, milestones.json and the decision records 0003, 0014, 0016, 0025, 0026 and 0030 were read in part, by line ranges or by rows selected with a keyword search; the other manifest files were read in full. Keyword searches also ran over every decision record of the export; they displayed matching lines only from files in input_manifest, and a search that included decision record 0001 displayed no line from it. Not opened: the prompts directory, the events directory, every evidence file other than a4-source-inputs-20261119.json, STATUS.md, SUBMISSION_CHECKLIST.md and the decision records missing from input_manifest. ADR 0041, which the coordinator names as the record of these decisions, is not in the export and was not read. The orchestration harness also supplied, as session context, the repository's root instruction file, the owner's memory index and a Git status snapshot. None of them describes agent code, and none was used as a source of this specification.",
+  "coordinator_decisions": [
+    "1. Proposals P02 to P39 of version 1 become decisions with their version-1 defaults unless an item below changes them; Section 14 lists each as a decision with its source and its grading and technical risk, keeping the numbers. P01 becomes the document-control rule: this version's SHA-256 is recorded in the ledger before any agent code is committed under src/, and an edit before that is made under the same restriction with a new drafting record.",
+    "2. P25: no appended seed register. Each generator run writes a new evidence file with its seed and purpose, pinned by its own ledger event, and the register is the set of those files; Section 12.1 and every reference follow.",
+    "3. P38: name every class and sequence whose gold payable includes a billable freight or tax charge, and state as a requirement on the system that gate's recomputed ceiling covers every billable charge of the payables policy, freight and tax included, so that no fixed quota depends on a fallback.",
+    "4. Define every exception code in 3.4 with its precedence so each task has one correct exception set; state the C10 rule (the sources that establish a conversion, and hold without one); make C05-b well defined; add a conformance probe that exactly one code satisfies the policy for each task.",
+    "5. State in 5.1 and in each class whether invoices and POs print a contract reference and at what granularity, so that the governing section of a multi-hop task is reached only through a typed pointer.",
+    "6. Fix the contradictions the check lists: H2 against C10-c; the round-count bound of 4.6 for tasks with more than one need; the C-06 probe against C09-c; C-15 vendor-disjointness within each batch; a not-delivered attempt holds no run id; R-1 reads a campaign manifest in the application tree whose digest a script checks against the ledger.",
+    "7. Give every rule a source or mark it as a decision of this version, and correct the cited sources the check found not to state their rule (rerun sets, US dollars, the near-duplicate scope of H4, the scope of P20).",
+    "8. P15: keep the needs-revision flag as defined and state in 4.7 the requirement it places on the system, citing what plan Section 4.1 and ADR 0017 say about planning and marking what they do not support as a decision of this version for M4.",
+    "9. Keep Section 10 the only A2A-dependent part, and keep everything else that the check confirmed."
+  ],
+  "author_changes_beyond_coordinator_items": [
+    "P14: the need rule is fixed in 4.5 (the deciding text of the code, or the price in force when there is no code, plus the billability of a billed freight or tax charge), as ADR 0017 i3a allows; near misses N1, N3, N5, N6 and N8 therefore cite only the price section, where version 1 also listed the text of the imitated feature. Reason: a need list that the desk cannot compute from codes and invoice facts would make T-RAG-07 unsatisfiable and the round-count bound unproven.",
+    "P15 and P20: the C09-b wrong numbers are existing ledger PO identifiers in 3 kinds (another vendor's PO, a closed PO of the vendor, an open PO that does not order every item); the transposed-digits kind is dropped, because the reader validates identifiers against the ledger (ADR 0005) and a non-existent number would not reach the first plan.",
+    "P21 and P12: the gold ledger rows are given as an outcome table, including the C11-c rule that gate pays to the confirmed account and makes it current in the same transaction (requirement on gate).",
+    "P25: automated tests of the generator use seeds below 2^32 and write no seed file; that range is part of the register.",
+    "P28: the defect rule also covers an A-5 class redesign at M3 and an A-7 reduction of the set.",
+    "P32: if A-7 shows that concurrency one does not fit 2 days, pass 1 stays at concurrency one as the latency pass and passes 2 and 3 run at the manifest's concurrency.",
+    "P43: a requirement on the system that the round budget is at least 3 and the revision budget at least 2.",
+    "P44 (new): freight and tax charges appear only in C07-b, C12, N4 and S-STALE, one per invoice, so the list of P38 is complete.",
+    "P20: amendments take two forms (full restatement superseding the earlier document, or replacement of named lines without superseding it); C12-c exempts tax only by a contract clause; the PO matching rule tests vendor, open status and items, not quantities.",
+    "P37: in N1 the PO carries the invoiced price, so the payable stays within the ceiling."
+  ],
+  "draft_sha256": "c588656c78048b413b5082112568caef2d14c8d3a01195ab399ffd71f1524000"
+}

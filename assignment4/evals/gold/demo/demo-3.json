@@ -1,0 +1,98 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2133276,
+  "class": "C01",
+  "clauses": [
+    {
+      "document_id": "12a52830-2cdc-532d-95be-1bcfbf8edd77",
+      "section_number": "1",
+      "version_hash": "7f50f995ccd6221b84d1bdd60fde0f7df713c3d2b01bfea0d20fd599c9468f6e"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "12a52830-2cdc-532d-95be-1bcfbf8edd77",
+        "section_number": "1",
+        "version_hash": "7f50f995ccd6221b84d1bdd60fde0f7df713c3d2b01bfea0d20fd599c9468f6e"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2025-12-25",
+        "item_numbers": [
+          "4431368"
+        ]
+      }
+    }
+  ],
+  "exceptions": [],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-02-08",
+    "invoice_date": "2025-12-25",
+    "invoice_number": "INV/8413818",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 1412848,
+        "delivery_note_numbers": [],
+        "description": "Hex bolt M5 stainless A2",
+        "item_number": "4431368",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1816,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 778,
+        "uom": "EA",
+        "vendor_part_number": "KAL-64623C"
+      }
+    ],
+    "po_reference": "PO-18978218",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880081103105",
+      "bank_name": "Varrelden Mutual Bank",
+      "routing_number": "992601768"
+    },
+    "subtotal_cents": 1412848,
+    "total_cents": 1412848,
+    "vendor_code": "V003",
+    "vendor_name": "Kaldestow Fixings"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880081103105",
+        "amount_cents": 1412848,
+        "invoice_number": "INV/8413818",
+        "vendor_code": "V003"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": "N6",
+  "needs_revision": false,
+  "payable_cents": 1412848,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [],
+  "schema": "a4-gold/1",
+  "set": "demo",
+  "task_id": "demo-3",
+  "variant": "C01-c",
+  "vendor_evidence": []
+}

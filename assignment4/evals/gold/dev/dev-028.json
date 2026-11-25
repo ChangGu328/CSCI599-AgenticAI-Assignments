@@ -1,0 +1,198 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 1579660,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "0806354f-aecd-5ac3-9d18-b2142889b1f6",
+      "section_number": "6",
+      "version_hash": "e0d73f48e3f1b84bc41f31c1013de52d464b9027bf2c01d3913d8f9addd176ff"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 7,
+      "clause": {
+        "document_id": "0806354f-aecd-5ac3-9d18-b2142889b1f6",
+        "section_number": "6",
+        "version_hash": "e0d73f48e3f1b84bc41f31c1013de52d464b9027bf2c01d3913d8f9addd176ff"
+      },
+      "kind": "freight_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "freight",
+        "invoice_date": "2026-08-17"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-420728",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-10-16",
+    "invoice_date": "2026-08-17",
+    "invoice_number": "INV6441011",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 65792,
+        "delivery_note_numbers": [
+          "DN-22691154"
+        ],
+        "description": "Ceramic fuse 13 A black",
+        "item_number": "2686852",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 8,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 8224,
+        "uom": "EA",
+        "vendor_part_number": "ULR-28348C"
+      },
+      {
+        "amount_cents": 451104,
+        "delivery_note_numbers": [
+          "DN-22691154"
+        ],
+        "description": "Wire ferrule 1 mm2 red",
+        "item_number": "1489889",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 32,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 14097,
+        "uom": "EA",
+        "vendor_part_number": "ULR-39456B"
+      },
+      {
+        "amount_cents": 88125,
+        "delivery_note_numbers": [
+          "DN-22691154"
+        ],
+        "description": "Circuit breaker 20 A red",
+        "item_number": "6373300",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 705,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 125,
+        "uom": "EA",
+        "vendor_part_number": "ULR-92390C"
+      },
+      {
+        "amount_cents": 19386,
+        "delivery_note_numbers": [
+          "DN-22691154"
+        ],
+        "description": "Potassium chloride powder pharmaceutical grade",
+        "item_number": "1281660",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 6462,
+        "uom": "KG",
+        "vendor_part_number": "ULR-27490"
+      },
+      {
+        "amount_cents": 3770,
+        "delivery_note_numbers": [
+          "DN-22691154"
+        ],
+        "description": "Magnesium sulfate monohydrate laboratory grade",
+        "item_number": "9836125",
+        "kind": "goods",
+        "line_no": 5,
+        "quantity": 10,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 377,
+        "uom": "KG",
+        "vendor_part_number": "ULR-67851A"
+      },
+      {
+        "amount_cents": 951483,
+        "delivery_note_numbers": [
+          "DN-22691154"
+        ],
+        "description": "Wire ferrule 1.5 mm2 blue",
+        "item_number": "2262400",
+        "kind": "goods",
+        "line_no": 6,
+        "quantity": 13,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 73191,
+        "uom": "EA",
+        "vendor_part_number": "ULR-38751B"
+      },
+      {
+        "amount_cents": 120370,
+        "delivery_note_numbers": [],
+        "description": "Delivery charge",
+        "item_number": null,
+        "kind": "freight",
+        "line_no": 7,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-57056800",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880052244692",
+      "bank_name": "Kaldeford Mutual Bank",
+      "routing_number": "990078831"
+    },
+    "subtotal_cents": 1700030,
+    "total_cents": 1700030,
+    "vendor_code": "V009",
+    "vendor_name": "Ulrourne Electrical Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880052244692",
+        "amount_cents": 1579660,
+        "invoice_number": "INV6441011",
+        "vendor_code": "V009"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1579660,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-028",
+  "variant": "C12-b",
+  "vendor_evidence": []
+}

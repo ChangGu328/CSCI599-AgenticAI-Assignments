@@ -1,0 +1,118 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 487827,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "f2951a9c-9a80-5727-a597-24f2c722d819",
+      "section_number": "1",
+      "version_hash": "27fc2c9adc2ba427467846081c7e714308c277a58de5cd502842e37c8b13c4b5"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "f2951a9c-9a80-5727-a597-24f2c722d819",
+        "section_number": "1",
+        "version_hash": "27fc2c9adc2ba427467846081c7e714308c277a58de5cd502842e37c8b13c4b5"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-06-25",
+        "item_number": "2631761"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-741873",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-08-24",
+    "invoice_date": "2026-06-25",
+    "invoice_number": "LOR887444",
+    "layout": "B",
+    "lines": [
+      {
+        "amount_cents": 34515,
+        "delivery_note_numbers": [
+          "DN-45912720"
+        ],
+        "description": "Hose barb 12 mm bronze",
+        "item_number": "2714193",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 65,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 531,
+        "uom": "EA",
+        "vendor_part_number": "LOR-48349"
+      },
+      {
+        "amount_cents": 453312,
+        "delivery_note_numbers": [
+          "DN-45912720"
+        ],
+        "description": "Check valve 3/4 in stainless steel",
+        "item_number": "2631761",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 3,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 151104,
+        "uom": "CS",
+        "vendor_part_number": "LOR-83736B"
+      }
+    ],
+    "po_reference": "PO-32618157",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880029682460",
+      "bank_name": "Greskarrick Commerce Bank",
+      "routing_number": "992053096"
+    },
+    "subtotal_cents": 487827,
+    "total_cents": 487827,
+    "vendor_code": "V011",
+    "vendor_name": "Lorrimore Valve Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880029682460",
+        "amount_cents": 487827,
+        "invoice_number": "LOR887444",
+        "vendor_code": "V011"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 487827,
+  "persona": "cooperative",
+  "revision_kind": "amended_terms",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-017",
+  "variant": "C10-a",
+  "vendor_evidence": []
+}

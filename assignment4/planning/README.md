@@ -72,6 +72,10 @@ record's status cell names the later record and the part it changes.
 | [0038](decisions/0038-spike-a1-blocking-sends-only-and-the-first-a2a-go.md) | Spike A-1: blocking sends only, and the first A2A go | accepted; agent decision on the A-1 result under the owner's instruction to start M1 |
 | [0039](decisions/0039-a3-pins-claude-haiku-5-5-primary-and-gemini-3-5-flash-lite-fallback.md) | Spike A-3 pins claude-haiku-5-5 as primary and gemini-3.5-flash-lite as fallback | accepted; the primary is the owner's decision; the fallback and the way the results are reported are the agent's decision under ADR 0036, item 4 |
 | [0040](decisions/0040-tests-name-the-checks-they-implement.md) | Tests name the checks they implement | accepted; agent decision under the owner's instruction to continue M1; fixes the convention of rule 3 of the test plan |
+| [0041](decisions/0041-test-set-specification-draft-and-its-decisions.md) | The test-set specification draft of M2 and its decisions | accepted; agent decisions under the owner's instruction to start M2 |
+| [0042](decisions/0042-design-of-m2-world-generator-schema-and-oracles.md) | Design of M2: world, generator, schema and oracles | accepted; agent decision under the owner's instruction to start M2 |
+| [0043](decisions/0043-generator-rulings-d1-to-d79-for-the-m2-world.md) | Generator rulings D1 to D79 for the M2 world | accepted; agent decisions under the owner's instruction to start M2 |
+| [0044](decisions/0044-the-a4-workflow-runs-its-three-test-runs-as-parallel-jobs.md) | The A4 workflow runs its three test runs as parallel jobs | accepted; agent proposal under the owner's approval of a root CI change for M2 |
 | [0051](decisions/0051-coordination-of-m3-with-m2-in-parallel.md) | Coordination of M3 with M2, which run in parallel | accepted; agent decision agreed between the M3 and M2 sessions |
 | [0052](decisions/0052-design-of-the-m3-skeleton-before-m2-merges.md) | Design of the M3 skeleton built before M2 merges | accepted; agent decisions under the owner's instruction to start the M2-independent parts of M3 |
 

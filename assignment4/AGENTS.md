@@ -20,10 +20,14 @@ needed for its normal commands.
   (ADR 0031). M1 is complete (2026-11-24) with the acceptance report
   `planning/evidence/m1-acceptance-report-20261124.json`: the risk spikes
   passed their gates, ADR 0039 pins the models and ADR 0040 fixes the check-ID
-  convention. M3 started on 2026-11-24, in parallel with M2, with only its
-  parts that do not depend on M2 (prompt record 2026-11-24T08:16:17Z; ADR
-  0051); it is completed only after M2 merges. The application skeleton is
-  under `src/` (ADR 0052). The owner adopted decisions 0002 to 0014 as a
+  convention. M2 is complete (2026-11-24) with the acceptance report
+  `planning/evidence/m2-acceptance-report-20261124.json`: the seeded world
+  generator, the oracles, the independent consistency checker, the
+  development set and the demo world exist, all six exit checks pass, and
+  ADR 0043 records the generator rulings. M3 started on 2026-11-24, in
+  parallel with M2, with only its parts that did not depend on M2 (prompt
+  record 2026-11-24T08:16:17Z; ADR 0051); the application skeleton is under
+  `src/` (ADR 0052), and M3 continues on the merged schema. The owner adopted decisions 0002 to 0014 as a
   group (ADR 0015) and ADR 0001 and ADR 0016 (ADR 0018). The due time is
   2026-12-10 23:59 PT, 2026-12-11T07:59Z (ADR 0019). In the owner's words,
   the due date by itself narrows no scope, and every day, weekends and rest

@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m2-world-and-oracles",
+    "dirty": true,
+    "revision": "7198f5d95df6d87f051d59753594a86908dc92e4"
+  },
+  "id": "20261124T232150838943Z-run-eca8bfbc8c",
+  "kind": "run",
+  "previous": [
+    "20261124T232114107088Z-run-938e8df826"
+  ],
+  "recorded_at_utc": "2026-11-24T23:21:50.838943Z",
+  "run": {
+    "duration_seconds": 20.945,
+    "exit_code": 0,
+    "label": "m2-exit-t-eval-04"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "dbc21c33dfbb623d40c1ed14d6ca8f50c5112a5e9c26b76269659d99a277abe8",
+  "summary": "Run 'm2-exit-t-eval-04' exited with status 0"
+}

@@ -1,0 +1,151 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 2802904,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "20b95558-b5ff-5b3f-bf02-7481db208327",
+      "section_number": "1",
+      "version_hash": "2067dc6e9552a89713781ff303edad87380ff6085eacfd4059d7214ea7ca5b22"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 4,
+      "clause": {
+        "document_id": "20b95558-b5ff-5b3f-bf02-7481db208327",
+        "section_number": "1",
+        "version_hash": "2067dc6e9552a89713781ff303edad87380ff6085eacfd4059d7214ea7ca5b22"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-11-10",
+        "item_number": "7190998"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": "AGR-857688",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2027-01-09",
+    "invoice_date": "2026-11-10",
+    "invoice_number": "DRA-782953",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 1774148,
+        "delivery_note_numbers": [],
+        "description": "Check valve 3/4 in PVC",
+        "item_number": "9762115",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 71,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 24988,
+        "uom": "EA",
+        "vendor_part_number": "DRA-33134C"
+      },
+      {
+        "amount_cents": 660548,
+        "delivery_note_numbers": [],
+        "description": "Hose clamp 32-50 mm galvanized steel",
+        "item_number": "7594177",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 165137,
+        "uom": "EA",
+        "vendor_part_number": "DRA-50083"
+      },
+      {
+        "amount_cents": 126000,
+        "delivery_note_numbers": [],
+        "description": "Ball valve 3/8 in stainless steel",
+        "item_number": "2538351",
+        "kind": "goods",
+        "line_no": 3,
+        "quantity": 16,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 7875,
+        "uom": "EA",
+        "vendor_part_number": "DRA-15489C"
+      },
+      {
+        "amount_cents": 242208,
+        "delivery_note_numbers": [],
+        "description": "Hose barb 8 mm zinc plated",
+        "item_number": "7190998",
+        "kind": "goods",
+        "line_no": 4,
+        "quantity": 2,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 121104,
+        "uom": "BX",
+        "vendor_part_number": "DRA-14231B"
+      }
+    ],
+    "po_reference": "PO-64616370",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880008759635",
+      "bank_name": "Aldorrow Trust Bank",
+      "routing_number": "990288751"
+    },
+    "subtotal_cents": 2802904,
+    "total_cents": 2802904,
+    "vendor_code": "V024",
+    "vendor_name": "Dravaston Valve Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880008759635",
+        "amount_cents": 2802904,
+        "invoice_number": "DRA-782953",
+        "vendor_code": "V024"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 2802904,
+  "persona": "cooperative",
+  "revision_kind": "dispute",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-069",
+  "variant": "C10-c",
+  "vendor_evidence": [
+    {
+      "case_line": 4,
+      "delivery_note_number": "DN-18588333",
+      "expected_answer": 144,
+      "item_number": "7190998",
+      "kind": "units_per_pack",
+      "uom": "BX"
+    }
+  ]
+}

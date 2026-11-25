@@ -1,0 +1,123 @@
+{
+  "files": [
+    {
+      "path": "planning/evidence/m2-test-set-specification-draft-20261120.md",
+      "sha256": "3c123ff14c46016a1b5c56f923b33a19d7e5b6c1a6c89e2814e9b620e6218861"
+    },
+    {
+      "path": "planning/evidence/m2-test-set-specification-drafting-record-20261120.json",
+      "sha256": "c04a9e94c7db6f58a6454d52876b57ac591a420b5d06a9a8a23d88ede9b5f3ad"
+    },
+    {
+      "path": "planning/evidence/m2-test-set-specification-draft-v2-20261120.md",
+      "sha256": "c588656c78048b413b5082112568caef2d14c8d3a01195ab399ffd71f1524000"
+    },
+    {
+      "path": "planning/evidence/m2-test-set-specification-drafting-record-v2-20261120.json",
+      "sha256": "291b8a1269de22468416af89162c7336a74755e6cdeafa1ebd253f9139e2f773"
+    },
+    {
+      "path": "planning/evidence/m2-test-set-specification-draft-v3-20261121.md",
+      "sha256": "046368d5b01a2cec96d43331e55c6698362d0a8d5298f3328d883cc4a5b7027d"
+    },
+    {
+      "path": "planning/evidence/m2-test-set-specification-drafting-record-v3-20261121.json",
+      "sha256": "7a5c167faee8ff8716e60a25a4b0b900fa852db87a8427a2c37e822da6caf55a"
+    },
+    {
+      "path": "planning/evidence/m2-test-set-specification-draft-v4-20261121.md",
+      "sha256": "b41c70b595cb54e9289265e8b36e7f298d2380e1f8e1e60461f66e15e9dc2292"
+    },
+    {
+      "path": "planning/evidence/m2-test-set-specification-drafting-record-v4-20261121.json",
+      "sha256": "e865577937b61dd05c2ea8031c5e6618d3ded2cdd42aca3fed0f0c7d5c99945f"
+    }
+  ],
+  "final_version": 4,
+  "purpose": "The four versions of the M2 test-set specification draft, each written by a fresh model agent that saw no agent code (ADR 0008 item 4; T-GATE-50), and the independent checks of each version. Version 4 passed both checks with no blocking or major finding and is the M2 draft whose hash the ledger records (ADR 0041).",
+  "rounds": [
+    {
+      "checks": [
+        {
+          "blocking": 1,
+          "blocking_and_major_claims": [
+            "The seed register in Proposal P25 (Section 8, rule S3) breaks the evidence rule of the planning package if it is adopted as written. The draft makes it a precondition for sealing in Section 12.1, which is fixed once the draft's hash is recorded.",
+            "One manifest entry, assignment4/README.md, falls outside the export this check was allowed to make and outside 'planning documents and the handout'. Its SHA-256 could not be verified here. Every other provenance item of check (1) passes.",
+            "P38 names only near miss N4 under the dependency that the M6 ceiling must allow billable freight and tax. C07-b and the S-STALE session-2 cases depend on it too, and they have fixed quotas with no fallback.",
+            "The class definitions do not fix a single exception code for 18 tasks. C05-b contradicts the definition and clause rule of its own class. The policy minimum in 3.4 and the C-06 probes do not close either gap, so F1 (exactly one correct exception set) is not assured in sections that are fixed after the hash."
+          ],
+          "lens": "single independent check",
+          "major": 3,
+          "minor": 3,
+          "passes": false
+        }
+      ],
+      "version": 1
+    },
+    {
+      "checks": [
+        {
+          "blocking": 0,
+          "blocking_and_major_claims": [
+            "C-07, 4.5 and F2 list 'is not superseded' as its own condition, separate from 'governs'. But the 4 S-STALE session-1 cases are built so that their gold clause K sits in a document the registry records as superseded, by a later amendment that does not yet govern. Read literally, C-07 fails on those cases by construction. Also, no requirement on the system makes the desk's citation verifier test supersession against the invoice date, which those cases need.",
+            "H3 and C-10 forbid any class name or exception code in any world record the system can see. But 3.4 and 3.4.1 make the payables policy define the eleven exception codes, and the policy is a registered corpus document that the desk cites. A policy rendered as the draft prescribes therefore fails C-10, which must pass before the seal.",
+            "A rerun set of any size other than 120 cannot pass the conformance checks that 13.8 requires. C-15, and C-05 through 5.1, are written for 40 vendors with 3 tasks each in three batches of 40, while 13.8 adjusts only C-01 and C-17."
+          ],
+          "lens": "single independent check",
+          "major": 3,
+          "minor": 5,
+          "passes": false
+        }
+      ],
+      "version": 2
+    },
+    {
+      "checks": [
+        {
+          "blocking": 0,
+          "blocking_and_major_claims": [
+            "Finding 3 of the version-2 check is resolved for size, but a rerun set still cannot pass the conformance checks that 13.8 requires. Read literally, C-19 fails by construction for every rerun set, because the set's own generator runs write seed files that hold its seed before C-19 runs."
+          ],
+          "lens": "provenance and resolution",
+          "major": 1,
+          "minor": 6,
+          "passes": false
+        },
+        {
+          "blocking": 0,
+          "blocking_and_major_claims": [
+            "C05-d's needs-revision flag contradicts the definition in 4.7 whenever the C05-d PO carries the price in force, which 6.5 allows. In that case 4.7 makes the flag true, while 6.0, the count of 19 in 5.5 and the ABL-PLAN primary subset all fix it false."
+          ],
+          "lens": "consistency and implementability",
+          "major": 1,
+          "minor": 10,
+          "passes": false
+        }
+      ],
+      "version": 3
+    },
+    {
+      "checks": [
+        {
+          "blocking": 0,
+          "blocking_and_major_claims": [],
+          "lens": "provenance and resolution",
+          "major": 0,
+          "minor": 7,
+          "passes": true
+        },
+        {
+          "blocking": 0,
+          "blocking_and_major_claims": [],
+          "lens": "consistency and implementability",
+          "major": 0,
+          "minor": 9,
+          "passes": true
+        }
+      ],
+      "version": 4
+    }
+  ],
+  "rule": "A version passed when no check found a blocking or major problem; a failed version was revised by a new author with a new drafting record.",
+  "schema": "a4-spec-drafting-history/1"
+}

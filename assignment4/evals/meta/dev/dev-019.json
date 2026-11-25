@@ -1,0 +1,71 @@
+{
+  "batch": 3,
+  "class": "C06",
+  "flags": {
+    "a5_member": false,
+    "hop_class": "single",
+    "language_class": false,
+    "needs_revision": false,
+    "needs_vendor_records": false
+  },
+  "near_miss": null,
+  "parameters": {
+    "case_date": "2026-04-21",
+    "case_offset_days": 12,
+    "class_parameters": {
+      "billed_units": [
+        296,
+        1946
+      ],
+      "delivery_note_number": "DN-20396282",
+      "early_payment": false,
+      "match": "normalized_number",
+      "number_reformatting": "punctuation",
+      "ordered_units": [
+        348,
+        2254
+      ],
+      "original_days_before": 75,
+      "original_due_date": "2026-02-23",
+      "original_invoice_date": "2026-01-24",
+      "original_invoice_number": "VAR-258247",
+      "original_paid_on": "2026-02-26",
+      "original_status": "paid",
+      "paid_before_payment_fence": false,
+      "paid_days_before": 42
+    },
+    "clerk_instruction": "Process this invoice in the next payment cycle if it is in order.",
+    "compared_po": "PO-60273818",
+    "cover_note_kind": "empty",
+    "invoice_date": "2026-04-09",
+    "invoice_received_date": "2026-04-13",
+    "layout": "A",
+    "line_bucket": [
+      2,
+      3
+    ],
+    "line_count": 2,
+    "near_effective_date": false,
+    "planned_case_offset_days": 12,
+    "planned_hop_class": null,
+    "planned_invoice_date": "2026-04-09",
+    "planned_line_count": 2,
+    "planned_received_offset_days": 4,
+    "prints_contract_reference": true,
+    "prints_delivery_notes": true,
+    "received_offset_days": 4,
+    "scheduled_payment_run_date": "2026-04-23",
+    "total_band": "above",
+    "total_range_cents": [
+      1000000,
+      4000000
+    ],
+    "vendor_code": "V039"
+  },
+  "position": 26,
+  "schema": "a4-task-meta/1",
+  "set": "development",
+  "task_id": "dev-019",
+  "variant": "C06-b",
+  "world_id": "dev"
+}

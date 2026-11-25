@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/seed-demo-20261124T232017Z.json",
+      "sha256": "c8cd171ede2e760be22f68e67b5577e591df032f275cb24485221822dffd0781"
+    }
+  ],
+  "git": {
+    "branch": "a4/m2-world-and-oracles",
+    "dirty": true,
+    "revision": "e3db12c1c20c6c0c4d160bf6cc26bbcd7860171f"
+  },
+  "id": "20261124T232039881504Z-change-996cc5ec0a",
+  "kind": "change",
+  "previous": [
+    "20261124T232039739854Z-change-63a0d269c5"
+  ],
+  "recorded_at_utc": "2026-11-24T23:20:39.881504Z",
+  "schema": "a4-ledger/1",
+  "seal": "c4ab74c44455907afd768c1585497618adefc7ff2a3ec79569ba1d5e8088ba4c",
+  "summary": "M2 demo world generated from evals/constraints/demo.json by scripts/world_release.py; the seed file holds the seed, purpose, generator commit, time and output digest (SPEC 8 S3, 9 D5)"
+}

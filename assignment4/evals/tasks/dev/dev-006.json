@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "",
+  "cover_note": "With thanks for your continued business.",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-006.pdf",
+    "sha256": "a106273e632e605b552021302955a0f8e58baf4cead1c00e9270a2a8e68c7549"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-006",
+  "upload": {
+    "case_date": "2026-06-16",
+    "invoice_received_date": "2026-06-12",
+    "scheduled_payment_run_date": "2026-06-18"
+  },
+  "world_id": "dev"
+}

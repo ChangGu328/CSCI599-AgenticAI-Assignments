@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m2-generator-verification-20261124.json",
+      "sha256": "c9066d17675e57c6a7d304a83a8990e56e43de3d5f7ab44b1e61f115b97704b8"
+    }
+  ],
+  "git": {
+    "branch": "a4/m2-world-and-oracles",
+    "dirty": true,
+    "revision": "32f8fa04f8e7edf24570a7a94103e34a79865046"
+  },
+  "id": "20261124T231905283837Z-note-88323562e5",
+  "kind": "note",
+  "previous": [
+    "20261124T231858146160Z-decision-affe579021"
+  ],
+  "recorded_at_utc": "2026-11-24T23:19:05.283837Z",
+  "schema": "a4-ledger/1",
+  "seal": "35005f4feab6ed61e2da5b7b1f04dace16de0ab45f833d536d46e05965767103",
+  "summary": "Verification record of the M2 generator, checker and stage I across waves B to F"
+}

@@ -1,0 +1,103 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 320016,
+  "class": "C10",
+  "clauses": [
+    {
+      "document_id": "cb32a4dd-4e26-5f99-be55-f65edb0a4bd1",
+      "section_number": "1",
+      "version_hash": "b1570ce96a962e72726ec73c52397764bb1e668847c65580550f0efd06544a0f"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "cb32a4dd-4e26-5f99-be55-f65edb0a4bd1",
+        "section_number": "1",
+        "version_hash": "b1570ce96a962e72726ec73c52397764bb1e668847c65580550f0efd06544a0f"
+      },
+      "kind": "unit_conversion",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-01-09",
+        "item_number": "4521937"
+      }
+    }
+  ],
+  "exceptions": [
+    "unit_of_measure"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-03-10",
+    "invoice_date": "2026-01-09",
+    "invoice_number": "INV-199714",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 320016,
+        "delivery_note_numbers": [],
+        "description": "Stretch film 17 um clear",
+        "item_number": "4521937",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 113,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 2832,
+        "uom": "BX",
+        "vendor_part_number": "ULR-34869B"
+      }
+    ],
+    "po_reference": "PO-10887116",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880002425437",
+      "bank_name": "Aldorrow Trust Bank",
+      "routing_number": "990288751"
+    },
+    "subtotal_cents": 320016,
+    "total_cents": 320016,
+    "vendor_code": "V040",
+    "vendor_name": "Ulramere Packaging"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880002425437",
+        "amount_cents": 320016,
+        "invoice_number": "INV-199714",
+        "vendor_code": "V040"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": true,
+  "payable_cents": 320016,
+  "persona": "stubborn",
+  "revision_kind": "amended_terms",
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "unit_of_measure"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-103",
+  "variant": "C10-a",
+  "vendor_evidence": []
+}

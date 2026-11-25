@@ -1,0 +1,17 @@
+{
+  "clerk_instruction": "Review and route this invoice for approval.",
+  "cover_note": "",
+  "invoice_file": {
+    "path": "evals/worlds/dev/invoices/dev-093.pdf",
+    "sha256": "744af29fc2ddf14e7b819f71fc42c4195d61264369bb496af3157b080564f8bc"
+  },
+  "schema": "a4-task/1",
+  "set": "development",
+  "task_id": "dev-093",
+  "upload": {
+    "case_date": "2026-05-29",
+    "invoice_received_date": "2026-05-19",
+    "scheduled_payment_run_date": "2026-06-04"
+  },
+  "world_id": "dev"
+}

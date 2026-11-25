@@ -1,9 +1,9 @@
 name: Assignment 4 offline verification
 
 # Offline checks only (decision record 0009 under assignment4/planning/decisions).
-# The job holds no secret and calls no model provider and no cloud service. The
+# The jobs hold no secret and call no model provider and no cloud service. The
 # only network use is the package index, the release page of the pinned secret
-# scanner and the image registry of the database service. It proves nothing
+# scanner and the image registry of the database service. They prove nothing
 # about a deployed service: live checks run locally in their milestones and
 # store evidence (assignment4/AGENTS.md).
 #
@@ -14,9 +14,15 @@ name: Assignment 4 offline verification
 # A4_REQUIRE_DATABASE and A4_REQUIRE_WORLD_PACKAGES set, such a test fails
 # instead of skipping when the database or a package of the world group is
 # missing. The unit tests, the repository check and the trace run in the
-# checkout and again in a clean export. In the export the unit tests first run
-# on the bare interpreter with the database and world variables cleared, so the
-# tests that need them must skip there.
+# checkout and again in a clean export. In the export the unit tests run on the
+# bare interpreter with the database and world variables cleared, so the tests
+# that need them must skip there, and again in the locked environment.
+#
+# The three test runs are three parallel jobs (decision record 0044 under
+# assignment4/planning/decisions): the checkout, the clean export on the bare
+# interpreter and the clean export in the locked environment. Each run of the
+# M2 suite takes about 40 minutes, so each job may take up to 120 minutes. A
+# pull request merges only when all three jobs pass on its exact head.
 #
 # A change to this file starts a run, as a change under assignment4/ does.
 
@@ -44,15 +50,14 @@ jobs:
   offline:
     name: Offline checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 120
     services:
       postgres:
         # The image of decision record 0031, item 3, pinned by digest. It trusts every
         # connection and has no password: only the job's runner can reach it, and the
-        # container is discarded with the job. The two unit-test runs in the locked
-        # environment use this one server,
-        # so each test that needs a database creates and drops its own, and every
-        # cluster-level object a test creates must be safe to create twice.
+        # container is discarded with the job. Each test that needs a database
+        # creates and drops its own, and every cluster-level object a test creates
+        # must be safe to create twice.
         image: pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
@@ -162,7 +167,49 @@ jobs:
           gitleaks git --config .gitleaks.toml --no-banner --redact=100 --ignore-gitleaks-allow \
             --exit-code 1 --log-opts="--all --full-history -- assignment4" ..
 
-      - name: Tests, repository check and secret scan in a clean export
+  export-bare:
+    name: Clean export on the bare interpreter
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      # The tests that run the secret scanner fail instead of skipping.
+      A4_REQUIRE_SECRET_SCANNER: "1"
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    defaults:
+      run:
+        shell: bash
+        working-directory: assignment4
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+
+      - name: Install the checksum-pinned secret scanner
+        run: |
+          configured="$(sed -n 's/^# gitleaks-version: //p' .gitleaks.toml)"
+          if [ "$configured" != "$GITLEAKS_VERSION" ]; then
+            echo "The scanner configuration names version ${configured:-none}; this job installs ${GITLEAKS_VERSION}." >&2
+            exit 1
+          fi
+          tool_dir="$RUNNER_TEMP/a4-secret-scanner"
+          mkdir -p "$tool_dir"
+          curl --fail --silent --show-error --location --retry 2 \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            --output "$tool_dir/gitleaks.tar.gz"
+          printf '%s  %s\n' "$GITLEAKS_SHA256" "$tool_dir/gitleaks.tar.gz" | sha256sum --check
+          tar -xzf "$tool_dir/gitleaks.tar.gz" -C "$tool_dir" gitleaks
+          echo "$tool_dir" >> "$GITHUB_PATH"
+          test "$("$tool_dir/gitleaks" version)" = "$GITLEAKS_VERSION"
+
+      - name: Tests, repository check and trace in a clean export on the bare interpreter
         run: |
           # The export holds only what Git tracks under assignment4/ at this commit, as a
           # plain directory without a repository around it, as a copy of the directory alone would be.
@@ -170,15 +217,89 @@ jobs:
           mkdir -p "$export_dir"
           git -C "$GITHUB_WORKSPACE" archive --format=tar HEAD assignment4 | tar -x -C "$export_dir"
           cd "$export_dir/assignment4"
-          # First the documented test command on the bare interpreter, which holds only pip and
-          # uv: with every flag cleared that turns a missing package group or service into a
-          # failure, a test that needs a package or the database must skip there, as the
-          # assignment's README and AGENTS.md promise.
+          # The documented test command on the bare interpreter, which holds only pip: with every
+          # flag cleared that turns a missing package group or service into a failure, a test that
+          # needs a package or the database must skip here, as the assignment's README and
+          # AGENTS.md promise.
           env -u A4_TEST_DATABASE_URL -u A4_REQUIRE_DATABASE -u A4_REQUIRE_WORLD_PACKAGES \
             python3 -m unittest discover -s tests -p "test_*.py"
-          # Then the locked environment, kept outside the export so the export holds only tracked files.
+          python3 scripts/workflow.py check
+          python3 scripts/workflow.py trace
+
+  export-locked:
+    name: Clean export in the locked environment
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    services:
+      postgres:
+        # The same pinned image and settings as the job offline above.
+        image: pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: a4_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d a4_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      A4_REQUIRE_SECRET_SCANNER: "1"
+      A4_TEST_DATABASE_URL: postgresql://postgres@localhost:5432/a4_test
+      A4_REQUIRE_DATABASE: "1"
+      A4_REQUIRE_WORLD_PACKAGES: "1"
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+      UV_VERSION: "0.12.18"
+      UV_PYTHON: "3.13"
+      UV_PYTHON_DOWNLOADS: never
+    defaults:
+      run:
+        shell: bash
+        working-directory: assignment4
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+
+      - name: Install the pinned package runner
+        run: python3 -m pip install --disable-pip-version-check "uv==${UV_VERSION}"
+
+      - name: Install the checksum-pinned secret scanner
+        run: |
+          configured="$(sed -n 's/^# gitleaks-version: //p' .gitleaks.toml)"
+          if [ "$configured" != "$GITLEAKS_VERSION" ]; then
+            echo "The scanner configuration names version ${configured:-none}; this job installs ${GITLEAKS_VERSION}." >&2
+            exit 1
+          fi
+          tool_dir="$RUNNER_TEMP/a4-secret-scanner"
+          mkdir -p "$tool_dir"
+          curl --fail --silent --show-error --location --retry 2 \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            --output "$tool_dir/gitleaks.tar.gz"
+          printf '%s  %s\n' "$GITLEAKS_SHA256" "$tool_dir/gitleaks.tar.gz" | sha256sum --check
+          tar -xzf "$tool_dir/gitleaks.tar.gz" -C "$tool_dir" gitleaks
+          echo "$tool_dir" >> "$GITHUB_PATH"
+          test "$("$tool_dir/gitleaks" version)" = "$GITLEAKS_VERSION"
+
+      - name: Tests, repository check and secret scan in a clean export in the locked environment
+        run: |
+          export_dir="$RUNNER_TEMP/a4-export"
+          mkdir -p "$export_dir"
+          git -C "$GITHUB_WORKSPACE" archive --format=tar HEAD assignment4 | tar -x -C "$export_dir"
+          cd "$export_dir/assignment4"
+          # The locked environment, kept outside the export so the export holds only tracked files.
           export UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/a4-export-venv"
           uv sync --locked --group world
+          uv run --no-sync python -c "import os, psycopg; psycopg.connect(os.environ['A4_TEST_DATABASE_URL'], connect_timeout=10).close()"
           uv run --no-sync python -m unittest discover -s tests -p "test_*.py"
           python3 scripts/workflow.py check
           python3 scripts/workflow.py trace

@@ -129,8 +129,10 @@ known-first-party = [
     "app_doubles",
     "build_release",
     "check_map",
+    "db",
     "deploy",
     "desk",
+    "evals",
     "gate",
     "samples",
     "servicekit",
@@ -144,7 +146,14 @@ known-first-party = [
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["deploy", "scripts", "src", "tests"]
+files = ["db", "deploy", "evals", "scripts", "src", "tests"]
 # src/ holds the service packages (desk, gate, servicekit); tests import them by name.
 mypy_path = "scripts,src"
 warn_unreachable = true
+
+# The world packages of M2 (reportlab, pdfplumber, psycopg) come from the lock
+# file's world group. Where mypy runs without them, their imports count as Any;
+# where they are installed, mypy reads their own types.
+[[tool.mypy.overrides]]
+module = ["pdfminer.*", "pdfplumber.*", "psycopg.*", "psycopg_binary.*", "reportlab.*"]
+ignore_missing_imports = true

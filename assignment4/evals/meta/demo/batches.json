@@ -1,0 +1,19 @@
+{
+  "attempt": 0,
+  "batches": [
+    {
+      "batch": 1,
+      "task_ids": [
+        "demo-1",
+        "demo-2",
+        "demo-3"
+      ]
+    }
+  ],
+  "classes": null,
+  "complete": true,
+  "schema": "a4-batch-plan/1",
+  "sequence_kinds": null,
+  "set": "demo",
+  "world_id": "demo"
+}

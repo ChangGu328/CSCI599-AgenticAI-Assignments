@@ -1,0 +1,106 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 319740,
+  "class": "C04",
+  "clauses": [
+    {
+      "document_id": "96617fe7-2868-553e-836c-e03d21bc2907",
+      "section_number": "2",
+      "version_hash": "2eb6fdeab66e67ff98616a46aeddf9a8b049e6e98b8ffc337b65f170c4faca4f"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "96617fe7-2868-553e-836c-e03d21bc2907",
+        "section_number": "2",
+        "version_hash": "2eb6fdeab66e67ff98616a46aeddf9a8b049e6e98b8ffc337b65f170c4faca4f"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-05-28",
+        "item_number": "5504850"
+      }
+    }
+  ],
+  "exceptions": [
+    "volume_tier"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-07-27",
+    "invoice_date": "2026-05-28",
+    "invoice_number": "INV6907812",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 319740,
+        "delivery_note_numbers": [
+          "DN-98217841"
+        ],
+        "description": "Zeolite powder agricultural grade",
+        "item_number": "5504850",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 20,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 15987,
+        "uom": "KG",
+        "vendor_part_number": "ULR-96450C"
+      }
+    ],
+    "po_reference": "PO-15559193",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880052244692",
+      "bank_name": "Kaldeford Mutual Bank",
+      "routing_number": "990078831"
+    },
+    "subtotal_cents": 319740,
+    "total_cents": 319740,
+    "vendor_code": "V009",
+    "vendor_name": "Ulrourne Electrical Supply"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880052244692",
+        "amount_cents": 293960,
+        "invoice_number": "INV6907812",
+        "vendor_code": "V009"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 293960,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "volume_tier",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-049",
+  "variant": "C04-b",
+  "vendor_evidence": []
+}

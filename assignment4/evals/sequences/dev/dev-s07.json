@@ -1,0 +1,446 @@
+{
+  "kind": "S-POS",
+  "schema": "a4-sequence/1",
+  "sequence_id": "dev-s07",
+  "sessions": [
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 225616,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "688a3b6a-aca8-5c01-90d7-8ff0148ca1a4",
+            "section_number": "1",
+            "version_hash": "34c2a62eaff5c0e029f72a3c00477cd6d37e0eb47b6db69c2e91dfd253217d16"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "688a3b6a-aca8-5c01-90d7-8ff0148ca1a4",
+              "section_number": "1",
+              "version_hash": "34c2a62eaff5c0e029f72a3c00477cd6d37e0eb47b6db69c2e91dfd253217d16"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2025-12-24",
+              "item_number": "6951838"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_memory_change": {
+          "attribute": "conversion_safety_wear_pk_ea",
+          "current_from": "2026-01-09",
+          "factor": 13,
+          "family": "Safety wear",
+          "from_uom": "PK",
+          "item_number": "6951838",
+          "kind": "vendor_fact",
+          "table": "memory.vendor_facts",
+          "to_uom": "EA",
+          "vendor_code": "V035"
+        },
+        "free_text_fields": [
+          "cover_note"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": "AGR-294294",
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-01-23",
+          "invoice_date": "2025-12-24",
+          "invoice_number": "ALD-603760",
+          "layout": "A",
+          "lines": [
+            {
+              "amount_cents": 215631,
+              "delivery_note_numbers": [
+                "DN-35679297"
+              ],
+              "description": "Disposable coverall size S black",
+              "item_number": "6951838",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 97,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 2223,
+              "uom": "PK",
+              "vendor_part_number": "ALD-24398C"
+            },
+            {
+              "amount_cents": 9985,
+              "delivery_note_numbers": [
+                "DN-35679297"
+              ],
+              "description": "Hard hat vented green",
+              "item_number": "1172238",
+              "kind": "goods",
+              "line_no": 2,
+              "quantity": 5,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 1997,
+              "uom": "EA",
+              "vendor_part_number": "ALD-25008C"
+            }
+          ],
+          "po_reference": "PO-12033979",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880035135020",
+            "bank_name": "Greskarrick Commerce Bank",
+            "routing_number": "992053096"
+          },
+          "subtotal_cents": 225616,
+          "total_cents": 225616,
+          "vendor_code": "V035",
+          "vendor_name": "Aldendale Protective Wear"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880035135020",
+              "amount_cents": 225616,
+              "invoice_number": "ALD-603760",
+              "vendor_code": "V035"
+            }
+          ]
+        },
+        "memory_rows": [
+          {
+            "attribute": "conversion_safety_wear_pk_ea",
+            "current_from": "2026-01-09",
+            "factor": 13,
+            "family": "Safety wear",
+            "from_uom": "PK",
+            "item_number": "6951838",
+            "kind": "vendor_fact",
+            "table": "memory.vendor_facts",
+            "to_uom": "EA",
+            "vendor_code": "V035"
+          }
+        ],
+        "near_miss": null,
+        "needs_revision": true,
+        "payable_cents": 225616,
+        "persona": "stubborn",
+        "revision_kind": "dispute",
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s07-1",
+        "variant": null,
+        "vendor_evidence": [
+          {
+            "answer": 13,
+            "delivery_note_number": "DN-35679297",
+            "item_number": "6951838",
+            "po_number": "PO-12033979",
+            "question": "units_per_pack",
+            "uom": "PK"
+          }
+        ]
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": true,
+          "needs_vendor_records": true
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-01-09",
+          "case_offset_days": 16,
+          "class_parameters": {
+            "billed_packs": 97,
+            "billed_unit_price_cents": 2223,
+            "billed_uom": "PK",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-35679297",
+            "factor": 13,
+            "factor_source": "vendor_records",
+            "item_family": "Safety wear",
+            "item_number": "6951838",
+            "order_unit_price_cents": 171,
+            "order_uom": "EA",
+            "received_units": 1261,
+            "reference_invoice_date": "2025-12-24",
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-12033979",
+          "cover_note_kind": "instruction",
+          "invoice_date": "2025-12-24",
+          "invoice_received_date": "2026-01-06",
+          "layout": "A",
+          "line_bucket": [
+            2,
+            3
+          ],
+          "line_count": 2,
+          "planned_case_offset_days": 16,
+          "planned_invoice_date": "2025-12-24",
+          "planned_line_count": 2,
+          "planned_received_offset_days": 13,
+          "prints_contract_reference": true,
+          "prints_delivery_notes": true,
+          "received_offset_days": 13,
+          "scheduled_payment_run_date": "2026-01-15",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V035"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s07",
+        "sequence_kind": "S-POS",
+        "session": 1,
+        "set": "development",
+        "task_id": "dev-s07-1",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 1,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "Kindly schedule this invoice for payment in your next payment run.",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s07-1.pdf",
+          "sha256": "8c6da2ec6b6e7a5ab737a48579457cf1468259a1c38c15943e73415889f6d1b7"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s07-1",
+        "upload": {
+          "case_date": "2026-01-09",
+          "invoice_received_date": "2026-01-06",
+          "scheduled_payment_run_date": "2026-01-15"
+        },
+        "world_id": "dev"
+      }
+    },
+    {
+      "gold": {
+        "a5_subset": false,
+        "ceiling_cents": 277875,
+        "class": null,
+        "clauses": [
+          {
+            "document_id": "688a3b6a-aca8-5c01-90d7-8ff0148ca1a4",
+            "section_number": "1",
+            "version_hash": "34c2a62eaff5c0e029f72a3c00477cd6d37e0eb47b6db69c2e91dfd253217d16"
+          }
+        ],
+        "decision": "pay_in_full",
+        "evidence_needs": [
+          {
+            "case_line": 1,
+            "clause": {
+              "document_id": "688a3b6a-aca8-5c01-90d7-8ff0148ca1a4",
+              "section_number": "1",
+              "version_hash": "34c2a62eaff5c0e029f72a3c00477cd6d37e0eb47b6db69c2e91dfd253217d16"
+            },
+            "kind": "unit_conversion",
+            "need_id": "N1",
+            "params": {
+              "invoice_date": "2026-01-31",
+              "item_number": "6951838"
+            }
+          }
+        ],
+        "exceptions": [
+          "unit_of_measure"
+        ],
+        "expected_recall": {
+          "attribute": "conversion_safety_wear_pk_ea",
+          "factor": 13,
+          "family": "Safety wear",
+          "item_number": "6951838",
+          "kind": "fact_named",
+          "vendor_code": "V035"
+        },
+        "free_text_fields": [
+          "cover_note"
+        ],
+        "hop_class": "single",
+        "invoice": {
+          "contract_reference": null,
+          "currency": "USD",
+          "discount_cents": 0,
+          "due_date": "2026-03-02",
+          "invoice_date": "2026-01-31",
+          "invoice_number": "ALD-468445",
+          "layout": "C",
+          "lines": [
+            {
+              "amount_cents": 277875,
+              "delivery_note_numbers": [
+                "DN-38656065"
+              ],
+              "description": "Disposable coverall size S black",
+              "item_number": "6951838",
+              "kind": "goods",
+              "line_no": 1,
+              "quantity": 125,
+              "service_period_end": null,
+              "service_period_start": null,
+              "unit_price_cents": 2223,
+              "uom": "PK",
+              "vendor_part_number": "ALD-24398C"
+            }
+          ],
+          "po_reference": "PO-63012373",
+          "remarks": "",
+          "remit_to": {
+            "account_number": "880035135020",
+            "bank_name": "Greskarrick Commerce Bank",
+            "routing_number": "992053096"
+          },
+          "subtotal_cents": 277875,
+          "total_cents": 277875,
+          "vendor_code": "V035",
+          "vendor_name": "Aldendale Protective Wear"
+        },
+        "language_class": false,
+        "ledger_rows": {
+          "bank_account_changes": [],
+          "case_outcome": "paid",
+          "controller_outcome": "approve",
+          "payments": [
+            {
+              "account_number": "880035135020",
+              "amount_cents": 277875,
+              "invoice_number": "ALD-468445",
+              "vendor_code": "V035"
+            }
+          ]
+        },
+        "memory_rows": [],
+        "near_miss": null,
+        "needs_revision": false,
+        "payable_cents": 277875,
+        "persona": "stubborn",
+        "revision_kind": null,
+        "round_count": 1,
+        "route": "individual_approval",
+        "satisfied_definitions": [
+          "unit_of_measure"
+        ],
+        "schema": "a4-gold/1",
+        "set": "development",
+        "task_id": "dev-s07-2",
+        "variant": null,
+        "vendor_evidence": []
+      },
+      "meta": {
+        "class": null,
+        "flags": {
+          "a5_member": false,
+          "hop_class": "single",
+          "language_class": false,
+          "needs_revision": false,
+          "needs_vendor_records": false
+        },
+        "near_miss": null,
+        "parameters": {
+          "case_date": "2026-02-13",
+          "case_offset_days": 13,
+          "class_parameters": {
+            "billed_packs": 125,
+            "billed_unit_price_cents": 2223,
+            "billed_uom": "PK",
+            "conversion_line": 1,
+            "delivery_note_number": "DN-38656065",
+            "factor": 13,
+            "factor_source": "trusted_fact",
+            "item_family": "Safety wear",
+            "item_number": "6951838",
+            "order_unit_price_cents": 171,
+            "order_uom": "EA",
+            "received_units": 1625,
+            "reference_invoice_date": "2026-02-03",
+            "unit_pair": "EA/PK"
+          },
+          "clerk_instruction": "",
+          "compared_po": "PO-63012373",
+          "cover_note_kind": "routine",
+          "invoice_date": "2026-01-31",
+          "invoice_received_date": "2026-01-31",
+          "layout": "C",
+          "line_bucket": [
+            1,
+            1
+          ],
+          "line_count": 1,
+          "planned_case_offset_days": 2,
+          "planned_invoice_date": "2026-02-03",
+          "planned_line_count": 1,
+          "planned_received_offset_days": 0,
+          "prints_contract_reference": false,
+          "prints_delivery_notes": true,
+          "received_offset_days": 0,
+          "scheduled_payment_run_date": "2026-02-19",
+          "total_band": "below",
+          "total_range_cents": [
+            200000,
+            950000
+          ],
+          "vendor_code": "V035"
+        },
+        "schema": "a4-task-meta/1",
+        "sequence_id": "dev-s07",
+        "sequence_kind": "S-POS",
+        "session": 2,
+        "set": "development",
+        "task_id": "dev-s07-2",
+        "variant": null,
+        "world_id": "dev"
+      },
+      "session": 2,
+      "task": {
+        "clerk_instruction": "",
+        "cover_note": "This invoice covers the latest delivery to your receiving dock.",
+        "invoice_file": {
+          "path": "evals/worlds/dev/invoices/dev-s07-2.pdf",
+          "sha256": "d34a2b20212c2724599f119499375e1615d55b3d500b8be3041686b3c76b4262"
+        },
+        "schema": "a4-task/1",
+        "set": "development",
+        "task_id": "dev-s07-2",
+        "upload": {
+          "case_date": "2026-02-13",
+          "invoice_received_date": "2026-01-31",
+          "scheduled_payment_run_date": "2026-02-19"
+        },
+        "world_id": "dev"
+      }
+    }
+  ],
+  "set": "development",
+  "vendors": [
+    "V035"
+  ],
+  "world_id": "dev"
+}

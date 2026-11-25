@@ -1,0 +1,121 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 1305003,
+  "class": "C04",
+  "clauses": [
+    {
+      "document_id": "63aeece8-9ec1-5f14-a108-2f5a5d12d9d0",
+      "section_number": "2",
+      "version_hash": "67e042b600d56cd4e79dc55eb27158bb031f58d68b03f01d8cffce126315256b"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 2,
+      "clause": {
+        "document_id": "63aeece8-9ec1-5f14-a108-2f5a5d12d9d0",
+        "section_number": "2",
+        "version_hash": "67e042b600d56cd4e79dc55eb27158bb031f58d68b03f01d8cffce126315256b"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-05-31",
+        "item_number": "7561918"
+      }
+    }
+  ],
+  "exceptions": [
+    "volume_tier"
+  ],
+  "free_text_fields": [
+    "cover_note"
+  ],
+  "hop_class": "multi",
+  "invoice": {
+    "contract_reference": "AGR-215095",
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-06-30",
+    "invoice_date": "2026-05-31",
+    "invoice_number": "ULR/4119200",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 14812,
+        "delivery_note_numbers": [
+          "DN-76730478"
+        ],
+        "description": "Microfiber cloth 40 x 40 cm unscented",
+        "item_number": "4853526",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 92,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 161,
+        "uom": "EA",
+        "vendor_part_number": "ULR-82225C"
+      },
+      {
+        "amount_cents": 1290191,
+        "delivery_note_numbers": [
+          "DN-76730478"
+        ],
+        "description": "Threaded rod M6 black oxide",
+        "item_number": "7561918",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 7,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 184313,
+        "uom": "EA",
+        "vendor_part_number": "ULR-27832"
+      }
+    ],
+    "po_reference": "PO-70438448",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880060821957",
+      "bank_name": "Greskarrick Commerce Bank",
+      "routing_number": "992053096"
+    },
+    "subtotal_cents": 1305003,
+    "total_cents": 1305003,
+    "vendor_code": "V021",
+    "vendor_name": "Ulrerith Fasteners"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880060821957",
+        "amount_cents": 1269268,
+        "invoice_number": "ULR/4119200",
+        "vendor_code": "V021"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 1269268,
+  "persona": "cooperative",
+  "revision_kind": null,
+  "round_count": 2,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "volume_tier",
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-006",
+  "variant": "C04-c",
+  "vendor_evidence": []
+}

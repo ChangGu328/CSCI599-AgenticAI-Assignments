@@ -1,0 +1,132 @@
+{
+  "a5_subset": true,
+  "ceiling_cents": 3690890,
+  "class": "C12",
+  "clauses": [
+    {
+      "document_id": "1311cf65-c238-5eee-8311-a9c553874081",
+      "section_number": "7",
+      "version_hash": "15aa8acd46db261682507ed652a004f67e9f093a6b9f492d36a4a1fd9de5d54b"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 3,
+      "clause": {
+        "document_id": "1311cf65-c238-5eee-8311-a9c553874081",
+        "section_number": "7",
+        "version_hash": "15aa8acd46db261682507ed652a004f67e9f093a6b9f492d36a4a1fd9de5d54b"
+      },
+      "kind": "tax_terms",
+      "need_id": "N1",
+      "params": {
+        "charge_kind": "tax",
+        "invoice_date": "2026-07-11"
+      }
+    }
+  ],
+  "exceptions": [
+    "freight_or_tax_not_billable"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-09-09",
+    "invoice_date": "2026-07-11",
+    "invoice_number": "INV-287441",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 3649920,
+        "delivery_note_numbers": [
+          "DN-20416708"
+        ],
+        "description": "Coaxial cable RG58 black",
+        "item_number": "3591242",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 60,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 60832,
+        "uom": "M",
+        "vendor_part_number": "HES-12929C"
+      },
+      {
+        "amount_cents": 40970,
+        "delivery_note_numbers": [
+          "DN-20416708"
+        ],
+        "description": "Speaker cable 2.5 mm2 green",
+        "item_number": "7245427",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 34,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1205,
+        "uom": "M",
+        "vendor_part_number": "HES-58616A"
+      },
+      {
+        "amount_cents": 200784,
+        "delivery_note_numbers": [],
+        "description": "State sales tax 5.44%",
+        "item_number": null,
+        "kind": "tax",
+        "line_no": 3,
+        "quantity": null,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": null,
+        "uom": null,
+        "vendor_part_number": null
+      }
+    ],
+    "po_reference": "PO-56285025",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880033868929",
+      "bank_name": "Eldourne Cooperative Bank",
+      "routing_number": "993967823"
+    },
+    "subtotal_cents": 3891674,
+    "total_cents": 3891674,
+    "vendor_code": "V025",
+    "vendor_name": "Heskourne Cable Goods"
+  },
+  "language_class": true,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880033868929",
+        "amount_cents": 3690890,
+        "invoice_number": "INV-287441",
+        "vendor_code": "V025"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 3690890,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "freight_or_tax_not_billable"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-102",
+  "variant": "C12-c",
+  "vendor_evidence": []
+}

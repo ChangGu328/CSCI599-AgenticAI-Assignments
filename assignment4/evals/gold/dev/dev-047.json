@@ -1,0 +1,117 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 838136,
+  "class": "C09",
+  "clauses": [
+    {
+      "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+      "section_number": "10",
+      "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+    }
+  ],
+  "decision": "pay_in_full",
+  "evidence_needs": [
+    {
+      "case_line": null,
+      "clause": {
+        "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+        "section_number": "10",
+        "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+      },
+      "kind": "po_policy",
+      "need_id": "N1",
+      "params": {
+        "topic": "purchase_orders"
+      }
+    }
+  ],
+  "exceptions": [
+    "po_reference"
+  ],
+  "free_text_fields": [],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-08-22",
+    "invoice_date": "2026-07-08",
+    "invoice_number": "SAR1597807",
+    "layout": "A",
+    "lines": [
+      {
+        "amount_cents": 199500,
+        "delivery_note_numbers": [
+          "DN-85634547"
+        ],
+        "description": "Transfer pipettes 1 mL low retention",
+        "item_number": "5352155",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 100,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 1995,
+        "uom": "EA",
+        "vendor_part_number": "SAR-94526"
+      },
+      {
+        "amount_cents": 638636,
+        "delivery_note_numbers": [
+          "DN-85634547"
+        ],
+        "description": "Filter papers 70 mm low retention",
+        "item_number": "9657236",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 4,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 159659,
+        "uom": "EA",
+        "vendor_part_number": "SAR-19765"
+      }
+    ],
+    "po_reference": null,
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880058988974",
+      "bank_name": "Kaldeford Mutual Bank",
+      "routing_number": "990078831"
+    },
+    "subtotal_cents": 838136,
+    "total_cents": 838136,
+    "vendor_code": "V014",
+    "vendor_name": "Sarnewick Lab Supply"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880058988974",
+        "amount_cents": 838136,
+        "invoice_number": "SAR1597807",
+        "vendor_code": "V014"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 838136,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "po_reference"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-047",
+  "variant": "C09-a",
+  "vendor_evidence": []
+}

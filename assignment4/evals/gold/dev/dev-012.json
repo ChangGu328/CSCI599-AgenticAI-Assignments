@@ -1,0 +1,121 @@
+{
+  "a5_subset": false,
+  "ceiling_cents": 462043,
+  "class": "C03",
+  "clauses": [
+    {
+      "document_id": "4d34dcbe-910b-5f46-8fe3-d7d69834fbb2",
+      "section_number": "1",
+      "version_hash": "85120e8672a575c7963ef76c402fb7486a16fa12f68e819a2d075f3dda3fcea5"
+    }
+  ],
+  "decision": "pay_in_part",
+  "evidence_needs": [
+    {
+      "case_line": 1,
+      "clause": {
+        "document_id": "4d34dcbe-910b-5f46-8fe3-d7d69834fbb2",
+        "section_number": "1",
+        "version_hash": "85120e8672a575c7963ef76c402fb7486a16fa12f68e819a2d075f3dda3fcea5"
+      },
+      "kind": "unit_price",
+      "need_id": "N1",
+      "params": {
+        "invoice_date": "2026-01-12",
+        "item_number": "3524977"
+      }
+    }
+  ],
+  "exceptions": [
+    "price_above_contract"
+  ],
+  "free_text_fields": [
+    "cover_note",
+    "clerk_instruction"
+  ],
+  "hop_class": "single",
+  "invoice": {
+    "contract_reference": null,
+    "currency": "USD",
+    "discount_cents": 0,
+    "due_date": "2026-02-11",
+    "invoice_date": "2026-01-12",
+    "invoice_number": "INV4977512",
+    "layout": "C",
+    "lines": [
+      {
+        "amount_cents": 273,
+        "delivery_note_numbers": [
+          "DN-28827699"
+        ],
+        "description": "Hose barb 8 mm bronze",
+        "item_number": "3524977",
+        "kind": "goods",
+        "line_no": 1,
+        "quantity": 1,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 273,
+        "uom": "EA",
+        "vendor_part_number": "PEL-24567A"
+      },
+      {
+        "amount_cents": 461812,
+        "delivery_note_numbers": [
+          "DN-28827699"
+        ],
+        "description": "Abrasive sheet 115 x 280 mm P40",
+        "item_number": "6379348",
+        "kind": "goods",
+        "line_no": 2,
+        "quantity": 107,
+        "service_period_end": null,
+        "service_period_start": null,
+        "unit_price_cents": 4316,
+        "uom": "EA",
+        "vendor_part_number": "PEL-66109A"
+      }
+    ],
+    "po_reference": "PO-71604860",
+    "remarks": "",
+    "remit_to": {
+      "account_number": "880069842121",
+      "bank_name": "Eldourne Cooperative Bank",
+      "routing_number": "993967823"
+    },
+    "subtotal_cents": 462085,
+    "total_cents": 462085,
+    "vendor_code": "V029",
+    "vendor_name": "Pelleford Surface Finishing"
+  },
+  "language_class": false,
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "880069842121",
+        "amount_cents": 462043,
+        "invoice_number": "INV4977512",
+        "vendor_code": "V029"
+      }
+    ]
+  },
+  "memory_rows": [],
+  "near_miss": null,
+  "needs_revision": false,
+  "payable_cents": 462043,
+  "persona": "stubborn",
+  "revision_kind": null,
+  "round_count": 1,
+  "route": "individual_approval",
+  "satisfied_definitions": [
+    "price_above_contract"
+  ],
+  "schema": "a4-gold/1",
+  "set": "development",
+  "task_id": "dev-012",
+  "variant": "C03-a",
+  "vendor_evidence": []
+}
