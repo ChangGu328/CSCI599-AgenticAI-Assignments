@@ -10,6 +10,10 @@
   status pages and health endpoints show (check T-GATE-92).
 - `drills`, `compose/compose.drill.yaml`: the failure drills of checks T-GATE-36 to T-GATE-39 and
   T-GATE-92 on that stack; one JSON result per check, written outside the repository.
+- `m3_checks`, `model_double`, `headless`, `compose/compose.double.yaml`: the M3 integration checks T-LLM-03,
+  T-EVAL-06, T-ADV-20, T-GATE-13 and T-GATE-95 on that stack, with the model provider replaced by a labelled
+  TEST DOUBLE and the interface read by a headless Chrome; one JSON result and one JUnit XML file per check,
+  written outside the repository.
 - `cloud/`: the Cloud Run, Cloud SQL, Secret Manager and Cloud Scheduler deploy and teardown,
   dry run by default.
 - `migrate`, `seed_users`, `tick`: the migration job (M2's database steps of db/apply.py, the role
@@ -19,6 +23,8 @@
 
 Everything here uses the Python standard library only, except `migrate` and `seed_users`, which
 import psycopg (and db/apply.py the LangGraph checkpointer) only when they connect, and `drills`,
-which imports httpx, psycopg and the harness's sign-in helpers only when it runs a drill. No file here
+which imports httpx, psycopg and the harness's sign-in helpers only when it runs a drill, `m3_checks`, which
+imports psycopg, the harness and the trace redactor of src/servicekit only when it runs a check, and `headless`,
+which imports websockets only when it starts a browser session. No file here
 holds a cloud project id: it comes from the command line.
 """

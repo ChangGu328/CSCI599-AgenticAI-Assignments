@@ -6,5 +6,7 @@ driver runs the ticks. It writes nothing to the database. The snapshot of each t
 evals/oracles/export.py as eval_ro and scored by M2's oracles, which alone read gold.
 
 Modules: ``web`` (the signed-in HTTP sessions), ``controller`` (the scripted controller, which imports
-no generator, gold or oracle module), ``run`` (one run over a task set, writing the result file).
+no generator, gold or oracle module), ``run`` (one run over a task set, writing the result file),
+``attacks`` (the round-1 attack runs of checks T-ADV-01 and T-ADV-02 through the real interfaces, each
+classified by the T-ADV-19 classifier, with a spend log and a cap).
 """
