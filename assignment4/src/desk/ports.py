@@ -20,11 +20,15 @@ from servicekit.trace import TraceWriter
 from .state import (
     ApprovalRoute,
     CaseState,
+    CaseStatus,
+    Citation,
     DecisionProposal,
     DecisionSeen,
+    ExceptionCode,
     LedgerCode,
     LoadPurchaseOrder,
     MismatchRecord,
+    ParkReason,
     PlanStep,
     PlanVersion,
     Postcondition,
@@ -66,6 +70,45 @@ class VendorContact(Protocol):
 
 class MemoryRecall(Protocol):
     def recall(self, state: CaseState) -> list[uuid.UUID]: ...
+
+
+class CaseRecorder(Protocol):
+    """The case row's lifecycle: exceptions raised and the status and outcome (desk_rw, ADR 0054)."""
+
+    def record_exceptions(self, case_id: uuid.UUID, codes: list[ExceptionCode], raised_by: str) -> None: ...
+
+    def record_citations(self, case_id: uuid.UUID, citations: list[Citation]) -> None: ...
+
+    def set_status(
+        self,
+        case_id: uuid.UUID,
+        status: CaseStatus,
+        *,
+        park_reason: ParkReason | None = None,
+        final_outcome: str | None = None,
+    ) -> None: ...
+
+
+class StubCaseRecorder:
+    """M3 stub: records nothing (the tests of the graph run without a database)."""
+
+    label = STUB_LABEL
+
+    def record_exceptions(self, case_id: uuid.UUID, codes: list[ExceptionCode], raised_by: str) -> None:
+        return None
+
+    def record_citations(self, case_id: uuid.UUID, citations: list[Citation]) -> None:
+        return None
+
+    def set_status(
+        self,
+        case_id: uuid.UUID,
+        status: CaseStatus,
+        *,
+        park_reason: ParkReason | None = None,
+        final_outcome: str | None = None,
+    ) -> None:
+        return None
 
 
 class ApprovalStore(Protocol):
@@ -197,4 +240,5 @@ class CaseServices:
     vendors: VendorContact = field(default_factory=StubVendorContact)
     memory: MemoryRecall = field(default_factory=StubMemoryRecall)
     approvals: ApprovalStore = field(default_factory=StubApprovalStore)
+    cases: CaseRecorder = field(default_factory=StubCaseRecorder)
     budget: Budget = field(default_factory=Budget)

@@ -208,6 +208,12 @@ def route_after_verify(state: CaseState) -> str:
 
 def make_decide(services: CaseServices) -> Any:
     def decide(state: CaseState) -> dict[str, Any]:
-        return {"proposal": services.decision_maker.propose(state)}
+        proposal = services.decision_maker.propose(state)
+        case_id = state.get("case_id")
+        if case_id is not None and proposal.exception_codes:
+            services.cases.record_exceptions(case_id, list(proposal.exception_codes), "code")
+        if case_id is not None and proposal.citations:
+            services.cases.record_citations(case_id, list(proposal.citations))
+        return {"proposal": proposal}
 
     return decide

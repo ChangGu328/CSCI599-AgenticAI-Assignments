@@ -8,6 +8,30 @@
       "title": "ApprovalRoute",
       "type": "string"
     },
+    "BankRemit": {
+      "additionalProperties": false,
+      "description": "The bank account an invoice asks to be paid to; the bank's name is free text and is not kept here.",
+      "properties": {
+        "account_number": {
+          "maxLength": 64,
+          "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+          "title": "Account Number",
+          "type": "string"
+        },
+        "routing_number": {
+          "maxLength": 64,
+          "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+          "title": "Routing Number",
+          "type": "string"
+        }
+      },
+      "required": [
+        "routing_number",
+        "account_number"
+      ],
+      "title": "BankRemit",
+      "type": "object"
+    },
     "BudgetUse": {
       "additionalProperties": false,
       "properties": {
@@ -50,6 +74,52 @@
       "title": "CaseStatus",
       "type": "string"
     },
+    "Citation": {
+      "additionalProperties": false,
+      "description": "A clause cited for a decision: the document, its version hash, the section and the quoted span.\n\nThe span is copied from the stored section by code, and the verifier sets verified only when the\nspan is verbatim in the section and the hash matches the stored document (plan Section 4.3).",
+      "properties": {
+        "document_id": {
+          "format": "uuid",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "quoted_span": {
+          "maxLength": 500,
+          "title": "Quoted Span",
+          "type": "string"
+        },
+        "section_id": {
+          "format": "uuid",
+          "title": "Section Id",
+          "type": "string"
+        },
+        "section_number": {
+          "maxLength": 64,
+          "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+          "title": "Section Number",
+          "type": "string"
+        },
+        "verified": {
+          "title": "Verified",
+          "type": "boolean"
+        },
+        "version_hash": {
+          "pattern": "[0-9a-f]{64}",
+          "title": "Version Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "document_id",
+        "version_hash",
+        "section_id",
+        "section_number",
+        "quoted_span",
+        "verified"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
     "ComputePayable": {
       "additionalProperties": false,
       "properties": {
@@ -80,14 +150,13 @@
           "title": "Amount Cents",
           "type": "integer"
         },
-        "citation_ids": {
+        "citations": {
           "default": [],
           "items": {
-            "format": "uuid",
-            "type": "string"
+            "$ref": "#/$defs/Citation"
           },
           "maxItems": 50,
-          "title": "Citation Ids",
+          "title": "Citations",
           "type": "array"
         },
         "decision": {
@@ -235,11 +304,21 @@
     },
     "InvoiceFacts": {
       "additionalProperties": false,
-      "description": "What the reader extracted from an invoice, as closed types; nothing here is free text.",
+      "description": "What the reader extracted from an invoice, as closed types; nothing here is free text.\n\nWhether the remit-to account differs from the vendor master is decided by code against the ledger\nafter the read, never by the reader.",
       "properties": {
-        "bank_details_changed": {
-          "title": "Bank Details Changed",
-          "type": "boolean"
+        "contract_reference": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contract Reference"
         },
         "currency": {
           "const": "USD",
@@ -284,6 +363,17 @@
           ],
           "title": "Po Number As Billed"
         },
+        "remit_to": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BankRemit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "subtotal_cents": {
           "maximum": 10000000000000,
           "minimum": 0,
@@ -319,15 +409,26 @@
         "lines",
         "subtotal_cents",
         "discount_cents",
-        "total_cents",
-        "bank_details_changed"
+        "total_cents"
       ],
       "title": "InvoiceFacts",
       "type": "object"
     },
     "InvoiceLine": {
       "additionalProperties": false,
+      "description": "One printed line of an invoice. Its description is free text and is held apart as UntrustedText.",
       "properties": {
+        "delivery_note_numbers": {
+          "default": [],
+          "items": {
+            "maxLength": 64,
+            "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Delivery Note Numbers",
+          "type": "array"
+        },
         "item_number": {
           "anyOf": [
             {
@@ -360,6 +461,32 @@
           "title": "Quantity",
           "type": "string"
         },
+        "service_period_end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Service Period End"
+        },
+        "service_period_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Service Period Start"
+        },
         "unit": {
           "maxLength": 64,
           "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
@@ -371,16 +498,30 @@
           "minimum": 0,
           "title": "Unit Price Cents",
           "type": "integer"
+        },
+        "vendor_part_number": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vendor Part Number"
         }
       },
       "required": [
         "line_number",
+        "line_kind",
         "item_number",
         "quantity",
         "unit",
         "unit_price_cents",
-        "line_total_cents",
-        "line_kind"
+        "line_total_cents"
       ],
       "title": "InvoiceLine",
       "type": "object"
@@ -887,13 +1028,27 @@
   },
   "description": "The state of one case in the graph. Every key is optional because nodes return partial updates.\n\nIts collections are lists, not tuples: a checkpoint stores a top-level tuple as a list, and the\nstate must come back from a checkpoint equal to what went in (check T-SAFE-02). A top-level\nvalue of a str subclass would come back as a plain str, so the state holds LedgerCode and\nCodeText only inside closed records, where the round-trip test shows them surviving; requester\nis the signed-in user name, set by code from the session.",
   "properties": {
+    "account_id": {
+      "format": "uuid",
+      "title": "Account Id",
+      "type": "string"
+    },
     "approval_request_id": {
       "format": "uuid",
       "title": "Approval Request Id",
       "type": "string"
     },
+    "bank_change": {
+      "title": "Bank Change",
+      "type": "boolean"
+    },
     "budget_use": {
       "$ref": "#/$defs/BudgetUse"
+    },
+    "case_date": {
+      "format": "date",
+      "title": "Case Date",
+      "type": "string"
     },
     "case_id": {
       "format": "uuid",
@@ -964,8 +1119,18 @@
       "title": "Run Id",
       "type": "string"
     },
+    "scheduled_payment_run_date": {
+      "format": "date",
+      "title": "Scheduled Payment Run Date",
+      "type": "string"
+    },
     "status": {
       "$ref": "#/$defs/CaseStatus"
+    },
+    "vendor_id": {
+      "format": "uuid",
+      "title": "Vendor Id",
+      "type": "string"
     },
     "verification": {
       "$ref": "#/$defs/Verification"

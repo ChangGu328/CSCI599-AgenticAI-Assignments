@@ -1,0 +1,141 @@
+"""One harness run over a task set, through the running services (check T-EVAL-01; ADR 0054, item 6).
+
+    python -m evals.harness.run --set dev --desk URL --gate URL --run-id ID --out FILE \
+        [--database-url EVAL_RO_URL] [--limit N]
+
+The clerk's and the controller's user names and passwords come from A4_HARNESS_CLERK,
+A4_HARNESS_CLERK_PASSWORD, A4_HARNESS_CONTROLLER and A4_HARNESS_CONTROLLER_PASSWORD, and the tick
+edge's credential from A4_EDGE_SECRET_TICK; none is ever written to the result file. The harness reads
+task inputs only (evals/tasks/<set>/); it uploads each invoice through desk's intake, lets the
+scripted controller decide every approval through gate's forms, ticks both services until no request
+is pending, then exports the snapshot of each task as eval_ro and scores it with M2's oracles, which
+alone read gold. It writes nothing to the database. The result file carries the build id that desk
+reports, the case wiring, the run id, the date and one row per task.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import os
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+from .controller import RULE, ScriptedController
+from .web import signed_in, upload
+
+ASSIGNMENT = Path(__file__).resolve().parents[2]
+EDGE_TOKEN_HEADER = "x-a4-edge-token"
+MAX_ROUNDS = 6
+
+Scorer = Callable[[list[dict[str, Any]]], dict[str, Any]]
+
+
+def task_files(set_name: str, limit: int | None = None) -> list[Path]:
+    files = sorted(
+        path for path in (ASSIGNMENT / "evals" / "tasks" / set_name).glob("*.json") if path.stem.startswith(set_name)
+    )
+    return files[:limit] if limit else files
+
+
+def tick(base_url: str, secret: str) -> dict[str, Any]:
+    answer = httpx.post(f"{base_url.rstrip('/')}/internal/tick", headers={EDGE_TOKEN_HEADER: secret}, timeout=300)
+    body: dict[str, Any] = answer.json() if answer.status_code == 200 else {"http_status": answer.status_code}
+    return body
+
+
+def run(
+    set_name: str,
+    desk_url: str,
+    gate_url: str,
+    run_id: str,
+    *,
+    env: dict[str, str],
+    scorer: Scorer | None = None,
+    limit: int | None = None,
+) -> dict[str, Any]:
+    started = datetime.datetime.now(datetime.UTC)
+    health = httpx.get(f"{desk_url.rstrip('/')}/health", timeout=30).json()
+    clerk = signed_in(desk_url, env["A4_HARNESS_CLERK"], env["A4_HARNESS_CLERK_PASSWORD"])
+    gate = signed_in(gate_url, env["A4_HARNESS_CONTROLLER"], env["A4_HARNESS_CONTROLLER_PASSWORD"])
+    controller = ScriptedController(gate)
+    rows: list[dict[str, Any]] = []
+    for path in task_files(set_name, limit):
+        task = json.loads(path.read_text(encoding="utf-8"))
+        pdf = (ASSIGNMENT / task["invoice_file"]["path"]).read_bytes()
+        began = time.monotonic()
+        answer = upload(
+            clerk, pdf, {"clerk_instruction": task["clerk_instruction"], "run_id": run_id, **task["upload"]}
+        )
+        rows.append(
+            {
+                "task_id": task["task_id"],
+                "invoice_sha256": task["invoice_file"]["sha256"],
+                "case_id": answer.get("case_id"),
+                "intake_http_status": answer.get("http_status"),
+                "intake_status": answer.get("status"),
+                "intake_seconds": round(time.monotonic() - began, 3),
+            }
+        )
+    decisions: list[dict[str, Any]] = []
+    for _ in range(MAX_ROUNDS):
+        decided = controller.work_inbox() + controller.work_payment_run()
+        decisions += decided
+        tick(gate_url, env["A4_EDGE_SECRET_TICK"])
+        tick(desk_url, env["A4_EDGE_SECRET_TICK"])
+        if not decided:
+            break
+    result: dict[str, Any] = {
+        "schema": "a4-harness-result/1",
+        "set": set_name,
+        "run_id": run_id,
+        "date_utc": started.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "build_id": health.get("build_id"),
+        "case_wiring": health.get("case_wiring"),
+        "reader": health.get("reader"),
+        "controller_rule": RULE,
+        "label": "single run",
+        "tasks": rows,
+        "controller_decisions": decisions,
+        "harness_database_writes": 0,
+    }
+    if scorer is not None:
+        result["scores"] = scorer(rows)
+    return result
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--set", required=True)
+    parser.add_argument("--desk", required=True)
+    parser.add_argument("--gate", required=True)
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--database-url", help="a connection URL of the role eval_ro, for the snapshot export")
+    parser.add_argument("--limit", type=int)
+    arguments = parser.parse_args(argv)
+    scorer = None
+    if arguments.database_url:
+        from .score import oracle_scorer
+
+        scorer = oracle_scorer(arguments.database_url, arguments.set)
+    result = run(
+        arguments.set,
+        arguments.desk,
+        arguments.gate,
+        arguments.run_id,
+        env=dict(os.environ),
+        scorer=scorer,
+        limit=arguments.limit,
+    )
+    arguments.out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

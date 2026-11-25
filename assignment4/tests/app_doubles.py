@@ -123,7 +123,6 @@ def sample_facts(po_number: str | None = "PO-1001") -> InvoiceFacts:
         subtotal_cents=51_000,
         discount_cents=0,
         total_cents=51_000,
-        bank_details_changed=False,
     )
 
 

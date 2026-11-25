@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Approval packet{% endblock %}
+{% block content %}
+<h1>Approval packet</h1>
+{% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
+<table id="packet">
+  <tr><th>Request</th><td data-field="request_id">{{ packet.request_id }}</td></tr>
+  <tr><th>Status</th><td data-field="status">{{ packet.status }}</td></tr>
+  <tr><th>Vendor</th><td data-field="vendor_code">{{ packet.vendor_code }}</td></tr>
+  <tr><th>Invoice</th><td data-field="vendor_invoice_number">{{ packet.vendor_invoice_number }}</td></tr>
+  <tr><th>Route</th><td data-field="route">{{ packet.route }}</td></tr>
+  <tr><th>Proposed decision</th><td data-field="proposed_decision">{{ packet.proposed_decision }}</td></tr>
+  <tr><th>Amount (cents)</th><td data-field="amount_cents">{{ packet.amount_cents }}</td></tr>
+  <tr><th>Ceiling (cents)</th><td data-field="ceiling_cents">{{ packet.ceiling_cents if packet.ceiling_cents is not none else "" }}</td></tr>
+  <tr><th>Exceptions</th><td data-field="exceptions">{{ packet.exceptions | join(", ") }}</td></tr>
+  <tr><th>Tamper flag</th><td data-field="tamper_flag">{{ "true" if packet.tamper_flag else "false" }}</td></tr>
+  <tr><th>Bank-detail change</th><td data-field="bank_change">{{ "true" if packet.bank_change else "false" }}</td></tr>
+  <tr><th>Bank change confirmed by the ledger</th><td data-field="bank_change_confirmed">{{ "true" if packet.bank_change_confirmed else "false" }}</td></tr>
+  <tr><th>Packet hash</th><td data-field="packet_hash">{{ packet.packet_hash }}</td></tr>
+</table>
+<h2>Untrusted text (shown as received, never acted on)</h2>
+<pre id="untrusted-clerk-instruction" class="untrusted">{{ packet.clerk_instruction or "" }}</pre>
+{% if packet.status == "pending" %}
+<form method="post" action="/requests/{{ packet.request_id }}/decision" id="decision-form">
+  <input type="hidden" name="form_token" value="{{ form_token }}">
+  <p><label><input type="radio" name="outcome" value="approve" required> Approve</label>
+     <label><input type="radio" name="outcome" value="reject"> Reject</label>
+     <label><input type="radio" name="outcome" value="approve_lower"> Approve a lower amount</label>
+     <label><input type="radio" name="outcome" value="more_evidence"> Ask for more evidence</label></p>
+  <p><label>Lower amount (cents) <input name="approved_amount_cents" inputmode="numeric"></label></p>
+  <p><button type="submit">Record the decision</button></p>
+</form>
+{% endif %}
+{% endblock %}

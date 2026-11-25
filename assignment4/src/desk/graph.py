@@ -79,10 +79,28 @@ NODE_PACKAGES: dict[str, str] = {
 FIXED_FILE = Path(__file__).resolve().parent / "schemas" / "fixed.json"
 
 
+def final_outcome(state: CaseState) -> str:
+    """paid when gate made a payment, rejected when the controller or the proposal rejected, held otherwise."""
+    seen = state.get("decision_seen")
+    proposal = state.get("proposal")
+    if seen is not None and seen.payment_id is not None:
+        return "paid"
+    if (seen is not None and seen.outcome == "rejected") or (
+        proposal is not None and proposal.decision.value == "reject"
+    ):
+        return "rejected"
+    return "held"
+
+
 def make_finalize(services: CaseServices) -> Any:
     def finalize(state: CaseState) -> dict[str, Any]:
+        case_id = state.get("case_id")
         if state.get("status") == CaseStatus.PARKED:
+            if case_id is not None:
+                services.cases.set_status(case_id, CaseStatus.PARKED, park_reason=state.get("park_reason"))
             return {}
+        if case_id is not None:
+            services.cases.set_status(case_id, CaseStatus.FINALIZED, final_outcome=final_outcome(state))
         return {"status": CaseStatus.FINALIZED}
 
     return finalize

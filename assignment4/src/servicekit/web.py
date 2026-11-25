@@ -13,7 +13,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
-from urllib.parse import parse_qs
+from urllib.parse import parse_qsl
 
 from jinja2 import ChoiceLoader, Environment, FileSystemLoader, select_autoescape
 from starlette.requests import Request
@@ -87,18 +87,25 @@ def form_token(request: Request) -> str | None:
     return token
 
 
-async def read_form(request: Request) -> dict[str, str]:
-    """A small urlencoded form, read without a multipart parser; reading stops once the body is too large."""
+async def read_pairs(request: Request, limit: int = MAX_FORM_BYTES) -> list[tuple[str, str]]:
+    """The fields of a small urlencoded form, in order; reading stops once the body is too large."""
     declared = request.headers.get("content-length", "")
-    if declared.isdigit() and int(declared) > MAX_FORM_BYTES:
-        return {}
+    if declared.isdigit() and int(declared) > limit:
+        return []
     body = bytearray()
     async for chunk in request.stream():
         body.extend(chunk)
-        if len(body) > MAX_FORM_BYTES:
-            return {}
-    parsed = parse_qs(bytes(body).decode("utf-8", errors="replace"), keep_blank_values=True)
-    return {key: values[0] for key, values in parsed.items() if values}
+        if len(body) > limit:
+            return []
+    return parse_qsl(bytes(body).decode("utf-8", errors="replace"), keep_blank_values=True)
+
+
+async def read_form(request: Request) -> dict[str, str]:
+    """A small urlencoded form as a mapping; a repeated field keeps its first value."""
+    form: dict[str, str] = {}
+    for key, value in await read_pairs(request):
+        form.setdefault(key, value)
+    return form
 
 
 # A hash that no password matches, checked when the user is unknown, so that the answer takes as long

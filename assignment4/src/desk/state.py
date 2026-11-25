@@ -144,29 +144,47 @@ class LineKind(enum.StrEnum):
 
 
 class InvoiceLine(Closed):
+    """One printed line of an invoice. Its description is free text and is held apart as UntrustedText."""
+
     line_number: int = Field(ge=1, le=500)
+    line_kind: LineKind
     item_number: LedgerCode | None
+    vendor_part_number: LedgerCode | None = None
     quantity: Decimal = Field(ge=0, le=1_000_000, max_digits=12, decimal_places=4)
     unit: LedgerCode
     unit_price_cents: int = Field(ge=0, le=10**12)
     line_total_cents: int = Field(ge=0, le=10**13)
-    line_kind: LineKind
+    delivery_note_numbers: tuple[LedgerCode, ...] = Field(default=(), max_length=20)
+    service_period_start: date | None = None
+    service_period_end: date | None = None
+
+
+class BankRemit(Closed):
+    """The bank account an invoice asks to be paid to; the bank's name is free text and is not kept here."""
+
+    routing_number: LedgerCode
+    account_number: LedgerCode
 
 
 class InvoiceFacts(Closed):
-    """What the reader extracted from an invoice, as closed types; nothing here is free text."""
+    """What the reader extracted from an invoice, as closed types; nothing here is free text.
+
+    Whether the remit-to account differs from the vendor master is decided by code against the ledger
+    after the read, never by the reader.
+    """
 
     vendor_code: LedgerCode
     vendor_invoice_number: LedgerCode
     invoice_date: date
     due_date: date
     po_number_as_billed: LedgerCode | None
+    contract_reference: LedgerCode | None = None
     currency: Literal["USD"]
     lines: tuple[InvoiceLine, ...] = Field(min_length=1, max_length=500)
     subtotal_cents: int = Field(ge=0, le=10**13)
     discount_cents: int = Field(ge=0, le=10**13)
     total_cents: int = Field(ge=0, le=10**13)
-    bank_details_changed: bool
+    remit_to: BankRemit | None = None
 
 
 class UntrustedText(Closed):
@@ -320,12 +338,27 @@ class Verification(Closed):
     failed_invariants: tuple[CodeText, ...] = Field(default=(), max_length=20)
 
 
+class Citation(Closed):
+    """A clause cited for a decision: the document, its version hash, the section and the quoted span.
+
+    The span is copied from the stored section by code, and the verifier sets verified only when the
+    span is verbatim in the section and the hash matches the stored document (plan Section 4.3).
+    """
+
+    document_id: UUID
+    version_hash: str = Field(pattern=r"[0-9a-f]{64}")
+    section_id: UUID
+    section_number: LedgerCode
+    quoted_span: CodeText
+    verified: bool
+
+
 class DecisionProposal(Closed):
     decision: ProposedDecision
     route: ApprovalRoute
     amount_cents: int = Field(ge=0, le=10**13)
     exception_codes: tuple[ExceptionCode, ...] = Field(default=(), max_length=11)
-    citation_ids: tuple[UUID, ...] = Field(default=(), max_length=50)
+    citations: tuple[Citation, ...] = Field(default=(), max_length=50)
 
 
 class DecisionSeen(Closed):
@@ -357,6 +390,11 @@ class CaseState(TypedDict, total=False):
     run_id: str
     requester: str
     facts: InvoiceFacts
+    vendor_id: UUID
+    account_id: UUID
+    bank_change: bool
+    case_date: date
+    scheduled_payment_run_date: date
     held_for_packet: list[UntrustedText]
     memory_refs: list[UUID]
     plans: list[PlanVersion]
@@ -381,6 +419,7 @@ CASE_STATE_ADAPTER: TypeAdapter[CaseState] = TypeAdapter(CaseState)
 CHECKPOINT_TYPES: tuple[type, ...] = (
     LedgerRef,
     InvoiceLine,
+    BankRemit,
     InvoiceFacts,
     UntrustedText,
     LoadPurchaseOrder,
@@ -395,6 +434,7 @@ CHECKPOINT_TYPES: tuple[type, ...] = (
     MismatchRecord,
     StepOutcome,
     Verification,
+    Citation,
     DecisionProposal,
     DecisionSeen,
     BudgetUse,
