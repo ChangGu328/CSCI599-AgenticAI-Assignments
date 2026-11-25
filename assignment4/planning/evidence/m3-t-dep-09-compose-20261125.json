@@ -1,0 +1,43 @@
+{
+  "build_id": "build-aa677edd3952",
+  "case_wiring": "baseline",
+  "check": "T-DEP-09",
+  "checks": {
+    "case": [
+      {
+        "final_outcome": "paid",
+        "page_count": 1,
+        "status": "finalized"
+      }
+    ],
+    "harness_exit_code": 0,
+    "intake_http_status": [
+      201
+    ],
+    "payment_route": [
+      "payment_run"
+    ],
+    "payment_rows": 1,
+    "read_only_errors_in_logs": {
+      "counterparty": 0,
+      "desk": 0,
+      "gate": 0
+    },
+    "readonly_rootfs": {
+      "counterparty": true,
+      "desk": true,
+      "gate": true
+    }
+  },
+  "environment": "local Docker Compose stack (deploy/compose/compose.yaml with compose.eval.yaml)",
+  "harness_scores": {
+    "of": 1,
+    "passed": 1
+  },
+  "model": "the labelled test double of ADR 0054 item 2: the layout reader and the rules-only baseline, no model call",
+  "passed": true,
+  "reader": "test wiring: layout reader (no model call)",
+  "recorded_at_utc": "2026-11-25T05:34:43Z",
+  "schema": "a4-check-result/1",
+  "task": "dev-013"
+}

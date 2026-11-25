@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": false,
+    "revision": "6c1891118ec19f095baa8379a6faec67b68c32aa"
+  },
+  "id": "20261125T053443151033Z-run-afe8b67620",
+  "kind": "run",
+  "previous": [
+    "20261125T052450201240Z-decision-eeae298bf6"
+  ],
+  "recorded_at_utc": "2026-11-25T05:34:43.151033Z",
+  "run": {
+    "duration_seconds": 1.289,
+    "exit_code": 0,
+    "label": "m3-t-dep-09-compose"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "7b20a910bb7548cacd8b4b7880649a3a576a285bdfd8c3979653d95586f15935",
+  "summary": "Run 'm3-t-dep-09-compose' exited with status 0"
+}
