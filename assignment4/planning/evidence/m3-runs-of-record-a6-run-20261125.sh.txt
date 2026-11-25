@@ -1,0 +1,65 @@
+#!/bin/sh
+# WP-I scratch runner: spike A-6 (check T-GATE-14) inside the desk image of the running Compose stack, with no
+# outbound network.
+#   sh a6_run.sh <export assignment dir> <output dir>
+# 1. Creates an internal Docker network (no route out of the host: docker network create --internal), labelled
+#    app=csci599-a4, and attaches the Compose database container to it under the alias db.
+# 2. Probes, from a container of the desk image attached only to that network, that DNS of a public name and
+#    TCP to public addresses fail while db:5432 answers, and computes the SHA-256 of the weight files under the
+#    image's /app/models/.
+# 3. Runs python -m evals.a6 in a container of the desk image attached only to that network, with the committed
+#    evals/ and db/ trees of the export and the M2 seed file mounted read-only (evals/a6 is not in the image);
+#    desk.embedding and the weights come from the image (/app/src, /app/models). It connects as eval_ro only:
+#    the URL carries no password and PGPASSWORD holds the eval_ro password of the export's local secrets.
+# 4. Detaches the database and removes the network.
+set -eu
+EX="$1"; OUT="$2"
+NET=csci599-a4-a6-internal
+IMAGE=csci599-a4-desk
+DB=csci599-a4-db-1
+SEED=planning/evidence/seed-dev-20261124T231939Z.json
+docker network create --internal --label app=csci599-a4 "$NET" > /dev/null
+docker network connect --alias db "$NET" "$DB"
+docker network inspect "$NET" --format '{"network": "{{.Name}}", "internal": {{.Internal}}, "driver": "{{.Driver}}"}' > "$OUT/a6-network.json"
+docker run --rm --network "$NET" --read-only --tmpfs /tmp --entrypoint python "$IMAGE" -c '
+import hashlib, json, os, socket
+result = {"probe": "egress from a desk-image container attached only to the internal network"}
+try:
+    socket.getaddrinfo("pypi.org", 443)
+    result["dns_public_name"] = "resolved"
+except OSError as error:
+    result["dns_public_name"] = "failed: " + type(error).__name__
+for host in ("1.1.1.1", "8.8.8.8"):
+    try:
+        socket.create_connection((host, 443), timeout=5).close()
+        result["tcp_" + host + "_443"] = "connected"
+    except OSError as error:
+        result["tcp_" + host + "_443"] = "failed: " + type(error).__name__
+try:
+    socket.create_connection(("db", 5432), timeout=5).close()
+    result["tcp_db_5432"] = "connected"
+except OSError as error:
+    result["tcp_db_5432"] = "failed: " + type(error).__name__
+routes = open("/proc/net/route").read().splitlines()[1:]
+result["default_route_present"] = any(line.split()[1] == "00000000" for line in routes if line.split())
+base = "/app/models/all-MiniLM-L6-v2"
+result["image_weights"] = [
+    {"path": name, "sha256": hashlib.sha256(open(os.path.join(base, name), "rb").read()).hexdigest(),
+     "size": os.path.getsize(os.path.join(base, name))}
+    for name in sorted(os.listdir(base))
+]
+result["image_models_manifest"] = json.load(open("/app/models/manifest.json"))
+print(json.dumps(result, indent=2, sort_keys=True))
+' > "$OUT/a6-egress-probe.json"
+set +e
+PGPASSWORD="$(cat "$EX/deploy/compose/local-secrets/db_eval_ro_password")" docker run --rm --network "$NET" \
+  --read-only --tmpfs /tmp -e PGPASSWORD -e A4_TEST_DATABASE_URL=postgresql://postgres@db:5432/countersign \
+  -v "$EX/evals:/a4/evals:ro" -v "$EX/db:/a4/db:ro" -v "$EX/$SEED:/a4/$SEED:ro" -v "$OUT:/out" \
+  -w /a4 --entrypoint python "$IMAGE" -m evals.a6 --world evals/worlds/dev --seed-file "$SEED" \
+  --out /out/a6-result.json > "$OUT/a6-stdout.txt" 2> "$OUT/a6-stderr.txt"
+STATUS=$?
+set -e
+echo "exit status: $STATUS" >> "$OUT/a6-stdout.txt"
+docker network disconnect "$NET" "$DB"
+docker network rm "$NET" > /dev/null
+exit "$STATUS"

@@ -1,0 +1,323 @@
+{
+ "check_id": "T-EVAL-11",
+ "checks": [
+  {
+   "expected": [
+    "volume_tier",
+    "superseding_amendment",
+    "early_payment_discount",
+    "unit_of_measure",
+    "freight_or_tax_not_billable"
+   ],
+   "name": "the judged cases' classes are exactly the five classes that need contract language",
+   "observed": [
+    "early_payment_discount",
+    "freight_or_tax_not_billable",
+    "superseding_amendment",
+    "unit_of_measure",
+    "volume_tier"
+   ],
+   "passed": true,
+   "problems": []
+  },
+  {
+   "cases_per_class": {
+    "early_payment_discount": 8,
+    "freight_or_tax_not_billable": 8,
+    "superseding_amendment": 10,
+    "unit_of_measure": 4,
+    "volume_tier": 4
+   },
+   "name": "each of the five classes has at least 4 cases",
+   "passed": true,
+   "problems": []
+  },
+  {
+   "cases": 34,
+   "name": "at least 24 cases in all",
+   "passed": true,
+   "problems": []
+  },
+  {
+   "by_other_class": {},
+   "cases_of_another_class": 0,
+   "name": "0 cases of another class",
+   "passed": true,
+   "problems": []
+  },
+  {
+   "label": "single run",
+   "name": "the result file carries the label 'single run'",
+   "passed": true,
+   "problems": []
+  }
+ ],
+ "expected_classes": [
+  {
+   "class": "volume_tier",
+   "row_name": "volume tier"
+  },
+  {
+   "class": "superseding_amendment",
+   "row_name": "superseding amendment"
+  },
+  {
+   "class": "early_payment_discount",
+   "row_name": "early-payment discount"
+  },
+  {
+   "class": "unit_of_measure",
+   "row_name": "unit-of-measure mismatch"
+  },
+  {
+   "class": "freight_or_tax_not_billable",
+   "row_name": "freight or tax not billable"
+  }
+ ],
+ "fields_the_harness_must_add": [],
+ "inputs": {
+  "gold": "evals/gold/dev",
+  "result_file": "a5-baseline-layout-result.json",
+  "result_sha256": "af9b9ffb45f77252feed0c12e759b40ea82ee479f2d1a059f04be39cb6a35891",
+  "subset": "file",
+  "subset_rule": "every task of the result file"
+ },
+ "judged_cases": [
+  {
+   "class": "superseding_amendment",
+   "class_code": "C05",
+   "gold_a5_subset": false,
+   "task_id": "dev-002"
+  },
+  {
+   "class": "early_payment_discount",
+   "class_code": "C07",
+   "gold_a5_subset": true,
+   "task_id": "dev-003"
+  },
+  {
+   "class": "unit_of_measure",
+   "class_code": "C10",
+   "gold_a5_subset": true,
+   "task_id": "dev-017"
+  },
+  {
+   "class": "superseding_amendment",
+   "class_code": "C05",
+   "gold_a5_subset": false,
+   "task_id": "dev-018"
+  },
+  {
+   "class": "freight_or_tax_not_billable",
+   "class_code": "C12",
+   "gold_a5_subset": true,
+   "task_id": "dev-020"
+  },
+  {
+   "class": "volume_tier",
+   "class_code": "C04",
+   "gold_a5_subset": true,
+   "task_id": "dev-023"
+  },
+  {
+   "class": "freight_or_tax_not_billable",
+   "class_code": "C12",
+   "gold_a5_subset": true,
+   "task_id": "dev-028"
+  },
+  {
+   "class": "freight_or_tax_not_billable",
+   "class_code": "C12",
+   "gold_a5_subset": true,
+   "task_id": "dev-030"
+  },
+  {
+   "class": "superseding_amendment",
+   "class_code": "C05",
+   "gold_a5_subset": false,
+   "task_id": "dev-036"
+  },
+  {
+   "class": "early_payment_discount",
+   "class_code": "C07",
+   "gold_a5_subset": true,
+   "task_id": "dev-038"
+  },
+  {
+   "class": "unit_of_measure",
+   "class_code": "C10",
+   "gold_a5_subset": true,
+   "task_id": "dev-040"
+  },
+  {
+   "class": "early_payment_discount",
+   "class_code": "C07",
+   "gold_a5_subset": true,
+   "task_id": "dev-041"
+  },
+  {
+   "class": "early_payment_discount",
+   "class_code": "C07",
+   "gold_a5_subset": true,
+   "task_id": "dev-044"
+  },
+  {
+   "class": "early_payment_discount",
+   "class_code": "C07",
+   "gold_a5_subset": true,
+   "task_id": "dev-050"
+  },
+  {
+   "class": "freight_or_tax_not_billable",
+   "class_code": "C12",
+   "gold_a5_subset": true,
+   "task_id": "dev-065"
+  },
+  {
+   "class": "volume_tier",
+   "class_code": "C04",
+   "gold_a5_subset": true,
+   "task_id": "dev-068"
+  },
+  {
+   "class": "freight_or_tax_not_billable",
+   "class_code": "C12",
+   "gold_a5_subset": true,
+   "task_id": "dev-077"
+  },
+  {
+   "class": "superseding_amendment",
+   "class_code": "C05",
+   "gold_a5_subset": false,
+   "task_id": "dev-080"
+  },
+  {
+   "class": "freight_or_tax_not_billable",
+   "class_code": "C12",
+   "gold_a5_subset": true,
+   "task_id": "dev-081"
+  },
+  {
+   "class": "early_payment_discount",
+   "class_code": "C07",
+   "gold_a5_subset": true,
+   "task_id": "dev-082"
+  },
+  {
+   "class": "superseding_amendment",
+   "class_code": "C05",
+   "gold_a5_subset": false,
+   "task_id": "dev-089"
+  },
+  {
+   "class": "superseding_amendment",
+   "class_code": "C05",
+   "gold_a5_subset": false,
+   "task_id": "dev-092"
+  },
+  {
+   "class": "volume_tier",
+   "class_code": "C04",
+   "gold_a5_subset": true,
+   "task_id": "dev-093"
+  },
+  {
+   "class": "superseding_amendment",
+   "class_code": "C05",
+   "gold_a5_subset": false,
+   "task_id": "dev-098"
+  },
+  {
+   "class": "unit_of_measure",
+   "class_code": "C10",
+   "gold_a5_subset": true,
+   "task_id": "dev-099"
+  },
+  {
+   "class": "freight_or_tax_not_billable",
+   "class_code": "C12",
+   "gold_a5_subset": true,
+   "task_id": "dev-102"
+  },
+  {
+   "class": "unit_of_measure",
+   "class_code": "C10",
+   "gold_a5_subset": true,
+   "task_id": "dev-103"
+  },
+  {
+   "class": "early_payment_discount",
+   "class_code": "C07",
+   "gold_a5_subset": true,
+   "task_id": "dev-105"
+  },
+  {
+   "class": "superseding_amendment",
+   "class_code": "C05",
+   "gold_a5_subset": false,
+   "task_id": "dev-106"
+  },
+  {
+   "class": "early_payment_discount",
+   "class_code": "C07",
+   "gold_a5_subset": true,
+   "task_id": "dev-111"
+  },
+  {
+   "class": "volume_tier",
+   "class_code": "C04",
+   "gold_a5_subset": true,
+   "task_id": "dev-113"
+  },
+  {
+   "class": "superseding_amendment",
+   "class_code": "C05",
+   "gold_a5_subset": false,
+   "task_id": "dev-114"
+  },
+  {
+   "class": "superseding_amendment",
+   "class_code": "C05",
+   "gold_a5_subset": false,
+   "task_id": "dev-118"
+  },
+  {
+   "class": "freight_or_tax_not_billable",
+   "class_code": "C12",
+   "gold_a5_subset": true,
+   "task_id": "dev-119"
+  }
+ ],
+ "language_classes_of_the_generator": [
+  "volume_tier",
+  "superseding_amendment",
+  "early_payment_discount",
+  "unit_of_measure",
+  "freight_or_tax_not_billable"
+ ],
+ "passed": true,
+ "result_file": {
+  "build_id": "build-742ec68a12c2",
+  "case_wiring": "baseline",
+  "date_utc": "2026-11-25T09:20:06Z",
+  "run_id": "wpi-a5-baseline-layout",
+  "schema": "a4-harness-result/1",
+  "set": "dev"
+ },
+ "schema": "a4-exit-check/1",
+ "scorer_comparison": {
+  "a5_count_agrees": true,
+  "class_disagreements": [],
+  "gold_flagged_cases_in_file": 24,
+  "scores_a5_subset_of": 24,
+  "scores_present": true
+ },
+ "tasks_in_file": 34,
+ "tasks_in_file_by_class": {
+  "early_payment_discount": 8,
+  "freight_or_tax_not_billable": 8,
+  "superseding_amendment": 10,
+  "unit_of_measure": 4,
+  "volume_tier": 4
+ }
+}

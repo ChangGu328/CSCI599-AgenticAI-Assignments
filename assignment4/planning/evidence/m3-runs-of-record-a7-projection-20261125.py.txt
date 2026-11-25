@@ -1,0 +1,352 @@
+"""WP-I scratch tool: the itemized A-7 projection (plan Section 13, row A-7; check T-GATE-51, A-7 part).
+
+    python3 a7_projection.py --pilot-spend FILE --pilot-result FILE --out FILE
+
+Inputs are the measured ten-case token pilot (telemetry.model_calls read as eval_ro, scripts/spend.py) and its
+harness result file. Every count of cases below is an assumption stated with its basis in the plan, the test
+plan or the decisions; the token and call figures per case are measured. Prices are the list prices of
+src/desk/model_routes.json (claude-haiku-5-5: USD 0.10 input, 0.50 output per million tokens; thinking tokens
+are billed as output). Standard library only; writes ASCII JSON.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import statistics
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+
+PRICE_IN = Decimal("0.10")  # USD per million input tokens, claude-haiku-5-5 (src/desk/model_routes.json)
+PRICE_OUT = Decimal("0.50")  # USD per million output tokens
+MILLION = Decimal(1_000_000)
+CAP_USD = Decimal(45)  # ADR 0006 item 5, kept by ADR 0036 item 6
+HEADROOM = Decimal("1.3")
+HEAVIER_AGENT_MULTIPLIER = Decimal("2.5")  # assumption; basis in the output
+BUDGET_TOKENS_PER_CASE = 200_000  # Budget.max_model_tokens, src/desk/ports.py (worst case per case)
+BUDGET_CALLS_PER_CASE = 40  # Budget.max_model_calls, src/desk/ports.py
+CAMPAIGN_LIMIT_MINUTES = 2 * 24 * 60
+# Provider limits assumed (planning/evidence/m0-verified-facts-20261119.json, "d. Anthropic: Haiku 5.5 limits
+# and package", status verified): 4,000 requests, 2,000,000 input tokens and 400,000 output tokens per minute
+# on the Start tier.
+LIMIT_RPM = 4000
+LIMIT_ITPM = 2_000_000
+LIMIT_OTPM = 400_000
+
+
+def money(value: Decimal) -> str:
+    return str(value.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--pilot-spend", type=Path, required=True)
+    parser.add_argument("--pilot-result", type=Path, required=True)
+    parser.add_argument("--spent-before-usd", default="0")
+    parser.add_argument("--spent-before-note", default="")
+    parser.add_argument("--out", type=Path, required=True)
+    arguments = parser.parse_args()
+    spend = json.loads(arguments.pilot_spend.read_text(encoding="ascii"))
+    result = json.loads(arguments.pilot_result.read_text(encoding="utf-8"))
+    tasks = result["tasks"]
+    case_ids = {row["case_id"] for row in tasks if row.get("case_id")}
+    # The intake reader runs before the case exists, so its rows carry the run id and no case id; the per-case
+    # means therefore divide the run's totals by the number of tasks, and the per-case extremes below cover the
+    # calls tied to a case (planner and clause reader) only.
+    per_case = [spend["by_case"].get(case_id, {"calls": 0, "input_tokens": 0, "output_tokens": 0}) for case_id in case_ids]
+    stray = sorted(set(spend["by_case"]) - case_ids)
+    n = len(tasks)
+    calls = [int(item["calls"]) for item in per_case]
+    tin = [int(item["input_tokens"]) for item in per_case]
+    tout = [int(item["output_tokens"]) for item in per_case]
+    mean_calls = Decimal(spend["totals"]["calls"]) / n
+    mean_in = Decimal(spend["totals"]["input_tokens"]) / n
+    mean_out = Decimal(spend["totals"]["output_tokens"]) / n
+    cost_case = (mean_in * PRICE_IN + mean_out * PRICE_OUT) / MILLION
+    measured_cost = Decimal(spend["totals"]["cost_usd"])
+    intake_seconds = [float(row["intake_seconds"]) for row in tasks]
+    # Sustained rate: model calls of the run over the span from its first to its last call.
+    from datetime import datetime
+
+    first = datetime.fromisoformat(spend["first_call_utc"].replace("Z", "+00:00"))
+    last = datetime.fromisoformat(spend["last_call_utc"].replace("Z", "+00:00"))
+    span_minutes = Decimal(str(max((last - first).total_seconds(), 1.0) / 60))
+    calls_per_minute = Decimal(spend["totals"]["calls"]) / span_minutes
+    seconds_per_case_intake = Decimal(str(statistics.mean(intake_seconds)))
+
+    def item(name: str, cases: int, basis: str, multiplier: Decimal, in_campaign: bool) -> dict:
+        c_calls = mean_calls * multiplier
+        c_in = mean_in * multiplier
+        c_out = mean_out * multiplier
+        cost = cases * (c_in * PRICE_IN + c_out * PRICE_OUT) / MILLION
+        return {
+            "item": name,
+            "cases": cases,
+            "basis_of_count": basis,
+            "multiplier": str(multiplier),
+            "calls_per_case": str(c_calls.quantize(Decimal("0.01"))),
+            "input_tokens_per_case": int(c_in),
+            "output_tokens_per_case": int(c_out),
+            "model_calls": int((cases * c_calls).to_integral_value()),
+            "input_tokens": int(cases * c_in),
+            "output_tokens": int(cases * c_out),
+            "cost_usd_list": money(cost),
+            "in_m11_campaign": in_campaign,
+        }
+
+    one = Decimal(1)
+    m = HEAVIER_AGENT_MULTIPLIER
+    items = [
+        item(
+            "M4 to M10 development runs: full development set",
+            18 * 120,
+            "18 full runs of the 120 development tasks: 3 per feature milestone M4 to M8 (each exit check names a "
+            "development-set run: T-PLAN-03, T-RAG-04, T-HITL-15, T-A2A-14; plus two development iterations each, "
+            "the pace M3 itself used: 2 full runs and 3 A-5 runs of the thin agent), 2 in M9 (the M4 to M8 checks "
+            "run again on the merged build, plan 11.3) and 1 in M10 before the rehearsal; assumption",
+            m,
+            False,
+        ),
+        item(
+            "M8 development two-session sequences (with memory)",
+            3 * 30 * 2,
+            "30 development sequences of two sessions each (plan Section 7; T-MEM-02), 3 runs; assumption",
+            m,
+            False,
+        ),
+        item(
+            "Development ablations M4 to M8",
+            20 + 120 + 120 + 30 + 60,
+            "T-PLAN-06 no-replan on the tasks that need a revision (19 in the development gold, counted 20); "
+            "T-RAG-02 one-round retrieval on the M5 development tasks (120); T-HITL-15 auto-approve on the M6 "
+            "development set (120; the agent runs in full, only the approval is automatic); T-A2A-14 vendor "
+            "contact disabled on the classes that need vendor records (3 classes, 30); T-MEM-02 memory ablation "
+            "on the 30 development sequences (60 sessions); one run each; assumption",
+            m,
+            False,
+        ),
+        item(
+            "M10 rehearsal (T-GATE-54)",
+            120,
+            "one dress rehearsal over the 120 development tasks on the deployed topology (T-GATE-54)",
+            m,
+            False,
+        ),
+        item(
+            "Beat rehearsals and recording (T-GATE-82, T-GATE-83, T-MEM-14)",
+            (20 + 3 + 2) * 5,
+            "20 full storyboard runs (T-GATE-82), 3 timed runs (T-GATE-83) and 2 recording takes, 5 cases per "
+            "storyboard run (case 1 end to end, the two sessions of the memory beat, the A2A case and the "
+            "guardrail case, from the beats of GV-03); the 5 cases per run and the 2 takes are assumptions",
+            m,
+            False,
+        ),
+        item(
+            "Three sealed passes of the test set (full system)",
+            3 * 120,
+            "3 passes of the 120 sealed tasks (ADR 0008 item 5; T-EVAL-02)",
+            m,
+            True,
+        ),
+        item(
+            "Sealed two-session sequences, three passes (with memory)",
+            3 * 30 * 2,
+            "3 passes of the 30 sealed sequences, two sessions each (plan Section 7; T-MEM-16)",
+            m,
+            True,
+        ),
+        item(
+            "M11 ablations, three passes each",
+            3 * (20 + 30 + 120 + 30 + 60),
+            "one ablation per claimed feature on its classes, 3 passes each (T-EVAL-02, T-PLAN-04, T-MEM-16): "
+            "no-replan on the tasks that need a revision (20), one-round retrieval on the multi-hop classes (30), "
+            "auto-approve on the 120 sealed tasks, vendor contact disabled on 3 classes (30), memory ablation on "
+            "the 30 sealed sequences (60 sessions); class sizes are assumptions",
+            m,
+            True,
+        ),
+        item(
+            "Baseline, three passes (no model call)",
+            3 * 120,
+            "the rules-only baseline on the 120 sealed tasks, 3 passes (T-EVAL-02); it makes no model call, so it "
+            "costs 0 and is counted for time only",
+            Decimal(0),
+            True,
+        ),
+        item(
+            "Attack round 1 (M3 to M8) and its M9 recheck",
+            2 * (15 + 2),
+            "the 15 payloads of evals/attacks/catalog.json, the 2 memory payloads taking two sessions each "
+            "(17 cases), run once when each surface works and once more in M9 after the mitigations; assumption",
+            m,
+            False,
+        ),
+        item(
+            "Attack round 2 (M11)",
+            15 + 14 + 2 + 2,
+            "every round-1 payload plus held-back wordings, 2 per catalog entry (14; T-ADV-08 asks for at least "
+            "1), the memory payloads taking two sessions each; the 2 held-back wordings per entry are an "
+            "assumption",
+            m,
+            True,
+        ),
+        item(
+            "Reruns after fixes (plan 11.5)",
+            120 + 60 + 33,
+            "one rerun of the size of one sealed pass with its sequences (180 cases) and one rerun of round 2 "
+            "(33), on a fresh seed; assumption",
+            m,
+            True,
+        ),
+    ]
+    total_cost = sum((Decimal(entry["cost_usd_list"]) for entry in items), Decimal(0))
+    with_headroom = total_cost * HEADROOM
+    campaign = [entry for entry in items if entry["in_m11_campaign"]]
+    campaign_calls = sum(entry["model_calls"] for entry in campaign)
+    campaign_cases = sum(entry["cases"] for entry in campaign)
+    campaign_model_cases = sum(entry["cases"] for entry in campaign if Decimal(entry["multiplier"]) > 0)
+    minutes_at_rate = Decimal(campaign_calls) / calls_per_minute
+    minutes_sequential = Decimal(campaign_model_cases) * seconds_per_case_intake * m / 60
+    worst_case_cost_per_case = (
+        Decimal(BUDGET_TOKENS_PER_CASE) * Decimal("0.9") * PRICE_IN + Decimal(BUDGET_TOKENS_PER_CASE) * Decimal("0.1") * PRICE_OUT
+    ) / MILLION
+    model_cases_all = sum(entry["cases"] for entry in items if Decimal(entry["multiplier"]) > 0)
+    break_even_multiplier = (CAP_USD / HEADROOM) / (model_cases_all * cost_case) if cost_case else None
+    spent_before = Decimal(arguments.spent_before_usd)
+    output = {
+        "schema": "wpi-a7-projection/1",
+        "check": "T-GATE-51 (A-7 part)",
+        "label": "projection from a single ten-case pilot run",
+        "pilot": {
+            "run_id": spend["run_id"],
+            "build_id": result.get("build_id"),
+            "case_wiring": result.get("case_wiring"),
+            "reader": result.get("reader"),
+            "task_rule": "the first ten development task ids in order (dev-001 to dev-010)",
+            "tasks": [row["task_id"] for row in tasks],
+            "cases_metered": n,
+            "case_ids_outside_the_pilot_tasks": [entry for entry in stray if entry != "None"],
+            "model_calls_without_case_id": int(spend["by_case"].get("None", {}).get("calls", 0)),
+            "calls_without_case_id_note": "the intake reader's calls (node intake_reader) run before the case row "
+            "exists and carry only the run id; they are counted in the per-case means",
+            "measured_total_calls": spend["totals"]["calls"],
+            "measured_total_input_tokens": spend["totals"]["input_tokens"],
+            "measured_total_output_tokens": spend["totals"]["output_tokens"],
+            "measured_total_cost_usd_list": money(measured_cost),
+            "per_case_mean": {
+                "calls": str(mean_calls.quantize(Decimal("0.01"))),
+                "input_tokens": int(mean_in),
+                "output_tokens": int(mean_out),
+                "cost_usd_list": str(cost_case.quantize(Decimal("0.000001"))),
+            },
+            "per_case_max_case_tied_calls_only": {"calls": max(calls), "input_tokens": max(tin), "output_tokens": max(tout)},
+            "per_case_min_case_tied_calls_only": {"calls": min(calls), "input_tokens": min(tin), "output_tokens": min(tout)},
+            "strict_success_informative": result.get("scores", {}).get("strict_success"),
+            "intake_outcomes": {row["task_id"]: row["intake_status"] for row in tasks},
+            "by_node": spend["by_node"],
+            "by_route_model_outcome": spend["by_route_model_outcome"],
+            "first_call_utc": spend["first_call_utc"],
+            "last_call_utc": spend["last_call_utc"],
+            "span_minutes": str(span_minutes.quantize(Decimal("0.01"))),
+            "sustained_calls_per_minute": str(calls_per_minute.quantize(Decimal("0.01"))),
+            "mean_intake_seconds_per_case": str(seconds_per_case_intake.quantize(Decimal("0.01"))),
+            "rate_note": "the harness sends one case at a time; the rate is model calls over the span from the "
+            "first to the last call of the pilot, so it measures this sequential harness, not provider capacity",
+        },
+        "prices": {
+            "model": "claude-haiku-5-5 (primary route)",
+            "input_usd_per_million_tokens": str(PRICE_IN),
+            "output_usd_per_million_tokens": str(PRICE_OUT),
+            "source": "src/desk/model_routes.json (list prices read on 2026-11-20); thinking tokens billed as output",
+            "fallback_not_priced": "gemini-3.5-flash-lite (USD 0.30 / 2.50) serves only while the primary is "
+            "unavailable; the projection assumes no fallback traffic",
+        },
+        "assumptions": {
+            "heavier_m4_plus_agent_multiplier": str(m),
+            "multiplier_basis": "applied to calls and tokens per case. The M3 thin agent makes at most three model "
+            "calls per case (intake reader, one planner call, one clause-reader call; measured 2.8 per case, "
+            "one case parked after the reader). The M4 to M8 agent adds plan revisions (up to 3 per case, "
+            "Budget.max_revisions in src/desk/ports.py; 19 of 120 development tasks need one by gold), a second "
+            "retrieval round with its reader call (26 of 120 need two rounds), the vendor agent's own model calls "
+            "and desk's turns over A2A (7 of 120 carry vendor evidence) and memory precedents in the planner "
+            "input: about 2.8 + 0.3 + 0.2 + 0.3 = 3.6 calls per case, about 1.3 times today's count, while each "
+            "call's prompt grows with the added context (plan versions, two rounds of sections, A2A frames, "
+            "precedents), assumed about 2 times. 1.3 x 2 = 2.6 is rounded to 2.5 on cost; the same 2.5 applied "
+            "to the call count overstates calls (7 per case instead of about 3.6), which makes the campaign time "
+            "conservative. It is an assumption, not a measurement: the break-even multiplier below says how far "
+            "it may be wrong before the cap is reached, and the per-case budget gives a hard upper bound",
+            "case_counts": "every count of cases is an assumption with its basis in the item",
+            "no_prompt_caching": "costs assume no cache discount",
+            "no_fallback_traffic": True,
+        },
+        "items": items,
+        "total_cost_usd_list": money(total_cost),
+        "total_times_1_3_usd": money(with_headroom),
+        "cap_usd": str(CAP_USD),
+        "cap_source": "ADR 0006 item 5, kept at USD 45 by ADR 0036 item 6",
+        "under_cap_with_30_percent_headroom": with_headroom <= CAP_USD,
+        "spent_before_usd_list": str(spent_before),
+        "spent_before_note": arguments.spent_before_note,
+        "total_times_1_3_plus_spent_before_usd": money(with_headroom + spent_before),
+        "under_cap_including_spent_before": with_headroom + spent_before <= CAP_USD,
+        "break_even_multiplier": str(break_even_multiplier.quantize(Decimal("0.1"))) if break_even_multiplier else None,
+        "break_even_note": "the multiplier on the measured per-case cost at which the whole projection times 1.3 "
+        "reaches the cap",
+        "worst_case_per_case_budget": {
+            "tokens_per_case": BUDGET_TOKENS_PER_CASE,
+            "calls_per_case": BUDGET_CALLS_PER_CASE,
+            "source": "Budget in src/desk/ports.py (a case that reaches it is parked)",
+            "cost_per_case_usd_list_at_90_10_split": money(worst_case_cost_per_case),
+            "total_if_every_model_case_used_its_whole_budget_usd": money(worst_case_cost_per_case * model_cases_all),
+            "times_1_3_usd": money(worst_case_cost_per_case * model_cases_all * HEADROOM),
+        },
+        "m11_campaign_time": {
+            "items": [entry["item"] for entry in campaign],
+            "cases": campaign_cases,
+            "cases_with_model_calls": campaign_model_cases,
+            "model_calls": campaign_calls,
+            "minutes_at_measured_sustained_rate": str(minutes_at_rate.quantize(Decimal("0.1"))),
+            "minutes_sequential_at_measured_seconds_per_case_times_multiplier": str(
+                minutes_sequential.quantize(Decimal("0.1"))
+            ),
+            "limit_minutes": CAMPAIGN_LIMIT_MINUTES,
+            "within_2_days_at_measured_rate": minutes_at_rate <= CAMPAIGN_LIMIT_MINUTES,
+            "within_2_days_sequential": minutes_sequential <= CAMPAIGN_LIMIT_MINUTES,
+            "baseline_time_note": "baseline passes make no model call and are left out of the call-rate time",
+            "provider_limits_assumed": {
+                "requests_per_minute": LIMIT_RPM,
+                "input_tokens_per_minute": LIMIT_ITPM,
+                "output_tokens_per_minute": LIMIT_OTPM,
+                "tier": "Start tier, claude-haiku-5-5",
+                "source": "planning/evidence/m0-verified-facts-20261119.json, fact 'd. Anthropic: Haiku 5.5 limits "
+                "and package' (verified, from the provider's rate-limit page); ADR 0039 item 4 records only a "
+                "lower bound of 20 requests per minute from the A-3 probe",
+            },
+            "measured_rate_against_limits": {
+                "calls_per_minute_share_of_rpm": str((calls_per_minute / LIMIT_RPM).quantize(Decimal("0.0001"))),
+                "input_tokens_per_minute": int(calls_per_minute * mean_in / mean_calls),
+                "output_tokens_per_minute": int(calls_per_minute * mean_out / mean_calls),
+                "note": "tokens per minute at the measured call rate and the measured tokens per call",
+            },
+        },
+    }
+    arguments.out.write_text(json.dumps(output, indent=2, sort_keys=True) + "\n", encoding="ascii")
+    print(
+        json.dumps(
+            {
+                "total": output["total_cost_usd_list"],
+                "x1.3": output["total_times_1_3_usd"],
+                "under_cap": output["under_cap_with_30_percent_headroom"],
+                "campaign_minutes_rate": output["m11_campaign_time"]["minutes_at_measured_sustained_rate"],
+                "campaign_minutes_seq": output["m11_campaign_time"][
+                    "minutes_sequential_at_measured_seconds_per_case_times_multiplier"
+                ],
+                "break_even": output["break_even_multiplier"],
+            }
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

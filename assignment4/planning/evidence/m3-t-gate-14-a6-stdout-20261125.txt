@@ -1,0 +1,11 @@
+A-6: 37 of 40 in the final list of 5 after two rounds (variant H3, vendor_and_date); passed: True
+  V0: round 1 6, round 2 31, either 37, fused 33, final 33
+  V1: round 1 6, round 2 35, either 36, fused 34, final 35
+  V2: round 1 6, round 2 35, either 36, fused 34, final 35
+  V3: round 1 6, round 2 31, either 37, fused 33, final 33
+  L1: round 1 11, round 2 37, either 37, fused 37, final 37
+  H1: round 1 10, round 2 36, either 37, fused 36, final 36
+  H2: round 1 10, round 2 36, either 37, fused 36, final 36
+  V4: round 1 6, round 2 35, either 35, fused 34, final 35
+  H3: round 1 10, round 2 37, either 37, fused 36, final 37
+exit status: 0
