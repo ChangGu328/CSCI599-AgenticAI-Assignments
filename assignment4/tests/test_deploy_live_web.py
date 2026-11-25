@@ -1,9 +1,10 @@
-"""Tests of the live checks that call the deployed services (deploy/cloud/live_web.py, live_edges.py and
-live_cases.py), offline.
+"""Tests of the live checks that call the deployed services (deploy/cloud/live_web.py, live_edges.py,
+live_cases.py and live_kill.py), offline.
 
 Standard library only. The services are a fake transport that imitates desk's and gate's sign-in, pages,
 intake, payment run, health and internal edges in memory; gcloud is a scripted fake runner whose identity
-tokens are synthetic strings shaped like tokens; the clock and the sleep are fakes. All of them are test
+tokens are synthetic strings shaped like tokens; desk's revisions and traffic are a fake Cloud Run state
+behind that runner; the clock and the sleep are fakes. All of them are test
 doubles, never evidence of a live run: the evidence of these checks is the result file that each
 subcommand writes against the deployed services (ADR 0040, item 5). A sentinel password and the synthetic
 tokens show that no secret reaches a result.
@@ -18,6 +19,7 @@ import json
 import secrets
 import sys
 import tempfile
+import threading
 import unittest
 import uuid
 from collections.abc import Callable, Mapping, Sequence
@@ -29,7 +31,7 @@ from urllib.parse import parse_qsl, urlsplit
 ASSIGNMENT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ASSIGNMENT_ROOT))
 
-from deploy.cloud import live, live_cases, live_edges, live_web, names  # noqa: E402
+from deploy.cloud import live, live_cases, live_edges, live_kill, live_web, names  # noqa: E402
 from deploy.cloud.live_record import Live, leaks, write_result  # noqa: E402
 from deploy.cloud.runner import Outcome  # noqa: E402
 
@@ -89,6 +91,7 @@ class FakeServices:
         zombie: bool = False,
         processing_seconds: float = 2.0,
         users: Mapping[str, Mapping[str, str]] | None = None,
+        behaviors: Sequence[str] = (),
     ) -> None:
         self.clock = clock or FakeClock()
         self.tick_resumes = tick_resumes
@@ -102,6 +105,23 @@ class FakeServices:
         self.requests: dict[str, str] = {}  # pending payment-run request -> case
         self.kills: list[datetime] = []
         self.sent: list[tuple[str, str, Mapping[str, str], bytes | None]] = []
+        # Replace mode: tag URL -> the revision behind it, what each tagged upload does, deletions.
+        self.tag_hosts: dict[str, str] = {}
+        self.behaviors = list(behaviors)
+        self.deleted: dict[str, threading.Event] = {}
+        self.intake_received = threading.Event()
+        self.fail_tag_sign_in = False
+
+    def deletion(self, revision: str) -> threading.Event:
+        return self.deleted.setdefault(revision, threading.Event())
+
+    def revision_deleted(self, revision: str) -> None:
+        """Called by the fake Cloud Run: the instance ends; a drained request still ends its case later."""
+        self.kills.append(self.clock.now())
+        for case in self.cases.values():
+            if case.get("revision") == revision and case.get("drain") and case["status"] == "open":
+                case["close_at"] = self.clock.now() + timedelta(seconds=10)
+        self.deletion(revision).set()
 
     # Helpers.
     def _session(self, headers: Mapping[str, str], name: str) -> tuple[str, dict[str, Any]] | None:
@@ -129,6 +149,9 @@ class FakeServices:
         )
 
     def _resume_open_cases(self) -> None:
+        for case in self.cases.values():
+            if case.get("close_at") is not None and self.clock.now() >= case["close_at"] and case["status"] == "open":
+                case["status"] = "waiting_approval"
         if not self.kills:
             return
         tick = live_cases.next_tick_after(self.kills[-1])
@@ -151,7 +174,11 @@ class FakeServices:
             url_of("counterparty"): names.COUNTERPARTY,
             COMPOSE["desk"]: names.DESK,
             COMPOSE["gate"]: names.GATE,
+            **dict.fromkeys(self.tag_hosts, names.DESK),
         }[base]
+        revision = self.tag_hosts.get(base)
+        if revision is not None and self.fail_tag_sign_in and path == "/login":
+            raise RuntimeError("the tag URL failed")
         cookie = "desk_session" if service == names.DESK else "gate_session"
         if path == names.HEALTH_PATH:
             if service == names.COUNTERPARTY and not headers.get("Authorization", "").startswith("Bearer eyJ"):
@@ -178,9 +205,8 @@ class FakeServices:
             form = dict(parse_qsl((body or b"").decode()))
             if found is None or form.get("form_token") != found[1]["form_token"]:
                 return self._answer(403, "the form expired")
-            if self.users.get(base, {}).get(form.get("username", "")) != form.get("password") or not form.get(
-                "password"
-            ):
+            users = self.users.get(url_of("desk") if revision is not None else base, {})
+            if users.get(form.get("username", "")) != form.get("password") or not form.get("password"):
                 return self._answer(401, "unknown user or wrong password")
             key, _ = self._new_session(form["username"])
             self.sessions.pop(found[0], None)
@@ -201,6 +227,8 @@ class FakeServices:
             if f'name="form_token"\r\n\r\n{FORM_TOKEN}\r\n'.encode() not in (body or b""):
                 return self._answer(403, {"error": "refused", "reason": "form token"})
             case = str(uuid.uuid4())
+            if revision is not None:
+                return self._tagged_intake(case, revision)
             if timeout < self.processing_seconds:
                 self.cases[case] = {"status": "finalized" if self.zombie else "open"}
                 self.kills.append(self.clock.now())
@@ -230,6 +258,19 @@ class FakeServices:
             return self._answer(303, "")
         return self._answer(404, "not found")
 
+    def _tagged_intake(self, case: str, revision: str) -> live_web.Response:
+        """An upload to the old revision behind its tag URL, which the kill deletes."""
+        behavior = self.behaviors.pop(0) if self.behaviors else "orphan"
+        if behavior == "finish":
+            self.cases[case] = {"status": "waiting_approval", "revision": revision}
+            self.intake_received.set()
+            return self._answer(201, {"case_id": case, "status": "waiting_approval"})
+        if behavior in ("orphan", "drain"):
+            self.cases[case] = {"status": "open", "revision": revision, "drain": behavior == "drain"}
+        self.intake_received.set()
+        self.deletion(revision).wait(5.0)
+        raise ConnectionResetError("the instance ended")
+
     def _internal(self, service: str, path: str, base: str, headers: Mapping[str, str]) -> live_web.Response:
         scheme, _, token = headers.get("Authorization", "").partition(" ")
         if scheme != "Bearer" or not token:
@@ -249,11 +290,102 @@ class FakeServices:
         return self._answer(200, {"service": service, "items": []})
 
 
-def gcloud_answer(*, impersonation: bool = True) -> Callable[[Sequence[str]], Outcome]:
-    """The scripted gcloud: project number, URLs, listings, identity tokens and logs."""
+class FakeCloudRun:
+    """A test double for desk's revisions and traffic on Cloud Run, answering the commands of live_kill."""
+
+    def __init__(
+        self,
+        services: FakeServices,
+        *,
+        marker: str | None = None,
+        fail: str | None = None,
+        switch_moves: bool = True,
+    ) -> None:
+        self.services = services
+        self.revisions = ["csci599-a4-desk-00001-aaa"]
+        self.created = 1
+        self.traffic: list[dict[str, Any]] = [
+            {"revisionName": self.revisions[0], "percent": 100, "latestRevision": True}
+        ]
+        self.marker = marker
+        self.markers: list[str | None] = [marker]
+        self.fail = fail
+        self.switch_moves = switch_moves
+
+    def _serving(self) -> str:
+        return next(str(entry["revisionName"]) for entry in self.traffic if entry["percent"] == 100)
+
+    def _new(self, marker: str | None) -> str:
+        self.created += 1
+        name = f"csci599-a4-desk-{self.created:05d}-r{self.created}"
+        self.revisions.append(name)
+        self.marker = marker
+        self.markers.append(marker)
+        return name
+
+    def _flag(self, argv: Sequence[str], prefix: str) -> str:
+        return next(item.removeprefix(prefix) for item in argv if item.startswith(prefix))
+
+    def answer(self, argv: Sequence[str]) -> Outcome | None:
+        joined = " ".join(argv)
+        if self.fail and self.fail in joined:
+            return Outcome(1, "", "ERROR: (gcloud.run) refused by the fake")
+        command = tuple(argv[:4])
+        if command == ("gcloud", "run", "services", "describe") and "status.traffic" in joined:
+            status = {
+                "traffic": [dict(entry) for entry in self.traffic],
+                "latestCreatedRevisionName": self.revisions[-1],
+                "latestReadyRevisionName": self.revisions[-1],
+            }
+            return Outcome(0, json.dumps({"status": status}), "")
+        if command == ("gcloud", "run", "services", "update") and "--no-traffic" in argv:
+            serving = self._serving()
+            self._new(self._flag(argv, f"--update-env-vars={live_kill.MARKER}="))
+            self.traffic = [{"revisionName": serving, "percent": 100}]
+            return Outcome(0, "", "")
+        if command == ("gcloud", "run", "services", "update") and f"--remove-env-vars={live_kill.MARKER}" in argv:
+            latest = any(entry.get("latestRevision") for entry in self.traffic)
+            name = self._new(None)
+            if latest:
+                self.traffic = [{"revisionName": name, "percent": 100, "latestRevision": True}]
+            return Outcome(0, "", "")
+        if command == ("gcloud", "run", "services", "update-traffic") and "--to-latest" in argv:
+            self.traffic = [{"revisionName": self.revisions[-1], "percent": 100, "latestRevision": True}]
+            return Outcome(0, "", "")
+        if command == ("gcloud", "run", "services", "update-traffic"):
+            new = self._flag(argv, "--to-revisions=").removesuffix("=100")
+            tag, _, old = self._flag(argv, "--set-tags=").partition("=")
+            if self.switch_moves:
+                url = f"https://{tag}---csci599-a4-desk-x7y8z9-uc.a.run.app"
+                self.traffic = [
+                    {"revisionName": new, "percent": 100},
+                    {"revisionName": old, "percent": 0, "tag": tag, "url": url},
+                ]
+                self.services.tag_hosts[url] = old
+            return Outcome(0, "", "")
+        if command == ("gcloud", "run", "revisions", "delete"):
+            revision = argv[4]
+            if any(entry["revisionName"] == revision and entry["percent"] > 0 for entry in self.traffic):
+                return Outcome(1, "", "ERROR: (gcloud.run.revisions.delete) the revision serves traffic")
+            self.services.intake_received.wait(5.0)
+            self.services.intake_received.clear()
+            self.revisions.remove(revision)
+            self.traffic = [entry for entry in self.traffic if entry["revisionName"] != revision]
+            self.services.revision_deleted(revision)
+            return Outcome(0, "", "")
+        return None
+
+
+def gcloud_answer(
+    *, impersonation: bool = True, cloud: FakeCloudRun | None = None
+) -> Callable[[Sequence[str]], Outcome]:
+    """The scripted gcloud: project number, URLs, listings, identity tokens and logs (and desk's revisions)."""
 
     def answer(argv: Sequence[str]) -> Outcome:
         joined = " ".join(argv)
+        hit = cloud.answer(argv) if cloud is not None else None
+        if hit is not None:
+            return hit
         if "projectNumber" in joined:
             return Outcome(0, NUMBER, "")
         if "print-identity-token" in joined:
@@ -597,6 +729,7 @@ class A9Tests(unittest.TestCase):
     """
 
     def run_a9(self, services: FakeServices, clock: FakeClock, **options: Any) -> dict[str, Any]:
+        options.setdefault("kill_mode", "disconnect")
         with tempfile.TemporaryDirectory() as directory:
             tasks = live_cases.default_a9_tasks(6)
             reference = Path(directory) / "reference.json"
@@ -627,7 +760,7 @@ class A9Tests(unittest.TestCase):
         resumed = criteria["killed_cases_resumed"]
         self.assertTrue(resumed["passed"], resumed)
         self.assertEqual(resumed["measured"]["orphaned"], 2)
-        self.assertTrue(all(row["left_open_after_first_tick"] for row in resumed["measured"]["attempts"]))
+        self.assertTrue(all(row["orphan"] for row in resumed["measured"]["attempts"]))
         self.assertEqual(len(resumed["measured"]["tick"]["scheduler_ticks"]), 10)
 
     def test_a_tick_that_resumes_nothing_fails_the_second_criterion(self) -> None:
@@ -643,7 +776,7 @@ class A9Tests(unittest.TestCase):
         resumed = by_id(record)["killed_cases_resumed"]
         self.assertIsNone(resumed["passed"])
         self.assertTrue(
-            all(row["kind"].startswith("segment finished anyway") for row in resumed["measured"]["attempts"])
+            all(row["kind"].startswith("finished before the kill") for row in resumed["measured"]["attempts"])
         )
 
     def test_the_next_tick_is_the_next_five_minute_boundary(self) -> None:
@@ -660,6 +793,229 @@ class A9Tests(unittest.TestCase):
         self.assertFalse(set(tasks) & set(live_cases.E2E_TASKS))
         with self.assertRaises(ValueError):
             live_cases.run_a9(Live(PROJECT, FakeRunner(gcloud_answer())), FakeServices(), clerk=CLERK, tasks=tasks[:5])
+
+
+class ReplaceKillTests(unittest.TestCase):
+    """Gate A-9 with kills by instance replacement: new revision, traffic switch, tag, deletion, restore.
+
+    Checks: T-DEP-03
+    """
+
+    def run_replace(
+        self, services: FakeServices, cloud: FakeCloudRun, clock: FakeClock, **options: Any
+    ) -> tuple[dict[str, Any], FakeRunner]:
+        runner = FakeRunner(gcloud_answer(cloud=cloud))
+        with tempfile.TemporaryDirectory() as directory:
+            tasks = live_cases.default_a9_tasks(6)
+            reference = Path(directory) / "reference.json"
+            reference.write_text(
+                json.dumps({"tasks": [{"task_id": task, "intake_status": "waiting_approval"} for task in tasks]}),
+                encoding="ascii",
+            )
+            record = live_cases.run_a9(
+                Live(PROJECT, runner),
+                services,
+                clerk=CLERK,
+                tasks=tasks,
+                segments=3,
+                kills=2,
+                max_kill_attempts=3,
+                reference=reference,
+                sleep=clock.sleep,
+                clock=clock.now,
+                **options,
+            )
+        return record, runner
+
+    def revision_commands(self, runner: FakeRunner) -> list[tuple[str, ...]]:
+        kinds = (("services", "update"), ("services", "update-traffic"), ("revisions", "delete"))
+        return [command for command in runner.calls if command[:2] == ("gcloud", "run") and command[2:4] in kinds]
+
+    def test_kills_that_orphan_are_resumed_by_the_tick_and_one_that_finished_does_not_count(self) -> None:
+        clock = FakeClock()
+        services = FakeServices(clock, behaviors=["finish", "orphan", "orphan"])
+        cloud = FakeCloudRun(services, marker="probe-2")
+        record, runner = self.run_replace(services, cloud, clock)
+        resumed = by_id(record)["killed_cases_resumed"]
+        self.assertTrue(resumed["passed"], resumed)
+        attempts = resumed["measured"]["attempts"]
+        self.assertEqual(len(attempts), 3)
+        self.assertTrue(attempts[0]["kind"].startswith("finished before the kill"))
+        self.assertFalse(attempts[0].get("orphan", False))
+        self.assertEqual([row["kind"] for row in attempts[1:]], [live_cases.OPEN_AFTER_KILL] * 2)
+        self.assertTrue(all(row["orphan"] and row["end_status"] == "waiting_approval" for row in attempts[1:]))
+        self.assertEqual(attempts[1]["outcome"], {"answered": False, "error": "ConnectionResetError"})
+        self.assertEqual(resumed["measured"]["finished_before_the_kill"], 1)
+        # Every revision is recorded: 3 created and deleted by the kills, 1 created by the cleanup.
+        actions = [(row["action"], row["attempt"]) for row in record["revisions"]]
+        self.assertEqual(actions.count(("created", None)), 1)
+        self.assertEqual(sum(1 for action, _ in actions if action == "deleted"), 3)
+        self.assertEqual(
+            record["restore"],
+            {"latest_routing_restored": True, "marker_removed": True, "serving_after": cloud.revisions[-1]},
+        )
+        self.assertIsNone(cloud.marker)
+        self.assertEqual(cloud.revisions, ["csci599-a4-desk-00004-r4", "csci599-a4-desk-00005-r5"])
+        text = written(record, Live(PROJECT, runner, number=NUMBER, urls={"desk": url_of("desk")}))
+        self.assertEqual(leaks(text, PROJECT, NUMBER), [])
+        self.assertNotIn(CLERK[1], text)
+
+    def test_the_commands_run_in_order_and_the_restore_comes_last(self) -> None:
+        clock = FakeClock()
+        services = FakeServices(clock, behaviors=["orphan", "orphan"])
+        record, runner = self.run_replace(services, FakeCloudRun(services), clock)
+        commands = self.revision_commands(runner)
+        run_id = record["run_id"]
+        tag = live_kill.tag_name(run_id, 1)
+        first, second = "csci599-a4-desk-00001-aaa", "csci599-a4-desk-00002-r2"
+        where = (f"--region={names.REGION}", f"--project={PROJECT}")
+        self.assertEqual(
+            commands[:3],
+            [
+                (
+                    "gcloud",
+                    "run",
+                    "services",
+                    "update",
+                    names.DESK,
+                    "--no-traffic",
+                    f"--update-env-vars=A4_A9_KILL={run_id}-1",
+                    *where,
+                ),
+                (
+                    "gcloud",
+                    "run",
+                    "services",
+                    "update-traffic",
+                    names.DESK,
+                    f"--to-revisions={second}=100",
+                    f"--set-tags={tag}={first}",
+                    *where,
+                ),
+                ("gcloud", "run", "revisions", "delete", first, *where, "--quiet"),
+            ],
+        )
+        self.assertEqual(
+            commands[-2:],
+            [
+                ("gcloud", "run", "services", "update-traffic", names.DESK, "--to-latest", *where),
+                ("gcloud", "run", "services", "update", names.DESK, "--remove-env-vars=A4_A9_KILL", *where),
+            ],
+        )
+        steps = [step["step"] for step in record["revision_steps"]]
+        self.assertEqual(
+            steps[:3],
+            [
+                "create a revision without traffic",
+                "move the traffic and tag the old revision",
+                "delete the old revision",
+            ],
+        )
+        # Each traffic read comes before the step that depends on it.
+        describes = [index for index, command in enumerate(runner.calls) if "status.traffic" in " ".join(command)]
+        deletes = [index for index, command in enumerate(runner.calls) if command[2:4] == ("revisions", "delete")]
+        self.assertTrue(all(any(d < delete for d in describes) for delete in deletes))
+        self.assertTrue(live_kill.tag_name(run_id, 1).startswith("a9kill-"))
+
+    def test_a_drained_request_and_a_kill_before_the_case_opened_are_not_orphans(self) -> None:
+        clock = FakeClock()
+        services = FakeServices(clock, behaviors=["drain", "early", "orphan"])
+        record, _ = self.run_replace(services, FakeCloudRun(services), clock)
+        attempts = by_id(record)["killed_cases_resumed"]["measured"]["attempts"]
+        self.assertEqual(attempts[0]["kind"], live_cases.OPEN_AFTER_KILL)
+        self.assertFalse(attempts[0]["orphan"])  # it left open 20 seconds after the kill, before any tick
+        self.assertEqual(attempts[1]["kind"], "killed before a case opened")
+        self.assertTrue(attempts[2]["orphan"])
+        criterion = by_id(record)["killed_cases_resumed"]
+        self.assertFalse(criterion["passed"])  # 1 orphan of the 2 required
+        self.assertEqual(criterion["measured"]["orphaned"], 1)
+
+    def test_the_restore_runs_in_a_finally_when_the_run_stops_with_an_exception(self) -> None:
+        clock = FakeClock()
+        services = FakeServices(clock, behaviors=["orphan"])
+        services.fail_tag_sign_in = True
+        cloud = FakeCloudRun(services, marker="probe-2")
+        runner = FakeRunner(gcloud_answer(cloud=cloud))
+        with self.assertRaises(RuntimeError):
+            live_cases.run_a9(
+                Live(PROJECT, runner),
+                services,
+                clerk=CLERK,
+                tasks=live_cases.default_a9_tasks(6),
+                segments=3,
+                kills=2,
+                max_kill_attempts=3,
+                sleep=clock.sleep,
+                clock=clock.now,
+            )
+        commands = self.revision_commands(runner)
+        self.assertIn("--to-latest", commands[-2])
+        self.assertIn("--remove-env-vars=A4_A9_KILL", commands[-1])
+        self.assertIsNone(cloud.marker)
+        self.assertTrue(any(entry.get("latestRevision") for entry in cloud.traffic))
+
+    def test_the_cleanup_works_when_the_marker_is_absent(self) -> None:
+        clock = FakeClock()
+        services = FakeServices(clock)
+        cloud = FakeCloudRun(services, marker=None, fail="--no-traffic")
+        record, runner = self.run_replace(services, cloud, clock)
+        attempts = by_id(record)["killed_cases_resumed"]["measured"]["attempts"]
+        self.assertEqual(attempts, [attempts[0]])
+        self.assertTrue(attempts[0]["kind"].startswith("not run: the new revision could not be created"))
+        self.assertFalse(any(command[2:4] == ("revisions", "delete") for command in runner.calls))
+        self.assertEqual(record["restore"]["marker_removed"], True)
+        self.assertEqual(record["restore"]["latest_routing_restored"], True)
+        self.assertIsNone(by_id(record)["killed_cases_resumed"]["passed"])
+
+    def test_no_revision_is_deleted_unless_the_switch_left_it_without_traffic(self) -> None:
+        clock = FakeClock()
+        services = FakeServices(clock)
+        record, runner = self.run_replace(services, FakeCloudRun(services, switch_moves=False), clock)
+        attempts = by_id(record)["killed_cases_resumed"]["measured"]["attempts"]
+        self.assertIn("does not serve 0 percent", attempts[0]["kind"])
+        self.assertFalse(any(command[2:4] == ("revisions", "delete") for command in runner.calls))
+
+    def test_the_kill_moves_later_after_an_early_kill_and_earlier_after_a_late_one(self) -> None:
+        self.assertEqual(live_cases.next_limit(4.0, "killed before a case opened", 1.0, 6.0), 5.0)
+        self.assertEqual(live_cases.next_limit(5.5, "killed before a case opened", 1.0, 6.0), 6.0)
+        self.assertEqual(live_cases.next_limit(4.0, "finished before the kill (waiting_approval)", 1.0, 6.0), 3.0)
+        self.assertEqual(live_cases.next_limit(1.0, "finished before the kill (parked)", 1.0, 6.0), 1.0)
+        self.assertEqual(live_cases.next_limit(4.0, live_cases.OPEN_AFTER_KILL, 1.0, 6.0), 4.0)
+
+    def test_a_case_that_left_open_before_the_logged_tick_is_not_resumed_by_it(self) -> None:
+        row = {
+            "kind": live_cases.OPEN_AFTER_KILL,
+            "case_id": "c-1",
+            "task_id": "dev-001",
+            "killed_at_utc": "2026-11-26T10:02:00.000000Z",
+            "first_tick_utc": "2026-11-26T10:05:00.000000Z",
+            "left_open_at_utc": "2026-11-26T10:05:05.000000Z",
+        }
+        late_tick = datetime(2026, 11, 26, 10, 5, 20, tzinfo=UTC)
+        orphans, resumed = live_cases.judge_orphans(
+            [dict(row)], {"c-1": "waiting_approval"}, {"dev-001": "waiting_approval"}, [late_tick]
+        )
+        self.assertEqual((orphans, resumed), ([], []))
+        orphans, resumed = live_cases.judge_orphans(
+            [dict(row)],
+            {"c-1": "waiting_approval"},
+            {"dev-001": "waiting_approval"},
+            [datetime(2026, 11, 26, 10, 5, 1, tzinfo=UTC)],
+        )
+        self.assertEqual(len(resumed), 1)
+        orphans, resumed = live_cases.judge_orphans(
+            [dict(row)],
+            {"c-1": "parked"},
+            {"dev-001": "waiting_approval"},
+            [datetime(2026, 11, 26, 10, 5, 1, tzinfo=UTC)],
+        )
+        self.assertEqual((len(orphans), len(resumed)), (1, 0))
+
+    def test_a_tag_name_is_valid_traffic_tag_syntax(self) -> None:
+        for attempt in (1, 10):
+            tag = live_kill.tag_name("live-a9-0123456789ab", attempt)
+            self.assertRegex(tag, r"^[a-z][a-z0-9-]{0,45}$")
+        self.assertEqual(live_kill.tag_name("live-a9-0123456789ab", 3), "a9kill-6789ab-3")
 
 
 class OwnerCommandTests(unittest.TestCase):
@@ -713,6 +1069,26 @@ class OwnerCommandTests(unittest.TestCase):
         logins = [body for method, url, _, body in services.sent if url.endswith("/login") and method == "POST"]
         self.assertTrue(logins)
         self.assertTrue(all(b"username=&" not in (body or b"") for body in logins))
+
+    def test_the_a9_prompt_names_the_revision_changes_and_a_no_changes_nothing(self) -> None:
+        services = FakeServices()
+        cloud = FakeCloudRun(services)
+        runner = FakeRunner(gcloud_answer(cloud=cloud))
+        output = io.StringIO()
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(output):
+            status = live.main(
+                ["a9", "--project", PROJECT, "--out", str(Path(directory) / "a9.json"), "--clerk-user", CLERK[0]],
+                runner=runner,
+                transport=services,
+                password_prompt=lambda prompt: self.fail("no password may be asked before the yes"),
+                ask=lambda prompt: "n",
+            )
+        self.assertEqual(status, 1)
+        text = output.getvalue()
+        for phrase in ("creates up to 10 desk revisions", "deletes up to 10", "restores latest routing", "A4_A9_KILL"):
+            self.assertIn(phrase, text)
+        self.assertEqual(runner.calls, [])
+        self.assertEqual(services.sent, [])
 
     def test_edges_takes_the_passwords_from_the_prompt_and_writes_a_redacted_result(self) -> None:
         services = FakeServices()

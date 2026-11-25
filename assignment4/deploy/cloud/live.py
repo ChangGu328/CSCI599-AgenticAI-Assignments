@@ -78,18 +78,36 @@ a yes before it sends anything:
                 --execution EXECUTION --out FILE
 
     uv run --no-sync python -m deploy.cloud.live a9 --project PROJECT --out FILE [--clerk-user CLERK] \\
-            [--segments 20] [--kills 5] [--max-kill-attempts 10] [--kill-after SECONDS] [--tick wait|call]
-        T-DEP-03. Prompts: the clerk's password. 20 timed uploads, then up to 10 uploads abandoned by
-        the client mid-segment until 5 cases are orphaned, then the wait for the next scheduler tick
-        (up to about 7 minutes). With the agent wiring up to about 90 model calls, about USD 0.20 at
-        list price; 10 to 20
-        minutes. Uses development tasks other than the e2e invoices (--tasks to choose), never the
-        same task twice on the deployed database. --tick call needs a token of csci599-a4-sched as
-        above. Desk's tick resumes orphaned cases since the M3 redeploy (ADR 0057, item 6).
+            [--kill-mode replace|disconnect] [--segments 20] [--kills 5] [--max-kill-attempts 10] \\
+            [--kill-after SECONDS] [--tick wait|call]
+        T-DEP-03. Prompts: the clerk's password and a yes. 20 timed uploads; then kill attempts until 5
+        cases are left open mid-segment, up to 10; then the wait for the next scheduler tick (up to
+        about 7 minutes) and the poll until each orphaned case leaves open. With the agent wiring up
+        to about 90 model calls, about USD 0.20 at list price; 20 to 30 minutes. Uses development
+        tasks other than the e2e invoices (--tasks to choose), never the same task twice on the
+        deployed database. --tick call needs a token of csci599-a4-sched as above.
+        The default kill mode, replace (the owner's choice of 2026-11-25), changes desk itself: each
+        attempt creates a new desk revision (marked A4_A9_KILL=<run id>-<n>), moves desk's traffic to
+        it, tags the old revision, uploads there through its tag URL and deletes the old revision
+        about 4 seconds later, which ends the instance and the segment it runs. In order, per attempt:
+            gcloud run services describe csci599-a4-desk --format=json(status.traffic,...)
+            gcloud run services update csci599-a4-desk --no-traffic --update-env-vars=A4_A9_KILL=RUN-N
+            gcloud run services describe ...           (the new revision's name)
+            gcloud run services update-traffic csci599-a4-desk --to-revisions=NEW=100 --set-tags=TAG=OLD
+            gcloud run services describe ...           (OLD serves 0 percent behind its tag URL, NEW 100)
+            (sign-in and the upload at the tag URL; then, after --kill-after seconds)
+            gcloud run revisions delete OLD --quiet
+        and at the end, also when the run stops early:
+            gcloud run services update-traffic csci599-a4-desk --to-latest
+            gcloud run services update csci599-a4-desk --remove-env-vars=A4_A9_KILL   (one more revision)
+        (all with --region=us-central1 --project=PROJECT). Up to 11 desk revisions are created and up
+        to 10 deleted; the result lists each with its time. The next deploy sets desk's environment in
+        full again. --kill-mode disconnect keeps the first design (the client gives up at the limit),
+        which on Cloud Run orphans nothing: the server finishes the segment.
 
 Results of edges, e2e and a9 leave rows on the deployed database (cases, trace events, one payment for
-e2e). Nothing here changes a cloud resource; only grants --plan names commands that do, for the
-coordinator.
+e2e). Only a9 in its replace mode changes a cloud resource (desk's revisions and traffic, restored at
+its end); grants --plan names commands that do, for the coordinator.
 """
 
 from __future__ import annotations
@@ -166,7 +184,13 @@ def build_parser() -> argparse.ArgumentParser:
     a9.add_argument("--segments", type=int, default=20)
     a9.add_argument("--kills", type=int, default=5)
     a9.add_argument("--max-kill-attempts", type=int, default=10)
-    a9.add_argument("--kill-after", type=float, help="the client's time limit for a killed upload, in seconds")
+    a9.add_argument("--kill-after", type=float, help="seconds from the upload's start to the kill")
+    a9.add_argument(
+        "--kill-mode",
+        choices=live_cases.KILL_MODES,
+        default="replace",
+        help="replace: delete the revision that serves the upload (default); disconnect: the client gives up",
+    )
     a9.add_argument("--tick", choices=("wait", "call"), default="wait")
     a9.add_argument("--reference", type=Path, default=live_cases.DEFAULT_REFERENCE)
     a9.add_argument("--yes", action="store_true")
@@ -282,6 +306,13 @@ def main(
             f"a9 uploads up to {calls} development invoices (about {3 * calls} model calls, about USD "
             f"{round(calls * live_cases.COST_PER_CASE_USD, 3)}) and waits for a scheduler tick."
         )
+        if args.kill_mode == "replace":
+            text += (
+                f" It also changes desk: it creates up to {args.max_kill_attempts} desk revisions and deletes up to "
+                f"{args.max_kill_attempts} (one of each per kill attempt), moves desk's traffic during the kills, and "
+                "at its end, also when it stops early, restores latest routing and removes the marker variable "
+                "A4_A9_KILL with one more revision."
+            )
         if not confirm(text, ask, args.yes):
             return 1
         record = live_cases.run_a9(
@@ -293,6 +324,7 @@ def main(
             kills=args.kills,
             max_kill_attempts=args.max_kill_attempts,
             kill_after=args.kill_after,
+            kill_mode=args.kill_mode,
             reference=args.reference,
             tick=args.tick,
         )

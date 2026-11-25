@@ -18,26 +18,36 @@ the image digest prefix; each is compared with what the serving revision runs.
 
 a9. 20 timed segments: 20 tasks uploaded one by one, each intake request timed from the client;
 each must end (201) under desk's request timeout, which is read from the service and recorded. Then
-5 kills: the next task is uploaded with a client time limit of --kill-after seconds (default half the
-median of the timed segments, at least one second); at the limit the client closes the connection
-(KilledError). desk's queue, read before and after, shows which case the killed request opened: no
-new case means the kill came before the case opened (during the read), a new case already
-waiting_approval, parked or finalized means the segment finished anyway, and a new case still open
-is a case orphaned mid-segment, which counts. Up to --max-kill-attempts uploads are tried for 5
-orphaned cases. Then the tick: --tick wait waits for Cloud Scheduler's next tick (every 5 minutes)
-and polls the queue until each orphaned case leaves open or two ticks have passed; --tick call calls
-desk's tick once with an identity token of the scheduler account (impersonation) and keeps its
-answer. The scheduler's tick requests in
-desk's request log (time and status) are read for the window. Each orphaned case must reach the
-end status that an unkilled run of the same task reached, from --reference (a harness result; the
-default is the Compose baseline run, which used the layout reader where the deployed desk uses the
-model reader: a difference in the read shows as a different end state). A case that left open
-before the first tick after its kill was finished by its own abandoned segment, not by the tick,
-and does not count.
+the kills, by one of two modes:
 
-Known gap (application, not this script): desk's tick (src/desk/app.py) runs the boundary probe
-only and picks up no orphaned case, so the second criterion of A-9 is expected to fail until the tick
-resumes cases left open by a killed request.
+- replace (the default; the owner's choice of 2026-11-25): each attempt creates a new desk revision,
+  moves the traffic to it and keeps the old revision behind a tag URL (deploy/cloud/live_kill.py);
+  the clerk signs in at that tag URL with the password already typed, the upload starts there in a
+  background thread with a long client time limit, and after --kill-after seconds (default 4, at
+  most half the median timed segment, at least 1) the old revision is deleted, which ends its
+  instance and the segment it runs. Without --kill-after the next attempt's limit moves 1 second
+  later after a kill that came before the case opened and 1 second earlier after one that came
+  after the segment ended, within those bounds. Latest routing and the marker variable are restored
+  in a finally, also when the run stops early.
+- disconnect: the upload goes to desk's URL with a client time limit of --kill-after seconds
+  (default half the median timed segment, at least 1), at which the client closes the connection.
+  On Cloud Run the server finishes the segment anyway, which the owner's first run showed.
+
+desk's queue, read right after each kill, shows what it left: no new case (the kill came before the
+case opened), a case already in an end state (finished before the kill) or a case still open. A
+case still open counts as orphaned only if it does not leave open before the first scheduler tick
+after its kill: it is read again 20 seconds after the kill (longer than what is left of a
+segment), and a case that left open by then ended by its own segment (a drained request) and does
+not count. Attempts go on, up to --max-kill-attempts, until 5 cases are open. Then the tick: --tick
+wait waits for Cloud Scheduler's next tick after the last kill (every 5 minutes; polled every 5
+seconds within a minute of it, every 15 otherwise); --tick call calls desk's tick once with an
+identity token of the scheduler account (impersonation) and keeps its answer. The scheduler's tick
+requests in desk's request log (time and status) are read for the window, and a logged tick takes
+the place of the computed five-minute boundary. The criterion passes when at least 5 cases were
+orphaned and each orphan left open only at or after the first tick after its kill and reached the
+end status of the same task in an unkilled run, from --reference (a harness result; the default is
+the Compose baseline run, which used the layout reader where the deployed desk uses the model
+reader: a difference in the read shows as a different end state).
 """
 
 from __future__ import annotations
@@ -47,6 +57,8 @@ import statistics
 import time
 import uuid
 from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -55,7 +67,8 @@ from . import names
 from .commands import SERVICE_SPECS
 from .live_grants import read_execution, rows_execution
 from .live_inventory import images_listing, services_listing
-from .live_record import Criterion, Live, dig, digest_of, items, result
+from .live_kill import Replacer
+from .live_record import Criterion, Live, dig, digest_of, iso, items, parse_time, result
 from .live_web import (
     Browser,
     KilledError,
@@ -121,10 +134,20 @@ def invoice_bytes(task: Mapping[str, Any]) -> bytes:
     return (ASSIGNMENT_DIR / str(dig(task, "invoice_file", "path"))).read_bytes()
 
 
+def intake_fields(clerk: Browser, task: Mapping[str, Any], run_id: str) -> dict[str, str]:
+    """The intake form's fields with the form token of the clerk's queue page (desk refuses an intake without it)."""
+    return {**upload_fields(task, run_id), "form_token": form_token(clerk.get("/").text) or ""}
+
+
 def upload(clerk: Browser, task: Mapping[str, Any], run_id: str, *, timeout: float | None = None) -> dict[str, Any]:
-    """One intake request with the form token of the clerk's queue page (desk refuses an intake without it); the
-    answer's case id and status, its HTTP status and the client seconds of the intake request alone."""
-    fields = {**upload_fields(task, run_id), "form_token": form_token(clerk.get("/").text) or ""}
+    """One intake request; the answer's case id and status, its HTTP status and the client seconds of the
+    intake request alone."""
+    return post_intake(clerk, task, intake_fields(clerk, task, run_id), timeout)
+
+
+def post_intake(
+    clerk: Browser, task: Mapping[str, Any], fields: Mapping[str, str], timeout: float | None
+) -> dict[str, Any]:
     started = time.monotonic()
     answer = clerk.post_upload("/intake", fields, "invoice", invoice_bytes(task), timeout=timeout)
     body = answer.json()
@@ -405,17 +428,278 @@ def reference_states(path: Path) -> dict[str, str]:
     }
 
 
-def classify_kill(before: Mapping[str, str], after: Mapping[str, str]) -> tuple[str, str | None]:
-    """What a killed request left: (kind, case id)."""
+KILL_MODES = ("replace", "disconnect")
+OPEN_AFTER_KILL = "open after the kill"
+DEFAULT_REPLACE_KILL_AFTER_SECONDS = 4.0
+KILL_STEP_SECONDS = 1.0
+UPLOAD_TIMEOUT_SECONDS = 120.0
+ANSWER_WAIT_SECONDS = 45.0
+# Longer than what is left of a segment after its kill, so that a drained request has ended by the re-check.
+SETTLE_SECONDS = 20.0
+NEAR_TICK_SECONDS = 60.0
+
+
+def _moment(text: Any) -> datetime | None:
+    return parse_time(text) if isinstance(text, str) else None
+
+
+def classify_kill(
+    before: Mapping[str, str], after: Mapping[str, str], outcome: Mapping[str, Any] | None = None
+) -> tuple[str, str | None]:
+    """What a killed request left, read from desk's queue right after the kill: (kind, case id)."""
     new = [case for case in after if case not in before]
+    if outcome and outcome.get("answered") and outcome.get("http_status") == 201:
+        case = outcome.get("case_id") or (new[0] if len(new) == 1 else None)
+        return f"finished before the kill (answered {outcome.get('status')})", str(case) if case else None
     if not new:
         return "killed before a case opened", None
     if len(new) > 1:
         return "more than one new case (another client is uploading)", None
     status = after[new[0]]
     if status == "open":
-        return "orphaned mid-segment", new[0]
-    return f"segment finished anyway ({status})", new[0]
+        return OPEN_AFTER_KILL, new[0]
+    return f"finished before the kill ({status})", new[0]
+
+
+def upload_outcome(future: Future[dict[str, Any]], wait: float) -> dict[str, Any]:
+    """The answer of an upload whose instance was killed: an error or a reset is expected."""
+    try:
+        answer = future.result(timeout=wait)
+    except FutureTimeout:
+        return {"answered": False, "error": f"no answer {wait:.0f} seconds after the kill"}
+    except Exception as error:  # the connection ended with the instance
+        return {"answered": False, "error": type(error).__name__}
+    return {
+        "answered": True,
+        "http_status": answer["http_status"],
+        "status": answer["status"],
+        "case_id": answer["case_id"],
+        "client_seconds": answer["client_seconds"],
+    }
+
+
+def observe(attempts: Sequence[dict[str, Any]], statuses: Mapping[str, str], moment: datetime) -> None:
+    """Notes, for each case left open by a kill, when it was last seen open and when it left open."""
+    for row in attempts:
+        if row.get("kind") != OPEN_AFTER_KILL or row.get("left_open_at_utc"):
+            continue
+        status = statuses.get(str(row["case_id"]))
+        if status == "open":
+            row["last_seen_open_utc"] = iso(moment)
+        elif status:
+            row["left_open_at_utc"] = iso(moment)
+            row["status_on_leaving_open"] = status
+
+
+def drained(row: Mapping[str, Any]) -> bool:
+    """A case that left open before the first tick after its kill: its own segment ended it, not a tick."""
+    left, first = _moment(row.get("left_open_at_utc")), _moment(row.get("first_tick_utc"))
+    return left is not None and first is not None and left < first
+
+
+def open_candidates(attempts: Sequence[Mapping[str, Any]]) -> int:
+    return sum(1 for row in attempts if row.get("kind") == OPEN_AFTER_KILL and not drained(row))
+
+
+def next_limit(limit: float, kind: str, low: float, high: float) -> float:
+    """Kills that came before the case opened move later; kills after the segment ended move earlier."""
+    if kind == "killed before a case opened":
+        return min(limit + KILL_STEP_SECONDS, high)
+    if kind.startswith("finished before the kill"):
+        return max(limit - KILL_STEP_SECONDS, low)
+    return limit
+
+
+def replace_kills(
+    live: Live,
+    transport: Transport,
+    replacer: Replacer,
+    *,
+    clerk_browser: Browser,
+    clerk: tuple[str, str],
+    tasks: Sequence[str],
+    run_id: str,
+    kills: int,
+    limit: float,
+    adapt: tuple[float, float] | None,
+    sleep: Sleep,
+    clock: Clock,
+) -> list[dict[str, Any]]:
+    """Kills by instance replacement (deploy/cloud/live_kill.py) until enough cases stay open."""
+    attempts: list[dict[str, Any]] = []
+    with ThreadPoolExecutor(max_workers=max(1, len(tasks))) as pool:
+        for attempt, name in enumerate(tasks, start=1):
+            if open_candidates(attempts) >= kills:
+                break
+            before = queue_cases(clerk_browser.get("/").text)
+            prepared = replacer.prepare(attempt)
+            row: dict[str, Any] = {
+                "attempt": attempt,
+                "task_id": name,
+                "mode": "replace",
+                "kill_after_seconds": round(limit, 3),
+                "old_revision": prepared.old,
+                "new_revision": prepared.new,
+                "tag": prepared.tag,
+            }
+            attempts.append(row)
+            if not prepared.ok:
+                row["kind"] = f"not run: {prepared.error}"
+                break
+            assert prepared.tag_url is not None
+            tag_browser = Browser(prepared.tag_url, transport)
+            if not sign_in(tag_browser, *clerk).session:
+                row["kill"] = replacer.kill(prepared)
+                row["kind"] = "not run: the clerk's sign-in at the old revision's tag URL was refused"
+                break
+            task = load_task(name)
+            fields = intake_fields(tag_browser, task, run_id)
+            row["upload_started_utc"] = iso(clock())
+            future = pool.submit(post_intake, tag_browser, task, fields, UPLOAD_TIMEOUT_SECONDS)
+            sleep(limit)
+            row["kill"] = replacer.kill(prepared)
+            killed_at = clock()
+            after = queue_cases(clerk_browser.get("/").text)
+            row["outcome"] = upload_outcome(future, ANSWER_WAIT_SECONDS)
+            kind, case_id = classify_kill(before, after, row["outcome"])
+            row.update(
+                kind=kind,
+                case_id=case_id,
+                killed_at_utc=iso(killed_at),
+                first_tick_utc=iso(next_tick_after(killed_at)),
+                status_right_after_kill=after.get(case_id) if case_id else None,
+            )
+            if kind == OPEN_AFTER_KILL:
+                row["last_seen_open_utc"] = iso(killed_at)
+            if not row["kill"]["deleted"]:
+                row["kind"] = f"not killed: the old revision could not be deleted ({kind})"
+                break
+            sleep(SETTLE_SECONDS)
+            observe(attempts, queue_cases(clerk_browser.get("/").text), clock())
+            if adapt is not None:
+                limit = next_limit(limit, kind, *adapt)
+    return attempts
+
+
+def disconnect_kills(
+    clerk_browser: Browser,
+    *,
+    tasks: Sequence[str],
+    run_id: str,
+    kills: int,
+    limit: float,
+    sleep: Sleep,
+    clock: Clock,
+) -> list[dict[str, Any]]:
+    """Kills by client disconnect: the client gives up at the limit (on Cloud Run the segment goes on)."""
+    attempts: list[dict[str, Any]] = []
+    for attempt, name in enumerate(tasks, start=1):
+        if open_candidates(attempts) >= kills:
+            break
+        before = queue_cases(clerk_browser.get("/").text)
+        killed_at = clock()
+        try:
+            answer = upload(clerk_browser, load_task(name), run_id, timeout=limit)
+            outcome: dict[str, Any] = {
+                "answered": True,
+                **{key: answer[key] for key in ("http_status", "status", "case_id")},
+            }
+        except KilledError:
+            outcome = {"answered": False, "error": "KilledError"}
+        sleep(3.0)
+        after = queue_cases(clerk_browser.get("/").text)
+        kind, case_id = classify_kill(before, after, outcome)
+        row = {
+            "attempt": attempt,
+            "task_id": name,
+            "mode": "disconnect",
+            "kill_after_seconds": round(limit, 3),
+            "kind": kind,
+            "case_id": case_id,
+            "killed_at_utc": iso(killed_at),
+            "first_tick_utc": iso(next_tick_after(killed_at)),
+            "outcome": outcome,
+        }
+        if kind == OPEN_AFTER_KILL:
+            row["last_seen_open_utc"] = iso(clock())
+        attempts.append(row)
+    return attempts
+
+
+def await_tick(
+    live: Live,
+    transport: Transport,
+    clerk_browser: Browser,
+    attempts: Sequence[dict[str, Any]],
+    *,
+    tick: str,
+    desk_url: str,
+    sleep: Sleep,
+    clock: Clock,
+) -> dict[str, Any]:
+    """Waits for the first tick after the last kill (or calls desk's tick) and follows the open cases."""
+    open_rows = [row for row in attempts if row.get("kind") == OPEN_AFTER_KILL and not row.get("left_open_at_utc")]
+    record: dict[str, Any] = {"mode": tick}
+    kill_times = [moment for moment in (_moment(row.get("killed_at_utc")) for row in attempts) if moment]
+    last_kill = max(kill_times) if kill_times else clock()
+    first_tick = next_tick_after(last_kill)
+    record["first_tick_after_last_kill_utc"] = iso(first_tick)
+    if open_rows and tick == "call":
+        observe(attempts, queue_cases(clerk_browser.get("/").text), clock())
+        token = identity_token(live.runner, live.project, account=names.SCHED, audience=desk_url)
+        called = clock()
+        if token:
+            ticked = Browser(desk_url, transport).post_json(names.TICK_PATH, {}, {"Authorization": f"Bearer {token}"})
+            record["call"] = {"at_utc": iso(called), "http_status": ticked.status, "answer": ticked.json()}
+            first_tick = called
+            for row in open_rows:
+                if (_moment(row.get("first_tick_utc")) or called) > called:
+                    row["first_tick_utc"] = iso(called)
+        else:
+            record["call"] = {"http_status": None, "note": "no identity token of the scheduler account"}
+    deadline = first_tick + timedelta(minutes=TICK_MINUTES) + timedelta(seconds=90)
+    while open_rows and clock() < deadline:
+        observe(attempts, queue_cases(clerk_browser.get("/").text), clock())
+        if all(row.get("left_open_at_utc") for row in open_rows):
+            break
+        near = abs((clock() - first_tick).total_seconds()) <= NEAR_TICK_SECONDS
+        sleep(5.0 if near else 15.0)
+    return record
+
+
+def judge_orphans(
+    attempts: Sequence[dict[str, Any]],
+    final: Mapping[str, str],
+    references: Mapping[str, str],
+    ticks: Sequence[datetime],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """The orphans (open after the kill and not left open before the first tick after it) and those of them
+    that a tick resumed to the reference's end state. The first tick after a kill is the first one desk's
+    request log shows (or the tick call), else the computed five-minute boundary."""
+    orphans: list[dict[str, Any]] = []
+    for row in attempts:
+        if row.get("kind") != OPEN_AFTER_KILL:
+            continue
+        killed = _moment(row.get("killed_at_utc"))
+        observed = sorted(moment for moment in ticks if killed is not None and moment > killed)
+        if observed:
+            row["first_tick_utc"] = iso(observed[0])
+            row["first_tick_source"] = "desk's request log or the tick call"
+        else:
+            row["first_tick_source"] = "the five-minute boundary (no tick was logged after the kill)"
+        row["end_status"] = final.get(str(row["case_id"]))
+        row["reference_status"] = references.get(str(row["task_id"]))
+        row["orphan"] = not drained(row)
+        if row["orphan"]:
+            orphans.append(row)
+    resumed = [
+        row
+        for row in orphans
+        if row.get("left_open_at_utc")
+        and row["end_status"] is not None
+        and row["end_status"] == row["reference_status"]
+    ]
+    return orphans, resumed
 
 
 def run_a9(
@@ -428,12 +712,15 @@ def run_a9(
     kills: int = 5,
     max_kill_attempts: int = 10,
     kill_after: float | None = None,
+    kill_mode: str = "replace",
     reference: Path = DEFAULT_REFERENCE,
     tick: str = "wait",
     sleep: Sleep = time.sleep,
     clock: Clock = now_utc,
 ) -> dict[str, Any]:
     """The A-9 gate on the deployed skeleton (T-DEP-03)."""
+    if kill_mode not in KILL_MODES:
+        raise ValueError(f"the kill mode must be one of {', '.join(KILL_MODES)}")
     if len(tasks) < segments + max_kill_attempts:
         raise ValueError(f"A-9 needs {segments + max_kill_attempts} distinct tasks; {len(tasks)} given")
     live.read_number()
@@ -444,90 +731,66 @@ def run_a9(
     clerk_browser = Browser(urls["desk"], transport)
     signed = sign_in(clerk_browser, *clerk)
     timed: list[dict[str, Any]] = []
-    killed: list[dict[str, Any]] = []
+    attempts: list[dict[str, Any]] = []
     tick_record: dict[str, Any] = {"mode": tick}
     references = reference_states(reference)
+    replacer = Replacer(live, clock, run_id) if kill_mode == "replace" else None
+    restore: dict[str, Any] | None = None
     if signed.session:
         for name in tasks[:segments]:
             timed.append(upload(clerk_browser, load_task(name), run_id))
         durations = [row["client_seconds"] for row in timed if row["http_status"] == 201]
-        limit = kill_after if kill_after is not None else (0.5 * statistics.median(durations) if durations else 5.0)
-        limit = max(limit, MIN_KILL_AFTER_SECONDS)
-        tick_record["kill_after_seconds"] = round(limit, 3)
-        for name in tasks[segments : segments + max_kill_attempts]:
-            if sum(1 for row in killed if row["kind"] == "orphaned mid-segment") >= kills:
-                break
-            before = queue_cases(clerk_browser.get("/").text)
-            started = clock()
+        half = 0.5 * statistics.median(durations) if durations else DEFAULT_REPLACE_KILL_AFTER_SECONDS
+        kill_tasks = tasks[segments : segments + max_kill_attempts]
+        if replacer is not None:
+            high = max(half, MIN_KILL_AFTER_SECONDS)
+            limit = kill_after if kill_after is not None else min(DEFAULT_REPLACE_KILL_AFTER_SECONDS, high)
+            limit = max(limit, MIN_KILL_AFTER_SECONDS)
             try:
-                answer = upload(clerk_browser, load_task(name), run_id, timeout=limit)
-                outcome = {"answered": True, "http_status": answer["http_status"], "status": answer["status"]}
-            except KilledError:
-                outcome = {"answered": False}
-            sleep(3.0)
-            after = queue_cases(clerk_browser.get("/").text)
-            kind, case_id = classify_kill(before, after)
-            if outcome["answered"]:
-                kind = "answered before the time limit"
-            killed.append(
-                {
-                    "task_id": name,
-                    "killed_at_utc": started.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                    "kind": kind,
-                    "case_id": case_id,
-                    **outcome,
-                }
+                attempts = replace_kills(
+                    live,
+                    transport,
+                    replacer,
+                    clerk_browser=clerk_browser,
+                    clerk=clerk,
+                    tasks=kill_tasks,
+                    run_id=run_id,
+                    kills=kills,
+                    limit=limit,
+                    adapt=None if kill_after is not None else (MIN_KILL_AFTER_SECONDS, high),
+                    sleep=sleep,
+                    clock=clock,
+                )
+            finally:
+                if replacer.started:
+                    restore = replacer.restore()
+        else:
+            limit = max(kill_after if kill_after is not None else half, MIN_KILL_AFTER_SECONDS)
+            attempts = disconnect_kills(
+                clerk_browser, tasks=kill_tasks, run_id=run_id, kills=kills, limit=limit, sleep=sleep, clock=clock
             )
-        orphaned = [row for row in killed if row["kind"] == "orphaned mid-segment"]
-        if orphaned:
-            last_kill = clock()
-            first_tick = next_tick_after(last_kill)
-            tick_record["first_tick_after_last_kill_utc"] = first_tick.strftime("%Y-%m-%dT%H:%M:%SZ")
-            if tick == "call":
-                token = identity_token(live.runner, live.project, account=names.SCHED, audience=urls["desk"])
-                if token:
-                    ticked = Browser(urls["desk"], transport).post_json(
-                        names.TICK_PATH, {}, {"Authorization": f"Bearer {token}"}
-                    )
-                    tick_record["call"] = {"http_status": ticked.status, "answer": ticked.json()}
-                    first_tick = clock()
-                else:
-                    tick_record["call"] = {"http_status": None, "note": "no identity token of the scheduler account"}
-            deadline = first_tick + timedelta(minutes=TICK_MINUTES) + timedelta(seconds=90)
-            pending = {row["case_id"]: row for row in orphaned}
-            while pending and clock() < deadline:
-                statuses = queue_cases(clerk_browser.get("/").text)
-                moment = clock()
-                for case_id in list(pending):
-                    status = statuses.get(str(case_id))
-                    if status and status != "open":
-                        pending[case_id]["left_open_at_utc"] = moment.strftime("%Y-%m-%dT%H:%M:%SZ")
-                        pending[case_id]["left_open_after_first_tick"] = moment >= first_tick
-                        pending.pop(case_id)
-                if pending:
-                    sleep(15.0)
-            final = queue_cases(clerk_browser.get("/").text)
-            for row in orphaned:
-                row["end_status"] = final.get(str(row["case_id"]))
-                row["reference_status"] = references.get(row["task_id"])
-            window_start = min(row["killed_at_utc"] for row in orphaned)
-            entries, error = live.json(tick_logs(live.project, window_start, clock().strftime("%Y-%m-%dT%H:%M:%SZ")))
+        if any(row.get("kind") == OPEN_AFTER_KILL for row in attempts):
+            tick_record = await_tick(
+                live, transport, clerk_browser, attempts, tick=tick, desk_url=urls["desk"], sleep=sleep, clock=clock
+            )
+            window_start = min(str(row["killed_at_utc"]) for row in attempts if row.get("killed_at_utc"))
+            entries, error = live.json(tick_logs(live.project, window_start[:19] + "Z", iso(clock())[:19] + "Z"))
             tick_record["scheduler_ticks"] = [
                 {"at": entry.get("timestamp"), "status": dig(entry, "httpRequest", "status")}
                 for entry in items(entries)
                 if "Google-Cloud-Scheduler" in str(dig(entry, "httpRequest", "userAgent") or "")
             ]
             tick_record["log_error"] = error
+    ticks = [
+        moment for moment in (_moment(item.get("at")) for item in tick_record.get("scheduler_ticks", [])) if moment
+    ]
+    called = _moment(dig(tick_record, "call", "at_utc")) if dig(tick_record, "call", "http_status") == 200 else None
+    if called is not None:
+        ticks.append(called)
+    final = queue_cases(clerk_browser.get("/").text) if signed.session else {}
+    orphans, resumed = judge_orphans(attempts, final, references, ticks)
     finished = [row for row in timed if row["http_status"] == 201]
     under = [row for row in finished if isinstance(timeout, int) and row["client_seconds"] < timeout]
-    orphaned = [row for row in killed if row["kind"] == "orphaned mid-segment"]
-    resumed = [
-        row
-        for row in orphaned
-        if row.get("left_open_after_first_tick") is True
-        and row.get("end_status") is not None
-        and row.get("end_status") == row.get("reference_status")
-    ]
     criteria = [
         Criterion(
             "segments_under_timeout",
@@ -550,30 +813,47 @@ def run_a9(
             "killed_cases_resumed",
             f"for each of {kills} requests killed mid-segment, the first tick afterwards resumes the case and it "
             "reaches the same end state as an unkilled run",
-            (len(orphaned) >= kills and len(resumed) >= kills) if orphaned else None,
+            (len(orphans) >= kills and len(resumed) == len(orphans)) if orphans else None,
             {
-                "orphaned": len(orphaned),
+                "kill_mode": kill_mode,
+                "orphaned": len(orphans),
                 "resumed_by_a_tick_to_the_reference_state": len(resumed),
                 "of": kills,
-                "attempts": killed,
+                "attempts": attempts,
+                "finished_before_the_kill": sum(
+                    1 for row in attempts if str(row.get("kind", "")).startswith("finished before the kill")
+                ),
                 "tick": tick_record,
                 "reference": reference.as_posix(),
             },
-            None if orphaned else "no kill orphaned a case mid-segment; raise or lower --kill-after",
+            None if orphans else "no kill left a case open until the first tick after it",
         ),
     ]
+    extra: dict[str, Any] = {}
+    if replacer is not None:
+        extra = {
+            "revisions": replacer.revisions,
+            "revision_steps": replacer.steps,
+            "restore": restore,
+            "restore_note": (
+                "a9 restored latest routing and removed A4_A9_KILL at its end (one more revision); the final deploy "
+                "sets desk's environment in full again"
+            ),
+        }
     return result(
         A9,
         "a9",
         criteria,
         method=(
             "live check: development cases on the deployed skeleton, some requests killed in the middle of a segment"
+            + (" by deleting the revision that serves them" if kill_mode == "replace" else " by a client disconnect")
         ),
         run_id=run_id,
         model_calls_estimate={
-            "cases": len(timed) + len(killed),
-            "list_price_usd": round((len(timed) + len(killed)) * COST_PER_CASE_USD, 4),
+            "cases": len(timed) + len(attempts),
+            "list_price_usd": round((len(timed) + len(attempts)) * COST_PER_CASE_USD, 4),
         },
         note="desk's tick resumes a case orphaned mid-segment from its last checkpoint (ADR 0057, item 6)",
         reads=live.reads,
+        **extra,
     )
