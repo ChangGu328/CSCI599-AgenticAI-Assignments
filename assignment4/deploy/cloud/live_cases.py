@@ -122,9 +122,11 @@ def invoice_bytes(task: Mapping[str, Any]) -> bytes:
 
 
 def upload(clerk: Browser, task: Mapping[str, Any], run_id: str, *, timeout: float | None = None) -> dict[str, Any]:
-    """One intake request; the answer's case id and status, its HTTP status and the client seconds."""
+    """One intake request with the form token of the clerk's queue page (desk refuses an intake without it); the
+    answer's case id and status, its HTTP status and the client seconds of the intake request alone."""
+    fields = {**upload_fields(task, run_id), "form_token": form_token(clerk.get("/").text) or ""}
     started = time.monotonic()
-    answer = clerk.post_upload("/intake", upload_fields(task, run_id), "invoice", invoice_bytes(task), timeout=timeout)
+    answer = clerk.post_upload("/intake", fields, "invoice", invoice_bytes(task), timeout=timeout)
     body = answer.json()
     return {
         "task_id": task.get("task_id"),
@@ -146,10 +148,33 @@ def _env_value(env: Any, name: str) -> str | None:
     return None
 
 
+# The containers' plain variables, read only to find A4_BUILD_COMMIT; nothing else of them is kept.
+ENV_FORMAT = "json(metadata.name,spec.template.spec.containers[].env)"
+
+
+def commit_listing(project: str) -> tuple[str, ...]:
+    return (
+        "gcloud",
+        "run",
+        "services",
+        "list",
+        f"--region={names.REGION}",
+        f"--project={project}",
+        f"--format={ENV_FORMAT}",
+    )
+
+
 def deployed_builds(live: Live) -> dict[str, dict[str, Any]]:
     """Per service: the serving revision, the digest it runs, the build tag of that digest and the timeout."""
     services, _ = live.json(services_listing(live.project))
     images, _ = live.json(images_listing(live.project))
+    environments, _ = live.json(commit_listing(live.project))
+    commits = {
+        str(dig(item, "metadata", "name") or ""): _env_value(
+            dig(item, "spec", "template", "spec", "containers", 0, "env"), "A4_BUILD_COMMIT"
+        )
+        for item in items(environments)
+    }
     tags = {str(item.get("version")): [str(tag) for tag in item.get("tags") or []] for item in items(images)}
     builds: dict[str, dict[str, Any]] = {}
     for item in items(services):
@@ -161,7 +186,7 @@ def deployed_builds(live: Live) -> dict[str, dict[str, Any]]:
             "image_digest": digest,
             "image_digest_prefix": digest.removeprefix("sha256:")[:12] if digest else None,
             "build_id": build_tags[0] if len(build_tags) == 1 else None,
-            "commit": _env_value(dig(item, "spec", "template", "spec", "containers", 0, "env"), "A4_BUILD_COMMIT"),
+            "commit": commits.get(name),
             "timeout_seconds": dig(item, "spec", "template", "spec", "timeoutSeconds"),
         }
     return builds

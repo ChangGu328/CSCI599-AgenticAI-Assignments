@@ -41,6 +41,7 @@ COMPOSE = {"desk": "http://127.0.0.1:8080", "gate": "http://127.0.0.1:8081"}
 DIGESTS = {image: "sha256:" + (f"{index:x}" * 64)[:64] for index, image in enumerate(names.IMAGES, start=10)}
 BUILD = "build-0123456789ab"
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
+FORM_TOKEN = "fake-queue-form-token"
 
 
 def url_of(image: str) -> str:
@@ -193,8 +194,12 @@ class FakeServices:
                 f'<tr><td><a href="/cases/{case}">{case}</a></td><td>{data["status"]}</td></tr>'
                 for case, data in self.cases.items()
             )
-            return self._answer(200, f'<table id="case-queue">{rows}</table>{self._footer(service)}')
+            upload_form = f'<form><input type="hidden" name="form_token" value="{FORM_TOKEN}"></form>'
+            return self._answer(200, f'{upload_form}<table id="case-queue">{rows}</table>{self._footer(service)}')
         if service == names.DESK and path == "/intake":
+            # Like desk, the fake refuses an intake without the queue page's form token.
+            if f'name="form_token"\r\n\r\n{FORM_TOKEN}\r\n'.encode() not in (body or b""):
+                return self._answer(403, {"error": "refused", "reason": "form token"})
             case = str(uuid.uuid4())
             if timeout < self.processing_seconds:
                 self.cases[case] = {"status": "finalized" if self.zombie else "open"}
