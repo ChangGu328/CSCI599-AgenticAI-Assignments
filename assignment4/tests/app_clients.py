@@ -24,7 +24,7 @@ from servicekit.health import OK
 def healthy_network() -> Iterator[None]:
     """TEST DOUBLE probes for the database and the peer, answering ok."""
 
-    def ok_database(settings: Any) -> Any:
+    def ok_database(settings: Any, reason: str | None = None) -> Any:
         return static_dependency("database", OK)
 
     def ok_peer(name: str, url: str | None) -> Any:

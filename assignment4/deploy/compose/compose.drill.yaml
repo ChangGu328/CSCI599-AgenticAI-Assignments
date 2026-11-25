@@ -1,0 +1,21 @@
+# Override of the local Docker Compose stack for the failure drills (deploy/drills.py; checks T-GATE-36
+# to T-GATE-39 and T-GATE-92), used on top of compose.yaml and compose.eval.yaml:
+#
+#   docker compose -f deploy/compose/compose.yaml -f deploy/compose/compose.eval.yaml \
+#     -f deploy/compose/compose.drill.yaml up -d
+#
+# The drills give desk a model key file that holds a placeholder, not a key, so that desk builds its
+# model routes and the model provider's failures can be injected with A4_FAULTS (ADR 0052, item 8)
+# without any model call. As a guard, the two provider hosts resolve to the container's own loopback
+# address here: a call that reached the network would be refused inside the container, so no request
+# can leave for a provider, paid or not. Each case's own override (an absent or malformed secret, a
+# failure plan) is written by the drill runner next to its results, outside the repository.
+#
+# The file keeps to the YAML subset that deploy/compose_subset.py parses and changes no rule of
+# compose.yaml: no volume, no environment file, no new variable.
+
+services:
+  desk:
+    extra_hosts:
+      - "api.anthropic.com:127.0.0.1"
+      - "generativelanguage.googleapis.com:127.0.0.1"

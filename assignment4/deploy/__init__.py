@@ -6,6 +6,10 @@
 - `fetch_weights`: fetches the pinned embedding weights once into the build cache, by SHA-256,
   for the desk image (plan Section 8).
 - `compose/compose.yaml`, `compose_prepare`, `local_secrets`: the local Docker Compose stack.
+- `compose_up`: starts that stack with each service's local image id as its image digest, which the
+  status pages and health endpoints show (check T-GATE-92).
+- `drills`, `compose/compose.drill.yaml`: the failure drills of checks T-GATE-36 to T-GATE-39 and
+  T-GATE-92 on that stack; one JSON result per check, written outside the repository.
 - `cloud/`: the Cloud Run, Cloud SQL, Secret Manager and Cloud Scheduler deploy and teardown,
   dry run by default.
 - `migrate`, `seed_users`, `tick`: the migration job (M2's database steps of db/apply.py, the role
@@ -14,6 +18,7 @@
   file that it reads.
 
 Everything here uses the Python standard library only, except `migrate` and `seed_users`, which
-import psycopg (and db/apply.py the LangGraph checkpointer) only when they connect. No file here
+import psycopg (and db/apply.py the LangGraph checkpointer) only when they connect, and `drills`,
+which imports httpx, psycopg and the harness's sign-in helpers only when it runs a drill. No file here
 holds a cloud project id: it comes from the command line.
 """

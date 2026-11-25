@@ -14,6 +14,7 @@ import re
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 import app_path
 
@@ -135,6 +136,19 @@ class BuildIdentityTest(unittest.TestCase):
                 self.assertEqual(report["image_digest_prefix"], "ab" * 6)
                 self.assertIn(f'id="build-id">{report["build_id"]}<', page)
 
+    def test_the_build_commit_is_shown_on_health_the_status_page_and_every_footer(self) -> None:
+        """Checks: T-GATE-33"""
+        commit = "89abcdef0123456789abcdef0123456789abcdef"
+        with healthy_network():
+            for client in (desk_client(A4_BUILD_COMMIT=commit), gate_client(A4_BUILD_COMMIT=commit)):
+                self.assertEqual(client.get("/health").json()["commit"], commit)
+                status = client.get("/status").text
+                self.assertIn(f'data-field="commit">{commit}<', status)
+                self.assertIn(f'id="commit">{commit}<', status)
+                self.assertIn(f'id="commit">{commit}<', client.get("/login").text)
+            self.assertEqual(desk_client(A4_BUILD_COMMIT="not-a-commit").get("/health").json()["commit"], "unknown")
+            self.assertEqual(desk_client().get("/health").json()["commit"], "unknown")
+
     def test_a_restarted_process_shows_a_later_start_and_the_same_build(self) -> None:
         with healthy_network():
             first = desk_client().get("/health").json()
@@ -199,14 +213,23 @@ class SessionTest(unittest.TestCase):
     Checks: T-GATE-40
     """
 
-    def test_pages_without_a_session_redirect_to_sign_in(self) -> None:
+    def test_a_call_without_a_session_is_refused_with_401(self) -> None:
         with healthy_network():
-            client = desk_client()
-            for path in ("/", "/cases/00000000-0000-0000-0000-000000000001"):
-                answer = client.get(path, follow_redirects=False)
-                self.assertEqual((answer.status_code, answer.headers["location"]), (303, "/login"))
-            answer = client.post("/intake", files={"invoice": ("a.pdf", b"%PDF-1.4")}, follow_redirects=False)
-            self.assertEqual(answer.status_code, 303)
+            for client, paths in (
+                (desk_client(), ("/", "/cases/00000000-0000-0000-0000-000000000001")),
+                (gate_client(), ("/", "/payment-run", "/requests/00000000-0000-0000-0000-000000000001")),
+            ):
+                for path in paths:
+                    with self.subTest(path=path):
+                        answer = client.get(path, follow_redirects=False)
+                        self.assertEqual((answer.status_code, answer.json()), (401, {"error": "sign-in required"}))
+                        page = client.get(path, headers={"accept": "text/html"}, follow_redirects=False)
+                        self.assertEqual(page.status_code, 401)
+                        self.assertIn('href="/login"', page.text)
+                self.assertEqual(client.get("/login").status_code, 200)
+                self.assertEqual(client.get("/health").status_code, 200)
+            answer = desk_client().post("/intake", files={"invoice": ("a.pdf", b"%PDF-1.4")}, follow_redirects=False)
+            self.assertEqual(answer.status_code, 401)
 
     def test_sign_in_with_and_without_the_right_password_and_token(self) -> None:
         with healthy_network():
@@ -353,6 +376,264 @@ class RequestLimitsTest(unittest.TestCase):
             answer = client.get("/cases/00000000-0000-0000-0000-000000000001/trace.json")
             self.assertEqual(answer.status_code, 503)
             self.assertIn("reason", answer.json())
+
+
+class BrokenUsers:  # TEST DOUBLE of a user directory whose database fails
+    def password_hash(self, username: str) -> str | None:
+        raise OSError("the database is down")
+
+
+class BrokenStore:  # TEST DOUBLE of gate's store whose database fails on every call
+    def pending(self, route: str) -> Any:
+        raise OSError("the database is down")
+
+    def decide(self, *args: Any) -> Any:
+        raise OSError("the database is down")
+
+
+def form_token_of(page: str) -> str:
+    match = re.search(r'name="form_token" value="([^"]+)"', page)
+    assert match is not None
+    return match.group(1)
+
+
+class FailureHandlingTest(unittest.TestCase):
+    """A request that needs a failing database or peer answers 503 with a reason, never 500; a delivery to
+    desk is bounded per row and per tick.
+
+    Checks: T-GATE-37, T-GATE-38
+    """
+
+    def test_sign_in_with_a_failing_user_directory_answers_503_with_a_reason(self) -> None:
+        with healthy_network():
+            desk = TestClient(desk_app.create_app(service_env(), desk_app.DeskPorts(users=BrokenUsers())))
+            gate = TestClient(
+                gate_app.create_app(service_env(A4_DB_USER="gate_rw"), gate_app.GatePorts(users=BrokenUsers()))
+            )
+            for service, client, user in (("desk", desk, "clerk.fixture"), ("gate", gate, "controller.fixture")):
+                with self.subTest(service=service):
+                    answer = sign_in(client, user, FIXTURE_PASSWORD)
+                    self.assertEqual(answer.status_code, 503)
+                    self.assertIn("the user directory cannot be reached (OSError)", answer.text)
+
+    def test_gate_answers_503_when_its_store_fails_during_a_payment_run_or_a_decision(self) -> None:
+        with healthy_network():
+            ports = gate_app.GatePorts(users=FakeUsers("controller.fixture"), store=BrokenStore())  # type: ignore[arg-type]
+            client = TestClient(gate_app.create_app(service_env(A4_DB_USER="gate_rw"), ports))
+            sign_in(client, "controller.fixture", FIXTURE_PASSWORD)
+            token = form_token_of(client.get("/login").text)
+            request_id = "00000000-0000-0000-0000-000000000001"
+            run = client.post("/payment-run", data={"form_token": token, "request_id": request_id})
+            self.assertEqual(run.status_code, 503)
+            self.assertIn("the approval store is unavailable (OSError)", run.text)
+            decision = client.post(f"/requests/{request_id}/decision", data={"form_token": token, "outcome": "approve"})
+            self.assertEqual(decision.status_code, 503)
+            self.assertIn("the approval store is unavailable", decision.text)
+
+    def test_a_delivery_is_left_for_the_next_tick_when_the_budget_cannot_hold_it(self) -> None:
+        class Store:  # TEST DOUBLE that records the outbox marks
+            def __init__(self, fail: bool = False) -> None:
+                self.marks: list[tuple[Any, bool]] = []
+                self.fail = fail
+
+            def mark(self, outbox_id: Any, delivered: bool) -> None:
+                if self.fail:
+                    raise OSError("the database is down")
+                self.marks.append((outbox_id, delivered))
+
+        rows = [{"outbox_id": "o-1", "request_id": "r-1"}]
+        store = Store()
+        outcomes = gate_app.deliver(store, None, None, rows, budget=gate_app.RESUME_TIMEOUT_SECONDS - 1)  # type: ignore[arg-type]
+        self.assertEqual(outcomes[0]["delivered"], False)
+        self.assertIn("left for the next tick", outcomes[0]["detail"])
+        self.assertEqual(store.marks, [])
+        failing = Store(fail=True)
+        outcomes = gate_app.deliver(failing, None, None, rows)  # type: ignore[arg-type]
+        self.assertIn("the attempt was not recorded (OSError)", outcomes[0]["detail"])
+        self.assertLess(gate_app.TICK_BUDGET_SECONDS + gate_app.RESUME_TIMEOUT_SECONDS, 31)
+
+    def test_the_intake_needs_the_form_token_of_the_clerks_queue_page(self) -> None:
+        with healthy_network():
+            client = desk_client()
+            sign_in(client, "clerk.fixture", FIXTURE_PASSWORD)
+            page = client.get("/", follow_redirects=False).text
+            self.assertIn('id="intake-form"', page)
+            token = form_token_of(page)
+            for data in ({}, {"form_token": "forged"}):
+                with self.subTest(data=data):
+                    answer = client.post("/intake", files={"invoice": ("a.pdf", b"%PDF-1.4")}, data=data)
+                    self.assertEqual(answer.status_code, 403)
+            answer = client.post("/intake", files={"invoice": ("a.pdf", b"%PDF-1.4")}, data={"form_token": token})
+            self.assertNotEqual(answer.status_code, 403)
+
+
+class HealthReasonTest(unittest.TestCase):
+    """A dependency that needs a broken one may report degraded only with a reason that names the broken one;
+    a peer answering 429 or 5xx is degraded, not up.
+
+    Checks: T-GATE-36
+    """
+
+    def test_without_the_database_password_the_database_and_trace_name_the_secret(self) -> None:
+        def ok_peer(name: str, url: str | None) -> Any:
+            from servicekit.config import static_dependency
+            from servicekit.health import OK
+
+            return static_dependency(name, OK)
+
+        for service, module in (("desk", desk_app), ("gate", gate_app)):
+            with self.subTest(service=service), mock.patch.object(module, "peer_dependency", ok_peer):
+                user = {"desk": "desk_rw", "gate": "gate_rw"}[service]
+                report = (
+                    TestClient(module.create_app(service_env(A4_DB_USER=user, A4_DB_PASSWORD=""))).get("/health").json()
+                )
+                degraded = {
+                    name: entry["reason"] for name, entry in report["dependencies"].items() if entry["state"] != "ok"
+                }
+                self.assertEqual(set(degraded), {"database", "trace", "secret:database"})
+                for name in ("database", "trace"):
+                    self.assertIn("secret:database", degraded[name])
+                self.assertNotIn("ledger schema of M2", str(report))
+
+    def test_a_peer_answering_429_or_5xx_is_degraded(self) -> None:
+        import asyncio
+
+        import httpx
+        from starlette.applications import Starlette
+        from starlette.responses import PlainTextResponse
+        from starlette.routing import Route
+
+        from servicekit.config import peer_dependency
+        from servicekit.faults import FaultPlan
+        from servicekit.health import run_probe
+
+        for status in (429, 503):
+            stub = Starlette(routes=[Route("/health/live", lambda request, s=status: PlainTextResponse("x", s))])
+            probe = peer_dependency("gate", "http://gate.test", transport=httpx.ASGITransport(app=stub))
+            with self.subTest(status=status):
+                result = asyncio.run(run_probe(probe, FaultPlan()))
+                self.assertEqual((result.state.value, result.reason), ("degraded", f"answered HTTP {status}"))
+
+
+class DrainTest(unittest.TestCase):
+    """A handler waits for its worker until it finishes, its budget ends or, after SIGTERM, the drain grace
+    has passed; a finished worker's exception reaches the handler.
+
+    Checks: T-GATE-39
+    """
+
+    def test_the_wait_ends_with_the_work_the_budget_or_the_drain(self) -> None:
+        import asyncio
+        import threading
+        import time
+        from collections.abc import Callable
+
+        from servicekit.web import Waited, finish_or_drain
+
+        def timed(draining: threading.Event, work: Callable[[], Any], **limits: float) -> tuple[Waited[Any], float]:
+            async def run() -> tuple[Waited[Any], float]:
+                # Timed inside the loop: asyncio.run itself joins the abandoned worker when it closes.
+                started = time.monotonic()
+                waited = await finish_or_drain(draining, work, **limits)
+                return waited, time.monotonic() - started
+
+            return asyncio.run(run())
+
+        draining = threading.Event()
+        done, _ = timed(draining, lambda: 7)
+        self.assertEqual((done.finished, done.value), (True, 7))
+        late, seconds = timed(draining, lambda: time.sleep(1.5), budget=0.3)
+        self.assertEqual((late.finished, late.stopped), (False, "budget"))
+        self.assertLess(seconds, 1.0)
+        draining.set()
+        drained, seconds = timed(draining, lambda: time.sleep(1.5), grace=0.3)
+        self.assertEqual((drained.finished, drained.stopped), (False, "draining"))
+        self.assertLess(seconds, 1.0)
+        quick, _ = timed(draining, lambda: "fast", grace=1.0)
+        self.assertEqual(quick.value, "fast", "work that ends inside the grace still answers")
+
+        def fail() -> None:
+            raise ValueError("worker failed")
+
+        with self.assertRaises(ValueError):
+            timed(threading.Event(), fail)
+
+
+SERVE_PROGRAM = """
+import sys, threading, time
+from types import SimpleNamespace
+from starlette.applications import Starlette
+from starlette.responses import JSONResponse
+from starlette.routing import Route
+from servicekit.serving import serve
+from servicekit.web import finish_or_drain
+
+draining = threading.Event()
+
+async def slow(request):
+    waited = await finish_or_drain(draining, lambda: time.sleep(60))
+    return JSONResponse({"finished": waited.finished}, status_code=200 if waited.finished else 503)
+
+app = Starlette(routes=[Route("/slow", slow)])
+app.state.runtime = SimpleNamespace(draining=draining)
+serve(app, int(sys.argv[1]))
+"""
+
+
+class ShutdownTest(unittest.TestCase):
+    """On SIGTERM a request whose worker is blocked answers within the drain grace, and the process leaves with
+    exit code 0 within 10 s without waiting for that worker.
+
+    Checks: T-GATE-39
+    """
+
+    def test_sigterm_with_a_blocked_worker_exits_with_code_0_within_ten_seconds(self) -> None:
+        import os
+        import signal
+        import socket
+        import subprocess
+        import sys
+        import threading
+        import time
+
+        import httpx
+
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        env = {**os.environ, "PYTHONPATH": str(app_path.SRC)}
+        process = subprocess.Popen(
+            [sys.executable, "-c", SERVE_PROGRAM, str(port)], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
+        )
+        try:
+            for _ in range(100):
+                try:
+                    httpx.get(f"http://127.0.0.1:{port}/missing", timeout=0.5)
+                    break
+                except httpx.HTTPError:
+                    time.sleep(0.1)
+            answers: list[int] = []
+            caller = threading.Thread(
+                target=lambda: answers.append(httpx.get(f"http://127.0.0.1:{port}/slow", timeout=30).status_code)
+            )
+            caller.start()
+            time.sleep(0.5)
+            signalled = time.monotonic()
+            process.send_signal(signal.SIGTERM)
+            code = process.wait(timeout=30)
+            elapsed = time.monotonic() - signalled
+            caller.join(timeout=30)
+        finally:
+            if process.poll() is None:
+                process.kill()
+            output = ""
+            if process.stdout is not None:
+                output = process.stdout.read().decode("utf-8", "replace")
+                process.stdout.close()
+        self.assertEqual(code, 0, output)
+        self.assertLess(elapsed, 10.0, output)
+        self.assertEqual(answers, [503])
+        self.assertNotIn("Traceback", output)
 
 
 class ImportBoundaryTest(unittest.TestCase):

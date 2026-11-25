@@ -174,6 +174,80 @@ class RoutingTest(unittest.TestCase):
         self.assertEqual(models.health.last, {"primary": "rate_limited", "fallback": "rate_limited"})
 
 
+class FakeClock:
+    """TEST DOUBLE clock: time passes only when a hanging provider waits or the factory sleeps."""
+
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.now += seconds
+
+
+class HangingProvider:
+    """TEST DOUBLE provider that never answers: each attempt waits out its own timeout and fails."""
+
+    def __init__(self, provider: str, clock: FakeClock) -> None:
+        self.provider = provider
+        self.clock = clock
+        self.timeouts: list[float] = []
+
+    def send(self, route: model_factory.Route, request: ModelRequest) -> Any:
+        self.timeouts.append(route.timeout_seconds)
+        self.clock.now += route.timeout_seconds
+        raise ProviderFailureError(ModelCallOutcome.TIMEOUT, "timeout", retryable=True)
+
+
+class DeadlineTest(unittest.TestCase):
+    """One call, every attempt and the fallback together, ends within the call's deadline, so a hung provider
+    cannot hold desk's request past its timeout (plan Section 5; check T-GATE-37).
+
+    Checks: T-GATE-37
+    """
+
+    def test_a_hanging_provider_is_cut_at_the_deadline_and_the_fallback_still_gets_a_turn(self) -> None:
+        clock = FakeClock()
+        primary, fallback = HangingProvider("claude_api", clock), HangingProvider("gemini_api", clock)
+        sink = MemorySink()
+        models = ModelFactory(
+            routes(), {"claude_api": primary, "gemini_api": fallback}, writer(sink), clock=clock, sleep=clock.sleep
+        )
+        with self.assertRaises(ModelUnavailableError):
+            models.call(request())
+        self.assertLessEqual(clock.now, model_factory.CALL_DEADLINE_SECONDS)
+        self.assertTrue(primary.timeouts and fallback.timeouts, "the fallback is tried before the deadline ends")
+        self.assertLessEqual(
+            primary.timeouts[0], model_factory.CALL_DEADLINE_SECONDS - model_factory.FALLBACK_RESERVE_SECONDS
+        )
+        self.assertTrue(
+            all(value >= model_factory.MIN_ATTEMPT_SECONDS for value in primary.timeouts + fallback.timeouts)
+        )
+        outcomes = {e.outcome for e in sink.events if isinstance(e, ModelCallEvent)}
+        self.assertEqual(outcomes, {ModelCallOutcome.TIMEOUT})
+
+    def test_the_deadline_leaves_desk_margin_under_its_cloud_run_request_timeout(self) -> None:
+        commands = (Path(app_path.SRC).parent / "deploy" / "cloud" / "commands.py").read_text(encoding="utf-8")
+        timeout = int(commands.split('"--timeout=', 1)[1].split('"', 1)[0])
+        self.assertLessEqual(model_factory.CALL_DEADLINE_SECONDS * 2, timeout)
+
+    def test_a_fast_failure_keeps_its_retries_inside_the_deadline(self) -> None:
+        clock = FakeClock()
+        limited = [ProviderFailureError(ModelCallOutcome.RATE_LIMITED, "HTTP 429", retryable=True) for _ in range(2)]
+        models = ModelFactory(
+            routes(),
+            {"claude_api": StubProvider(failures=limited), "gemini_api": StubProvider(provider="gemini_api")},
+            writer(MemorySink()),
+            clock=clock,
+            sleep=clock.sleep,
+        )
+        reply = models.call(request())
+        self.assertEqual((reply.route, reply.attempts), ("fallback", 3))
+        self.assertLess(clock.now, 10.0)
+
+
 class BilledFailureTest(unittest.TestCase):
     """A reply that arrives but cannot be used is still metered with its billed tokens.
 

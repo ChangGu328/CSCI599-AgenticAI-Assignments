@@ -106,14 +106,16 @@ class CounterpartyHealthTests(unittest.TestCase):
         report = self.health(env, counterparty_app.probe_database)
         self.assertEqual(states(report), {"database": "degraded", "secret:database": "degraded"})
         self.assertTrue(report["dependencies"]["secret:database"]["reason"].startswith("absent"))
-        self.assertIn("A4_DB_PASSWORD is absent", report["dependencies"]["database"]["reason"])
+        # The database cannot be reached without the password: its reason names the broken dependency.
+        self.assertIn("no login attempted: secret:database is absent", report["dependencies"]["database"]["reason"])
 
-    def test_a_malformed_password_degrades_the_secret(self) -> None:
+    def test_a_malformed_password_degrades_the_secret_and_the_database_names_it(self) -> None:
         for value in ("short", "with space " + "x" * 12, "tab\t" + "x" * 12):
             with self.subTest(value=value):
                 report = self.health({**ENV, "A4_DB_PASSWORD": value})
-                self.assertEqual(states(report), {"database": "ok", "secret:database": "degraded"})
+                self.assertEqual(states(report), {"database": "degraded", "secret:database": "degraded"})
                 self.assertTrue(report["dependencies"]["secret:database"]["reason"].startswith("malformed"))
+                self.assertIn("secret:database is malformed", report["dependencies"]["database"]["reason"])
                 self.assertNotIn(value, str(report))
 
     def test_a_wrong_role_or_bad_port_is_a_configuration_problem_and_the_service_still_answers(self) -> None:
@@ -169,11 +171,22 @@ class CounterpartyStatusTests(unittest.TestCase):
             {
                 "service": "counterparty",
                 "build_id": "build-0123456789ab",
+                "commit": "unknown",
                 "revision": "compose-counterparty",
                 "process_started_at": "2026-11-24T12:00:00.123456Z",
                 "image_digest_prefix": "ab" * 6,
             },
         )
+
+    def test_the_build_commit_is_shown_when_it_is_forty_hex_characters(self) -> None:
+        """Checks: T-GATE-33"""
+        commit = "0123456789abcdef0123456789abcdef01234567"
+        service = client({**ENV, "A4_BUILD_COMMIT": commit.upper()})
+        self.assertEqual(service.get("/health").json()["commit"], commit)
+        self.assertIn(f'data-field="commit">{commit}<', service.get("/status").text)
+        for value in ("abc123", commit + "0", "g" * 40):
+            with self.subTest(value=value):
+                self.assertEqual(client({**ENV, "A4_BUILD_COMMIT": value}).get("/health").json()["commit"], "unknown")
 
     def test_a_cloud_run_revision_wins_and_unsafe_or_absent_values_read_unknown(self) -> None:
         env = {"K_REVISION": "csci599-a4-counterparty-00002-abc", "A4_REVISION": "compose", "A4_BUILD_ID": "<b>"}

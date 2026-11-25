@@ -1,7 +1,8 @@
 """desk's reads and writes of the ledger schema, as the role desk_rw (ADR 0054).
 
 desk_rw may insert cases, uploads, exceptions, citations and approval requests, update a case's status,
-park reason, tamper flag and final outcome and an upload's facts, and read the ledger. It holds no
+park reason, tamper flag, final outcome, vendor and vendor invoice number (filled when a case parked before
+its read is read again) and an upload's facts, and read the ledger. It holds no
 write on payments, decisions or bank accounts (check T-SAFE-01); a write it is not granted fails in the
 database, whatever this code does.
 """
@@ -10,7 +11,8 @@ from __future__ import annotations
 
 import datetime
 import uuid
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any
 
@@ -61,11 +63,73 @@ class BankAccount:
     account_number: str
 
 
-class CaseStore:
-    """Cases and their uploads."""
+class SegmentSupersededError(Exception):
+    """The segment's lease is gone: another run may hold the case, so this segment writes nothing more."""
 
-    def __init__(self, database: Database) -> None:
+
+class Lease:
+    """A run segment's hold on its case: the session that holds the case's advisory lock (desk.segments).
+
+    While the session lives, no other run can hold the case, because the lock is exclusive and a session keeps
+    it until it ends. A segment that was cut off and resumed late (with CPU throttling a request's work can
+    go on after the request) may have lost the session, and with it the lock, to a timeout or a reset, and
+    another run may have taken the case over since. So every state-changing write of a segment runs on this
+    session, inside one of its transactions: a write after the session is gone fails and the segment stops,
+    and only the run that holds the lock can finalize the case or insert its approval request.
+    """
+
+    def __init__(self, connection: Any, case_id: uuid.UUID) -> None:
+        self._connection = connection
+        self.case_id = case_id
+
+    @property
+    def backend_pid(self) -> int:
+        return int(self._connection.info.backend_pid)
+
+    def _lost(self) -> bool:
+        return bool(self._connection.closed or self._connection.broken)
+
+    def check(self) -> None:
+        """Raises SegmentSupersededError when the session that holds the case is gone."""
+        try:
+            self._connection.execute("SELECT 1")
+        except Exception:
+            if self._lost():
+                raise SegmentSupersededError(f"the lease of case {self.case_id} is gone") from None
+            raise
+
+    @contextmanager
+    def transaction(self) -> Iterator[Any]:
+        """A transaction on the session that holds the case; a lost session raises SegmentSupersededError."""
+        if self._lost():
+            raise SegmentSupersededError(f"the lease of case {self.case_id} is gone")
+        try:
+            with self._connection.transaction():
+                yield self._connection
+        except Exception:
+            if self._lost():
+                raise SegmentSupersededError(f"the lease of case {self.case_id} is gone") from None
+            raise
+
+
+class CaseStore:
+    """Cases and their uploads. A store bound to a segment's lease (bound) writes on the lease's session."""
+
+    def __init__(self, database: Database, lease: Lease | None = None) -> None:
         self._database = database
+        self._lease = lease
+
+    def bound(self, lease: Lease) -> CaseStore:
+        return CaseStore(self._database, lease)
+
+    @contextmanager
+    def _write(self) -> Iterator[Any]:
+        if self._lease is not None:
+            with self._lease.transaction() as connection:
+                yield connection
+        else:
+            with self._database.transaction() as connection:
+                yield connection
 
     def open_case(
         self,
@@ -74,11 +138,13 @@ class CaseStore:
         vendor: Vendor | None,
         *,
         park_reason: ParkReason | None = None,
+        case_id: uuid.UUID | None = None,
     ) -> uuid.UUID:
-        """Inserts the case and its upload in one transaction; a case that cannot proceed is parked, never dropped."""
-        case_id = uuid.uuid4()
+        """Inserts the case and its upload in one transaction; a case that cannot proceed is parked, never dropped.
+        The caller may choose the case id, to hold the case's lock before the row exists (desk.segments)."""
+        case_id = case_id or uuid.uuid4()
         status = CaseStatus.PARKED if park_reason is not None else CaseStatus.OPEN
-        with self._database.transaction() as connection:
+        with self._write() as connection:
             connection.execute(
                 "INSERT INTO cases.cases (case_id, vendor_id, vendor_invoice_number, requester, status, park_reason)"
                 " VALUES (%s, %s, %s, %s, %s, %s)",
@@ -119,15 +185,67 @@ class CaseStore:
         park_reason: ParkReason | None = None,
         final_outcome: str | None = None,
     ) -> None:
-        with self._database.transaction() as connection:
+        with self._write() as connection:
             connection.execute(
                 "UPDATE cases.cases SET status = %s, park_reason = %s, final_outcome = COALESCE(%s, final_outcome)"
                 " WHERE case_id = %s",
                 [status.value, park_reason.value if park_reason is not None else None, final_outcome, case_id],
             )
 
+    def case_row(self, case_id: uuid.UUID) -> dict[str, Any] | None:
+        with self._database.connect(autocommit=True) as connection:
+            row = connection.execute(
+                "SELECT case_id, status, park_reason, vendor_id FROM cases.cases WHERE case_id = %s", [case_id]
+            ).fetchone()
+        return None if row is None else dict(row)
+
+    def claim_parked(self, case_id: uuid.UUID, reason: ParkReason) -> bool:
+        """Moves a case parked for the reason back to open; false when another run took it or it changed (a
+        guarded update, so two ticks or two instances never claim it twice)."""
+        with self._write() as connection:
+            row = connection.execute(
+                "UPDATE cases.cases SET status = 'open', park_reason = NULL"
+                " WHERE case_id = %s AND status = 'parked' AND park_reason = %s RETURNING case_id",
+                [case_id, reason.value],
+            ).fetchone()
+        return row is not None
+
+    def upload(self, case_id: uuid.UUID) -> dict[str, Any] | None:
+        """The stored upload of a case: its bytes, the clerk's instruction, the dates and the reader's facts."""
+        with self._database.connect(autocommit=True) as connection:
+            row = connection.execute(
+                "SELECT file_bytes, clerk_instruction, uploaded_by, case_date, invoice_received_date,"
+                " scheduled_payment_run_date, facts FROM cases.invoice_uploads WHERE case_id = %s",
+                [case_id],
+            ).fetchone()
+        return None if row is None else dict(row)
+
+    def record_read(self, case_id: uuid.UUID, facts: InvoiceFacts, vendor: Vendor | None) -> None:
+        """Stores the facts of a read made after intake and fills the case's vendor and invoice number."""
+        with self._write() as connection:
+            connection.execute(
+                "UPDATE cases.invoice_uploads SET facts = %s WHERE case_id = %s",
+                [_json(facts.model_dump(mode="json")), case_id],
+            )
+            connection.execute(
+                "UPDATE cases.cases SET vendor_id = %s, vendor_invoice_number = %s WHERE case_id = %s",
+                [vendor.vendor_id if vendor is not None else None, str(facts.vendor_invoice_number), case_id],
+            )
+
+    def pickup_candidates(self, reason: ParkReason, limit: int) -> list[dict[str, Any]]:
+        """Cases that background work may take up: parked for the reason, or open (a case is open only while a
+        segment runs, so an open case whose lock is free has no live segment)."""
+        with self._database.connect(autocommit=True) as connection:
+            rows = connection.execute(
+                "SELECT case_id, status, park_reason FROM cases.cases"
+                " WHERE (status = 'parked' AND park_reason = %s) OR status = 'open'"
+                " ORDER BY created_at LIMIT %s",
+                [reason.value, limit],
+            ).fetchall()
+        return [dict(row) for row in rows]
+
     def record_exceptions(self, case_id: uuid.UUID, codes: Sequence[ExceptionCode], raised_by: str) -> None:
-        with self._database.transaction() as connection:
+        with self._write() as connection:
             for code in codes:
                 connection.execute(
                     "INSERT INTO cases.case_exceptions (case_id, exception_code, raised_by) VALUES (%s, %s, %s)"
@@ -137,7 +255,7 @@ class CaseStore:
 
     def record_citations(self, case_id: uuid.UUID, citations: Sequence[Citation]) -> None:
         """The citations of the final decision; each row carries the verifier's verdict."""
-        with self._database.transaction() as connection:
+        with self._write() as connection:
             for citation in citations:
                 connection.execute(
                     "INSERT INTO cases.citations (citation_id, case_id, document_id, version_hash, section_id,"
@@ -203,17 +321,23 @@ class Ledger:
 
 
 class PostgresApprovalStore:
-    """The approval request rows (plan Section 5, seam step 1) and the decision read (step 4)."""
+    """The approval request rows (plan Section 5, seam step 1) and the decision read (step 4). A store bound to
+    a segment's lease inserts on the lease's session, so only the run that holds the case inserts its request."""
 
-    def __init__(self, database: Database) -> None:
+    def __init__(self, database: Database, lease: Lease | None = None) -> None:
         self._database = database
+        self._lease = lease
+
+    def bound(self, lease: Lease) -> PostgresApprovalStore:
+        return PostgresApprovalStore(self._database, lease)
 
     def insert_if_absent(self, state: CaseState, proposal: DecisionProposal, packet_hash: str) -> uuid.UUID:
         """Writes the request once per (case, plan version); running the node again changes nothing."""
         case_id = state["case_id"]
         version = state["plans"][-1].version if state.get("plans") else 1
         request_id = uuid.uuid5(_REQUEST_NAMESPACE, f"{case_id}:{version}")
-        with self._database.transaction() as connection:
+        writing = self._lease.transaction() if self._lease is not None else self._database.transaction()
+        with writing as connection:
             connection.execute(
                 "INSERT INTO cases.approval_requests (request_id, case_id, plan_version, route, proposed_decision,"
                 " vendor_id, account_id, amount_cents, packet_hash) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)"

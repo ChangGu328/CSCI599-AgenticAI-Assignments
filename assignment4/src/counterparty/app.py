@@ -1,18 +1,20 @@
 """The counterparty web service (M3 skeleton; ADR 0054, item 8): health, liveness and status.
 
-- GET /health always answers HTTP 200 with the build identity (service, build identifier, revision,
-  process start time, image digest prefix) and every dependency, ok or degraded with a reason: the
+- GET /health always answers HTTP 200 with the build identity (service, build identifier, commit,
+  revision, process start time, image digest prefix) and every dependency, ok or degraded with a reason: the
   database, reached as the role vendor_rw (connect and SELECT 1), and the secret A4_DB_PASSWORD. The
   database probe runs on every request under a 2-second timeout, so a refused or hung database
   degrades the report instead of failing it, and a restored one reads ok on the next request
-  (check T-GATE-36; plan Section 5, failure handling).
+  (check T-GATE-36; plan Section 5, failure handling). Without a usable password no login is
+  attempted, and the database's reason names secret:database as the cause.
 - GET /health/live answers HTTP 200 with the build identity and probes nothing.
 - GET /status is an HTML page with the same build identity as the health endpoint (check T-GATE-92).
 
-The build identifier is baked into the image (A4_BUILD_ID); the revision comes from Cloud Run
-(K_REVISION) or its Compose stand-in (A4_REVISION); the image digest is set by the deploy
-(A4_IMAGE_DIGEST). An absent or unsafe value reads "unknown", and a missing secret or database
-leaves the service running: it degrades and reports. No response holds a password or a URL.
+The build identifier is baked into the image (A4_BUILD_ID); the commit is A4_BUILD_COMMIT (40 hex
+characters; check T-GATE-33); the revision comes from Cloud Run (K_REVISION) or its Compose stand-in
+(A4_REVISION); the image digest is set by the deploy (A4_IMAGE_DIGEST). An absent or unsafe value reads
+"unknown", and a missing secret or database leaves the service running: it degrades and reports. No
+response holds a password or a URL.
 
 This module is the counterparty's own: it imports nothing from desk, gate or servicekit (check
 T-A2A-02), so its build identity and health report are written here rather than shared.
@@ -44,9 +46,10 @@ DEFAULT_DATABASE = "countersign"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 5432
 DIGEST_PREFIX_LENGTH = 12
-IDENTITY_FIELDS = ("service", "build_id", "revision", "process_started_at", "image_digest_prefix")
+IDENTITY_FIELDS = ("service", "build_id", "commit", "revision", "process_started_at", "image_digest_prefix")
 _LABEL = re.compile(r"[A-Za-z0-9._:+-]{1,80}", re.ASCII)
 _DIGEST = re.compile(r"sha256:([0-9a-f]{64})", re.ASCII)
+_COMMIT = re.compile(r"[0-9a-f]{40}", re.ASCII)
 _PRINTABLE = re.compile(r"[\x21-\x7e]+", re.ASCII)
 
 
@@ -61,6 +64,7 @@ class BuildIdentity:
     """The identity of the build and of the process that serves a response."""
 
     build_id: str
+    commit: str
     revision: str
     image_digest_prefix: str
     process_started_at: str
@@ -68,8 +72,10 @@ class BuildIdentity:
     @classmethod
     def from_env(cls, env: Mapping[str, str], started_at: datetime) -> BuildIdentity:
         digest = _DIGEST.fullmatch(env.get("A4_IMAGE_DIGEST", "").strip())
+        commit = env.get("A4_BUILD_COMMIT", "").strip().lower()
         return cls(
             build_id=_label(env.get("A4_BUILD_ID", "")),
+            commit=commit if _COMMIT.fullmatch(commit) else UNKNOWN,
             revision=_label(env.get("K_REVISION", "") or env.get("A4_REVISION", "")),
             image_digest_prefix=digest.group(1)[:DIGEST_PREFIX_LENGTH] if digest else UNKNOWN,
             process_started_at=started_at.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
@@ -79,6 +85,7 @@ class BuildIdentity:
         return {
             "service": SERVICE,
             "build_id": self.build_id,
+            "commit": self.commit,
             "revision": self.revision,
             "process_started_at": self.process_started_at,
             "image_digest_prefix": self.image_digest_prefix,
@@ -230,7 +237,11 @@ def create_app(
 
     async def health(request: Request) -> JSONResponse:
         del request
-        database = await run_probe(lambda: probe(settings), probe_timeout)
+        if secret.state != OK.state:
+            # The database needs the password: its reason names the broken dependency instead of a login error.
+            database = degraded(f"no login attempted: secret:database is {secret.reason}")
+        else:
+            database = await run_probe(lambda: probe(settings), probe_timeout)
         dependencies = {"database": database, "secret:database": secret}
         healthy = all(status.state == OK.state for status in dependencies.values()) and not problems
         body: dict[str, Any] = {

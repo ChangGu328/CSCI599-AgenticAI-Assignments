@@ -49,6 +49,18 @@ class DatabaseSettings:
         )
 
 
+# The health dependency named by the reason of every dependency that cannot work without the database
+# password (the database probe and the trace store): a reason names the broken dependency it follows from.
+DATABASE_SECRET = "secret:database"
+
+
+def database_reason(env: Mapping[str, str]) -> str:
+    """Why there are no database settings, naming the dependency the database follows from."""
+    if not env.get("A4_DB_USER", "").strip():
+        return "not configured: A4_DB_USER is absent"
+    return f"not configured: {DATABASE_SECRET} (A4_DB_PASSWORD) is absent or malformed"
+
+
 def database_from_env(env: Mapping[str, str], problems: Problems) -> DatabaseSettings | None:
     user = env.get("A4_DB_USER", "").strip()
     password = read_secret(env, "A4_DB_PASSWORD", problems, min_length=DB_PASSWORD_MIN_LENGTH)
@@ -81,6 +93,8 @@ class ServiceConfig:
     verifiers: dict[str, EdgeVerifier] = field(default_factory=dict)
     credentials: EdgeCredentials | None = None
     secrets: list[Secret] = field(default_factory=list)
+    # Set when database is None: the reason, which names the dependency the database follows from.
+    database_reason: str | None = None
 
     @property
     def problem_list(self) -> list[str]:
@@ -118,6 +132,7 @@ def load_config(
         cookie_secure=env.get("A4_COOKIE_SECURE", "1").strip() != "0",
         identity_mode=mode,
         peer_url=peer_url,
+        database_reason=None if database is not None else database_reason(env),
     )
     for secret in (session_secret, database.password if database else None):
         if secret is not None:
@@ -170,8 +185,17 @@ def secret_dependency(name: str, present: bool, reason: str) -> Dependency:
     return static_dependency(name, OK if present else degraded(reason))
 
 
-def database_dependency(settings: DatabaseSettings | None) -> Dependency:
-    """Connects as the service's own role and runs `select 1`; the probe's timeout bounds a hang."""
+def trace_status(available: bool, database_reason: str | None) -> DependencyStatus:
+    """The trace store's state: its sink is the database, so without database settings it is degraded with a
+    reason that names why (and through it the broken dependency, such as the database password secret)."""
+    if available:
+        return OK
+    return degraded(f"no trace store: the database is {database_reason or 'not configured'}")
+
+
+def database_dependency(settings: DatabaseSettings | None, reason: str | None = None) -> Dependency:
+    """Connects as the service's own role and runs `select 1`; the probe's timeout bounds a hang. Without
+    settings it is degraded with the reason that names their cause."""
 
     def connect() -> DependencyStatus:
         import psycopg
@@ -183,7 +207,7 @@ def database_dependency(settings: DatabaseSettings | None) -> Dependency:
 
     async def probe() -> DependencyStatus:
         if settings is None:
-            return degraded("not configured")
+            return degraded(reason or "not configured")
         return await asyncio.to_thread(connect)
 
     return Dependency(name="database", probe=probe, network=True)
@@ -191,7 +215,8 @@ def database_dependency(settings: DatabaseSettings | None) -> Dependency:
 
 def peer_dependency(name: str, url: str | None, transport: Any = None) -> Dependency:
     """Reads the peer's liveness endpoint, which probes nothing (a probe of the peer's full health endpoint
-    would call back into this service's health endpoint without end); an answer below 500 means up."""
+    would call back into this service's health endpoint without end); only a 2xx answer means up, so a peer
+    answering 429 or 5xx (or anything else) is degraded with the status it answered."""
 
     async def probe() -> DependencyStatus:
         import httpx
@@ -200,6 +225,6 @@ def peer_dependency(name: str, url: str | None, transport: Any = None) -> Depend
             return degraded("not configured")
         async with httpx.AsyncClient(timeout=1.5, transport=transport) as client:
             answer = await client.get(f"{url}/health/live")
-        return OK if answer.status_code < 500 else degraded(f"answered HTTP {answer.status_code}")
+        return OK if 200 <= answer.status_code < 300 else degraded(f"answered HTTP {answer.status_code}")
 
     return Dependency(name=name, probe=probe, network=True)

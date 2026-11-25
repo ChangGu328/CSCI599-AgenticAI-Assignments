@@ -4,6 +4,7 @@
 <h1>Service status: {{ build.service }}</h1>
 <table id="build-table">
   <tr><th>Build identifier</th><td data-field="build_id">{{ report.build_id }}</td></tr>
+  <tr><th>Commit</th><td data-field="commit">{{ report.commit }}</td></tr>
   <tr><th>Revision</th><td data-field="revision">{{ report.revision }}</td></tr>
   <tr><th>Process start time</th><td data-field="process_started_at">{{ report.process_started_at }}</td></tr>
   <tr><th>Image digest prefix</th><td data-field="image_digest_prefix">{{ report.image_digest_prefix }}</td></tr>

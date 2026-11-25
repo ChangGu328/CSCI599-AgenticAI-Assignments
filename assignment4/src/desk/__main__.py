@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import os
 
-import uvicorn
+from servicekit.serving import serve
 
 from .app import create_app
 
 if __name__ == "__main__":
     raw = os.environ.get("PORT", "8080")
     port = int(raw) if raw.isdigit() else 8080
-    # uvicorn stops on SIGTERM after in-flight requests finish, within the graceful timeout.
-    uvicorn.run(create_app(), host="0.0.0.0", port=port, timeout_graceful_shutdown=8, log_level="info")
+    # On SIGTERM the running requests drain within the graceful timeout and the process leaves with code 0
+    # (servicekit.serving).
+    serve(create_app(), port)

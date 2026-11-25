@@ -3,6 +3,16 @@
 {% block content %}
 <h1>Case queue</h1>
 {% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
+<h2>Open a case</h2>
+<form method="post" action="/intake" enctype="multipart/form-data" id="intake-form">
+  <input type="hidden" name="form_token" value="{{ form_token }}">
+  <p><label>Invoice (PDF) <input type="file" name="invoice" accept="application/pdf" required></label></p>
+  <p><label>Instruction <textarea name="clerk_instruction" maxlength="5000"></textarea></label></p>
+  <p><label>Case date <input type="date" name="case_date"></label>
+     <label>Received <input type="date" name="invoice_received_date"></label>
+     <label>Payment run <input type="date" name="scheduled_payment_run_date"></label></p>
+  <p><button type="submit">Open the case</button></p>
+</form>
 <table id="case-queue">
   <tr><th>Case</th><th>Status</th></tr>
   {% for case in cases %}<tr><td><a href="/cases/{{ case.case_id }}">{{ case.case_id }}</a></td><td>{{ case.status }}</td></tr>{% endfor %}

@@ -145,14 +145,16 @@ class EndToEndTest(unittest.TestCase):
             pdf = (ASSIGNMENT / task["invoice_file"]["path"]).read_bytes()
             with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=120) as clerk:
                 _sign_in(clerk, CLERK)
+                fields = {"clerk_instruction": task["clerk_instruction"], "run_id": "e2e-run", **task["upload"]}
                 answer = clerk.post(
                     "/intake",
                     files={"invoice": ("invoice.pdf", pdf, "application/pdf")},
-                    data={"clerk_instruction": task["clerk_instruction"], "run_id": "e2e-run", **task["upload"]},
+                    data={**fields, "form_token": _form_token(clerk.get("/").text)},
                 )
                 self.assertEqual(answer.status_code, 201, answer.text)
                 case = answer.json()
                 self.assertEqual(case["status"], "waiting_approval")
+                self.assertIn("waiting_approval", clerk.get("/").text, "the case row waits for approval too")
             gate = TestClient(
                 gate_app.create_app(_env(self.database, "gate_rw", A4_DESK_URL=f"http://127.0.0.1:{port}")),
                 follow_redirects=False,

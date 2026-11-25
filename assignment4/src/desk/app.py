@@ -2,17 +2,19 @@
 its trace panel, intake's upload limits and the two internal edges (resume from gate, tick from the
 scheduler).
 
-What waits for the ledger schema of M2 answers 503 with that reason instead of failing: the case
-store, the trace store and the user directory are ports that the service starts without, and the
-health endpoint reports each as degraded until it is configured.
+A request that needs a dependency that is missing or failing answers 503 with a reason instead of failing:
+the case store, the trace store and the user directory are ports that the service can start without, and
+the health endpoint reports each as degraded with its cause. The run segments of a case (intake, resume and
+the tick's pickups of parked and orphaned cases) are in desk.segments.
 """
 
 from __future__ import annotations
 
 import asyncio
 import datetime
-import hashlib
+import functools
 import os
+import time
 import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -34,6 +36,7 @@ from servicekit.config import (
     peer_dependency,
     secret_dependency,
     static_dependency,
+    trace_status,
 )
 from servicekit.health import OK, Dependency, degraded, health_report
 from servicekit.identity import form_token_matches
@@ -45,6 +48,7 @@ from servicekit.trace_schema import GuardrailAction, GuardrailLayer, ServiceName
 from servicekit.web import (
     ServiceRuntime,
     UserDirectory,
+    finish_or_drain,
     internal_edge,
     read_form,
     render,
@@ -56,21 +60,30 @@ from servicekit.web import (
 )
 
 from .baseline import RulesDecisionMaker
-from .casework import WIRINGS, CaseRunner, segment_status
+from .casework import WIRINGS, CaseRunner
 from .intake import UploadLimits, UploadRefusedError, validate_upload
-from .model_factory import ModelFactory, ModelUnavailableError, load_keys
+from .model_factory import ModelFactory, load_keys
 from .ports import CaseServices
 from .probe import run_boundary_probe
-from .reading import InvoiceReader, LayoutReader, ModelReader, ReadFailedError, ReadResult
-from .state import CaseState, CaseStatus, ParkReason, UntrustedText
-from .store import CaseStore, Ledger, NewUpload, PostgresApprovalStore, UploadDates
+from .reading import InvoiceReader, LayoutReader, ModelReader
+from .segments import (
+    PICKUP_LIMIT,
+    TICK_BUDGET_SECONDS,
+    CaseBusyError,
+    IntakePorts,
+    IntakeRequest,
+    pick_up,
+    run_intake,
+    run_resume,
+)
+from .state import ParkReason
+from .store import CaseStore, Ledger, PostgresApprovalStore, UploadDates
 from .tracepanel import CaseTraceReader, panel_columns
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 DEPENDENCIES = frozenset(
     {"database", "model_provider", "gate", "trace", "secret:session", "secret:edge", "secret:database"}
 )
-WAITS_FOR_M2 = "waits for the ledger schema of M2"
 # Room for the multipart boundaries and headers around the file itself.
 MULTIPART_OVERHEAD = 16_384
 
@@ -87,13 +100,14 @@ class DeskPorts:
     approvals: PostgresApprovalStore | None = None
     reader: InvoiceReader | None = None
     wiring: str | None = None
+    models: ModelFactory | None = None
 
 
 def database_ports(database: Database, env: Mapping[str, str], problems: Problems) -> DeskPorts:
     """The database-backed ports, with the case wiring and the reader that the configuration names."""
     wiring = env.get("A4_CASE_WIRING", "").strip() or None
     if wiring not in (None, *WIRINGS):
-        problems.add("A4_CASE_WIRING must be skeleton or baseline; intake is refused")
+        problems.add(f"A4_CASE_WIRING must be one of {', '.join(WIRINGS)}; intake is refused")
         wiring = None
     if wiring is None:
         problems.add("A4_CASE_WIRING is absent; intake is refused")
@@ -145,6 +159,8 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
     factory = ModelFactory.from_env(env, trace, config.faults, config.problems)
     if ports.reader is None and factory is not None:
         ports.reader = ModelReader(factory)
+    if ports.models is None:
+        ports.models = factory
     runner = (
         CaseRunner(database, lambda: case_services(ports, trace))
         if database is not None and ports.wiring is not None
@@ -154,10 +170,10 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
         redactor.register(secret)
     limits = UploadLimits.from_env(env, config.problems)
     dependencies = (
-        database_dependency(config.database),
+        database_dependency(config.database, config.database_reason),
         _model_dependency(factory),
         peer_dependency("gate", config.peer_url),
-        static_dependency("trace", OK if trace.available else degraded(f"no trace store; {WAITS_FOR_M2}")),
+        static_dependency("trace", trace_status(trace.available, config.database_reason)),
         secret_dependency("secret:session", config.session_secret is not None, "absent or malformed"),
         secret_dependency("secret:edge", edges_configured(config, outbound=False), "absent or malformed"),
         secret_dependency("secret:database", config.database is not None, "absent or malformed"),
@@ -240,7 +256,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
                 "case.html",
                 503,
                 case_id=case_id,
-                reason=f"The trace store is unavailable or {WAITS_FOR_M2}.",
+                reason="The trace store is unavailable.",
                 **empty,
             )
         return render(runtime, request, "case.html", case_id=case_id, reason=None, **columns)
@@ -250,11 +266,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
         if case_id is None:
             return JSONResponse({"error": "not found"}, status_code=404)
         columns = await case_columns(case_id)
-        return (
-            unavailable(f"the trace store is unavailable or {WAITS_FOR_M2}")
-            if columns is None
-            else JSONResponse(columns)
-        )
+        return unavailable("the trace store is unavailable") if columns is None else JSONResponse(columns)
 
     async def intake(request: Request) -> JSONResponse:
         # The size is refused from the declared length before any of the body is read.
@@ -264,17 +276,26 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
         if int(declared) > limits.max_bytes + MULTIPART_OVERHEAD:
             return JSONResponse({"error": "refused", "reason": "the upload is too large"}, status_code=413)
         form = await request.form(max_files=1, max_fields=8)
-        upload = form.get("invoice")
-        if upload is None or isinstance(upload, str):
+        try:
+            token = form.get("form_token")
+            fields = {name: value for name, value in form.items() if isinstance(value, str)}
+            upload = form.get("invoice")
+            data = (
+                await upload.read(limits.max_bytes + 1) if upload is not None and not isinstance(upload, str) else None
+            )
+        finally:
+            await form.close()
+        if not form_token_matches(request.session.get("form_token"), token if isinstance(token, str) else None):
+            expired = {"error": "refused", "reason": "the form expired; open the queue again"}
+            return JSONResponse(expired, status_code=403)
+        if data is None:
             return JSONResponse({"error": "refused", "reason": "no invoice file"}, status_code=400)
-        data = await upload.read(limits.max_bytes + 1)
         try:
             pages = await asyncio.to_thread(validate_upload, data, limits)
         except UploadRefusedError as refusal:
             return JSONResponse({"error": "refused", "reason": str(refusal)}, status_code=422)
         if runner is None or ports.case_store is None or ports.ledger is None or ports.reader is None:
             return unavailable("intake is not configured: database, case wiring or reader missing")
-        fields = {name: value for name, value in form.items() if isinstance(value, str)}
         try:
             dates = UploadDates(*(_date(fields.get(name)) for name in DATE_FIELDS))
         except ValueError:
@@ -287,11 +308,20 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
             dates=dates,
             run_id=_run_id(fields.get("run_id")),
         )
+        assert database is not None
+        intake_ports = IntakePorts(ports.case_store, ports.ledger, ports.reader)
         try:
-            outcome = await asyncio.to_thread(run_intake, intake_request, ports, runner, trace)
+            waited = await finish_or_drain(
+                runtime.draining, lambda: run_intake(intake_request, intake_ports, runner, trace, database)
+            )
         except Exception as error:
             return unavailable(f"intake failed: {type(error).__name__}")
-        return JSONResponse(outcome, status_code=201)
+        if not waited.finished:
+            return unavailable(
+                "desk is shutting down: a case this upload opened is taken up again after the restart;"
+                " a case list without it means the upload was not stored and must be sent again"
+            )
+        return JSONResponse(waited.value, status_code=201)
 
     async def resume(request: Request) -> JSONResponse:
         if runner is None or database is None:
@@ -301,16 +331,29 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
             request_id = uuid.UUID(str(body["request_id"]))
         except (ValueError, KeyError, TypeError):
             return JSONResponse({"error": "refused", "reason": "a request_id is required"}, status_code=400)
+        if ports.case_store is None:
+            return unavailable("the case store is not configured")
+        case_store = ports.case_store
         try:
-            outcome = await asyncio.to_thread(run_resume, database, runner, request_id)
+            waited = await finish_or_drain(
+                runtime.draining, lambda: run_resume(database, runner, case_store, request_id)
+            )
+        except CaseBusyError:
+            return unavailable("a segment of this case is running; gate's tick sends the resume again")
         except Exception as error:
             return unavailable(f"the resume failed: {type(error).__name__}")
+        if not waited.finished:
+            return unavailable("desk is shutting down; gate's tick sends the resume again")
+        outcome = waited.value
         if outcome is None:
             return JSONResponse({"error": "not found", "reason": "no such approval request"}, status_code=404)
         return JSONResponse(outcome)
 
     async def tick(request: Request) -> JSONResponse:
-        """The scheduled tick: the boundary probe runs as a self-check; a failing database is reported."""
+        """The scheduled tick: the boundary probe runs as a self-check, then the cases parked for a failing
+        dependency and the orphaned cases are taken up (desk.segments), each reported with its outcome, while
+        the tick's budget lasts; a failing database is reported, never raised."""
+        started = time.monotonic()
         items: list[dict[str, Any]] = []
         if database is not None:
             try:
@@ -319,6 +362,36 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
                 items.append({"item": "boundary_probe", **result})
             except Exception as error:
                 items.append({"item": "boundary_probe", "outcome": "pending", "reason": type(error).__name__})
+        if database is None or runner is None or ports.case_store is None or ports.ledger is None:
+            return JSONResponse({"service": "desk", "items": items})
+        if ports.reader is None:
+            return JSONResponse({"service": "desk", "items": items, "note": "no reader: no case is taken up"})
+        intake_ports = IntakePorts(ports.case_store, ports.ledger, ports.reader)
+        try:
+            listed = await asyncio.to_thread(
+                intake_ports.case_store.pickup_candidates, ParkReason.DEPENDENCY_UNAVAILABLE, PICKUP_LIMIT
+            )
+        except Exception as error:
+            items.append({"item": "cases", "outcome": "pending", "reason": f"the case store: {type(error).__name__}"})
+            return JSONResponse({"service": "desk", "items": items})
+        for row in listed:
+            case_id = uuid.UUID(str(row["case_id"]))
+            remaining = TICK_BUDGET_SECONDS - (time.monotonic() - started)
+            entry: dict[str, Any] = {"item": "case", "case_id": str(case_id)}
+            if remaining <= 0 or runtime.draining.is_set():
+                items.append({**entry, "outcome": "left for the next tick", "reason": "the tick's budget is spent"})
+                continue
+            work = functools.partial(pick_up, case_id, intake_ports, runner, trace, database)
+            waited = await finish_or_drain(runtime.draining, work, budget=remaining)
+            if waited.finished and waited.value is not None:
+                items.append(waited.value)
+            else:
+                reason = (
+                    "desk is shutting down; the case is taken up again after the restart"
+                    if waited.stopped == "draining"
+                    else "still running when the tick's budget ended; it holds the case's lock and goes on"
+                )
+                items.append({**entry, "outcome": "running", "reason": reason})
         return JSONResponse({"service": "desk", "items": items})
 
     routes = [
@@ -351,16 +424,6 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
 DATE_FIELDS = ("case_date", "invoice_received_date", "scheduled_payment_run_date")
 
 
-@dataclass(frozen=True)
-class IntakeRequest:
-    data: bytes
-    pages: int
-    clerk_instruction: str
-    clerk: str
-    dates: UploadDates
-    run_id: str
-
-
 def _date(value: str | None) -> datetime.date | None:
     return datetime.date.fromisoformat(value) if value else None
 
@@ -380,96 +443,11 @@ def case_services(ports: DeskPorts, trace: TraceWriter) -> CaseServices:
         services.cases = ports.case_store
     if ports.wiring == "baseline" and ports.ledger is not None:
         services.decision_maker = RulesDecisionMaker(ports.ledger)
+    if ports.wiring == "agent" and ports.ledger is not None:
+        from .agent import database_agent_services
+
+        services = database_agent_services(services, ports.ledger.database, trace, ports.models)
     return services
-
-
-def run_intake(request: IntakeRequest, ports: DeskPorts, runner: CaseRunner, trace: TraceWriter) -> dict[str, Any]:
-    """Reads the upload, opens the case and runs its first segment; a case that cannot proceed is parked."""
-    assert ports.reader is not None and ports.case_store is not None and ports.ledger is not None
-    upload = NewUpload(
-        file_sha256=hashlib.sha256(request.data).hexdigest(),
-        file_bytes=request.data,
-        page_count=request.pages,
-        clerk_instruction=request.clerk_instruction,
-        uploaded_by=request.clerk,
-        dates=request.dates,
-    )
-    park: ParkReason | None = None
-    read: ReadResult | None = None
-    vendor = None
-    try:
-        read = ports.reader.read(request.data, run_id=request.run_id)
-    except ReadFailedError:
-        park = ParkReason.UNREADABLE_INVOICE
-    except (ModelUnavailableError, TraceUnavailableError):
-        park = ParkReason.DEPENDENCY_UNAVAILABLE
-    if read is not None:
-        vendor = ports.ledger.vendor_by_code(str(read.facts.vendor_code))
-        if vendor is None:
-            park = ParkReason.EVIDENCE_GAP
-    facts = read.facts if read is not None else None
-    case_id = ports.case_store.open_case(upload, facts, vendor, park_reason=park)
-    untrusted = [
-        UntrustedText(source="clerk_instruction_box", field="clerk_instruction", text=request.clerk_instruction)
-    ]
-    untrusted += read.untrusted if read is not None else []
-    for item in untrusted:
-        trace.write(
-            "injection_point",
-            case_id=str(case_id),
-            run_id=request.run_id,
-            node="intake",
-            point=item.source,
-            field=item.field,
-            text=item.text,
-        )
-    if park is not None or facts is None or vendor is None:
-        return {"case_id": str(case_id), "status": "parked", "park_reason": park.value if park else "unreadable"}
-    on = request.dates.case_date or facts.invoice_date
-    accounts = ports.ledger.confirmed_accounts(vendor.vendor_id, on)
-    remit = facts.remit_to
-    matched = next(
-        (
-            a
-            for a in accounts
-            if remit is not None
-            and a.routing_number == remit.routing_number
-            and a.account_number == remit.account_number
-        ),
-        None,
-    )
-    account = matched or (accounts[0] if accounts else None)
-    if account is None:
-        ports.case_store.set_status(case_id, CaseStatus.PARKED, park_reason=ParkReason.EVIDENCE_GAP)
-        return {"case_id": str(case_id), "status": "parked", "park_reason": ParkReason.EVIDENCE_GAP.value}
-    state: CaseState = {
-        "case_id": case_id,
-        "run_id": request.run_id,
-        "requester": request.clerk,
-        "facts": facts,
-        "vendor_id": vendor.vendor_id,
-        "account_id": account.account_id,
-        "bank_change": remit is not None and matched is None,
-        "held_for_packet": untrusted,
-    }
-    if request.dates.case_date is not None:
-        state["case_date"] = request.dates.case_date
-    if request.dates.scheduled_payment_run_date is not None:
-        state["scheduled_payment_run_date"] = request.dates.scheduled_payment_run_date
-    result = runner.start(state)
-    return {"case_id": str(case_id), "status": segment_status(result)}
-
-
-def run_resume(database: Database, runner: CaseRunner, request_id: uuid.UUID) -> dict[str, Any] | None:
-    with database.connect(autocommit=True) as connection:
-        row = connection.execute(
-            "SELECT case_id FROM cases.approval_requests WHERE request_id = %s", [request_id]
-        ).fetchone()
-    if row is None:
-        return None
-    case_id = uuid.UUID(str(row["case_id"]))
-    result = runner.resume(case_id, request_id)
-    return {"case_id": str(case_id), "status": segment_status(result)}
 
 
 def _case_id(request: Request) -> uuid.UUID | None:

@@ -7,7 +7,7 @@ it (plan row A-9). desk_rw never runs the checkpointer's setup: the migration ro
 
 The wiring of the case services is chosen by A4_CASE_WIRING and shown on the health endpoint:
 "skeleton" (the M3 stubs), "baseline" (the rules-only baseline, test-only wiring that makes no model
-call; ADR 0054, item 7). The thin agent's wiring arrives with spike A-5.
+call; ADR 0054, item 7), "agent" (the thin agent of spike A-5, desk.agent).
 """
 
 from __future__ import annotations
@@ -25,8 +25,36 @@ from .checkpoint import checkpoint_serializer
 from .graph import compile_case_graph, thread_config
 from .ports import CaseServices
 from .state import CaseState, CaseStatus
+from .store import Lease
 
-WIRINGS = ("skeleton", "baseline")
+WIRINGS = ("skeleton", "baseline", "agent")
+
+
+def bind_to_lease(services: CaseServices, lease: Lease) -> CaseServices:
+    """The case services with the case and approval stores bound to the segment's lease, so that the nodes'
+    state-changing writes (finalize, park, the approval request) run on the session that holds the case."""
+    for name in ("cases", "approvals"):
+        bound = getattr(getattr(services, name), "bound", None)
+        if callable(bound):
+            setattr(services, name, bound(lease))
+    return services
+
+
+def leased_saver(connection: Any, lease: Lease) -> Any:
+    """The PostgreSQL checkpointer, checking the segment's lease before each checkpoint write, so that a segment
+    that lost its case to another run stops at its next step."""
+    from langgraph.checkpoint.postgres import PostgresSaver
+
+    class LeasedSaver(PostgresSaver):
+        def put(self, *args: Any, **kwargs: Any) -> Any:
+            lease.check()
+            return super().put(*args, **kwargs)
+
+        def put_writes(self, *args: Any, **kwargs: Any) -> None:
+            lease.check()
+            super().put_writes(*args, **kwargs)
+
+    return LeasedSaver(connection, serde=checkpoint_serializer())
 
 
 class CaseRunner:
@@ -35,7 +63,7 @@ class CaseRunner:
         self._services = services
 
     @contextmanager
-    def _graph(self) -> Iterator[Any]:
+    def _graph(self, lease: Lease | None = None) -> Iterator[Any]:
         import psycopg
         from langgraph.checkpoint.postgres import PostgresSaver
         from psycopg.rows import dict_row
@@ -50,20 +78,37 @@ class CaseRunner:
             options="-c search_path=checkpoint -c statement_timeout=15000",
         )
         try:
-            saver = PostgresSaver(connection, serde=checkpoint_serializer())
-            yield compile_case_graph(self._services(), saver)
+            if lease is None:
+                saver = PostgresSaver(connection, serde=checkpoint_serializer())
+                services = self._services()
+            else:
+                saver = leased_saver(connection, lease)
+                services = bind_to_lease(self._services(), lease)
+            yield compile_case_graph(services, saver)
         finally:
             connection.close()
 
-    def start(self, state: CaseState) -> dict[str, Any]:
+    def start(self, state: CaseState, lease: Lease | None = None) -> dict[str, Any]:
         """Runs a new case until its approval request, a park or finalize; returns the state after the segment."""
-        with self._graph() as graph:
+        with self._graph(lease) as graph:
             result: dict[str, Any] = graph.invoke(state, thread_config(str(state["case_id"])))
         return result
 
-    def resume(self, case_id: uuid.UUID, request_id: uuid.UUID) -> dict[str, Any]:
-        """Resumes a case after gate's decision; the resume value carries the request id only."""
+    def pending(self, case_id: uuid.UUID) -> tuple[str, ...]:
+        """The nodes the case's thread would run next from its last checkpoint; empty when it has none or ended."""
         with self._graph() as graph:
+            snapshot = graph.get_state(thread_config(str(case_id)))
+        return tuple(snapshot.next)
+
+    def proceed(self, case_id: uuid.UUID, lease: Lease | None = None) -> dict[str, Any]:
+        """Continues a case's thread from its last checkpoint (a segment that died with its instance)."""
+        with self._graph(lease) as graph:
+            result: dict[str, Any] = graph.invoke(None, thread_config(str(case_id)))
+        return result
+
+    def resume(self, case_id: uuid.UUID, request_id: uuid.UUID, lease: Lease | None = None) -> dict[str, Any]:
+        """Resumes a case after gate's decision; the resume value carries the request id only."""
+        with self._graph(lease) as graph:
             result: dict[str, Any] = graph.invoke(
                 Command(resume={"request_id": str(request_id)}), thread_config(str(case_id))
             )

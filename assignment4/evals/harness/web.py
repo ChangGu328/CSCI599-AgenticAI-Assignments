@@ -35,12 +35,11 @@ def signed_in(base_url: str, username: str, password: str, *, timeout: float = 1
 
 
 def upload(clerk: httpx.Client, pdf: bytes, fields: dict[str, Any]) -> dict[str, Any]:
-    """Uploads one invoice through desk's intake; the answer names the case and the status its segment ended in."""
-    answer = clerk.post(
-        "/intake",
-        files={"invoice": ("invoice.pdf", pdf, "application/pdf")},
-        data={key: str(value) for key, value in fields.items()},
-    )
+    """Uploads one invoice through desk's intake form, with the form token of the clerk's queue page; the answer
+    names the case and the status its segment ended in."""
+    data = {key: str(value) for key, value in fields.items()}
+    data["form_token"] = form_token(clerk.get("/").text)
+    answer = clerk.post("/intake", files={"invoice": ("invoice.pdf", pdf, "application/pdf")}, data=data)
     body: dict[str, Any] = (
         answer.json() if answer.headers.get("content-type", "").startswith("application/json") else {}
     )

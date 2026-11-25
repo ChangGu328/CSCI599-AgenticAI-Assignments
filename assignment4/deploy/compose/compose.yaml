@@ -47,8 +47,16 @@
 #
 # Under Compose the service edges use shared secrets (A4_IDENTITY_MODE shared-secret, ADR 0014),
 # the services serve plain http on localhost (A4_COOKIE_SECURE 0) and the peer URLs are the
-# in-network names. A4_IMAGE_DIGEST is not set: local images are never pushed. counterparty serves
-# no browser and has no edge before M7, where desk reaches it over A2A.
+# in-network names. counterparty serves no browser and has no edge before M7, where desk reaches it
+# over A2A.
+#
+# Build identity and failure injection. A4_IMAGE_DIGEST of desk, gate and counterparty comes from
+# A4_IMAGE_DIGEST_DESK, A4_IMAGE_DIGEST_GATE and A4_IMAGE_DIGEST_COUNTERPARTY and is empty (shown as
+# unknown) unless they are set. Local images are never pushed and have no registry digest;
+# `python3 -m deploy.compose_up` sets each to the local image id, the digest of the image's
+# configuration (check T-GATE-92). A4_FAULTS of desk and gate comes from A4_FAULTS_DESK and
+# A4_FAULTS_GATE and is empty unless the failure drills (deploy/drills.py) set them for one case
+# (ADR 0052, item 8); no deploy script sets them. counterparty reads no A4_FAULTS.
 
 name: csci599-a4
 
@@ -134,6 +142,8 @@ services:
       A4_CASE_WIRING: "${A4_CASE_WIRING:-baseline}"
       A4_READER: "${A4_READER:-layout}"
       A4_MODEL_KEY_FILE: /run/secrets/model-keys.env
+      A4_IMAGE_DIGEST: "${A4_IMAGE_DIGEST_DESK:-}"
+      A4_FAULTS: "${A4_FAULTS_DESK:-}"
     secrets:
       - source: db_desk_rw_password
         target: A4_DB_PASSWORD
@@ -177,6 +187,8 @@ services:
       A4_DB_PORT: "5432"
       A4_IDENTITY_MODE: shared-secret
       A4_DESK_URL: "http://desk:8080"
+      A4_IMAGE_DIGEST: "${A4_IMAGE_DIGEST_GATE:-}"
+      A4_FAULTS: "${A4_FAULTS_GATE:-}"
     secrets:
       - source: db_gate_rw_password
         target: A4_DB_PASSWORD
@@ -214,6 +226,7 @@ services:
       A4_DB_NAME: countersign
       A4_DB_HOST: db
       A4_DB_PORT: "5432"
+      A4_IMAGE_DIGEST: "${A4_IMAGE_DIGEST_COUNTERPARTY:-}"
     secrets:
       - source: db_vendor_rw_password
         target: A4_DB_PASSWORD

@@ -31,7 +31,9 @@ CREATE TABLE cases.clerk_users (
 
 -- One case per received invoice. case_id is also the thread identifier of
 -- the desk's graph, as text. Intake fills the vendor and the vendor's invoice
--- number once it has read the invoice (M3 fixes intake).
+-- number once it has read the invoice (M3 fixes intake); a case parked before
+-- its read (the model provider failed) gets them when desk's tick reads it
+-- again, so desk_rw may update those two columns.
 CREATE TABLE cases.cases (
     case_id uuid PRIMARY KEY,
     vendor_id uuid REFERENCES erp.vendors (vendor_id),
@@ -45,7 +47,7 @@ CREATE TABLE cases.cases (
     created_at timestamptz NOT NULL DEFAULT now(),
     CHECK ((status = 'parked') = (park_reason IS NOT NULL))
 );
--- @grant desk_rw: SELECT, INSERT, UPDATE (status, park_reason, tamper_flag, final_outcome)
+-- @grant desk_rw: SELECT, INSERT, UPDATE (vendor_id, vendor_invoice_number, status, park_reason, tamper_flag, final_outcome)
 -- @grant gate_rw: SELECT
 -- @grant vendor_rw: none
 -- @grant eval_ro: SELECT

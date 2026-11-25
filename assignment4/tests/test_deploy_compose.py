@@ -120,6 +120,8 @@ class ComposeFileTests(unittest.TestCase):
                 "A4_CASE_WIRING",
                 "A4_READER",
                 "A4_MODEL_KEY_FILE",
+                "A4_IMAGE_DIGEST",
+                "A4_FAULTS",
             },
             "gate": {
                 "PORT",
@@ -132,13 +134,32 @@ class ComposeFileTests(unittest.TestCase):
                 "A4_DB_PORT",
                 "A4_IDENTITY_MODE",
                 "A4_DESK_URL",
+                "A4_IMAGE_DIGEST",
+                "A4_FAULTS",
             },
-            "counterparty": {"PORT", "A4_REVISION", "A4_DB_USER", "A4_DB_NAME", "A4_DB_HOST", "A4_DB_PORT"},
+            "counterparty": {
+                "PORT",
+                "A4_REVISION",
+                "A4_DB_USER",
+                "A4_DB_NAME",
+                "A4_DB_HOST",
+                "A4_DB_PORT",
+                "A4_IMAGE_DIGEST",
+            },
             "tick": {"A4_TICK_TARGETS", "A4_TICK_INTERVAL_SECONDS"},
         }
         for name, variables in expected.items():
             with self.subTest(service=name):
                 self.assertEqual(set(self.environment(name)), variables)
+
+    def test_the_image_digest_and_the_failure_plan_come_from_per_service_variables_that_default_to_empty(self) -> None:
+        for name in ("desk", "gate", "counterparty"):
+            with self.subTest(service=name):
+                self.assertEqual(self.environment(name)["A4_IMAGE_DIGEST"], f"${{A4_IMAGE_DIGEST_{name.upper()}:-}}")
+        for name in ("desk", "gate"):
+            with self.subTest(service=name):
+                self.assertEqual(self.environment(name)["A4_FAULTS"], f"${{A4_FAULTS_{name.upper()}:-}}")
+        self.assertNotIn("A4_FAULTS", self.environment("counterparty"), "counterparty reads no failure plan")
 
     def test_each_service_receives_only_its_own_secrets(self) -> None:
         expected = {

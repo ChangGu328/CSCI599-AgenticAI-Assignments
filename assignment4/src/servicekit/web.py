@@ -4,11 +4,19 @@ Pages that need no broken dependency keep answering when one is broken; a reques
 broken dependency gets HTTP 503 with a reason, never a 500 or a reset (check T-GATE-37). The
 status page and the health endpoint show the build identifier, the revision, the process start
 time and the image digest prefix of the process that serves them (check T-GATE-92).
+
+Shutdown (check T-GATE-39). The entry point sets ServiceRuntime.draining when SIGTERM arrives. A handler
+that runs long work in a worker thread awaits it through finish_or_drain: once draining is set, the work
+gets a short grace and the handler then answers with what it knows, so no request is cut by the server's
+graceful timeout (a cut request answers 500). The entry point leaves the process once the server has
+stopped, without waiting for such a worker: its case is durable and is picked up again (plan row A-9).
 """
 
 from __future__ import annotations
 
 import asyncio
+import threading
+import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -28,6 +36,10 @@ from .trace import TraceWriter
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 MAX_FORM_BYTES = 16_384
+# After SIGTERM, how long a running request's work may still finish before the handler answers without it;
+# below the server's graceful timeout of 8 s (the entry points), so the server never has to cut a request.
+DRAIN_GRACE_SECONDS = 5.0
+_POLL_SECONDS = 0.2
 
 
 class UserDirectory(Protocol):
@@ -46,6 +58,49 @@ class ServiceRuntime:
     templates: Environment = field(default_factory=lambda: template_environment(None))
     extra_health: Callable[[], dict[str, Any]] | None = None
     status_template: str = "status.html"
+    draining: threading.Event = field(default_factory=threading.Event)
+
+
+@dataclass(frozen=True)
+class Waited[T]:
+    """The result of finish_or_drain: the work's value when it finished, else why the handler stopped waiting
+    ("budget" or "draining"); the work then goes on in its thread."""
+
+    finished: bool
+    value: T | None = None
+    stopped: str | None = None
+
+
+def _retrieve(task: asyncio.Future[Any]) -> None:
+    # A worker that is no longer awaited may still fail; reading its exception keeps asyncio from logging it.
+    if not task.cancelled():
+        task.exception()
+
+
+async def finish_or_drain[T](
+    draining: threading.Event,
+    work: Callable[[], T],
+    *,
+    budget: float | None = None,
+    grace: float = DRAIN_GRACE_SECONDS,
+) -> Waited[T]:
+    """Runs work in a worker thread and waits for it until it finishes, the budget is spent or, once draining
+    is set, the grace has passed. An exception of the work is raised here when it finished."""
+    task = asyncio.ensure_future(asyncio.to_thread(work))
+    task.add_done_callback(_retrieve)
+    started = time.monotonic()
+    drain_started: float | None = None
+    while True:
+        done, _ = await asyncio.wait({task}, timeout=_POLL_SECONDS)
+        if done:
+            return Waited(True, task.result())
+        now = time.monotonic()
+        if budget is not None and now - started >= budget:
+            return Waited(False, stopped="budget")
+        if draining.is_set():
+            drain_started = drain_started if drain_started is not None else now
+            if now - drain_started >= grace:
+                return Waited(False, stopped="draining")
 
 
 def template_environment(service_templates: Path | None) -> Environment:
@@ -114,8 +169,17 @@ async def read_form(request: Request) -> dict[str, str]:
 _UNKNOWN_USER_HASH = hash_password("unknown-user-timing-equalizer")
 
 
+class DirectoryUnavailableError(Exception):
+    """The user directory could not be read (its database failed); the reason names the error's type only."""
+
+
 async def password_matches(users: UserDirectory, username: str, password: str) -> bool:
-    stored = users.password_hash(username) if username else None
+    """Whether the password is the user's; the directory is read in a worker thread, off the event loop, and
+    a failure to read it raises DirectoryUnavailableError instead of a 500."""
+    try:
+        stored = await asyncio.to_thread(users.password_hash, username) if username else None
+    except Exception as error:
+        raise DirectoryUnavailableError(type(error).__name__) from None
     matched = await asyncio.to_thread(check_password, password, stored or _UNKNOWN_USER_HASH)
     return matched and stored is not None
 
@@ -157,7 +221,12 @@ def shared_routes(runtime: ServiceRuntime) -> list[Route]:
         if runtime.users is None:
             return render(runtime, request, "login.html", 503, reason="sign-in is unavailable: no user directory")
         username = form.get("username", "")
-        if not await password_matches(runtime.users, username, form.get("password", "")):
+        try:
+            matched = await password_matches(runtime.users, username, form.get("password", ""))
+        except DirectoryUnavailableError as error:
+            reason = f"sign-in is unavailable: the user directory cannot be reached ({error})"
+            return render(runtime, request, "login.html", 503, reason=reason)
+        if not matched:
             return render(runtime, request, "login.html", 401, reason="unknown user or wrong password")
         request.session.clear()
         request.session["user"] = username
@@ -200,12 +269,28 @@ def internal_edge(runtime: ServiceRuntime, edge: str, handler: Handler) -> Handl
     return guarded
 
 
+SIGN_IN_REQUIRED_PAGE = (
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sign-in required</title></head>'
+    '<body><h1>Sign-in required</h1><p>This page needs a signed-in session. <a href="/login">Sign in</a>.</p>'
+    "</body></html>"
+)
+
+
+def sign_in_required(request: Request) -> HTMLResponse | JSONResponse:
+    """HTTP 401 for a request without a session (check T-GATE-40): a page with a link to /login for a browser
+    that accepts HTML, JSON otherwise."""
+    if "text/html" in request.headers.get("accept", ""):
+        return HTMLResponse(SIGN_IN_REQUIRED_PAGE, status_code=401)
+    return JSONResponse({"error": "sign-in required"}, status_code=401)
+
+
 def require_user(runtime: ServiceRuntime, handler: Handler) -> Handler:
-    """Wraps a page: without a signed-in session the handler does not run and nothing is read or written."""
+    """Wraps a page: without a signed-in session the handler does not run, nothing is read or written and the
+    answer is 401 (/login and /health stay open)."""
 
     async def guarded(request: Request) -> Any:
         if signed_in_user(request) is None:
-            return RedirectResponse("/login", status_code=303)
+            return sign_in_required(request)
         return await handler(request)
 
     return guarded

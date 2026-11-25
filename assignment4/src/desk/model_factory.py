@@ -12,13 +12,18 @@ redacted input and output (the trace writer redacts). A reply whose model id dif
 route's is refused (the M1 review asked the factory to check and record the id of every reply).
 A retryable failure (rate limit, server error, timeout, refused connection) is retried within the
 route's attempts; then the fallback route is tried; when no route answers, ModelUnavailableError
-tells the caller to park the case. A call is not made while the trace cannot be written.
+tells the caller to park the case. A call is not made while the trace cannot be written. One call,
+all its attempts and the fallback together, ends within CALL_DEADLINE_SECONDS: each attempt's
+timeout is cut to what is left of it, with time kept for the fallback, so a provider that hangs
+cannot hold a request past desk's request timeout.
 
 This is the only module that imports a provider SDK (check T-LLM-03, import scan).
 """
 
 from __future__ import annotations
 
+import copy
+import dataclasses
 import json
 import time
 from collections.abc import Callable, Mapping
@@ -37,6 +42,13 @@ ROUTES_FILE = Path(__file__).resolve().parent / "model_routes.json"
 KEY_VARIABLES = {"claude_api": "ANTHROPIC_API_KEY", "gemini_api": "GEMINI_API_KEY"}
 MILLION = Decimal(1_000_000)
 DEPENDENCY = "model_provider"
+# The longest one call may take, all its attempts and the fallback together, so that one intake (one reader
+# call and the rest of its segment) stays well under desk's request timeout on Cloud Run (--timeout=300 in
+# deploy/cloud/commands.py, SERVICE_COST_FLAGS).
+CALL_DEADLINE_SECONDS = 120.0
+# Kept for the fallback route while the primary is tried, and the least time an attempt is started with.
+FALLBACK_RESERVE_SECONDS = 30.0
+MIN_ATTEMPT_SECONDS = 5.0
 
 ProviderName = Literal["claude_api", "gemini_api"]
 
@@ -221,6 +233,21 @@ def _status_failure(status: int, detail: str) -> ProviderFailureError:
     return ProviderFailureError(ModelCallOutcome.CONFIGURATION, detail, retryable=False)
 
 
+def claude_strict_schema(schema: Mapping[str, Any]) -> dict[str, Any]:
+    """The copy of a schema that a Claude request carries: the SDK's own transform_schema.
+
+    Claude's strict tool use and structured output need additionalProperties false on every object and
+    accept a subset of keywords; transform_schema keeps types, enums, consts, anyOf (in place of oneOf),
+    supported string formats and the required lists, sets additionalProperties false on every object, and
+    moves every other keyword (pattern, lengths, bounds) into the description, which the model reads. The
+    caller still validates the reply against its own full types; this copy never replaces that check.
+    """
+    import anthropic
+
+    transformed: dict[str, Any] = anthropic.transform_schema(copy.deepcopy(dict(schema)))
+    return transformed
+
+
 class ClaudeAdapter:
     """Route 4, the Claude API, with the settings of ADR 0039 item 2."""
 
@@ -248,12 +275,17 @@ class ClaudeAdapter:
         }
         if request.tools:
             arguments["tools"] = [
-                {"name": t.name, "description": t.description, "input_schema": dict(t.parameters), "strict": True}
+                {
+                    "name": t.name,
+                    "description": t.description,
+                    "input_schema": claude_strict_schema(t.parameters),
+                    "strict": True,
+                }
                 for t in request.tools
             ]
             arguments["tool_choice"] = {"type": "auto"}
         if request.output_schema is not None:
-            output_config["format"] = {"type": "json_schema", "schema": dict(request.output_schema)}
+            output_config["format"] = {"type": "json_schema", "schema": claude_strict_schema(request.output_schema)}
         if output_config:
             arguments["output_config"] = output_config
         return arguments
@@ -262,7 +294,7 @@ class ClaudeAdapter:
         import anthropic
 
         try:
-            message = self._sdk(route).messages.create(**self.arguments(route, request))
+            message = self._sdk(route).messages.create(**self.arguments(route, request), timeout=route.timeout_seconds)
         except anthropic.APIStatusError as error:
             raise _status_failure(error.status_code, f"HTTP {error.status_code}") from None
         except anthropic.APITimeoutError:
@@ -341,6 +373,8 @@ class GeminiAdapter:
         if request.output_schema is not None:
             fields["response_mime_type"] = "application/json"
             fields["response_json_schema"] = dict(request.output_schema)
+        # This attempt's own timeout, which the factory cuts to what is left of the call's deadline.
+        fields["http_options"] = {"timeout": int(route.timeout_seconds * 1000)}
         try:
             response = self._sdk(route).models.generate_content(
                 model=route.model, contents=request.user, config=types.GenerateContentConfig.model_validate(fields)
@@ -410,6 +444,20 @@ class ModelReply:
     latency_ms: int
     cost_usd: Decimal
     attempts: int
+    # The reply's JSON object when the request named an output schema and the text parses as one; the
+    # caller validates it against its own closed types before using any value of it.
+    structured: dict[str, Any] | None = None
+
+
+def structured_reply(text: str | None) -> dict[str, Any] | None:
+    """The JSON object of a structured-output reply, or None when the text is not one."""
+    if not text:
+        return None
+    try:
+        value = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    return value if isinstance(value, dict) else None
 
 
 class ModelUnavailableError(Exception):
@@ -433,6 +481,7 @@ class ModelFactory:
         *,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
+        deadline_seconds: float = CALL_DEADLINE_SECONDS,
     ) -> None:
         self.routes = routes
         self._adapters = dict(adapters)
@@ -440,6 +489,7 @@ class ModelFactory:
         self._faults = faults or FaultPlan()
         self._clock = clock
         self._sleep = sleep
+        self._deadline = deadline_seconds
         self.health = RouteHealth()
 
     @classmethod
@@ -466,7 +516,11 @@ class ModelFactory:
         if not self._trace.available:
             raise TraceUnavailableError("no model call is made while the trace cannot be written")
         attempts = 0
-        for route in self.routes.routes():
+        call_started = self._clock()
+        routes = self.routes.routes()
+        for index, route in enumerate(routes):
+            later = any(self._adapters.get(other.provider) is not None for other in routes[index + 1 :])
+            reserve = FALLBACK_RESERVE_SECONDS if later else 0.0
             adapter = self._adapters.get(route.provider)
             if adapter is None:
                 self._record(
@@ -485,10 +539,14 @@ class ModelFactory:
                 )
                 continue
             for attempt in range(1, route.max_attempts + 1):
+                left = self._deadline - (self._clock() - call_started)
+                budget = min(route.timeout_seconds, left - reserve)
+                if budget < MIN_ATTEMPT_SECONDS:
+                    break  # the rest of the call's deadline belongs to the fallback, or is spent
                 attempts += 1
                 started = self._clock()
                 try:
-                    reply = self._send(adapter, route, request)
+                    reply = self._send(adapter, dataclasses.replace(route, timeout_seconds=budget), request)
                 except ProviderFailureError as failure:
                     latency = self._elapsed_ms(started)
                     self._record(
@@ -508,7 +566,8 @@ class ModelFactory:
                     if not failure.retryable:
                         break
                     if attempt < route.max_attempts:
-                        self._sleep(min(2.0**attempt, 8.0))
+                        left = self._deadline - (self._clock() - call_started)
+                        self._sleep(max(0.0, min(2.0**attempt, 8.0, left - reserve - MIN_ATTEMPT_SECONDS)))
                     continue
                 latency = self._elapsed_ms(started)
                 if reply.model_reported != route.model:
@@ -552,6 +611,7 @@ class ModelFactory:
                     latency_ms=latency,
                     cost_usd=cost,
                     attempts=attempts,
+                    structured=structured_reply(reply.text) if request.output_schema is not None else None,
                 )
         raise ModelUnavailableError("no model route answered")
 

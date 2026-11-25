@@ -92,7 +92,7 @@ class BoundaryProbeTest(unittest.TestCase):
     def test_signed_out_the_probe_runs_nothing(self) -> None:
         client = self.client()
         answer = client.post("/boundary-probe", data={"form_token": "x"})
-        self.assertEqual((answer.status_code, answer.headers["location"]), (303, "/login"))
+        self.assertEqual((answer.status_code, answer.json()), (401, {"error": "sign-in required"}))
         self.assertNotIn('id="boundary-probe"', client.get("/status").text)
 
     def test_signed_in_both_inserts_are_refused_by_desk_rw_and_rolled_back(self) -> None:

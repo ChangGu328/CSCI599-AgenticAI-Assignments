@@ -1,10 +1,18 @@
 """The gate web service (M3 skeleton): health, status, controller sign-in, the approval inbox shell and
-the scheduler's tick. Nothing here calls a model."""
+the scheduler's tick. Nothing here calls a model.
+
+Failure handling (plan Section 5; checks T-GATE-37 to T-GATE-39). A request that needs the database while
+it fails gets 503 with a reason, never 500. A decision is recorded in one transaction and its resume is then
+sent to desk under a short timeout (RESUME_TIMEOUT_SECONDS); a delivery that fails or times out leaves the
+outbox row for the tick, which sends rows only while its budget (TICK_BUDGET_SECONDS, below the tick
+driver's deadline) lasts and leaves the rest for the next tick.
+"""
 
 from __future__ import annotations
 
 import asyncio
 import os
+import time
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -26,8 +34,8 @@ from servicekit.config import (
     peer_dependency,
     secret_dependency,
     static_dependency,
+    trace_status,
 )
-from servicekit.health import OK, degraded
 from servicekit.identity import EdgeCredentials, form_token_matches
 from servicekit.pg import Database, PostgresTraceSink, PostgresUserDirectory
 from servicekit.redaction import Redactor
@@ -36,6 +44,7 @@ from servicekit.trace_schema import ServiceName
 from servicekit.web import (
     ServiceRuntime,
     UserDirectory,
+    finish_or_drain,
     internal_edge,
     read_form,
     read_pairs,
@@ -50,7 +59,6 @@ from .store import DecisionRefusedError, GateStore, NotPendingError
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 DEPENDENCIES = frozenset({"database", "desk", "trace", "secret:session", "secret:edge", "secret:database"})
-WAITS_FOR_M2 = "waits for the ledger schema of M2"
 
 
 @dataclass
@@ -68,17 +76,34 @@ def database_ports(database: Database) -> GatePorts:
     )
 
 
-RESUME_TIMEOUT_SECONDS = 120.0
+# The longest one resume delivery may take (connect 2 s, send 2 s, wait 5 s for desk's answer, 1 s for a
+# connection): desk resumes a case in well under a second, and a resume that times out is sent again by
+# the tick, which desk answers as already applied.
+RESUME_TIMEOUT_SECONDS = 10.0
+RESUME_TIMEOUT = {"connect": 2.0, "write": 2.0, "read": 5.0, "pool": 1.0}
+# The tick sends rows only while this budget lasts, below the 30 s deadline of the tick driver
+# (deploy/tick.py) and of the scheduler; a row that could not finish inside it waits for the next tick.
+TICK_BUDGET_SECONDS = 20.0
 
 
 def deliver(
-    store: GateStore, desk_url: str | None, credentials: EdgeCredentials | None, rows: list[dict[str, Any]]
+    store: GateStore,
+    desk_url: str | None,
+    credentials: EdgeCredentials | None,
+    rows: list[dict[str, Any]],
+    budget: float | None = None,
 ) -> list[dict[str, Any]]:
-    """Sends each outbox row's resume to desk (seam step 3); a failure leaves the row for the next tick."""
+    """Sends each outbox row's resume to desk (seam step 3); a failure leaves the row for the next tick, and
+    with a budget a row is started only when it can finish inside it."""
     import httpx
 
+    started = time.monotonic()
     outcomes: list[dict[str, Any]] = []
     for row in rows:
+        if budget is not None and time.monotonic() - started + RESUME_TIMEOUT_SECONDS > budget:
+            detail = "left for the next tick: the tick's budget is spent"
+            outcomes.append({"outbox_id": str(row["outbox_id"]), "delivered": False, "detail": detail})
+            continue
         delivered = False
         detail = "desk is not configured"
         if desk_url is not None and credentials is not None:
@@ -88,13 +113,17 @@ def deliver(
                     f"{desk_url}/internal/resume",
                     json={"request_id": str(row["request_id"])},
                     headers=headers,
-                    timeout=RESUME_TIMEOUT_SECONDS,
+                    timeout=httpx.Timeout(**RESUME_TIMEOUT),
                 )
                 delivered = 200 <= answer.status_code < 300
                 detail = f"desk answered HTTP {answer.status_code}"
             except Exception as error:
                 detail = f"delivery failed: {type(error).__name__}"
-        store.mark(row["outbox_id"], delivered)
+        try:
+            store.mark(row["outbox_id"], delivered)
+        except Exception as error:  # the row keeps its state and is sent again by the next tick
+            detail += f"; the attempt was not recorded ({type(error).__name__})"
+            delivered = False
         outcomes.append({"outbox_id": str(row["outbox_id"]), "delivered": delivered, "detail": detail})
     return outcomes
 
@@ -115,9 +144,9 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
     redactor = Redactor(config.secrets)
     trace = TraceWriter(ports.trace_sink, redactor, service=ServiceName.GATE, build_id=config.build.build_id)
     dependencies = (
-        database_dependency(config.database),
+        database_dependency(config.database, config.database_reason),
         peer_dependency("desk", config.peer_url),
-        static_dependency("trace", OK if trace.available else degraded(f"no trace store; {WAITS_FOR_M2}")),
+        static_dependency("trace", trace_status(trace.available, config.database_reason)),
         secret_dependency("secret:session", config.session_secret is not None, "absent or malformed"),
         secret_dependency("secret:edge", edges_configured(config, outbound=True), "absent or malformed"),
         secret_dependency("secret:database", config.database is not None, "absent or malformed"),
@@ -130,6 +159,17 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
         users=ports.users,
         templates=template_environment(TEMPLATES),
     )
+
+    async def send_resumes(rows: list[dict[str, Any]]) -> None:
+        """Sends the resumes of decisions just recorded; whatever fails waits in the outbox for the tick, and
+        the decision's answer never waits on it past the drain grace."""
+        if not rows or ports.store is None:
+            return
+        store = ports.store
+        try:
+            await finish_or_drain(runtime.draining, lambda: deliver(store, config.peer_url, config.credentials, rows))
+        except Exception:  # the decision is recorded; its outbox row is sent again by the tick
+            return
 
     async def inbox(request: Request) -> HTMLResponse:
         if ports.store is None:
@@ -187,15 +227,10 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
             )
         except (NotPendingError, DecisionRefusedError) as refusal:
             return render(runtime, request, "packet.html", 409, packet={}, reason=str(refusal))
-        except Exception:
-            return render(runtime, request, "packet.html", 503, packet={}, reason="The decision could not be recorded.")
-        await asyncio.to_thread(
-            deliver,
-            ports.store,
-            config.peer_url,
-            config.credentials,
-            [{"outbox_id": decided.outbox_id, "request_id": decided.request_id}],
-        )
+        except Exception as error:
+            reason = f"The decision could not be recorded: the approval store is unavailable ({type(error).__name__})."
+            return render(runtime, request, "packet.html", 503, packet={}, reason=reason)
+        await send_resumes([{"outbox_id": decided.outbox_id, "request_id": decided.request_id}])
         return RedirectResponse("/", status_code=303)
 
     async def payment_run_page(request: Request) -> HTMLResponse:
@@ -232,8 +267,15 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
                 decided = await asyncio.to_thread(ports.store.decide, request_id, "approve", controller, None)
             except (NotPendingError, DecisionRefusedError):
                 continue
+            except Exception as error:
+                await send_resumes(rows)
+                reason = (
+                    f"The payment run stopped: the approval store is unavailable ({type(error).__name__});"
+                    f" {len(rows)} request(s) were approved before it stopped."
+                )
+                return render(runtime, request, "payment_run.html", 503, requests=[], reason=reason)
             rows.append({"outbox_id": decided.outbox_id, "request_id": decided.request_id})
-        await asyncio.to_thread(deliver, ports.store, config.peer_url, config.credentials, rows)
+        await send_resumes(rows)
         return RedirectResponse("/payment-run", status_code=303)
 
     async def tick(request: Request) -> JSONResponse:
@@ -245,8 +287,15 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
             return JSONResponse(
                 {"service": "gate", "items": [], "note": f"the outbox is unavailable: {type(error).__name__}"}
             )
-        items = await asyncio.to_thread(deliver, ports.store, config.peer_url, config.credentials, rows)
-        return JSONResponse({"service": "gate", "items": items})
+        store = ports.store
+        waited = await finish_or_drain(
+            runtime.draining,
+            lambda: deliver(store, config.peer_url, config.credentials, rows, budget=TICK_BUDGET_SECONDS),
+        )
+        if not waited.finished:
+            note = "gate is shutting down; every undelivered row waits for the next tick"
+            return JSONResponse({"service": "gate", "items": [], "note": note})
+        return JSONResponse({"service": "gate", "items": waited.value})
 
     routes = [
         *shared_routes(runtime),

@@ -32,7 +32,8 @@ td, th { border: 1px solid #ccc; padding: 0.3rem 0.6rem; text-align: left; }
 {% block content %}{% endblock %}
 </main>
 <footer>
-  Build <span id="build-id">{{ build.build_id }}</span>, revision <span id="revision">{{ build.revision }}</span>,
+  Build <span id="build-id">{{ build.build_id }}</span>, commit <span id="commit">{{ build.commit }}</span>,
+  revision <span id="revision">{{ build.revision }}</span>,
   process started <span id="process-started-at">{{ build.process_started_at }}</span>,
   image <span id="image-digest-prefix">{{ build.image_digest_prefix }}</span>
 </footer>
