@@ -81,6 +81,7 @@ record's status cell names the later record and the part it changes.
 | [0053](decisions/0053-the-oracle-snapshot-exporter-is-written-in-m3.md) | The oracle snapshot exporter is written in M3 | accepted; the owner's decision, relayed by the M2 session; changes item 2(b) of ADR 0051 |
 | [0054](decisions/0054-the-m3-end-to-end-path-on-the-merged-schema.md) | The M3 end-to-end path on the merged schema | accepted; agent decisions under the owner's instruction to carry M3 to its acceptance |
 | [0055](decisions/0055-m3-implementation-choices-and-deployed-secrets.md) | M3 implementation choices and the deployed secrets | accepted; items 1 and 2 the owner's decisions, items 3 to 9 agent decisions |
+| [0056](decisions/0056-spike-a6-questions-gate-reading-and-hybrid-retrieval.md) | Spike A-6: questions, gate reading and hybrid retrieval | accepted; item 3 the owner's decision, items 1, 2 and 4 to 8 agent decisions |
 
 ## Routine commands
 
