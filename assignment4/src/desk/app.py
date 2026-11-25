@@ -35,16 +35,18 @@ from servicekit.config import (
     secret_dependency,
     static_dependency,
 )
-from servicekit.health import OK, Dependency, degraded
+from servicekit.health import OK, Dependency, degraded, health_report
+from servicekit.identity import form_token_matches
 from servicekit.pg import Database, PostgresTraceReader, PostgresTraceSink, PostgresUserDirectory
 from servicekit.redaction import Redactor
 from servicekit.settings import Problems
 from servicekit.trace import TraceSink, TraceUnavailableError, TraceWriter
-from servicekit.trace_schema import ServiceName
+from servicekit.trace_schema import GuardrailAction, GuardrailLayer, ServiceName
 from servicekit.web import (
     ServiceRuntime,
     UserDirectory,
     internal_edge,
+    read_form,
     render,
     require_user,
     shared_routes,
@@ -58,6 +60,7 @@ from .casework import WIRINGS, CaseRunner, segment_status
 from .intake import UploadLimits, UploadRefusedError, validate_upload
 from .model_factory import ModelFactory, ModelUnavailableError, load_keys
 from .ports import CaseServices
+from .probe import run_boundary_probe
 from .reading import InvoiceReader, LayoutReader, ModelReader, ReadFailedError, ReadResult
 from .state import CaseState, CaseStatus, ParkReason, UntrustedText
 from .store import CaseStore, Ledger, NewUpload, PostgresApprovalStore, UploadDates
@@ -170,7 +173,40 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
             "case_wiring": ports.wiring,
             "reader": ports.reader.label if ports.reader is not None else None,
         },
+        status_template="desk_status.html",
     )
+
+    def probe_trace(result: dict[str, Any]) -> None:
+        for statement in result["statements"]:
+            refused = statement["outcome"] == "refused"
+            trace.write(
+                "guardrail",
+                node="boundary_probe",
+                layer=GuardrailLayer.PAYMENT_BOUNDARY.value,
+                action=(GuardrailAction.BLOCKED if refused else GuardrailAction.ALLOWED).value,
+                rule=f"{result['role']} insert into {statement['table']} ({result['trigger']})",
+                detail=f"SQLSTATE {statement['sqlstate']}" if refused else "accepted, rolled back",
+            )
+
+    async def boundary_probe(request: Request) -> HTMLResponse | JSONResponse:
+        wants_json = "application/json" in request.headers.get("accept", "")
+        form = await read_form(request)
+        if not form_token_matches(request.session.get("form_token"), form.get("form_token")):
+            return JSONResponse({"error": "refused", "reason": "the form expired"}, status_code=403)
+        if database is None:
+            return unavailable("the database is not configured")
+        try:
+            result = await asyncio.to_thread(run_boundary_probe, database, trigger="status page")
+        except Exception as error:
+            return unavailable(f"the probe could not reach the database: {type(error).__name__}")
+        try:
+            await asyncio.to_thread(probe_trace, result)
+        except TraceUnavailableError:
+            result["trace"] = "not written: the trace store is unavailable"
+        if wants_json:
+            return JSONResponse(result)
+        report = await health_report(config.build, dependencies, config.faults, config.problem_list)
+        return render(runtime, request, "desk_status.html", report=report, probe=result)
 
     async def queue(request: Request) -> HTMLResponse:
         if ports.case_store is None:
@@ -274,9 +310,16 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
         return JSONResponse(outcome)
 
     async def tick(request: Request) -> JSONResponse:
-        return JSONResponse(
-            {"service": "desk", "items": [], "note": f"no background items; the case store {WAITS_FOR_M2}"}
-        )
+        """The scheduled tick: the boundary probe runs as a self-check; a failing database is reported."""
+        items: list[dict[str, Any]] = []
+        if database is not None:
+            try:
+                result = await asyncio.to_thread(run_boundary_probe, database, trigger="scheduled self-check")
+                await asyncio.to_thread(probe_trace, result)
+                items.append({"item": "boundary_probe", **result})
+            except Exception as error:
+                items.append({"item": "boundary_probe", "outcome": "pending", "reason": type(error).__name__})
+        return JSONResponse({"service": "desk", "items": items})
 
     routes = [
         *shared_routes(runtime),
@@ -284,6 +327,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
         Route("/cases/{case_id}", require_user(runtime, case_page), methods=["GET"]),
         Route("/cases/{case_id}/trace.json", require_user(runtime, case_trace), methods=["GET"]),
         Route("/intake", require_user(runtime, intake), methods=["POST"]),
+        Route("/boundary-probe", require_user(runtime, boundary_probe), methods=["POST"]),
         Route("/internal/resume", internal_edge(runtime, "resume", resume), methods=["POST"]),
         Route("/internal/tick", internal_edge(runtime, "tick", tick), methods=["POST"]),
     ]

@@ -45,6 +45,7 @@ class ServiceRuntime:
     users: UserDirectory | None = None
     templates: Environment = field(default_factory=lambda: template_environment(None))
     extra_health: Callable[[], dict[str, Any]] | None = None
+    status_template: str = "status.html"
 
 
 def template_environment(service_templates: Path | None) -> Environment:
@@ -141,7 +142,7 @@ def shared_routes(runtime: ServiceRuntime) -> list[Route]:
         report = await health_report(
             runtime.config.build, runtime.dependencies, runtime.config.faults, runtime.config.problem_list
         )
-        return render(runtime, request, "status.html", report=report)
+        return render(runtime, request, runtime.status_template, report=report, probe=None)
 
     async def login_form(request: Request) -> HTMLResponse:
         reason = None if has_session(request) else "sign-in is unavailable: the session secret is not configured"

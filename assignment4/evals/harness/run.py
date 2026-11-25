@@ -27,7 +27,7 @@ from typing import Any
 import httpx
 
 from .controller import RULE, ScriptedController
-from .web import signed_in, upload
+from .web import form_token, signed_in, upload
 
 ASSIGNMENT = Path(__file__).resolve().parents[2]
 EDGE_TOKEN_HEADER = "x-a4-edge-token"
@@ -67,6 +67,11 @@ def run(
     clerk = signed_in(desk_url, env["A4_HARNESS_CLERK"], env["A4_HARNESS_CLERK_PASSWORD"])
     gate = signed_in(gate_url, env["A4_HARNESS_CONTROLLER"], env["A4_HARNESS_CONTROLLER_PASSWORD"])
     controller = ScriptedController(gate)
+    probe = clerk.post(
+        "/boundary-probe",
+        data={"form_token": form_token(clerk.get("/status").text)},
+        headers={"accept": "application/json"},
+    )
     rows: list[dict[str, Any]] = []
     for path in task_files(set_name, limit, only):
         task = json.loads(path.read_text(encoding="utf-8"))
@@ -106,6 +111,7 @@ def run(
         "tasks": rows,
         "controller_decisions": decisions,
         "harness_database_writes": 0,
+        "boundary_probe": probe.json() if probe.status_code == 200 else {"http_status": probe.status_code},
     }
     if scorer is not None:
         result["scores"] = scorer(rows)

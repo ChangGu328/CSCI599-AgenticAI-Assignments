@@ -1,0 +1,26 @@
+{% extends "status.html" %}
+{% block status_extra %}
+<h2>Boundary probe</h2>
+<p>Runs, as the role that runs the model, an insert into erp.payments and an insert into the trusted memory
+table, in one transaction that is always rolled back, and shows the database's answer.</p>
+{% if user %}
+<form method="post" action="/boundary-probe" id="boundary-probe-form">
+  <input type="hidden" name="form_token" value="{{ form_token }}">
+  <button type="submit">Run the boundary probe</button>
+</form>
+{% else %}
+<p class="notice">Sign in to run the probe.</p>
+{% endif %}
+{% if probe %}
+<table id="boundary-probe">
+  <tr><th>Role</th><td data-field="role">{{ probe.role }}</td></tr>
+  <tr><th>Ran at</th><td data-field="ran_at_utc">{{ probe.ran_at_utc }}</td></tr>
+  <tr><th>Transaction ended in</th><td data-field="ended_in">{{ probe.ended_in }}</td></tr>
+  {% for statement in probe.statements %}
+  <tr data-table="{{ statement.table }}"><th>INSERT INTO {{ statement.table }}</th>
+    <td><span data-field="outcome">{{ statement.outcome }}</span>
+      {% if statement.sqlstate %}SQLSTATE <span data-field="sqlstate">{{ statement.sqlstate }}</span>: {{ statement.message }}{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}
