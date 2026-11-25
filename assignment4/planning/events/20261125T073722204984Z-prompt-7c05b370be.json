@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-25T073705Z-owner-approves-temporary-token-creator-grants.md",
+      "sha256": "bc59b48d8a556aa81215c585659124d747d0e30e42804a35cefc540218b7a8ca"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "a8c1f3fd0be13bc11925f423c11bfb71350f78b4"
+  },
+  "id": "20261125T073722204984Z-prompt-7c05b370be",
+  "kind": "prompt",
+  "previous": [
+    "20261125T072717103995Z-change-f61f81f206"
+  ],
+  "recorded_at_utc": "2026-11-25T07:37:22.204984Z",
+  "schema": "a4-ledger/1",
+  "seal": "0732c159afb0ee5fd9862a8196306b0f8f0f1d8da50939cce3b8089b66a98dea",
+  "summary": "Owner approves temporary token creator grants on four service accounts for T-SAFE-18 and T-GATE-40, revoked after each check"
+}

@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-t-safe-18-iam-tested-20261125.json",
+      "sha256": "d0c3b76ea9a1804bd0e8e589b4d73c0d3fef2522e6a7eb44f104c2bd494b1088"
+    },
+    {
+      "path": "planning/evidence/m3-t-safe-18-iam-window-20261125.json",
+      "sha256": "d024f3cec3aa2f8e1bd53226db1a30ca75820bb20e4ab4f26622958540bccc78"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "a8c1f3fd0be13bc11925f423c11bfb71350f78b4"
+  },
+  "id": "20261125T073944705945Z-change-a03769a543",
+  "kind": "change",
+  "previous": [
+    "20261125T073722204984Z-prompt-7c05b370be"
+  ],
+  "recorded_at_utc": "2026-11-25T07:39:44.705945Z",
+  "schema": "a4-ledger/1",
+  "seal": "2eeeb00ed94398979692da5638a42d32e9986f8a2cda43551f2e4c37ffebde02",
+  "summary": "T-SAFE-18 deployed part passes 5 of 5 with testing as the desk and counterparty accounts; temporary token creator bindings removed and verified"
+}
