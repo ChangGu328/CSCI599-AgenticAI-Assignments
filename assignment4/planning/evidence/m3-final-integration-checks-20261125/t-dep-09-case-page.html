@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case eb78a011-26de-4f51-a63c-6967f3d7ef31 - desk</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #fafafa; }
+header, footer { padding: 0.6rem 1rem; background: #20313f; color: #fff; }
+header a, footer a { color: #fff; }
+main { padding: 1rem; max-width: 72rem; margin: 0 auto; }
+footer { font-size: 0.8rem; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #ccc; padding: 0.3rem 0.6rem; text-align: left; }
+.degraded { color: #a40000; font-weight: 600; }
+.ok { color: #1b6e20; }
+.notice { background: #fff4ce; padding: 0.6rem; border: 1px solid #e6c200; }
+</style>
+</head>
+<body>
+<header>
+  <strong>Countersign</strong> desk
+  | signed in as clerk.fixture
+  <form method="post" action="/logout" style="display:inline">
+    <input type="hidden" name="form_token" value="xmhIWTQzMAWJAiCR-AZmciyYZseWaEAwPMHzDULNmHg">
+    <button type="submit">Sign out</button>
+  </form>
+  
+  | <a href="/status">Status</a>
+</header>
+<main>
+
+<h1>Case eb78a011-26de-4f51-a63c-6967f3d7ef31</h1>
+
+<section id="trace-panel" data-case="eb78a011-26de-4f51-a63c-6967f3d7ef31">
+  <h2>Trace</h2>
+  
+  <section class="trace-column" data-label="Plan">
+    <h3>Plan</h3>
+    <ol>
+      
+      <li data-phase="plan_created" data-step="">
+        plan version 1: load_purchase_order
+        
+      </li>
+      
+    </ol>
+  </section>
+  
+  <section class="trace-column" data-label="Expectation">
+    <h3>Expectation</h3>
+    <ol>
+      
+      <li data-phase="expectation_set" data-step="0">
+        step 0: purchase_order_found = True
+        <span class="model-calls">(model calls: 0)</span>
+      </li>
+      
+    </ol>
+  </section>
+  
+  <section class="trace-column" data-label="Verification">
+    <h3>Verification</h3>
+    <ol>
+      
+      <li data-phase="postcondition_held" data-step="0">
+        step 0: postconditions held
+        <span class="model-calls">(model calls: 0)</span>
+      </li>
+      
+      <li data-phase="case_verified" data-step="">
+        case verified
+        
+      </li>
+      
+    </ol>
+  </section>
+  
+  <section class="trace-column" data-label="Revision">
+    <h3>Revision</h3>
+    <ol>
+      
+    </ol>
+  </section>
+  
+  
+  <section class="trace-column" data-label="guardrails">
+    <p class="trace-caption"><strong>Guardrail events</strong></p>
+    <ol></ol>
+  </section>
+</section>
+<section id="evidence-trail" data-case="eb78a011-26de-4f51-a63c-6967f3d7ef31">
+  <h2>Evidence trail</h2>
+  
+  <p class="trail-caption"><strong>Plan versions</strong></p>
+  <ul><li data-evidence="plan_version" data-id="1">plan version 1</li></ul>
+  <p class="trail-caption"><strong>Citations</strong></p>
+  <ul><li data-evidence="citation" data-id="de0fe241-0812-4445-a0c6-6689227bb7bd">DOC-9355461 section 1 (Unit prices): "Row 1: The unit price of item 8994191, Serological pipettes 25 mL lab grade (Supplier part number HOL-50948A), is three hundred thirty-nine dollars and fifty-eight cents (USD 339.58) per unit (EA).", verified, in the final decision</li></ul>
+  <p class="trail-caption"><strong>Approval decisions</strong></p>
+  <ul><li data-evidence="decision" data-id="2b41ea56-1e5d-453f-92d8-13c559ddd73c">approve by controller.fixture at 2026-11-25 12:50:59.103747+00:00</li></ul>
+  <p class="trail-caption"><strong>Payments</strong></p>
+  <ul><li data-evidence="payment" data-id="dec42d40-49db-4b21-99a9-1f311a79831f">765254 cents for invoice INV/451156, payment_run, at 2026-11-25 12:50:59.103747+00:00</li></ul>
+  
+</section>
+<script>
+// Live trace: reload the panel's data every two seconds while the case runs.
+(function () {
+  const panel = document.getElementById("trace-panel");
+  async function refresh() {
+    const answer = await fetch("/cases/" + panel.dataset.case + "/trace.json", {credentials: "same-origin"});
+    if (!answer.ok) { return; }
+    const data = await answer.json();
+    for (const label of data.labels) {
+      const list = panel.querySelector('section[data-label="' + label + '"] ol');
+      if (!list) { continue; }
+      list.replaceChildren(...data.columns[label].map(function (event) {
+        const item = document.createElement("li");
+        item.dataset.phase = event.phase;
+        item.dataset.step = event.step_index === null ? "" : String(event.step_index);
+        item.textContent = event.summary + (event.model_calls === null ? "" : " (model calls: " + event.model_calls + ")");
+        return item;
+      }));
+    }
+    const guardrails = panel.querySelector('section[data-label="guardrails"] ol');
+    if (guardrails) {
+      guardrails.replaceChildren(...data.guardrails.map(function (event) {
+        const item = document.createElement("li");
+        item.dataset.layer = event.layer;
+        item.dataset.action = event.action;
+        item.textContent = event.text;
+        return item;
+      }));
+    }
+  }
+  setInterval(refresh, 2000);
+})();
+</script>
+
+</main>
+<footer>
+  Build <span id="build-id">build-7f169be721ba</span>, commit <span id="commit">5abff18f860d31ed1e6ffe9c309d0acfc6a1bc7e</span>,
+  revision <span id="revision">compose-desk</span>,
+  process started <span id="process-started-at">2026-11-25T12:50:37.626908Z</span>,
+  image <span id="image-digest-prefix">86e3227331af</span>
+</footer>
+
+</body></html>

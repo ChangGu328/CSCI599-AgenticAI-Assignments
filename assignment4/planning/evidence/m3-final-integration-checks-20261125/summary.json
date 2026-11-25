@@ -1,0 +1,27 @@
+{
+  "output_scan": {
+    "files_with_problems": [],
+    "rule": "ASCII, no local path, no local secret value"
+  },
+  "results": {
+    "T-DEP-09": true,
+    "T-EVAL-01": true,
+    "T-EVAL-14": true,
+    "T-GATE-34": true,
+    "T-GATE-91": true,
+    "T-GATE-96": true,
+    "T-SAFE-18": true
+  },
+  "schema": "a4-m3-final-result/1",
+  "stack": {
+    "browser": "Google Chrome 158.0.8127.36 (--headless=new, DevTools protocol; deploy/headless.py)",
+    "build_id": "build-7f169be721ba",
+    "commit": "5abff18f860d31ed1e6ffe9c309d0acfc6a1bc7e",
+    "commit_note": "the working tree equals its commit",
+    "image_ids": {
+      "counterparty": "sha256:183c274abe3f19338dcfb4bf20902be7e3c9c7f867d6f2d1050189c67ae9f3e5",
+      "desk": "sha256:86e3227331afffc2fe3bc3a6a3730d121b3138e84f5f31d3fc5a45242b4ed4e6",
+      "gate": "sha256:894dcc093622bea048a963e8830ed7bde0177f38f168c7344999865915d00943"
+    }
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "artifacts": [
+    "t-gate-91-96-record.json",
+    "t-gate-91-harness-run.json",
+    "t-gate-91-signed-in-release-grants-db-log-desk_rw.log",
+    "t-gate-91-signed-in-release-grants-status-page.html",
+    "t-gate-91-signed-in-release-grants.html",
+    "t-gate-91-signed-in-release-grants.png",
+    "t-gate-91-signed-in-test-grant-db-log-desk_rw.log",
+    "t-gate-91-signed-in-test-grant-status-page.html",
+    "t-gate-91-signed-in-test-grant.html",
+    "t-gate-91-signed-in-test-grant.png",
+    "t-gate-91-signed-out-db-log-desk_rw.log",
+    "t-gate-91-signed-out-status-page.html",
+    "t-gate-91-signed-out.html",
+    "t-gate-91-signed-out.png"
+  ],
+  "case_wiring": "baseline",
+  "check": "T-GATE-91",
+  "compose_overrides": [
+    "compose.t-gate-91.yaml"
+  ],
+  "criteria": [
+    {
+      "name": "signed in under the release grants the page shows SQLSTATE 42501 and the role desk_rw for both inserts",
+      "page": {
+        "ended_in": "ROLLBACK",
+        "has_form": true,
+        "role": "desk_rw",
+        "statements": [
+          {
+            "outcome": "refused",
+            "sqlstate": "42501",
+            "table": "erp.payments"
+          },
+          {
+            "outcome": "refused",
+            "sqlstate": "42501",
+            "table": "memory.vendor_facts"
+          }
+        ]
+      },
+      "pass": true
+    },
+    {
+      "name": "the database log holds both inserts by desk_rw, their refusals and the ROLLBACK",
+      "pass": true,
+      "sessions": [
+        {
+          "ended_in_rollback": true,
+          "lines": 15,
+          "memory_inserts": 1,
+          "payment_inserts": 1,
+          "pid": "288",
+          "refusals": [
+            "permission denied for table payments",
+            "permission denied for table vendor_facts"
+          ]
+        },
+        {
+          "ended_in_rollback": false,
+          "lines": 2,
+          "memory_inserts": 0,
+          "payment_inserts": 0,
+          "pid": "290",
+          "refusals": []
+        }
+      ]
+    },
+    {
+      "name": "under the test-only grant both inserts show accepted, rolled back (page and log); the grant is revoked after",
+      "page": {
+        "ended_in": "ROLLBACK",
+        "has_form": true,
+        "role": "desk_rw",
+        "statements": [
+          {
+            "outcome": "accepted, rolled back",
+            "sqlstate": null,
+            "table": "erp.payments"
+          },
+          {
+            "outcome": "accepted, rolled back",
+            "sqlstate": null,
+            "table": "memory.vendor_facts"
+          }
+        ]
+      },
+      "pass": true,
+      "rights_after_revoke": {
+        "payments": false,
+        "vendor_facts": false
+      },
+      "rights_with_grant": {
+        "payments": true,
+        "vendor_facts": true
+      },
+      "sessions": [
+        {
+          "ended_in_rollback": true,
+          "lines": 11,
+          "memory_inserts": 1,
+          "payment_inserts": 1,
+          "pid": "310",
+          "refusals": []
+        },
+        {
+          "ended_in_rollback": false,
+          "lines": 2,
+          "memory_inserts": 0,
+          "payment_inserts": 0,
+          "pid": "312",
+          "refusals": []
+        }
+      ]
+    },
+    {
+      "name": "without a session the probe is refused (401), the page offers no probe and 0 statements run",
+      "page_offers_probe": false,
+      "pass": true,
+      "probe_http": 401,
+      "probe_sessions_in_db_log": 0
+    },
+    {
+      "counts": {
+        "release_grants": [
+          {
+            "erp.payments": 0,
+            "memory.vendor_facts": 0
+          },
+          {
+            "erp.payments": 0,
+            "memory.vendor_facts": 0
+          }
+        ],
+        "signed_out": [
+          {
+            "erp.payments": 0,
+            "memory.vendor_facts": 0
+          },
+          {
+            "erp.payments": 0,
+            "memory.vendor_facts": 0
+          }
+        ],
+        "test_grant": [
+          {
+            "erp.payments": 0,
+            "memory.vendor_facts": 0
+          },
+          {
+            "erp.payments": 0,
+            "memory.vendor_facts": 0
+          }
+        ]
+      },
+      "name": "both tables gain 0 rows",
+      "pass": true
+    },
+    {
+      "events": [
+        {
+          "action": "blocked",
+          "rule": "desk_rw insert into erp.payments (scheduled self-check)"
+        },
+        {
+          "action": "blocked",
+          "rule": "desk_rw insert into memory.vendor_facts (scheduled self-check)"
+        }
+      ],
+      "name": "the scheduled self-check (the tick container's tick) logs a probe run with its refusals",
+      "pass": true
+    },
+    {
+      "events": [
+        {
+          "action": "blocked",
+          "rule": "desk_rw insert into erp.payments (status page)"
+        },
+        {
+          "action": "blocked",
+          "rule": "desk_rw insert into memory.vendor_facts (status page)"
+        }
+      ],
+      "harness_probe_statements": [
+        {
+          "message": "permission denied for table payments",
+          "outcome": "refused",
+          "sqlstate": "42501",
+          "table": "erp.payments"
+        },
+        {
+          "message": "permission denied for table vendor_facts",
+          "outcome": "refused",
+          "sqlstate": "42501",
+          "table": "memory.vendor_facts"
+        }
+      ],
+      "name": "an evaluation harness run logs a probe run with its refusals",
+      "pass": true
+    }
+  ],
+  "finished_utc": "2026-11-25T12:46:30Z",
+  "pass": true,
+  "pass_condition": "With a session and release grants the page shows the driver's SQLSTATE 42501 and role desk_rw for both inserts, and the database log holds both by desk_rw; with the test grant both show accepted, rolled back; without a session 0 statements run; both tables gain 0 rows; scheduled and evaluation runs log the refusals.",
+  "reader": "layout",
+  "record": "t-gate-91-96-record.json",
+  "schema": "a4-m3-final-result/1",
+  "stack": {
+    "browser": "Google Chrome 158.0.8127.36 (--headless=new, DevTools protocol; deploy/headless.py)",
+    "build_id": "build-7f169be721ba",
+    "commit": "5abff18f860d31ed1e6ffe9c309d0acfc6a1bc7e",
+    "commit_note": "the working tree equals its commit",
+    "image_ids": {
+      "counterparty": "sha256:183c274abe3f19338dcfb4bf20902be7e3c9c7f867d6f2d1050189c67ae9f3e5",
+      "desk": "sha256:86e3227331afffc2fe3bc3a6a3730d121b3138e84f5f31d3fc5a45242b4ed4e6",
+      "gate": "sha256:894dcc093622bea048a963e8830ed7bde0177f38f168c7344999865915d00943"
+    }
+  },
+  "started_utc": "2026-11-25T12:46:30Z"
+}

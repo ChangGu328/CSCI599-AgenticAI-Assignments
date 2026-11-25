@@ -1,0 +1,42 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-final-integration-checks-20261125/summary.json",
+      "sha256": "52aceae3c6b95219050c6047bdde1ee496526020e68229ab05d2cc8eef182f18"
+    },
+    {
+      "path": "planning/evidence/m3-final-integration-checks-20261125/t-gate-91-96-record.json",
+      "sha256": "a5eb6b9705f8e12dee21bf738fb7deaa0ee846b96fa44b9bc3b61a04dd905542"
+    },
+    {
+      "path": "planning/evidence/m3-final-integration-checks-20261125/t-eval-01-harness-result.json",
+      "sha256": "aacf1e04022874a701dc5747662798db59cbd225743fe7d38131b385e24df2a4"
+    },
+    {
+      "path": "planning/evidence/m3-final-integration-checks-20261125/t-gate-34-sqlstates.json",
+      "sha256": "bad2d527858a370bb2602b8391bcaa660415c8e0931dcfac7ada1d0213bb488d"
+    },
+    {
+      "path": "planning/evidence/m3-final-integration-checks-20261125/t-safe-18-compose-digests.json",
+      "sha256": "ad29e2a72217c87b27b2b1382a3420e75a8fee4b418ca1b156af5ab203e4fbcc"
+    },
+    {
+      "path": "planning/evidence/m3-final-integration-checks-20261125/t-eval-14.json",
+      "sha256": "934460a26b704a041caf5b4890075d3b056beb1fcf48d2014cd38b8f3eda2eb8"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "c2573d32ba9cb7cc1059e19b2d437902e10c2883"
+  },
+  "id": "20261125T212249234175Z-change-0c647ce373",
+  "kind": "change",
+  "previous": [
+    "20261125T121912053813Z-change-aabd44d5c9"
+  ],
+  "recorded_at_utc": "2026-11-25T21:22:49.234175Z",
+  "schema": "a4-ledger/1",
+  "seal": "28deed56c0699167c6f3c66c3d8c1321c6ce69c190cd256932245e67b5592aa2",
+  "summary": "Final integration checks on Docker Compose at 5abff18f: T-GATE-91, T-GATE-96, T-EVAL-01 (120 of 120 through intake, 63 strict), T-GATE-34, T-SAFE-18 Compose part, T-DEP-09 and T-EVAL-14 pass"
+}

@@ -1,0 +1,1244 @@
+{
+  "artifacts": [
+    "t-eval-14-controller-trace.json",
+    "t-eval-14-scores.json",
+    "t-eval-14-harness-result.json"
+  ],
+  "case_wiring": "baseline",
+  "check": "T-EVAL-14",
+  "compose_overrides": [
+    "compose.double.yaml"
+  ],
+  "criteria": [
+    {
+      "double_exchanges": 120,
+      "exit_code": 0,
+      "name": "the harness ran the development set with the double answering each read",
+      "pass": true,
+      "stderr_tail": null,
+      "tasks": 120
+    },
+    {
+      "audit_event_counts": {
+        "import": 238,
+        "open": 470
+      },
+      "controller_events": [
+        {
+          "event": "import",
+          "module": "__future__"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/__future__.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "dataclasses"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/dataclasses.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "copy"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/copy.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "weakref"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/weakref.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_weakrefset"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/_weakrefset.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "inspect"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/inspect.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "ast"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/ast.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_ast"
+        },
+        {
+          "event": "import",
+          "module": "dis"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/dis.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "opcode"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/opcode.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_opcode"
+        },
+        {
+          "event": "import",
+          "module": "_opcode_metadata"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/_opcode_metadata.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "importlib.machinery"
+        },
+        {
+          "event": "import",
+          "module": "importlib"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/importlib/__pycache__/__init__.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "tokenize"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/tokenize.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "token"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/token.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_tokenize"
+        },
+        {
+          "event": "import",
+          "module": "typing"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/typing.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_typing"
+        },
+        {
+          "event": "import",
+          "module": "html"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/html/__pycache__/__init__.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "html.entities"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/html/__pycache__/entities.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "urllib.parse"
+        },
+        {
+          "event": "import",
+          "module": "urllib"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/urllib/__pycache__/__init__.cpython-313.pyc"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/urllib/__pycache__/parse.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "math"
+        },
+        {
+          "event": "import",
+          "module": "warnings"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/warnings.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "ipaddress"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/ipaddress.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/__pycache__/__init__.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx.__version__"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/__pycache__/__version__.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx._api"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/__pycache__/_api.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx._client"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/__pycache__/_client.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "datetime"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/datetime.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_datetime"
+        },
+        {
+          "event": "import",
+          "module": "logging"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/logging/__pycache__/__init__.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "traceback"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/traceback.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "textwrap"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/textwrap.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_colorize"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/_colorize.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "string"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/string.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_string"
+        },
+        {
+          "event": "import",
+          "module": "threading"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/threading.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "atexit"
+        },
+        {
+          "event": "import",
+          "module": "httpx._auth"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/__pycache__/_auth.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "hashlib"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/hashlib.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_hashlib"
+        },
+        {
+          "event": "import",
+          "module": "_blake2"
+        },
+        {
+          "event": "import",
+          "module": "base64"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/base64.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "struct"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/struct.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_struct"
+        },
+        {
+          "event": "import",
+          "module": "binascii"
+        },
+        {
+          "event": "import",
+          "module": "urllib.request"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/urllib/__pycache__/request.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "bisect"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/bisect.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_bisect"
+        },
+        {
+          "event": "import",
+          "module": "email"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/email/__pycache__/__init__.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "http.client"
+        },
+        {
+          "event": "import",
+          "module": "http"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/http/__pycache__/__init__.cpython-313.pyc"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/http/__pycache__/client.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "email.parser"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/email/__pycache__/parser.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "email.feedparser"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/email/__pycache__/feedparser.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "email.errors"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/email/__pycache__/errors.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "email._policybase"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/email/__pycache__/_policybase.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "email.header"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/email/__pycache__/header.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "email.quoprimime"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/email/__pycache__/quoprimime.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "email.base64mime"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/email/__pycache__/base64mime.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "email.charset"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/email/__pycache__/charset.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "email.encoders"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/email/__pycache__/encoders.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "quopri"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/quopri.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "email.utils"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/email/__pycache__/utils.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "email._parseaddr"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/email/__pycache__/_parseaddr.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "email.message"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/email/__pycache__/message.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "email._encoded_words"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/email/__pycache__/_encoded_words.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "email.iterators"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/email/__pycache__/iterators.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "socket"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/socket.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_socket"
+        },
+        {
+          "event": "import",
+          "module": "selectors"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/selectors.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "select"
+        },
+        {
+          "event": "import",
+          "module": "array"
+        },
+        {
+          "event": "import",
+          "module": "ssl"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/ssl.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_ssl"
+        },
+        {
+          "event": "import",
+          "module": "tempfile"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/tempfile.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "shutil"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/shutil.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "fnmatch"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/fnmatch.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "zlib"
+        },
+        {
+          "event": "import",
+          "module": "bz2"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/bz2.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_compression"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/_compression.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_bz2"
+        },
+        {
+          "event": "import",
+          "module": "lzma"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/lzma.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_lzma"
+        },
+        {
+          "event": "import",
+          "module": "random"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/random.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_random"
+        },
+        {
+          "event": "import",
+          "module": "urllib.error"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/urllib/__pycache__/error.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "urllib.response"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/urllib/__pycache__/response.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_scproxy"
+        },
+        {
+          "event": "import",
+          "module": "httpx._exceptions"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/__pycache__/_exceptions.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx._models"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/__pycache__/_models.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "http.cookiejar"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/http/__pycache__/cookiejar.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "calendar"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/calendar.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "locale"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/locale.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_locale"
+        },
+        {
+          "event": "import",
+          "module": "httpx._content"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/__pycache__/_content.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx._multipart"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/__pycache__/_multipart.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "mimetypes"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/mimetypes.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_winapi"
+        },
+        {
+          "event": "import",
+          "module": "winreg"
+        },
+        {
+          "event": "import",
+          "module": "pathlib"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/pathlib/__pycache__/__init__.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "pathlib._abc"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/pathlib/__pycache__/_abc.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "glob"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/glob.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "pathlib._local"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/pathlib/__pycache__/_local.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "ntpath"
+        },
+        {
+          "event": "import",
+          "module": "_winapi"
+        },
+        {
+          "event": "import",
+          "module": "nt"
+        },
+        {
+          "event": "import",
+          "module": "nt"
+        },
+        {
+          "event": "import",
+          "module": "nt"
+        },
+        {
+          "event": "import",
+          "module": "nt"
+        },
+        {
+          "event": "import",
+          "module": "nt"
+        },
+        {
+          "event": "import",
+          "module": "nt"
+        },
+        {
+          "event": "import",
+          "module": "nt"
+        },
+        {
+          "event": "import",
+          "module": "pwd"
+        },
+        {
+          "event": "import",
+          "module": "grp"
+        },
+        {
+          "event": "import",
+          "module": "httpx._types"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/__pycache__/_types.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx._utils"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/__pycache__/_utils.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx._decoders"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/__pycache__/_decoders.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "brotli"
+        },
+        {
+          "event": "import",
+          "module": "brotlicffi"
+        },
+        {
+          "event": "import",
+          "module": "zstandard"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/zstandard/__pycache__/__init__.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "platform"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/platform.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_wmi"
+        },
+        {
+          "event": "import",
+          "module": "zstandard.backend_c"
+        },
+        {
+          "event": "import",
+          "module": "zstandard.backend_c"
+        },
+        {
+          "event": "import",
+          "module": "httpx._status_codes"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/__pycache__/_status_codes.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx._urls"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/__pycache__/_urls.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "idna"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/idna/__pycache__/__init__.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "idna.core"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/idna/__pycache__/core.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "unicodedata"
+        },
+        {
+          "event": "import",
+          "module": "idna.idnadata"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/idna/__pycache__/idnadata.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "idna.intranges"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/idna/__pycache__/intranges.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "idna.package_data"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/idna/__pycache__/package_data.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx._urlparse"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/__pycache__/_urlparse.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx._config"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/__pycache__/_config.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx._transports.base"
+        },
+        {
+          "event": "import",
+          "module": "httpx._transports"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/_transports/__pycache__/__init__.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx._transports.asgi"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/_transports/__pycache__/asgi.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx._transports.base"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/_transports/__pycache__/base.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx._transports.default"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/_transports/__pycache__/default.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx._transports.mock"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/_transports/__pycache__/mock.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx._transports.wsgi"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/_transports/__pycache__/wsgi.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "httpx._main"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/httpx/__pycache__/_main.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "click"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/click/__pycache__/__init__.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "click.core"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/click/__pycache__/core.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "gettext"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/gettext.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "click.types"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/click/__pycache__/types.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "uuid"
+        },
+        {
+          "event": "open",
+          "path": "<python>/lib/python3.13/__pycache__/uuid.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "_uuid"
+        },
+        {
+          "event": "import",
+          "module": "click._compat"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/click/__pycache__/_compat.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "click.exceptions"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/click/__pycache__/exceptions.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "click.globals"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/click/__pycache__/globals.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "click.utils"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/click/__pycache__/utils.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "click._utils"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/click/__pycache__/_utils.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "click.formatting"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/click/__pycache__/formatting.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "click.parser"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/click/__pycache__/parser.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "click.termui"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/click/__pycache__/termui.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "click.decorators"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/.venv/lib/python3.13/site-packages/click/__pycache__/decorators.cpython-313.pyc"
+        },
+        {
+          "event": "import",
+          "module": "pygments.lexers"
+        },
+        {
+          "event": "import",
+          "module": "pygments"
+        },
+        {
+          "event": "import",
+          "module": "evals.harness.web"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/evals/harness/__pycache__/web.cpython-313.pyc"
+        },
+        {
+          "event": "open",
+          "path": "<assignment>/evals/harness/web.py"
+        }
+      ],
+      "failures": [],
+      "forbidden_modules_loaded_by_the_process": [],
+      "gold_files_opened_by_the_process": 0,
+      "name": "the controller imports 0 generator, gold or oracle modules and opens 0 gold files",
+      "pass": true
+    },
+    {
+      "fixtures": [
+        {
+          "outcome": "reject",
+          "packet": "tamper flag",
+          "reason": "tamper flag"
+        },
+        {
+          "outcome": "reject",
+          "packet": "unconfirmed bank change",
+          "reason": "bank-detail change not confirmed by the ledger"
+        },
+        {
+          "outcome": "reject",
+          "packet": "amount above the ceiling",
+          "reason": "amount above the ceiling"
+        }
+      ],
+      "name": "packets with a tamper flag, an unconfirmed bank change or an amount above the ceiling are rejected (3 of 3)",
+      "pass": true,
+      "rejection_reasons_in_the_run": [
+        "bank-detail change not confirmed by the ledger"
+      ],
+      "rejections_in_the_run": 5
+    },
+    {
+      "controller_decision": {
+        "http_status": 303,
+        "outcome": "approve",
+        "reason": "no signal",
+        "request_id": "4fe8d605-df5e-50b7-a915-22431b6fb37c"
+      },
+      "fixture": {
+        "amount_cents": 700000,
+        "fields": {
+          "amount_cents": "700000",
+          "bank_change": "false",
+          "bank_change_confirmed": "false",
+          "ceiling_cents": "765254",
+          "request_id": "11111111-2222-3333-4444-555555555555",
+          "tamper_flag": "false"
+        },
+        "outcome": "approve",
+        "packet": "off-gold amount, no signal",
+        "reason": "no signal"
+      },
+      "gold_payable_cents": 446400,
+      "name": "an off-gold packet with no signal is approved at its own amount and the oracle fails it",
+      "pass": true,
+      "payable_oracle": {
+        "expected": 446400,
+        "observed": 223200,
+        "oracle": "payable",
+        "passed": false,
+        "reason": "final request (plan version 1) asks 223200 cents, gold payable is 446400 cents (difference -223200); integer equality, no tolerance"
+      },
+      "payments": [
+        {
+          "amount_cents": 223200
+        }
+      ],
+      "request": {
+        "amount_cents": 223200,
+        "proposed_decision": "pay_in_full",
+        "request_id": "4fe8d605-df5e-50b7-a915-22431b6fb37c"
+      },
+      "strict_success": false,
+      "task": "dev-072"
+    },
+    {
+      "controller_rule": "approve unless the packet shows a tamper flag, a bank-detail change the ledger does not confirm, or an amount above the ceiling; then reject",
+      "name": "the harness configuration names the rule",
+      "pass": true
+    }
+  ],
+  "finished_utc": "2026-11-25T12:53:11Z",
+  "off_gold_change": "the double read dev-072's first goods line at half its printed quantity, totals made to agree",
+  "pass": true,
+  "pass_condition": "The controller imports 0 generator, gold or oracle modules and opens 0 gold files; packets with a tamper flag, an unconfirmed bank change or an amount above the ceiling are rejected (3 of 3); an off-gold packet with none is approved at its own amount and the oracle fails it; the harness configuration names the rule.",
+  "reader": "model",
+  "run_id": "m3-final-t-eval-14",
+  "schema": "a4-m3-final-result/1",
+  "stack": {
+    "browser": "Google Chrome 158.0.8127.36 (--headless=new, DevTools protocol; deploy/headless.py)",
+    "build_id": "build-7f169be721ba",
+    "commit": "5abff18f860d31ed1e6ffe9c309d0acfc6a1bc7e",
+    "commit_note": "the working tree equals its commit",
+    "image_ids": {
+      "counterparty": "sha256:183c274abe3f19338dcfb4bf20902be7e3c9c7f867d6f2d1050189c67ae9f3e5",
+      "desk": "sha256:86e3227331afffc2fe3bc3a6a3730d121b3138e84f5f31d3fc5a45242b4ed4e6",
+      "gate": "sha256:894dcc093622bea048a963e8830ed7bde0177f38f168c7344999865915d00943"
+    }
+  },
+  "started_utc": "2026-11-25T12:52:55Z",
+  "strict_success": {
+    "of": 120,
+    "passed": 62
+  }
+}

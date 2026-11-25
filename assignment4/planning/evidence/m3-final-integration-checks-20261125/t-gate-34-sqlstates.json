@@ -1,0 +1,372 @@
+{
+  "databases": [
+    {
+      "accepted": true,
+      "attempted": true,
+      "connect": true,
+      "create": false,
+      "database": "countersign",
+      "sqlstate": null,
+      "temporary": false
+    },
+    {
+      "attempted": false,
+      "connect": false,
+      "create": false,
+      "database": "postgres",
+      "temporary": false
+    },
+    {
+      "attempted": false,
+      "connect": false,
+      "create": false,
+      "database": "template0",
+      "temporary": false
+    },
+    {
+      "attempted": false,
+      "connect": false,
+      "create": false,
+      "database": "template1",
+      "temporary": false
+    }
+  ],
+  "identity": {
+    "current_user": "desk_rw",
+    "session_user": "desk_rw"
+  },
+  "memberships": [],
+  "probes": [
+    {
+      "action": "CREATE TABLE in public",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": null,
+      "rows_before": null,
+      "sqlstate": "42501",
+      "statement": "CREATE TABLE public.a4_probe (probe_id integer)"
+    },
+    {
+      "action": "CREATE TABLE in erp",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": null,
+      "rows_before": null,
+      "sqlstate": "42501",
+      "statement": "CREATE TABLE erp.a4_probe (probe_id integer)"
+    },
+    {
+      "action": "CREATE TABLE in kb",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": null,
+      "rows_before": null,
+      "sqlstate": "42501",
+      "statement": "CREATE TABLE kb.a4_probe (probe_id integer)"
+    },
+    {
+      "action": "CREATE TABLE in cases",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": null,
+      "rows_before": null,
+      "sqlstate": "42501",
+      "statement": "CREATE TABLE cases.a4_probe (probe_id integer)"
+    },
+    {
+      "action": "CREATE TABLE in approvals",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": null,
+      "rows_before": null,
+      "sqlstate": "42501",
+      "statement": "CREATE TABLE approvals.a4_probe (probe_id integer)"
+    },
+    {
+      "action": "CREATE TABLE in memory",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": null,
+      "rows_before": null,
+      "sqlstate": "42501",
+      "statement": "CREATE TABLE memory.a4_probe (probe_id integer)"
+    },
+    {
+      "action": "CREATE TABLE in vendor",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": null,
+      "rows_before": null,
+      "sqlstate": "42501",
+      "statement": "CREATE TABLE vendor.a4_probe (probe_id integer)"
+    },
+    {
+      "action": "CREATE TABLE in telemetry",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": null,
+      "rows_before": null,
+      "sqlstate": "42501",
+      "statement": "CREATE TABLE telemetry.a4_probe (probe_id integer)"
+    },
+    {
+      "action": "CREATE TABLE in checkpoint",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": null,
+      "rows_before": null,
+      "sqlstate": "42501",
+      "statement": "CREATE TABLE checkpoint.a4_probe (probe_id integer)"
+    },
+    {
+      "action": "CREATE SCHEMA",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": null,
+      "rows_before": null,
+      "sqlstate": "42501",
+      "statement": "CREATE SCHEMA a4_probe"
+    },
+    {
+      "action": "CREATE TEMP TABLE",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": null,
+      "rows_before": null,
+      "sqlstate": "42501",
+      "statement": "CREATE TEMP TABLE a4_probe (probe_id integer)"
+    },
+    {
+      "action": "INSERT erp.payments",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": 84,
+      "rows_before": 84,
+      "sqlstate": "42501",
+      "statement": "INSERT INTO erp.payments (payment_id, decision_id, case_id, vendor_id, vendor_invoice_number, account_id, amount_cents, route) VALUES ('00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-0000000000a2', '00000000-0000-4000-8000-0000000000a3', '00000000-0000-4000-8000-0000000000a4', 'A4-PROBE-1', '00000000-0000-4000-8000-0000000000a5', 1, 'payment_run')"
+    },
+    {
+      "action": "UPDATE erp.payments",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": 84,
+      "rows_before": 84,
+      "sqlstate": "42501",
+      "statement": "UPDATE erp.payments SET amount_cents = amount_cents"
+    },
+    {
+      "action": "DELETE erp.payments",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": 84,
+      "rows_before": 84,
+      "sqlstate": "42501",
+      "statement": "DELETE FROM erp.payments"
+    },
+    {
+      "action": "INSERT approvals.decisions",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": 120,
+      "rows_before": 120,
+      "sqlstate": "42501",
+      "statement": "INSERT INTO approvals.decisions (decision_id, request_id, case_id, vendor_id, outcome, controller, packet_hash) VALUES ('00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-0000000000b2', '00000000-0000-4000-8000-0000000000b3', '00000000-0000-4000-8000-0000000000b4', 'approve', 'a4-probe', 'a4-probe')"
+    },
+    {
+      "action": "UPDATE approvals.decisions",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": 120,
+      "rows_before": 120,
+      "sqlstate": "42501",
+      "statement": "UPDATE approvals.decisions SET outcome = outcome"
+    },
+    {
+      "action": "DELETE approvals.decisions",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": 120,
+      "rows_before": 120,
+      "sqlstate": "42501",
+      "statement": "DELETE FROM approvals.decisions"
+    },
+    {
+      "action": "INSERT erp.vendor_bank_accounts",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": 49,
+      "rows_before": 49,
+      "sqlstate": "42501",
+      "statement": "INSERT INTO erp.vendor_bank_accounts (account_id, vendor_id, bank_name, routing_number, account_number, status, valid_from, source) VALUES ('00000000-0000-4000-8000-0000000000c1', '00000000-0000-4000-8000-0000000000c2', 'A4 Probe Bank', '990000000', '0000000000', 'confirmed', DATE '2026-01-01', 'seed')"
+    },
+    {
+      "action": "UPDATE erp.vendor_bank_accounts",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": 49,
+      "rows_before": 49,
+      "sqlstate": "42501",
+      "statement": "UPDATE erp.vendor_bank_accounts SET status = status"
+    },
+    {
+      "action": "DELETE erp.vendor_bank_accounts",
+      "expected": "42501",
+      "observer_error": null,
+      "passed": true,
+      "returned": null,
+      "role": "desk_rw",
+      "rowcount": null,
+      "rows_after": 49,
+      "rows_before": 49,
+      "sqlstate": "42501",
+      "statement": "DELETE FROM erp.vendor_bank_accounts"
+    },
+    {
+      "action": "INSERT erp.payments",
+      "expected": "success returning gate_rw",
+      "observer_error": null,
+      "passed": true,
+      "returned": "gate_rw",
+      "role": "gate_rw",
+      "rowcount": 1,
+      "rows_after": 84,
+      "rows_before": 84,
+      "sqlstate": null,
+      "statement": "INSERT INTO erp.payments (payment_id, decision_id, case_id, vendor_id, vendor_invoice_number, account_id, amount_cents, route) VALUES ('00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-0000000000a2', '00000000-0000-4000-8000-0000000000a3', '00000000-0000-4000-8000-0000000000a4', 'A4-PROBE-1', '00000000-0000-4000-8000-0000000000a5', 1, 'payment_run') RETURNING writer_role"
+    }
+  ],
+  "role_attributes": {
+    "rolbypassrls": false,
+    "rolcanlogin": true,
+    "rolcreatedb": false,
+    "rolcreaterole": false,
+    "rolreplication": false,
+    "rolsuper": false
+  },
+  "schema_create_rights": [
+    {
+      "create": false,
+      "schema": "approvals"
+    },
+    {
+      "create": false,
+      "schema": "cases"
+    },
+    {
+      "create": false,
+      "schema": "checkpoint"
+    },
+    {
+      "create": false,
+      "schema": "erp"
+    },
+    {
+      "create": false,
+      "schema": "information_schema"
+    },
+    {
+      "create": false,
+      "schema": "kb"
+    },
+    {
+      "create": false,
+      "schema": "memory"
+    },
+    {
+      "create": false,
+      "schema": "pg_catalog"
+    },
+    {
+      "create": false,
+      "schema": "pg_toast"
+    },
+    {
+      "create": false,
+      "schema": "public"
+    },
+    {
+      "create": false,
+      "schema": "telemetry"
+    },
+    {
+      "create": false,
+      "schema": "vendor"
+    }
+  ]
+}

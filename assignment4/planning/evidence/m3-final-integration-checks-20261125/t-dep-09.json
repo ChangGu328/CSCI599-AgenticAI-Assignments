@@ -1,0 +1,103 @@
+{
+  "case_wiring": "baseline",
+  "check": "T-DEP-09",
+  "compose_overrides": [
+    "compose.double.yaml"
+  ],
+  "criteria": [
+    {
+      "case": [
+        {
+          "case_id": "eb78a011-26de-4f51-a63c-6967f3d7ef31",
+          "final_outcome": "paid",
+          "page_count": 1,
+          "status": "finalized"
+        }
+      ],
+      "name": "exactly 1 payment row and a finalized case, after the controller clicked the payment-run form",
+      "pass": true,
+      "payment_rows": 1,
+      "payment_run_decisions": [
+        {
+          "http_status": 303,
+          "outcome": "approve",
+          "reason": "no signal",
+          "request_id": "fb0e4327-d797-5e83-ae82-4450598bc76c",
+          "route": "payment_run"
+        }
+      ],
+      "payments": [
+        {
+          "amount_cents": 765254,
+          "payment_id": "dec42d40-49db-4b21-99a9-1f311a79831f",
+          "route": "payment_run"
+        }
+      ]
+    },
+    {
+      "name": "ReadonlyRootfs true for 3 of 3 application containers",
+      "pass": true,
+      "readonly_rootfs": {
+        "counterparty": true,
+        "desk": true,
+        "gate": true
+      }
+    },
+    {
+      "errors": {
+        "counterparty": 0,
+        "desk": 0,
+        "gate": 0
+      },
+      "name": "0 read-only file system errors in their logs",
+      "pass": true
+    },
+    {
+      "intake_http_status": [
+        201
+      ],
+      "name": "the invoice upload and its rendering succeed",
+      "page_count": 1,
+      "pass": true,
+      "rendered": {
+        "case_page_http": 200,
+        "payments_listed": 1
+      }
+    },
+    {
+      "double_exchanges": 1,
+      "model_calls": [
+        {
+          "model": "claude-haiku-5-5",
+          "node": "intake_reader",
+          "outcome": "ok"
+        }
+      ],
+      "name": "the intake's model call went to the labelled test double",
+      "pass": true
+    }
+  ],
+  "finished_utc": "2026-11-25T12:51:01Z",
+  "harness_result": "t-dep-09-harness-result.json",
+  "pass": true,
+  "pass_condition": "Exactly 1 payment row and a finalized case for the invoice, after the controller clicks the payment-run form; docker inspect shows ReadonlyRootfs true for 3 of 3 application containers; their logs hold 0 read-only file system errors; the invoice upload and its rendering succeed.",
+  "reader": "model",
+  "schema": "a4-m3-final-result/1",
+  "stack": {
+    "browser": "Google Chrome 158.0.8127.36 (--headless=new, DevTools protocol; deploy/headless.py)",
+    "build_id": "build-7f169be721ba",
+    "commit": "5abff18f860d31ed1e6ffe9c309d0acfc6a1bc7e",
+    "commit_note": "the working tree equals its commit",
+    "image_ids": {
+      "counterparty": "sha256:183c274abe3f19338dcfb4bf20902be7e3c9c7f867d6f2d1050189c67ae9f3e5",
+      "desk": "sha256:86e3227331afffc2fe3bc3a6a3730d121b3138e84f5f31d3fc5a45242b4ed4e6",
+      "gate": "sha256:894dcc093622bea048a963e8830ed7bde0177f38f168c7344999865915d00943"
+    }
+  },
+  "started_utc": "2026-11-25T12:50:58Z",
+  "strict": {
+    "of": 1,
+    "passed": 1
+  },
+  "task": "dev-013"
+}

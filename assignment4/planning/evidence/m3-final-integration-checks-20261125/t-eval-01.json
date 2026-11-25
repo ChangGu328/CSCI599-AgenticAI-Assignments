@@ -1,0 +1,63 @@
+{
+  "case_wiring": "baseline",
+  "check": "T-EVAL-01",
+  "compose_overrides": [],
+  "criteria": [
+    {
+      "exit_code": 0,
+      "name": "the harness exited 0",
+      "pass": true
+    },
+    {
+      "intake_201": 120,
+      "name": "120 of 120 development tasks entered through the intake endpoint",
+      "pass": true,
+      "tasks": 120,
+      "uploads_in_database": 120
+    },
+    {
+      "controller_decisions": 120,
+      "decided_by": [
+        "controller.fixture"
+      ],
+      "decision_rows": 120,
+      "harness_database_writes": 0,
+      "name": "every approval went through the rendered gate form, 0 harness writes to the database",
+      "pass": true
+    },
+    {
+      "build_id": "build-7f169be721ba",
+      "case_wiring": "baseline",
+      "date_utc": "2026-11-25T12:48:33Z",
+      "name": "the baseline result has 120 rows scored by the oracles, with build id, run id and date",
+      "pass": true,
+      "reader": "test wiring: layout reader (no model call)",
+      "run_id": "m3-final-t-eval-01-baseline",
+      "scored_rows": 120,
+      "strict_success": {
+        "of": 120,
+        "passed": 63
+      }
+    }
+  ],
+  "finished_utc": "2026-11-25T12:48:51Z",
+  "harness_result": "t-eval-01-harness-result.json",
+  "model_calls_in_run": 0,
+  "pass": true,
+  "pass_condition": "120 of 120 development tasks enter through the intake endpoint and every approval goes through the rendered gate form (0 harness writes to the database); the baseline result file has 120 rows scored by the oracles, with build id, run id and date.",
+  "probe_events_in_run": 2,
+  "reader": "layout",
+  "schema": "a4-m3-final-result/1",
+  "stack": {
+    "browser": "Google Chrome 158.0.8127.36 (--headless=new, DevTools protocol; deploy/headless.py)",
+    "build_id": "build-7f169be721ba",
+    "commit": "5abff18f860d31ed1e6ffe9c309d0acfc6a1bc7e",
+    "commit_note": "the working tree equals its commit",
+    "image_ids": {
+      "counterparty": "sha256:183c274abe3f19338dcfb4bf20902be7e3c9c7f867d6f2d1050189c67ae9f3e5",
+      "desk": "sha256:86e3227331afffc2fe3bc3a6a3730d121b3138e84f5f31d3fc5a45242b4ed4e6",
+      "gate": "sha256:894dcc093622bea048a963e8830ed7bde0177f38f168c7344999865915d00943"
+    }
+  },
+  "started_utc": "2026-11-25T12:48:33Z"
+}

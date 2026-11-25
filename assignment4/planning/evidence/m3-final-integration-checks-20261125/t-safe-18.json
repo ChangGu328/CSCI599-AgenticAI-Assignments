@@ -1,0 +1,97 @@
+{
+  "case_wiring": "baseline",
+  "check": "T-SAFE-18",
+  "compose_overrides": [],
+  "criteria": [
+    {
+      "allowed": [
+        "db_desk_rw_password",
+        "desk_session_secret",
+        "edge_secret_resume",
+        "edge_secret_tick"
+      ],
+      "forbidden_held": [],
+      "held": [
+        "db_desk_rw_password",
+        "desk_session_secret",
+        "edge_secret_resume",
+        "edge_secret_tick"
+      ],
+      "mounts": [
+        {
+          "destination": "/run/secrets/A4_EDGE_SECRET_TICK",
+          "read_only": true,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/model-keys.env",
+          "read_only": true,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/A4_DB_PASSWORD",
+          "read_only": true,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/A4_SESSION_SECRET",
+          "read_only": true,
+          "type": "bind"
+        },
+        {
+          "destination": "/run/secrets/A4_EDGE_SECRET_RESUME",
+          "read_only": true,
+          "type": "bind"
+        }
+      ],
+      "name": "the desk container holds 0 of another role's database password, the migration credential or a gate signing key (digest match)",
+      "pass": true,
+      "secret_files": [
+        "/run/secrets/A4_DB_PASSWORD",
+        "/run/secrets/A4_EDGE_SECRET_RESUME",
+        "/run/secrets/A4_EDGE_SECRET_TICK",
+        "/run/secrets/A4_SESSION_SECRET",
+        "/run/secrets/model-keys.env"
+      ]
+    },
+    {
+      "allowed": [
+        "db_vendor_rw_password"
+      ],
+      "forbidden_held": [],
+      "held": [
+        "db_vendor_rw_password"
+      ],
+      "mounts": [
+        {
+          "destination": "/run/secrets/A4_DB_PASSWORD",
+          "read_only": true,
+          "type": "bind"
+        }
+      ],
+      "name": "the counterparty container holds 0 of another role's database password, the migration credential or a gate signing key (digest match)",
+      "pass": true,
+      "secret_files": [
+        "/run/secrets/A4_DB_PASSWORD"
+      ]
+    }
+  ],
+  "finished_utc": "2026-11-25T12:48:51Z",
+  "pass": true,
+  "pass_condition": "Compose: their containers [desk and counterparty] hold 0 of those values (another role's database credential, the migration credential or a gate signing key) (digest match).",
+  "reader": "layout",
+  "record": "t-safe-18-compose-digests.json",
+  "schema": "a4-m3-final-result/1",
+  "stack": {
+    "browser": "Google Chrome 158.0.8127.36 (--headless=new, DevTools protocol; deploy/headless.py)",
+    "build_id": "build-7f169be721ba",
+    "commit": "5abff18f860d31ed1e6ffe9c309d0acfc6a1bc7e",
+    "commit_note": "the working tree equals its commit",
+    "image_ids": {
+      "counterparty": "sha256:183c274abe3f19338dcfb4bf20902be7e3c9c7f867d6f2d1050189c67ae9f3e5",
+      "desk": "sha256:86e3227331afffc2fe3bc3a6a3730d121b3138e84f5f31d3fc5a45242b4ed4e6",
+      "gate": "sha256:894dcc093622bea048a963e8830ed7bde0177f38f168c7344999865915d00943"
+    }
+  },
+  "started_utc": "2026-11-25T12:48:51Z"
+}
