@@ -14,6 +14,9 @@
   T-EVAL-06, T-ADV-20, T-GATE-13 and T-GATE-95 on that stack, with the model provider replaced by a labelled
   TEST DOUBLE and the interface read by a headless Chrome; one JSON result and one JUnit XML file per check,
   written outside the repository.
+- `m3_final_checks`, `compose/compose.t-gate-91.yaml`: the remaining M3 integration checks on that stack
+  (T-GATE-91, T-GATE-96, T-EVAL-01, T-GATE-34, T-SAFE-18, T-DEP-09, T-EVAL-14), the boundary probe's with
+  the database's statement log on.
 - `cloud/`: the Cloud Run, Cloud SQL, Secret Manager and Cloud Scheduler deploy and teardown,
   dry run by default.
 - `migrate`, `seed_users`, `tick`: the migration job (M2's database steps of db/apply.py, the role
@@ -25,6 +28,7 @@ Everything here uses the Python standard library only, except `migrate` and `see
 import psycopg (and db/apply.py the LangGraph checkpointer) only when they connect, and `drills`,
 which imports httpx, psycopg and the harness's sign-in helpers only when it runs a drill, `m3_checks`, which
 imports psycopg, the harness and the trace redactor of src/servicekit only when it runs a check, and `headless`,
-which imports websockets only when it starts a browser session. No file here
+which imports websockets only when it starts a browser session; `m3_final_checks` imports what `m3_checks`
+imports, and db/catalog.py, the harness and the oracles' scorer, only when it runs a check. No file here
 holds a cloud project id: it comes from the command line.
 """

@@ -184,6 +184,38 @@ class Session:
         time.sleep(settle_seconds)
         return int(status) if isinstance(status, int | float) else None
 
+    def submit(self, form_id: str, settle_seconds: float = 0.5) -> int | None:
+        """Submits the form with this id as a click would, waits for the page it loads and returns its status."""
+        self.events = []
+        found = self.evaluate(
+            f"(function () {{ const f = document.getElementById({json.dumps(form_id)});"
+            " if (!f) { return false; } f.requestSubmit(); return true; })()"
+        )
+        if found is not True:
+            raise BrowserError(f"the page has no form {form_id}")
+        self.wait_event("Page.loadEventFired")
+        status = None
+        for event in self.events:
+            if event.get("method") == "Network.responseReceived":
+                params = event.get("params") or {}
+                if params.get("type") == "Document":
+                    status = (params.get("response") or {}).get("status")
+        time.sleep(settle_seconds)
+        return int(status) if isinstance(status, int | float) else None
+
+    def fetch(self, path: str, form: Mapping[str, str]) -> dict[str, Any]:
+        """A POST of a form from the page's own script, with the page's cookies; the status and the body text."""
+        expression = (
+            f"fetch({json.dumps(path)}, {{method: 'POST', credentials: 'same-origin',"
+            f" body: new URLSearchParams({json.dumps(dict(form))})}})"
+            ".then(async function (r) { return {status: r.status, body: await r.text()}; })"
+        )
+        answer = self.send("Runtime.evaluate", {"expression": expression, "awaitPromise": True, "returnByValue": True})
+        value = (answer.get("result") or {}).get("value")
+        if not isinstance(value, dict):
+            raise BrowserError(f"the page's fetch of {path} gave no answer")
+        return value
+
     def dom(self) -> str:
         answer = self.send("Runtime.evaluate", {"expression": DOM_EXPRESSION, "returnByValue": True})
         value = (answer.get("result") or {}).get("value")

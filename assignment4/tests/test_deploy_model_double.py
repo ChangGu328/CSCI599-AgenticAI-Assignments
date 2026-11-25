@@ -142,6 +142,22 @@ class ReplyTest(unittest.TestCase):
         self.assertEqual(terms[1]["section_id"], model_double.UNRESOLVED)
         self.assertEqual(delay, model_double.MAX_DELAY_SECONDS)
 
+    def test_a_keyed_reply_answers_the_request_that_holds_its_texts(self) -> None:
+        state = model_double.DoubleState()
+        state.set_script(
+            {
+                "keyed_replies": [
+                    {"kind": "intake_reader", "contains": ["INV-1", "V001"], "reply": {"vendor_code": "V001"}},
+                    {"kind": "intake_reader", "contains": ["INV-2"], "reply": {"vendor_code": "V002"}},
+                ],
+                "replies": {"intake_reader": {"vendor_code": "fallback"}},
+            }
+        )
+        reader = "You read one supplier invoice."
+        for user, expected in (("V001 INV-1", "V001"), ("INV-2", "V002"), ("INV-1 only", "fallback")):
+            response, _, _ = state.answer(body(reader, user))
+            self.assertEqual(json.loads(response["content"][0]["text"])["vendor_code"], expected)
+
     def test_the_log_keeps_the_request_and_the_response_and_reset_clears_it(self) -> None:
         state = model_double.DoubleState()
         request = body(PLANNER_SYSTEM, planner_input())

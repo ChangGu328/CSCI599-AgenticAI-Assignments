@@ -26,7 +26,10 @@ The reply depends on the kind of request, told from the first words of the syste
 Control endpoints, for the runner only: GET /health; GET /exchanges, every exchange in order, each with the
 request body as received and the response body as sent (headers, the API key among them, are never read or
 kept); POST /reset clears the exchanges and the script; POST /script sets {"replies": {kind: object},
-"planner_steps": [step kind, ...], "delays": {kind: seconds}}.
+"keyed_replies": [{"kind": kind, "contains": [text, ...], "reply": object}, ...], "planner_steps": [step kind,
+...], "delays": {kind: seconds}}. A keyed reply answers a request of its kind whose user text holds every one
+of its texts (the first that matches wins, before "replies"), so one script can answer each invoice of a
+harness run with that invoice's own facts.
 
 Usage: python model_double.py [PORT]. deploy/m3_checks.py runs this file's text with `python -c` in a
 container of this project's tick image, on the Compose network under the alias model-double. Standard
@@ -199,6 +202,17 @@ def planner_plan(planner_input: str, steps: Sequence[str] | None = None) -> dict
     return {"steps": plan}
 
 
+def keyed_reply(entries: Any, kind: str, user: str) -> Any:
+    """The reply of the first keyed entry of this kind whose texts all appear in the user text, or None."""
+    for entry in entries if isinstance(entries, list) else []:
+        if not isinstance(entry, Mapping) or entry.get("kind") != kind:
+            continue
+        texts = entry.get("contains")
+        if isinstance(texts, list) and texts and all(isinstance(text, str) and text in user for text in texts):
+            return entry.get("reply")
+    return None
+
+
 def tokens(text: str) -> int:
     return max(1, math.ceil(len(text) / 4))
 
@@ -231,8 +245,11 @@ class DoubleState:
         replies = script.get("replies") if isinstance(script.get("replies"), Mapping) else {}
         delays = script.get("delays") if isinstance(script.get("delays"), Mapping) else {}
         schema = output_schema(body)
-        if isinstance(replies, Mapping) and kind in replies:
-            value: Any = resolve_sections(replies[kind], evidence_sections(user))
+        keyed = keyed_reply(script.get("keyed_replies"), kind, user)
+        if keyed is not None:
+            value: Any = resolve_sections(keyed, evidence_sections(user))
+        elif isinstance(replies, Mapping) and kind in replies:
+            value = resolve_sections(replies[kind], evidence_sections(user))
         elif kind == "planner":
             steps = script.get("planner_steps")
             chosen = [str(step) for step in steps if step in STEP_KINDS] if isinstance(steps, list) else None
