@@ -1,0 +1,259 @@
+{
+  "accounts": {
+    "csci599-a4-counterparty": {
+      "designed_secrets": [
+        "csci599-a4-db-vendor-rw"
+      ],
+      "forbidden_secrets": {
+        "csci599-a4-db-admin": "the migration credential",
+        "csci599-a4-db-desk-rw": "the database credential of desk_rw",
+        "csci599-a4-db-eval-ro": "the database credential of eval_ro",
+        "csci599-a4-db-gate-rw": "the database credential of gate_rw",
+        "csci599-a4-db-migrator": "the migration credential",
+        "csci599-a4-session-gate": "the gate signing key (gate's session secret)"
+      },
+      "project_roles": [
+        "roles/cloudsql.client"
+      ],
+      "roles_on_other_service_accounts": {},
+      "secret_roles": {
+        "csci599-a4-db-vendor-rw": [
+          "roles/secretmanager.secretAccessor"
+        ]
+      },
+      "service_secret_refs": [
+        "csci599-a4-db-vendor-rw"
+      ],
+      "tests_as_account": {
+        "ran": false
+      },
+      "unexpected_project_roles": []
+    },
+    "csci599-a4-desk": {
+      "designed_secrets": [
+        "csci599-a4-anthropic-key",
+        "csci599-a4-db-desk-rw",
+        "csci599-a4-gemini-key",
+        "csci599-a4-session-desk"
+      ],
+      "forbidden_secrets": {
+        "csci599-a4-db-admin": "the migration credential",
+        "csci599-a4-db-eval-ro": "the database credential of eval_ro",
+        "csci599-a4-db-gate-rw": "the database credential of gate_rw",
+        "csci599-a4-db-migrator": "the migration credential",
+        "csci599-a4-db-vendor-rw": "the database credential of vendor_rw",
+        "csci599-a4-session-gate": "the gate signing key (gate's session secret)"
+      },
+      "project_roles": [
+        "roles/cloudsql.client"
+      ],
+      "roles_on_other_service_accounts": {},
+      "secret_roles": {
+        "csci599-a4-anthropic-key": [
+          "roles/secretmanager.secretAccessor"
+        ],
+        "csci599-a4-db-desk-rw": [
+          "roles/secretmanager.secretAccessor"
+        ],
+        "csci599-a4-gemini-key": [
+          "roles/secretmanager.secretAccessor"
+        ],
+        "csci599-a4-session-desk": [
+          "roles/secretmanager.secretAccessor"
+        ]
+      },
+      "service_secret_refs": [
+        "csci599-a4-anthropic-key",
+        "csci599-a4-db-desk-rw",
+        "csci599-a4-gemini-key",
+        "csci599-a4-session-desk"
+      ],
+      "tests_as_account": {
+        "ran": false
+      },
+      "unexpected_project_roles": []
+    }
+  },
+  "check": "T-SAFE-18",
+  "complete": false,
+  "criteria": [
+    {
+      "clause": "desk and counterparty reach 0 secrets holding another role's database credential, the migration credential or a gate signing key",
+      "id": "no_foreign_secret",
+      "measured": {
+        "csci599-a4-counterparty": [],
+        "csci599-a4-desk": []
+      },
+      "passed": true
+    },
+    {
+      "clause": "desk and counterparty hold 0 project-level secret roles",
+      "id": "no_project_secret_role",
+      "measured": {
+        "csci599-a4-counterparty": [],
+        "csci599-a4-desk": []
+      },
+      "passed": true
+    },
+    {
+      "clause": "desk and counterparty cannot impersonate gate",
+      "id": "cannot_impersonate_gate",
+      "measured": {
+        "csci599-a4-counterparty": [],
+        "csci599-a4-desk": []
+      },
+      "passed": true
+    },
+    {
+      "clause": "desk and counterparty map to no other database user",
+      "id": "no_other_database_user",
+      "measured": {
+        "csci599-a4-counterparty": [],
+        "csci599-a4-desk": []
+      },
+      "passed": true
+    },
+    {
+      "clause": "testIamPermissions run as the desk and counterparty accounts",
+      "id": "tested_as_accounts",
+      "measured": {
+        "caller_may_impersonate": {
+          "csci599-a4-counterparty": {
+            "may_impersonate": false,
+            "reason": null
+          },
+          "csci599-a4-desk": {
+            "may_impersonate": false,
+            "reason": null
+          }
+        },
+        "ran": {
+          "csci599-a4-counterparty": false,
+          "csci599-a4-desk": false
+        }
+      },
+      "note": "the caller lacks iam.serviceAccounts.getAccessToken on csci599-a4-desk and csci599-a4-counterparty (roles/iam.serviceAccountTokenCreator), so testIamPermissions could not run as them; the policy analysis stands alone. To measure it, the owner may grant that role on the two accounts to their own account for the run and remove it after (this script never grants a role)",
+      "passed": null
+    }
+  ],
+  "method": "live check: IAM policies of the secrets, the project and the csci599-a4 service accounts and the Cloud SQL users read value-free; testIamPermissions as desk and counterparty where impersonation is allowed",
+  "part": "deployed (the Compose half, container env and mounts, is measured elsewhere)",
+  "passed": false,
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "read_errors": {},
+  "reads": [
+    {
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud projects get-iam-policy <project> --format=json",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud secrets get-iam-policy csci599-a4-db-admin --project=<project> --format=json",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud secrets get-iam-policy csci599-a4-db-migrator --project=<project> --format=json",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud secrets get-iam-policy csci599-a4-db-desk-rw --project=<project> --format=json",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud secrets get-iam-policy csci599-a4-db-gate-rw --project=<project> --format=json",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud secrets get-iam-policy csci599-a4-db-vendor-rw --project=<project> --format=json",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud secrets get-iam-policy csci599-a4-db-eval-ro --project=<project> --format=json",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud secrets get-iam-policy csci599-a4-session-desk --project=<project> --format=json",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud secrets get-iam-policy csci599-a4-session-gate --project=<project> --format=json",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud secrets get-iam-policy csci599-a4-anthropic-key --project=<project> --format=json",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud secrets get-iam-policy csci599-a4-gemini-key --project=<project> --format=json",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud secrets get-iam-policy csci599-a4-sign-in-users --project=<project> --format=json",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud iam service-accounts get-iam-policy csci599-a4-desk@<project>.iam.gserviceaccount.com --project=<project> --format=json",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud iam service-accounts get-iam-policy csci599-a4-gate@<project>.iam.gserviceaccount.com --project=<project> --format=json",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud iam service-accounts get-iam-policy csci599-a4-counterparty@<project>.iam.gserviceaccount.com --project=<project> --format=json",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud iam service-accounts get-iam-policy csci599-a4-sched@<project>.iam.gserviceaccount.com --project=<project> --format=json",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud iam service-accounts get-iam-policy csci599-a4-migrate@<project>.iam.gserviceaccount.com --project=<project> --format=json",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud sql users list --instance=csci599-a4-sql --project=<project> '--format=json(name,type)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services list --region=us-central1 --project=<project> '--format=json(metadata.name,spec.template.spec.serviceAccountName,spec.template.spec.containers[].env[].name,spec.template.spec.containers[].env[].valueFrom.secretKeyRef.name)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud auth print-access-token",
+      "exit_status": 0
+    }
+  ],
+  "recorded_at_utc": "2026-11-25T07:23:47Z",
+  "schema": "a4-live-check/1",
+  "sql_users": [
+    {
+      "name": "desk_rw",
+      "type": "BUILT_IN"
+    },
+    {
+      "name": "eval_ro",
+      "type": "BUILT_IN"
+    },
+    {
+      "name": "gate_rw",
+      "type": "BUILT_IN"
+    },
+    {
+      "name": "migrator",
+      "type": "BUILT_IN"
+    },
+    {
+      "name": "postgres",
+      "type": "BUILT_IN"
+    },
+    {
+      "name": "vendor_rw",
+      "type": "BUILT_IN"
+    }
+  ],
+  "subcommand": "iam"
+}
