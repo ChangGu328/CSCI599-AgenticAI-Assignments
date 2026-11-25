@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-acceptance-report-20261125.json",
+      "sha256": "56feeaede900c76d6ce4558202fe5e7af0a914751d90ad6a4704f0be54f4859b"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "c92ac9dceee0c7f740b02fc19bc9f8fea361cbb9"
+  },
+  "id": "20261125T215515877491Z-milestone-809ebc8177",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M3",
+    "status": "complete"
+  },
+  "previous": [
+    "20261125T215457542563Z-change-cce9cbd77b"
+  ],
+  "recorded_at_utc": "2026-11-25T21:55:15.877491Z",
+  "schema": "a4-ledger/1",
+  "seal": "92ad755fc9f2c8f9e1bd19a217689eefa2bb24365857882d9b82ed70069f7412",
+  "summary": "M3 accepted: all 37 exit checks pass (acceptance report m3-acceptance-report-20261125.json)"
+}

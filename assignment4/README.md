@@ -16,13 +16,14 @@ of 2026-11-24: the seeded generator builds the synthetic company, the
 corpus, the rendered invoices and the vendor records with gold labels known
 by construction; the development set (120 tasks and 30 sequences) and the
 demo world are committed with their seed files; decision record 0043 records
-the generator rulings. The walking skeleton (M3) started on 2026-11-24 with
-the parts that did not need M2's ledger schema (decision records 0051 and
-0052): the case graph with a stub node per feature, the state and trace
-schemas, the model factory with its meters, the guardrails built in as code,
-and the desk and gate services with health endpoints and the interface
-shell. What needs the ledger schema still answers HTTP 503 with that reason;
-it is connected to the merged schema in the rest of M3. This README has no
+the generator rulings. The walking skeleton, the harness and the thin-slice
+gate (M3) are complete as of 2026-11-25: one clean invoice goes from upload
+through desk's case graph and gate's approval to a payment, on Docker Compose
+and on the deployed Cloud Run services; the thin agent (one planner call,
+one-shot retrieval, one clause-reader call, decisions computed in code)
+reaches 26 of 34 strict successes on the five language classes against the
+rules-only baseline's 3 of 34; failure drills, live checks and attack round 1
+are recorded (decision records 0054 to 0058). This README has no
 setup, run or deployment instructions and no Capability-to-Code Map yet;
 they are written with the application and are
 requirements `SRC-*` in the register.

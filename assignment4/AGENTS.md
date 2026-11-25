@@ -24,10 +24,14 @@ needed for its normal commands.
   `planning/evidence/m2-acceptance-report-20261124.json`: the seeded world
   generator, the oracles, the independent consistency checker, the
   development set and the demo world exist, all six exit checks pass, and
-  ADR 0043 records the generator rulings. M3 started on 2026-11-24, in
-  parallel with M2, with only its parts that did not depend on M2 (prompt
-  record 2026-11-24T08:16:17Z; ADR 0051); the application skeleton is under
-  `src/` (ADR 0052), and M3 continues on the merged schema. The owner adopted decisions 0002 to 0014 as a
+  ADR 0043 records the generator rulings. M3 is complete (2026-11-25) with
+  the acceptance report `planning/evidence/m3-acceptance-report-20261125.json`:
+  the walking skeleton runs one clean invoice from upload to an approved payment
+  on Docker Compose and on the deployed services (ADR 0054), the failure drills,
+  the harness with the rules-only baseline and the thin agent pass, the
+  thin-slice gates A-5, A-6, A-7 and A-9 are settled (ADR 0056 to ADR 0058),
+  and all 37 exit checks pass. The deployed skeleton stays up until M12 (ADR
+  0007). The owner adopted decisions 0002 to 0014 as a
   group (ADR 0015) and ADR 0001 and ADR 0016 (ADR 0018). The due time is
   2026-12-10 23:59 PT, 2026-12-11T07:59Z (ADR 0019). In the owner's words,
   the due date by itself narrows no scope, and every day, weekends and rest
