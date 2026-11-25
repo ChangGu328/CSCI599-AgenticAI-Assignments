@@ -50,15 +50,14 @@ class DockerfileTests(unittest.TestCase):
         self.assertEqual(len(bases), 1)
         self.assertRegex(bases[0], r"^FROM python:3\.13-slim@sha256:[0-9a-f]{64}$")
 
-    def test_only_servicekit_and_the_chosen_service_are_copied_with_the_requirements_and_launcher(self) -> None:
+    def test_only_the_staged_src_is_copied_with_the_requirements_and_launcher(self) -> None:
         copies = [line for line in self.lines if line.startswith("COPY ")]
         self.assertEqual(
             copies,
             [
                 "COPY requirements.txt ./requirements.txt",
                 "COPY launch.sh /usr/local/bin/a4-launch",
-                "COPY src/servicekit ./src/servicekit",
-                "COPY src/${SERVICE} ./src/${SERVICE}",
+                "COPY src ./src",
             ],
         )
         self.assertFalse(any(line.startswith("ADD ") for line in self.lines))
@@ -66,7 +65,7 @@ class DockerfileTests(unittest.TestCase):
     def test_the_service_argument_is_checked_and_the_build_id_is_baked_in(self) -> None:
         text = " ".join(self.lines)
         self.assertIn("ARG SERVICE", self.lines)
-        self.assertIn("desk|gate|migrate|tick)", text)
+        self.assertIn("desk|gate|counterparty|migrate|tick)", text)
         self.assertIn("ARG BUILD_ID=unknown", self.lines)
         self.assertIn("ENV A4_BUILD_ID=${BUILD_ID}", self.lines)
         self.assertRegex(text, r"PYTHONPATH=/app/src")
@@ -82,7 +81,7 @@ class DockerfileTests(unittest.TestCase):
         users = [line for line in self.lines if line.startswith("USER ")]
         self.assertEqual(users, ["USER 10001"])
         self.assertEqual(self.lines[-1], 'ENTRYPOINT ["/usr/local/bin/a4-launch"]')
-        self.assertLess(self.lines.index("COPY src/${SERVICE} ./src/${SERVICE}"), self.lines.index("USER 10001"))
+        self.assertLess(self.lines.index("COPY src ./src"), self.lines.index("USER 10001"))
 
     def test_the_launcher_exports_only_a4_secret_files_and_runs_the_service_module(self) -> None:
         launcher = (ASSIGNMENT_ROOT / "deploy" / "launch.sh").read_text(encoding="ascii")
@@ -101,8 +100,19 @@ class FakeTree:
         self.root = Path(self._directory.name) / "assignment"
         deploy = self.root / "deploy"
         deploy.mkdir(parents=True)
-        for name in ("Dockerfile", "launch.sh", "migrate.py", "tick.py"):
+        for name in ("Dockerfile", "launch.sh", "migrate.py", "seed_users.py", "tick.py"):
             shutil.copy2(ASSIGNMENT_ROOT / "deploy" / name, deploy / name)
+        for name in ("__init__.py", "apply.py", "grants.py", "catalog.py"):
+            self.write(f"db/{name}", f'"""Synthetic {name}."""\n')
+        self.write("db/erp.sql", "-- synthetic\n")
+        self.write("db/grants.sql", "-- synthetic\n")
+        for world in ("dev", "demo"):
+            self.write(f"evals/worlds/{world}/manifest.json", "{}\n")
+            self.write(f"evals/worlds/{world}/tables/erp.vendors.jsonl", "{}\n")
+            self.write(f"evals/worlds/{world}/invoices/INV-1.pdf", "not needed by the loader\n")
+            self.write(f"evals/worlds/{world}/corpus_manifest.json", "{}\n")
+        self.write("src/counterparty/__init__.py", '"""Vendor side."""\n')
+        self.write("src/counterparty/app.py", "APP = None\n")
         self.write("src/servicekit/__init__.py", '"""Shared."""\n')
         self.write("src/servicekit/__pycache__/settings.cpython-313.pyc", "cache")
         self.write("src/desk/__init__.py", '"""Desk."""\n')
@@ -164,19 +174,66 @@ class StagingTests(unittest.TestCase):
             self.assertIn(flag, argv)
         self.assertNotIn("--no-hashes", argv)
 
-    def test_the_helper_images_carry_their_module_as_main_and_the_schema_files_once_m2_exists(self) -> None:
-        staged = self.stage("migrate", "tick")
-        files = {image.service: image.files for image in staged.images}
-        self.assertIn("src/migrate/__main__.py", files["migrate"])
-        self.assertFalse(any(name.startswith("src/migrate/sql/") for name in files["migrate"]))
-        self.assertIn("src/tick/__main__.py", files["tick"])
+    def test_the_migrate_image_carries_the_job_the_database_tools_and_the_world_tables_only(self) -> None:
+        (image,) = self.stage("migrate").images
+        source = [name for name in image.files if name.startswith("src/")]
+        self.assertEqual(
+            source,
+            [
+                "src/db/__init__.py",
+                "src/db/apply.py",
+                "src/db/erp.sql",
+                "src/db/grants.py",
+                "src/db/grants.sql",
+                "src/deploy/__init__.py",
+                "src/deploy/migrate.py",
+                "src/deploy/seed_users.py",
+                "src/migrate/__init__.py",
+                "src/migrate/__main__.py",
+                "src/migrate/worlds/demo/manifest.json",
+                "src/migrate/worlds/demo/tables/erp.vendors.jsonl",
+                "src/migrate/worlds/dev/manifest.json",
+                "src/migrate/worlds/dev/tables/erp.vendors.jsonl",
+            ],
+        )
+        staged = self.tree.root / image.directory / "src"
+        self.assertEqual(
+            (staged / "deploy/migrate.py").read_bytes(), (ASSIGNMENT_ROOT / "deploy/migrate.py").read_bytes()
+        )
+        self.assertIn("from deploy.migrate import main", (staged / "migrate/__main__.py").read_text(encoding="ascii"))
+        compile((staged / "migrate/__main__.py").read_text(encoding="ascii"), "__main__.py", "exec")
+
+    def test_the_tick_image_carries_its_module_as_main_and_nothing_else(self) -> None:
+        (image,) = self.stage("tick").images
+        self.assertEqual(
+            [name for name in image.files if name.startswith("src/")],
+            [
+                "src/tick/__init__.py",
+                "src/tick/__main__.py",
+            ],
+        )
         main = (self.tree.root / "build/deploy-images/tick/src/tick/__main__.py").read_bytes()
         self.assertEqual(main, (ASSIGNMENT_ROOT / "deploy" / "tick.py").read_bytes())
-        self.tree.write("db/020_grants.sql", "-- synthetic\n")
-        self.tree.write("db/010_erp.sql", "-- synthetic\n")
-        staged = self.stage("migrate")
-        sql = [name for name in staged.images[0].files if name.startswith("src/migrate/sql/")]
-        self.assertEqual(sql, ["src/migrate/sql/010_erp.sql", "src/migrate/sql/020_grants.sql"])
+
+    def test_the_counterparty_image_carries_its_own_package_only(self) -> None:
+        (image,) = self.stage("counterparty").images
+        self.assertEqual(
+            [name for name in image.files if name.startswith("src/")],
+            [
+                "src/counterparty/__init__.py",
+                "src/counterparty/app.py",
+            ],
+        )
+
+    def test_the_migrate_image_needs_the_sql_files_and_both_worlds(self) -> None:
+        for path in sorted((self.tree.root / "db").glob("*.sql")):
+            path.unlink()
+        with self.assertRaisesRegex(StagingError, "SQL files"):
+            self.stage("migrate")
+        self.tree.write("db/erp.sql", "-- synthetic\n")
+        shutil.rmtree(self.tree.root / "evals" / "worlds" / "demo" / "tables")
+        with self.assertRaisesRegex(StagingError, "evals/worlds/demo"):
+            self.stage("migrate")
 
     def test_the_build_id_is_a_content_digest_that_needs_no_git(self) -> None:
         first = self.stage("desk", "gate").build_id
@@ -199,7 +256,7 @@ class StagingTests(unittest.TestCase):
         with self.assertRaisesRegex(StagingError, "src/gate is missing"):
             self.stage("gate")
         with self.assertRaisesRegex(StagingError, "images must be chosen"):
-            self.stage("counterparty")
+            self.stage("vendor")
 
         def unhashed(argv: tuple[str, ...]) -> None:
             self.tree.write(argv[-1], "anthropic==1.0.0\n")

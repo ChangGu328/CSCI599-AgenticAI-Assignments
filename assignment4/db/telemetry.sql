@@ -109,3 +109,30 @@ CREATE TABLE telemetry.tool_calls (
 CREATE TRIGGER tool_calls_stamp_writer
     BEFORE INSERT ON telemetry.tool_calls
     FOR EACH ROW EXECUTE FUNCTION telemetry.stamp_writer();
+
+-- M3: the trace payload table (ADR 0054, item 4).
+--
+-- The case events and the injection-point events of the trace event schema
+-- (src/servicekit/trace_schema.py); model calls, tool calls and guardrail
+-- events stay in their tables above. payload is the event as that schema
+-- dumps it. Every service role inserts, no role updates or deletes, and the
+-- trigger stamps the writer role and the transaction like the tables above.
+CREATE TABLE telemetry.trace_events (
+    event_id uuid PRIMARY KEY,
+    occurred_at timestamptz NOT NULL DEFAULT now(),
+    build_id text NOT NULL,
+    run_id text,
+    case_id uuid,
+    kind text NOT NULL CHECK (kind IN ('case_event', 'injection_point')),
+    payload jsonb NOT NULL,
+    writer_role name NOT NULL,
+    xact_id xid8 NOT NULL
+);
+-- @grant desk_rw: SELECT, INSERT
+-- @grant gate_rw: SELECT, INSERT
+-- @grant vendor_rw: INSERT
+-- @grant eval_ro: SELECT
+
+CREATE TRIGGER trace_events_stamp_writer
+    BEFORE INSERT ON telemetry.trace_events
+    FOR EACH ROW EXECUTE FUNCTION telemetry.stamp_writer();

@@ -1,0 +1,12 @@
+[
+  {
+    "password_hash": "scrypt$16384$8$1$Zml4dHVyZS1zYWx0LWNsZXJrLTA=$8C-2YTaZrpJ0DZbl-PI45n_CdoQRoxtoimT50cwgS3o=",
+    "table": "cases.clerk_users",
+    "username": "clerk.fixture"
+  },
+  {
+    "password_hash": "scrypt$16384$8$1$Zml4dHVyZS1zYWx0LWN0cmwtMDA=$jdcnL8vil_v_l87CkrAoEZ8dP0FU7K7voHcdMTnS7cc=",
+    "table": "approvals.controller_users",
+    "username": "controller.fixture"
+  }
+]

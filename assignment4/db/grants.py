@@ -9,9 +9,11 @@ block, one comment line per role, for example:
     -- @grant eval_ro: SELECT
 
 A line "-- @external <schema>.<table>" followed by a block declares a table
-that the file does not create, such as the checkpoint tables that LangGraph's
-setup() creates from M3 on; an external table takes table-level privileges
-only, because its columns are not known here.
+that the file does not create: the checkpoint tables, which the LangGraph
+checkpointer's setup() creates in schema checkpoint right after
+db/checkpoint.sql runs (db/apply.py, migrate step; ADR 0054, item 3). An
+external table takes table-level privileges only, because its columns are not
+known here.
 
 This module parses the blocks, enforces the privilege policy below and writes
 db/grants.sql, the only source of the table and schema privileges of desk_rw,
@@ -64,8 +66,11 @@ DB_DIR: Final = Path(__file__).resolve().parent
 GRANTS_FILE: Final = "grants.sql"
 
 # The schema files in the order the migration role applies them: a foreign key
-# into a later file is added by that later file.
-SCHEMA_ORDER: Final = ("erp", "kb", "cases", "approvals", "memory", "vendor", "telemetry")
+# into a later file is added by that later file. checkpoint references no other
+# schema and comes last, because the checkpointer's setup() follows its file.
+SCHEMA_ORDER: Final = ("erp", "kb", "cases", "approvals", "memory", "vendor", "telemetry", "checkpoint")
+# The schema whose tables the checkpointer's setup() creates (db/checkpoint.sql).
+CHECKPOINT_SCHEMA: Final = "checkpoint"
 
 MIGRATION_ROLE: Final = "migrator"
 # The roles that every grant block names; the migration role owns every object

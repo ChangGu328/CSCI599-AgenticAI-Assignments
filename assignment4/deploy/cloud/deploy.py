@@ -1,5 +1,6 @@
-"""Deploys the walking skeleton: two Cloud Run services, one migration job, Cloud SQL, secrets and
-two Cloud Scheduler jobs, all named csci599-a4 and labelled app=csci599-a4 where the type allows.
+"""Deploys the walking skeleton: three Cloud Run services (desk, gate and counterparty), one migration
+job, Cloud SQL, secrets and two Cloud Scheduler jobs, all named csci599-a4 and labelled app=csci599-a4
+where the type allows.
 
 Dry run is the default and prints every command; --live acts; --render-only prints the definitions
 from the files alone (no Git, no gcloud, no network). The free steps come first (billing check,
@@ -9,12 +10,14 @@ Cloud SQL instance is created after the images exist. Every step that creates a 
 when it exists, so a deploy that stopped can be run again; the builds, the deploys of the job and
 the services and the run of the migration job always run.
 
-Owner-only actions (AGENTS.md): the model key values are entered by the owner, never by a script;
-the deploy stops before anything with a cost until both model key secrets hold a version (or runs
-desk without them under --no-model-keys). The deploy generates the database passwords and the
-session secrets in memory; the exception of ADR 0035 covered only the M1 spike's three passwords, so
-a live run is the owner's, or an agent's only after a new owner decision extends it. Before any live
-run the cost rule applies: report, then the owner's go-ahead.
+Owner-only actions (AGENTS.md): the model key values and the sign-in users (the JSON list of
+deploy/seed_users.py, with hashes of the owner's passwords) are entered by the owner, never by a
+script; the deploy stops before anything with a cost until the users secret and both model key
+secrets hold a version (or runs desk without the model keys under --no-model-keys). The deploy
+generates the database passwords and the session secrets in memory; the exception of ADR 0035
+covered only the M1 spike's three passwords, so a live run is the owner's, or an agent's only after
+a new owner decision extends it. Before any live run the cost rule applies: report, then the owner's
+go-ahead.
 
 With --record a live run writes its journal whatever happens. The record holds the deploy's start
 time as billing_window_start_utc (the first live deploy's record holds the start of the billing
@@ -63,8 +66,10 @@ COST_NOTE = (
     "the owner's go-ahead before a live run (AGENTS.md, Cost rule)."
 )
 SECRETS_NOTE = (
-    "The model key secrets are created empty; the owner adds each value: {commands}. The database "
-    "passwords and session secrets are generated in memory and passed on standard input, never shown."
+    "The model key secrets and the sign-in users secret are created empty; the owner adds each value: "
+    "{commands}. The users secret holds the JSON list of deploy/seed_users.py (python3 -m deploy.seed_users "
+    "hash writes one entry), never the fixture accounts of the compose stack. The database passwords and "
+    "session secrets are generated in memory and passed on standard input, never shown."
 )
 HEALTH_NOTE = (
     f"The services answer GET {names.HEALTH_PATH} (never /healthz, which Cloud Run's front end answers itself). "
@@ -73,6 +78,11 @@ HEALTH_NOTE = (
 MODEL_KEYS_MISSING = (
     "the secret has no enabled version; the owner adds the key with `gcloud secrets versions add "
     "{secret} --data-file=- --project=<project>` and runs the deploy again (or deploys with --no-model-keys)"
+)
+USERS_MISSING = (
+    "the secret has no enabled version; the owner adds the sign-in users (the JSON list of "
+    "deploy/seed_users.py) with `gcloud secrets versions add {secret} --data-file=- --project=<project>` "
+    "and runs the deploy again"
 )
 
 
@@ -108,15 +118,17 @@ def build_plan(project: str, *, model_keys: bool = True) -> list[Step]:
         )
         for secret in names.OWNER_SECRETS
     ]
-    if model_keys:
-        steps += [
-            Command(
-                f"Stop unless the owner has added a value to {secret} (lists versions; reads no value)",
-                commands.secret_enabled_version(p, secret),
-                require_output=MODEL_KEYS_MISSING.format(secret=secret),
-            )
-            for secret in names.OWNER_SECRETS
-        ]
+    steps += [
+        Command(
+            f"Stop unless the owner has added a value to {secret} (lists versions; reads no value)",
+            commands.secret_enabled_version(p, secret),
+            require_output=(USERS_MISSING if secret == names.SECRET_SIGN_IN_USERS else MODEL_KEYS_MISSING).format(
+                secret=secret
+            ),
+        )
+        for secret in names.OWNER_SECRETS
+        if model_keys or secret not in names.MODEL_KEY_SECRETS
+    ]
     steps.append(StageImages("Stage the build contexts and export the locked runtime dependencies", names.IMAGES))
     steps += [
         Command(
@@ -140,14 +152,14 @@ def build_plan(project: str, *, model_keys: bool = True) -> list[Step]:
             f"Create the secret {secret} with a generated value",
             p,
             secret,
-            keep_as=names.ROLE_MIGRATE if secret == names.SECRET_DB[names.ROLE_MIGRATE] else None,
+            keep_as=names.ROLE_ADMIN if secret == names.SECRET_DB[names.ROLE_ADMIN] else None,
         )
         for secret in names.GENERATED_SECRETS
     ]
     steps += [
         Command(f"Let {account} read the secret {secret}", commands.grant_secret_access(p, secret, account))
         for secret, account in commands.SECRET_READERS
-        if model_keys or secret not in names.OWNER_SECRETS
+        if model_keys or secret not in names.MODEL_KEY_SECRETS
     ]
     steps += [
         Command(
@@ -156,10 +168,10 @@ def build_plan(project: str, *, model_keys: bool = True) -> list[Step]:
             exists=commands.sql_instance_exists(p),
         ),
         SetDatabaseLogin(
-            "Create the login of the migration role, or set its password, from its secret",
+            "Set the password of the database administrator (Cloud SQL's built-in user) from its secret",
             p,
-            names.ROLE_MIGRATE,
-            secret_key=names.ROLE_MIGRATE,
+            names.ROLE_ADMIN,
+            secret_key=names.ROLE_ADMIN,
         ),
     ]
     steps += [
@@ -185,6 +197,7 @@ def build_plan(project: str, *, model_keys: bool = True) -> list[Step]:
     steps += [
         Command(f"Give {service} its own URL and its peer's (a new revision)", commands.set_service_urls(p, service))
         for service in names.SERVICES
+        if commands.SERVICE_SPECS[service].peer_url_env
     ]
     steps += [
         Command(f"Let {caller} call {service}", commands.grant_invoker(p, service, caller))

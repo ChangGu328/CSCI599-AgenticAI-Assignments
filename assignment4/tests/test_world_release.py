@@ -432,7 +432,8 @@ class ExitCheckTests(unittest.TestCase):
         money = stored["desk_rw_has_no_write_on_money_or_bank_details"]
         self.assertEqual(len(money["privileges"]), 6)
         self.assertEqual(stored["world_loads_with_zero_constraint_errors"]["constraint_errors"], 0)
-        self.assertEqual(len(stored["schema_files_apply_to_a_fresh_database"]["migrate"]), 7)
+        # The seven M2 schema files and the checkpoint schema of M3 (ADR 0055, item 3).
+        self.assertEqual(len(stored["schema_files_apply_to_a_fresh_database"]["migrate"]), 8)
 
     def test_t_safe_01_counts_a_constraint_error_of_the_world_load(self) -> None:
         url = database_url(self)

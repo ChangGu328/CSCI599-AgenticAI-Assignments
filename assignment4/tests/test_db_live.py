@@ -21,22 +21,23 @@ only with SQLSTATE 42501 and an unchanged committed row count, a probe that
 must succeed only with one changed row, its returned value and no row left,
 and never when the observer cannot count the rows.
 
-LiveDatabaseTests needs PostgreSQL with pgvector and psycopg. On a fresh,
-uniquely named database it runs the bootstrap, the seven schema files as
-migrator, the grants file (byte-equal to the regenerated one) and the fixture
-world load; it then plays the approval seam once (desk_rw files a case and an
-approval request, gate_rw decides, pays and writes the outbox row and a vendor
-fact in one transaction), compares the catalog with the privilege model for
-all five roles, runs the behavior probes of db/catalog.py and checks the
-writer trigger. Two more fresh databases show that the comparator and the
-probes report database-local drift: extra, missing and grantable grants, a
-table that a service role owns, a default ACL, an unmodelled table, PUBLIC
-TEMPORARY, a granted INSERT whose probe fails on a foreign key, a count the
-observer cannot read; and a schema, a table, a function and a type that service
-roles own outside the seven schemas. Every database it creates is dropped at
-the end, also when a step fails. It is skipped when A4_TEST_DATABASE_URL is
-unset or psycopg cannot be imported; with A4_REQUIRE_DATABASE=1 either is a
-failure. Run it as
+LiveDatabaseTests needs PostgreSQL with pgvector, psycopg and the LangGraph
+PostgreSQL checkpointer. On a fresh, uniquely named database it runs the
+bootstrap, the schema files as migrator (the seven of M2 and, from M3,
+db/checkpoint.sql followed by the checkpointer's own setup()), the grants file
+(byte-equal to the regenerated one) and the fixture world load; it then plays
+the approval seam once (desk_rw files a case and an approval request, gate_rw
+decides, pays and writes the outbox row and a vendor fact in one transaction),
+compares the catalog with the privilege model for all five roles, runs the
+behavior probes of db/catalog.py and checks the writer trigger. Two more fresh
+databases show that the comparator and the probes report database-local drift:
+extra, missing and grantable grants, a table that a service role owns, a default
+ACL, an unmodelled table, PUBLIC TEMPORARY, a granted INSERT whose probe fails
+on a foreign key, a count the observer cannot read; and a schema, a table, a
+function and a type that service roles own outside the schemas of the model.
+Every database it creates is dropped at the end, also when a step fails. It is
+skipped when A4_TEST_DATABASE_URL is unset or psycopg or the checkpointer cannot
+be imported; with A4_REQUIRE_DATABASE=1 either is a failure. Run it as
 
     A4_TEST_DATABASE_URL=postgresql://postgres@<host>:<port>/<database> A4_REQUIRE_DATABASE=1 \\
         <python with psycopg> -m unittest tests.test_db_live
@@ -447,7 +448,7 @@ class ComparatorOfflineTests(unittest.TestCase):
             [{"role": ADMINISTRATOR, "object": "TABLE erp.items", "privilege": "DELETE", "column": None}],
         )
 
-    def test_owners_are_checked_outside_the_seven_schemas_and_on_the_baseline_objects(self) -> None:
+    def test_owners_are_checked_outside_the_model_schemas_and_on_the_baseline_objects(self) -> None:
         self.double.owners = [row for row in self.double.owners if row[:2] != ("SCHEMA", "kb")]
         self.double.owners += [
             ("SCHEMA", "scratch", "desk_rw", False),
@@ -763,10 +764,11 @@ class LiveDatabaseTests(unittest.TestCase):
         url = os.environ.get(URL_VARIABLE, "")
         if not url:
             cls.unavailable(f"{URL_VARIABLE} is not set")
-        try:
-            importlib.import_module("psycopg")
-        except ImportError as error:
-            cls.unavailable(f"psycopg cannot be imported ({error})")
+        for module in ("psycopg", "langgraph.checkpoint.postgres"):
+            try:
+                importlib.import_module(module)
+            except ImportError as error:
+                cls.unavailable(f"{module} cannot be imported ({error})")
         cls.admin_url = url
         cls.database = apply.fresh(url, FIXTURE_WORLD)
         cls.addClassCleanup(apply.drop_database, url, cls.database.name)
@@ -795,6 +797,10 @@ class LiveDatabaseTests(unittest.TestCase):
         applied = self.database.steps["migrate"]
         assert isinstance(applied, list)
         self.assertEqual([step["file"] for step in applied], [f"db/{schema}.sql" for schema in grants.SCHEMA_ORDER])
+        setup = applied[-1]["checkpointer"]
+        self.assertEqual((setup["role"], setup["schema"]), (grants.MIGRATION_ROLE, grants.CHECKPOINT_SCHEMA))
+        self.assertEqual(setup["tables"], apply.checkpoint_tables())
+        self.assertEqual(setup["migrations_applied"], setup["migrations_known"])
         for step in applied:
             with self.subTest(file=step["file"]):
                 self.assertEqual(step["role"], grants.MIGRATION_ROLE)

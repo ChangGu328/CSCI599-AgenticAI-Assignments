@@ -6,8 +6,19 @@ migration role, regenerates and diffs the grants and loads the world:
 
 - bootstrap: as the administrator, db/bootstrap.sql (the vector extension, the
   five roles and the database privileges);
-- migrate: as migrator, the seven schema files in apply order; each file runs
-  as one implicit transaction, so it applies completely or not at all;
+- seal: as the administrator, revoke CONNECT and TEMPORARY from PUBLIC on every
+  other database of the server, so that a service role can neither enter nor
+  create a temporary table in a database whose privileges no bootstrap set
+  (ADR 0037: a DDL right on any database that accepts the role's connection
+  counts); a database whose privileges the administrator may not change, such
+  as Cloud SQL's own, is reported, not skipped silently;
+- migrate: as migrator, the schema files in apply order; each file runs as one
+  implicit transaction, so it applies completely or not at all. Right after
+  db/checkpoint.sql, the LangGraph checkpointer's own setup() runs as migrator
+  with search_path set to schema checkpoint, so the library creates its tables
+  there without this repository copying its DDL (ADR 0054, item 3); the step
+  then requires the tables of that schema to be exactly the @external tables
+  that db/checkpoint.sql declares;
 - grants: as migrator, db/grants.sql, after checking that it is byte-equal to
   what db/grants.py generates from the schema files;
 - load: as migrator, every tables/<schema>.<table>.jsonl of a world package by
@@ -20,12 +31,16 @@ migration role, regenerates and diffs the grants and loads the world:
 The administrator URL comes from A4_TEST_DATABASE_URL, which only the command
 line reads. The URL of each role is derived from it by replacing the user name
 and dropping any password: locally and in CI the roles log in by trust
-authentication. psycopg is imported only inside the functions that connect, so
-the URL and world-package helpers need the standard library alone.
+authentication. Where the roles have passwords (the Docker Compose stack and
+Cloud SQL), the caller passes them as a mapping from role to password, which
+the steps put into each role's URL and never into a report or a message.
+psycopg is imported only inside the functions that connect, so the URL and
+world-package helpers need the standard library alone.
 
 Commands, from assignment4/ (each prints a JSON report):
 
     python3 -m db.apply bootstrap
+    python3 -m db.apply seal
     python3 -m db.apply migrate
     python3 -m db.apply grants
     python3 -m db.apply load --world evals/worlds/dev
@@ -64,6 +79,8 @@ MANIFEST_SCHEMA: Final = "a4-world-manifest/1"
 WORLD_SCHEMAS: Final = ("erp", "kb", "vendor")
 RUNTIME_TABLES: Final = frozenset({"erp.payments"})
 FRESH_PREFIX: Final = "a4_fresh_"
+# The package whose setup() creates the checkpoint tables, for the step report.
+CHECKPOINTER_PACKAGE: Final = "langgraph-checkpoint-postgres"
 
 _FRESH_NAME: Final = re.compile(r"a4_fresh_[0-9a-f]{12}", re.ASCII)
 _TABLE_FILE: Final = re.compile(r"tables/([a-z_][a-z0-9_]*)\.([a-z_][a-z0-9_]*)\.jsonl", re.ASCII)
@@ -132,15 +149,26 @@ def _join_url(
     return urllib.parse.urlunsplit((parts.scheme, netloc, path, urllib.parse.urlencode(query), parts.fragment))
 
 
-def role_url(url: str, role: str, database: str | None = None) -> str:
-    """url with the user name replaced by role and any password dropped; optionally another database."""
+def role_url(url: str, role: str, database: str | None = None, password: str | None = None) -> str:
+    """url with the user name replaced by role and any password dropped; optionally another database.
+
+    A password given here is the one the URL then carries: the role's own, never the one of url.
+    """
     parts, _userinfo, hosts, query = _split_url(url)
     kept = [(key, value) for key, value in query if key not in ("user", "password")]
     path = parts.path
     if database is not None:
         path = "/" + urllib.parse.quote(database, safe="")
         kept = [(key, value) for key, value in kept if key != "dbname"]
-    return _join_url(parts, urllib.parse.quote(role, safe=""), hosts, kept, path)
+    userinfo = urllib.parse.quote(role, safe="")
+    if password:
+        userinfo += ":" + urllib.parse.quote(password, safe="")
+    return _join_url(parts, userinfo, hosts, kept, path)
+
+
+def login_url(url: str, role: str, passwords: Mapping[str, str] | None = None) -> str:
+    """The URL on which role logs in as itself: role_url with the role's password when one is given."""
+    return role_url(url, role, password=(passwords or {}).get(role))
 
 
 def database_url(url: str, database: str) -> str:
@@ -211,19 +239,129 @@ def bootstrap(url: str) -> dict[str, str]:
     return _run_script(url, grants.DB_DIR / "bootstrap.sql")
 
 
-def migrate(url: str) -> list[dict[str, str]]:
-    """Apply the schema files in apply order as migrator."""
-    migrator = role_url(url, grants.MIGRATION_ROLE)
-    return [_run_script(migrator, grants.DB_DIR / f"{schema}.sql") for schema in grants.SCHEMA_ORDER]
+_CHECKPOINT_TABLES_QUERY: Final = """
+    SELECT c.relname
+    FROM pg_catalog.pg_class AS c
+    JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace
+    WHERE n.nspname = %(schema)s AND c.relkind IN ('r', 'p')
+    ORDER BY c.relname
+"""
 
 
-def apply_grants(url: str, db_dir: Path = grants.DB_DIR) -> dict[str, str]:
+def checkpoint_tables(db_dir: Path = grants.DB_DIR) -> list[str]:
+    """The tables that db/checkpoint.sql declares, by name within the schema."""
+    schema = grants.CHECKPOINT_SCHEMA
+    text = grants.read_schema_files(db_dir, (schema,))[schema]
+    return sorted(table.name for table in grants.parse_schema_file(schema, text))
+
+
+def setup_checkpointer(url: str, passwords: Mapping[str, str] | None = None) -> dict[str, object]:
+    """Run the checkpointer's own setup() as migrator in schema checkpoint and check the tables it leaves.
+
+    setup() creates its tables if they do not exist and applies only the migrations that its
+    migrations table does not yet record, so it can run again. It needs an autocommit connection,
+    because some of its migrations create an index concurrently. The tables of the schema must
+    then be exactly the ones db/checkpoint.sql declares.
+    """
+    import importlib.metadata
+
+    import psycopg
+    from langgraph.checkpoint.postgres import PostgresSaver
+    from psycopg.rows import dict_row
+
+    schema = grants.CHECKPOINT_SCHEMA
+    migrator = login_url(url, grants.MIGRATION_ROLE, passwords)
+    try:
+        with psycopg.connect(
+            migrator,
+            autocommit=True,
+            connect_timeout=CONNECT_TIMEOUT_SECONDS,
+            row_factory=dict_row,
+            prepare_threshold=0,
+            options=f"-c search_path={schema}",
+        ) as conn:
+            PostgresSaver(conn).setup()
+            found = [str(row["relname"]) for row in conn.execute(_CHECKPOINT_TABLES_QUERY, {"schema": schema})]
+            applied = conn.execute("SELECT count(*) AS applied FROM checkpoint_migrations").fetchone()
+    except psycopg.Error as error:
+        raise ApplyError(f"the checkpointer setup failed as {grants.MIGRATION_ROLE}: {_failure(error)}") from error
+    declared = checkpoint_tables()
+    if found != declared:
+        raise ApplyError(
+            f"the checkpointer setup left the tables {found} in schema {schema}, but db/checkpoint.sql declares "
+            f"{declared}; declare every table with an @external line and its grant block"
+        )
+    return {
+        "package": CHECKPOINTER_PACKAGE,
+        "version": importlib.metadata.version(CHECKPOINTER_PACKAGE),
+        "role": grants.MIGRATION_ROLE,
+        "schema": schema,
+        "tables": found,
+        "migrations_applied": 0 if applied is None else int(applied["applied"]),
+        "migrations_known": len(PostgresSaver.MIGRATIONS),
+    }
+
+
+def migrate(url: str, passwords: Mapping[str, str] | None = None) -> list[dict[str, object]]:
+    """Apply the schema files in apply order as migrator; the checkpointer's setup follows its file."""
+    migrator = login_url(url, grants.MIGRATION_ROLE, passwords)
+    steps: list[dict[str, object]] = []
+    for schema in grants.SCHEMA_ORDER:
+        step: dict[str, object] = dict(_run_script(migrator, grants.DB_DIR / f"{schema}.sql"))
+        if schema == grants.CHECKPOINT_SCHEMA:
+            step["checkpointer"] = setup_checkpointer(url, passwords)
+        steps.append(step)
+    return steps
+
+
+def apply_grants(url: str, db_dir: Path = grants.DB_DIR, passwords: Mapping[str, str] | None = None) -> dict[str, str]:
     """Apply db/grants.sql as migrator, refusing a file that the schema files no longer generate."""
     path = db_dir / grants.GRANTS_FILE
     generated = grants.generate(grants.read_schema_files(db_dir)).encode("ascii")
     if path.read_bytes() != generated:
         raise ApplyError(f"db/{grants.GRANTS_FILE} differs from the schema files; run: python3 -m db.grants --write")
-    return _run_script(role_url(url, grants.MIGRATION_ROLE), path)
+    return _run_script(login_url(url, grants.MIGRATION_ROLE, passwords), path)
+
+
+# Every other database, template0 included, with whether the connected administrator may change
+# its privileges: as a superuser, or as a member of its owner.
+_DATABASES_QUERY: Final = """
+    SELECT d.datname,
+        (SELECT r.rolsuper FROM pg_catalog.pg_roles AS r WHERE r.rolname = current_user)
+            OR pg_catalog.pg_has_role(current_user, d.datdba, 'MEMBER')
+    FROM pg_catalog.pg_database AS d
+    WHERE d.datname <> pg_catalog.current_database()
+    ORDER BY d.datname
+"""
+
+
+def seal(url: str) -> dict[str, object]:
+    """As the administrator, revoke CONNECT and TEMPORARY from PUBLIC on every other database.
+
+    The database of url is the application database, whose privileges the bootstrap sets.
+    A database whose privileges the administrator may not change is reported with the
+    reason, and so is a revoke that the server refuses; neither stops the step. PostgreSQL
+    gives every new database PUBLIC's CONNECT and TEMPORARY, so a database created after
+    this step is open again until it is sealed or bootstrapped.
+    """
+    import psycopg
+    from psycopg import sql
+
+    sealed: list[str] = []
+    refused: list[dict[str, str]] = []
+    with connect(url) as conn:
+        for name, changeable in conn.execute(_DATABASES_QUERY).fetchall():
+            if not changeable:
+                refused.append({"database": str(name), "reason": "the administrator may not change its privileges"})
+                continue
+            statement = sql.SQL("REVOKE CONNECT, TEMPORARY ON DATABASE {} FROM PUBLIC").format(sql.Identifier(name))
+            try:
+                conn.execute(statement)
+            except psycopg.Error as error:
+                refused.append({"database": str(name), "reason": _failure(error)})
+                continue
+            sealed.append(str(name))
+    return {"role": user_name(url), "sealed": sealed, "refused": refused}
 
 
 def _pinned_table_files(world_dir: Path) -> dict[str, str]:
@@ -342,13 +480,13 @@ def _check_keys(table: WorldTable, columns: Sequence[str]) -> None:
             )
 
 
-def load_world(url: str, world_dir: Path) -> dict[str, int]:
+def load_world(url: str, world_dir: Path, passwords: Mapping[str, str] | None = None) -> dict[str, int]:
     """Load a world package as migrator in one transaction; rows loaded per table, in load order."""
     import psycopg
     from psycopg import sql
 
     world = read_world(world_dir)
-    with connect(role_url(url, grants.MIGRATION_ROLE)) as conn:
+    with connect(login_url(url, grants.MIGRATION_ROLE, passwords)) as conn:
         columns: dict[str, list[str]] = {}
         for table, column in conn.execute(_COLUMNS_QUERY, {"schemas": list(WORLD_SCHEMAS)}):
             columns.setdefault(str(table), []).append(str(column))
@@ -396,18 +534,18 @@ def drop_database(url: str, name: str) -> None:
         _execute(conn, sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name)), "DROP DATABASE")
 
 
-def fresh(url: str, world_dir: Path | None = None) -> FreshDatabase:
+def fresh(url: str, world_dir: Path | None = None, passwords: Mapping[str, str] | None = None) -> FreshDatabase:
     """Create a database and run bootstrap, migrate, grants and, given a world, load; drop it on failure."""
     name = create_database(url)
     target = database_url(url, name)
     try:
         steps: dict[str, object] = {
             "bootstrap": bootstrap(target),
-            "migrate": migrate(target),
-            "grants": apply_grants(target),
+            "migrate": migrate(target, passwords),
+            "grants": apply_grants(target, passwords=passwords),
         }
         if world_dir is not None:
-            steps["load"] = load_world(target, world_dir)
+            steps["load"] = load_world(target, world_dir, passwords)
     except BaseException:
         drop_database(url, name)
         raise
@@ -419,7 +557,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python3 -m db.apply", description="Build the application database.")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("bootstrap", help="run db/bootstrap.sql as the administrator")
-    commands.add_parser("migrate", help="apply the seven schema files as migrator")
+    commands.add_parser("seal", help="revoke PUBLIC's CONNECT and TEMPORARY on every other database")
+    commands.add_parser("migrate", help="apply the schema files as migrator, with the checkpointer's setup")
     commands.add_parser("grants", help="apply db/grants.sql as migrator")
     load = commands.add_parser("load", help="load a world package as migrator")
     load.add_argument("--world", type=Path, required=True, help="directory of the world package")
@@ -436,6 +575,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if arguments.command == "bootstrap":
             report = bootstrap(url)
+        elif arguments.command == "seal":
+            report = seal(url)
         elif arguments.command == "migrate":
             report = migrate(url)
         elif arguments.command == "grants":

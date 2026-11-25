@@ -22,21 +22,26 @@ SQL_INSTANCE = f"{PREFIX}-sql"
 DATABASE = "countersign"
 REPOSITORY = PREFIX
 
-# Cloud Run services and the images they run. The counterparty service joins in M7.
+# Cloud Run services and the images they run (ADR 0007): desk and gate serve the browsers of the
+# clerk and the controller; counterparty, the vendor side, serves no browser and is reached by desk
+# over A2A from M7 on (ADR 0054, item 8).
 DESK = f"{PREFIX}-desk"
 GATE = f"{PREFIX}-gate"
-SERVICES = (DESK, GATE)
-IMAGE_OF_SERVICE: dict[str, str] = {DESK: "desk", GATE: "gate"}
+COUNTERPARTY = f"{PREFIX}-counterparty"
+SERVICES = (DESK, GATE, COUNTERPARTY)
+IMAGE_OF_SERVICE: dict[str, str] = {DESK: "desk", GATE: "gate", COUNTERPARTY: "counterparty"}
 
 # The one-off migration job (a Cloud Run job) and its image.
 MIGRATE = f"{PREFIX}-migrate"
 JOBS = (MIGRATE,)
 IMAGE_OF_JOB: dict[str, str] = {MIGRATE: "migrate"}
-IMAGES = ("desk", "gate", "migrate")
+IMAGES = ("desk", "gate", "counterparty", "migrate")
+# The world package that the migration job loads (deploy/migrate.py; the image carries dev and demo).
+WORLD = "dev"
 
 # Service accounts: one per service, the scheduler's and the migration job's.
 SCHED = f"{PREFIX}-sched"
-SERVICE_ACCOUNTS = (DESK, GATE, SCHED, MIGRATE)
+SERVICE_ACCOUNTS = (DESK, GATE, COUNTERPARTY, SCHED, MIGRATE)
 
 # Cloud Scheduler jobs, one per tick endpoint (plan Section 5), each with an OIDC token of SCHED.
 TICK_DESK = f"{PREFIX}-tick-desk"
@@ -52,23 +57,37 @@ HEALTH_PATH = "/health"
 TICK_PATH = "/internal/tick"
 RESUME_PATH = "/internal/resume"
 
-# Database roles (spike A-4 showed them on Cloud SQL). vendor_rw and eval_ro join in later milestones.
-ROLE_MIGRATE = "migrate"
+# Database roles: the administrator is Cloud SQL's built-in user postgres, a member of
+# cloudsqlsuperuser, which runs db/bootstrap.sql; the bootstrap creates the five roles of M2
+# (ADR 0042, item 5), and migrator owns every object (ADR 0054, item 9).
+ROLE_ADMIN = "postgres"
+ROLE_MIGRATOR = "migrator"
 ROLE_DESK = "desk_rw"
 ROLE_GATE = "gate_rw"
+ROLE_VENDOR = "vendor_rw"
+ROLE_EVAL = "eval_ro"
+DATABASE_ROLES = (ROLE_MIGRATOR, ROLE_DESK, ROLE_GATE, ROLE_VENDOR, ROLE_EVAL)
 
 # Secret Manager secrets. The deploy generates the database passwords and the session secrets in
-# memory; the two model key secrets are created empty and filled by the owner (never by a script).
+# memory; the model key secrets and the sign-in users are created empty and filled by the owner
+# (never by a script): the users secret holds the JSON list that deploy/seed_users.py reads, with
+# hashes of passwords of the owner's choice, so the deployed services never hold a fixture hash
+# (ADR 0017, item 10).
 SECRET_DB: dict[str, str] = {
-    ROLE_MIGRATE: f"{PREFIX}-db-migrate",
+    ROLE_ADMIN: f"{PREFIX}-db-admin",
+    ROLE_MIGRATOR: f"{PREFIX}-db-migrator",
     ROLE_DESK: f"{PREFIX}-db-desk-rw",
     ROLE_GATE: f"{PREFIX}-db-gate-rw",
+    ROLE_VENDOR: f"{PREFIX}-db-vendor-rw",
+    ROLE_EVAL: f"{PREFIX}-db-eval-ro",
 }
 SECRET_SESSION: dict[str, str] = {DESK: f"{PREFIX}-session-desk", GATE: f"{PREFIX}-session-gate"}
 SECRET_ANTHROPIC = f"{PREFIX}-anthropic-key"
 SECRET_GEMINI = f"{PREFIX}-gemini-key"
+SECRET_SIGN_IN_USERS = f"{PREFIX}-sign-in-users"
 GENERATED_SECRETS = (*SECRET_DB.values(), *SECRET_SESSION.values())
-OWNER_SECRETS = (SECRET_ANTHROPIC, SECRET_GEMINI)
+MODEL_KEY_SECRETS = (SECRET_ANTHROPIC, SECRET_GEMINI)
+OWNER_SECRETS = (*MODEL_KEY_SECRETS, SECRET_SIGN_IN_USERS)
 ALL_SECRETS = (*GENERATED_SECRETS, *OWNER_SECRETS)
 
 # The Cloud Build buckets. The staging bucket holds the uploaded source; the regional logs bucket,

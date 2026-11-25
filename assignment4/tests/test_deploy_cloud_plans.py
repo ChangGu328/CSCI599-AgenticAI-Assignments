@@ -61,7 +61,7 @@ class FakeRunner:
         *,
         number: str | None = NUMBER,
         present: bool = False,
-        versions: bool = True,
+        versions: bool | frozenset[str] = True,
         listings: Mapping[str, str] | None = None,
         billing: str = "True",
     ) -> None:
@@ -95,7 +95,8 @@ class FakeRunner:
         if "--format=value(status.url)" in a:
             return Outcome(0, url_of(a[4]) + "\n", "")
         if a[:4] == ("gcloud", "secrets", "versions", "list"):
-            return Outcome(0, "projects/p/secrets/s/versions/1\n" if self.versions else "", "")
+            filled = self.versions if isinstance(self.versions, bool) else a[4] in self.versions
+            return Outcome(0, "projects/p/secrets/s/versions/1\n" if filled else "", "")
         if a[:3] == ("gcloud", "auth", "print-access-token"):
             return Outcome(0, "token-for-tests\n", "")
         if "describe" in a:
@@ -128,11 +129,19 @@ class FakeHttp:
 def fake_tree(root: Path) -> None:
     """The files the staging reads: the deploy files and a minimal src/."""
     (root / "deploy").mkdir(parents=True)
-    for name in ("Dockerfile", "launch.sh", "migrate.py", "tick.py"):
+    for name in ("Dockerfile", "launch.sh", "migrate.py", "seed_users.py", "tick.py"):
         shutil.copy2(DEPLOY_ROOT / name, root / "deploy" / name)
-    for package in ("servicekit", "desk", "gate"):
+    for package in ("servicekit", "desk", "gate", "counterparty"):
         (root / "src" / package).mkdir(parents=True)
         (root / "src" / package / "__init__.py").write_text(f'"""{package}"""\n', encoding="ascii")
+    (root / "db").mkdir()
+    for name in ("__init__.py", "apply.py", "grants.py"):
+        (root / "db" / name).write_text('"""Synthetic."""\n', encoding="ascii")
+    (root / "db" / "erp.sql").write_text("-- synthetic\n", encoding="ascii")
+    for world in ("dev", "demo"):
+        (root / "evals" / "worlds" / world / "tables").mkdir(parents=True)
+        (root / "evals" / "worlds" / world / "manifest.json").write_text("{}\n", encoding="ascii")
+        (root / "evals" / "worlds" / world / "tables" / "erp.vendors.jsonl").write_text("{}\n", encoding="ascii")
 
 
 def command_argvs(steps: Sequence[object]) -> list[tuple[str, ...]]:
@@ -210,9 +219,14 @@ class NamingTests(unittest.TestCase):
             argv = commands.deploy_service(PROJECT, service)
             for flag in ("--cpu-throttling", "--min-instances=0", "--max-instances=2"):
                 self.assertIn(flag, argv)
-            # The browsers reach desk and gate; the internal edges verify identity tokens in the app (ADR 0052).
-            self.assertIn("--allow-unauthenticated", argv)
-            self.assertNotIn("--no-allow-unauthenticated", argv)
+            if service == names.COUNTERPARTY:
+                # counterparty serves no browser: the platform refuses callers without the invoker role.
+                self.assertIn("--no-allow-unauthenticated", argv)
+                self.assertNotIn("--allow-unauthenticated", argv)
+            else:
+                # The browsers reach desk and gate; the internal edges verify identity tokens in the app (ADR 0052).
+                self.assertIn("--allow-unauthenticated", argv)
+                self.assertNotIn("--no-allow-unauthenticated", argv)
 
     def test_each_service_reads_only_its_own_secrets_and_the_scheduler_uses_oidc_tokens(self) -> None:
         readers = {
@@ -221,9 +235,14 @@ class NamingTests(unittest.TestCase):
         }
         self.assertEqual(readers[names.SECRET_DB[names.ROLE_DESK]], {names.DESK, names.MIGRATE})
         self.assertEqual(readers[names.SECRET_DB[names.ROLE_GATE]], {names.GATE, names.MIGRATE})
-        self.assertEqual(readers[names.SECRET_DB[names.ROLE_MIGRATE]], {names.MIGRATE})
+        self.assertEqual(readers[names.SECRET_DB[names.ROLE_VENDOR]], {names.COUNTERPARTY, names.MIGRATE})
+        for role in (names.ROLE_ADMIN, names.ROLE_MIGRATOR, names.ROLE_EVAL):
+            self.assertEqual(readers[names.SECRET_DB[role]], {names.MIGRATE})
+        self.assertEqual(readers[names.SECRET_SIGN_IN_USERS], {names.MIGRATE})
         self.assertEqual(readers[names.SECRET_SESSION[names.GATE]], {names.GATE})
         self.assertEqual(readers[names.SECRET_ANTHROPIC], {names.DESK})
+        counterparty = {secret for secret, account in commands.SECRET_READERS if account == names.COUNTERPARTY}
+        self.assertEqual(counterparty, {names.SECRET_DB[names.ROLE_VENDOR]})
         for job in names.SCHEDULER_JOBS:
             argv = commands.create_scheduler_job(PROJECT, job)
             sched = names.service_account_email(names.SCHED, PROJECT)
@@ -252,6 +271,43 @@ class NamingTests(unittest.TestCase):
         self.assertEqual(
             set(commands.service_secret_env(names.DESK, model_keys=False)), {"A4_DB_PASSWORD", "A4_SESSION_SECRET"}
         )
+        counterparty = commands.service_environment(PROJECT, names.COUNTERPARTY)
+        self.assertEqual(set(counterparty), {"A4_IMAGE_DIGEST", "A4_DB_USER", "A4_DB_NAME", "A4_DB_INSTANCE"})
+        self.assertEqual(counterparty["A4_DB_USER"], "vendor_rw")
+        self.assertEqual(
+            commands.service_secret_env(names.COUNTERPARTY), {"A4_DB_PASSWORD": "csci599-a4-db-vendor-rw:latest"}
+        )
+        self.assertEqual(commands.url_environment(names.COUNTERPARTY), {})
+
+    def test_three_services_run_with_three_distinct_service_accounts(self) -> None:
+        self.assertEqual(len(names.SERVICES), 3)
+        accounts = [
+            next(item for item in commands.deploy_service(PROJECT, service) if item.startswith("--service-account="))
+            for service in names.SERVICES
+        ]
+        self.assertEqual(len(set(accounts)), 3)
+        self.assertIn(names.COUNTERPARTY, names.SERVICE_ACCOUNTS)
+        self.assertNotIn(names.COUNTERPARTY, {callee for callee, _ in commands.INVOKERS}, "no caller before M7")
+
+    def test_the_migration_job_runs_as_the_administrator_and_migrator_with_every_role_password(self) -> None:
+        environment = commands.migrate_environment(PROJECT)
+        self.assertEqual(environment["A4_DB_ADMIN_USER"], "postgres")
+        self.assertEqual(environment["A4_WORLD"], names.WORLD)
+        self.assertNotIn("A4_DB_USER", environment)
+        self.assertEqual(
+            set(commands.MIGRATE_SECRET_ENV),
+            {
+                "A4_DB_ADMIN_PASSWORD",
+                "A4_DB_MIGRATOR_PASSWORD",
+                "A4_DB_DESK_RW_PASSWORD",
+                "A4_DB_GATE_RW_PASSWORD",
+                "A4_DB_VENDOR_RW_PASSWORD",
+                "A4_DB_EVAL_RO_PASSWORD",
+                "A4_SEED_USERS",
+            },
+        )
+        self.assertNotIn("migrate", names.DATABASE_ROLES)
+        self.assertEqual(names.ROLE_MIGRATOR, "migrator")
 
     def test_a_comma_in_a_value_switches_gclouds_pair_delimiter(self) -> None:
         self.assertEqual(commands.pairs({"A": "1", "B": "2"}), "A=1,B=2")
@@ -356,7 +412,9 @@ class LiveDeployTests(unittest.TestCase):
         self.assertIn(f"--oidc-token-audience={url_of(names.GATE)}", tick)
         self.assertIn(f"--uri={url_of(names.GATE)}/internal/tick", tick)
         built = [argv for argv in runner.argvs() if argv[:3] == ("gcloud", "builds", "submit")]
-        self.assertEqual(len(built), 3)
+        self.assertEqual(len(built), 4)
+        updates = [argv[4] for argv in runner.argvs() if argv[:4] == ("gcloud", "run", "services", "update")]
+        self.assertEqual(updates, [names.DESK, names.GATE], "counterparty needs no peer URL")
         self.assertTrue(all(re.search(r":build-[0-9a-f]{12}$", argv[5]) for argv in built))
 
     def test_generated_secrets_travel_on_standard_input_and_never_in_a_command_or_the_record(self) -> None:
@@ -374,8 +432,8 @@ class LiveDeployTests(unittest.TestCase):
             self.assertRegex(value, r"^[A-Za-z0-9_-]{43}$")
             self.assertNotIn(value, everything)
             self.assertNotIn(value, text)
-        login = next(body for method, _, body in self.http.requests if method == "POST")
-        self.assertEqual(login, {"name": "migrate", "password": ctx.secrets[names.ROLE_MIGRATE]})
+        login = next(body for method, _, body in self.http.requests if method == "PUT")
+        self.assertEqual(login, {"name": "postgres", "password": ctx.secrets[names.ROLE_ADMIN]})
 
     def test_the_deploy_record_holds_the_billing_window_start_the_digests_and_no_identifier(self) -> None:
         runner = FakeRunner(self.root)
@@ -405,12 +463,20 @@ class LiveDeployTests(unittest.TestCase):
             any(argv[:3] == ("gcloud", "secrets", "versions") and "access" in argv for argv in runner.argvs())
         )
 
-    def test_without_model_keys_desk_is_deployed_without_them_and_nothing_waits_for_the_owner(self) -> None:
-        runner = FakeRunner(self.root, versions=False)
+    def test_without_model_keys_desk_is_deployed_without_them_and_only_the_users_wait_for_the_owner(self) -> None:
+        runner = FakeRunner(self.root, versions=frozenset({names.SECRET_SIGN_IN_USERS}))
         status, _ = self.run_deploy(runner, model_keys=False)
         self.assertEqual(status, 0)
         desk = next(argv for argv in runner.argvs() if argv[:4] == ("gcloud", "run", "deploy", names.DESK))
         self.assertFalse(any("ANTHROPIC_API_KEY" in item for item in desk))
+
+    def test_the_deploy_stops_before_anything_with_a_cost_until_the_owner_fills_the_sign_in_users(self) -> None:
+        runner = FakeRunner(self.root, versions=frozenset(names.MODEL_KEY_SECRETS))
+        status, ctx = self.run_deploy(runner, model_keys=False)
+        self.assertEqual(status, 1)
+        self.assertIn("the owner adds the sign-in users", ctx.failures[0]["error"])
+        self.assertFalse(any(argv[:2] == ("uv", "export") for argv in runner.argvs()))
+        self.assertFalse(any("instances" in argv and "create" in argv for argv in runner.argvs()))
 
     def test_a_command_with_an_unfilled_placeholder_never_runs(self) -> None:
         runner = FakeRunner(self.root)
@@ -506,7 +572,7 @@ class RenderOnlyTests(unittest.TestCase):
                     self.assertEqual(completed.returncode, 0, completed.stderr)
                     definitions = json.loads(completed.stdout)
                     self.assertEqual(definitions["schema"], render.SCHEMA)
-                    self.assertEqual(len(definitions["cloud_run_services"]), 2)
+                    self.assertEqual(len(definitions["cloud_run_services"]), 3)
             self.assertFalse(marker.exists(), "render-only ran an external tool")
             self.assertFalse((extracted / ".git").exists())
             self.assertFalse((extracted / "src").exists())

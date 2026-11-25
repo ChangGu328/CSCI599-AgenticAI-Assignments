@@ -27,7 +27,8 @@ def _service(project: str, service: str, model_keys: bool) -> dict[str, Any]:
         "service_account": names.service_account_email(service, project),
         "database_role": spec.db_role,
         "labels": dict(names.LABELS),
-        "access": list(commands.SERVICE_ACCESS_FLAGS),
+        "serves_browsers": spec.serves_browsers,
+        "access": list(commands.access_flags(service)),
         "cost_settings": list(commands.SERVICE_COST_FLAGS),
         "cloudsql_instance": names.instance_connection_name(project),
         "environment": commands.service_environment(project, service),
@@ -38,7 +39,7 @@ def _service(project: str, service: str, model_keys: bool) -> dict[str, Any]:
         ),
         "health_path": names.HEALTH_PATH,
         "deploy_command": list(commands.deploy_service(project, service, model_keys=model_keys)),
-        "url_command": list(commands.set_service_urls(project, service)),
+        "url_command": list(commands.set_service_urls(project, service)) if spec.peer_url_env else None,
     }
 
 
@@ -76,7 +77,11 @@ def definitions(project: str | None = None, *, model_keys: bool = True) -> dict[
                 "name": names.MIGRATE,
                 "image": commands.image_ref("migrate"),
                 "service_account": names.service_account_email(names.MIGRATE, p),
-                "database_role": names.ROLE_MIGRATE,
+                "database_roles": {
+                    "bootstrap, role passwords and seal": names.ROLE_ADMIN,
+                    "schema files, checkpointer setup, grants, world load and sign-in users": names.ROLE_MIGRATOR,
+                },
+                "world": names.WORLD,
                 "labels": dict(names.LABELS),
                 "cost_settings": list(commands.JOB_COST_FLAGS),
                 "environment": commands.migrate_environment(p),
@@ -103,7 +108,8 @@ def definitions(project: str | None = None, *, model_keys: bool = True) -> dict[
             "connection_name": names.instance_connection_name(p),
             "labels": dict(names.LABELS),
             "cost_settings": list(commands.SQL_COST_FLAGS),
-            "roles": [names.ROLE_MIGRATE, names.ROLE_DESK, names.ROLE_GATE],
+            "administrator": names.ROLE_ADMIN,
+            "roles": list(names.DATABASE_ROLES),
             "create_command": list(commands.create_sql_instance(p)),
         },
         "secrets": secrets,

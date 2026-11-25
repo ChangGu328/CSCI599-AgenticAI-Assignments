@@ -85,12 +85,15 @@ JOB_COST_FLAGS: Argv = ("--tasks=1", "--max-retries=0", "--cpu=1", "--memory=512
 # desk and gate serve the browsers of the clerk and the controller, so the platform admits every
 # request and each internal endpoint verifies the caller's identity token itself (ADR 0052, item 6).
 SERVICE_ACCESS_FLAGS: Argv = ("--allow-unauthenticated", "--ingress=all")
+# counterparty serves no browser: the platform admits only callers with the invoker role, which no
+# service account of the deploy holds before desk's A2A link of M7 (ADR 0054, item 8).
+PRIVATE_SERVICE_ACCESS_FLAGS: Argv = ("--no-allow-unauthenticated", "--ingress=all")
 
 CLOUDSQL_CLIENT = "roles/cloudsql.client"
 SECRET_ACCESSOR = "roles/secretmanager.secretAccessor"
 RUN_INVOKER = "roles/run.invoker"
 PROJECT_ROLES: tuple[tuple[str, str], ...] = tuple(
-    (account, CLOUDSQL_CLIENT) for account in (names.MIGRATE, names.DESK, names.GATE)
+    (account, CLOUDSQL_CLIENT) for account in (names.MIGRATE, names.DESK, names.GATE, names.COUNTERPARTY)
 )
 
 
@@ -105,6 +108,7 @@ class ServiceSpec:
     model_secret_env: Mapping[str, str]  # the owner's model keys, omitted with --no-model-keys
     edge_callers: Mapping[str, tuple[str, ...]]  # internal edge -> the service accounts accepted on it
     peer_url_env: Mapping[str, str]  # variable -> the service whose URL it holds
+    serves_browsers: bool = True  # False: the platform refuses callers without the invoker role
 
 
 SERVICE_SPECS: dict[str, ServiceSpec] = {
@@ -132,17 +136,28 @@ SERVICE_SPECS: dict[str, ServiceSpec] = {
         edge_callers={"tick": (names.SCHED,)},
         peer_url_env={"A4_SELF_URL": names.GATE, "A4_DESK_URL": names.DESK},
     ),
+    names.COUNTERPARTY: ServiceSpec(
+        name=names.COUNTERPARTY,
+        image="counterparty",
+        db_role=names.ROLE_VENDOR,
+        secret_env={"A4_DB_PASSWORD": names.SECRET_DB[names.ROLE_VENDOR]},
+        model_secret_env={},
+        edge_callers={},
+        peer_url_env={},
+        serves_browsers=False,
+    ),
 }
 
-# The migration job reads the migration role's password and sets the service roles' passwords.
+# The migration job reads the administrator's password, the five roles' passwords, which it sets,
+# and the sign-in users that the owner filled (deploy/migrate.py).
 MIGRATE_SECRET_ENV: dict[str, str] = {
-    "A4_DB_PASSWORD": names.SECRET_DB[names.ROLE_MIGRATE],
-    "A4_DB_DESK_RW_PASSWORD": names.SECRET_DB[names.ROLE_DESK],
-    "A4_DB_GATE_RW_PASSWORD": names.SECRET_DB[names.ROLE_GATE],
+    "A4_DB_ADMIN_PASSWORD": names.SECRET_DB[names.ROLE_ADMIN],
+    **{f"A4_DB_{role.upper()}_PASSWORD": names.SECRET_DB[role] for role in names.DATABASE_ROLES},
+    "A4_SEED_USERS": names.SECRET_SIGN_IN_USERS,
 }
 
-# Who reads which secret: each service reads its own only; the migration job reads the three
-# database passwords.
+# Who reads which secret: each service reads its own only; the migration job reads the database
+# passwords and the sign-in users.
 SECRET_READERS: tuple[tuple[str, str], ...] = (
     *((secret, names.MIGRATE) for secret in MIGRATE_SECRET_ENV.values()),
     *((secret, spec.name) for spec in SERVICE_SPECS.values() for secret in spec.secret_env.values()),
@@ -192,11 +207,16 @@ def pairs(values: Mapping[str, str]) -> str:
 def service_environment(project: str, service: str) -> dict[str, str]:
     """The plain environment of a service at deploy time; the URLs follow once they are known."""
     spec = SERVICE_SPECS[service]
-    return {
+    environment = {
         "A4_IMAGE_DIGEST": digest_ref(spec.image),
         "A4_DB_USER": spec.db_role,
         "A4_DB_NAME": names.DATABASE,
         "A4_DB_INSTANCE": names.instance_connection_name(project),
+    }
+    if not spec.serves_browsers:
+        return environment
+    return {
+        **environment,
         "A4_IDENTITY_MODE": "google",
         # One allowed set per internal edge, so that the scheduler cannot call the resume edge.
         **{
@@ -502,6 +522,10 @@ def delete_sql_instance(project: str) -> Argv:
 # Cloud Run services.
 
 
+def access_flags(service: str) -> Argv:
+    return SERVICE_ACCESS_FLAGS if SERVICE_SPECS[service].serves_browsers else PRIVATE_SERVICE_ACCESS_FLAGS
+
+
 def deploy_service(project: str, service: str, *, model_keys: bool = True) -> Argv:
     spec = SERVICE_SPECS[service]
     return (
@@ -511,7 +535,7 @@ def deploy_service(project: str, service: str, *, model_keys: bool = True) -> Ar
         service,
         f"--image={image_ref(spec.image)}",
         f"--service-account={names.service_account_email(service, project)}",
-        *SERVICE_ACCESS_FLAGS,
+        *access_flags(service),
         *SERVICE_COST_FLAGS,
         f"--set-cloudsql-instances={names.instance_connection_name(project)}",
         f"--set-secrets={pairs(service_secret_env(service, model_keys=model_keys))}",
@@ -588,9 +612,10 @@ def delete_service(project: str, service: str) -> Argv:
 def migrate_environment(project: str) -> dict[str, str]:
     return {
         "A4_IMAGE_DIGEST": digest_ref("migrate"),
-        "A4_DB_USER": names.ROLE_MIGRATE,
+        "A4_DB_ADMIN_USER": names.ROLE_ADMIN,
         "A4_DB_NAME": names.DATABASE,
         "A4_DB_INSTANCE": names.instance_connection_name(project),
+        "A4_WORLD": names.WORLD,
     }
 
 

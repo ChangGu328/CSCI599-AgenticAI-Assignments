@@ -1,10 +1,12 @@
-"""The login of the migration role: a Cloud SQL built-in user whose password is its secret.
+"""The login of the database administrator: a Cloud SQL built-in user whose password is its secret.
 
 Adapted from the M1 spike, with the standard library's urllib in place of httpx. The password goes to
 the Cloud SQL Admin API in a request body, never on a command line, because gcloud keeps the
-arguments of a command in its local log. A user created through the API is a member of
-cloudsqlsuperuser, which the migration job needs for CREATE EXTENSION vector and CREATE ROLE (spike
-A-4 verified this on Cloud SQL).
+arguments of a command in its local log. The deploy sets the password of the built-in user postgres,
+a member of cloudsqlsuperuser, which the migration job needs as the administrator of db/bootstrap.sql:
+CREATE EXTENSION vector and CREATE ROLE (spike A-4 verified this on Cloud SQL). The migration role
+migrator and the service roles are ordinary roles that the bootstrap creates and the migration job
+gives their passwords.
 """
 
 from __future__ import annotations

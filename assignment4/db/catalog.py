@@ -199,6 +199,16 @@ _TABLES_QUERY: Final = f"""
     WHERE c.relkind IN ('r', 'p') AND {_USER_SCHEMA} AND NOT {_member("pg_class", "c.oid")}
 """
 
+# The first column of a table, for the UPDATE probe of a table whose columns no schema file lists
+# (an external table, such as a checkpoint table that the checkpointer's setup() creates).
+_FIRST_COLUMN_QUERY: Final = """
+    SELECT a.attname
+    FROM pg_catalog.pg_attribute AS a
+    WHERE a.attrelid = pg_catalog.to_regclass(%(table)s) AND a.attnum > 0 AND NOT a.attisdropped
+    ORDER BY a.attnum
+    LIMIT 1
+"""
+
 # Every schema outside the system schemas, for the CREATE TABLE probes.
 _SCHEMAS_QUERY: Final = f"""
     SELECT n.nspname
@@ -423,13 +433,18 @@ def _identifier(name: str) -> str:
     return name if _PLAIN_IDENTIFIER.fullmatch(name) else '"' + name.replace('"', '""') + '"'
 
 
-def probe_plan(tables: Sequence[grants.Table], schemas: Sequence[str] = ()) -> list[Probe]:
+def probe_plan(
+    tables: Sequence[grants.Table], schemas: Sequence[str] = (), columns: Mapping[str, str] | None = None
+) -> list[Probe]:
     """The behavior probes for the modelled tables, in the order they run.
 
     CREATE TABLE is tried in schema public, in every schema of the model and
     in every other schema given; run_probes gives every schema that the
     database holds outside the system schemas, so a schema that a service
-    role owns is probed as well.
+    role owns is probed as well. columns names a column of each external
+    table, whose columns no schema file lists, for its UPDATE probe; run_probes
+    reads them from the catalog, and an external table without one gets no
+    UPDATE probe.
     """
     targets = dict.fromkeys(
         (PUBLIC_SCHEMA, *grants.SCHEMA_ORDER, *sorted({table.schema for table in tables}), *sorted(schemas))
@@ -454,8 +469,8 @@ def probe_plan(tables: Sequence[grants.Table], schemas: Sequence[str] = ()) -> l
     for table in tables:
         name = table.qualified
         probes.append(Probe("eval_ro", f"INSERT {name}", f"INSERT INTO {name} DEFAULT VALUES", name))
-        if table.columns:
-            column = table.columns[0]
+        column = table.columns[0] if table.columns else (columns or {}).get(name)
+        if column:
             probes.append(Probe("eval_ro", f"UPDATE {name}", f"UPDATE {name} SET {column} = {column}", name))
         probes.append(Probe("eval_ro", f"DELETE {name}", f"DELETE FROM {name}", name))
     return probes
@@ -536,7 +551,13 @@ def run_probes(
     results: list[dict[str, Any]] = []
     sessions: dict[str, psycopg.Connection[Any]] = {}
     with psycopg.connect(observer_url, autocommit=True, connect_timeout=CONNECT_TIMEOUT_SECONDS) as observer:
-        plan = probe_plan(tables, [str(row[0]) for row in observer.execute(_SCHEMAS_QUERY)])
+        external: dict[str, str] = {}
+        for table in tables:
+            if table.columns is None:
+                row = observer.execute(_FIRST_COLUMN_QUERY, {"table": table.qualified}).fetchone()
+                if row is not None:
+                    external[table.qualified] = str(row[0])
+        plan = probe_plan(tables, [str(row[0]) for row in observer.execute(_SCHEMAS_QUERY)], external)
         try:
             for role in dict.fromkeys(probe.role for probe in plan):
                 session = psycopg.connect(urls[role], autocommit=True, connect_timeout=CONNECT_TIMEOUT_SECONDS)

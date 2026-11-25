@@ -3,7 +3,10 @@ and the writer of its local secrets. Standard library only; nothing here runs Do
 
 The compose file must keep long-term state on the database's named volume only: every application
 container runs on a read-only root file system with a tmpfs for /tmp and no volume, reads no
-environment file and receives only its own variables, its secrets through Compose secrets.
+environment file and receives only its own variables, its secrets through Compose secrets. Every
+role authenticates with scram-sha-256 over the network (deploy/compose/pg_hba.conf), so a
+container holds the password of its own role only, and the five roles may enter the application
+database only (ADR 0054, item 9; ADR 0037).
 
 Checks: T-DEP-08
 """
@@ -26,7 +29,9 @@ from deploy import local_secrets  # noqa: E402
 from deploy.compose_subset import ComposeSyntaxError, Node, parse  # noqa: E402
 
 COMPOSE_PATH = ASSIGNMENT_ROOT / "deploy" / "compose" / "compose.yaml"
-APPLICATION_SERVICES = ("migrate", "desk", "gate", "tick")
+HBA_PATH = ASSIGNMENT_ROOT / "deploy" / "compose" / "pg_hba.conf"
+APPLICATION_SERVICES = ("migrate", "desk", "gate", "counterparty", "tick")
+ROLES = ("migrator", "desk_rw", "gate_rw", "vendor_rw", "eval_ro")
 DIGEST_PIN = re.compile(r"^[a-z0-9./-]+:[a-z0-9.-]+@sha256:[0-9a-f]{64}$")
 
 
@@ -61,7 +66,7 @@ class ComposeFileTests(unittest.TestCase):
             targets[str(item["target"])] = str(item["source"])
         return targets
 
-    def test_the_stack_has_the_database_and_the_four_application_services(self) -> None:
+    def test_the_stack_has_the_database_and_the_five_application_services(self) -> None:
         self.assertEqual(set(self.services), {"db", *APPLICATION_SERVICES})
 
     def test_every_application_service_has_a_read_only_root_and_a_tmpfs_and_no_volume(self) -> None:
@@ -100,7 +105,7 @@ class ComposeFileTests(unittest.TestCase):
 
     def test_each_service_receives_only_its_own_variables(self) -> None:
         expected = {
-            "migrate": {"A4_DB_USER", "A4_DB_NAME", "A4_DB_HOST", "A4_DB_PORT"},
+            "migrate": {"A4_DB_ADMIN_USER", "A4_DB_NAME", "A4_DB_HOST", "A4_DB_PORT", "A4_WORLD"},
             "desk": {
                 "PORT",
                 "A4_REVISION",
@@ -126,6 +131,7 @@ class ComposeFileTests(unittest.TestCase):
                 "A4_IDENTITY_MODE",
                 "A4_DESK_URL",
             },
+            "counterparty": {"PORT", "A4_REVISION", "A4_DB_USER", "A4_DB_NAME", "A4_DB_HOST", "A4_DB_PORT"},
             "tick": {"A4_TICK_TARGETS", "A4_TICK_INTERVAL_SECONDS"},
         }
         for name, variables in expected.items():
@@ -135,9 +141,9 @@ class ComposeFileTests(unittest.TestCase):
     def test_each_service_receives_only_its_own_secrets(self) -> None:
         expected = {
             "migrate": {
-                "A4_DB_PASSWORD": "db_migrate_password",
-                "A4_DB_DESK_RW_PASSWORD": "db_desk_rw_password",
-                "A4_DB_GATE_RW_PASSWORD": "db_gate_rw_password",
+                "A4_DB_ADMIN_PASSWORD": "db_admin_password",
+                **{f"A4_DB_{role.upper()}_PASSWORD": f"db_{role}_password" for role in ROLES},
+                "A4_SEED_USERS": "fixture_users",
             },
             "desk": {
                 "A4_DB_PASSWORD": "db_desk_rw_password",
@@ -152,18 +158,31 @@ class ComposeFileTests(unittest.TestCase):
                 "A4_EDGE_SECRET_RESUME": "edge_secret_resume",
                 "A4_EDGE_SECRET_TICK": "edge_secret_tick",
             },
+            "counterparty": {"A4_DB_PASSWORD": "db_vendor_rw_password"},
             "tick": {"A4_EDGE_SECRET_TICK": "edge_secret_tick"},
         }
         for name, targets in expected.items():
             with self.subTest(service=name):
                 self.assertEqual(self.secret_targets(name), targets)
-        self.assertEqual(strings(self.service("db")["secrets"]), ["db_migrate_password"])
+        self.assertEqual(strings(self.service("db")["secrets"]), ["db_admin_password"])
+
+    def test_each_database_password_reaches_the_migration_job_and_its_own_service_only(self) -> None:
+        owners = {"db_desk_rw_password": "desk", "db_gate_rw_password": "gate", "db_vendor_rw_password": "counterparty"}
+        for secret in (f"db_{role}_password" for role in ("admin", *ROLES)):
+            holders = {name for name in APPLICATION_SERVICES if secret in self.secret_targets(name).values()}
+            with self.subTest(secret=secret):
+                self.assertEqual(holders, {"migrate", *([owners[secret]] if secret in owners else [])})
 
     def test_the_database_roles_and_the_identity_mode_match_the_service_contract(self) -> None:
-        self.assertEqual(self.environment("migrate")["A4_DB_USER"], "migrate")
+        self.assertEqual(self.environment("migrate")["A4_DB_ADMIN_USER"], "postgres")
+        self.assertEqual(self.environment("migrate")["A4_WORLD"], "dev")
         self.assertEqual(self.environment("desk")["A4_DB_USER"], "desk_rw")
         self.assertEqual(self.environment("gate")["A4_DB_USER"], "gate_rw")
-        self.assertEqual(mapping(self.service("db")["environment"])["POSTGRES_USER"], "migrate")
+        self.assertEqual(self.environment("counterparty")["A4_DB_USER"], "vendor_rw")
+        database = mapping(self.service("db")["environment"])
+        self.assertEqual(database["POSTGRES_USER"], "postgres")
+        self.assertEqual(database["POSTGRES_PASSWORD_FILE"], "/run/secrets/db_admin_password")
+        self.assertNotIn("POSTGRES_HOST_AUTH_METHOD", database)
         for name in ("desk", "gate"):
             with self.subTest(service=name):
                 environment = self.environment(name)
@@ -178,7 +197,33 @@ class ComposeFileTests(unittest.TestCase):
         declared = mapping(self.document["secrets"])
         generated = {name: mapping(declared[name])["file"] for name in local_secrets.SECRET_NAMES}
         self.assertEqual(generated, {name: f"./local-secrets/{name}" for name in local_secrets.SECRET_NAMES})
-        self.assertEqual(set(declared), {*local_secrets.SECRET_NAMES, "model_keys"})
+        self.assertEqual(set(declared), {*local_secrets.SECRET_NAMES, "model_keys", "fixture_users"})
+        self.assertEqual(mapping(declared["fixture_users"])["file"], "./fixture-users.json")
+        self.assertTrue((COMPOSE_PATH.parent / "fixture-users.json").is_file())
+        self.assertNotIn("db_migrate_password", local_secrets.SECRET_NAMES)
+
+    def test_the_database_reads_the_committed_client_authentication_file(self) -> None:
+        database = self.service("db")
+        self.assertEqual(strings(database["command"]), ["postgres", "-c", "hba_file=/etc/countersign/pg_hba.conf"])
+        self.assertEqual(database["configs"], [{"source": "pg_hba", "target": "/etc/countersign/pg_hba.conf"}])
+        self.assertEqual(mapping(mapping(self.document["configs"])["pg_hba"])["file"], "./pg_hba.conf")
+
+    def test_every_network_login_needs_a_password_and_the_roles_enter_only_the_application_database(self) -> None:
+        rules = [
+            line.split() for line in HBA_PATH.read_text(encoding="ascii").splitlines() if line[:1] not in ("", "#")
+        ]
+        self.assertEqual(
+            rules,
+            [
+                ["local", "all", "postgres", "trust"],
+                ["host", "countersign", ",".join(ROLES), "all", "scram-sha-256"],
+                ["host", "all", "postgres", "all", "scram-sha-256"],
+                ["local", "all", "all", "reject"],
+                ["host", "all", "all", "all", "reject"],
+            ],
+        )
+        trusted = [rule for rule in rules if rule[-1] == "trust"]
+        self.assertEqual(trusted, [["local", "all", "postgres", "trust"]], "trust only on the container's own socket")
 
     def test_the_model_key_file_defaults_to_the_assignment_key_file_and_can_be_overridden(self) -> None:
         source = mapping(mapping(self.document["secrets"])["model_keys"])["file"]
@@ -187,7 +232,7 @@ class ComposeFileTests(unittest.TestCase):
 
     def test_the_services_start_in_order_and_publish_ports_on_localhost_only(self) -> None:
         self.assertEqual(mapping(self.service("migrate")["depends_on"]), {"db": {"condition": "service_healthy"}})
-        for name in ("desk", "gate"):
+        for name in ("desk", "gate", "counterparty"):
             depends = mapping(self.service(name)["depends_on"])
             self.assertEqual(depends, {"migrate": {"condition": "service_completed_successfully"}})
             for port in strings(self.service(name)["ports"]):

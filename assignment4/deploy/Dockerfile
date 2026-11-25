@@ -1,12 +1,17 @@
 # One image definition for every Countersign container, chosen by the build argument SERVICE:
-# desk and gate (the services), migrate (the one-off migration job) and tick (the Compose stand-in
-# for Cloud Scheduler).
+# desk, gate and counterparty (the services), migrate (the one-off migration job) and tick (the
+# Compose stand-in for Cloud Scheduler).
 #
 # The build context is never the assignment directory. deploy/build_context.py stages one directory
 # per image under build/deploy-images/ that holds exactly: this file, launch.sh, requirements.txt
 # (written by `uv export` from uv.lock: the runtime dependencies only, every package pinned with its
-# hashes), src/servicekit and src/<SERVICE>. For migrate and tick, src/<SERVICE> is generated from
-# deploy/migrate.py or deploy/tick.py. No local file such as .env can enter an image.
+# hashes) and src/, which holds exactly the packages of that image: src/servicekit and src/<SERVICE>
+# for desk and gate; src/counterparty alone for counterparty, which shares no code with desk, gate
+# or servicekit; for migrate, src/migrate (generated), src/deploy (deploy/migrate.py and
+# deploy/seed_users.py), src/db (db/apply.py, db/grants.py and the SQL files) and the world packages'
+# manifests and tables under src/migrate/worlds/; for tick, src/tick (generated from deploy/tick.py).
+# COPY src therefore copies what the staging chose and nothing else. No local file such as .env can
+# enter an image.
 #
 # The base image is pinned by the digest of its multi-platform index, the one the M1 cloud spike
 # image used (read on 2026-11-20 with `docker buildx imagetools inspect python:3.13-slim`: Python
@@ -15,8 +20,8 @@ FROM python:3.13-slim@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf107
 
 ARG SERVICE
 RUN case "${SERVICE}" in \
-      desk|gate|migrate|tick) ;; \
-      *) echo "the build argument SERVICE must be desk, gate, migrate or tick" >&2; exit 1 ;; \
+      desk|gate|counterparty|migrate|tick) ;; \
+      *) echo "the build argument SERVICE must be desk, gate, counterparty, migrate or tick" >&2; exit 1 ;; \
     esac
 
 # HOME points at /tmp, the one tmpfs of a read-only container, so that no library writes elsewhere.
@@ -36,8 +41,7 @@ RUN pip install --require-hashes --no-deps --only-binary=:all: -r requirements.t
 
 COPY launch.sh /usr/local/bin/a4-launch
 RUN chmod 0555 /usr/local/bin/a4-launch
-COPY src/servicekit ./src/servicekit
-COPY src/${SERVICE} ./src/${SERVICE}
+COPY src ./src
 
 # The build identifier comes last, so that a new identifier does not repeat the package install.
 ARG BUILD_ID=unknown

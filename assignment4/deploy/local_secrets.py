@@ -9,7 +9,9 @@ directory and the volume together (`docker compose -f deploy/compose/compose.yam
 The directory is created with mode 0700, so no other account on the machine can open it; each file
 has mode 0644, because inside a container the non-root service user (and the database's own user)
 must read the file that Compose mounts. No value is printed. The model key file is not written
-here: it is the owner's own file (see the compose file).
+here: it is the owner's own file (see the compose file). The local secrets of an earlier stack
+(db_migrate_password, from before the migration role became migrator) are no longer read; the
+volume of that stack belongs to its administrator `migrate` and is rebuilt with `down -v`.
 
 Usage, from the assignment directory: python3 -m deploy.local_secrets
 """
@@ -24,11 +26,16 @@ from pathlib import Path
 
 ASSIGNMENT_DIR = Path(__file__).resolve().parent.parent
 DIRECTORY = ASSIGNMENT_DIR / "deploy" / "compose" / "local-secrets"
-# The secrets of the compose file, other than the owner's model key file.
+# The secrets of the compose file, other than the owner's model key file and the committed fixture
+# users: the database administrator's password (the image superuser), the passwords of the five
+# roles of db/bootstrap.sql, the two session secrets and the two edge secrets.
 SECRET_NAMES = (
-    "db_migrate_password",
+    "db_admin_password",
+    "db_migrator_password",
     "db_desk_rw_password",
     "db_gate_rw_password",
+    "db_vendor_rw_password",
+    "db_eval_ro_password",
     "desk_session_secret",
     "gate_session_secret",
     "edge_secret_resume",

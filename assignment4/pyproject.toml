@@ -129,6 +129,7 @@ known-first-party = [
     "app_doubles",
     "build_release",
     "check_map",
+    "counterparty",
     "db",
     "deploy",
     "desk",

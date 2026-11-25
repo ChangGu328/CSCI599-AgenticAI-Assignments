@@ -130,3 +130,33 @@ ALTER TABLE erp.payments
     ADD CONSTRAINT payments_case_id_fkey
     FOREIGN KEY (case_id) REFERENCES cases.cases (case_id)
     DEFERRABLE INITIALLY DEFERRED;
+
+-- M3: intake (ADR 0054, item 1).
+--
+-- One row per uploaded invoice file. Intake writes it with the case it
+-- opens: the file's bytes, their SHA-256 (checked against the bytes), the
+-- page count, the clerk's instruction as received (untrusted text, shown in
+-- the approval packet only), the three dates the clerk enters on the intake
+-- form, the clerk and the time. The file lives here because PostgreSQL is the
+-- only system of record (ADR 0007); no container keeps it. facts holds the
+-- reader's closed facts as JSON and is null until the reader has run; it is
+-- the only column desk_rw may change afterwards.
+CREATE TABLE cases.invoice_uploads (
+    upload_id uuid PRIMARY KEY,
+    case_id uuid NOT NULL UNIQUE REFERENCES cases.cases (case_id),
+    file_sha256 text NOT NULL CHECK (file_sha256 ~ '^[0-9a-f]{64}$'),
+    file_bytes bytea NOT NULL,
+    page_count integer NOT NULL CHECK (page_count > 0),
+    clerk_instruction text NOT NULL DEFAULT '',
+    case_date date,
+    invoice_received_date date,
+    scheduled_payment_run_date date,
+    facts jsonb CHECK (facts IS NULL OR jsonb_typeof(facts) = 'object'),
+    uploaded_by text NOT NULL,
+    uploaded_at timestamptz NOT NULL DEFAULT now(),
+    CHECK (file_sha256 = encode(sha256(file_bytes), 'hex'))
+);
+-- @grant desk_rw: SELECT, INSERT, UPDATE (facts)
+-- @grant gate_rw: SELECT
+-- @grant vendor_rw: none
+-- @grant eval_ro: SELECT

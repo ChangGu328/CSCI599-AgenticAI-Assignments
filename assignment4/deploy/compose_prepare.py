@@ -1,4 +1,4 @@
-"""Prepares the local Docker Compose stack: stages the four build contexts and the local secrets.
+"""Prepares the local Docker Compose stack: stages the five build contexts and the local secrets.
 
 It runs `uv export` (offline, from uv.lock) and copies files; it never runs Docker. At the end it
 prints the command that builds and starts the stack with the build identifier of the staged
@@ -13,7 +13,7 @@ from collections.abc import Sequence
 from deploy import build_context, local_secrets
 
 COMPOSE_FILE = "deploy/compose/compose.yaml"
-COMPOSE_IMAGES = ("desk", "gate", "migrate", "tick")
+COMPOSE_IMAGES = ("desk", "gate", "counterparty", "migrate", "tick")
 
 
 def up_command(build_id: str) -> str:
