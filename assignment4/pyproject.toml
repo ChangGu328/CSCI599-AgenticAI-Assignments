@@ -46,6 +46,10 @@ dependencies = [
     "langgraph",
     # The PostgreSQL checkpointer of the case graph.
     "langgraph-checkpoint-postgres",
+    # In-process embeddings of the knowledge base (plan Section 8; spike A-6): the ONNX runtime, the
+    # model's tokenizer and the vector arithmetic. The weights are pinned by SHA-256 in the desk image.
+    "numpy",
+    "onnxruntime",
     # Page limits of uploaded invoice files at intake; the version of the world group.
     "pdfplumber==0.11.10",
     # PostgreSQL access, with the bundled client library and a connection pool.
@@ -56,6 +60,8 @@ dependencies = [
     "python-multipart",
     # The web framework of desk and gate.
     "starlette",
+    # The tokenizer of the embedding model (spike A-6).
+    "tokenizers",
     # The ASGI server of desk and gate.
     "uvicorn",
 ]

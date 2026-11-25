@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-dependency-licenses-embeddings-20261125.json",
+      "sha256": "c99b98621279917d688500d5dd0eba70ef10c00cb2aa8e413df77a2c2cefc9f0"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-lock-embeddings",
+    "dirty": true,
+    "revision": "f44686f8aa25ef500f7a989c6a85333c827084f1"
+  },
+  "id": "20261125T054556608147Z-change-5014b3bf84",
+  "kind": "change",
+  "previous": [
+    "20261125T010052704326Z-prompt-ef7f823d2b",
+    "20261125T013358340247Z-prompt-5303ddff54"
+  ],
+  "recorded_at_utc": "2026-11-25T05:45:56.608147Z",
+  "schema": "a4-ledger/1",
+  "seal": "cfc0b63111aa0be4d73ebd7b6b4ea0f713845abc54ca42a2f772808165189d2b",
+  "summary": "M3 embedding lock change: the project adds numpy, onnxruntime and tokenizers for the in-process embeddings of A-6; uv lock adds ten packages with their license review, every other package unchanged"
+}
