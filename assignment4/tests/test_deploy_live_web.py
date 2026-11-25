@@ -692,6 +692,28 @@ class OwnerCommandTests(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertEqual(services.sent, [])
 
+    def test_an_empty_user_name_is_asked_for_instead_of_sent(self) -> None:
+        services = FakeServices()
+        asked: list[str] = []
+
+        def ask(text: str) -> str:
+            asked.append(text)
+            return {"User name of the clerk: ": CLERK[0], "User name of the controller: ": CONTROLLER[0]}.get(text, "y")
+
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
+            live.main(
+                ["e2e", "--project", PROJECT, "--out", str(Path(directory) / "e2e.json"), "--clerk-user", ""],
+                runner=FakeRunner(gcloud_answer()),
+                transport=services,
+                password_prompt=lambda text: CLERK[1] if "clerk" in text else CONTROLLER[1],
+                ask=ask,
+            )
+        self.assertIn("User name of the clerk: ", asked)
+        self.assertIn("User name of the controller: ", asked)
+        logins = [body for method, url, _, body in services.sent if url.endswith("/login") and method == "POST"]
+        self.assertTrue(logins)
+        self.assertTrue(all(b"username=&" not in (body or b"") for body in logins))
+
     def test_edges_takes_the_passwords_from_the_prompt_and_writes_a_redacted_result(self) -> None:
         services = FakeServices()
         prompts: list[str] = []

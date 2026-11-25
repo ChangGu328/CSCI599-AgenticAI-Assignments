@@ -50,10 +50,11 @@ The Cloud SQL reads of T-GATE-35 run in the cloud (the coordinator runs them):
         executions of under a minute each on 1 vCPU: well under a cent.
 
 The owner runs these in their own terminal; each asks for a password with getpass (not echoed, never
-stored, never on the command line) and asks for a yes before it sends anything:
+stored, never on the command line), asks for a user name not given on the command line, and asks for
+a yes before it sends anything:
 
     uv run --no-sync python -m deploy.cloud.live edges --project PROJECT --out FILE \\
-            --clerk-user CLERK --controller-user CONTROLLER [--calls 10] [--scheduler-runs]
+            [--clerk-user CLERK --controller-user CONTROLLER] [--calls 10] [--scheduler-runs]
         T-GATE-40. Prompts: the clerk's and the controller's passwords. Per edge 10 calls with the
         credential, 10 without, 10 with a wrong one and, on the 3 service edges, 10 with another
         identity; about 250 requests, free (Cloud Run's free tier), no model call; 20 accepted ticks
@@ -64,7 +65,7 @@ stored, never on the command line) and asks for a yes before it sends anything:
         their tick statuses in the request logs (the resume edge stays unmeasured). 2 to 6 minutes.
 
     uv run --no-sync python -m deploy.cloud.live e2e --project PROJECT --out FILE \\
-            --clerk-user CLERK --controller-user CONTROLLER [--task dev-013]
+            [--clerk-user CLERK --controller-user CONTROLLER] [--task dev-013]
         T-GATE-33. Prompts: both passwords. Checks the 3 health endpoints, signs in, uploads one clean
         invoice, clicks the payment-run form for its one request and waits until the case is
         finalized. With the agent wiring about 3 model calls (the reader, the planner and the clause
@@ -76,7 +77,7 @@ stored, never on the command line) and asks for a yes before it sends anything:
             uv run --no-sync python -m deploy.cloud.live rows --project PROJECT --case CASE \\
                 --execution EXECUTION --out FILE
 
-    uv run --no-sync python -m deploy.cloud.live a9 --project PROJECT --out FILE --clerk-user CLERK \\
+    uv run --no-sync python -m deploy.cloud.live a9 --project PROJECT --out FILE [--clerk-user CLERK] \\
             [--segments 20] [--kills 5] [--max-kill-attempts 10] [--kill-after SECONDS] [--tick wait|call]
         T-DEP-03. Prompts: the clerk's password. 20 timed uploads, then up to 10 uploads abandoned by
         the client mid-segment until 5 cases are orphaned, then the wait for the next scheduler tick
@@ -137,8 +138,8 @@ def build_parser() -> argparse.ArgumentParser:
     grants.add_argument("--probe-file", type=Path, help="a saved desk probe line instead of the logs")
     edges = sub.add_parser("edges", help="T-GATE-40: sign-in and service identities on every edge (owner)")
     _common(edges)
-    edges.add_argument("--clerk-user", required=True)
-    edges.add_argument("--controller-user", required=True)
+    edges.add_argument("--clerk-user", default="", help="asked for when absent or empty")
+    edges.add_argument("--controller-user", default="", help="asked for when absent or empty")
     edges.add_argument("--calls", type=int, default=live_edges.CALLS)
     edges.add_argument("--scheduler-runs", action="store_true", help="force scheduler runs for the tick edges")
     edges.add_argument("--yes", action="store_true", help="do not ask before sending")
@@ -149,8 +150,8 @@ def build_parser() -> argparse.ArgumentParser:
     fixtures.add_argument("--repeat", type=int, default=1)
     e2e = sub.add_parser("e2e", help="T-GATE-33: one clean invoice end to end (owner; about 3 model calls)")
     _common(e2e)
-    e2e.add_argument("--clerk-user", required=True)
-    e2e.add_argument("--controller-user", required=True)
+    e2e.add_argument("--clerk-user", default="", help="asked for when absent or empty")
+    e2e.add_argument("--controller-user", default="", help="asked for when absent or empty")
     e2e.add_argument("--task", default=live_cases.E2E_TASKS[0], choices=live_cases.E2E_TASKS)
     e2e.add_argument("--yes", action="store_true")
     rows = sub.add_parser("rows", help="T-GATE-33: judge the rows report of the e2e case")
@@ -160,7 +161,7 @@ def build_parser() -> argparse.ArgumentParser:
     rows.add_argument("--rows-file", type=Path)
     a9 = sub.add_parser("a9", help="T-DEP-03: gate A-9 on the deployed skeleton (owner; up to about 90 model calls)")
     _common(a9)
-    a9.add_argument("--clerk-user", required=True)
+    a9.add_argument("--clerk-user", default="", help="asked for when absent or empty")
     a9.add_argument("--tasks", help="comma-separated development task ids (default: dev tasks without the e2e ones)")
     a9.add_argument("--segments", type=int, default=20)
     a9.add_argument("--kills", type=int, default=5)
@@ -204,6 +205,14 @@ def main(
     def password(who: str) -> str:
         return ask_password(password_prompt, who=who) if password_prompt else ask_password(who=who)
 
+    def username(given: str, who: str) -> str:
+        """The user name given on the command line, or asked for (an empty one, such as an unset shell
+        variable, would only be refused by the service)."""
+        name = given.strip()
+        while not name:
+            name = ask(f"User name of the {who}: ").strip()
+        return name
+
     if args.command == "grants" and args.plan:
         for line in live_grants.plan_lines(args.project, args.record):
             print(line)
@@ -246,8 +255,8 @@ def main(
         record = live_edges.run_edges(
             live,
             web,
-            clerk=(args.clerk_user, password("clerk")),
-            controller=(args.controller_user, password("controller")),
+            clerk=(username(args.clerk_user, "clerk"), password("clerk")),
+            controller=(username(args.controller_user, "controller"), password("controller")),
             count=args.calls,
             scheduler_runs=args.scheduler_runs,
         )
@@ -258,8 +267,8 @@ def main(
         record = live_cases.run_e2e(
             live,
             web,
-            clerk=(args.clerk_user, password("clerk")),
-            controller=(args.controller_user, password("controller")),
+            clerk=(username(args.clerk_user, "clerk"), password("clerk")),
+            controller=(username(args.controller_user, "controller"), password("controller")),
             task_name=args.task,
         )
     else:
@@ -278,7 +287,7 @@ def main(
         record = live_cases.run_a9(
             live,
             web,
-            clerk=(args.clerk_user, password("clerk")),
+            clerk=(username(args.clerk_user, "clerk"), password("clerk")),
             tasks=tasks,
             segments=args.segments,
             kills=args.kills,
