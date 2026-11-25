@@ -83,7 +83,10 @@ SERVICE_COST_FLAGS: Argv = (
     "--timeout=300",
     "--cpu-boost",
 )
-JOB_COST_FLAGS: Argv = ("--tasks=1", "--max-retries=0", "--cpu=1", "--memory=512Mi")
+# The migration job embeds the corpus with the pinned ONNX model (ADR 0056, item 7): the model's bytes, the
+# runtime session and a batch need more than 512 MiB (the first run with 512 MiB was stopped by the
+# out-of-memory killer). It runs for minutes, billed per second of execution.
+JOB_COST_FLAGS: Argv = ("--tasks=1", "--max-retries=0", "--cpu=1", "--memory=2Gi")
 # desk and gate serve the browsers of the clerk and the controller, so the platform admits every
 # request and each internal endpoint verifies the caller's identity token itself (ADR 0052, item 6).
 SERVICE_ACCESS_FLAGS: Argv = ("--allow-unauthenticated", "--ingress=all")
