@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-25T012938Z-owner-approves-a-root-ci-change-for-the-m2-test-suite.md",
+      "sha256": "64c908f25e6fb37f099d783aacabd9a5eb24393d24f635fcb90fea1b5d961e9d"
+    }
+  ],
+  "git": {
+    "branch": "a4/ci-parallel-jobs",
+    "dirty": true,
+    "revision": "2dd48d3537fd3016c0f50b4484468d947301e70b"
+  },
+  "id": "20261125T012938823557Z-prompt-d3d5ee1824",
+  "kind": "prompt",
+  "previous": [
+    "20261124T082804350200Z-change-a2cd3a6256"
+  ],
+  "recorded_at_utc": "2026-11-25T01:29:38.823557Z",
+  "schema": "a4-ledger/1",
+  "seal": "e688d002209200c59e2ccf99e9c94200134c3ef45b5e1b5b9999dd506e2e675d",
+  "summary": "Owner approves a root CI change on its own branch so that the M2 test suite fits"
+}
