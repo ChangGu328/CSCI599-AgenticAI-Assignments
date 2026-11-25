@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-25T211612Z-owner-settles-a9-by-the-measured-facts.md",
+      "sha256": "c167dee63f5d4ea5c25c77394aae46ef838dc32170e1ff0063570cb876e5e373"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "b1ba81bbfb1bf01eafe02d21ad1545acd9a34a96"
+  },
+  "id": "20261125T215457307324Z-prompt-0c8edd5034",
+  "kind": "prompt",
+  "previous": [
+    "20261125T215438261593Z-change-626518bbb9"
+  ],
+  "recorded_at_utc": "2026-11-25T21:54:57.307324Z",
+  "schema": "a4-ledger/1",
+  "seal": "c74f65bf995700ca4b9796f733df2d604d2f20a4c6dcebe0f5d3ad467fdd34ee",
+  "summary": "Owner settles the A-9 kill criterion of T-DEP-03 by the measured facts, with no crash route and no further run"
+}

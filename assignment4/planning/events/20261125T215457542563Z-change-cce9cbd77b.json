@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-t-dep-03-a9-disconnect-20261125.json",
+      "sha256": "720241f93372de6999fdf9c9e8e5f9d672d1ffd79b3a946d470830e2074b6327"
+    },
+    {
+      "path": "planning/evidence/m3-t-dep-03-a9-replace-20261125.json",
+      "sha256": "f02726def5d3750e8b341da6d9160cb29a2a52332678199cb62775a982ba2faa"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "b1ba81bbfb1bf01eafe02d21ad1545acd9a34a96"
+  },
+  "id": "20261125T215457542563Z-change-cce9cbd77b",
+  "kind": "change",
+  "previous": [
+    "20261125T215457431923Z-decision-034ccd55ab"
+  ],
+  "recorded_at_utc": "2026-11-25T21:54:57.542563Z",
+  "schema": "a4-ledger/1",
+  "seal": "1003e06710cb03893bcf20bf07cc403426772083fb0f92a7c17c612407f2e380",
+  "summary": "Owner-run T-DEP-03 on the deployed services: 20 of 20 segments under the timeout in each run; 5 client disconnects and 10 instance replacements drained, every case reached its end state"
+}
