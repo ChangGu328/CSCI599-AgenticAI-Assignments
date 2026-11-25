@@ -5,12 +5,13 @@
 # The build context is never the assignment directory. deploy/build_context.py stages one directory
 # per image under build/deploy-images/ that holds exactly: this file, launch.sh, requirements.txt
 # (written by `uv export` from uv.lock: the runtime dependencies only, every package pinned with its
-# hashes), models/ (manifest.json, and for desk alone the pinned embedding weights, each checked
-# against its SHA-256 pin while staging; plan Section 8) and src/, which holds exactly the packages
-# of that image: src/servicekit and src/<SERVICE>
+# hashes), models/ (manifest.json, and for desk and migrate the pinned embedding weights, each
+# checked against its SHA-256 pin while staging; plan Section 8) and src/, which holds exactly the
+# packages of that image: src/servicekit and src/<SERVICE>
 # for desk and gate; src/counterparty alone for counterparty, which shares no code with desk, gate
-# or servicekit; for migrate, src/migrate (generated), src/deploy (deploy/migrate.py and
-# deploy/seed_users.py), src/db (db/apply.py, db/grants.py and the SQL files) and the world packages'
+# or servicekit; for migrate, src/migrate (generated), src/deploy (deploy/migrate.py,
+# deploy/seed_users.py and deploy/db_report.py), src/db (db/apply.py, db/grants.py, db/catalog.py,
+# db/embed.py and the SQL files), src/desk/embedding (the pinned embedder) and the world packages'
 # manifests and tables under src/migrate/worlds/; for tick, src/tick (generated from deploy/tick.py).
 # COPY src therefore copies what the staging chose and nothing else. No local file such as .env can
 # enter an image.
@@ -41,8 +42,8 @@ COPY requirements.txt ./requirements.txt
 # Wheels only, every hash checked, no dependency resolution: requirements.txt is the whole set.
 RUN pip install --require-hashes --no-deps --only-binary=:all: -r requirements.txt
 
-# The embedding weights of desk, at /app/models/<name>/ where desk.embedding looks first; nothing is
-# downloaded at run time. Before src, so that a code change does not copy the weights again.
+# The embedding weights of desk and migrate, at /app/models/<name>/ where desk.embedding looks first;
+# nothing is downloaded at run time. Before src, so that a code change does not copy the weights again.
 COPY models ./models
 
 COPY launch.sh /usr/local/bin/a4-launch

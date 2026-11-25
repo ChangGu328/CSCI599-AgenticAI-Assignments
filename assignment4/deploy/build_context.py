@@ -7,21 +7,25 @@ repository check, outside the type checker's paths):
     requirements.txt           `uv export --frozen --offline --no-dev --no-emit-project` from uv.lock,
                                every package pinned with its hashes
     models/                    manifest.json, which lists the weight files the image carries, and
-                               for desk alone the pinned embedding weights under models/<name>/
-                               (plan Section 8): the files of src/desk/embedding/pins.py, copied from
-                               the build cache that deploy/fetch_weights.py fills, each only after its
-                               size and SHA-256 match the pin; the staging of desk stops without them.
-                               Every other image's manifest lists no file, so that the one
-                               Dockerfile's COPY of models/ has a source in every context
+                               for desk and migrate the pinned embedding weights under models/<name>/
+                               (plan Section 8; ADR 0056, item 7): the files of
+                               src/desk/embedding/pins.py, copied from the build cache that
+                               deploy/fetch_weights.py fills, each only after its size and SHA-256
+                               match the pin; their staging stops without them. Every other image's
+                               manifest lists no file, so that the one Dockerfile's COPY of models/
+                               has a source in every context
     src/                       the packages of the image, and nothing else:
       desk, gate               src/servicekit and src/<service>
       counterparty             src/counterparty alone: it shares no code with desk, gate or
                                servicekit (ADR 0054, item 8)
       migrate                  src/migrate (generated: python -m migrate runs deploy/migrate.py),
-                               src/deploy (deploy/migrate.py and deploy/seed_users.py), src/db
-                               (db/__init__.py, apply.py, grants.py and every db/*.sql) and
-                               src/migrate/worlds/<world>/ (the manifest and the table files of the
-                               world packages dev and demo, which is all the loader reads)
+                               src/deploy (deploy/migrate.py, deploy/seed_users.py and the read-only
+                               reporter deploy/db_report.py), src/db (db/__init__.py, apply.py,
+                               grants.py, catalog.py, embed.py and every db/*.sql), src/desk/embedding
+                               (the pinned embedder that db/embed.py loads, under a generated
+                               docstring-only src/desk/__init__.py) and src/migrate/worlds/<world>/
+                               (the manifest and the table files of the world packages dev and
+                               demo, which is all the loader reads)
       tick                     src/tick (generated: deploy/tick.py as __main__.py)
     cloudbuild.json            the Cloud Build steps of this image (build arguments, no project id)
     .gcloudignore              so that gcloud uploads the staged files and nothing else
@@ -58,8 +62,15 @@ SERVICE_PACKAGES: dict[str, tuple[str, ...]] = {
 HELPER_MODULES = {"migrate": "deploy/migrate.py", "tick": "deploy/tick.py"}
 # What the migrate image carries beside deploy/migrate.py: the seed module, the database tools that
 # migrate.py imports with every SQL file they run, and the world packages it can load.
-MIGRATE_DEPLOY_MODULES = ("deploy/migrate.py", "deploy/seed_users.py")
-DATABASE_MODULES = ("db/__init__.py", "db/apply.py", "db/grants.py")
+MIGRATE_DEPLOY_MODULES = ("deploy/migrate.py", "deploy/seed_users.py", "deploy/db_report.py")
+DATABASE_MODULES = ("db/__init__.py", "db/apply.py", "db/grants.py", "db/catalog.py", "db/embed.py")
+# The pinned embedder that db/embed.py loads in the migration job (ADR 0056, item 7): desk's embedding
+# package alone, under a docstring-only desk package, never the rest of desk.
+MIGRATE_EMBEDDING_MODULES = (
+    "src/desk/embedding/__init__.py",
+    "src/desk/embedding/pins.py",
+    "src/desk/embedding/onnx_embedder.py",
+)
 SCHEMA_DIR = "db"
 WORLDS_DIR = "evals/worlds"
 WORLDS = ("dev", "demo")
@@ -80,10 +91,11 @@ NOT_DIGESTED = frozenset({CLOUDBUILD, GCLOUDIGNORE})
 # command line, so no staged file holds the project id.
 DOCKER_BUILDER = "gcr.io/cloud-builders/docker"
 IGNORED = shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo", ".mypy_cache", ".ruff_cache")
-# The embedding weights (plan Section 8): only the desk image carries them, under models/<name>/.
+# The embedding weights (plan Section 8): desk queries with them and the migration job embeds the
+# corpus with the same files (ADR 0056, item 7); both carry them under models/<name>/.
 MODELS_DIR = "models"
 MODELS_MANIFEST = "manifest.json"
-WEIGHTS_IMAGES = frozenset({"desk"})
+WEIGHTS_IMAGES = frozenset({"desk", "migrate"})
 
 Exporter = Callable[[tuple[str, ...]], None]
 
@@ -257,6 +269,13 @@ def _helper_package(root: Path, service: str, src: Path) -> None:
         _copy_file(root, relative, src / relative)
     for relative in DATABASE_MODULES:
         _copy_file(root, relative, src / relative)
+    (src / "desk").mkdir()
+    (src / "desk" / "__init__.py").write_text(
+        '"""Generated by deploy/build_context.py: only desk.embedding, for the migration job\'s embed step."""\n',
+        encoding="ascii",
+    )
+    for relative in MIGRATE_EMBEDDING_MODULES:
+        _copy_file(root, relative, src / relative.removeprefix("src/"))
     schema = sorted((root / SCHEMA_DIR).glob("*.sql")) if (root / SCHEMA_DIR).is_dir() else []
     if not schema:
         raise StagingError(f"{SCHEMA_DIR}/*.sql is missing: the migrate image needs the SQL files")
@@ -267,7 +286,7 @@ def _helper_package(root: Path, service: str, src: Path) -> None:
 
 
 def _stage_models(root: Path, service: str, target: Path, weights: WeightsSource) -> None:
-    """models/ of one context: its manifest, and for desk the pinned weight files after their check."""
+    """models/ of one context: its manifest, and for desk and migrate the pinned weight files after their check."""
     models = target / MODELS_DIR
     models.mkdir()
     listed: list[dict[str, object]] = []

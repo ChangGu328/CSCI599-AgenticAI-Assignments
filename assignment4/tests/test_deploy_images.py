@@ -102,9 +102,9 @@ class FakeTree:
         self.root = Path(self._directory.name) / "assignment"
         deploy = self.root / "deploy"
         deploy.mkdir(parents=True)
-        for name in ("Dockerfile", "launch.sh", "migrate.py", "seed_users.py", "tick.py"):
+        for name in ("Dockerfile", "launch.sh", "migrate.py", "seed_users.py", "tick.py", "db_report.py"):
             shutil.copy2(ASSIGNMENT_ROOT / "deploy" / name, deploy / name)
-        for name in ("__init__.py", "apply.py", "grants.py", "catalog.py"):
+        for name in ("__init__.py", "apply.py", "grants.py", "catalog.py", "embed.py"):
             self.write(f"db/{name}", f'"""Synthetic {name}."""\n')
         self.write("db/erp.sql", "-- synthetic\n")
         self.write("db/grants.sql", "-- synthetic\n")
@@ -119,6 +119,8 @@ class FakeTree:
         self.write("src/servicekit/__pycache__/settings.cpython-313.pyc", "cache")
         self.write("src/desk/__init__.py", '"""Desk."""\n')
         self.write("src/desk/__main__.py", "print('desk')\n")
+        for name in ("__init__.py", "pins.py", "onnx_embedder.py", "testing.py"):
+            self.write(f"src/desk/embedding/{name}", f'"""Synthetic {name}."""\n')
         self.write("src/gate/__init__.py", '"""Gate."""\n')
         self.write("src/other/__init__.py", '"""Not part of any image."""\n')
         self.write("notes-kept-out-of-images.txt", "local notes\n")
@@ -173,6 +175,10 @@ class StagingTests(unittest.TestCase):
                 "requirements.txt",
                 "src/desk/__init__.py",
                 "src/desk/__main__.py",
+                "src/desk/embedding/__init__.py",
+                "src/desk/embedding/onnx_embedder.py",
+                "src/desk/embedding/pins.py",
+                "src/desk/embedding/testing.py",
                 "src/servicekit/__init__.py",
             ),
         )
@@ -200,12 +206,19 @@ class StagingTests(unittest.TestCase):
             [
                 "src/db/__init__.py",
                 "src/db/apply.py",
+                "src/db/catalog.py",
+                "src/db/embed.py",
                 "src/db/erp.sql",
                 "src/db/grants.py",
                 "src/db/grants.sql",
                 "src/deploy/__init__.py",
+                "src/deploy/db_report.py",
                 "src/deploy/migrate.py",
                 "src/deploy/seed_users.py",
+                "src/desk/__init__.py",
+                "src/desk/embedding/__init__.py",
+                "src/desk/embedding/onnx_embedder.py",
+                "src/desk/embedding/pins.py",
                 "src/migrate/__init__.py",
                 "src/migrate/__main__.py",
                 "src/migrate/worlds/demo/manifest.json",
@@ -214,7 +227,15 @@ class StagingTests(unittest.TestCase):
                 "src/migrate/worlds/dev/tables/erp.vendors.jsonl",
             ],
         )
+        # The embedding weights the migration job embeds the corpus with (ADR 0056, item 7), and no
+        # other part of desk: not its entry point, not the test double.
+        self.assertEqual(
+            [name for name in image.files if name.startswith("models/")],
+            ["models/manifest.json", "models/test-model/model.onnx", "models/test-model/tokenizer.json"],
+        )
         staged = self.tree.root / image.directory / "src"
+        self.assertNotIn("desk/__main__.py", {path.relative_to(staged).as_posix() for path in staged.rglob("*")})
+        self.assertIn("only desk.embedding", (staged / "desk/__init__.py").read_text(encoding="ascii"))
         self.assertEqual(
             (staged / "deploy/migrate.py").read_bytes(), (ASSIGNMENT_ROOT / "deploy/migrate.py").read_bytes()
         )

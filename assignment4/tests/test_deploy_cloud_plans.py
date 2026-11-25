@@ -141,13 +141,15 @@ class FakeHttp:
 def fake_tree(root: Path) -> None:
     """The files the staging reads: the deploy files and a minimal src/."""
     (root / "deploy").mkdir(parents=True)
-    for name in ("Dockerfile", "launch.sh", "migrate.py", "seed_users.py", "tick.py"):
+    for name in ("Dockerfile", "launch.sh", "migrate.py", "seed_users.py", "tick.py", "db_report.py"):
         shutil.copy2(DEPLOY_ROOT / name, root / "deploy" / name)
-    for package in ("servicekit", "desk", "gate", "counterparty"):
+    for package in ("servicekit", "desk", "gate", "counterparty", "desk/embedding"):
         (root / "src" / package).mkdir(parents=True)
         (root / "src" / package / "__init__.py").write_text(f'"""{package}"""\n', encoding="ascii")
+    for name in ("pins.py", "onnx_embedder.py"):
+        (root / "src" / "desk" / "embedding" / name).write_text('"""Synthetic."""\n', encoding="ascii")
     (root / "db").mkdir()
-    for name in ("__init__.py", "apply.py", "grants.py"):
+    for name in ("__init__.py", "apply.py", "grants.py", "catalog.py", "embed.py"):
         (root / "db" / name).write_text('"""Synthetic."""\n', encoding="ascii")
     (root / "db" / "erp.sql").write_text("-- synthetic\n", encoding="ascii")
     for world in ("dev", "demo"):

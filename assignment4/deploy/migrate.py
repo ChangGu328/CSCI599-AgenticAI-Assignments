@@ -18,7 +18,11 @@ in a service, so no service role runs DDL (plan Section 5; ADR 0054, item 9). In
 6. grants: db/grants.sql as migrator, which starts each schema from REVOKE ALL and can run again;
 7. load: the world package that A4_WORLD names (dev under Compose) as migrator, unless a world
    table already holds rows (the load is one transaction, so rows mean it ran before);
-8. seed: the sign-in users of A4_SEED_USERS as migrator (deploy/seed_users.py); without the
+8. embed: as migrator, db/embed.py fills kb.chunks.embedding with the pinned embedder (the weights
+   in the image's models/ directory, checked against their pins), unless every chunk already holds
+   a vector of that embedder (ADR 0056, item 7); an embedder that cannot be loaded is reported and
+   the job goes on, so the services run without vectors (AGENTS.md, owner priority 4);
+9. seed: the sign-in users of A4_SEED_USERS as migrator (deploy/seed_users.py); without the
    variable no user is seeded, and the report says so.
 
 The administrator is the image superuser under Compose and the postgres user on Cloud SQL. Under
@@ -26,7 +30,8 @@ Compose every role logs in with scram-sha-256 over the network (deploy/compose/p
 job receives every role's password and each service only its own.
 
 Inside the migrate image this file is src/deploy/migrate.py beside src/deploy/seed_users.py, the
-database tools are src/db/ (db/__init__.py, apply.py, grants.py and the SQL files) and the world
+database tools are src/db/ (db/__init__.py, apply.py, grants.py, catalog.py, embed.py and the SQL
+files), the pinned embedder is src/desk/embedding/ with its weights in models/, and the world
 packages are src/migrate/worlds/<name>/ (manifest.json and tables/), as deploy/build_context.py
 stages them; run from the assignment directory, it reads db/ and evals/worlds/.
 
@@ -47,13 +52,16 @@ import os
 import re
 import sys
 import urllib.parse
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from db import apply, grants
+from db import apply, embed, grants
 from deploy import seed_users
+
+if TYPE_CHECKING:
+    from desk.embedding import Embedder
 
 RECORD_KIND = "a4-migration"
 DEFAULT_ADMIN = "postgres"
@@ -225,8 +233,61 @@ def world_loaded(url: str, world_dir: Path) -> bool:
         return any(_true(conn, f"SELECT EXISTS (SELECT FROM {name})") for name in sorted(names))
 
 
-def run_migration(settings: Settings, world_dir: Path) -> dict[str, Any]:
-    """Every step in order; raises MigrationError or apply.ApplyError at the first failure."""
+EmbedderLoader = Callable[[], "Embedder"]
+_STALE_CHUNKS = """
+    SELECT count(*) FILTER (WHERE embedding IS NULL OR embedding_model IS DISTINCT FROM %(label)s), count(*)
+    FROM kb.chunks
+"""
+
+
+class EmbedderUnavailableError(Exception):
+    """The pinned embedder cannot be imported or loaded; the message says why, without file content."""
+
+
+def load_pinned_embedder() -> Embedder:
+    """The pinned embedder from the image's models directory (or the build cache when run locally)."""
+    if str(embed.SRC_DIR) not in sys.path:
+        sys.path.insert(0, str(embed.SRC_DIR))
+    try:
+        from desk.embedding import EmbeddingUnavailableError
+        from desk.embedding import load_pinned_embedder as load
+    except ImportError as error:
+        raise EmbedderUnavailableError(f"the embedder cannot be imported: {type(error).__name__}") from None
+    try:
+        return load()
+    except EmbeddingUnavailableError as error:
+        raise EmbedderUnavailableError(str(error)) from None
+
+
+def embed_knowledge_base(url: str, passwords: Mapping[str, str], load: EmbedderLoader) -> dict[str, Any]:
+    """Step 8: fill kb.chunks.embedding as migrator unless every chunk holds a vector of the embedder."""
+    import psycopg
+
+    try:
+        embedder = load()
+    except EmbedderUnavailableError as error:
+        return {"state": "unavailable", "reason": str(error)}
+    migrator = apply.login_url(url, grants.MIGRATION_ROLE, passwords)
+    try:
+        with apply.connect(migrator) as conn:
+            found = conn.execute(_STALE_CHUNKS, {"label": embedder.label}).fetchone()
+    except psycopg.Error as error:
+        raise MigrationError("embed the knowledge base", _sqlstate(error)) from None
+    stale, total = (int(value) for value in found) if found is not None else (0, 0)
+    if total == 0:
+        return {"state": "no chunks", "embedding_model": embedder.label}
+    if stale == 0:
+        return {"state": "kept", "chunks": total, "embedding_model": embedder.label}
+    return {"state": "embedded", **embed.embed_chunks(url, embedder, passwords)}
+
+
+def run_migration(
+    settings: Settings, world_dir: Path, *, load_embedder: EmbedderLoader | None = None
+) -> dict[str, Any]:
+    """Every step in order; raises MigrationError or apply.ApplyError at the first failure.
+
+    load_embedder defaults to the pinned embedder (load_pinned_embedder); a test passes its double.
+    """
     import psycopg
 
     url = settings.admin_url()
@@ -249,6 +310,7 @@ def run_migration(settings: Settings, world_dir: Path) -> dict[str, Any]:
         summary["world"] = {"name": settings.world, "load": "kept"}
     else:
         summary["world"] = {"name": settings.world, "load": apply.load_world(url, world_dir, passwords)}
+    summary["embeddings"] = embed_knowledge_base(url, passwords, load_embedder or load_pinned_embedder)
     if settings.users is None:
         summary["users"] = "none: A4_SEED_USERS is absent, so no clerk or controller can sign in"
     else:

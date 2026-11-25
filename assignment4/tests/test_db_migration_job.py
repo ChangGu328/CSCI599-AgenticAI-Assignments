@@ -3,9 +3,12 @@
 The job runs as it runs in the migrate container, with the administrator of A4_TEST_DATABASE_URL:
 it creates a uniquely named database, bootstraps it, sets the five roles' passwords, seals the
 other databases, applies the schema files with the checkpointer's setup, the grants, a world (the
-fixture world, for speed) and the fixture sign-in users of deploy/compose/fixture-users.json. Then:
-the catalog equals the privilege model of db/grants.py (0 differences); a second run, as on a kept
-Compose volume, keeps the schema and the world and refreshes the users; a database that lacks a
+fixture world, for speed), the embeddings of its chunks (with the labelled test embedder; the pinned
+model's weights are not needed here) and the fixture sign-in users of
+deploy/compose/fixture-users.json. Then: the catalog equals the privilege model of db/grants.py (0
+differences); a second run, as on a kept Compose volume, keeps the schema, the world and the
+embeddings and refreshes the users; an embedder that cannot be loaded is reported and the job goes
+on; a database that lacks a
 table of the schema files stops the job with a message that names the table; the JSON line that
 main() prints holds no password.
 
@@ -35,9 +38,11 @@ from unittest import mock
 
 ASSIGNMENT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ASSIGNMENT_ROOT))
+sys.path.insert(0, str(ASSIGNMENT_ROOT / "src"))
 
 from db import apply, catalog, grants  # noqa: E402
 from deploy import migrate, seed_users  # noqa: E402
+from desk.embedding.testing import TEST_LABEL, HashingTestEmbedder  # noqa: E402
 
 URL_VARIABLE = "A4_TEST_DATABASE_URL"
 REQUIRE_VARIABLE = "A4_REQUIRE_DATABASE"
@@ -98,8 +103,8 @@ class MigrationJobTests(unittest.TestCase):
         cls.name = apply.FRESH_PREFIX + secrets.token_hex(6)
         cls.addClassCleanup(apply.drop_database, url, cls.name)
         cls.settings = settings_for(url, cls.name)
-        cls.first = migrate.run_migration(cls.settings, FIXTURE_WORLD)
-        cls.second = migrate.run_migration(cls.settings, FIXTURE_WORLD)
+        cls.first = migrate.run_migration(cls.settings, FIXTURE_WORLD, load_embedder=HashingTestEmbedder)
+        cls.second = migrate.run_migration(cls.settings, FIXTURE_WORLD, load_embedder=HashingTestEmbedder)
 
     def database_url(self) -> str:
         return apply.database_url(self.admin_url, self.name)
@@ -117,6 +122,35 @@ class MigrationJobTests(unittest.TestCase):
         self.assertEqual(first["world"]["load"], lines)
         self.assertEqual(first["users"], {"cases.clerk_users": 1, "approvals.controller_users": 1})
         self.assertIn("refused", first["seal"])
+
+    def test_the_first_run_embeds_every_chunk_and_the_second_keeps_them(self) -> None:
+        chunks = (FIXTURE_WORLD / "tables" / "kb.chunks.jsonl").read_bytes().count(b"\n")
+        self.assertEqual(
+            self.first["embeddings"],
+            {
+                "state": "embedded",
+                "role": grants.MIGRATION_ROLE,
+                "chunks": chunks,
+                "dimension": HashingTestEmbedder().dimension,
+                "embedding_model": TEST_LABEL,
+            },
+        )
+        self.assertEqual(self.second["embeddings"], {"state": "kept", "chunks": chunks, "embedding_model": TEST_LABEL})
+        with apply.connect(self.database_url()) as conn:
+            row = conn.execute(
+                "SELECT count(*) FILTER (WHERE embedding IS NULL), count(DISTINCT embedding_model) FROM kb.chunks"
+            ).fetchone()
+        self.assertEqual(tuple(row or ()), (0, 1))
+
+    def test_an_embedder_that_cannot_be_loaded_is_reported_and_the_job_goes_on(self) -> None:
+        def unavailable_embedder() -> HashingTestEmbedder:
+            raise migrate.EmbedderUnavailableError("no directory holds the pinned weights")
+
+        summary = migrate.run_migration(self.settings, FIXTURE_WORLD, load_embedder=unavailable_embedder)
+        self.assertEqual(
+            summary["embeddings"], {"state": "unavailable", "reason": "no directory holds the pinned weights"}
+        )
+        self.assertEqual(summary["users"], {"cases.clerk_users": 1, "approvals.controller_users": 1})
 
     def test_the_catalog_equals_the_privilege_model(self) -> None:
         with apply.connect(self.database_url()) as conn:
@@ -172,7 +206,11 @@ class MigrationJobTests(unittest.TestCase):
             "A4_SEED_USERS": settings.users or "",
             **{migrate.ROLE_PASSWORDS[role]: value for role, value in settings.role_passwords.items()},
         }
-        with mock.patch.dict(os.environ, env, clear=True), contextlib.redirect_stdout(io.StringIO()) as printed:
+        with (
+            mock.patch.dict(os.environ, env, clear=True),
+            mock.patch.object(migrate, "load_pinned_embedder", HashingTestEmbedder),
+            contextlib.redirect_stdout(io.StringIO()) as printed,
+        ):
             status = migrate.main([])
         line = printed.getvalue()
         self.assertEqual(status, 0, line)
