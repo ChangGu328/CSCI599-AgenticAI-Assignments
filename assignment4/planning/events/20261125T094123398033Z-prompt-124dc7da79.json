@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-25T094102Z-owner-approves-recreating-the-deployed-database.md",
+      "sha256": "bfc229cc25b921db881898a4e73763ea96b75176da081db4f3ee956c5de92e17"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "2e2c82915b84e81e9cfedaf7e78df045e3ef0ac5"
+  },
+  "id": "20261125T094123398033Z-prompt-124dc7da79",
+  "kind": "prompt",
+  "previous": [
+    "20261125T093937869075Z-decision-84ab17fce7"
+  ],
+  "recorded_at_utc": "2026-11-25T09:41:23.398033Z",
+  "schema": "a4-ledger/1",
+  "seal": "102471fc30540e51fef996e5cc42a80364fa51db7e5c716c474d76be09e0bd59",
+  "summary": "Owner approves deleting and recreating the deployed countersign database for the redeploy with the new schema"
+}
