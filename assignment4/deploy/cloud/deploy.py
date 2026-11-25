@@ -86,7 +86,7 @@ USERS_MISSING = (
 )
 
 
-def build_plan(project: str, *, model_keys: bool = True) -> list[Step]:
+def build_plan(project: str, *, model_keys: bool = True, case_wiring: str = "baseline") -> list[Step]:
     """The ordered steps of the deploy. Raises ValueError for a malformed project id."""
     p = names.check_project_id(project)
     steps: list[Step] = [
@@ -183,7 +183,10 @@ def build_plan(project: str, *, model_keys: bool = True) -> list[Step]:
         Command("Run the migration job once and wait for it", commands.execute_job(p, names.MIGRATE)),
     ]
     steps += [
-        Command(f"Deploy the service {service}", commands.deploy_service(p, service, model_keys=model_keys))
+        Command(
+            f"Deploy the service {service}",
+            commands.deploy_service(p, service, model_keys=model_keys, case_wiring=case_wiring),
+        )
         for service in names.SERVICES
     ]
     steps += [
@@ -265,6 +268,9 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> 
     parser.add_argument("--render-only", action="store_true", help="print the definitions from the files alone")
     parser.add_argument("--out", type=Path, help="with --render-only: write the definitions to this new file")
     parser.add_argument("--no-model-keys", action="store_true", help="deploy desk without the model key secrets")
+    parser.add_argument(
+        "--case-wiring", choices=commands.CASE_WIRINGS, default="baseline", help="desk's case wiring (ADR 0054)"
+    )
     args = parser.parse_args(argv)
     model_keys = not args.no_model_keys
     if args.render_only:
@@ -281,7 +287,7 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> 
     if args.out is not None:
         parser.error("--out belongs to --render-only")
     try:
-        steps = build_plan(args.project, model_keys=model_keys)
+        steps = build_plan(args.project, model_keys=model_keys, case_wiring=args.case_wiring)
     except ValueError as error:
         parser.error(str(error))
     if args.record is not None and args.record.exists():
