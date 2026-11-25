@@ -24,7 +24,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     del argv
     root = build_context.ASSIGNMENT_DIR
     try:
-        staged = build_context.stage_images(root, COMPOSE_IMAGES, build_context.subprocess_exporter(root))
+        staged = build_context.stage_images(
+            root, COMPOSE_IMAGES, build_context.subprocess_exporter(root), test_wiring=True
+        )
         outcomes = local_secrets.ensure()
     except (build_context.StagingError, OSError) as error:
         print(f"preparation failed: {error}", file=sys.stderr)

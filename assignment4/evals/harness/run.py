@@ -36,10 +36,12 @@ MAX_ROUNDS = 6
 Scorer = Callable[[list[dict[str, Any]]], dict[str, Any]]
 
 
-def task_files(set_name: str, limit: int | None = None) -> list[Path]:
+def task_files(set_name: str, limit: int | None = None, only: list[str] | None = None) -> list[Path]:
     files = sorted(
         path for path in (ASSIGNMENT / "evals" / "tasks" / set_name).glob("*.json") if path.stem.startswith(set_name)
     )
+    if only:
+        files = [path for path in files if path.stem in only]
     return files[:limit] if limit else files
 
 
@@ -58,6 +60,7 @@ def run(
     env: dict[str, str],
     scorer: Scorer | None = None,
     limit: int | None = None,
+    only: list[str] | None = None,
 ) -> dict[str, Any]:
     started = datetime.datetime.now(datetime.UTC)
     health = httpx.get(f"{desk_url.rstrip('/')}/health", timeout=30).json()
@@ -65,7 +68,7 @@ def run(
     gate = signed_in(gate_url, env["A4_HARNESS_CONTROLLER"], env["A4_HARNESS_CONTROLLER_PASSWORD"])
     controller = ScriptedController(gate)
     rows: list[dict[str, Any]] = []
-    for path in task_files(set_name, limit):
+    for path in task_files(set_name, limit, only):
         task = json.loads(path.read_text(encoding="utf-8"))
         pdf = (ASSIGNMENT / task["invoice_file"]["path"]).read_bytes()
         began = time.monotonic()
@@ -118,6 +121,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--database-url", help="a connection URL of the role eval_ro, for the snapshot export")
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--task", action="append", help="run only this task id; repeatable")
     arguments = parser.parse_args(argv)
     scorer = None
     if arguments.database_url:
@@ -132,6 +136,7 @@ def main(argv: list[str] | None = None) -> int:
         env=dict(os.environ),
         scorer=scorer,
         limit=arguments.limit,
+        only=arguments.task,
     )
     arguments.out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return 0

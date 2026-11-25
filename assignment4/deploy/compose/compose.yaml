@@ -131,6 +131,8 @@ services:
       A4_DB_PORT: "5432"
       A4_IDENTITY_MODE: shared-secret
       A4_GATE_URL: "http://gate:8080"
+      A4_CASE_WIRING: "${A4_CASE_WIRING:-baseline}"
+      A4_READER: "${A4_READER:-layout}"
       A4_MODEL_KEY_FILE: /run/secrets/model-keys.env
     secrets:
       - source: db_desk_rw_password

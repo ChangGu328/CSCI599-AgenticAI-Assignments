@@ -258,13 +258,28 @@ def build_id_of(images: Sequence[StagedImage]) -> str:
     return f"build-{hasher.hexdigest()[:12]}"
 
 
+# TEST WIRING (ADR 0055, item 6): the M2 layout extractor that desk's layout reader imports, staged into
+# the desk image only for the local Docker Compose stack, never for the cloud images.
+TEST_WIRING_FILES = (
+    "evals/__init__.py",
+    "evals/render/__init__.py",
+    "evals/render/extract.py",
+    "evals/render/layouts.py",
+)
+
+
 def stage_images(
     root: Path,
     services: Sequence[str],
     exporter: Exporter,
     build_root: PurePosixPath = BUILD_ROOT,
+    *,
+    test_wiring: bool = False,
 ) -> StagedSet:
-    """Stages one context per service under root/build_root and returns their build identifier."""
+    """Stages one context per service under root/build_root and returns their build identifier.
+
+    With test_wiring, the desk context also holds the M2 layout extractor (TEST_WIRING_FILES) under
+    src/evals, for the layout reader of the Compose stack's test wiring."""
     unknown = [service for service in services if service not in IMAGES]
     if unknown or not services:
         raise StagingError(f"images must be chosen from {', '.join(IMAGES)}; got {', '.join(services) or 'none'}")
@@ -292,6 +307,11 @@ def stage_images(
         if service in SERVICE_PACKAGES:
             for package in SERVICE_PACKAGES[service]:
                 _copy_package(root / package, target / package, package)
+            if test_wiring and service == "desk":
+                for relative_file in TEST_WIRING_FILES:
+                    destination = target / "src" / relative_file
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(root / relative_file, destination)
         else:
             _helper_package(root, service, target / "src")
         files, digest = _digest(target)

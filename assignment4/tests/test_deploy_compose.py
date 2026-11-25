@@ -117,6 +117,8 @@ class ComposeFileTests(unittest.TestCase):
                 "A4_DB_PORT",
                 "A4_IDENTITY_MODE",
                 "A4_GATE_URL",
+                "A4_CASE_WIRING",
+                "A4_READER",
                 "A4_MODEL_KEY_FILE",
             },
             "gate": {
