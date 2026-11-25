@@ -61,6 +61,7 @@ from servicekit.web import (
 
 from .baseline import RulesDecisionMaker
 from .casework import WIRINGS, CaseRunner
+from .evidence import CaseEvidenceReader, PostgresEvidenceReader
 from .intake import UploadLimits, UploadRefusedError, validate_upload
 from .model_factory import ModelFactory, load_keys
 from .ports import CaseServices
@@ -102,6 +103,7 @@ class DeskPorts:
     reader: InvoiceReader | None = None
     wiring: str | None = None
     models: ModelFactory | None = None
+    evidence: CaseEvidenceReader | None = None
 
 
 def database_ports(database: Database, env: Mapping[str, str], problems: Problems) -> DeskPorts:
@@ -125,6 +127,7 @@ def database_ports(database: Database, env: Mapping[str, str], problems: Problem
         approvals=PostgresApprovalStore(database),
         reader=LayoutReader() if reader_name == "layout" else None,
         wiring=wiring,
+        evidence=PostgresEvidenceReader(database),
     )
 
 
@@ -244,11 +247,22 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
             return None
         return panel_columns(events)
 
+    async def case_evidence(case_id: uuid.UUID) -> dict[str, list[dict[str, Any]]] | None:
+        """The case's evidence trail, or None when it cannot be read (the page then says so)."""
+        if ports.evidence is None:
+            return None
+        try:
+            trail: dict[str, list[dict[str, Any]]] = await asyncio.to_thread(ports.evidence.evidence_for, case_id)
+        except Exception:
+            return None
+        return trail
+
     async def case_page(request: Request) -> HTMLResponse | JSONResponse:
         case_id = _case_id(request)
         if case_id is None:
             return JSONResponse({"error": "not found"}, status_code=404)
         columns = await case_columns(case_id)
+        evidence = await case_evidence(case_id)
         if columns is None:
             empty = panel_columns([])
             return render(
@@ -258,9 +272,10 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
                 503,
                 case_id=case_id,
                 reason="The trace store is unavailable.",
+                evidence=evidence,
                 **empty,
             )
-        return render(runtime, request, "case.html", case_id=case_id, reason=None, **columns)
+        return render(runtime, request, "case.html", case_id=case_id, reason=None, evidence=evidence, **columns)
 
     async def case_trace(request: Request) -> JSONResponse:
         case_id = _case_id(request)

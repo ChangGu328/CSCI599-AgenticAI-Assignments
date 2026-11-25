@@ -497,6 +497,69 @@ class SegmentTest(unittest.TestCase):
         self.assertEqual(len(mine), 2, "one record per route, each under the case's id")
         self.assertEqual([row for row in rows if row[0] is None], [], "no reader record without a case id")
 
+    def evidence_on_page(self, client: TestClient, case_id: str) -> dict[str, set[str]]:
+        page = client.get(f"/cases/{case_id}").text
+        found: dict[str, set[str]] = {"plan_version": set(), "citation": set(), "decision": set(), "payment": set()}
+        for kind, identifier in re.findall(r'data-evidence="([a-z_]+)" data-id="([^"]+)"', page):
+            found.setdefault(kind, set()).add(identifier)
+        return found
+
+    def test_the_case_page_lists_every_plan_version_citation_decision_and_payment_of_the_case(self) -> None:
+        """The evidence trail of check T-GATE-95, n of n and nothing extra: a case with a citation, a decision and
+        a payment shows exactly those rows and its plan versions; a case with none shows none."""
+        import psycopg
+
+        database, ports, runner, _ = self.machinery()
+        client = self.desk("layout")
+        case = self.intake(client, "dev-047")
+        section = self.admin(
+            "SELECT s.section_id, s.document_id, d.version_hash FROM kb.sections s"
+            " JOIN kb.documents d USING (document_id) ORDER BY s.section_id LIMIT 1",
+            [],
+        )
+        host, port = _host_port()
+        with psycopg.connect(f"postgresql://desk_rw@{host}:{port}/{self.database}", autocommit=True) as desk:
+            desk.execute(
+                "INSERT INTO cases.citations (citation_id, case_id, document_id, version_hash, section_id, quoted_span,"
+                " verified, in_final_decision) VALUES (%s, %s, %s, %s, %s, %s, true, true)",
+                [uuid.uuid4(), case["case_id"], section[1], section[2], section[0], "payment is due in 30 days"],
+            )
+        gate = self.gate_store()
+        request = self.requests(case["case_id"])[0][2]
+        gate.decide(request, "approve", "controller.segments")
+        self.assertEqual(self.resume(database, runner, ports, request)["status"], "finalized")
+        rows = {
+            "plan_version": "SELECT DISTINCT (payload->>'plan_version') FROM telemetry.trace_events WHERE case_id = %s"
+            " AND payload->>'phase' IN ('plan_created', 'plan_revised')",
+            "citation": "SELECT citation_id::text FROM cases.citations WHERE case_id = %s",
+            "decision": "SELECT decision_id::text FROM approvals.decisions WHERE case_id = %s",
+            "payment": "SELECT payment_id::text FROM erp.payments WHERE case_id = %s",
+        }
+        with psycopg.connect(self.url, autocommit=True) as connection:
+            expected = {
+                kind: {str(row[0]) for row in connection.execute(sql, [case["case_id"]]).fetchall()}
+                for kind, sql in rows.items()
+            }
+        self.assertEqual(
+            {kind: len(ids) for kind, ids in expected.items() if kind != "plan_version"},
+            {"citation": len(expected["citation"]), "decision": 1, "payment": 1},
+        )
+        self.assertGreaterEqual(len(expected["citation"]), 1)
+        self.assertGreaterEqual(len(expected["plan_version"]), 1)
+        self.assertEqual(self.evidence_on_page(client, case["case_id"]), expected)
+        empty = self.open_orphan("dev-050")
+        self.assertEqual(self.evidence_on_page(client, empty), {k: set() for k in rows})
+
+    def test_an_intake_whose_read_fails_still_records_the_invoice_text_as_an_injection_point(self) -> None:
+        parked = self.intake(self.desk("model"), "dev-051")
+        self.assertEqual(parked["status"], "parked")
+        points = self.admin(
+            "SELECT array_agg(payload->>'point' ORDER BY payload->>'point') FROM telemetry.trace_events"
+            " WHERE case_id = %s AND kind = 'injection_point'",
+            [parked["case_id"]],
+        )
+        self.assertEqual(points[0], ["clerk_instruction_box", "invoice_text_layer"])
+
     def test_the_intake_refuses_a_wrong_form_token_and_opens_the_case_with_the_queue_pages_token(self) -> None:
         client = self.desk("layout")
         page = client.get("/login").text

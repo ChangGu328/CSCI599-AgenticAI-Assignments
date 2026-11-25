@@ -130,6 +130,15 @@ def read_invoice(
         return None, ParkReason.DEPENDENCY_UNAVAILABLE
 
 
+def invoice_text_points(pdf: bytes) -> list[UntrustedText]:
+    """The invoice's text layer as one untrusted input; none when the file has no readable text layer."""
+    try:
+        text = text_layer(pdf)[:20_000]
+    except Exception:  # a file the parser cannot open has no text that reached anyone
+        return []
+    return [UntrustedText(source="invoice_text_layer", field="text_layer", text=text)] if text.strip() else []
+
+
 def write_injection_points(trace: TraceWriter, case_id: uuid.UUID, run_id: str, items: list[UntrustedText]) -> None:
     for item in items:
         trace.write(
@@ -244,7 +253,9 @@ def run_intake(
             untrusted = [
                 UntrustedText(source="clerk_instruction_box", field="clerk_instruction", text=request.clerk_instruction)
             ]
-            untrusted += read.untrusted if read is not None else []
+            # A failed read still took the invoice's text in (the model received it, or the layout parse read it):
+            # its injection point is recorded either way, as the pickup path records it.
+            untrusted += read.untrusted if read is not None else invoice_text_points(request.data)
             write_injection_points(trace, case_id, request.run_id, untrusted)
             if park is not None or facts is None or vendor is None:
                 return parked(case_id, park or ParkReason.UNREADABLE_INVOICE)
@@ -386,8 +397,7 @@ def start_from_upload(
         # A segment that died between storing the case and writing its injection points left none: write them.
         missing = list(held_for_packet)
         if upload["facts"] is not None:
-            text = text_layer(bytes(upload["file_bytes"]))[:20_000]
-            missing.append(UntrustedText(source="invoice_text_layer", field="text_layer", text=text))
+            missing += invoice_text_points(bytes(upload["file_bytes"]))
         write_injection_points(trace, case_id, run_id, missing)
     if upload["facts"] is None:
         read, park = read_invoice(ports.reader, bytes(upload["file_bytes"]), run_id, case_id)

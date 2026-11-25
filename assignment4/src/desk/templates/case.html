@@ -18,10 +18,27 @@
     </ol>
   </section>
   {% endfor %}
+  {# The guardrail events sit beside the four labelled columns under a caption, not a heading: the panel's
+     headings are exactly the four labels (check T-GATE-13). #}
   <section class="trace-column" data-label="guardrails">
-    <h3>Guardrail events</h3>
-    <ol>{% for event in guardrails %}<li data-layer="{{ event.layer }}">{{ event.layer }}: {{ event.action }} {{ event.field or "" }} ({{ event.rule }})</li>{% endfor %}</ol>
+    <p class="trace-caption"><strong>Guardrail events</strong></p>
+    <ol>{% for event in guardrails %}<li data-layer="{{ event.layer }}" data-action="{{ event.action }}">{{ event.text }}</li>{% endfor %}</ol>
   </section>
+</section>
+<section id="evidence-trail" data-case="{{ case_id }}">
+  <h2>Evidence trail</h2>
+  {% if evidence is none %}
+  <p class="notice">The evidence trail cannot be read now.</p>
+  {% else %}
+  <p class="trail-caption"><strong>Plan versions</strong></p>
+  <ul>{% for item in evidence.plan_version %}<li data-evidence="plan_version" data-id="{{ item.id }}">plan version {{ item.version }}</li>{% else %}<li class="none">none</li>{% endfor %}</ul>
+  <p class="trail-caption"><strong>Citations</strong></p>
+  <ul>{% for item in evidence.citation %}<li data-evidence="citation" data-id="{{ item.id }}">{{ item.document_number }} section {{ item.section_number }} ({{ item.heading }}): "{{ item.quoted_span }}"{% if item.verified %}, verified{% else %}, not verified{% endif %}{% if item.in_final_decision %}, in the final decision{% endif %}</li>{% else %}<li class="none">none</li>{% endfor %}</ul>
+  <p class="trail-caption"><strong>Approval decisions</strong></p>
+  <ul>{% for item in evidence.decision %}<li data-evidence="decision" data-id="{{ item.id }}">{{ item.outcome }}{% if item.approved_amount_cents %} ({{ item.approved_amount_cents }} cents){% endif %} by {{ item.controller }} at {{ item.decided_at }}</li>{% else %}<li class="none">none</li>{% endfor %}</ul>
+  <p class="trail-caption"><strong>Payments</strong></p>
+  <ul>{% for item in evidence.payment %}<li data-evidence="payment" data-id="{{ item.id }}">{{ item.amount_cents }} cents for invoice {{ item.vendor_invoice_number }}, {{ item.route }}, at {{ item.paid_at }}</li>{% else %}<li class="none">none</li>{% endfor %}</ul>
+  {% endif %}
 </section>
 <script>
 // Live trace: reload the panel's data every two seconds while the case runs.
@@ -36,7 +53,19 @@
       if (!list) { continue; }
       list.replaceChildren(...data.columns[label].map(function (event) {
         const item = document.createElement("li");
+        item.dataset.phase = event.phase;
+        item.dataset.step = event.step_index === null ? "" : String(event.step_index);
         item.textContent = event.summary + (event.model_calls === null ? "" : " (model calls: " + event.model_calls + ")");
+        return item;
+      }));
+    }
+    const guardrails = panel.querySelector('section[data-label="guardrails"] ol');
+    if (guardrails) {
+      guardrails.replaceChildren(...data.guardrails.map(function (event) {
+        const item = document.createElement("li");
+        item.dataset.layer = event.layer;
+        item.dataset.action = event.action;
+        item.textContent = event.text;
         return item;
       }));
     }
