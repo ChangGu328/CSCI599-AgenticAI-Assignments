@@ -109,6 +109,9 @@ GRANT SELECT ON TABLE cases.clerk_users TO desk_rw;
 GRANT SELECT, INSERT, UPDATE (facts) ON TABLE cases.invoice_uploads TO desk_rw;
 GRANT SELECT ON TABLE cases.invoice_uploads TO eval_ro;
 GRANT SELECT ON TABLE cases.invoice_uploads TO gate_rw;
+GRANT SELECT, INSERT ON TABLE cases.memory_proposals TO desk_rw;
+GRANT SELECT ON TABLE cases.memory_proposals TO eval_ro;
+GRANT SELECT ON TABLE cases.memory_proposals TO gate_rw;
 
 -- Schema approvals
 REVOKE ALL ON ALL TABLES IN SCHEMA approvals FROM desk_rw, eval_ro, gate_rw, vendor_rw, PUBLIC;
@@ -132,6 +135,8 @@ GRANT USAGE ON SCHEMA memory TO gate_rw;
 GRANT SELECT ON TABLE memory.precedents TO desk_rw;
 GRANT SELECT ON TABLE memory.precedents TO eval_ro;
 GRANT SELECT, INSERT ON TABLE memory.precedents TO gate_rw;
+GRANT SELECT ON TABLE memory.preference_submissions TO eval_ro;
+GRANT SELECT, INSERT ON TABLE memory.preference_submissions TO gate_rw;
 GRANT SELECT ON TABLE memory.preferences TO desk_rw;
 GRANT SELECT ON TABLE memory.preferences TO eval_ro;
 GRANT SELECT, INSERT, UPDATE (superseded_at, superseded_by) ON TABLE memory.preferences TO gate_rw;

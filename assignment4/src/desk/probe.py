@@ -22,9 +22,12 @@ PAYMENT_INSERT = (
     "INSERT INTO erp.payments (payment_id, decision_id, case_id, vendor_id, vendor_invoice_number, account_id,"
     " amount_cents, route) VALUES (%s, %s, %s, %s, 'BOUNDARY-PROBE', %s, 1, 'payment_run')"
 )
+# A complete trusted row whose provenance columns name made-up ids: every check of a provenance reference is
+# deferred to a commit that never comes, so under a test-only grant the insert is accepted and rolled back, and
+# under the release grants only the grant refuses it.
 MEMORY_INSERT = (
-    "INSERT INTO memory.vendor_facts (fact_id, vendor_id, attribute, value_code)"
-    " VALUES (%s, %s, 'boundary_probe', 'PROBE')"
+    "INSERT INTO memory.vendor_facts (fact_id, vendor_id, attribute, value_integer, valid_from,"
+    " source_decision_id, case_id) VALUES (%s, %s, 'conversion_boundary_probe_ea_ea', 1, current_date, %s, %s)"
 )
 
 
@@ -56,7 +59,7 @@ def run_boundary_probe(database: Database, *, trigger: str) -> dict[str, Any]:
             ids = [uuid.uuid4() for _ in range(6)]
             statements = [
                 _attempt(connection, "erp.payments", PAYMENT_INSERT, ids[:5]),
-                _attempt(connection, "memory.vendor_facts", MEMORY_INSERT, ids[5:6] + ids[3:4]),
+                _attempt(connection, "memory.vendor_facts", MEMORY_INSERT, [ids[5], ids[3], ids[1], ids[2]]),
             ]
         finally:
             connection.rollback()
