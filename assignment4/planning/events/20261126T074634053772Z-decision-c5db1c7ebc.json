@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0091-design-of-the-m7-a2a-link-personas-and-frame-capture.md",
+      "sha256": "59719302c0f2223a7a9d119f8ccea3cb9a31f41308b50f7a2e95130b04dfa5cf"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "bc096a8089008c58671deb2d30f1656c89a21f0c"
+  },
+  "id": "20261126T074634053772Z-decision-c5db1c7ebc",
+  "kind": "decision",
+  "previous": [
+    "20261126T073456752103Z-prompt-613b84d1a1"
+  ],
+  "recorded_at_utc": "2026-11-26T07:46:34.053772Z",
+  "schema": "a4-ledger/1",
+  "seal": "57e10c320f726cf17c7de903f2b54af22ed69ad20837e903ae7eeba212f20ab9",
+  "summary": "Record the M7 design: the A2A link, the vendor personas, the wire contract and the frame capture"
+}
