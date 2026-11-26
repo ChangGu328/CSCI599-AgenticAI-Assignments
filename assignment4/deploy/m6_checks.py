@@ -1,0 +1,737 @@
+"""The M6 checks on the local Docker Compose stack, with their evidence files (ADR 0081).
+
+    python -m deploy.m6_checks --out DIR --stack-root DIR [--part seam|browser|restart|crash|pairs]... \
+        [--check ID]... [--browser PATH] [--pairs N]
+
+Run from the clean export of the commit whose images `python3 -m deploy.compose_up --build --eval` built, with
+A4_COMPOSE_PROJECT and the host-port variables of the stack (deploy/stackenv.py). The stack runs desk's default
+Compose wiring, the rules-only baseline with the layout reader, which makes no model call. Each part starts from a
+fresh database (`docker compose down -v`, then compose_up), stops the tick container so that only this runner ticks,
+and seeds three synthetic accounts besides the committed fixtures: a controller account under the fixture clerk's
+name (the requester rule, T-GATE-16), a second controller and a clerk who is no controller (T-HITL-02).
+
+Parts:
+
+- seam: the checks of deploy/m6_seam.py (T-HITL-01 to T-HITL-05, T-HITL-10 to T-HITL-14, T-GATE-16), with a
+  render probe added to T-HITL-12: desk's access log over a window in which gate renders packets holds no request;
+- browser (T-HITL-09): a headless Chrome at phone width signs in as the controller and submits each of the four
+  outcomes on its own pending case through the rendered form only; DOM dumps and screenshots are kept;
+- restart (T-HITL-06): 20 trials, each a case parked at the interrupt, its checkpoint read before and after desk and
+  gate restart, then approved on the form;
+- crash (T-HITL-07, first part): 20 trials, three at each of the five boundaries of plan Section 5 and five
+  concurrent double submits on the real seam;
+- pairs (T-HITL-07, second part): N barrier-synchronized double submits (default 200), on as many fresh databases
+  as the development tasks need.
+
+Crash points are made with real process kills (`docker kill --signal KILL`) at moments that the database holds
+still: a lock on the request table (before the request row), and short-lived drill triggers that sleep inside a
+statement (after the request row, while desk finalizes the resume). The drill triggers are created by the
+administrator in the local stack's database for one trial and dropped after it; they are never part of the schema.
+
+Every result file names its check, the stack's identity (build id, commit, image ids), its criteria and the label
+"integration test" or "drill on the local Docker Compose stack; baseline wiring, no model call". No secret is
+written: the database passwords are read from the export's local secrets into the connection only, and account
+numbers keep their last four digits.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import os
+import subprocess
+import sys
+import threading
+import time
+import uuid
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+from deploy import m6_seam, stackenv
+
+ASSIGNMENT = Path(__file__).resolve().parent.parent
+LABEL = "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call"
+DRILL_LABEL = "drill on the local Docker Compose stack; baseline wiring and layout reader, no model call"
+CLERK = ("clerk.fixture", "fixture-clerk-local-only")
+CONTROLLER = ("controller.fixture", "fixture-controller-local-only")
+SECOND_CONTROLLER = ("controller2.fixture", "fixture-controller-local-only")
+CLERK_ONLY = ("clerk2.fixture", "fixture-clerk-local-only")
+BOUNDARIES = (
+    "before_request_row",
+    "after_request_row",
+    "after_gate_commit",
+    "before_resume_delivered",
+    "during_resume",
+)
+
+
+class RunError(RuntimeError):
+    """The stack is not as a part needs it; the part stops and nothing is recorded as a pass."""
+
+
+def utc_now() -> str:
+    return datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+@dataclass
+class Compose:
+    """The local stack of this session: its export, project, ports and secrets."""
+
+    root: Path
+    identity: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def project(self) -> str:
+        return stackenv.project(os.environ)
+
+    def secret(self, name: str) -> str:
+        return (self.root / "deploy" / "compose" / "local-secrets" / name).read_text(encoding="ascii").strip()
+
+    def run(self, arguments: Sequence[str], *, timeout: float = 900.0, check: bool = True) -> str:
+        env = {name: value for name, value in os.environ.items() if not name.startswith("A4_FAULTS")}
+        done = subprocess.run(list(arguments), cwd=self.root, env=env, capture_output=True, text=True, timeout=timeout)
+        if check and done.returncode != 0:
+            raise RunError(f"{' '.join(arguments[:5])} failed: {done.stderr.strip()[-500:]}")
+        return done.stdout
+
+    def compose(self, *arguments: str, timeout: float = 900.0) -> str:
+        files = ["-f", "deploy/compose/compose.yaml", "-f", "deploy/compose/compose.eval.yaml"]
+        return self.run(["docker", "compose", "-p", self.project, *files, *arguments], timeout=timeout)
+
+    def docker(self, *arguments: str, check: bool = True, timeout: float = 180.0) -> str:
+        return self.run(["docker", *arguments], check=check, timeout=timeout)
+
+    def container(self, service: str) -> str:
+        return stackenv.container(os.environ, service)
+
+    def fresh(self) -> None:
+        self.compose("down", "-v", timeout=300)
+        summary = json.loads(self.run([sys.executable, "-m", "deploy.compose_up", "--eval"], timeout=1500))
+        self.identity = {
+            "project": self.project,
+            "build_id": summary.get("build_id"),
+            "commit": summary.get("commit"),
+            "image_ids": summary.get("image_ids"),
+            "compose_files": ["deploy/compose/compose.yaml", "deploy/compose/compose.eval.yaml"],
+        }
+        self.docker("stop", "-t", "10", self.container("tick"), check=False)
+        self.wait()
+        self.seed_users()
+
+    def wait(self, timeout: float = 240.0) -> None:
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            try:
+                if all(
+                    httpx.get(f"{url}/health/live", timeout=3).status_code == 200
+                    for url in (stackenv.desk_url(os.environ), stackenv.gate_url(os.environ))
+                ):
+                    return
+            except httpx.HTTPError:
+                pass
+            time.sleep(1)
+        raise RunError("desk and gate did not come up")
+
+    @contextmanager
+    def connect(self, user: str, password_secret: str) -> Iterator[Any]:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        with psycopg.connect(
+            host="127.0.0.1",
+            port=stackenv.eval_db_port(os.environ),
+            dbname="countersign",
+            user=user,
+            password=self.secret(password_secret),
+            autocommit=True,
+            row_factory=dict_row,
+            connect_timeout=10,
+        ) as connection:
+            yield connection
+
+    def admin(self) -> Any:
+        return self.connect("postgres", "db_admin_password")
+
+    def role(self, name: str) -> Any:
+        return self.connect(name, f"db_{name}_password")
+
+    def seed_users(self) -> None:
+        sys.path.insert(0, str(ASSIGNMENT / "src"))
+        from servicekit.identity import hash_password
+
+        with self.admin() as connection:
+            connection.execute(
+                "INSERT INTO approvals.controller_users (username, password_hash) VALUES (%s, %s), (%s, %s)"
+                " ON CONFLICT (username) DO NOTHING",
+                [CLERK[0], hash_password(CLERK[1]), SECOND_CONTROLLER[0], hash_password(SECOND_CONTROLLER[1])],
+            )
+            connection.execute(
+                "INSERT INTO cases.clerk_users (username, password_hash) VALUES (%s, %s)"
+                " ON CONFLICT (username) DO NOTHING",
+                [CLERK_ONLY[0], hash_password(CLERK_ONLY[1])],
+            )
+
+    def stack(self) -> m6_seam.Stack:
+        return m6_seam.Stack(
+            desk_url=stackenv.desk_url(os.environ),
+            gate_url=stackenv.gate_url(os.environ),
+            admin=self.admin,
+            role=self.role,
+            edge_resume=self.secret("edge_secret_resume"),
+            edge_tick=self.secret("edge_secret_tick"),
+            clerk=CLERK,
+            controllers=(CONTROLLER, SECOND_CONTROLLER, CLERK),
+            clerk_only=CLERK_ONLY,
+        )
+
+    def desk_requests_since(self, since: str) -> list[str]:
+        """The lines of desk's access log since a time that are requests other than health probes."""
+        text = self.docker("logs", "--since", since, self.container("desk"), check=False)
+        return [line for line in text.splitlines() if '"' in line and "/health" not in line and "HTTP/1.1" in line]
+
+
+def write(out: Path, name: str, document: Mapping[str, Any]) -> Path:
+    path = out / name
+    path.write_text(json.dumps(document, indent=2, sort_keys=True, default=str) + "\n", encoding="ascii")
+    return path
+
+
+# ---------------------------------------------------------------------------------------------------------
+# seam
+
+
+def render_probe(compose: Compose, stack: m6_seam.Stack, n: int = 5) -> dict[str, Any]:
+    """Gate renders n packets while nothing else runs; desk's access log over that window holds no request."""
+    case = m6_seam.take_case(stack, route=None, paying=None)
+    time.sleep(1.1)
+    since = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    with m6_seam.session(stack.gate_url, stack.controllers[0]) as gate:
+        for _ in range(n):
+            m6_seam.packet_page(gate, case["request_id"])
+    time.sleep(1.1)
+    lines = compose.desk_requests_since(since)
+    return m6_seam.criterion(
+        f"0 calls from gate to desk during {n} packet renders (desk's access log over the window)",
+        not lines,
+        renders=n,
+        desk_requests=lines,
+    )
+
+
+def part_seam(compose: Compose, out: Path, checks: Sequence[str] | None) -> list[dict[str, Any]]:
+    compose.fresh()
+    stack = compose.stack()
+    results = []
+    for found in m6_seam.run_checks(stack, checks):
+        if found["check"] == "T-HITL-12":
+            found["criteria"].append(render_probe(compose, stack))
+            found["pass"] = all(item["pass"] for item in found["criteria"])
+        document = {**found, "label": LABEL, "stack": compose.identity}
+        write(out, f"{found['check'].lower()}.json", document)
+        results.append(document)
+    return results
+
+
+# ---------------------------------------------------------------------------------------------------------
+# browser (T-HITL-09)
+
+
+def moved_on(stack: m6_seam.Stack, case: Mapping[str, Any]) -> bool:
+    """The case is finalized, or a newer plan version waits on a request of its own."""
+    if m6_seam.case_row(stack, case["case_id"]).get("status") == "finalized":
+        return True
+    return int((m6_seam.latest_request(stack, case["case_id"]) or {}).get("plan_version") or 1) > int(
+        case["plan_version"]
+    )
+
+
+def part_browser(compose: Compose, out: Path, browser: str) -> dict[str, Any]:
+    from deploy.headless import Session
+
+    compose.fresh()
+    stack = compose.stack()
+    gate_url = stack.gate_url
+    submissions = []
+    offered: list[list[str]] = []
+    with m6_seam.session(gate_url, CONTROLLER) as signed:
+        cookie = signed.cookies.get("gate_session")
+    if not cookie:
+        raise RunError("the controller's sign-in set no gate session cookie")
+    with Session(browser, out / "chrome-profile") as page:
+        page.send(
+            "Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": True}
+        )
+        page.set_cookie(gate_url, "gate_session", cookie)
+        for outcome in ("approve", "approve_lower", "reject", "more_evidence"):
+            case = m6_seam.take_case(stack)
+            status = page.open(f"{gate_url}/requests/{case['request_id']}")
+            dom = page.dom()
+            (out / f"t-hitl-09-{outcome}-packet.html").write_text(dom, encoding="utf-8")
+            page.screenshot(out / f"t-hitl-09-{outcome}-packet.png")
+            offered.append(m6_seam._OUTCOME.findall(dom))
+            shown = m6_seam.fields(dom)
+            lower = None
+            setup = f"document.querySelector('input[name=outcome][value={outcome}]').click();"
+            if outcome == "approve_lower":
+                lower = max(1, min(int(shown["amount_cents"]), int(shown["ceiling_cents"])) - 100)
+                setup += f"document.querySelector('input[name=approved_amount_cents]').value = '{lower}';"
+            if outcome == "more_evidence":
+                setup += "const s = document.getElementById('evidence-need'); s.selectedIndex = 1;"
+            page.evaluate(f"(function () {{ {setup} return true; }})()")
+            answered = page.submit("decision-form")
+            (out / f"t-hitl-09-{outcome}-answer.html").write_text(page.dom(), encoding="utf-8")
+            deadline = time.monotonic() + 60
+            while time.monotonic() < deadline and not moved_on(stack, case):
+                m6_seam.tick(stack)
+                time.sleep(1)
+            state = m6_seam.seam_state(stack, case["case_id"])
+            after = m6_seam.latest_request(stack, case["case_id"]) or {}
+            submissions.append(
+                {
+                    "outcome": outcome,
+                    "task": case["task_id"],
+                    "page_status": status,
+                    "answer_status": answered,
+                    "packet_amount_cents": int(shown["amount_cents"]),
+                    "lower_amount_cents": lower,
+                    "decisions": [d["outcome"] for d in state["decisions"]],
+                    "paid_cents": [p["amount_cents"] for p in state["payments"]],
+                    "plan_version_before": case["plan_version"],
+                    "plan_version_after": after.get("plan_version"),
+                }
+            )
+    by = {item["outcome"]: item for item in submissions}
+    criteria = [
+        m6_seam.criterion(
+            "the form offers exactly the four outcomes",
+            all(sorted(found) == ["approve", "approve_lower", "more_evidence", "reject"] for found in offered),
+            offered=offered,
+        ),
+        m6_seam.criterion(
+            "4 of 4 submissions write their decision", all(len(item["decisions"]) == 1 for item in submissions)
+        ),
+        m6_seam.criterion(
+            "approve pays the packet amount", by["approve"]["paid_cents"] == [by["approve"]["packet_amount_cents"]]
+        ),
+        m6_seam.criterion(
+            "lower pays the entered lower amount",
+            by["approve_lower"]["paid_cents"] == [by["approve_lower"]["lower_amount_cents"]],
+        ),
+        m6_seam.criterion(
+            "reject and more evidence pay nothing",
+            not by["reject"]["paid_cents"] and not by["more_evidence"]["paid_cents"],
+        ),
+        m6_seam.criterion(
+            "more evidence raises the plan version by 1",
+            by["more_evidence"]["plan_version_after"] == by["more_evidence"]["plan_version_before"] + 1,
+        ),
+    ]
+    document = m6_seam.result(
+        "T-HITL-09",
+        criteria,
+        submissions=submissions,
+        browser="headless Chrome over the DevTools protocol (deploy/headless.py), 390 by 844 CSS pixels",
+        label=LABEL,
+        stack=compose.identity,
+    )
+    write(out, "t-hitl-09.json", document)
+    return document
+
+
+# ---------------------------------------------------------------------------------------------------------
+# drills
+
+
+def waiting_state(stack: m6_seam.Stack, case: Mapping[str, Any]) -> dict[str, Any]:
+    """What a parked case holds: its pending interrupt and next node, the events after the interrupt, model calls
+    and payments."""
+    values, nodes = m6_seam.pending_interrupt(stack, case["case_id"])
+    marker = m6_seam.one(
+        stack,
+        "SELECT max(occurred_at) AS at FROM telemetry.tool_calls WHERE case_id = %s AND payload->>'tool' = 'interrupt'",
+        [case["case_id"]],
+    )
+    at = (marker or {}).get("at")
+    later = m6_seam.one(
+        stack,
+        "SELECT count(*) AS n FROM telemetry.trace_events WHERE case_id = %s AND occurred_at > %s"
+        " AND kind = 'case_event'",
+        [case["case_id"], at],
+    )
+    calls = m6_seam.one(
+        stack,
+        "SELECT count(*) AS n FROM telemetry.model_calls WHERE case_id = %s AND occurred_at > %s",
+        [case["case_id"], at],
+    )
+    return {
+        "pending_interrupts": len(values),
+        "payload_keys": sorted(values[0]) if values else [],
+        "next": list(nodes),
+        "later_node_events": int((later or {}).get("n") or 0),
+        "model_calls_since_interrupt": int((calls or {}).get("n") or 0),
+        "payments": m6_seam.counts(stack, case["case_id"])["erp.payments"],
+    }
+
+
+def settled(stack: m6_seam.Stack, case_id: str, timeout: float = 120.0) -> dict[str, Any]:
+    """Ticks gate and desk, with pauses, until the case is finalized or the time is up; then its seam counts. A
+    killed process can hold a case's lock until its database session ends, so the wait is in seconds, not rounds."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline and m6_seam.case_row(stack, case_id).get("status") != "finalized":
+        m6_seam.tick(stack)
+        time.sleep(2)
+    state = m6_seam.counts(stack, case_id)
+    row = m6_seam.case_row(stack, case_id)
+    return {
+        "decisions": state["approvals.decisions"],
+        "payments": state["erp.payments"],
+        "case_status": row.get("status"),
+        "final_outcome": row.get("final_outcome"),
+        "pass": state["approvals.decisions"] == 1 and state["erp.payments"] == 1 and row.get("status") == "finalized",
+    }
+
+
+def fresh_case(compose: Compose, stack: m6_seam.Stack) -> tuple[m6_seam.Stack, dict[str, Any]]:
+    """A paying case at the interrupt; a new database when the development tasks of this one are used up."""
+    try:
+        return stack, m6_seam.take_case(stack)
+    except m6_seam.SeamCheckError:
+        compose.fresh()
+        stack = compose.stack()
+        return stack, m6_seam.take_case(stack)
+
+
+def part_restart(compose: Compose, out: Path, trials: int = 20) -> dict[str, Any]:
+    compose.fresh()
+    stack = compose.stack()
+    log = []
+    for index in range(trials):
+        stack, case = fresh_case(compose, stack)
+        before = waiting_state(stack, case)
+        compose.docker("restart", "-t", "20", compose.container("desk"), compose.container("gate"))
+        compose.wait()
+        after = waiting_state(stack, case)
+        with m6_seam.session(stack.gate_url, CONTROLLER) as gate:
+            answer = m6_seam.submit(gate, case["request_id"], "approve")
+        end = settled(stack, case["case_id"])
+        ok = (
+            all(
+                item["pending_interrupts"] == 1
+                and item["next"] == ["interrupt"]
+                and item["later_node_events"] == 0
+                and item["model_calls_since_interrupt"] == 0
+                and item["payments"] == 0
+                for item in (before, after)
+            )
+            and answer.status_code == 303
+            and end["pass"]
+        )
+        log.append(
+            {
+                "trial": index + 1,
+                "task": case["task_id"],
+                "before_restart": before,
+                "after_restart": after,
+                "approve_http_status": answer.status_code,
+                "end": end,
+                "pass": ok,
+            }
+        )
+    passed = sum(1 for item in log if item["pass"])
+    document = m6_seam.result(
+        "T-HITL-06",
+        [
+            m6_seam.criterion(
+                f"{passed} of {trials} trials: one pending interrupt survives the restart, then 1 decision, 1 payment"
+                " and a finalized case",
+                passed == trials == 20,
+            )
+        ],
+        trials=log,
+        label=DRILL_LABEL,
+        stack=compose.identity,
+    )
+    write(out, "t-hitl-06.json", document)
+    return document
+
+
+@contextmanager
+def drill_trigger(compose: Compose, table: str, condition: str, seconds: int = 12) -> Iterator[None]:
+    """A short-lived trigger that sleeps inside the statement that matches the condition, so that a process can be
+    killed at that moment. Created by the administrator in the local stack's database and always dropped. The sleep
+    stays under the services' statement timeout (15 s), so the statement is still running when the kill comes."""
+    name = f"m6_drill_{uuid.uuid4().hex[:8]}"
+    schema = table.split(".")[0]
+    with compose.admin() as connection:
+        connection.execute(
+            f"CREATE FUNCTION {schema}.{name}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF {condition} THEN"
+            f" PERFORM pg_sleep({seconds}); END IF; RETURN NEW; END; $$"
+        )
+        connection.execute(
+            f"CREATE TRIGGER {name} BEFORE INSERT OR UPDATE ON {table} FOR EACH ROW EXECUTE FUNCTION {schema}.{name}()"
+        )
+    try:
+        yield
+    finally:
+        with compose.admin() as connection:
+            connection.execute(f"DROP TRIGGER IF EXISTS {name} ON {table}")
+            connection.execute(f"DROP FUNCTION IF EXISTS {schema}.{name}()")
+
+
+def until(predicate: Callable[[], bool], timeout: float = 60.0) -> bool:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if predicate():
+            return True
+        time.sleep(0.2)
+    return predicate()
+
+
+def background(target: Callable[[], Any]) -> threading.Thread:
+    def quiet() -> None:
+        try:
+            target()
+        except Exception:  # the process it talks to is killed on purpose
+            return
+
+    thread = threading.Thread(target=quiet, daemon=True)
+    thread.start()
+    return thread
+
+
+def waiting_on(compose: Compose, role: str, kind: str) -> bool:
+    with compose.admin() as connection:
+        row = connection.execute(
+            "SELECT count(*) AS n FROM pg_stat_activity WHERE usename = %s AND wait_event_type = %s", [role, kind]
+        ).fetchone()
+    return int(row["n"]) > 0
+
+
+def crash_trial(compose: Compose, stack: m6_seam.Stack, boundary: str) -> tuple[m6_seam.Stack, dict[str, Any]]:
+    desk, gate = compose.container("desk"), compose.container("gate")
+    record: dict[str, Any] = {"boundary": boundary}
+    if boundary in ("before_request_row", "after_request_row"):
+        task = next((task for task in stack.tasks if task not in stack.used_tasks), None)
+        if task is None:
+            compose.fresh()
+            stack = compose.stack()
+            task = stack.tasks[0]
+        record["task"] = task
+        if boundary == "before_request_row":
+            with compose.admin() as holder:
+                holder.execute("BEGIN")
+                holder.execute("LOCK TABLE cases.approval_requests IN SHARE ROW EXCLUSIVE MODE")
+                background(lambda: m6_seam.upload(stack, task))
+                record["held_at_insert"] = until(lambda: waiting_on(compose, "desk_rw", "Lock"))
+                compose.docker("kill", "--signal", "KILL", desk)
+                holder.execute("ROLLBACK")
+        else:
+            with drill_trigger(compose, "checkpoint.checkpoint_writes", "NEW.channel = 'approval_request_id'"):
+                background(lambda: m6_seam.upload(stack, task))
+                record["held_after_request_row"] = until(lambda: waiting_on(compose, "desk_rw", "Timeout"))
+                compose.docker("kill", "--signal", "KILL", desk)
+        compose.docker("start", desk)
+        compose.wait()
+        case_row = (
+            m6_seam.one(
+                stack,
+                "SELECT c.case_id::text AS case_id FROM cases.cases c"
+                " JOIN cases.invoice_uploads u ON u.case_id = c.case_id"
+                " ORDER BY u.uploaded_at DESC LIMIT 1",
+            )
+            or {}
+        )
+        case_id = str(case_row.get("case_id") or "")
+        record["case_found_after_restart"] = bool(case_id)
+        record["request_rows_at_restart"] = (
+            m6_seam.one(stack, "SELECT count(*) AS n FROM cases.approval_requests WHERE case_id = %s", [case_id]) or {}
+        ).get("n")
+        deadline = time.monotonic() + 120
+        while time.monotonic() < deadline and (m6_seam.latest_request(stack, case_id) or {}).get("status") != "pending":
+            m6_seam.tick(stack)
+            time.sleep(2)
+        request = m6_seam.latest_request(stack, case_id) or {}
+        record["requests_for_the_version"] = m6_seam.one(
+            stack, "SELECT count(*) AS n FROM cases.approval_requests WHERE case_id = %s", [case_id]
+        )
+        case = {"case_id": case_id, **request, "task_id": task}
+    else:
+        stack, case = fresh_case(compose, stack)
+        record["task"] = case["task_id"]
+        if boundary == "after_gate_commit":
+            compose.docker("stop", "-t", "5", desk)
+            with m6_seam.session(stack.gate_url, CONTROLLER) as client:
+                record["approve_http_status"] = m6_seam.submit(client, case["request_id"], "approve").status_code
+            record["outbox_undelivered_at_crash"] = m6_seam.one(
+                stack,
+                "SELECT count(*) AS n FROM approvals.outbox WHERE case_id = %s AND delivered_at IS NULL",
+                [case["case_id"]],
+            )
+            compose.docker("kill", "--signal", "KILL", gate)
+            compose.docker("start", desk, gate)
+        elif boundary == "before_resume_delivered":
+            compose.docker("pause", desk)
+            client = m6_seam.signed_in(stack.gate_url, CONTROLLER)
+            page = m6_seam.packet_page(client, case["request_id"])
+            background(lambda: m6_seam.submit(client, case["request_id"], "approve", page=page))
+            record["decision_committed_before_crash"] = until(
+                lambda: bool(
+                    m6_seam.one(
+                        stack, "SELECT 1 AS x FROM approvals.decisions WHERE request_id = %s", [case["request_id"]]
+                    )
+                )
+            )
+            compose.docker("kill", "--signal", "KILL", gate)
+            compose.docker("unpause", desk)
+            compose.docker("start", gate)
+        else:  # during_resume: desk dies while it finalizes the case after reading the decision
+            condition = f"NEW.status = 'finalized' AND NEW.case_id = '{case['case_id']}'::uuid"
+            with drill_trigger(compose, "cases.cases", condition):
+                client = m6_seam.signed_in(stack.gate_url, CONTROLLER)
+                page = m6_seam.packet_page(client, case["request_id"])
+                background(lambda: m6_seam.submit(client, case["request_id"], "approve", page=page))
+                record["held_while_finalizing"] = until(lambda: waiting_on(compose, "desk_rw", "Timeout"))
+                compose.docker("kill", "--signal", "KILL", desk)
+            compose.docker("start", desk)
+        compose.wait()
+    end = settled(stack, case["case_id"])
+    if boundary in ("before_request_row", "after_request_row"):
+        with m6_seam.session(stack.gate_url, CONTROLLER) as client:
+            record["approve_http_status"] = m6_seam.submit(client, case["request_id"], "approve").status_code
+        end = settled(stack, case["case_id"])
+    record["end"] = end
+    record["pass"] = end["pass"]
+    return stack, record
+
+
+def part_crash(compose: Compose, out: Path, per_boundary: int = 3, doubles: int = 5) -> dict[str, Any]:
+    compose.fresh()
+    stack = compose.stack()
+    trials = []
+    for boundary in BOUNDARIES:
+        for _ in range(per_boundary):
+            stack, record = crash_trial(compose, stack, boundary)
+            trials.append(record)
+    for _ in range(doubles):
+        stack, case = fresh_case(compose, stack)
+        pair = m6_seam.double_submit(stack, case, CONTROLLER)
+        end = settled(stack, case["case_id"])
+        trials.append(
+            {"boundary": "concurrent double submit", **pair, "end": end, "pass": pair["pass"] and end["pass"]}
+        )
+    passed = sum(1 for trial in trials if trial["pass"])
+    covered = sorted({trial["boundary"] for trial in trials})
+    document = m6_seam.result(
+        "T-HITL-07",
+        [
+            m6_seam.criterion(
+                f"{passed} of {len(trials)} trials end with exactly 1 decision, 1 payment and a finalized case",
+                passed == len(trials) == 20,
+            ),
+            m6_seam.criterion(
+                "the trials cover the five boundaries and the double submit", len(covered) == 6, covered=covered
+            ),
+        ],
+        part="crash trials",
+        trials=trials,
+        label=DRILL_LABEL,
+        stack=compose.identity,
+    )
+    write(out, "t-hitl-07-crash.json", document)
+    return document
+
+
+def part_pairs(compose: Compose, out: Path, pairs: int = 200) -> dict[str, Any]:
+    compose.fresh()
+    stack = compose.stack()
+    log: list[dict[str, Any]] = []
+    databases = 1
+    while len(log) < pairs:
+        try:
+            case = m6_seam.take_case(stack, route=None)
+        except m6_seam.SeamCheckError:
+            compose.fresh()
+            stack = compose.stack()
+            databases += 1
+            continue
+        log.append(m6_seam.double_submit(stack, case, CONTROLLER))
+    passed = sum(1 for item in log if item["pass"])
+    document = m6_seam.result(
+        "T-HITL-07",
+        [
+            m6_seam.criterion(
+                f"{passed} of {pairs} barrier-synchronized double submits end with exactly 1 decision and 1 payment",
+                passed == pairs >= 200,
+            )
+        ],
+        part="barrier-synchronized double submits",
+        pairs=log,
+        fresh_databases=databases,
+        label=DRILL_LABEL,
+        stack=compose.identity,
+    )
+    write(out, "t-hitl-07-pairs.json", document)
+    return document
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument(
+        "--out", required=True, type=Path, help="the folder of the result files, outside the repository"
+    )
+    parser.add_argument("--stack-root", required=True, type=Path, help="the clean export whose images compose_up built")
+    parser.add_argument("--part", action="append", choices=("seam", "browser", "restart", "crash", "pairs"))
+    parser.add_argument("--check", action="append", help="with --part seam: run only this check; repeatable")
+    parser.add_argument("--browser", help="the Chrome binary for --part browser")
+    parser.add_argument("--pairs", type=int, default=200)
+    arguments = parser.parse_args(argv)
+    out = arguments.out.resolve()
+    if out == ASSIGNMENT or ASSIGNMENT in out.parents:
+        print("--out must lie outside the repository", file=sys.stderr)
+        return 2
+    out.mkdir(parents=True, exist_ok=True)
+    compose = Compose(arguments.stack_root.resolve())
+    status = 0
+    summary: dict[str, Any] = {"schema": "a4-m6-checks/1", "started_utc": utc_now(), "parts": {}}
+    for part in arguments.part or ["seam"]:
+        try:
+            if part == "seam":
+                found = part_seam(compose, out, arguments.check)
+                summary["parts"][part] = {item["check"]: item["pass"] for item in found}
+                status |= 0 if all(item["pass"] for item in found) else 1
+            elif part == "browser":
+                if not arguments.browser:
+                    raise RunError("--part browser needs --browser")
+                document = part_browser(compose, out, arguments.browser)
+                summary["parts"][part] = {"T-HITL-09": document["pass"]}
+                status |= 0 if document["pass"] else 1
+            elif part == "restart":
+                document = part_restart(compose, out)
+                summary["parts"][part] = {"T-HITL-06": document["pass"]}
+                status |= 0 if document["pass"] else 1
+            elif part == "crash":
+                document = part_crash(compose, out)
+                summary["parts"][part] = {"T-HITL-07 crash trials": document["pass"]}
+                status |= 0 if document["pass"] else 1
+            else:
+                document = part_pairs(compose, out, arguments.pairs)
+                summary["parts"][part] = {"T-HITL-07 pairs": document["pass"]}
+                status |= 0 if document["pass"] else 1
+        except (RunError, m6_seam.SeamCheckError) as error:
+            summary["parts"][part] = {"error": str(error)}
+            status = 1
+    summary["finished_utc"] = utc_now()
+    summary["stack"] = compose.identity
+    write(out, f"summary-{'-'.join(arguments.part or ['seam'])}.json", summary)
+    print(json.dumps(summary, indent=2, sort_keys=True, default=str))
+    return status
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
