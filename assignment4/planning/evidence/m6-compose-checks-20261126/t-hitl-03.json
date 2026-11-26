@@ -1,0 +1,146 @@
+{
+  "cases": [
+    "dev-004",
+    "dev-013"
+  ],
+  "check": "T-HITL-03",
+  "controller_decisions": [
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "ba1ea059-e1de-5c1c-85f6-a66bc97a906d"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "905bfb6b-d64b-5042-b6ac-f02d9c7b9747"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "cfd35fdd-f79a-5462-9b30-f948f0f1af6c"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "8eda5f96-5870-5df1-8306-d6bb498bfc2b"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "a45f910d-e93f-5383-bb44-c9bcfea6c915"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "072c9f9b-1116-534c-bc35-49f6bcc61af0"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "0e485f35-6003-5965-9842-fb2fc2267205"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "90f2eb09-e6e9-560d-87c0-3ca4a391ab57"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "40746208-c0e8-5205-a433-681a67fde894"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "86e87260-e1e7-5ed4-b45f-b91305fb345c"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "3058a52e-d5b4-5e5c-861e-27d98d661389"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "41be23b9-8f19-5eb3-bf04-1216a43f5494",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "4bf40b7f-b001-53dc-9e5d-96231ac87868",
+      "route": "payment_run"
+    }
+  ],
+  "criteria": [
+    {
+      "found": [],
+      "name": "the audit finds 0 payments without a controller's approval in the same transaction",
+      "pass": true
+    },
+    {
+      "name": "at least 1 case per route was paid with its decision",
+      "paid": {
+        "individual_approval": 1,
+        "payment_run": 1
+      },
+      "pass": true
+    },
+    {
+      "attempts": {
+        "apply a change record": {
+          "outcome": "refused",
+          "sqlstate": "42501"
+        },
+        "insert a vendor bank account": {
+          "outcome": "refused",
+          "sqlstate": "42501"
+        },
+        "retire the current account": {
+          "outcome": "refused",
+          "sqlstate": "42501"
+        }
+      },
+      "name": "a bank-detail change without a decision is refused",
+      "pass": true
+    },
+    {
+      "accounts_after": 49,
+      "accounts_before": 49,
+      "name": "0 vendor bank account rows and 0 change records changed",
+      "pass": true
+    }
+  ],
+  "finished_utc": "2026-11-26T08:46:45Z",
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pass": true,
+  "stack": {
+    "build_id": "build-774ff3b8128f",
+    "commit": "b04a71241b1a640cc81d3a56853d947ef192e622",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:e977c628ac7e368472aa159afb2dacce20bd3b302a948b3ea2c8c6487ace9d34",
+      "desk": "sha256:cc9e4cf27f96e428bdd9020c86c1153af07d237ae0f71aa9a16d2af4f8dd6d55",
+      "gate": "sha256:cb51d1d181d60b71ef0abbee337558704de153dc14ab0d7949178f9dd3f7e0e8"
+    },
+    "project": "csci599-a4-m6"
+  },
+  "started_utc": "2026-11-26T08:46:38Z"
+}

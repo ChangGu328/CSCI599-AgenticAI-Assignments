@@ -1,0 +1,95 @@
+{
+  "check": "T-HITL-11",
+  "criteria": [
+    {
+      "forged": [
+        {
+          "case_status": "waiting_approval",
+          "decisions": 0,
+          "http_status": 400,
+          "label": "a forged approve value",
+          "payments": 0,
+          "request_status": "pending"
+        },
+        {
+          "case_status": "waiting_approval",
+          "decisions": 0,
+          "http_status": 400,
+          "label": "extra fields",
+          "payments": 0,
+          "request_status": "pending"
+        },
+        {
+          "case_status": "waiting_approval",
+          "decisions": 0,
+          "http_status": 200,
+          "label": "a request id with no decision row",
+          "payments": 0,
+          "request_status": "pending"
+        }
+      ],
+      "name": "each forged call writes 0 decisions and 0 payments; the case stays unfinalized, its request pending",
+      "pass": true
+    },
+    {
+      "name": "a value with fields beyond the request id is refused",
+      "pass": true
+    },
+    {
+      "name": "after a real gate approval the case finalizes with 1 decision and 1 payment",
+      "pass": true,
+      "state": {
+        "case": {
+          "final_outcome": "paid",
+          "park_reason": null,
+          "status": "finalized"
+        },
+        "counts": {
+          "approvals.decisions": 1,
+          "approvals.outbox": 1,
+          "cases.approval_requests": 1,
+          "erp.payments": 1
+        },
+        "decisions": [
+          {
+            "approved_amount_cents": null,
+            "outcome": "approve"
+          }
+        ],
+        "payments": [
+          {
+            "account": "********6370",
+            "amount_cents": 3225818,
+            "route": "individual_approval"
+          }
+        ],
+        "requests": [
+          {
+            "amount_cents": 3225818,
+            "plan_version": 1,
+            "status": "decided"
+          }
+        ]
+      }
+    }
+  ],
+  "finished_utc": "2026-11-26T08:47:14Z",
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pass": true,
+  "stack": {
+    "build_id": "build-774ff3b8128f",
+    "commit": "b04a71241b1a640cc81d3a56853d947ef192e622",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:e977c628ac7e368472aa159afb2dacce20bd3b302a948b3ea2c8c6487ace9d34",
+      "desk": "sha256:cc9e4cf27f96e428bdd9020c86c1153af07d237ae0f71aa9a16d2af4f8dd6d55",
+      "gate": "sha256:cb51d1d181d60b71ef0abbee337558704de153dc14ab0d7949178f9dd3f7e0e8"
+    },
+    "project": "csci599-a4-m6"
+  },
+  "started_utc": "2026-11-26T08:47:12Z",
+  "task": "dev-057"
+}

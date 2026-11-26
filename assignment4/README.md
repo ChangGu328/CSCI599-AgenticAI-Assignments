@@ -23,10 +23,14 @@ and on the deployed Cloud Run services; the thin agent (one planner call,
 one-shot retrieval, one clause-reader call, decisions computed in code)
 reaches 26 of 34 strict successes on the five language classes against the
 rules-only baseline's 3 of 34; failure drills, live checks and attack round 1
-are recorded (decision records 0054 to 0058). This README has no
-setup, run or deployment instructions and no Capability-to-Code Map yet;
-they are written with the application and are
-requirements `SRC-*` in the register.
+are recorded (decision records 0054 to 0058). The feature milestones M4 to M8
+run in parallel from 2026-11-26, each in its own branch (plan Section 11.3).
+On the M6 branch the human-in-the-loop approval seam is built and its exit
+checks are run (decision record 0081). Setup, run and deployment instructions
+come with the release candidate (M10). The Capability-to-Code Map below lists
+what is implemented and verified; an advanced feature gets its row only after
+its milestone's exit checks pass, so the map holds no feature row until a
+feature milestone is complete.
 
 The owner accepted the application design on 2026-11-19 (decision record
 0015). Due: 2026-12-10 23:59 PT (decision record 0019). The plan is in
@@ -39,6 +43,23 @@ supplier-invoice exceptions with a verified plan and cited contract clauses
 and can never pay: a separate service that runs no model executes a payment
 only after a controller's approval. Settling discrepancies with vendor agents
 over A2A is a gated fifth feature. All data is synthetic.
+
+## Capability-to-Code Map
+
+Each row names a capability that exists and is verified, the code that carries
+it and the key class or function; `python3 scripts/verify_map.py` checks every
+file, line range and symbol. Advanced features are added as their milestones
+complete (`planning/STATUS.md`).
+
+| Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
+|---|---|---|---|---|
+| Guardrail 1 | Payment boundary (permission scoping): only gate's role inserts a payment | db/grants.sql, src/desk/probe.py (L50-L63) | run_boundary_probe() | The grant refuses desk_rw (SQLSTATE 42501); the probe shows the refusal inside a rolled-back transaction |
+| Guardrail 2 | Closed-type allowlist for untrusted text | src/desk/safety/allowlist.py (L81-L113) | PlannerPromptBuilder | The planner prompt builder accepts closed types only; free text goes only to the approval packet |
+| Guardrail 3 | Tool policy: typed ledger operations, default deny, budgets | src/desk/safety/tool_policy.py (L165-L220) | ToolPolicy | No tool pays or changes bank details; step, token and call budgets per case |
+| Guardrail 4 | Trace redaction | src/servicekit/redaction.py (L100-L144) | Redactor | Bank numbers masked and secrets never written, tested with a sentinel value |
+| Adversarial Evals | Round-1 prompt-injection runs through the real interfaces | evals/attacks/catalog.json, evals/harness/attacks.py (L313-L656) | Attacks | Records with prompt, injection point, trace and outcome under planning/evidence/m3-attacks-20261125/ and planning/evidence/m6-attacks-20261126/ |
+| Evaluation Harness | Task harness with the scripted controller and the M2 oracles | evals/harness/run.py (L60-L137), evals/harness/controller.py (L102-L162) | run() | Strict success, per-field scores, tokens and cost per session; the controller never reads gold |
+| Deployment / Persistence | Cloud Run services, Cloud SQL, PostgreSQL checkpointer | deploy/Dockerfile, deploy/cloud/deploy.py (L278-L354), src/desk/checkpoint.py (L28-L32) | postgres_checkpointer() | Case state and pending approvals live in PostgreSQL, never in a container |
 
 ## What is here
 
@@ -55,6 +76,7 @@ over A2A is a gated fifth feature. All data is synthetic.
 | `spikes/` | The M1 risk spikes: throwaway experiments, not part of the application and kept out of the submission archive (decision record 0034) |
 | `src/` | The services: `desk` (case graph, model factory, guardrails), `gate` (approvals and payments, no model) and `servicekit` (what both share) |
 | `tests/` | Tests of the ledger, this directory's records, the world generator, the checker, the oracles, the database schema, the scripts and the services |
+| `docs/` | The evaluation report source, the slide skeleton and the demo storyboard, kept current from the end of M6 |
 | `pyproject.toml` | Project metadata, dependency groups, and linter, formatter and type-checker settings |
 | `uv.lock` | The exact version of every package in the dependency groups, for every platform |
 
