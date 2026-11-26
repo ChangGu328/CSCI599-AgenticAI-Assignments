@@ -107,7 +107,9 @@ class CounterpartyHealthTests(unittest.TestCase):
     def test_an_absent_password_degrades_the_secret_and_the_login_without_a_connection(self) -> None:
         env = {key: value for key, value in ENV.items() if key != "A4_DB_PASSWORD"}
         report = self.health(env, counterparty_app.probe_database)
-        self.assertEqual(states(report), {"database": "degraded", "secret:database": "degraded", "a2a_link": "degraded"})
+        self.assertEqual(
+            states(report), {"database": "degraded", "secret:database": "degraded", "a2a_link": "degraded"}
+        )
         self.assertTrue(report["dependencies"]["secret:database"]["reason"].startswith("absent"))
         # The database cannot be reached without the password: its reason names the broken dependency.
         self.assertIn("no login attempted: secret:database is absent", report["dependencies"]["database"]["reason"])
@@ -116,7 +118,9 @@ class CounterpartyHealthTests(unittest.TestCase):
         for value in ("short", "with space " + "x" * 12, "tab\t" + "x" * 12):
             with self.subTest(value=value):
                 report = self.health({**ENV, "A4_DB_PASSWORD": value})
-                self.assertEqual(states(report), {"database": "degraded", "secret:database": "degraded", "a2a_link": "degraded"})
+                self.assertEqual(
+                    states(report), {"database": "degraded", "secret:database": "degraded", "a2a_link": "degraded"}
+                )
                 self.assertTrue(report["dependencies"]["secret:database"]["reason"].startswith("malformed"))
                 self.assertIn("secret:database is malformed", report["dependencies"]["database"]["reason"])
                 self.assertNotIn(value, str(report))
