@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-26T085337Z-owner-confirms-the-model-key-file.md",
+      "sha256": "f9fdd3b196446d95ee6229b56035ddb54399c341003400f5790292ec895f14d6"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "4968dd69dc910fce3e9df261762a2d3359a98a55"
+  },
+  "id": "20261126T085407716079Z-prompt-361cf841ec",
+  "kind": "prompt",
+  "previous": [
+    "20261126T085159279099Z-prompt-fba9f67fcd"
+  ],
+  "recorded_at_utc": "2026-11-26T08:54:07.716079Z",
+  "schema": "a4-ledger/1",
+  "seal": "74cae00e221496b09f80aae9231dca2718e569e07ff9508eaaecbdd3b9eaa3fa",
+  "summary": "Owner confirms the model key file of the M5 paid runs (path not recorded)"
+}
