@@ -8,7 +8,9 @@ the proposer through ScriptedConversions, a TEST DOUBLE of the vendor channel of
 embedder is the labelled HashingTestEmbedder. The checks' methods name Docker Compose and, for some, the real
 model; these tests implement their offline parts, and the evidence of each check is the record its method
 names (ADR 0040, item 5). The tests are skipped when A4_TEST_DATABASE_URL is unset; with
-A4_REQUIRE_DATABASE=1 that is a failure.
+A4_REQUIRE_DATABASE=1 that is a failure. With A4_TEST_ROLE_PASSWORD_DIR set to a directory of the local
+secrets' layout (db_<role>_password per role), each role logs in with its password, so the tests also run on
+the database server of the Docker Compose stack, in a fresh database of their own, as T-GATE-34 does.
 
 Checks: T-MEM-07, T-MEM-09, T-MEM-10, T-MEM-11, T-MEM-12, T-MEM-06, T-GATE-19
 """
@@ -98,6 +100,17 @@ class ScriptedConversions:
         return list(self.by_case.get(state["case_id"], []))
 
 
+def role_passwords() -> dict[str, str]:
+    """The roles' passwords from A4_TEST_ROLE_PASSWORD_DIR, or none: locally and in CI the roles use trust."""
+    directory = os.environ.get("A4_TEST_ROLE_PASSWORD_DIR", "")
+    found = {}
+    for role in ("migrator", "desk_rw", "gate_rw", "vendor_rw", "eval_ro"):
+        path = Path(directory) / f"db_{role}_password"
+        if directory and path.is_file():
+            found[role] = path.read_text(encoding="ascii").strip()
+    return found
+
+
 def unavailable(reason: str) -> None:
     if os.environ.get("A4_REQUIRE_DATABASE") == "1":
         raise AssertionError(f"{reason}; A4_REQUIRE_DATABASE is 1, so the database test may not be skipped")
@@ -172,12 +185,19 @@ class MemoryDatabaseTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         if not URL:
             unavailable("A4_TEST_DATABASE_URL is not set: the memory tests need PostgreSQL")
-        cls.database = apply.fresh(URL, FIXTURE_WORLD)
+        passwords = role_passwords()
+        cls.database = apply.fresh(URL, FIXTURE_WORLD, passwords)
         cls.addClassCleanup(apply.drop_database, URL, cls.database.name)
         host, _, port = URL.split("@", 1)[1].split("/", 1)[0].partition(":")
         cls.roles = {
             role: Database(
-                DatabaseSettings(role, Secret("trust-auth-placeholder"), host, int(port or 5432), cls.database.name)
+                DatabaseSettings(
+                    role,
+                    Secret(passwords.get(role, "trust-auth-placeholder")),
+                    host,
+                    int(port or 5432),
+                    cls.database.name,
+                )
             )
             for role in ("desk_rw", "gate_rw", "eval_ro")
         }
