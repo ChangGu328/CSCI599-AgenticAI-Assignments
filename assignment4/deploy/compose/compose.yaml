@@ -52,7 +52,9 @@
 # the vendor_tokens secret, a dotenv-format file of A4_VENDOR_TOKEN_<vendor code> lines that
 # deploy/local_secrets.py writes (the local .env form of ADR 0014). counterparty's vendor agents read
 # the same owner's model key file as desk, for their own model calls. A4_VENDOR_CONTACT of desk is
-# a2a unless a run of the A2A ablation sets it to disabled (test-only wiring, check T-A2A-14).
+# a2a unless a run of the A2A ablation sets it to disabled (test-only wiring, check T-A2A-14);
+# A4_PLANNER_DOUBLE of desk is empty unless an M7 Compose check sets it to vendor-dispute, the labelled
+# stand-in for the planner revision of M4 (test-plan rule 7).
 #
 # Build identity and failure injection. A4_IMAGE_DIGEST of desk, gate and counterparty comes from
 # A4_IMAGE_DIGEST_DESK, A4_IMAGE_DIGEST_GATE and A4_IMAGE_DIGEST_COUNTERPARTY and is empty (shown as
@@ -154,6 +156,7 @@ services:
       A4_VENDOR_BASE_URL: "http://counterparty:8080"
       A4_VENDOR_TOKEN_FILE: /run/secrets/vendor-tokens.env
       A4_VENDOR_CONTACT: "${A4_VENDOR_CONTACT:-a2a}"
+      A4_PLANNER_DOUBLE: "${A4_PLANNER_DOUBLE:-}"
     secrets:
       - source: db_desk_rw_password
         target: A4_DB_PASSWORD

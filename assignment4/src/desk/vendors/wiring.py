@@ -4,6 +4,8 @@
   Each token is registered with the trace redactor, so it never reaches a trace or a frame.
 - A4_VENDOR_CONTACT is `a2a` (the default) or `disabled`, the test-only wiring of the A2A ablation (check
   T-A2A-14); the health endpoint names the contact in use.
+- A4_PLANNER_DOUBLE set to vendor-dispute is test-only wiring for the Compose checks: the labelled stand-in
+  for the planner revision of M4 (desk.vendors.testing), named on the health endpoint.
 - With A4_IDENTITY_MODE google (Cloud Run), each request also carries desk's identity token for the
   counterparty service in X-Serverless-Authorization; under Docker Compose it carries none.
 
@@ -30,12 +32,15 @@ from .contact import A2AVendorContact, DisabledVendorContact
 from .peer import VendorDirectory
 from .reader import VendorReplyReader
 from .rounds import PostgresRoundStore
+from .testing import LABEL as DISPUTE_DOUBLE_LABEL
+from .testing import DisputeRevisionDouble
 
 if TYPE_CHECKING:
     from ..agent.assess import VendorRecordFacts
     from ..agent.services import AgentContext
 
 MODES = ("a2a", "disabled")
+PLANNER_DOUBLE = "vendor-dispute"
 
 
 @dataclass
@@ -44,6 +49,8 @@ class VendorLinkConfig:
     mode: str = "a2a"
     transport: Any = None
     problems: list[str] = field(default_factory=list)
+    # Test-only wiring: the labelled stand-in for the planner revision that opens a dispute (desk.vendors.testing).
+    planner_double: str | None = None
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> VendorLinkConfig:
@@ -63,11 +70,15 @@ class VendorLinkConfig:
                 return header.removeprefix("Bearer ") or None
 
         directory = VendorDirectory.from_env(env, identity_header=identity)
+        planner_double = env.get("A4_PLANNER_DOUBLE", "").strip() or None
+        if planner_double not in (None, PLANNER_DOUBLE):
+            problems.append(f"A4_PLANNER_DOUBLE must be empty or {PLANNER_DOUBLE}; it is ignored")
+            planner_double = None
         if mode == "a2a" and not directory.base_url:
             problems.append("A4_VENDOR_BASE_URL is absent: no vendor agent can be contacted")
         if mode == "a2a" and not directory.tokens:
             problems.append("no vendor token is configured (A4_VENDOR_TOKEN_<vendor code>)")
-        return cls(directory=directory, mode=mode, problems=problems)
+        return cls(directory=directory, mode=mode, problems=problems, planner_double=planner_double)
 
     def register_secrets(self, redactor: Redactor) -> None:
         for token in self.directory.tokens.values():
@@ -81,7 +92,12 @@ class VendorLinkConfig:
         return {
             "vendor_contact": self.label,
             "vendor_agents_listed": len(self.directory.tokens) if self.directory.base_url else 0,
+            "planner_double": DISPUTE_DOUBLE_LABEL if self.planner_double else None,
         }
+
+    def planner(self, planner: Any) -> Any:
+        """The planner of the agent wiring, wrapped by the labelled dispute double when the test wiring asks."""
+        return DisputeRevisionDouble(planner) if self.planner_double == PLANNER_DOUBLE else planner
 
 
 def vendor_facts_loader(database: Database | None) -> Callable[[Any], VendorRecordFacts]:

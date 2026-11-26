@@ -509,6 +509,8 @@ def case_services(ports: DeskPorts, trace: TraceWriter, redactor: Redactor | Non
                 else None
             ),
         )
+        if link is not None:
+            services.planner = link.planner(services.planner)
     return services
 
 
