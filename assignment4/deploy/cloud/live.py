@@ -120,7 +120,7 @@ from typing import Any
 
 from deploy import build_context
 
-from . import live_cases, live_edges, live_grants, live_iam, live_inventory, names
+from . import live_cases, live_edges, live_grants, live_iam, live_inventory, live_redeploy, names
 from .live_record import DEPLOY_RECORD, Live, LiveCheckError, write_result
 from .live_web import Transport, UrllibTransport, ask_password
 from .records import CredentialShapeError
@@ -194,6 +194,14 @@ def build_parser() -> argparse.ArgumentParser:
     a9.add_argument("--tick", choices=("wait", "call"), default="wait")
     a9.add_argument("--reference", type=Path, default=live_cases.DEFAULT_REFERENCE)
     a9.add_argument("--yes", action="store_true")
+    redeploy = sub.add_parser(
+        "redeploy", help="T-HITL-08: a pending approval across new revisions of desk and gate (owner; 3 to 9 cases)"
+    )
+    _common(redeploy)
+    redeploy.add_argument("--clerk-user", default="", help="asked for when absent or empty")
+    redeploy.add_argument("--controller-user", default="", help="asked for when absent or empty")
+    redeploy.add_argument("--trials", type=int, default=3)
+    redeploy.add_argument("--yes", action="store_true")
     return parser
 
 
@@ -294,6 +302,22 @@ def main(
             clerk=(username(args.clerk_user, "clerk"), password("clerk")),
             controller=(username(args.controller_user, "controller"), password("controller")),
             task_name=args.task,
+        )
+    elif args.command == "redeploy":
+        text = (
+            f"redeploy uploads up to {len(live_redeploy.DEFAULT_TASKS)} development invoices until {args.trials}"
+            f" wait at approval (about USD {live_cases.COST_PER_CASE_USD} each), and per trial deploys one new"
+            " revision of desk and one of gate (same image, marker A4_M6_REDEPLOY), then approves on gate's form."
+            " At its end it removes the marker with one more revision of each."
+        )
+        if not confirm(text, ask, args.yes):
+            return 1
+        record = live_redeploy.run_redeploy(
+            live,
+            web,
+            clerk=(username(args.clerk_user, "clerk"), password("clerk")),
+            controller=(username(args.controller_user, "controller"), password("controller")),
+            trials=args.trials,
         )
     else:
         tasks = (

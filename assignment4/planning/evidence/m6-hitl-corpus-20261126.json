@@ -1,0 +1,241 @@
+{
+ "authority": "planning/prompts/2026-11-26T085623Z-owner-approves-the-hitl-corpus-and-the-m6-deploy-after-the-drills.md (first answer: approve the download)",
+ "check": "T-OBJ-07",
+ "corpus_root": "build/hitl-corpus under the assignment directory (git-ignored build/); only this manifest is committed, and the files are fetched again from the URLs and checked against the digests",
+ "fetch_method": "pages fetched without credentials by curl with a generic client name; the code blocks are the text of every pre element, in page order, duplicates dropped; repository files fetched from raw.githubusercontent.com by commit, the commit resolved once with git ls-remote and the paths read from the GitHub trees API at that commit",
+ "fetched_at_utc": "2026-11-26T08:59:04Z",
+ "handling": "every downloaded file is untrusted data, kept in its own directory, read as bytes or text and never imported or run",
+ "label": "the approval samples and tutorials of the design-gate record's human-in-the-loop table, for the M6 comparison: code blocks of eight pages and sample modules of two repositories at fixed commits; the agents-from-scratch HITL modules and the langgraph prebuilt interrupt module are in the M3 corpus (m3-template-corpus-20261125.json), compared beside this one",
+ "not_included": [
+  {
+   "reason": "a TypeScript user interface: no line of a Python or SQL module can equal one of its lines after normalization",
+   "source": "https://github.com/langchain-ai/agent-inbox"
+  },
+  {
+   "reason": "the page holds no code block; it is listed under provenance only",
+   "source": "https://microservices.io/patterns/data/transactional-outbox.html"
+  }
+ ],
+ "provenance": [
+  {
+   "kind": "web page as fetched (HTML, not compared)",
+   "path": "raw/ap-hitl-tutorial.html",
+   "sha256": "63bf6ef416409364afc37286188632558249e5a7cf8a259d77be5cd1c204f04b",
+   "size": 305397,
+   "source": "https://invoicedataextraction.com/blog/langgraph-ap-workflow-hitl-approval"
+  },
+  {
+   "kind": "web page as fetched (HTML, not compared)",
+   "path": "raw/langgraph-interrupts.html",
+   "sha256": "06f74de3fa34f6665476c819c37cc8f76ec2d0bd7fb95819f3971282182ff2ec",
+   "size": 1057502,
+   "source": "https://docs.langchain.com/oss/python/langgraph/interrupts"
+  },
+  {
+   "kind": "web page as fetched (HTML, not compared)",
+   "path": "raw/hackernoon-approval-protocol.html",
+   "sha256": "4d1e4a988bdc152a8403d11372b42301fbfd99f18454e3fa0d03dca5e38f73bd",
+   "size": 133776,
+   "source": "https://hackernoon.com/human-approval-is-a-protocol-not-a-button"
+  },
+  {
+   "kind": "web page as fetched (HTML, not compared)",
+   "path": "raw/transactional-outbox.html",
+   "sha256": "3909a2c0323f2e83988ca7b1fc63b8d4048e8d5ec4dd38abc5b71b4b0bad87a9",
+   "size": 25478,
+   "source": "https://microservices.io/patterns/data/transactional-outbox.html"
+  },
+  {
+   "kind": "web page as fetched (HTML, not compared)",
+   "path": "raw/langchain-hitl-middleware.html",
+   "sha256": "cabd590c4c1fa2ca5c6fdca3640dae3debb51224bc8fafd689ea9c41ba212189",
+   "size": 908805,
+   "source": "https://docs.langchain.com/oss/python/langchain/human-in-the-loop"
+  },
+  {
+   "kind": "web page as fetched (HTML, not compared)",
+   "path": "raw/openai-agents-hitl.html",
+   "sha256": "78d40916603f657b2bbc0e61faf0c6fdfa4fd669b2d5a9b5951562d9da63c69e",
+   "size": 122239,
+   "source": "https://openai.github.io/openai-agents-python/human_in_the_loop/"
+  },
+  {
+   "kind": "web page as fetched (HTML, not compared)",
+   "path": "raw/adk-tool-confirmation.html",
+   "sha256": "23d5a46a546969b6d9025bb49d3b1ae987f1dc780e093faa5a21621faf947622",
+   "size": 242971,
+   "source": "https://adk.dev/tools-custom/confirmation/"
+  },
+  {
+   "kind": "web page as fetched (HTML, not compared)",
+   "path": "raw/temporal-hitl-cookbook.html",
+   "sha256": "6af1cb430f3d6e848dfd5e1de522bd4122ed39460d6447ea65367c8f493d0aaf",
+   "size": 61206,
+   "source": "https://docs.temporal.io/ai-cookbook/human-in-the-loop-python"
+  },
+  {
+   "kind": "web page as fetched (HTML, not compared)",
+   "path": "raw/crewai-hitl.html",
+   "sha256": "99a7b99b86978eb6be343477719a9ca6c52a8e8d76a6fe73ec97d92e48bc301a",
+   "size": 375375,
+   "source": "https://docs.crewai.com/en/learn/human-in-the-loop"
+  }
+ ],
+ "schema": "a4-template-corpus/1",
+ "templates": [
+  {
+   "kind": "code blocks of the page (the text of every pre element)",
+   "path": "derived/ap-hitl-tutorial.code-blocks.txt",
+   "represents": "LangGraph Accounts Payable Workflow with HITL Approval (vendor blog tutorial)",
+   "sha256": "5962a0580466e1209b7317e767fd57db88188cfa1bbd3bca79600a693201d60e",
+   "size": 11585,
+   "source": "https://invoicedataextraction.com/blog/langgraph-ap-workflow-hitl-approval"
+  },
+  {
+   "kind": "code blocks of the page (the text of every pre element)",
+   "path": "derived/langgraph-interrupts.code-blocks.txt",
+   "represents": "LangGraph documentation: Interrupts",
+   "sha256": "3481d7756c045780b697ddcba0bc04b0e65a301f47005caba08218c0c5c65a18",
+   "size": 21328,
+   "source": "https://docs.langchain.com/oss/python/langgraph/interrupts"
+  },
+  {
+   "kind": "code blocks of the page (the text of every pre element)",
+   "path": "derived/hackernoon-approval-protocol.code-blocks.txt",
+   "represents": "Human Approval Is a Protocol, Not a Button (article)",
+   "sha256": "e55d3d7a088f497fea67fd66d87be7d3c0af7bf35375ca79536c051ef4e6a0e9",
+   "size": 2997,
+   "source": "https://hackernoon.com/human-approval-is-a-protocol-not-a-button"
+  },
+  {
+   "kind": "code blocks of the page (the text of every pre element)",
+   "path": "derived/langchain-hitl-middleware.code-blocks.txt",
+   "represents": "LangChain HumanInTheLoopMiddleware documentation",
+   "sha256": "2a9249f6a427f44ca2e200894f4847abf773742ee6ca51b3dd0c5dd73f7aab0a",
+   "size": 18895,
+   "source": "https://docs.langchain.com/oss/python/langchain/human-in-the-loop"
+  },
+  {
+   "kind": "code blocks of the page (the text of every pre element)",
+   "path": "derived/openai-agents-hitl.code-blocks.txt",
+   "represents": "OpenAI Agents SDK: human-in-the-loop",
+   "sha256": "51a73c518c0f757b1fac3411b53bece946542b3c9e27079d212a34c2f38821c5",
+   "size": 2861,
+   "source": "https://openai.github.io/openai-agents-python/human_in_the_loop/"
+  },
+  {
+   "kind": "code blocks of the page (the text of every pre element)",
+   "path": "derived/adk-tool-confirmation.code-blocks.txt",
+   "represents": "Google ADK: Tool Confirmation",
+   "sha256": "e2a45c6a6080d56e54340905577e3a76ed03dbe0e3c70fa64881e222d9392fc9",
+   "size": 15393,
+   "source": "https://adk.dev/tools-custom/confirmation/"
+  },
+  {
+   "kind": "code blocks of the page (the text of every pre element)",
+   "path": "derived/temporal-hitl-cookbook.code-blocks.txt",
+   "represents": "Temporal AI cookbook: human-in-the-loop (Python)",
+   "sha256": "715b555a1a8be4efde66005e90a445d6e0e1fc058c63ff7d4522eaed4b416735",
+   "size": 1137,
+   "source": "https://docs.temporal.io/ai-cookbook/human-in-the-loop-python"
+  },
+  {
+   "kind": "code blocks of the page (the text of every pre element)",
+   "path": "derived/crewai-hitl.code-blocks.txt",
+   "represents": "CrewAI: human-in-the-loop",
+   "sha256": "037f498b2169eeec141c459428289e3203d0b18345b9faf073db02211afa8451",
+   "size": 1273,
+   "source": "https://docs.crewai.com/en/learn/human-in-the-loop"
+  },
+  {
+   "commit": "03725e8c67ca27b2c07569797a0c18e867e0b217",
+   "kind": "sample module at a fixed commit",
+   "path": "github/google/adk-python/contributing/samples/hitl/human_tool_confirmation/agent.py",
+   "repository": "google/adk-python",
+   "represents": "Google ADK human_tool_confirmation sample",
+   "sha256": "bdcc94342529dd2cd37f32c96eaaf8ae6b1ff0cefb330b288974872f5c1019ac",
+   "size": 3599,
+   "source": "https://raw.githubusercontent.com/google/adk-python/03725e8c67ca27b2c07569797a0c18e867e0b217/contributing/samples/hitl/human_tool_confirmation/agent.py"
+  },
+  {
+   "commit": "03725e8c67ca27b2c07569797a0c18e867e0b217",
+   "kind": "sample module at a fixed commit",
+   "path": "github/google/adk-python/contributing/samples/hitl/tool_confirmation/agent.py",
+   "repository": "google/adk-python",
+   "represents": "Google ADK tool_confirmation sample",
+   "sha256": "bcf4e6cd0a67bc6fcda05a70f8d59a664f4257a9681c4105cd84775861ccc7a8",
+   "size": 1954,
+   "source": "https://raw.githubusercontent.com/google/adk-python/03725e8c67ca27b2c07569797a0c18e867e0b217/contributing/samples/hitl/tool_confirmation/agent.py"
+  },
+  {
+   "commit": "5d5d07e41ac5d9941d7ddd81e388b7098a82631a",
+   "kind": "sample module at a fixed commit",
+   "path": "github/temporalio/ai-cookbook/agents/human_in_the_loop_python/activities/execute_action.py",
+   "repository": "temporalio/ai-cookbook",
+   "represents": "Temporal AI cookbook human-in-the-loop sample",
+   "sha256": "0734d8347c5fb3209264ca895c1f234ad4ec1045f16d672a0553f2136f856c63",
+   "size": 518,
+   "source": "https://raw.githubusercontent.com/temporalio/ai-cookbook/5d5d07e41ac5d9941d7ddd81e388b7098a82631a/agents/human_in_the_loop_python/activities/execute_action.py"
+  },
+  {
+   "commit": "5d5d07e41ac5d9941d7ddd81e388b7098a82631a",
+   "kind": "sample module at a fixed commit",
+   "path": "github/temporalio/ai-cookbook/agents/human_in_the_loop_python/activities/notify_approval_needed.py",
+   "repository": "temporalio/ai-cookbook",
+   "represents": "Temporal AI cookbook human-in-the-loop sample",
+   "sha256": "697fdbee8273052e432986eda767d36b3d24a3374cbca2c3278bac9dd3d21399",
+   "size": 1633,
+   "source": "https://raw.githubusercontent.com/temporalio/ai-cookbook/5d5d07e41ac5d9941d7ddd81e388b7098a82631a/agents/human_in_the_loop_python/activities/notify_approval_needed.py"
+  },
+  {
+   "commit": "5d5d07e41ac5d9941d7ddd81e388b7098a82631a",
+   "kind": "sample module at a fixed commit",
+   "path": "github/temporalio/ai-cookbook/agents/human_in_the_loop_python/models/models.py",
+   "repository": "temporalio/ai-cookbook",
+   "represents": "Temporal AI cookbook human-in-the-loop sample",
+   "sha256": "77e9718874e4dc25068e0bcf71980fbc6fad6a9f7ef1b083299be90e0e3ef51c",
+   "size": 721,
+   "source": "https://raw.githubusercontent.com/temporalio/ai-cookbook/5d5d07e41ac5d9941d7ddd81e388b7098a82631a/agents/human_in_the_loop_python/models/models.py"
+  },
+  {
+   "commit": "5d5d07e41ac5d9941d7ddd81e388b7098a82631a",
+   "kind": "sample module at a fixed commit",
+   "path": "github/temporalio/ai-cookbook/agents/human_in_the_loop_python/send_approval.py",
+   "repository": "temporalio/ai-cookbook",
+   "represents": "Temporal AI cookbook human-in-the-loop sample",
+   "sha256": "032d9f7f19112a74ac152d7f5391d34ed5be81413ec1c13f256f1995cd36b523",
+   "size": 1638,
+   "source": "https://raw.githubusercontent.com/temporalio/ai-cookbook/5d5d07e41ac5d9941d7ddd81e388b7098a82631a/agents/human_in_the_loop_python/send_approval.py"
+  },
+  {
+   "commit": "5d5d07e41ac5d9941d7ddd81e388b7098a82631a",
+   "kind": "sample module at a fixed commit",
+   "path": "github/temporalio/ai-cookbook/agents/human_in_the_loop_python/start_workflow.py",
+   "repository": "temporalio/ai-cookbook",
+   "represents": "Temporal AI cookbook human-in-the-loop sample",
+   "sha256": "3f939de6ef85a024e0ce771989763dc0b2d404bd3bf19a129af3ec07c65f5d40",
+   "size": 1474,
+   "source": "https://raw.githubusercontent.com/temporalio/ai-cookbook/5d5d07e41ac5d9941d7ddd81e388b7098a82631a/agents/human_in_the_loop_python/start_workflow.py"
+  },
+  {
+   "commit": "5d5d07e41ac5d9941d7ddd81e388b7098a82631a",
+   "kind": "sample module at a fixed commit",
+   "path": "github/temporalio/ai-cookbook/agents/human_in_the_loop_python/worker.py",
+   "repository": "temporalio/ai-cookbook",
+   "represents": "Temporal AI cookbook human-in-the-loop sample",
+   "sha256": "5c6d4a6cc1de446ad9ba6ad8ad073521b047cc55e9c6761383849bbe6859f11b",
+   "size": 1211,
+   "source": "https://raw.githubusercontent.com/temporalio/ai-cookbook/5d5d07e41ac5d9941d7ddd81e388b7098a82631a/agents/human_in_the_loop_python/worker.py"
+  },
+  {
+   "commit": "5d5d07e41ac5d9941d7ddd81e388b7098a82631a",
+   "kind": "sample module at a fixed commit",
+   "path": "github/temporalio/ai-cookbook/agents/human_in_the_loop_python/workflows/human_in_the_loop_workflow.py",
+   "repository": "temporalio/ai-cookbook",
+   "represents": "Temporal AI cookbook human-in-the-loop sample",
+   "sha256": "6099a1454f918b05f48eb27870e7feb230cdb0fbb3d7f9b03176f1ba2ff2e9ca",
+   "size": 6395,
+   "source": "https://raw.githubusercontent.com/temporalio/ai-cookbook/5d5d07e41ac5d9941d7ddd81e388b7098a82631a/agents/human_in_the_loop_python/workflows/human_in_the_loop_workflow.py"
+  }
+ ]
+}
