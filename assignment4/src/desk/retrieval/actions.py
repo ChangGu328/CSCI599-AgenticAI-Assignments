@@ -148,9 +148,14 @@ def parse_choice(answer: Any) -> Choice:
     return Choice(kind=kind[:64], arguments=arguments, citations=tuple(proposals), refused_citations=refused)
 
 
+def _nullable(schema: dict[str, Any]) -> dict[str, Any]:
+    """A field that may also be null, as anyOf: the form both providers' structured output accepts."""
+    return {"anyOf": [schema, {"type": "null"}]}
+
+
 def output_schema() -> dict[str, Any]:
     """The JSON Schema of a chooser's answer: proposals first, then one action. No boolean and no grade."""
-    nullable_string = {"type": ["string", "null"]}
+    text = {"type": "string"}
     return {
         "type": "object",
         "additionalProperties": False,
@@ -162,11 +167,7 @@ def output_schema() -> dict[str, Any]:
                     "type": "object",
                     "additionalProperties": False,
                     "required": ["need", "section", "span"],
-                    "properties": {
-                        "need": {"type": "string"},
-                        "section": {"type": "string"},
-                        "span": {"type": "string"},
-                    },
+                    "properties": {"need": text, "section": text, "span": text},
                 },
             },
             "action": {
@@ -175,13 +176,10 @@ def output_schema() -> dict[str, Any]:
                 "required": ["kind", "need", "scope", "document_kind", "target"],
                 "properties": {
                     "kind": {"type": "string", "enum": list(ACTION_KINDS)},
-                    "need": nullable_string,
-                    "scope": {"type": ["string", "null"], "enum": [*(scope.value for scope in SearchScope), None]},
-                    "document_kind": {
-                        "type": ["string", "null"],
-                        "enum": [*(kind.value for kind in DocumentKind), None],
-                    },
-                    "target": nullable_string,
+                    "need": _nullable(text),
+                    "scope": _nullable({"type": "string", "enum": [scope.value for scope in SearchScope]}),
+                    "document_kind": _nullable({"type": "string", "enum": [kind.value for kind in DocumentKind]}),
+                    "target": _nullable(text),
                 },
             },
         },

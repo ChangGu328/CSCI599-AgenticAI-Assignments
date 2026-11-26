@@ -330,8 +330,28 @@ class CoverageTests(unittest.TestCase):
                     walk(value, f"{path}.{key}")
                 if "items" in node:
                     walk(node["items"], f"{path}[]")
+                for index, option in enumerate(node.get("anyOf", [])):
+                    walk(option, f"{path}|{index}")
 
         walk(output_schema(), "answer")
+
+    def test_both_providers_accept_the_output_schema(self) -> None:
+        """Targets: desk.retrieval.actions:output_schema
+
+        The Claude route sends the schema through the SDK's strict transform, which refuses a type list such as
+        ["string", "null"]; the Gemini route builds its request config from it. A schema either refuses never
+        reaches a model, so the chooser would park every case.
+        """
+        from google.genai import types
+
+        from desk.model_factory import claude_strict_schema
+
+        strict = claude_strict_schema(output_schema())
+        self.assertEqual(strict["required"], ["citations", "action"])
+        config = types.GenerateContentConfig.model_validate(
+            {"response_mime_type": "application/json", "response_json_schema": output_schema()}
+        )
+        self.assertIsNotNone(config.response_json_schema)
 
 
 class SubgraphShapeTests(unittest.TestCase):
