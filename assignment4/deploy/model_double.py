@@ -12,9 +12,10 @@ user text, rounded up, for input, and of the reply text for output. The reply id
 
 The reply depends on the kind of request, told from the first words of the system prompt:
 
-- planner (desk.agent.planner): a plan from the fixed step vocabulary, built from the closed values of the
-  planner input (the vendor's ledger id, the cited purchase order and the invoice id); the step kinds can be
-  scripted;
+- planner (desk.planning.planner): a plan of the step kinds that the request's own output schema offers (the
+  per-case step-kind union), each argument the first value its schema allows; the step kinds can be scripted;
+- reviser (desk.planning.planner): the first offered alternative id among the scripted preferences
+  ("reviser_preferences"), else the first one that is not escalate;
 - intake_reader (desk.reading.ModelReader): the closed facts the runner scripted, else the smallest object
   of the request's output schema;
 - clause_reader (desk.agent.clause_reader): the scripted answer, else the smallest object of the schema
@@ -27,9 +28,9 @@ Control endpoints, for the runner only: GET /health; GET /exchanges, every excha
 request body as received and the response body as sent (headers, the API key among them, are never read or
 kept); POST /reset clears the exchanges and the script; POST /script sets {"replies": {kind: object},
 "keyed_replies": [{"kind": kind, "contains": [text, ...], "reply": object}, ...], "planner_steps": [step kind,
-...], "delays": {kind: seconds}}. A keyed reply answers a request of its kind whose user text holds every one
-of its texts (the first that matches wins, before "replies"), so one script can answer each invoice of a
-harness run with that invoice's own facts.
+...], "reviser_preferences": [alternative id, ...], "delays": {kind: seconds}}. A keyed reply answers a request
+of its kind whose user text holds every one of its texts (the first that matches wins, before "replies"), so
+one script can answer each invoice of a harness run with that invoice's own facts.
 
 Usage: python model_double.py [PORT]. deploy/m3_checks.py runs this file's text with `python -c` in a
 container of this project's tick image, on the Compose network under the alias model-double. Standard
@@ -53,13 +54,22 @@ LABEL = "TEST DOUBLE of the model provider (deploy/model_double.py); not a provi
 REPLY_ID_PREFIX = "msg_testdouble_"
 MAX_DELAY_SECONDS = 120.0
 MAX_BODY_BYTES = 8_000_000
-# The first words of each known system prompt (desk.agent.planner, desk.reading, desk.agent.clause_reader).
+# The first words of each known system prompt (desk.planning.planner, desk.reading, desk.agent.clause_reader).
 KINDS: tuple[tuple[str, str], ...] = (
     ("You plan how an accounts-payable desk", "planner"),
+    ("You revise the investigation plan", "reviser"),
     ("You read one supplier invoice", "intake_reader"),
     ("You extract contract terms", "clause_reader"),
 )
-STEP_KINDS = ("load_purchase_order", "find_purchase_order", "load_receipts", "fetch_terms", "compute_payable")
+STEP_KINDS = (
+    "load_purchase_order",
+    "find_purchase_order",
+    "load_receipts",
+    "fetch_terms",
+    "compute_payable",
+    "open_vendor_dispute",
+)
+DEFAULT_ORDER = ("load_purchase_order", "find_purchase_order", "load_receipts", "fetch_terms", "compute_payable")
 SECTION_MARK = "$section"
 UNRESOLVED = "unresolved section"
 _EVIDENCE = re.compile(
@@ -170,36 +180,57 @@ def smallest(schema: Mapping[str, Any], root: Mapping[str, Any] | None = None, d
     return None
 
 
-def planner_plan(planner_input: str, steps: Sequence[str] | None = None) -> dict[str, Any]:
-    """A plan from the step vocabulary, its arguments copied from the planner input's closed values."""
+def schema_branches(schema: Mapping[str, Any] | None) -> dict[str, dict[str, Any]]:
+    """The step kinds a planner schema offers, each with its argument schemas (the per-case step-kind union)."""
     try:
-        values = json.loads(planner_input)
-    except ValueError:
-        values = {}
-    if not isinstance(values, Mapping):
-        values = {}
-    vendor = values.get("vendor") if isinstance(values.get("vendor"), Mapping) else {}
-    cited = values.get("cited_purchase_order") if isinstance(values.get("cited_purchase_order"), Mapping) else None
-    matches = values.get("cited_purchase_order_matches") is True
-    vendor_id = vendor.get("ledger_id") if isinstance(vendor, Mapping) else None
-    po_number = cited.get("code") if cited is not None and matches else None
-    if steps is None:
-        steps = (
-            ("load_purchase_order", "load_receipts", "fetch_terms", "compute_payable")
-            if po_number is not None
-            else ("find_purchase_order", "load_receipts", "fetch_terms", "compute_payable")
-        )
+        branches = schema["properties"]["steps"]["items"]["anyOf"] if schema is not None else []
+    except (KeyError, TypeError):
+        return {}
+    offered: dict[str, dict[str, Any]] = {}
+    for branch in branches if isinstance(branches, list) else []:
+        properties = branch.get("properties") if isinstance(branch, Mapping) else None
+        kinds = properties.get("kind", {}).get("enum") if isinstance(properties, Mapping) else None
+        if isinstance(properties, Mapping) and isinstance(kinds, list) and kinds:
+            offered[str(kinds[0])] = {key: value for key, value in properties.items() if key != "kind"}
+    return offered
+
+
+def planner_plan(schema: Mapping[str, Any] | None, steps: Sequence[str] | None = None) -> dict[str, Any]:
+    """A plan of the offered step kinds (scripted, else the default order), each argument the first value its
+    schema allows; a fetch-terms step reads every need the schema offers."""
+    offered = schema_branches(schema)
+    wanted = list(steps) if steps is not None else [kind for kind in DEFAULT_ORDER if kind in offered]
     plan = []
-    for kind in steps:
-        step: dict[str, Any] = {"kind": kind, "po_number": None, "vendor_id": None, "invoice_id": None}
-        if kind in ("load_purchase_order", "load_receipts"):
-            step["po_number"] = po_number
-        if kind in ("find_purchase_order", "fetch_terms"):
-            step["vendor_id"] = vendor_id
-        if kind == "compute_payable":
-            step["invoice_id"] = values.get("invoice_id")
+    for kind in wanted:
+        arguments = offered.get(kind)
+        if arguments is None:
+            continue
+        step: dict[str, Any] = {"kind": kind}
+        for name, argument in arguments.items():
+            if not isinstance(argument, Mapping):
+                continue
+            if argument.get("type") == "array":
+                items = argument.get("items")
+                step[name] = list(items.get("enum", [])) if isinstance(items, Mapping) else []
+            else:
+                enum = argument.get("enum")
+                step[name] = enum[0] if isinstance(enum, list) and enum else None
         plan.append(step)
     return {"steps": plan}
+
+
+def reviser_choice(schema: Mapping[str, Any] | None, preferences: Sequence[str] | None = None) -> dict[str, Any]:
+    """The first offered alternative id among the scripted preferences, else the first one that is not
+    escalate, else escalate."""
+    try:
+        offered = list(schema["properties"]["choice"]["enum"]) if schema is not None else []
+    except (KeyError, TypeError):
+        offered = []
+    for preferred in preferences or ():
+        if preferred in offered:
+            return {"choice": preferred}
+    others = [ident for ident in offered if ident != "escalate"]
+    return {"choice": (others or offered or ["escalate"])[0]}
 
 
 def keyed_reply(entries: Any, kind: str, user: str) -> Any:
@@ -253,7 +284,12 @@ class DoubleState:
         elif kind == "planner":
             steps = script.get("planner_steps")
             chosen = [str(step) for step in steps if step in STEP_KINDS] if isinstance(steps, list) else None
-            value = planner_plan(user, chosen)
+            value = planner_plan(schema, chosen)
+        elif kind == "reviser":
+            preferences = script.get("reviser_preferences")
+            value = reviser_choice(
+                schema, [str(item) for item in preferences] if isinstance(preferences, list) else None
+            )
         elif schema is not None:
             value = smallest(schema)
         else:
