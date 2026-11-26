@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Any
 from servicekit.pg import Database
 
 from ..state import CaseState, DisputeTopic, ParkReason
+from .facts import PackFactor, ShipmentOrderFact, facts_from_data
 
 if TYPE_CHECKING:
     from ..agent.assess import VendorRecordFacts
@@ -132,3 +133,24 @@ def case_vendor_facts(database: Database | None, case_id: uuid.UUID | None) -> V
             (case_id,),
         ).fetchall()
     return vendor_record_facts([{"topic": row["topic"], "facts": row["facts"]} for row in rows])
+
+
+def accepted_reply_facts(database: Database | None, case_id: uuid.UUID | None) -> list[PackFactor | ShipmentOrderFact]:
+    """The accepted vendor facts of a case as closed records: each pack factor a vendor's shipment line stated
+    and each order a vendor's shipment record named (the shape M4's planning facts read)."""
+    if database is None or case_id is None:
+        return []
+    with database.connect() as conn:
+        rows = conn.execute(
+            "SELECT topic, facts FROM cases.vendor_evidence WHERE case_id = %s AND accepted ORDER BY created_at",
+            (case_id,),
+        ).fetchall()
+    found: list[PackFactor | ShipmentOrderFact] = []
+    for row in rows:
+        facts = facts_from_data({"countersign": "evidence/1", **dict(row["facts"])})
+        found.extend(factor for factor in facts.conversions if factor.units_per_pack is not None)
+        found.extend(
+            ShipmentOrderFact(delivery_note_number=record.delivery_note_number, buyer_po_number=record.buyer_po_number)
+            for record in facts.shipments
+        )
+    return found

@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import asyncio
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, Protocol
 
@@ -134,6 +134,9 @@ class A2AVendorContact:
     transport: Any = None
     label: str = CONTACT_LABEL
     _cards_seen: set[tuple[str, bytes]] = field(default_factory=set, repr=False)
+    # Called with the case, the round and the facts after desk accepted a round's facts; the long-term memory
+    # of M8 records the vendor's statements here on the merged build (none before it).
+    on_accepted: Callable[[CaseState, Round, VendorFacts], None] | None = None
 
     def bound(self, lease: Lease) -> A2AVendorContact:
         return replace(self, rounds=self.rounds.bound(lease))
@@ -338,6 +341,8 @@ class A2AVendorContact:
         )
         if accepted:
             self.ledger.evidence_changed(state)
+            if self.on_accepted is not None:
+                self.on_accepted(state, round_, facts)
         remaining = [(str(line.item_number), str(line.uom)) for line in facts.unanswered]
         return accepted, remaining
 

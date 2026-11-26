@@ -71,6 +71,7 @@ from desk.state import (  # noqa: E402
     Postcondition,
     Predicate,
 )
+from desk.vendors import reply_facts  # noqa: E402
 from desk.vendors.capture import FrameRecorder  # noqa: E402
 from desk.vendors.contact import A2AVendorContact  # noqa: E402
 from desk.vendors.facts import ReadFactor, ReplyStance, VendorReplyReading  # noqa: E402
@@ -415,6 +416,10 @@ class RoundTripTests(LinkTestCase):
                 "SELECT accepted FROM cases.vendor_evidence WHERE case_id = %s", (state["case_id"],)
             ).fetchone()
         self.assertEqual(accepted, (True,))
+        facts = reply_facts(self.desk_database(), state["case_id"])
+        self.assertEqual(
+            [(type(f).__name__, str(getattr(f, "buyer_po_number", ""))) for f in facts], [("ShipmentOrderFact", order)]
+        )
 
     def test_the_card_declares_protocol_1_0_on_every_interface_and_a_request_without_the_header_is_refused(
         self,

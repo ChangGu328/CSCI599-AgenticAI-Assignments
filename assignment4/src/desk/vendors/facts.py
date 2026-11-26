@@ -42,6 +42,13 @@ class PackFactor(Closed):
     delivery_note_number: LedgerCode | None = None
 
 
+class ShipmentOrderFact(Closed):
+    """The purchase order that a vendor's shipment record of a delivery names (class C09-c)."""
+
+    delivery_note_number: LedgerCode
+    buyer_po_number: LedgerCode
+
+
 class RequestedLine(Closed):
     item_number: LedgerCode
     uom: LedgerCode

@@ -5,3 +5,17 @@ that is desk.vendors.contact.A2AVendorContact, which runs a dispute step as A2A 
 agent in counterparty (ADR 0091); the skeleton and baseline wirings keep the M3 stub of desk.ports, and the
 ablation's test-only wiring is desk.vendors.contact.DisabledVendorContact.
 """
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from .facts import PackFactor, ShipmentOrderFact
+
+
+def reply_facts(database: Any, case_id: Any) -> list[PackFactor | ShipmentOrderFact]:
+    """The vendor facts a case accepted over A2A, as closed records (desk.vendors.agent_ledger)."""
+    from .agent_ledger import accepted_reply_facts
+
+    return accepted_reply_facts(database, case_id)
