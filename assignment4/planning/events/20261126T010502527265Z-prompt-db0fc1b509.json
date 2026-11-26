@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-26T010439Z-owner-approves-the-m3-push-pr-and-merge.md",
+      "sha256": "817af669b574e00e66a6ed38ee8a632abbcbd21bacbc2d878bf7a787320b267e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "a08987f29d8f79c47f584f5461f51c8b551c60bf"
+  },
+  "id": "20261126T010502527265Z-prompt-db0fc1b509",
+  "kind": "prompt",
+  "previous": [
+    "20261125T215515877491Z-milestone-809ebc8177"
+  ],
+  "recorded_at_utc": "2026-11-26T01:05:02.527265Z",
+  "schema": "a4-ledger/1",
+  "seal": "5afc75b01577090f98809d0c51b3fb94b58eebecf394cd2b9c4abf42f655b413",
+  "summary": "Owner approves pushing a4/m3-walking-skeleton, opening the M3 pull request and merging it after the workflow passes on its exact head"
+}
