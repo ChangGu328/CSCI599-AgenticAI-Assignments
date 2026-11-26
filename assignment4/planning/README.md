@@ -85,6 +85,7 @@ record's status cell names the later record and the part it changes.
 | [0057](decisions/0057-the-thin-agent-the-a5-case-set-and-m3-check-readings.md) | The thin agent, the A-5 case set and readings of four M3 checks | accepted; item 2 the owner's decision, item 7 on the owner's approval, the rest agent decisions |
 | [0058](decisions/0058-the-a9-kill-criterion-on-cloud-run.md) | The A-9 kill criterion on Cloud Run | accepted; the owner's decision |
 | [0091](decisions/0091-design-of-the-m7-a2a-link-personas-and-frame-capture.md) | Design of the M7 A2A link, the vendor personas and the frame capture | accepted; agent decisions, item 12 waits for the owner |
+| [0092](decisions/0092-m7-implementation-choices-and-corrections-to-adr-0091.md) | M7 implementation choices and corrections to ADR 0091 | accepted; agent decisions, item 9 waits for the owner |
 
 ## Routine commands
 
