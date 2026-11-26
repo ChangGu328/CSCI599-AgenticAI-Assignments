@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0102-planstep-gains-memory-refs.md",
+      "sha256": "3542fa2ef2eb8cd6eaf4764922038991354f794ead7d51e0759515c425ccc4ad"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-memory",
+    "dirty": true,
+    "revision": "217acb8a1019cf4cf7da2f3e1150a372f9b6befa"
+  },
+  "id": "20261126T091255441814Z-decision-61c1cca64c",
+  "kind": "decision",
+  "previous": [
+    "20261126T091254652707Z-prompt-9b9784306b"
+  ],
+  "recorded_at_utc": "2026-11-26T09:12:55.441814Z",
+  "schema": "a4-ledger/1",
+  "seal": "39685a5a959804b30a2b11a3f7190bb4cb147b2052b8316ecd160260845bf38b",
+  "summary": "ADR 0102: PlanStep gains memory_refs; branches merging later regenerate the fixed schema files"
+}

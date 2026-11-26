@@ -85,6 +85,7 @@ record's status cell names the later record and the part it changes.
 | [0057](decisions/0057-the-thin-agent-the-a5-case-set-and-m3-check-readings.md) | The thin agent, the A-5 case set and readings of four M3 checks | accepted; item 2 the owner's decision, item 7 on the owner's approval, the rest agent decisions |
 | [0058](decisions/0058-the-a9-kill-criterion-on-cloud-run.md) | The A-9 kill criterion on Cloud Run | accepted; the owner's decision |
 | [0101](decisions/0101-design-of-the-m8-memory-write-path-and-recall.md) | Design of the M8 memory write path and recall | accepted; agent decisions under the owner's instruction to advance M4 to M8; item 9 is a question to the owner |
+| [0102](decisions/0102-planstep-gains-memory-refs.md) | PlanStep gains the optional field memory_refs | accepted; the owner's decision (option A); item 4 an agent decision |
 
 ## Routine commands
 

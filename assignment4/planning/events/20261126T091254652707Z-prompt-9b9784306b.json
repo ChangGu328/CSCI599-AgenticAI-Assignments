@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-26T091117Z-owner-approves-planstep-memory-refs.md",
+      "sha256": "779528aad3bbcfd00c62f48cb1e72042af72c09dd3e3298f56c96816607cf897"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-memory",
+    "dirty": true,
+    "revision": "217acb8a1019cf4cf7da2f3e1150a372f9b6befa"
+  },
+  "id": "20261126T091254652707Z-prompt-9b9784306b",
+  "kind": "prompt",
+  "previous": [
+    "20261126T081645641898Z-decision-846f3eb7b2"
+  ],
+  "recorded_at_utc": "2026-11-26T09:12:54.652707Z",
+  "schema": "a4-ledger/1",
+  "seal": "10bbd3f1790a373fdcfa9a5826ee0f48d11d64f71cfc86034aec680e71ec08f6",
+  "summary": "Owner approves option A: PlanStep gains the optional field memory_refs"
+}
