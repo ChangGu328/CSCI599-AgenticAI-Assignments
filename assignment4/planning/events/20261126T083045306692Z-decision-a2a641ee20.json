@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0071-design-of-the-m5-iterative-retrieval.md",
+      "sha256": "e4df6156fbf5464bc6dd2c475c764e009f7bf189ce2a77a3e508b8afeaaac534"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "017b3e921d39e8f4d6bd32b908746be3c76e9e4d"
+  },
+  "id": "20261126T083045306692Z-decision-a2a641ee20",
+  "kind": "decision",
+  "previous": [
+    "20261126T073442243184Z-prompt-ec5eacdc39"
+  ],
+  "recorded_at_utc": "2026-11-26T08:30:45.306692Z",
+  "schema": "a4-ledger/1",
+  "seal": "99c7899b7b048d7b63854fada3610575005a4539afc47ed02425c13dbe8ea9cf",
+  "summary": "ADR 0071: design of the M5 iterative retrieval and readings of its checks"
+}
