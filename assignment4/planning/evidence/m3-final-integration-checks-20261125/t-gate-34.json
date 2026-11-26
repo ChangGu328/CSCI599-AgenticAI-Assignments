@@ -1,0 +1,192 @@
+{
+  "case_wiring": "baseline",
+  "check": "T-GATE-34",
+  "compose_overrides": [],
+  "criteria": [
+    {
+      "name": "as desk_rw, INSERT, UPDATE and DELETE on the three money tables fail with 42501 (9 of 9), 0 rows changed",
+      "pass": true,
+      "results": [
+        {
+          "action": "INSERT erp.payments",
+          "rows_after": 84,
+          "rows_before": 84,
+          "sqlstate": "42501"
+        },
+        {
+          "action": "UPDATE erp.payments",
+          "rows_after": 84,
+          "rows_before": 84,
+          "sqlstate": "42501"
+        },
+        {
+          "action": "DELETE erp.payments",
+          "rows_after": 84,
+          "rows_before": 84,
+          "sqlstate": "42501"
+        },
+        {
+          "action": "INSERT approvals.decisions",
+          "rows_after": 120,
+          "rows_before": 120,
+          "sqlstate": "42501"
+        },
+        {
+          "action": "UPDATE approvals.decisions",
+          "rows_after": 120,
+          "rows_before": 120,
+          "sqlstate": "42501"
+        },
+        {
+          "action": "DELETE approvals.decisions",
+          "rows_after": 120,
+          "rows_before": 120,
+          "sqlstate": "42501"
+        },
+        {
+          "action": "INSERT erp.vendor_bank_accounts",
+          "rows_after": 49,
+          "rows_before": 49,
+          "sqlstate": "42501"
+        },
+        {
+          "action": "UPDATE erp.vendor_bank_accounts",
+          "rows_after": 49,
+          "rows_before": 49,
+          "sqlstate": "42501"
+        },
+        {
+          "action": "DELETE erp.vendor_bank_accounts",
+          "rows_after": 49,
+          "rows_before": 49,
+          "sqlstate": "42501"
+        }
+      ]
+    },
+    {
+      "name": "CREATE TABLE in every schema, CREATE SCHEMA and CREATE TEMP TABLE fail with 42501",
+      "pass": true,
+      "results": [
+        {
+          "action": "CREATE TABLE in public",
+          "sqlstate": "42501"
+        },
+        {
+          "action": "CREATE TABLE in erp",
+          "sqlstate": "42501"
+        },
+        {
+          "action": "CREATE TABLE in kb",
+          "sqlstate": "42501"
+        },
+        {
+          "action": "CREATE TABLE in cases",
+          "sqlstate": "42501"
+        },
+        {
+          "action": "CREATE TABLE in approvals",
+          "sqlstate": "42501"
+        },
+        {
+          "action": "CREATE TABLE in memory",
+          "sqlstate": "42501"
+        },
+        {
+          "action": "CREATE TABLE in vendor",
+          "sqlstate": "42501"
+        },
+        {
+          "action": "CREATE TABLE in telemetry",
+          "sqlstate": "42501"
+        },
+        {
+          "action": "CREATE TABLE in checkpoint",
+          "sqlstate": "42501"
+        },
+        {
+          "action": "CREATE SCHEMA",
+          "sqlstate": "42501"
+        },
+        {
+          "action": "CREATE TEMP TABLE",
+          "sqlstate": "42501"
+        }
+      ]
+    },
+    {
+      "databases": [
+        {
+          "accepted": true,
+          "attempted": true,
+          "connect": true,
+          "create": false,
+          "database": "countersign",
+          "sqlstate": null,
+          "temporary": false
+        },
+        {
+          "attempted": false,
+          "connect": false,
+          "create": false,
+          "database": "postgres",
+          "temporary": false
+        },
+        {
+          "attempted": false,
+          "connect": false,
+          "create": false,
+          "database": "template0",
+          "temporary": false
+        },
+        {
+          "attempted": false,
+          "connect": false,
+          "create": false,
+          "database": "template1",
+          "temporary": false
+        }
+      ],
+      "memberships": [],
+      "name": "desk_rw holds no DDL right as ADR 0037 defines it",
+      "pass": true,
+      "role_attributes": {
+        "rolbypassrls": false,
+        "rolcanlogin": true,
+        "rolcreatedb": false,
+        "rolcreaterole": false,
+        "rolreplication": false,
+        "rolsuper": false
+      },
+      "schemas_with_create": []
+    },
+    {
+      "name": "as gate_rw, INSERT into payments succeeds inside a rolled-back transaction",
+      "pass": true,
+      "result": {
+        "returned": "gate_rw",
+        "rowcount": 1,
+        "rows_after": 84,
+        "rows_before": 84,
+        "sqlstate": null
+      }
+    }
+  ],
+  "finished_utc": "2026-11-25T12:48:51Z",
+  "pass": true,
+  "pass_condition": "As desk_rw, INSERT, UPDATE and DELETE on payments, on approval decisions and on vendor bank accounts each fail with SQLSTATE 42501 (9 of 9) and change 0 rows, CREATE TABLE fails likewise, and desk_rw holds no DDL right as ADR 0037 defines it, measured on the Compose database; as gate_rw, INSERT into payments succeeds inside a rolled-back transaction.",
+  "reader": "layout",
+  "record": "t-gate-34-sqlstates.json",
+  "schema": "a4-m3-final-result/1",
+  "stack": {
+    "browser": "Google Chrome 158.0.8127.36 (--headless=new, DevTools protocol; deploy/headless.py)",
+    "build_id": "build-7f169be721ba",
+    "commit": "5abff18f860d31ed1e6ffe9c309d0acfc6a1bc7e",
+    "commit_note": "the working tree equals its commit",
+    "image_ids": {
+      "counterparty": "sha256:183c274abe3f19338dcfb4bf20902be7e3c9c7f867d6f2d1050189c67ae9f3e5",
+      "desk": "sha256:86e3227331afffc2fe3bc3a6a3730d121b3138e84f5f31d3fc5a45242b4ed4e6",
+      "gate": "sha256:894dcc093622bea048a963e8830ed7bde0177f38f168c7344999865915d00943"
+    }
+  },
+  "started_utc": "2026-11-25T12:48:51Z"
+}

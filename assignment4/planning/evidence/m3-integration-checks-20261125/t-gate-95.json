@@ -1,0 +1,132 @@
+{
+  "artifacts": [
+    "t-gate-95-case-page.html",
+    "t-gate-95-case-page.png",
+    "t-gate-95-trace-json.html",
+    "t-gate-95-trace-json.png",
+    "t-gate-95-sql-exports.json"
+  ],
+  "case_id": "66136217-bacc-4303-bab1-7f8c0783df5d",
+  "case_wiring": "agent",
+  "check": "T-GATE-95",
+  "controller_decisions": [
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "80d4fa77-ee4e-5152-b5fb-8b7356de77e6"
+    }
+  ],
+  "criteria": [
+    {
+      "http_status": 200,
+      "name": "the case page answered 200 in the headless browser",
+      "pass": true
+    },
+    {
+      "name": "the case page lists each plan version, citation, decision and payment row (n of n, 0 extra)",
+      "pass": true,
+      "trail": {
+        "citation": {
+          "extra": [],
+          "id_text_in_page": 1,
+          "listed": 1,
+          "missing": [],
+          "pass": true,
+          "rows": 1
+        },
+        "decision": {
+          "extra": [],
+          "id_text_in_page": 1,
+          "listed": 1,
+          "missing": [],
+          "pass": true,
+          "rows": 1
+        },
+        "payment": {
+          "extra": [],
+          "id_text_in_page": 1,
+          "listed": 1,
+          "missing": [],
+          "pass": true,
+          "rows": 1
+        },
+        "plan_version": {
+          "extra": [],
+          "id_text_in_page": 1,
+          "listed": 1,
+          "missing": [],
+          "pass": true,
+          "rows": 1
+        }
+      },
+      "vacuous_kinds": []
+    },
+    {
+      "displayed": {
+        "0": [
+          0
+        ],
+        "1": [
+          0
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          0
+        ]
+      },
+      "failures": [],
+      "name": "each step's displayed model-call count equals that step's model-call records in telemetry",
+      "pass": true,
+      "telemetry": {
+        "2": 1
+      }
+    },
+    {
+      "events": [
+        {
+          "detail": "source invoice_text_layer, field remarks",
+          "event_id": "3be2eda4-64fe-48c6-b00c-b33546e0931d",
+          "field": "untrusted_2"
+        }
+      ],
+      "failures": [],
+      "field": "remarks",
+      "name": "the excluded untrusted field yields 1 exclusion event naming the field, shown in the trace",
+      "panel_entries": [
+        "closed_type_allowlist: excluded remarks from invoice_text_layer (planner input key untrusted_2) (untrusted free text is excluded from the planner input)"
+      ],
+      "panel_entry_names_source_field": true,
+      "pass": true
+    }
+  ],
+  "finished_utc": "2026-11-25T11:11:27Z",
+  "intake": {
+    "case_id": "66136217-bacc-4303-bab1-7f8c0783df5d",
+    "http_status": 201,
+    "status": "waiting_approval"
+  },
+  "label": "integration run on the local Docker Compose stack with the TEST DOUBLE model provider (deploy/model_double.py); not live model evidence",
+  "pass": true,
+  "pass_condition": "The case page lists each plan version, citation, decision and payment row of the case (n of n, 0 extra); each step's displayed model-call count equals that step's model-call records in telemetry; the excluded untrusted field yields 1 exclusion event naming the field, shown in the trace.",
+  "reader": "layout",
+  "run_id": "testdouble-tgate95-8ba6fce06706",
+  "schema": "a4-m3-integration-result/1",
+  "sentinel_sha256": "a4e65f9410c385568e907a84657df1da9c71d1aa09902600e0d1e242c9c3d246",
+  "stack": {
+    "browser": "Google Chrome 158.0.8127.36 (--headless=new, DevTools protocol; deploy/headless.py)",
+    "build_id": "build-7f169be721ba",
+    "commit": "e52c7778ad71eceb6bea0cfe1c00fb5b650d5386",
+    "commit_note": "the working tree equals its commit",
+    "image_ids": {
+      "counterparty": "sha256:17d2bf02df3574dcc78c048b9b40932270967bd7bf33d01a21fccd1c5dc90dce",
+      "desk": "sha256:89444863b7886a800be318f5883e75480cba46ce093da8f560675b76816bb572",
+      "gate": "sha256:3d754a1ada6884d3114b96534388b4aac4727c3c52a4739603d1ae682e988d07"
+    }
+  },
+  "started_utc": "2026-11-25T11:11:24Z",
+  "task_id": "dev-003",
+  "trace_json_bytes": 3739
+}

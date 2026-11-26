@@ -1,0 +1,4 @@
+run	started_utc	model_calls	input_tokens	output_tokens	cost_usd_list	cumulative_usd	note
+wpi-a5-agent-layout	2026-11-25T09:13:06Z	68	202896	40473	0.0405261	0.0405261	A-5 thin agent, layout reader, 34 cases; all primary route claude-haiku-5-5, outcome ok
+wpi-a5-baseline-layout	2026-11-25T09:20:06Z	0	0	0	0	0.0405261	A-5 baseline, layout reader, 34 cases; no model call
+wpi-a7-pilot-agent-model	2026-11-25T09:23:49Z	28	83297	20136	0.0183977	0.0589238	A-7 ten-case token pilot, agent wiring, model reader (dev-001 to dev-010); all primary route claude-haiku-5-5, outcome ok

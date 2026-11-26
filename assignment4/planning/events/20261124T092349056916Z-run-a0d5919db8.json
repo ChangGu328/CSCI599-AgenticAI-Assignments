@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "97937b1774e33daa99510ebfe63bad1095272250"
+  },
+  "id": "20261124T092349056916Z-run-a0d5919db8",
+  "kind": "run",
+  "previous": [
+    "20261124T092248785839Z-run-5742865a07"
+  ],
+  "recorded_at_utc": "2026-11-24T09:23:49.056916Z",
+  "run": {
+    "duration_seconds": 60.098,
+    "exit_code": 0,
+    "label": "m3-unit-tests-locked"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "fa25e98befeccb5dc6c16a1db64732a4c74aefcf230340372ba2ba9ffb46e39c",
+  "summary": "Run 'm3-unit-tests-locked' exited with status 0"
+}

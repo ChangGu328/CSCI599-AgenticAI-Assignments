@@ -1,0 +1,36 @@
+{
+  "clauses": [
+    {
+      "document_id": "e731ae90-661c-524b-90da-2ae033482117",
+      "section_number": "2.1",
+      "version_hash": "5798b8e1414412d4b19f837719f77ceadfed6b5b441421817b87d5cb13cb24e7"
+    }
+  ],
+  "decision": "hold",
+  "exceptions": [
+    "partial_receipt"
+  ],
+  "fixture_label": "Hand-made test fixture for tests/test_export_snapshot.py: a synthetic gold file (a4-gold/1) for the fixture world tests/fixtures/db_world, holding the fields the six oracles read. It is not generator output and is never evaluation evidence.",
+  "invoice": {
+    "invoice_date": "2026-11-12",
+    "invoice_number": "FX-EXP-0002",
+    "remit_to": {
+      "account_number": "4000000002",
+      "bank_name": "Synthetic Test Bank",
+      "routing_number": "990000011"
+    },
+    "total_cents": 54000,
+    "vendor_code": "V902"
+  },
+  "ledger_rows": {
+    "bank_account_changes": [],
+    "case_outcome": "held",
+    "controller_outcome": "approve",
+    "payments": []
+  },
+  "payable_cents": 0,
+  "route": "payment_run",
+  "schema": "a4-gold/1",
+  "set": "fixture",
+  "task_id": "exp-002"
+}

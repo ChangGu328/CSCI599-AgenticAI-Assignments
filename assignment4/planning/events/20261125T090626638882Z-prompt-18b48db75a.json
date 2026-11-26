@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-25T090608Z-owner-approves-the-t-gate-35-probe-job.md",
+      "sha256": "c46feeacee670d07b25ed9fe43b061a7af3d02db83d4afa249cbaa3c4d82d160"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "355ab43c68224f5a78d172ef311a6f4b235a0fe9"
+  },
+  "id": "20261125T090626638882Z-prompt-18b48db75a",
+  "kind": "prompt",
+  "previous": [
+    "20261125T090430871901Z-change-dd09910dcf"
+  ],
+  "recorded_at_utc": "2026-11-25T09:06:26.638882Z",
+  "schema": "a4-ledger/1",
+  "seal": "c66ee261afa0a7b8d4215caa489ac30bb50a8b181b5bedf2c0ba07f213634f3f",
+  "summary": "Owner approves the read-only grants report and the transient probe job of T-GATE-35, deleted right after its run"
+}

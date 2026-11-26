@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-pr73-review-and-merge-20261124.json",
+      "sha256": "26a549f2244c95ba8b54b453058f9aa5f126bdcd2ee18311011021fb91f249a2"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "2d0df986876dc54c2f10b066499feb99eec54cbf"
+  },
+  "id": "20261124T082039225556Z-note-18fd770a42",
+  "kind": "note",
+  "previous": [
+    "20261124T081648027658Z-prompt-d7c504e72f"
+  ],
+  "recorded_at_utc": "2026-11-24T08:20:39.225556Z",
+  "schema": "a4-ledger/1",
+  "seal": "66a8296ebb73da5c293cc360cd618cedae4c42bf4775ec24167df80fa354459b",
+  "summary": "Pull request 73 (M1) review and merge record: merge commit 2d0df98 at 2026-11-24T08:07:36Z, head acd66ac, CI run 45351546423 success, items carried forward"
+}

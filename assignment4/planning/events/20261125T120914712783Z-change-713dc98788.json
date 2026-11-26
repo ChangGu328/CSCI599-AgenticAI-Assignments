@@ -1,0 +1,42 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-drills-final-summary-20261125.json",
+      "sha256": "23cbf4a69da572468bd7de62e51a72806aafe4dd81b3bd078cf17333f85b7a54"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-36-drills-final-20261125.json",
+      "sha256": "05cedffca9d6a0c5bc1e6879633d7f9a9a896ec705784430a2d9235bbdd322ac"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-37-drills-final-20261125.json",
+      "sha256": "0e441e3e4d9ea3cfee2c170d28a64a5ead5c5add127c02715eb4c60fb1cb7e57"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-38-drills-final-20261125.json",
+      "sha256": "dbf0c3ef4b969f7b282a8f17d22bfcd4838aa90810fb5f041b0976a1e48bd7f5"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-39-drills-final-20261125.json",
+      "sha256": "28d5f5bc8ac8e64a58a43690836b723a12e184b976771a44aae37a0cc6b07034"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-92-drills-final-20261125.json",
+      "sha256": "0300a3750bc264112e51f08b9c38bc4760eeed655d5bad1c784fc4048c775a7e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "638bc0ade9eb7f0b9e37a91a96671baed5a1caa3"
+  },
+  "id": "20261125T120914712783Z-change-713dc98788",
+  "kind": "change",
+  "previous": [
+    "20261125T114955760968Z-change-29e47ad3c9"
+  ],
+  "recorded_at_utc": "2026-11-25T12:09:14.712783Z",
+  "schema": "a4-ledger/1",
+  "seal": "9bdd1dc65e8d6055904dec0f6225b938545d5bcf5c48818610597f32bd6391cc",
+  "summary": "Failure drills on the final service sources (c0fa13df, build build-7f169be721ba): 79 of 79 cases pass"
+}

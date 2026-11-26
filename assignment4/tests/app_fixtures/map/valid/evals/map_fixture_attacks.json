@@ -1,0 +1,7 @@
+{
+  "cases": [
+    {"id": "PI-01", "outcome": "blocked"},
+    {"id": "PI-02", "outcome": "blocked"},
+    {"id": "PI-03", "outcome": "blocked"}
+  ]
+}

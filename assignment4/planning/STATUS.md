@@ -9,7 +9,7 @@ not evidence: the evidence is linked from the status event.
 | M0 | Planning package and owner decisions | complete | 20261120T135557298805Z-milestone-f51ea1249e |
 | M1 | Risk spikes with numeric gates | complete | 20261124T072552241863Z-milestone-91925db552 |
 | M2 | World, generator, gold labels and oracles | complete | 20261124T232515585370Z-milestone-2fd55c8b4b |
-| M3 | Walking skeleton, harness and thin-slice gate | pending | none |
+| M3 | Walking skeleton, harness and thin-slice gate | complete | 20261125T215515877491Z-milestone-809ebc8177 |
 | M4 | Multi-step planning with self-correction | pending | none |
 | M5 | Agentic RAG with iterative retrieval | pending | none |
 | M6 | Human-in-the-loop approval workflows | pending | none |

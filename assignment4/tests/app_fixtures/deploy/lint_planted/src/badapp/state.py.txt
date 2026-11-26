@@ -1,0 +1,13 @@
+"""Planted: a module-level store written at run time and a file write outside the tmpfs."""
+
+from pathlib import Path
+
+_CASES: dict[str, str] = {}
+
+
+def remember(case_id: str, status: str) -> None:
+    _CASES[case_id] = status
+
+
+def export(text: str) -> None:
+    Path("/app/data/cases.txt").write_text(text, encoding="utf-8")

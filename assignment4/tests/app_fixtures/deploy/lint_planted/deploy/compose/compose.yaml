@@ -1,0 +1,38 @@
+# Planted: one application service per finding kind, and a database without a named volume.
+name: planted
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    volumes:
+      - ./data:/var/lib/postgresql/data
+  writable:
+    build:
+      context: ./writable
+    tmpfs:
+      - /tmp
+  mounted:
+    build:
+      context: ./mounted
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./uploads:/srv/uploads
+  without-tmpfs:
+    build:
+      context: ./without-tmpfs
+    read_only: true
+  shared-env:
+    build:
+      context: ./shared-env
+    read_only: true
+    tmpfs:
+      - /tmp
+    env_file:
+      - ./shared.env.example
+
+volumes:
+  unused-data:
+    labels:
+      app: planted

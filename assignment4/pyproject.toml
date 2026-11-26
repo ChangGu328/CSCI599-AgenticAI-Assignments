@@ -127,13 +127,35 @@ extend-exclude = [".artifacts", ".venv"]
 select = ["B", "C4", "E", "F", "I", "N", "PTH", "RUF", "SIM", "UP", "W"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["db", "evals", "samples", "workflow"]
+# app_path skips the application tests on an interpreter without the locked packages, so it is
+# imported before every third-party package (tests/app_path.py).
+section-order = ["future", "standard-library", "app-path", "third-party", "first-party", "local-folder"]
+known-first-party = [
+    "app_clients",
+    "app_doubles",
+    "build_release",
+    "check_map",
+    "counterparty",
+    "db",
+    "deploy",
+    "desk",
+    "evals",
+    "gate",
+    "samples",
+    "servicekit",
+    "verify_map",
+    "workflow",
+]
+
+[tool.ruff.lint.isort.sections]
+"app-path" = ["app_path"]
 
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["db", "evals", "scripts", "tests"]
-mypy_path = "scripts"
+files = ["db", "deploy", "evals", "scripts", "src", "tests"]
+# src/ holds the service packages (desk, gate, servicekit); tests import them by name.
+mypy_path = "scripts,src"
 warn_unreachable = true
 
 # The world packages of M2 (reportlab, pdfplumber, psycopg) come from the lock

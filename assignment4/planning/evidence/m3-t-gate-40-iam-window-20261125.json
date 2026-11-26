@@ -1,0 +1,25 @@
+{
+ "schema": "a4-iam-window/1",
+ "recorded_at_utc": "2026-11-25T10:56:00Z",
+ "milestone": "M3",
+ "check": "T-GATE-40",
+ "authority": "planning/prompts/2026-11-25T073705Z-owner-approves-temporary-token-creator-grants.md",
+ "role": "roles/iam.serviceAccountTokenCreator",
+ "member": "the owner's account (its name is left out of the repository)",
+ "bindings": [
+  {
+   "service_account": "csci599-a4-gate",
+   "added_utc": "2026-11-25T10:33:53Z",
+   "removed_utc": "2026-11-25T10:52:11Z",
+   "left_after_removal": 0
+  },
+  {
+   "service_account": "csci599-a4-sched",
+   "added_utc": "2026-11-25T10:33:54Z",
+   "removed_utc": "2026-11-25T10:52:13Z",
+   "left_after_removal": 0
+  }
+ ],
+ "runs_in_the_window": "the owner ran the edges check twice: at about 10:39Z with placeholder user names, which signed in nowhere (the service edges passed; the browser edges were not measured), and at 10:47Z with the real user names, which passed 14 of 14 criteria (planning/evidence/m3-t-gate-40-edges-20261125.json)",
+ "verification": "after removal, gcloud iam service-accounts get-iam-policy of each account lists 0 bindings of the role"
+}

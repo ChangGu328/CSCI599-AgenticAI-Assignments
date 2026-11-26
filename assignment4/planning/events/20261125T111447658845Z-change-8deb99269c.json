@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-t-gate-33-e2e-20261125.json",
+      "sha256": "e5fde64ceecfe35b1592dbb76ce6bd9c1f6b391f7cd50e0ed314c90481224991"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-33-rows-20261125.json",
+      "sha256": "1bebc11b798fe44f0304d60bf7f79a8588533864f83c64ddca23870c8d376141"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "e52c7778ad71eceb6bea0cfe1c00fb5b650d5386"
+  },
+  "id": "20261125T111447658845Z-change-8deb99269c",
+  "kind": "change",
+  "previous": [
+    "20261125T105456017739Z-change-ca6c42f309"
+  ],
+  "recorded_at_utc": "2026-11-25T11:14:47.658845Z",
+  "schema": "a4-ledger/1",
+  "seal": "67c47b450c1ef3a64a087d7996ccf18d7743bddcbf10188e891737867ee39fab",
+  "summary": "Owner-run T-GATE-33 on the deployed build c26fd7b5 passes: one clean invoice from upload to one payment row and a finalized case, with the build id and commit on the pages and 3 health endpoints"
+}

@@ -1,0 +1,17 @@
+"""Near misses that give no finding: a checkpointer passed, regular expressions compiled."""
+
+import re
+
+from langgraph.checkpoint.postgres import PostgresSaver
+from langgraph.graph import StateGraph
+
+PATTERN = re.compile(r"[A-Z]{3}-\d+")
+
+
+def build(saver: PostgresSaver) -> object:
+    builder = StateGraph(dict)
+    return builder.compile(checkpointer=saver)
+
+
+def rebuild(graph: StateGraph, saver: PostgresSaver) -> object:
+    return graph.compile(checkpointer=saver)

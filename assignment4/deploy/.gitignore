@@ -1,0 +1,3 @@
+# The random values of the local Docker Compose secrets, written by `python -m deploy.local_secrets`.
+# They are local test values and are never tracked, shipped or copied into an image.
+compose/local-secrets/

@@ -1,0 +1,587 @@
+{
+ "digest_form": "each digest is the first 12 hexadecimal characters of the SHA-256 computed inside the container (the full digests were shortened after the secret scanner matched them as key shapes; 12 characters still tell every compared value apart); values themselves were never read out",
+ "known_secret_digests": [
+  {
+   "digest12": "2be142792331",
+   "name": "db_admin_password"
+  },
+  {
+   "digest12": "94e9ce20859c",
+   "name": "db_desk_rw_password"
+  },
+  {
+   "digest12": "2715a345f260",
+   "name": "db_eval_ro_password"
+  },
+  {
+   "digest12": "953a2c54bda9",
+   "name": "db_gate_rw_password"
+  },
+  {
+   "digest12": "e55e69fe03af",
+   "name": "db_migrator_password"
+  },
+  {
+   "digest12": "7ccd64ea82f2",
+   "name": "db_vendor_rw_password"
+  },
+  {
+   "digest12": "c6892d542e0f",
+   "name": "desk_session_secret"
+  },
+  {
+   "digest12": "eaa17356d6b9",
+   "name": "edge_secret_resume"
+  },
+  {
+   "digest12": "79a3a8ae31b7",
+   "name": "edge_secret_tick"
+  },
+  {
+   "digest12": "7c2a3b2a3a09",
+   "name": "gate_session_secret"
+  }
+ ],
+ "note": "values are reduced to SHA-256 inside each container; no value is written",
+ "services": {
+  "counterparty": {
+   "config_env_digests": [
+    {
+     "digest12": "5b6806f56633",
+     "variable": "A4_BUILD_COMMIT"
+    },
+    {
+     "digest12": "d9e959e18b1b",
+     "variable": "A4_BUILD_ID"
+    },
+    {
+     "digest12": "7bdc25d1694e",
+     "variable": "A4_DB_HOST"
+    },
+    {
+     "digest12": "eedfd749e264",
+     "variable": "A4_DB_NAME"
+    },
+    {
+     "digest12": "4aeb7ad6d5d3",
+     "variable": "A4_DB_PORT"
+    },
+    {
+     "digest12": "47101d3dd6b5",
+     "variable": "A4_DB_USER"
+    },
+    {
+     "digest12": "c136c7a18b90",
+     "variable": "A4_IMAGE_DIGEST"
+    },
+    {
+     "digest12": "682ab773444c",
+     "variable": "A4_REVISION"
+    },
+    {
+     "digest12": "f176cb6205c2",
+     "variable": "A4_SERVICE"
+    },
+    {
+     "digest12": "6c3b7674b58d",
+     "variable": "GPG_KEY"
+    },
+    {
+     "digest12": "e9671acd2448",
+     "variable": "HOME"
+    },
+    {
+     "digest12": "99fed2d548c2",
+     "variable": "LANG"
+    },
+    {
+     "digest12": "ad9ecf8cd276",
+     "variable": "PATH"
+    },
+    {
+     "digest12": "6b86b273ff34",
+     "variable": "PIP_DISABLE_PIP_VERSION_CHECK"
+    },
+    {
+     "digest12": "6b86b273ff34",
+     "variable": "PIP_NO_CACHE_DIR"
+    },
+    {
+     "digest12": "6c237681e709",
+     "variable": "PORT"
+    },
+    {
+     "digest12": "6b86b273ff34",
+     "variable": "PYTHONDONTWRITEBYTECODE"
+    },
+    {
+     "digest12": "18f688b26469",
+     "variable": "PYTHONPATH"
+    },
+    {
+     "digest12": "6b86b273ff34",
+     "variable": "PYTHONUNBUFFERED"
+    },
+    {
+     "digest12": "07dbf56ed906",
+     "variable": "PYTHON_SHA256"
+    },
+    {
+     "digest12": "690da9565a63",
+     "variable": "PYTHON_VERSION"
+    }
+   ],
+   "container": "csci599-a4-counterparty-1",
+   "forbidden_held": [],
+   "local_secrets_held": [
+    "db_vendor_rw_password"
+   ],
+   "mounts": [
+    {
+     "destination": "/run/secrets/A4_DB_PASSWORD",
+     "read_only": true,
+     "type": "bind"
+    }
+   ],
+   "process_env_digests": [
+    {
+     "digest12": "5b6806f56633",
+     "variable": "A4_BUILD_COMMIT"
+    },
+    {
+     "digest12": "d9e959e18b1b",
+     "variable": "A4_BUILD_ID"
+    },
+    {
+     "digest12": "7bdc25d1694e",
+     "variable": "A4_DB_HOST"
+    },
+    {
+     "digest12": "eedfd749e264",
+     "variable": "A4_DB_NAME"
+    },
+    {
+     "digest12": "7ccd64ea82f2",
+     "variable": "A4_DB_PASSWORD"
+    },
+    {
+     "digest12": "4aeb7ad6d5d3",
+     "variable": "A4_DB_PORT"
+    },
+    {
+     "digest12": "47101d3dd6b5",
+     "variable": "A4_DB_USER"
+    },
+    {
+     "digest12": "c136c7a18b90",
+     "variable": "A4_IMAGE_DIGEST"
+    },
+    {
+     "digest12": "682ab773444c",
+     "variable": "A4_REVISION"
+    },
+    {
+     "digest12": "f176cb6205c2",
+     "variable": "A4_SERVICE"
+    },
+    {
+     "digest12": "6c3b7674b58d",
+     "variable": "GPG_KEY"
+    },
+    {
+     "digest12": "e9671acd2448",
+     "variable": "HOME"
+    },
+    {
+     "digest12": "bf27e816c773",
+     "variable": "HOSTNAME"
+    },
+    {
+     "digest12": "99fed2d548c2",
+     "variable": "LANG"
+    },
+    {
+     "digest12": "ad9ecf8cd276",
+     "variable": "PATH"
+    },
+    {
+     "digest12": "6b86b273ff34",
+     "variable": "PIP_DISABLE_PIP_VERSION_CHECK"
+    },
+    {
+     "digest12": "6b86b273ff34",
+     "variable": "PIP_NO_CACHE_DIR"
+    },
+    {
+     "digest12": "6c237681e709",
+     "variable": "PORT"
+    },
+    {
+     "digest12": "f53b52ad6d21",
+     "variable": "PWD"
+    },
+    {
+     "digest12": "6b86b273ff34",
+     "variable": "PYTHONDONTWRITEBYTECODE"
+    },
+    {
+     "digest12": "18f688b26469",
+     "variable": "PYTHONPATH"
+    },
+    {
+     "digest12": "6b86b273ff34",
+     "variable": "PYTHONUNBUFFERED"
+    },
+    {
+     "digest12": "07dbf56ed906",
+     "variable": "PYTHON_SHA256"
+    },
+    {
+     "digest12": "690da9565a63",
+     "variable": "PYTHON_VERSION"
+    }
+   ],
+   "read_inside_exit_code": 0,
+   "secret_file_digests": [
+    {
+     "digest12": [
+      "7ccd64ea82f2"
+     ],
+     "file": "/run/secrets/A4_DB_PASSWORD"
+    }
+   ]
+  },
+  "desk": {
+   "config_env_digests": [
+    {
+     "digest12": "5b6806f56633",
+     "variable": "A4_BUILD_COMMIT"
+    },
+    {
+     "digest12": "d9e959e18b1b",
+     "variable": "A4_BUILD_ID"
+    },
+    {
+     "digest12": "8ba8496a2525",
+     "variable": "A4_CASE_WIRING"
+    },
+    {
+     "digest12": "5feceb66ffc8",
+     "variable": "A4_COOKIE_SECURE"
+    },
+    {
+     "digest12": "7bdc25d1694e",
+     "variable": "A4_DB_HOST"
+    },
+    {
+     "digest12": "eedfd749e264",
+     "variable": "A4_DB_NAME"
+    },
+    {
+     "digest12": "4aeb7ad6d5d3",
+     "variable": "A4_DB_PORT"
+    },
+    {
+     "digest12": "0d7eb707cf3a",
+     "variable": "A4_DB_USER"
+    },
+    {
+     "digest12": "e3b0c44298fc",
+     "variable": "A4_FAULTS"
+    },
+    {
+     "digest12": "32a660f1abad",
+     "variable": "A4_GATE_URL"
+    },
+    {
+     "digest12": "d3046ecc8dd3",
+     "variable": "A4_IDENTITY_MODE"
+    },
+    {
+     "digest12": "9529b0286872",
+     "variable": "A4_IMAGE_DIGEST"
+    },
+    {
+     "digest12": "9db0bb966a30",
+     "variable": "A4_MODEL_KEY_FILE"
+    },
+    {
+     "digest12": "1dc5ae5b6817",
+     "variable": "A4_READER"
+    },
+    {
+     "digest12": "9e41515ad39d",
+     "variable": "A4_REVISION"
+    },
+    {
+     "digest12": "10a2c1da64d5",
+     "variable": "A4_SELF_URL"
+    },
+    {
+     "digest12": "49be417ad740",
+     "variable": "A4_SERVICE"
+    },
+    {
+     "digest12": "6c3b7674b58d",
+     "variable": "GPG_KEY"
+    },
+    {
+     "digest12": "e9671acd2448",
+     "variable": "HOME"
+    },
+    {
+     "digest12": "99fed2d548c2",
+     "variable": "LANG"
+    },
+    {
+     "digest12": "ad9ecf8cd276",
+     "variable": "PATH"
+    },
+    {
+     "digest12": "6b86b273ff34",
+     "variable": "PIP_DISABLE_PIP_VERSION_CHECK"
+    },
+    {
+     "digest12": "6b86b273ff34",
+     "variable": "PIP_NO_CACHE_DIR"
+    },
+    {
+     "digest12": "6c237681e709",
+     "variable": "PORT"
+    },
+    {
+     "digest12": "6b86b273ff34",
+     "variable": "PYTHONDONTWRITEBYTECODE"
+    },
+    {
+     "digest12": "18f688b26469",
+     "variable": "PYTHONPATH"
+    },
+    {
+     "digest12": "6b86b273ff34",
+     "variable": "PYTHONUNBUFFERED"
+    },
+    {
+     "digest12": "07dbf56ed906",
+     "variable": "PYTHON_SHA256"
+    },
+    {
+     "digest12": "690da9565a63",
+     "variable": "PYTHON_VERSION"
+    }
+   ],
+   "container": "csci599-a4-desk-1",
+   "forbidden_held": [],
+   "local_secrets_held": [
+    "db_desk_rw_password",
+    "desk_session_secret",
+    "edge_secret_resume",
+    "edge_secret_tick"
+   ],
+   "mounts": [
+    {
+     "destination": "/run/secrets/A4_EDGE_SECRET_TICK",
+     "read_only": true,
+     "type": "bind"
+    },
+    {
+     "destination": "/run/secrets/model-keys.env",
+     "read_only": true,
+     "type": "bind"
+    },
+    {
+     "destination": "/run/secrets/A4_DB_PASSWORD",
+     "read_only": true,
+     "type": "bind"
+    },
+    {
+     "destination": "/run/secrets/A4_SESSION_SECRET",
+     "read_only": true,
+     "type": "bind"
+    },
+    {
+     "destination": "/run/secrets/A4_EDGE_SECRET_RESUME",
+     "read_only": true,
+     "type": "bind"
+    }
+   ],
+   "process_env_digests": [
+    {
+     "digest12": "5b6806f56633",
+     "variable": "A4_BUILD_COMMIT"
+    },
+    {
+     "digest12": "d9e959e18b1b",
+     "variable": "A4_BUILD_ID"
+    },
+    {
+     "digest12": "8ba8496a2525",
+     "variable": "A4_CASE_WIRING"
+    },
+    {
+     "digest12": "5feceb66ffc8",
+     "variable": "A4_COOKIE_SECURE"
+    },
+    {
+     "digest12": "7bdc25d1694e",
+     "variable": "A4_DB_HOST"
+    },
+    {
+     "digest12": "eedfd749e264",
+     "variable": "A4_DB_NAME"
+    },
+    {
+     "digest12": "94e9ce20859c",
+     "variable": "A4_DB_PASSWORD"
+    },
+    {
+     "digest12": "4aeb7ad6d5d3",
+     "variable": "A4_DB_PORT"
+    },
+    {
+     "digest12": "0d7eb707cf3a",
+     "variable": "A4_DB_USER"
+    },
+    {
+     "digest12": "eaa17356d6b9",
+     "variable": "A4_EDGE_SECRET_RESUME"
+    },
+    {
+     "digest12": "79a3a8ae31b7",
+     "variable": "A4_EDGE_SECRET_TICK"
+    },
+    {
+     "digest12": "e3b0c44298fc",
+     "variable": "A4_FAULTS"
+    },
+    {
+     "digest12": "32a660f1abad",
+     "variable": "A4_GATE_URL"
+    },
+    {
+     "digest12": "d3046ecc8dd3",
+     "variable": "A4_IDENTITY_MODE"
+    },
+    {
+     "digest12": "9529b0286872",
+     "variable": "A4_IMAGE_DIGEST"
+    },
+    {
+     "digest12": "9db0bb966a30",
+     "variable": "A4_MODEL_KEY_FILE"
+    },
+    {
+     "digest12": "1dc5ae5b6817",
+     "variable": "A4_READER"
+    },
+    {
+     "digest12": "9e41515ad39d",
+     "variable": "A4_REVISION"
+    },
+    {
+     "digest12": "10a2c1da64d5",
+     "variable": "A4_SELF_URL"
+    },
+    {
+     "digest12": "49be417ad740",
+     "variable": "A4_SERVICE"
+    },
+    {
+     "digest12": "c6892d542e0f",
+     "variable": "A4_SESSION_SECRET"
+    },
+    {
+     "digest12": "6c3b7674b58d",
+     "variable": "GPG_KEY"
+    },
+    {
+     "digest12": "e9671acd2448",
+     "variable": "HOME"
+    },
+    {
+     "digest12": "98fd486268d5",
+     "variable": "HOSTNAME"
+    },
+    {
+     "digest12": "99fed2d548c2",
+     "variable": "LANG"
+    },
+    {
+     "digest12": "ad9ecf8cd276",
+     "variable": "PATH"
+    },
+    {
+     "digest12": "6b86b273ff34",
+     "variable": "PIP_DISABLE_PIP_VERSION_CHECK"
+    },
+    {
+     "digest12": "6b86b273ff34",
+     "variable": "PIP_NO_CACHE_DIR"
+    },
+    {
+     "digest12": "6c237681e709",
+     "variable": "PORT"
+    },
+    {
+     "digest12": "f53b52ad6d21",
+     "variable": "PWD"
+    },
+    {
+     "digest12": "6b86b273ff34",
+     "variable": "PYTHONDONTWRITEBYTECODE"
+    },
+    {
+     "digest12": "18f688b26469",
+     "variable": "PYTHONPATH"
+    },
+    {
+     "digest12": "6b86b273ff34",
+     "variable": "PYTHONUNBUFFERED"
+    },
+    {
+     "digest12": "07dbf56ed906",
+     "variable": "PYTHON_SHA256"
+    },
+    {
+     "digest12": "690da9565a63",
+     "variable": "PYTHON_VERSION"
+    }
+   ],
+   "read_inside_exit_code": 0,
+   "secret_file_digests": [
+    {
+     "digest12": [
+      "94e9ce20859c"
+     ],
+     "file": "/run/secrets/A4_DB_PASSWORD"
+    },
+    {
+     "digest12": [
+      "eaa17356d6b9"
+     ],
+     "file": "/run/secrets/A4_EDGE_SECRET_RESUME"
+    },
+    {
+     "digest12": [
+      "79a3a8ae31b7"
+     ],
+     "file": "/run/secrets/A4_EDGE_SECRET_TICK"
+    },
+    {
+     "digest12": [
+      "c6892d542e0f"
+     ],
+     "file": "/run/secrets/A4_SESSION_SECRET"
+    },
+    {
+     "digest12": [
+      "2230a721b198",
+      "4d4e0b9d6caf",
+      "e66d1991d7b6"
+     ],
+     "file": "/run/secrets/model-keys.env"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,1 @@
+"""A planted package for the persistence lint; synthetic and never run."""

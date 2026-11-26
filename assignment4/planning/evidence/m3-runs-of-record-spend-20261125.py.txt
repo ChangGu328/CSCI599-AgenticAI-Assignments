@@ -1,0 +1,100 @@
+"""WP-I scratch tool: the model calls of one harness run, read from telemetry.model_calls as eval_ro.
+
+    PGPASSWORD=... python spend.py --run-id ID --out FILE [--from-utc ISO] [--to-utc ISO]
+
+Connects to the Compose database on 127.0.0.1:55434 as eval_ro (SELECT only); the password comes from
+PGPASSWORD and is never written. Writes a JSON summary: totals, per node, per route and outcome, per
+case, the call times (for the request rate) and the per-call meters without input or output content.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from collections import defaultdict
+from decimal import Decimal
+from pathlib import Path
+
+import psycopg
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--out", required=True, type=Path)
+    arguments = parser.parse_args()
+    with psycopg.connect("host=127.0.0.1 port=55434 dbname=countersign user=eval_ro", connect_timeout=10) as conn:
+        rows = conn.execute(
+            "SELECT call_id::text, occurred_at, case_id::text, build_id, run_id, writer_role,"
+            " payload->>'node', payload->>'provider', payload->>'route', payload->>'model_requested',"
+            " payload->>'model_reported', (payload->>'attempt')::int, payload->>'outcome',"
+            " (payload->>'input_tokens')::bigint, (payload->>'output_tokens')::bigint,"
+            " (payload->>'latency_ms')::bigint, payload->>'cost_usd', payload->>'occurred_at'"
+            " FROM telemetry.model_calls WHERE run_id = %s ORDER BY occurred_at",
+            (arguments.run_id,),
+        ).fetchall()
+        all_runs = conn.execute(
+            "SELECT run_id, count(*), sum((payload->>'cost_usd')::numeric) FROM telemetry.model_calls GROUP BY run_id"
+        ).fetchall()
+    calls = []
+    for row in rows:
+        calls.append(
+            {
+                "call_id": row[0],
+                "occurred_at": row[1].strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+                "case_id": row[2],
+                "build_id": row[3],
+                "writer_role": row[5],
+                "node": row[6],
+                "provider": row[7],
+                "route": row[8],
+                "model_requested": row[9],
+                "model_reported": row[10],
+                "attempt": row[11],
+                "outcome": row[12],
+                "input_tokens": row[13],
+                "output_tokens": row[14],
+                "latency_ms": row[15],
+                "cost_usd": row[16],
+            }
+        )
+
+    def total(items: list[dict]) -> dict:
+        return {
+            "calls": len(items),
+            "input_tokens": sum(int(c["input_tokens"] or 0) for c in items),
+            "output_tokens": sum(int(c["output_tokens"] or 0) for c in items),
+            "cost_usd": str(sum((Decimal(c["cost_usd"] or "0") for c in items), Decimal(0))),
+            "latency_ms_sum": sum(int(c["latency_ms"] or 0) for c in items),
+        }
+
+    by_node: dict[str, list] = defaultdict(list)
+    by_route: dict[str, list] = defaultdict(list)
+    by_case: dict[str, list] = defaultdict(list)
+    for call in calls:
+        by_node[str(call["node"])].append(call)
+        by_route[f"{call['route']}|{call['model_requested']}|{call['outcome']}"].append(call)
+        by_case[str(call["case_id"])].append(call)
+    summary = {
+        "schema": "wpi-model-spend/1",
+        "run_id": arguments.run_id,
+        "source": "telemetry.model_calls read as eval_ro on the Compose database",
+        "totals": total(calls),
+        "first_call_utc": calls[0]["occurred_at"] if calls else None,
+        "last_call_utc": calls[-1]["occurred_at"] if calls else None,
+        "by_node": {name: total(items) for name, items in sorted(by_node.items())},
+        "by_route_model_outcome": {name: total(items) for name, items in sorted(by_route.items())},
+        "cases": len(by_case),
+        "by_case": {name: total(items) for name, items in sorted(by_case.items())},
+        "all_runs_in_database": [
+            {"run_id": r[0], "calls": int(r[1]), "cost_usd": str(r[2])} for r in sorted(all_runs, key=lambda r: str(r[0]))
+        ],
+        "calls": calls,
+    }
+    arguments.out.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="ascii")
+    print(json.dumps({"run_id": arguments.run_id, **summary["totals"], "cases": len(by_case)}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

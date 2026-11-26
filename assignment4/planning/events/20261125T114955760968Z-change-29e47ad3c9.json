@@ -1,0 +1,38 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-deploy-final-summary-20261125.json",
+      "sha256": "1d2cdeb42c63b779f4a31033834838bbfb6ef4012640c5af13404ecb50962d68"
+    },
+    {
+      "path": "planning/evidence/m3-deploy-final-record-20261125.json",
+      "sha256": "7eed4c376bbb5b1df3049330ebacd54171991668ae0b162f926be068bd1c3691"
+    },
+    {
+      "path": "planning/evidence/m3-deploy-final-stopped-1-record-20261125.json",
+      "sha256": "105ebd0ea3735a4e7721722f76e4b19bf9337611130a29ab147c3dd5e86d7586"
+    },
+    {
+      "path": "planning/evidence/m3-deploy-final-stopped-2-record-20261125.json",
+      "sha256": "8c5580c192bbf697ddbdb73fe19c3fd0aff8bc0826e379fa746e34ff527600a2"
+    },
+    {
+      "path": "planning/evidence/m3-t-dep-13-inventory-final-20261125.json",
+      "sha256": "d4f12477a17e8f15bbba92f57f3e0b8c873a3d69a4e735886115fdaed600681c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "d1b7edb6166305b560f33c73b5d2dccf99f85cd3"
+  },
+  "id": "20261125T114955760968Z-change-29e47ad3c9",
+  "kind": "change",
+  "previous": [
+    "20261125T112135471424Z-change-60f733b0c2"
+  ],
+  "recorded_at_utc": "2026-11-25T11:49:55.760968Z",
+  "schema": "a4-ledger/1",
+  "seal": "639eb8b870286dca9e78e15b53254489fce7053937c3fdf19dd824c6bb01dd5b",
+  "summary": "Final M3 deploy of d1b7edb6 with the agent wiring (build build-939cd679f77c), after two attempts stopped by a quota error; T-DEP-13 inventory passes 8 of 8"
+}

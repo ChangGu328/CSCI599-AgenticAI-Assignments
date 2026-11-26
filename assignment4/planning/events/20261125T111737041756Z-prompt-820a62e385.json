@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-25T111713Z-owner-chooses-instance-replacement-kills-for-a9.md",
+      "sha256": "8c3b0a68b088b6b5ca2a3a9e7f993d75a0a4920091623ac7952bee2f8553e2cc"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "f4d6ed690ea39eb4d87b2ae986e5e91957982375"
+  },
+  "id": "20261125T111737041756Z-prompt-820a62e385",
+  "kind": "prompt",
+  "previous": [
+    "20261125T111447658845Z-change-8deb99269c"
+  ],
+  "recorded_at_utc": "2026-11-25T11:17:37.041756Z",
+  "schema": "a4-ledger/1",
+  "seal": "33c63ef591e1d74c46e492f7e53e5a929efb7eac2d3b9a4ef19a5b216daad3eb",
+  "summary": "Owner chooses instance-replacement kills for the A-9 live check and a rerun of a9"
+}

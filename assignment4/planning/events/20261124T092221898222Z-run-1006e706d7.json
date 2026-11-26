@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": false,
+    "revision": "97937b1774e33daa99510ebfe63bad1095272250"
+  },
+  "id": "20261124T092221898222Z-run-1006e706d7",
+  "kind": "run",
+  "previous": [
+    "20261124T090229171574Z-decision-ee7602ad40"
+  ],
+  "recorded_at_utc": "2026-11-24T09:22:21.898222Z",
+  "run": {
+    "duration_seconds": 0.094,
+    "exit_code": 0,
+    "label": "m3-lock-check"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "9ac4c614410e352fd17beac55c3c3c6c36886b346d18c0aa6550380517e0abcc",
+  "summary": "Run 'm3-lock-check' exited with status 0"
+}

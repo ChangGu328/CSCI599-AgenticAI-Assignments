@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "97937b1774e33daa99510ebfe63bad1095272250"
+  },
+  "id": "20261124T092248785839Z-run-5742865a07",
+  "kind": "run",
+  "previous": [
+    "20261124T092224832325Z-run-11e962751c"
+  ],
+  "recorded_at_utc": "2026-11-24T09:22:48.785839Z",
+  "run": {
+    "duration_seconds": 0.419,
+    "exit_code": 0,
+    "label": "m3-check-map"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "306dc5b20c0a2a4ada5cd020ba609025086831d7a4eafafac2877a1d1ae10e90",
+  "summary": "Run 'm3-check-map' exited with status 0"
+}

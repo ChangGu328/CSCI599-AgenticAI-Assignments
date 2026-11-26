@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-25T052351Z-owner-approves-m3-cloud-resources-model-spend-and-secrets.md",
+      "sha256": "0f3e22fe76da495f51aa69f890405af41c6c4512d9679dfdf22dd34510d3291b"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "2cfd2232d18c17d8b6c4ae640e2cb1584e703ac4"
+  },
+  "id": "20261125T052416734708Z-prompt-7f40ea5476",
+  "kind": "prompt",
+  "previous": [
+    "20261125T031039700833Z-decision-495cc7c669"
+  ],
+  "recorded_at_utc": "2026-11-25T05:24:16.734708Z",
+  "schema": "a4-ledger/1",
+  "seal": "fc0d77ecea90f8a4548080596e66408929b22886c04d2c9aa4510d59b104d504",
+  "summary": "Owner approves the M3 cloud resources of ADR 0007 item 1 at about USD 2.4 per week (T-GATE-32), M3 model spend up to USD 8, script-generated deployed secrets, and sets the sign-in passwords"
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "a4-merge-outcomes/1",
+  "recorded_at_utc": "2026-11-25T03:05:37Z",
+  "milestone": "M3",
+  "recorded_in": "the M3 work unit on a4/m3-walking-skeleton, the next work unit after these merges (AGENTS.md: record each merge outcome in the next work unit's evidence)",
+  "sources": "Every revision, time and run below was read with gh and git at the recording time. The review of each pull request was done by the M2 session and is recorded on its branch, not repeated here.",
+  "merges": [
+    {
+      "pull_request": {"number": 76, "path": "pull/76", "title": "A4 CI: run the three test runs as parallel jobs", "head_branch": "a4/ci-parallel-jobs", "head": "970426bcf6340f2231f894653e52c77a275af5f2", "base_revision": "2dd48d3537fd3016c0f50b4484468d947301e70b", "opened_at_utc": "2026-11-25T01:34:17Z"},
+      "decision": "ADR 0044 (a root change approved by the owner)",
+      "workflow_run_on_head": {"run_id": 45526725650, "workflow": "Assignment 4 offline verification", "event": "pull_request", "conclusion": "success"},
+      "merge_commit": "441b40efa881b83892a8dbfaee4853504c7c0977",
+      "merged_at_utc": "2026-11-25T01:36:16Z",
+      "parents": ["2dd48d3537fd3016c0f50b4484468d947301e70b", "970426bcf6340f2231f894653e52c77a275af5f2"],
+      "run_on_main_after_the_merge": {"run_id": 45526966551, "event": "push", "conclusion": "success"}
+    },
+    {
+      "pull_request": {"number": 75, "path": "pull/75", "title": "A4 M2: world, generator, gold labels and oracles", "head_branch": "a4/m2-world-and-oracles", "head": "d81fddf5186830e8fe2d4465edbf4249600bdd46", "base_revision": "441b40efa881b83892a8dbfaee4853504c7c0977", "opened_at_utc": "2026-11-25T01:01:38Z"},
+      "workflow_run_on_head": {"run_id": 45527108919, "workflow": "Assignment 4 offline verification", "event": "pull_request", "jobs": [{"name": "Offline checks", "conclusion": "success"}, {"name": "Clean export in the locked environment", "conclusion": "success"}, {"name": "Clean export on the bare interpreter", "conclusion": "success"}]},
+      "merge_commit": "f44686f8aa25ef500f7a989c6a85333c827084f1",
+      "merged_at_utc": "2026-11-25T02:53:53Z",
+      "parents": ["441b40efa881b83892a8dbfaee4853504c7c0977", "d81fddf5186830e8fe2d4465edbf4249600bdd46"],
+      "run_on_main_after_the_merge": {"run_id": 45536181516, "event": "push", "status_at_recording": "in progress; its conclusion goes into a later record"}
+    }
+  ],
+  "completes_an_earlier_record": {
+    "record": "planning/evidence/m3-pr74-review-and-merge-20261124.json",
+    "run_id": 45487677184,
+    "workflow": "Assignment 4 offline verification",
+    "event": "push",
+    "head": "2dd48d3537fd3016c0f50b4484468d947301e70b",
+    "conclusion": "success",
+    "completed_at_utc": "2026-11-24T21:07:55Z",
+    "note": "the run on main after the merge of pull request 74, in progress when that record was written"
+  },
+  "for_m3": "origin/main at f44686f8 is merged into a4/m3-walking-skeleton (ADR 0031, item 4; ADR 0051, item 5)"
+}

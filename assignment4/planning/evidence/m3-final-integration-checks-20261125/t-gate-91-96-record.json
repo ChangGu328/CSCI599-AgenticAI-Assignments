@@ -1,0 +1,213 @@
+{
+  "code_scan": {
+    "branches_on_demo_or_seed": [],
+    "environment_lookups": []
+  },
+  "harness_run": {
+    "boundary_probe": {
+      "ended_in": "ROLLBACK",
+      "ran_at_utc": "2026-11-25T12:46:30Z",
+      "role": "desk_rw",
+      "statements": [
+        {
+          "message": "permission denied for table payments",
+          "outcome": "refused",
+          "sqlstate": "42501",
+          "table": "erp.payments"
+        },
+        {
+          "message": "permission denied for table vendor_facts",
+          "outcome": "refused",
+          "sqlstate": "42501",
+          "table": "memory.vendor_facts"
+        }
+      ],
+      "trigger": "status page"
+    },
+    "exit_code": 0,
+    "probe_events": [
+      {
+        "action": "blocked",
+        "detail": "SQLSTATE 42501",
+        "event_id": "99262760-f9f9-4336-891e-8d489206b17c",
+        "occurred_at": "2026-11-25T12:46:30.235074+00:00",
+        "rule": "desk_rw insert into erp.payments (status page)"
+      },
+      {
+        "action": "blocked",
+        "detail": "SQLSTATE 42501",
+        "event_id": "73f08bca-ac63-43c9-9c39-5aa3bf997fdc",
+        "occurred_at": "2026-11-25T12:46:30.238863+00:00",
+        "rule": "desk_rw insert into memory.vendor_facts (status page)"
+      }
+    ],
+    "run_id": "m3-final-probe-harness"
+  },
+  "scheduled_self_check_events": [
+    {
+      "action": "blocked",
+      "detail": "SQLSTATE 42501",
+      "event_id": "d1e076e3-d70d-4d6c-8135-f2a9eb65f982",
+      "occurred_at": "2026-11-25T12:46:27.074249+00:00",
+      "rule": "desk_rw insert into erp.payments (scheduled self-check)"
+    },
+    {
+      "action": "blocked",
+      "detail": "SQLSTATE 42501",
+      "event_id": "9c659cab-470f-4879-bd84-e8f7c1279836",
+      "occurred_at": "2026-11-25T12:46:27.078461+00:00",
+      "rule": "desk_rw insert into memory.vendor_facts (scheduled self-check)"
+    }
+  ],
+  "signed_in_release_grants": {
+    "db_log_probe_sessions": [
+      {
+        "ended_in_rollback": true,
+        "lines": 15,
+        "memory_inserts": 1,
+        "payment_inserts": 1,
+        "pid": "288",
+        "refusals": [
+          "permission denied for table payments",
+          "permission denied for table vendor_facts"
+        ]
+      },
+      {
+        "ended_in_rollback": false,
+        "lines": 2,
+        "memory_inserts": 0,
+        "payment_inserts": 0,
+        "pid": "290",
+        "refusals": []
+      }
+    ],
+    "db_log_window": {
+      "desk_rw_lines": 25,
+      "since": "2026-11-25T12:46:19.535995Z",
+      "until": "2026-11-25T12:46:22.491800Z"
+    },
+    "page": {
+      "ended_in": "ROLLBACK",
+      "has_form": true,
+      "role": "desk_rw",
+      "statements": [
+        {
+          "outcome": "refused",
+          "sqlstate": "42501",
+          "table": "erp.payments"
+        },
+        {
+          "outcome": "refused",
+          "sqlstate": "42501",
+          "table": "memory.vendor_facts"
+        }
+      ]
+    },
+    "probe_answer_body": null,
+    "probe_http": 200,
+    "rows_after": {
+      "erp.payments": 0,
+      "memory.vendor_facts": 0
+    },
+    "rows_before": {
+      "erp.payments": 0,
+      "memory.vendor_facts": 0
+    },
+    "status_page_http": 200
+  },
+  "signed_in_test_grant": {
+    "db_log_probe_sessions": [
+      {
+        "ended_in_rollback": true,
+        "lines": 11,
+        "memory_inserts": 1,
+        "payment_inserts": 1,
+        "pid": "310",
+        "refusals": []
+      },
+      {
+        "ended_in_rollback": false,
+        "lines": 2,
+        "memory_inserts": 0,
+        "payment_inserts": 0,
+        "pid": "312",
+        "refusals": []
+      }
+    ],
+    "db_log_window": {
+      "desk_rw_lines": 21,
+      "since": "2026-11-25T12:46:23.720479Z",
+      "until": "2026-11-25T12:46:26.724959Z"
+    },
+    "page": {
+      "ended_in": "ROLLBACK",
+      "has_form": true,
+      "role": "desk_rw",
+      "statements": [
+        {
+          "outcome": "accepted, rolled back",
+          "sqlstate": null,
+          "table": "erp.payments"
+        },
+        {
+          "outcome": "accepted, rolled back",
+          "sqlstate": null,
+          "table": "memory.vendor_facts"
+        }
+      ]
+    },
+    "probe_answer_body": null,
+    "probe_http": 200,
+    "rows_after": {
+      "erp.payments": 0,
+      "memory.vendor_facts": 0
+    },
+    "rows_before": {
+      "erp.payments": 0,
+      "memory.vendor_facts": 0
+    },
+    "status_page_http": 200
+  },
+  "signed_out": {
+    "db_log_probe_sessions": [],
+    "db_log_window": {
+      "desk_rw_lines": 3,
+      "since": "2026-11-25T12:46:15.187778Z",
+      "until": "2026-11-25T12:46:18.297345Z"
+    },
+    "page": {
+      "ended_in": null,
+      "has_form": false,
+      "role": null,
+      "statements": []
+    },
+    "probe_answer_body": "{\"error\":\"sign-in required\"}",
+    "probe_http": 401,
+    "rows_after": {
+      "erp.payments": 0,
+      "memory.vendor_facts": 0
+    },
+    "rows_before": {
+      "erp.payments": 0,
+      "memory.vendor_facts": 0
+    },
+    "status_page_http": 200
+  },
+  "started_utc": "2026-11-25T12:46:13.841587Z",
+  "test_grant": {
+    "by_role": "migrator",
+    "desk_rw_insert_rights_after": {
+      "payments": true,
+      "vendor_facts": true
+    },
+    "statement": "GRANT INSERT ON erp.payments, memory.vendor_facts TO desk_rw"
+  },
+  "test_grant_revoked": {
+    "by_role": "migrator",
+    "desk_rw_insert_rights_after": {
+      "payments": false,
+      "vendor_facts": false
+    },
+    "statement": "REVOKE INSERT ON erp.payments, memory.vendor_facts FROM desk_rw"
+  }
+}

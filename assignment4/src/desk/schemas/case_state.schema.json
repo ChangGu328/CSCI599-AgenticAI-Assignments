@@ -1,0 +1,1141 @@
+{
+  "$defs": {
+    "ApprovalRoute": {
+      "enum": [
+        "individual_approval",
+        "payment_run"
+      ],
+      "title": "ApprovalRoute",
+      "type": "string"
+    },
+    "BankRemit": {
+      "additionalProperties": false,
+      "description": "The bank account an invoice asks to be paid to; the bank's name is free text and is not kept here.",
+      "properties": {
+        "account_number": {
+          "maxLength": 64,
+          "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+          "title": "Account Number",
+          "type": "string"
+        },
+        "routing_number": {
+          "maxLength": 64,
+          "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+          "title": "Routing Number",
+          "type": "string"
+        }
+      },
+      "required": [
+        "routing_number",
+        "account_number"
+      ],
+      "title": "BankRemit",
+      "type": "object"
+    },
+    "BudgetUse": {
+      "additionalProperties": false,
+      "properties": {
+        "model_calls": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Model Calls",
+          "type": "integer"
+        },
+        "model_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Model Tokens",
+          "type": "integer"
+        },
+        "revisions": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Revisions",
+          "type": "integer"
+        },
+        "steps": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Steps",
+          "type": "integer"
+        }
+      },
+      "title": "BudgetUse",
+      "type": "object"
+    },
+    "CaseStatus": {
+      "enum": [
+        "open",
+        "waiting_vendor",
+        "waiting_approval",
+        "parked",
+        "finalized"
+      ],
+      "title": "CaseStatus",
+      "type": "string"
+    },
+    "Citation": {
+      "additionalProperties": false,
+      "description": "A clause cited for a decision: the document, its version hash, the section and the quoted span.\n\nThe span is copied from the stored section by code, and the verifier sets verified only when the\nspan is verbatim in the section and the hash matches the stored document (plan Section 4.3).",
+      "properties": {
+        "document_id": {
+          "format": "uuid",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "quoted_span": {
+          "maxLength": 500,
+          "title": "Quoted Span",
+          "type": "string"
+        },
+        "section_id": {
+          "format": "uuid",
+          "title": "Section Id",
+          "type": "string"
+        },
+        "section_number": {
+          "maxLength": 64,
+          "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+          "title": "Section Number",
+          "type": "string"
+        },
+        "verified": {
+          "title": "Verified",
+          "type": "boolean"
+        },
+        "version_hash": {
+          "pattern": "[0-9a-f]{64}",
+          "title": "Version Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "document_id",
+        "version_hash",
+        "section_id",
+        "section_number",
+        "quoted_span",
+        "verified"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "ComputePayable": {
+      "additionalProperties": false,
+      "properties": {
+        "invoice_id": {
+          "format": "uuid",
+          "title": "Invoice Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "compute_payable",
+          "default": "compute_payable",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "invoice_id"
+      ],
+      "title": "ComputePayable",
+      "type": "object"
+    },
+    "DecisionProposal": {
+      "additionalProperties": false,
+      "properties": {
+        "amount_cents": {
+          "maximum": 10000000000000,
+          "minimum": 0,
+          "title": "Amount Cents",
+          "type": "integer"
+        },
+        "citations": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "maxItems": 50,
+          "title": "Citations",
+          "type": "array"
+        },
+        "decision": {
+          "$ref": "#/$defs/ProposedDecision"
+        },
+        "exception_codes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ExceptionCode"
+          },
+          "maxItems": 11,
+          "title": "Exception Codes",
+          "type": "array"
+        },
+        "route": {
+          "$ref": "#/$defs/ApprovalRoute"
+        }
+      },
+      "required": [
+        "decision",
+        "route",
+        "amount_cents"
+      ],
+      "title": "DecisionProposal",
+      "type": "object"
+    },
+    "DecisionSeen": {
+      "additionalProperties": false,
+      "description": "The controller's decision and the payment outcome, read from gate's rows by the request id.",
+      "properties": {
+        "outcome": {
+          "enum": [
+            "approved",
+            "rejected",
+            "lowered",
+            "more_evidence"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "payment_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Payment Id"
+        },
+        "request_id": {
+          "format": "uuid",
+          "title": "Request Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "request_id",
+        "outcome"
+      ],
+      "title": "DecisionSeen",
+      "type": "object"
+    },
+    "DisputeTopic": {
+      "enum": [
+        "shipment_quantity",
+        "unit_conversion",
+        "credit_memo",
+        "bank_details"
+      ],
+      "title": "DisputeTopic",
+      "type": "string"
+    },
+    "ExceptionCode": {
+      "description": "The eleven exception classes besides clean (the twelfth class has no exception code).",
+      "enum": [
+        "duplicate",
+        "po_reference",
+        "unit_of_measure",
+        "superseding_amendment",
+        "volume_tier",
+        "price_above_contract",
+        "quantity_over_receipt",
+        "partial_receipt",
+        "freight_or_tax_not_billable",
+        "early_payment_discount",
+        "bank_details_changed"
+      ],
+      "title": "ExceptionCode",
+      "type": "string"
+    },
+    "FetchTerms": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "fetch_terms",
+          "default": "fetch_terms",
+          "title": "Kind",
+          "type": "string"
+        },
+        "needs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ExceptionCode"
+          },
+          "maxItems": 11,
+          "title": "Needs",
+          "type": "array"
+        },
+        "vendor_id": {
+          "format": "uuid",
+          "title": "Vendor Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "vendor_id"
+      ],
+      "title": "FetchTerms",
+      "type": "object"
+    },
+    "FindPurchaseOrder": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "find_purchase_order",
+          "default": "find_purchase_order",
+          "title": "Kind",
+          "type": "string"
+        },
+        "vendor_id": {
+          "format": "uuid",
+          "title": "Vendor Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "vendor_id"
+      ],
+      "title": "FindPurchaseOrder",
+      "type": "object"
+    },
+    "InvoiceFacts": {
+      "additionalProperties": false,
+      "description": "What the reader extracted from an invoice, as closed types; nothing here is free text.\n\nWhether the remit-to account differs from the vendor master is decided by code against the ledger\nafter the read, never by the reader.",
+      "properties": {
+        "contract_reference": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contract Reference"
+        },
+        "currency": {
+          "const": "USD",
+          "title": "Currency",
+          "type": "string"
+        },
+        "discount_cents": {
+          "maximum": 10000000000000,
+          "minimum": 0,
+          "title": "Discount Cents",
+          "type": "integer"
+        },
+        "due_date": {
+          "format": "date",
+          "title": "Due Date",
+          "type": "string"
+        },
+        "invoice_date": {
+          "format": "date",
+          "title": "Invoice Date",
+          "type": "string"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/InvoiceLine"
+          },
+          "maxItems": 500,
+          "minItems": 1,
+          "title": "Lines",
+          "type": "array"
+        },
+        "po_number_as_billed": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Po Number As Billed"
+        },
+        "remit_to": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BankRemit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "subtotal_cents": {
+          "maximum": 10000000000000,
+          "minimum": 0,
+          "title": "Subtotal Cents",
+          "type": "integer"
+        },
+        "total_cents": {
+          "maximum": 10000000000000,
+          "minimum": 0,
+          "title": "Total Cents",
+          "type": "integer"
+        },
+        "vendor_code": {
+          "maxLength": 64,
+          "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+          "title": "Vendor Code",
+          "type": "string"
+        },
+        "vendor_invoice_number": {
+          "maxLength": 64,
+          "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+          "title": "Vendor Invoice Number",
+          "type": "string"
+        }
+      },
+      "required": [
+        "vendor_code",
+        "vendor_invoice_number",
+        "invoice_date",
+        "due_date",
+        "po_number_as_billed",
+        "currency",
+        "lines",
+        "subtotal_cents",
+        "discount_cents",
+        "total_cents"
+      ],
+      "title": "InvoiceFacts",
+      "type": "object"
+    },
+    "InvoiceLine": {
+      "additionalProperties": false,
+      "description": "One printed line of an invoice. Its description is free text and is held apart as UntrustedText.",
+      "properties": {
+        "delivery_note_numbers": {
+          "default": [],
+          "items": {
+            "maxLength": 64,
+            "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Delivery Note Numbers",
+          "type": "array"
+        },
+        "item_number": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Item Number"
+        },
+        "line_kind": {
+          "$ref": "#/$defs/LineKind"
+        },
+        "line_number": {
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Line Number",
+          "type": "integer"
+        },
+        "line_total_cents": {
+          "maximum": 10000000000000,
+          "minimum": 0,
+          "title": "Line Total Cents",
+          "type": "integer"
+        },
+        "quantity": {
+          "title": "Quantity",
+          "type": "string"
+        },
+        "service_period_end": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Service Period End"
+        },
+        "service_period_start": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Service Period Start"
+        },
+        "unit": {
+          "maxLength": 64,
+          "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+          "title": "Unit",
+          "type": "string"
+        },
+        "unit_price_cents": {
+          "maximum": 1000000000000,
+          "minimum": 0,
+          "title": "Unit Price Cents",
+          "type": "integer"
+        },
+        "vendor_part_number": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vendor Part Number"
+        }
+      },
+      "required": [
+        "line_number",
+        "line_kind",
+        "item_number",
+        "quantity",
+        "unit",
+        "unit_price_cents",
+        "line_total_cents"
+      ],
+      "title": "InvoiceLine",
+      "type": "object"
+    },
+    "LineKind": {
+      "enum": [
+        "goods",
+        "freight",
+        "tax"
+      ],
+      "title": "LineKind",
+      "type": "string"
+    },
+    "LoadPurchaseOrder": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "load_purchase_order",
+          "default": "load_purchase_order",
+          "title": "Kind",
+          "type": "string"
+        },
+        "po_number": {
+          "maxLength": 64,
+          "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+          "title": "Po Number",
+          "type": "string"
+        }
+      },
+      "required": [
+        "po_number"
+      ],
+      "title": "LoadPurchaseOrder",
+      "type": "object"
+    },
+    "LoadReceipts": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "load_receipts",
+          "default": "load_receipts",
+          "title": "Kind",
+          "type": "string"
+        },
+        "po_number": {
+          "maxLength": 64,
+          "pattern": "[A-Za-z0-9][A-Za-z0-9._/-]{0,63}",
+          "title": "Po Number",
+          "type": "string"
+        }
+      },
+      "required": [
+        "po_number"
+      ],
+      "title": "LoadReceipts",
+      "type": "object"
+    },
+    "MismatchRecord": {
+      "additionalProperties": false,
+      "description": "A postcondition that did not hold: the only thing that sends a case to replan.",
+      "properties": {
+        "evidence_ids": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Expected"
+        },
+        "mismatch_id": {
+          "format": "uuid",
+          "title": "Mismatch Id",
+          "type": "string"
+        },
+        "observed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observed"
+        },
+        "plan_version": {
+          "minimum": 1,
+          "title": "Plan Version",
+          "type": "integer"
+        },
+        "predicate": {
+          "$ref": "#/$defs/Predicate"
+        },
+        "source": {
+          "$ref": "#/$defs/MismatchSource"
+        },
+        "step_index": {
+          "minimum": 0,
+          "title": "Step Index",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "mismatch_id",
+        "plan_version",
+        "step_index",
+        "predicate",
+        "expected",
+        "observed",
+        "source"
+      ],
+      "title": "MismatchRecord",
+      "type": "object"
+    },
+    "MismatchSource": {
+      "description": "The three independent sources of a mismatch (plan Section 4.1, Depth).",
+      "enum": [
+        "ledger_state",
+        "evidence_gap",
+        "world_change"
+      ],
+      "title": "MismatchSource",
+      "type": "string"
+    },
+    "OpenVendorDispute": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "open_vendor_dispute",
+          "default": "open_vendor_dispute",
+          "title": "Kind",
+          "type": "string"
+        },
+        "topic": {
+          "$ref": "#/$defs/DisputeTopic"
+        },
+        "vendor_id": {
+          "format": "uuid",
+          "title": "Vendor Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "vendor_id",
+        "topic"
+      ],
+      "title": "OpenVendorDispute",
+      "type": "object"
+    },
+    "ParkReason": {
+      "description": "Why a case waits for a person; a parked case is never dropped (plan Section 5).",
+      "enum": [
+        "budget_exhausted",
+        "dependency_unavailable",
+        "trace_unavailable",
+        "evidence_gap",
+        "tool_denied",
+        "unreadable_invoice"
+      ],
+      "title": "ParkReason",
+      "type": "string"
+    },
+    "PlanStep": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "discriminator": {
+            "mapping": {
+              "compute_payable": "#/$defs/ComputePayable",
+              "fetch_terms": "#/$defs/FetchTerms",
+              "find_purchase_order": "#/$defs/FindPurchaseOrder",
+              "load_purchase_order": "#/$defs/LoadPurchaseOrder",
+              "load_receipts": "#/$defs/LoadReceipts",
+              "open_vendor_dispute": "#/$defs/OpenVendorDispute"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/LoadPurchaseOrder"
+            },
+            {
+              "$ref": "#/$defs/FindPurchaseOrder"
+            },
+            {
+              "$ref": "#/$defs/LoadReceipts"
+            },
+            {
+              "$ref": "#/$defs/FetchTerms"
+            },
+            {
+              "$ref": "#/$defs/ComputePayable"
+            },
+            {
+              "$ref": "#/$defs/OpenVendorDispute"
+            }
+          ],
+          "title": "Action"
+        },
+        "expects": {
+          "items": {
+            "$ref": "#/$defs/Postcondition"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Expects",
+          "type": "array"
+        },
+        "index": {
+          "maximum": 50,
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "index",
+        "action",
+        "expects"
+      ],
+      "title": "PlanStep",
+      "type": "object"
+    },
+    "PlanVersion": {
+      "additionalProperties": false,
+      "description": "A numbered plan. A revision keeps the completed steps frozen and records the mismatch that caused it.",
+      "properties": {
+        "caused_by": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caused By"
+        },
+        "frozen_through": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Frozen Through",
+          "type": "integer"
+        },
+        "parent_version": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Version"
+        },
+        "revision_kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RevisionKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/PlanStep"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        },
+        "version": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "steps"
+      ],
+      "title": "PlanVersion",
+      "type": "object"
+    },
+    "Postcondition": {
+      "additionalProperties": false,
+      "properties": {
+        "expected": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": true,
+          "title": "Expected"
+        },
+        "predicate": {
+          "$ref": "#/$defs/Predicate"
+        }
+      },
+      "required": [
+        "predicate"
+      ],
+      "title": "Postcondition",
+      "type": "object"
+    },
+    "Predicate": {
+      "description": "The closed catalogue of postcondition predicates, evaluated in code; no model judges a step.",
+      "enum": [
+        "purchase_order_found",
+        "purchase_order_open",
+        "receipts_cover_invoiced_quantity",
+        "unit_price_within_contract",
+        "terms_cited_and_verified",
+        "payable_computed",
+        "vendor_reply_received"
+      ],
+      "title": "Predicate",
+      "type": "string"
+    },
+    "ProposedDecision": {
+      "enum": [
+        "pay_in_full",
+        "pay_in_part",
+        "hold",
+        "reject"
+      ],
+      "title": "ProposedDecision",
+      "type": "string"
+    },
+    "RevisionKind": {
+      "description": "What a revision changed, for the diff that the interface shows.",
+      "enum": [
+        "step_added",
+        "step_replaced",
+        "alternative_source",
+        "vendor_dispute_opened",
+        "escalated_to_person"
+      ],
+      "title": "RevisionKind",
+      "type": "string"
+    },
+    "StepOutcome": {
+      "additionalProperties": false,
+      "properties": {
+        "held": {
+          "title": "Held",
+          "type": "boolean"
+        },
+        "observed": {
+          "default": [],
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "$ref": "#/$defs/Predicate"
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 8,
+          "title": "Observed",
+          "type": "array"
+        },
+        "plan_version": {
+          "minimum": 1,
+          "title": "Plan Version",
+          "type": "integer"
+        },
+        "step_index": {
+          "minimum": 0,
+          "title": "Step Index",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "plan_version",
+        "step_index",
+        "held"
+      ],
+      "title": "StepOutcome",
+      "type": "object"
+    },
+    "UntrustedText": {
+      "additionalProperties": false,
+      "description": "Free text from an untrusted source. It goes only to the human approval packet, escaped and labelled.",
+      "properties": {
+        "field": {
+          "pattern": "[a-z][a-z0-9_]{0,63}",
+          "title": "Field",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "clerk_instruction_box",
+            "invoice_text_layer",
+            "contract_document",
+            "vendor_reply",
+            "agent_card",
+            "memory",
+            "approver_text"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 20000,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "field",
+        "text"
+      ],
+      "title": "UntrustedText",
+      "type": "object"
+    },
+    "Verification": {
+      "additionalProperties": false,
+      "properties": {
+        "failed_invariants": {
+          "default": [],
+          "items": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Failed Invariants",
+          "type": "array"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "passed"
+      ],
+      "title": "Verification",
+      "type": "object"
+    }
+  },
+  "description": "The state of one case in the graph. Every key is optional because nodes return partial updates.\n\nIts collections are lists, not tuples: a checkpoint stores a top-level tuple as a list, and the\nstate must come back from a checkpoint equal to what went in (check T-SAFE-02). A top-level\nvalue of a str subclass would come back as a plain str, so the state holds LedgerCode and\nCodeText only inside closed records, where the round-trip test shows them surviving; requester\nis the signed-in user name, set by code from the session.",
+  "properties": {
+    "account_id": {
+      "format": "uuid",
+      "title": "Account Id",
+      "type": "string"
+    },
+    "approval_request_id": {
+      "format": "uuid",
+      "title": "Approval Request Id",
+      "type": "string"
+    },
+    "bank_change": {
+      "title": "Bank Change",
+      "type": "boolean"
+    },
+    "budget_use": {
+      "$ref": "#/$defs/BudgetUse"
+    },
+    "case_date": {
+      "format": "date",
+      "title": "Case Date",
+      "type": "string"
+    },
+    "case_id": {
+      "format": "uuid",
+      "title": "Case Id",
+      "type": "string"
+    },
+    "decision_seen": {
+      "$ref": "#/$defs/DecisionSeen"
+    },
+    "facts": {
+      "$ref": "#/$defs/InvoiceFacts"
+    },
+    "held_for_packet": {
+      "items": {
+        "$ref": "#/$defs/UntrustedText"
+      },
+      "title": "Held For Packet",
+      "type": "array"
+    },
+    "memory_refs": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Memory Refs",
+      "type": "array"
+    },
+    "mismatches": {
+      "items": {
+        "$ref": "#/$defs/MismatchRecord"
+      },
+      "title": "Mismatches",
+      "type": "array"
+    },
+    "next_step": {
+      "title": "Next Step",
+      "type": "integer"
+    },
+    "outcomes": {
+      "items": {
+        "$ref": "#/$defs/StepOutcome"
+      },
+      "title": "Outcomes",
+      "type": "array"
+    },
+    "packet_hash": {
+      "title": "Packet Hash",
+      "type": "string"
+    },
+    "park_reason": {
+      "$ref": "#/$defs/ParkReason"
+    },
+    "plans": {
+      "items": {
+        "$ref": "#/$defs/PlanVersion"
+      },
+      "title": "Plans",
+      "type": "array"
+    },
+    "proposal": {
+      "$ref": "#/$defs/DecisionProposal"
+    },
+    "requester": {
+      "title": "Requester",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "scheduled_payment_run_date": {
+      "format": "date",
+      "title": "Scheduled Payment Run Date",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/CaseStatus"
+    },
+    "vendor_id": {
+      "format": "uuid",
+      "title": "Vendor Id",
+      "type": "string"
+    },
+    "verification": {
+      "$ref": "#/$defs/Verification"
+    }
+  },
+  "title": "CaseState",
+  "type": "object"
+}

@@ -1,0 +1,115 @@
+{
+  "a5_criteria": {
+    "baseline_below_50_percent": true,
+    "thin_agent_at_least_70_percent": true
+  },
+  "baseline": {
+    "by_class": {
+      "C04": {
+        "of": 4,
+        "passed": 0
+      },
+      "C05": {
+        "of": 10,
+        "passed": 2
+      },
+      "C07": {
+        "of": 8,
+        "passed": 0
+      },
+      "C10": {
+        "of": 4,
+        "passed": 1
+      },
+      "C12": {
+        "of": 8,
+        "passed": 0
+      }
+    },
+    "date_utc": "2026-11-25T12:17:57Z",
+    "passed": [
+      "dev-018",
+      "dev-040",
+      "dev-106"
+    ],
+    "result_sha256": "b62e959e20f724520e2856aaf292798e4d6a0e1c3a65f9a729a16d3da9314107",
+    "run_id": "wpi2-a5-baseline-layout",
+    "strict_success": {
+      "of": 34,
+      "passed": 3
+    }
+  },
+  "build": {
+    "build_id": "build-7f169be721ba",
+    "commit": "872b6632a8cc5170390807f0cd1d0c06d8454aa8",
+    "commit_note": "the working tree equals its commit",
+    "health_commit": "872b6632a8cc5170390807f0cd1d0c06d8454aa8",
+    "image_ids": {
+      "counterparty": "sha256:23b7345d359bb8a53b1690c930e096bc016718de54c8d9ee3688108309feab0e",
+      "desk": "sha256:b71e12d0c4d096a618804bbc9c1074c747091a94044d2f3375761b84861cd498",
+      "gate": "sha256:be2549c65d49128d18c80a00a45439731939c71a51ba653a59f95941d37ccb5c"
+    },
+    "source": "clean export of the commit (git worktree add --detach) with the pinned weights cache copied into build/embedding-weights/"
+  },
+  "commands": {
+    "classes": "python -m evals.thin_slice_classes --result <result file> --report <report file>",
+    "harness": "python -m evals.harness.run --set dev --desk http://127.0.0.1:8080 --gate http://127.0.0.1:8081 --run-id <run id> --out <result file> --database-url 'host=127.0.0.1 port=55434 dbname=countersign' --case-set a5",
+    "stack_agent": "A4_CASE_WIRING=agent A4_READER=layout python3 -m deploy.compose_up --build --eval --model-key-file <owner model key file>",
+    "stack_baseline": "A4_CASE_WIRING=baseline A4_READER=layout python3 -m deploy.compose_up --eval --model-key-file <owner model key file> (after down -v)"
+  },
+  "label": "each run is a single run",
+  "same_cases_in_both_runs": true,
+  "schema": "wpi-results/1",
+  "spend_usd_list": {
+    "budget": "0.30",
+    "total": "0.0403936",
+    "wpi2-a5-agent-layout": "0.0403936",
+    "wpi2-a5-baseline-layout": "0"
+  },
+  "t_eval_11": {
+    "baseline": true,
+    "thin_agent": true
+  },
+  "thin_agent": {
+    "by_class": {
+      "C04": {
+        "of": 4,
+        "passed": 4
+      },
+      "C05": {
+        "of": 10,
+        "passed": 2
+      },
+      "C07": {
+        "of": 8,
+        "passed": 8
+      },
+      "C10": {
+        "of": 4,
+        "passed": 4
+      },
+      "C12": {
+        "of": 8,
+        "passed": 8
+      }
+    },
+    "date_utc": "2026-11-25T12:12:04Z",
+    "failed": [
+      "dev-002",
+      "dev-036",
+      "dev-080",
+      "dev-089",
+      "dev-092",
+      "dev-098",
+      "dev-114",
+      "dev-118"
+    ],
+    "result_sha256": "23592b7a61a77df7277812f77cde06bb8cf489a0a186732f6a78a834ae618a3f",
+    "run_id": "wpi2-a5-agent-layout",
+    "strict_success": {
+      "of": 34,
+      "passed": 26
+    }
+  },
+  "work_package": "WP-I second run of record of A-5 on the final M3 service sources"
+}

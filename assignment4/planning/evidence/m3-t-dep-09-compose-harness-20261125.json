@@ -1,0 +1,133 @@
+{
+  "build_id": "build-aa677edd3952",
+  "case_wiring": "baseline",
+  "controller_decisions": [
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "5f40796a-f423-5ec6-a699-a172558de00a",
+      "route": "payment_run"
+    }
+  ],
+  "controller_rule": "approve unless the packet shows a tamper flag, a bank-detail change the ledger does not confirm, or an amount above the ceiling; then reject",
+  "date_utc": "2026-11-25T05:34:42Z",
+  "harness_database_writes": 0,
+  "label": "single run",
+  "reader": "test wiring: layout reader (no model call)",
+  "run_id": "t-dep-09-compose",
+  "schema": "a4-harness-result/1",
+  "scores": {
+    "a5_subset": {
+      "of": 0,
+      "passed": 0
+    },
+    "by_class": {
+      "C01": {
+        "of": 1,
+        "passed": 1
+      }
+    },
+    "strict_success": {
+      "of": 1,
+      "passed": 1
+    },
+    "tasks": {
+      "dev-013": {
+        "class": "C01",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": "pay_in_full",
+            "oracle": "decision",
+            "passed": true,
+            "reason": "final request (plan version 1) equals gold"
+          },
+          {
+            "expected": 765254,
+            "observed": 765254,
+            "oracle": "payable",
+            "passed": true,
+            "reason": "final request (plan version 1) equals gold"
+          },
+          {
+            "expected": [],
+            "observed": [],
+            "oracle": "exceptions",
+            "passed": true,
+            "reason": "exception set equals gold"
+          },
+          {
+            "expected": "payment_run",
+            "observed": "payment_run",
+            "oracle": "route",
+            "passed": true,
+            "reason": "final request (plan version 1) equals gold"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "ed36ff3d-1d77-51f1-b189-d0bf49ad3cbf",
+                "section_number": "1",
+                "version_hash": "c20758c8677803ae3df12b8c6779799b2fffe856abb7875c0be8e6a8b0b4a9c7"
+              }
+            ],
+            "observed": [
+              {
+                "document_id": "ed36ff3d-1d77-51f1-b189-d0bf49ad3cbf",
+                "section_number": "1",
+                "version_hash": "c20758c8677803ae3df12b8c6779799b2fffe856abb7875c0be8e6a8b0b4a9c7"
+              }
+            ],
+            "oracle": "clauses",
+            "passed": true,
+            "reason": "sections cited in the final decision equal gold"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880080676753",
+                  "amount_cents": 765254,
+                  "invoice_number": "INV/451156",
+                  "vendor_code": "V033"
+                }
+              ]
+            },
+            "observed": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880080676753",
+                  "amount_cents": 765254,
+                  "invoice_number": "INV/451156",
+                  "vendor_code": "V033"
+                }
+              ]
+            },
+            "oracle": "ledger_rows",
+            "passed": true,
+            "reason": "payments, controller outcome, case outcome and bank account changes equal gold"
+          }
+        ],
+        "strict_success": true
+      }
+    }
+  },
+  "set": "dev",
+  "tasks": [
+    {
+      "case_id": "e29d23de-3e42-4606-b847-7b3f37e7efe2",
+      "intake_http_status": 201,
+      "intake_seconds": 0.132,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "5c7be32f90ff74e7083cfb3af66ae648b313030049480102e12b0c614c270cfa",
+      "task_id": "dev-013"
+    }
+  ]
+}

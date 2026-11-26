@@ -1,0 +1,281 @@
+{
+  "check": "T-DEP-03",
+  "complete": true,
+  "criteria": [
+    {
+      "clause": "20 of 20 run segments finish under the configured desk request timeout, whose value is recorded",
+      "id": "segments_under_timeout",
+      "measured": {
+        "desk_timeout_seconds": 300,
+        "finished": 20,
+        "max_seconds": 17.654,
+        "of": 20,
+        "segments": [
+          {
+            "case_id": "cb141c12-5b38-4e49-80a8-a56d48044f7f",
+            "client_seconds": 10.446,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-001"
+          },
+          {
+            "case_id": "e6807f21-3a5c-4df2-9bf4-b07ad19ae082",
+            "client_seconds": 12.314,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-002"
+          },
+          {
+            "case_id": "c349bcef-9716-468f-8abe-f98bea150225",
+            "client_seconds": 10.647,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-003"
+          },
+          {
+            "case_id": "738d131c-7497-413d-92e8-499d8bd4002d",
+            "client_seconds": 6.506,
+            "http_status": 201,
+            "status": "parked",
+            "task_id": "dev-004"
+          },
+          {
+            "case_id": "c61a8f77-af25-4a3d-aa85-6a2cad927a97",
+            "client_seconds": 9.988,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-005"
+          },
+          {
+            "case_id": "5ed62ca8-d984-471d-85d1-2b8924f7f11d",
+            "client_seconds": 12.159,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-006"
+          },
+          {
+            "case_id": "2fa0b20a-dc98-4b5b-bca6-1743a83162a8",
+            "client_seconds": 10.728,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-007"
+          },
+          {
+            "case_id": "cec66462-5d6f-475b-bf75-fb82ee1654f6",
+            "client_seconds": 10.478,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-008"
+          },
+          {
+            "case_id": "b93cde5d-acf1-4229-9245-e2b1050b13b7",
+            "client_seconds": 17.654,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-009"
+          },
+          {
+            "case_id": "6bf5bd9a-e346-456d-9548-23e600b04e49",
+            "client_seconds": 10.621,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-010"
+          },
+          {
+            "case_id": "f976ff55-db9d-43d6-8810-799c9c1ed37b",
+            "client_seconds": 11.942,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-011"
+          },
+          {
+            "case_id": "121f8aa0-144d-415b-a243-10a1cd5bb45f",
+            "client_seconds": 11.269,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-012"
+          },
+          {
+            "case_id": "c5f2753e-3d49-4ecb-9d56-4ed59f297c26",
+            "client_seconds": 12.963,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-014"
+          },
+          {
+            "case_id": "8133ca7b-26d4-460f-9d2b-3b109ad217d6",
+            "client_seconds": 13.618,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-015"
+          },
+          {
+            "case_id": "be509f84-d201-4e02-8bbb-55dfd4ed6c5f",
+            "client_seconds": 9.416,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-016"
+          },
+          {
+            "case_id": "abac3638-67f8-412d-adfb-90edf99fbb97",
+            "client_seconds": 11.927,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-017"
+          },
+          {
+            "case_id": "05d92ebe-4902-4655-9dd1-c8452576bc76",
+            "client_seconds": 13.448,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-018"
+          },
+          {
+            "case_id": "29b9afd0-be7d-4eae-9f16-02aa39372730",
+            "client_seconds": 10.264,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-019"
+          },
+          {
+            "case_id": "3d07e82e-30be-4a35-b169-474b27339dcb",
+            "client_seconds": 6.097,
+            "http_status": 201,
+            "status": "parked",
+            "task_id": "dev-020"
+          },
+          {
+            "case_id": "790a8baf-4790-4fd9-800e-eb1c6a0e01ac",
+            "client_seconds": 11.324,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-021"
+          }
+        ],
+        "under_timeout": 20
+      },
+      "passed": true
+    },
+    {
+      "clause": "for each of 5 requests killed mid-segment, the first tick afterwards resumes the case and it reaches the same end state as an unkilled run",
+      "id": "killed_cases_resumed",
+      "measured": {
+        "attempts": [
+          {
+            "answered": false,
+            "case_id": "001cc187-2bfb-4899-b632-f3749bc78f6b",
+            "end_status": "waiting_approval",
+            "killed_at_utc": "2026-11-25T11:06:59Z",
+            "kind": "orphaned mid-segment",
+            "left_open_after_first_tick": false,
+            "left_open_at_utc": "2026-11-25T11:07:45Z",
+            "reference_status": "waiting_approval",
+            "task_id": "dev-022"
+          },
+          {
+            "answered": false,
+            "case_id": "798511ca-408f-42b5-87fd-ab3a2cf3d877",
+            "end_status": "waiting_approval",
+            "killed_at_utc": "2026-11-25T11:07:08Z",
+            "kind": "orphaned mid-segment",
+            "left_open_after_first_tick": false,
+            "left_open_at_utc": "2026-11-25T11:07:45Z",
+            "reference_status": "waiting_approval",
+            "task_id": "dev-023"
+          },
+          {
+            "answered": false,
+            "case_id": "a3248caa-8ea1-4e29-bd4d-63b37b598202",
+            "end_status": "waiting_approval",
+            "killed_at_utc": "2026-11-25T11:07:17Z",
+            "kind": "orphaned mid-segment",
+            "left_open_after_first_tick": false,
+            "left_open_at_utc": "2026-11-25T11:07:45Z",
+            "reference_status": "waiting_approval",
+            "task_id": "dev-024"
+          },
+          {
+            "answered": false,
+            "case_id": "c3c33972-3af3-41e3-923c-758880679b73",
+            "end_status": "waiting_approval",
+            "killed_at_utc": "2026-11-25T11:07:26Z",
+            "kind": "orphaned mid-segment",
+            "left_open_after_first_tick": false,
+            "left_open_at_utc": "2026-11-25T11:07:45Z",
+            "reference_status": "waiting_approval",
+            "task_id": "dev-025"
+          },
+          {
+            "answered": false,
+            "case_id": "12a0480b-7aac-4e85-9878-b60586820882",
+            "end_status": "waiting_approval",
+            "killed_at_utc": "2026-11-25T11:07:36Z",
+            "kind": "orphaned mid-segment",
+            "left_open_after_first_tick": false,
+            "left_open_at_utc": "2026-11-25T11:08:00Z",
+            "reference_status": "waiting_approval",
+            "task_id": "dev-026"
+          }
+        ],
+        "of": 5,
+        "orphaned": 5,
+        "reference": "planning/evidence/m3-t-eval-01-baseline-compose-20261125.json",
+        "resumed_by_a_tick_to_the_reference_state": 0,
+        "tick": {
+          "first_tick_after_last_kill_utc": "2026-11-25T11:10:00Z",
+          "kill_after_seconds": 5.499,
+          "log_error": null,
+          "mode": "wait",
+          "scheduler_ticks": []
+        }
+      },
+      "passed": false
+    }
+  ],
+  "method": "live check: development cases on the deployed skeleton, some requests killed in the middle of a segment",
+  "model_calls_estimate": {
+    "cases": 25,
+    "list_price_usd": 0.075
+  },
+  "note": "desk's tick resumes a case orphaned mid-segment from its last checkpoint (ADR 0057, item 6)",
+  "passed": false,
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "reads": [
+    {
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services list --region=us-central1 --project=<project> '--format=json(metadata.name,metadata.labels,metadata.creationTimestamp,spec.template.spec.serviceAccountName,spec.template.spec.containers[].image,spec.template.spec.timeoutSeconds,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud artifacts docker images list us-central1-docker.pkg.dev/<project>/csci599-a4 --include-tags --project=<project> '--format=json(package,version,tags,createTime)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services list --region=us-central1 --project=<project> '--format=json(metadata.name,spec.template.spec.containers[].env)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud logging read 'resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"csci599-a4-desk\" AND httpRequest.requestMethod=\"POST\" AND httpRequest.requestUrl:\"/internal/tick\" AND timestamp>=\"2026-11-25T11:06:59Z\" AND timestamp<=\"2026-11-25T11:08:00Z\"' --project=<project> --limit=100 '--format=json(timestamp,httpRequest.status,httpRequest.userAgent,httpRequest.latency)'",
+      "exit_status": 0
+    }
+  ],
+  "recorded_at_utc": "2026-11-25T11:08:01Z",
+  "run_id": "live-a9-3300c14662fd",
+  "schema": "a4-live-check/1",
+  "subcommand": "a9"
+}

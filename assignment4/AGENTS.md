@@ -24,7 +24,14 @@ needed for its normal commands.
   `planning/evidence/m2-acceptance-report-20261124.json`: the seeded world
   generator, the oracles, the independent consistency checker, the
   development set and the demo world exist, all six exit checks pass, and
-  ADR 0043 records the generator rulings. No application code exists. The owner adopted decisions 0002 to 0014 as a
+  ADR 0043 records the generator rulings. M3 is complete (2026-11-25) with
+  the acceptance report `planning/evidence/m3-acceptance-report-20261125.json`:
+  the walking skeleton runs one clean invoice from upload to an approved payment
+  on Docker Compose and on the deployed services (ADR 0054), the failure drills,
+  the harness with the rules-only baseline and the thin agent pass, the
+  thin-slice gates A-5, A-6, A-7 and A-9 are settled (ADR 0056 to ADR 0058),
+  and all 37 exit checks pass. The deployed skeleton stays up until M12 (ADR
+  0007). The owner adopted decisions 0002 to 0014 as a
   group (ADR 0015) and ADR 0001 and ADR 0016 (ADR 0018). The due time is
   2026-12-10 23:59 PT, 2026-12-11T07:59Z (ADR 0019). In the owner's words,
   the due date by itself narrows no scope, and every day, weekends and rest
@@ -491,7 +498,13 @@ uv run --no-sync python -m unittest discover -s tests -p "test_*.py"
   The files that a pinned acceptance report cites stay pinned through it,
   also after its milestone is reopened, until a withdrawal of the citation
   releases them (see Event ledger and evidence).
-- The foundation tests in `tests/` use only the standard library. The linter,
+- The foundation tests in `tests/` (`test_workflow.py`, `test_repository.py`,
+  `test_check_map.py`, `test_secret_scan.py`) and the tests of the release
+  builder and the map verifier use only the standard library. The
+  application tests (`test_app_*.py`) need the runtime dependencies of the
+  locked environment: on a bare interpreter each of their modules is skipped
+  with the reason, and with `A4_REQUIRE_APP_PACKAGES=1`, set wherever the
+  result is used as evidence, a missing package is a failure. The linter,
   the formatter and the type checker are configured in `pyproject.toml`, and
   their versions come from `uv.lock` alone: its `dev` group holds ruff 0.17.6
   and mypy 2.4.1, and no command names a version. The workflow `Assignment 4
@@ -510,8 +523,10 @@ uv run --no-sync python -m unittest discover -s tests -p "test_*.py"
   by default, and a date of its own for each exact pin chosen on purpose whose
   release falls inside that window (a2a-sdk and ruff). Moving or adding a date
   is a reviewed change of its own (ADR 0032). A run that serves as evidence is
-  recorded with `workflow.py run`. Application tests are added with the
-  application and are listed here when they exist.
+  recorded with `workflow.py run`. The application tests run with the same
+  discovery command; `scripts/fixed_schemas.py` regenerates the fixed schema
+  files of check T-GATE-12 after a recorded change of the state schema, the
+  trace event schema or the node list.
 - A test names the checks of `planning/TEST_PLAN.md` that it implements in a
   docstring line `Checks: T-XXX-NN` (IDs separated by commas) of the test
   method, of a class of the test (its `TestCase` class or a class it inherits

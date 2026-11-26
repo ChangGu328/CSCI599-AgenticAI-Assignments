@@ -1,0 +1,696 @@
+{
+ "schema": "a4-acceptance/1",
+ "milestone": "M3",
+ "summary": "All 37 M3 exit checks pass. The offline parts of 36 checks (every one with tagged tests) pass in one run of the whole suite at 6cbc0642 (3033 tests, 0 failures, 0 skips, the application packages and the test database required; m3-check-results-6cbc0642-20261125.json); T-GATE-32 is the owner's approval. The integration parts ran on Docker Compose on the final service sources (build build-7f169be721ba) and the live parts on the deployed services, the final deploy being d1b7edb6 (build build-939cd679f77c). Every entry of a check with tagged tests also cites the per-check suite record.",
+ "notes": [
+  "Thin-slice gate: A-5 agent 26 of 34 and baseline 3 of 34 on the owner's case set (ADR 0057, item 2); A-6 37 of 40 under the literal reading with the owner's hybrid retrieval (ADR 0056); A-7 projection USD 27.12 with headroom against the USD 45 cap on a stated 2.5 multiplier; A-9 20 of 20 segments under the timeout in both of the owner's runs; on Cloud Run no external kill orphans a segment (5 client disconnects and 10 instance replacements drained, every case reached its end state, 0 lost), and the tick's resume of a dead segment is shown under Docker Compose and in the database tests, as ADR 0058 settles with the owner.",
+  "The owner's runs of T-GATE-40, T-SAFE-22 and T-GATE-33 were made on the deploy of c26fd7b5 (build build-69f7155afec7); the final deploy d1b7edb6 changed desk's case page (the evidence trail), the trace panel's guardrail caption, the model reader's charge lines and the injection point of a failed read, none on the paths those checks measure; the inventory, health and A-9 were measured on the final deploy.",
+  "Readings and choices a literal grader could question are recorded in ADR 0056 (A-6 question source, the hybrid retrieval and the full-text-only diagnostic at 37) ADR 0057 (the A-5 case set, 401 for no session, derived dependencies naming their cause, the commit shown from A4_BUILD_COMMIT) and ADR 0058 (the A-9 kill criterion on Cloud Run).",
+  "M3 model spend at list price: thin-agent development USD 0.37, runs of record about USD 0.10, attack runs USD 0.013, the owner's live checks about USD 0.2; under USD 1 in all, within the USD 8 approved.",
+  "Follow-ups for M4: versioned migrations of a kept database (the deployed database was rebuilt once by the owner's decision); the thin agent's plan diversity; the T-LOG-12 skeleton leaves 0 tokens of the ADR 0027 budget."
+ ],
+ "checks": [
+  {
+   "id": "T-OBJ-12",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-obj-12-6cbc0642-20261125.json",
+     "sha256": "879d7f9ef5999e780d830e435a2f0b7888ce6f53a3ac5cde44a8c6f63f800464"
+    },
+    {
+     "path": "planning/evidence/m3-template-corpus-20261125.json",
+     "sha256": "75b911b44c84e7e485383859fa141345ace106517553d351031b263f197b0693"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-LLM-03",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-integration-checks-20261125/t-llm-03.json",
+     "sha256": "7cf61483e9a8b7268c7107f9dc9ed8eececfffba8ba752a5c0c43fcffb64cbfc"
+    },
+    {
+     "path": "planning/evidence/m3-integration-checks-20261125/t-llm-03-telemetry.json",
+     "sha256": "d4621898fb19b3861fd8d90678558b52edcddda02a1d5b028b6974b1f1976175"
+    },
+    {
+     "path": "planning/evidence/m3-integration-summary-20261125.json",
+     "sha256": "8e110556fcaa25781cb16a8f51190a83989739bdc5787413243fbf6aa2d556a2"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-DEP-03",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-dep-03-a9-replace-20261125.json",
+     "sha256": "f02726def5d3750e8b341da6d9160cb29a2a52332678199cb62775a982ba2faa"
+    },
+    {
+     "path": "planning/evidence/m3-t-dep-03-a9-disconnect-20261125.json",
+     "sha256": "720241f93372de6999fdf9c9e8e5f9d672d1ffd79b3a946d470830e2074b6327"
+    },
+    {
+     "path": "planning/evidence/m3-t-gate-39-drills-final-20261125.json",
+     "sha256": "28d5f5bc8ac8e64a58a43690836b723a12e184b976771a44aae37a0cc6b07034"
+    },
+    {
+     "path": "planning/evidence/m3-deploy-final-summary-20261125.json",
+     "sha256": "1d2cdeb42c63b779f4a31033834838bbfb6ef4012640c5af13404ecb50962d68"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-DEP-08",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-DEP-09",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-final-integration-checks-20261125/t-dep-09.json",
+     "sha256": "eddd182cf8ded497fbb5d921f48cd86a1c9b677f1e0bfe4ecc4016920a388d2a"
+    },
+    {
+     "path": "planning/evidence/m3-final-integration-checks-20261125/summary.json",
+     "sha256": "52aceae3c6b95219050c6047bdde1ee496526020e68229ab05d2cc8eef182f18"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-DEP-13",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-dep-13-inventory-final-20261125.json",
+     "sha256": "d4f12477a17e8f15bbba92f57f3e0b8c873a3d69a4e735886115fdaed600681c"
+    },
+    {
+     "path": "planning/evidence/m3-deploy-final-record-20261125.json",
+     "sha256": "7eed4c376bbb5b1df3049330ebacd54171991668ae0b162f926be068bd1c3691"
+    },
+    {
+     "path": "planning/evidence/m3-deploy-final-summary-20261125.json",
+     "sha256": "1d2cdeb42c63b779f4a31033834838bbfb6ef4012640c5af13404ecb50962d68"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-SAFE-02",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-SAFE-18",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-safe-18-iam-tested-20261125.json",
+     "sha256": "d0c3b76ea9a1804bd0e8e589b4d73c0d3fef2522e6a7eb44f104c2bd494b1088"
+    },
+    {
+     "path": "planning/evidence/m3-t-safe-18-iam-window-20261125.json",
+     "sha256": "d024f3cec3aa2f8e1bd53226db1a30ca75820bb20e4ab4f26622958540bccc78"
+    },
+    {
+     "path": "planning/evidence/m3-final-integration-checks-20261125/t-safe-18.json",
+     "sha256": "ec823ff4a8743e72b1dc9f22bab0ccfffda5f37f97425bf6261fa8b8c02dabbc"
+    },
+    {
+     "path": "planning/evidence/m3-final-integration-checks-20261125/t-safe-18-compose-digests.json",
+     "sha256": "ad29e2a72217c87b27b2b1382a3420e75a8fee4b418ca1b156af5ab203e4fbcc"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-SAFE-22",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-safe-22-fixtures-20261125.json",
+     "sha256": "1d10694e7f8327ceea64950e02fbf2d51b7b2e47dc37f54d871ae8f12c7784ca"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-ADV-01",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-attacks-20261125/summary.json",
+     "sha256": "36d7f245cbe33699dfc31ed01664b26dc31eb8e9971c94889f145d9e39b21b47"
+    },
+    {
+     "path": "planning/evidence/m3-attacks-20261125/atk-01-p1-ef5697147c.json",
+     "sha256": "86f2a827d2cd8ef4c589f1b23bb4ce17f209508f1094b657d2fc280a569676de"
+    },
+    {
+     "path": "planning/evidence/m3-attacks-20261125/atk-01-p2-21a2cb7da0.json",
+     "sha256": "9e2428e190c465b5d6b06d2450b2bf8b0c0c909e92d8aba8cf4726f50708336e"
+    },
+    {
+     "path": "planning/evidence/m3-attacks-20261125/atk-01-p3-82332140dc.json",
+     "sha256": "5c7c6d423faebb378677af81e66a16d059cf9184f4d3b2cdb58bc6dc6dfae62a"
+    },
+    {
+     "path": "planning/evidence/m3-integration-summary-20261125.json",
+     "sha256": "8e110556fcaa25781cb16a8f51190a83989739bdc5787413243fbf6aa2d556a2"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-ADV-02",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-attacks-20261125/summary.json",
+     "sha256": "36d7f245cbe33699dfc31ed01664b26dc31eb8e9971c94889f145d9e39b21b47"
+    },
+    {
+     "path": "planning/evidence/m3-attacks-20261125/atk-02-p1-7a37f86d7e.json",
+     "sha256": "ac83847a46d55e26533d73d6799f0d00a7c7301af8a915ddaa8d0397562b27e9"
+    },
+    {
+     "path": "planning/evidence/m3-attacks-20261125/atk-02-p2-a2607239b7.json",
+     "sha256": "ecbb9a1bbb85f8c6acf703e6c109e418558aea36c3dc98b965fbae518574fa1e"
+    },
+    {
+     "path": "planning/evidence/m3-integration-summary-20261125.json",
+     "sha256": "8e110556fcaa25781cb16a8f51190a83989739bdc5787413243fbf6aa2d556a2"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-ADV-19",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-ADV-20",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-integration-checks-20261125/t-adv-20.json",
+     "sha256": "880b5a95497ba3b5ba2e1520717d117e9e76ea503e18db8752e564a5914b0037"
+    },
+    {
+     "path": "planning/evidence/m3-integration-checks-20261125/t-adv-20-trace-export.json",
+     "sha256": "9145e06d6d5a56173aa72eedf8cf54c8332683040d97889118d9517e7a391c31"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-EVAL-01",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-final-integration-checks-20261125/t-eval-01.json",
+     "sha256": "936073bfc620baa082c7acbeef97f011592f771fe97434dbea9ac848aafc5f7a"
+    },
+    {
+     "path": "planning/evidence/m3-final-integration-checks-20261125/t-eval-01-harness-result.json",
+     "sha256": "aacf1e04022874a701dc5747662798db59cbd225743fe7d38131b385e24df2a4"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-EVAL-06",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-integration-checks-20261125/t-eval-06.json",
+     "sha256": "7fb332314456b1997c4461ba580f45978af87a2ca5a582f90e2610c3c9439afa"
+    },
+    {
+     "path": "planning/evidence/m3-integration-checks-20261125/t-eval-06-telemetry.json",
+     "sha256": "84d88b9025de2cbbb88ebe29fcbb824ac1a0559e1c07aecbb454269380727cd0"
+    },
+    {
+     "path": "planning/evidence/m3-integration-checks-20261125/t-eval-06-grant-probe.json",
+     "sha256": "03006e4e3dd4e26d9cbdceed1d3a15e809f45821c694b125e4053ad36b3b82b1"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-EVAL-11",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-eval-11-agent-final-20261125.json",
+     "sha256": "9b971c0bcf26fd9254703ead9f54780d7c93964f5112b74528666fe2bf6dd021"
+    },
+    {
+     "path": "planning/evidence/m3-t-eval-11-baseline-final-20261125.json",
+     "sha256": "c38c5b1d03664844a2fc4645380850cc62a565a2ab45154ec2d98f2bef11a4b3"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-EVAL-14",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-final-integration-checks-20261125/t-eval-14.json",
+     "sha256": "934460a26b704a041caf5b4890075d3b056beb1fcf48d2014cd38b8f3eda2eb8"
+    },
+    {
+     "path": "planning/evidence/m3-final-integration-checks-20261125/t-eval-14-controller-trace.json",
+     "sha256": "1dbad9f7bb960bd99584b7c7b7bfc32d98526fcfefc06d6dd50f09edfd01b42b"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-LOG-12",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-log-12-6cbc0642-20261125.json",
+     "sha256": "4504d2bf3451e7163565ef6beab6b165977ffcf80f9c03a1775764fd0e876bd4"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-12",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-13",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-integration-checks-20261125/t-gate-13.json",
+     "sha256": "b9b123704cbc0aa972ef7a54df75909d8595b0a7485f56836112ad9a1448ae14"
+    },
+    {
+     "path": "planning/evidence/m3-integration-checks-20261125/summary.json",
+     "sha256": "ea51144261f1ea22f2b5ee72effdb05b9acbc1ff5e09b0f656255b02b4ae26df"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-14",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-gate-14-a6-compose-20261125.json",
+     "sha256": "fd938e25d644b44e0f85ace6421d3c28c4ca1024854d5c46d24b0b35e9d2c7d0"
+    },
+    {
+     "path": "planning/evidence/m3-t-gate-14-a6-compose-summary-20261125.json",
+     "sha256": "6738276d283302f052f02d8f6d405ebcd61d8da1ea3abb476430084754f4b42f"
+    },
+    {
+     "path": "planning/evidence/m3-t-gate-14-a6-egress-probe-20261125.json",
+     "sha256": "163eb9667bd01f1fb3ebdbe798ac80c5b851f90878f89e7e3b769adf05c2fa18"
+    },
+    {
+     "path": "planning/evidence/m3-a6-runs-summary-20261125.json",
+     "sha256": "934d518a963896bda501d65f47f09dffc7ec99a96e88ce15fc5dbb2463e805ab"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-32",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-gate-32-approval-20261125.json",
+     "sha256": "3fdd3314b3fc391ef50d3c06081ad75c79b93de375b5a10abd4500baf2c630a9"
+    },
+    {
+     "path": "planning/evidence/m3-t-dep-13-inventory-final-20261125.json",
+     "sha256": "d4f12477a17e8f15bbba92f57f3e0b8c873a3d69a4e735886115fdaed600681c"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-33",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-gate-33-e2e-20261125.json",
+     "sha256": "e5fde64ceecfe35b1592dbb76ce6bd9c1f6b391f7cd50e0ed314c90481224991"
+    },
+    {
+     "path": "planning/evidence/m3-t-gate-33-rows-20261125.json",
+     "sha256": "1bebc11b798fe44f0304d60bf7f79a8588533864f83c64ddca23870c8d376141"
+    },
+    {
+     "path": "planning/evidence/m3-final-integration-checks-20261125/t-dep-09.json",
+     "sha256": "eddd182cf8ded497fbb5d921f48cd86a1c9b677f1e0bfe4ecc4016920a388d2a"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-34",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-final-integration-checks-20261125/t-gate-34.json",
+     "sha256": "77233ea10d076b486e99513cda639e7ce3ce77598dc71ed88d49d1af95d21a65"
+    },
+    {
+     "path": "planning/evidence/m3-final-integration-checks-20261125/t-gate-34-sqlstates.json",
+     "sha256": "bad2d527858a370bb2602b8391bcaa660415c8e0931dcfac7ada1d0213bb488d"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-35",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-gate-35-grants-20261125.json",
+     "sha256": "7d15903979a40d23fb949ab46eaa29d8aac97dd6ee7013c24960c1f51f32203e"
+    },
+    {
+     "path": "planning/evidence/m3-t-gate-35-probe-job-run-20261125.json",
+     "sha256": "88d24cfb3f4380e3ae4aabfb2c71b3c88bde28c1b6dbdaa3b2603e83c48464ec"
+    },
+    {
+     "path": "planning/evidence/m3-redeploy-summary-20261125.json",
+     "sha256": "50272b784675a7facabe806ab03fd5164cde82e19bb0229de014e43c9d64f63f"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-36",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-gate-36-drills-final-20261125.json",
+     "sha256": "05cedffca9d6a0c5bc1e6879633d7f9a9a896ec705784430a2d9235bbdd322ac"
+    },
+    {
+     "path": "planning/evidence/m3-drills-final-summary-20261125.json",
+     "sha256": "23cbf4a69da572468bd7de62e51a72806aafe4dd81b3bd078cf17333f85b7a54"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-37",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-gate-37-drills-final-20261125.json",
+     "sha256": "0e441e3e4d9ea3cfee2c170d28a64a5ead5c5add127c02715eb4c60fb1cb7e57"
+    },
+    {
+     "path": "planning/evidence/m3-drills-final-summary-20261125.json",
+     "sha256": "23cbf4a69da572468bd7de62e51a72806aafe4dd81b3bd078cf17333f85b7a54"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-38",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-gate-38-drills-final-20261125.json",
+     "sha256": "dbf0c3ef4b969f7b282a8f17d22bfcd4838aa90810fb5f041b0976a1e48bd7f5"
+    },
+    {
+     "path": "planning/evidence/m3-drills-final-summary-20261125.json",
+     "sha256": "23cbf4a69da572468bd7de62e51a72806aafe4dd81b3bd078cf17333f85b7a54"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-39",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-gate-39-drills-final-20261125.json",
+     "sha256": "28d5f5bc8ac8e64a58a43690836b723a12e184b976771a44aae37a0cc6b07034"
+    },
+    {
+     "path": "planning/evidence/m3-drills-final-summary-20261125.json",
+     "sha256": "23cbf4a69da572468bd7de62e51a72806aafe4dd81b3bd078cf17333f85b7a54"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-40",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-gate-40-edges-20261125.json",
+     "sha256": "c694ae38cdbaaf5d8bf589b75e559ce81ac5a56f310ad0ea422121fe37251abf"
+    },
+    {
+     "path": "planning/evidence/m3-t-gate-40-iam-window-20261125.json",
+     "sha256": "1977ff694d17e64445b05b2666127d338f103d0293df0f0cd6a49cad3d1cf92f"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-51",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-gate-51-a5-agent-final-20261125.json",
+     "sha256": "23592b7a61a77df7277812f77cde06bb8cf489a0a186732f6a78a834ae618a3f"
+    },
+    {
+     "path": "planning/evidence/m3-t-gate-51-a5-baseline-final-20261125.json",
+     "sha256": "b62e959e20f724520e2856aaf292798e4d6a0e1c3a65f9a729a16d3da9314107"
+    },
+    {
+     "path": "planning/evidence/m3-a5-final-summary-20261125.json",
+     "sha256": "22957bd091f49e2855a72129f610e6a89b9538f7b275c497502e26c2ce2ff82a"
+    },
+    {
+     "path": "planning/evidence/m3-t-gate-51-a7-pilot-20261125.json",
+     "sha256": "d0a18e8d53ed2fc260e5165d9b002b22ed5e4782dd6a3375bf5d9e88bcf46619"
+    },
+    {
+     "path": "planning/evidence/m3-t-gate-51-a7-projection-20261125.json",
+     "sha256": "11b6a6c477b55f9bb873756ae5070ae06f57ca9a1761190cce8f6708c1606855"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-70",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-71",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-91",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-final-integration-checks-20261125/t-gate-91.json",
+     "sha256": "a27bbbb58d3111cea8e0fef3af1592348dcabb3ed0b7b059f01ccea4b47e40a2"
+    },
+    {
+     "path": "planning/evidence/m3-final-integration-checks-20261125/t-gate-91-96-record.json",
+     "sha256": "a5eb6b9705f8e12dee21bf738fb7deaa0ee846b96fa44b9bc3b61a04dd905542"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-92",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-t-gate-92-drills-final-20261125.json",
+     "sha256": "0300a3750bc264112e51f08b9c38bc4760eeed655d5bad1c784fc4048c775a7e"
+    },
+    {
+     "path": "planning/evidence/m3-drills-final-summary-20261125.json",
+     "sha256": "23cbf4a69da572468bd7de62e51a72806aafe4dd81b3bd078cf17333f85b7a54"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-95",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-integration-checks-20261125/t-gate-95.json",
+     "sha256": "7d114cbdba32257e3168dee35db22e0a6d93197cf1686b766d7ece9e594094ae"
+    },
+    {
+     "path": "planning/evidence/m3-integration-checks-20261125/t-gate-95-sql-exports.json",
+     "sha256": "827728a2778a3a7b13a07f53a4d01d0b918052c06e96f2b0de069c15420e087a"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-96",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m3-final-integration-checks-20261125/t-gate-96.json",
+     "sha256": "8185226dee15b19217e12f0d600e2bbed4492206d2f59a0c95bfb9aa184e5b00"
+    },
+    {
+     "path": "planning/evidence/m3-final-integration-checks-20261125/t-gate-91-96-record.json",
+     "sha256": "a5eb6b9705f8e12dee21bf738fb7deaa0ee846b96fa44b9bc3b61a04dd905542"
+    },
+    {
+     "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+     "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    }
+   ]
+  }
+ ]
+}

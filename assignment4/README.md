@@ -16,10 +16,16 @@ of 2026-11-24: the seeded generator builds the synthetic company, the
 corpus, the rendered invoices and the vendor records with gold labels known
 by construction; the development set (120 tasks and 30 sequences) and the
 demo world are committed with their seed files; decision record 0043 records
-the generator rulings. This directory holds the planning package, the
-development ledger and the M2 test world. No application code exists
-yet, so this README has no setup, run or deployment instructions and no
-Capability-to-Code Map; they are written with the application and are
+the generator rulings. The walking skeleton, the harness and the thin-slice
+gate (M3) are complete as of 2026-11-25: one clean invoice goes from upload
+through desk's case graph and gate's approval to a payment, on Docker Compose
+and on the deployed Cloud Run services; the thin agent (one planner call,
+one-shot retrieval, one clause-reader call, decisions computed in code)
+reaches 26 of 34 strict successes on the five language classes against the
+rules-only baseline's 3 of 34; failure drills, live checks and attack round 1
+are recorded (decision records 0054 to 0058). This README has no
+setup, run or deployment instructions and no Capability-to-Code Map yet;
+they are written with the application and are
 requirements `SRC-*` in the register.
 
 The owner accepted the application design on 2026-11-19 (decision record
@@ -42,17 +48,21 @@ over A2A is a gated fifth feature. All data is synthetic.
 | `planning/` | Plan, requirement register, milestones, decisions, prompts, ledger, evidence |
 | `scripts/workflow.py` | Development ledger: status, check, trace, record, milestone, run |
 | `db/` | The ledger schema, one SQL file per schema, with the generated grants file and the loader |
+| `deploy/` | Container image, the local Docker Compose stack, the cloud deploy and teardown scripts (dry run by default, `--render-only` without Git or gcloud) and the persistence lint |
 | `evals/` | The world generator (`world/`), the invoice renderer and extractor (`render/`), the oracles and their transcripts, the independent consistency checker (`checks/`), the demo constraints and the committed development set and demo world |
 | `scripts/world_release.py`, `scripts/m2_exit_checks.py` | The release tool that generates a recorded set with its seed file, and the M2 exit checks |
+| `scripts/build_release.py`, `scripts/verify_map.py`, `scripts/fixed_schemas.py` | Release-builder skeleton, Capability-to-Code Map verifier, generator of the fixed schema files |
 | `spikes/` | The M1 risk spikes: throwaway experiments, not part of the application and kept out of the submission archive (decision record 0034) |
-| `tests/` | Tests of the ledger, this directory's records, the world generator, the checker, the oracles and the database schema |
+| `src/` | The services: `desk` (case graph, model factory, guardrails), `gate` (approvals and payments, no model) and `servicekit` (what both share) |
+| `tests/` | Tests of the ledger, this directory's records, the world generator, the checker, the oracles, the database schema, the scripts and the services |
 | `pyproject.toml` | Project metadata, dependency groups, and linter, formatter and type-checker settings |
 | `uv.lock` | The exact version of every package in the dependency groups, for every platform |
 
 ## Checks
 
 Run from this directory with Python 3.12 or later. These four commands need no
-third-party package.
+third-party package; on an interpreter without the locked packages the tests
+of the services are skipped, each module with its reason.
 
 ```sh
 python3 scripts/workflow.py status
@@ -73,10 +83,11 @@ outside the semester repository and outside Git.
 
 ## Dependencies
 
-`pyproject.toml` declares three dependency groups, and `uv.lock` pins every
-package in them: `dev` (ruff and mypy), `spike` (the packages that the M1 risk
-spikes import) and `world` (the packages of the synthetic world that M2
-builds). uv installs the groups only, never the project itself.
+`pyproject.toml` declares the runtime dependencies of the services and three
+dependency groups, and `uv.lock` pins every package in them: `dev` (ruff and
+mypy), `spike` (the packages that the M1 risk spikes import) and `world` (the
+packages of the synthetic world that M2 builds). uv installs the dependencies
+and the groups, never the project itself.
 
 ```sh
 uv lock --check

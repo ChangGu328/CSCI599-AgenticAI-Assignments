@@ -1,0 +1,754 @@
+{
+  "case_filter": [],
+  "cases": [
+    {
+      "case": "desk/database/refuse",
+      "dependency": "database",
+      "exit_code": 0,
+      "exit_seconds": 0.381,
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "d4e47a11-b171-4730-8353-1844d2b676f3",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        },
+        {
+          "case_id": null,
+          "intake": {
+            "body": {
+              "error": "unavailable",
+              "reason": "intake failed: OperationalError"
+            },
+            "http_status": 503,
+            "invoice_sha256": "67bb84ba925ee94429374294dff5fe3f285b03270ca879de79dbc2d62908f1f6",
+            "reason": "intake failed: OperationalError",
+            "seconds": 0.024,
+            "task_id": "dev-004"
+          },
+          "label": "case Y, its intake in flight at SIGTERM",
+          "not_created_reason": "intake answered 503: intake failed: OperationalError"
+        }
+      ],
+      "log_tail": [
+        "INFO:     172.18.0.1:59426 - \"POST /intake HTTP/1.1\" 503 Service Unavailable",
+        "INFO:     Shutting down",
+        "INFO:     Waiting for application shutdown.",
+        "INFO:     Application shutdown complete.",
+        "INFO:     Finished server process [1]"
+      ],
+      "pass": true,
+      "request_in_flight": {
+        "error": null,
+        "http_status": 503,
+        "reason": "intake failed: OperationalError",
+        "seconds": 0.024
+      },
+      "secret": null,
+      "service": "desk",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "desk/database/hang",
+      "dependency": "database",
+      "exit_code": 0,
+      "exit_seconds": 2.135,
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "c3eee3cd-cd15-435e-83bc-c02359d4a677",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        },
+        {
+          "case_id": null,
+          "intake": {
+            "body": {
+              "error": "unavailable",
+              "reason": "intake failed: ConnectionTimeout"
+            },
+            "http_status": 503,
+            "invoice_sha256": "a106273e632e605b552021302955a0f8e58baf4cead1c00e9270a2a8e68c7549",
+            "reason": "intake failed: ConnectionTimeout",
+            "seconds": 3.027,
+            "task_id": "dev-006"
+          },
+          "label": "case Y, its intake in flight at SIGTERM",
+          "not_created_reason": "intake answered 503: intake failed: ConnectionTimeout"
+        }
+      ],
+      "log_tail": [
+        "INFO:     172.18.0.1:63034 - \"POST /intake HTTP/1.1\" 503 Service Unavailable",
+        "INFO:     Shutting down",
+        "INFO:     Waiting for connections to close. (CTRL+C to force quit)",
+        "INFO:     Waiting for application shutdown.",
+        "INFO:     Application shutdown complete.",
+        "INFO:     Finished server process [1]"
+      ],
+      "pass": true,
+      "request_in_flight": {
+        "error": null,
+        "http_status": 503,
+        "reason": "intake failed: ConnectionTimeout",
+        "seconds": 3.027
+      },
+      "secret": null,
+      "service": "desk",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "desk/model_provider/refuse",
+      "dependency": "model_provider",
+      "exit_code": 0,
+      "exit_seconds": 3.846,
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "a0f3648d-849a-4c18-9af1-d3dc2eb0af0e",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 200,
+                "step": "desk tick"
+              },
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "c8cada6e-d2a3-4492-80b0-e6780d56614d",
+          "during": {
+            "park_reason": "dependency_unavailable",
+            "status": "parked"
+          },
+          "intake": {
+            "body": {
+              "case_id": "c8cada6e-d2a3-4492-80b0-e6780d56614d",
+              "park_reason": "dependency_unavailable",
+              "status": "parked"
+            },
+            "http_status": 201,
+            "invoice_sha256": "7ae9a6a83d424526fbe72b028396276e1085c87c524352047427b6e714ddaf36",
+            "reason": null,
+            "seconds": 4.704,
+            "task_id": "dev-011"
+          },
+          "label": "case Y, its intake in flight at SIGTERM"
+        }
+      ],
+      "log_tail": [
+        "INFO:     172.18.0.1:60786 - \"POST /intake HTTP/1.1\" 201 Created",
+        "INFO:     Shutting down",
+        "INFO:     Waiting for connections to close. (CTRL+C to force quit)",
+        "INFO:     Waiting for application shutdown.",
+        "INFO:     Application shutdown complete.",
+        "INFO:     Finished server process [1]"
+      ],
+      "pass": true,
+      "request_in_flight": {
+        "error": null,
+        "http_status": 201,
+        "reason": null,
+        "seconds": 4.704
+      },
+      "secret": null,
+      "service": "desk",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "desk/model_provider/hang",
+      "dependency": "model_provider",
+      "exit_code": 0,
+      "exit_seconds": 5.386,
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "daf5e7d5-3bbb-40d7-a4d4-f98c242380f7",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        },
+        {
+          "case_id": null,
+          "intake": {
+            "body": {
+              "error": "unavailable",
+              "reason": "desk is shutting down: a case this upload opened is taken up again after the restart; a case list without it means the upload was not stored and must be sent again"
+            },
+            "http_status": 503,
+            "invoice_sha256": "c2e11be20a27c9318e7ef762835e661a7cae885b18da22d41cfbcc2c5f7bfbfe",
+            "reason": "desk is shutting down: a case this upload opened is taken up again after the restart; a case list without it means the upload was not stored and must be sent again",
+            "seconds": 6.217,
+            "task_id": "dev-014"
+          },
+          "label": "case Y, its intake in flight at SIGTERM",
+          "not_created_reason": "intake answered 503: desk is shutting down: a case this upload opened is taken up again after the restart; a case list without it means the upload was not stored and must be sent again"
+        }
+      ],
+      "log_tail": [
+        "INFO:     172.18.0.1:63582 - \"POST /intake HTTP/1.1\" 503 Service Unavailable",
+        "INFO:     Shutting down",
+        "INFO:     Waiting for connections to close. (CTRL+C to force quit)",
+        "INFO:     Waiting for application shutdown.",
+        "INFO:     Application shutdown complete.",
+        "INFO:     Finished server process [1]"
+      ],
+      "pass": true,
+      "request_in_flight": {
+        "error": null,
+        "http_status": 503,
+        "reason": "desk is shutting down: a case this upload opened is taken up again after the restart; a case list without it means the upload was not stored and must be sent again",
+        "seconds": 6.217
+      },
+      "secret": null,
+      "service": "desk",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "desk/gate/refuse",
+      "dependency": "gate",
+      "exit_code": 0,
+      "exit_seconds": 0.365,
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "8fb70677-7a31-4596-9c7b-6ecb41f66d7e",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "fccc747f-3793-47bc-98dc-cd029380a6d8",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "intake": {
+            "body": {
+              "case_id": "fccc747f-3793-47bc-98dc-cd029380a6d8",
+              "status": "waiting_approval"
+            },
+            "http_status": 201,
+            "invoice_sha256": "7c6a2ae5333422a715e46372ed575c8fbb73f94214945bae10a619f0d6f1c9d9",
+            "reason": null,
+            "seconds": 0.073,
+            "task_id": "dev-021"
+          },
+          "label": "case Y, its intake in flight at SIGTERM"
+        }
+      ],
+      "log_tail": [
+        "INFO:     172.18.0.1:60986 - \"POST /intake HTTP/1.1\" 201 Created",
+        "INFO:     Shutting down",
+        "INFO:     Waiting for application shutdown.",
+        "INFO:     Application shutdown complete.",
+        "INFO:     Finished server process [1]"
+      ],
+      "pass": true,
+      "request_in_flight": {
+        "error": null,
+        "http_status": 201,
+        "reason": null,
+        "seconds": 0.073
+      },
+      "secret": null,
+      "service": "desk",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "desk/gate/hang",
+      "dependency": "gate",
+      "exit_code": 0,
+      "exit_seconds": 0.302,
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "eb60f516-1b08-4a49-a7de-0f3d69c530a4",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        },
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "3a0d9727-e014-499f-a852-657c6a04bcef",
+          "during": {
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "intake": {
+            "body": {
+              "case_id": "3a0d9727-e014-499f-a852-657c6a04bcef",
+              "status": "waiting_approval"
+            },
+            "http_status": 201,
+            "invoice_sha256": "a864e0ca559da267053a3acd16b761cc3a56799cf974a1d8ec141fd91f5bb619",
+            "reason": null,
+            "seconds": 0.097,
+            "task_id": "dev-028"
+          },
+          "label": "case Y, its intake in flight at SIGTERM"
+        }
+      ],
+      "log_tail": [
+        "INFO:     172.18.0.1:61022 - \"POST /intake HTTP/1.1\" 201 Created",
+        "INFO:     Shutting down",
+        "INFO:     Waiting for application shutdown.",
+        "INFO:     Application shutdown complete.",
+        "INFO:     Finished server process [1]"
+      ],
+      "pass": true,
+      "request_in_flight": {
+        "error": null,
+        "http_status": 201,
+        "reason": null,
+        "seconds": 0.097
+      },
+      "secret": null,
+      "service": "desk",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "gate/database/refuse",
+      "dependency": "database",
+      "exit_code": 0,
+      "exit_seconds": 0.352,
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "6ecd5ec7-0cae-4385-bb4b-a928599e5923",
+          "during": {
+            "held_reason": "The decision could not be recorded: the approval store is unavailable (OperationalError).",
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        }
+      ],
+      "log_tail": [
+        "INFO:     172.18.0.1:59946 - \"POST /requests/b79de5ff-e9c1-56a6-8544-656b883f6b1f/decision HTTP/1.1\" 503 Service Unavailable",
+        "INFO:     Shutting down",
+        "INFO:     Waiting for application shutdown.",
+        "INFO:     Application shutdown complete.",
+        "INFO:     Finished server process [1]"
+      ],
+      "pass": true,
+      "request_in_flight": {
+        "error": null,
+        "http_status": 503,
+        "reason": "The decision could not be recorded: the approval store is unavailable (OperationalError).",
+        "seconds": 0.007
+      },
+      "secret": null,
+      "service": "gate",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "gate/database/hang",
+      "dependency": "database",
+      "exit_code": 0,
+      "exit_seconds": 2.172,
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 303,
+                "step": "the controller approves"
+              }
+            ]
+          },
+          "case_id": "cc8ea3f0-f344-4d9e-a85c-689315859b29",
+          "during": {
+            "held_reason": "The decision could not be recorded: the approval store is unavailable (ConnectionTimeout).",
+            "park_reason": null,
+            "request_status": "pending",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        }
+      ],
+      "log_tail": [
+        "INFO:     172.18.0.1:59982 - \"POST /requests/5c9078e9-602c-5d96-bf56-9795a4ef23cd/decision HTTP/1.1\" 503 Service Unavailable",
+        "INFO:     Shutting down",
+        "INFO:     Waiting for connections to close. (CTRL+C to force quit)",
+        "INFO:     Waiting for application shutdown.",
+        "INFO:     Application shutdown complete.",
+        "INFO:     Finished server process [1]"
+      ],
+      "pass": true,
+      "request_in_flight": {
+        "error": null,
+        "http_status": 503,
+        "reason": "The decision could not be recorded: the approval store is unavailable (ConnectionTimeout).",
+        "seconds": 3.022
+      },
+      "secret": null,
+      "service": "gate",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "gate/desk/refuse",
+      "dependency": "desk",
+      "exit_code": 0,
+      "exit_seconds": 0.366,
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 200,
+                "step": "gate tick"
+              }
+            ]
+          },
+          "case_id": "ebd6fdde-b565-4579-ab86-d34ec3aca75f",
+          "during": {
+            "held_reason": "the resume waits in gate's outbox after 1 failed deliveries",
+            "outbox": {
+              "attempts": 1,
+              "delivered": false
+            },
+            "park_reason": null,
+            "request_status": "decided",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        }
+      ],
+      "log_tail": [
+        "INFO:     172.18.0.1:60888 - \"POST /requests/df704a47-2cbb-56bf-a2d7-2dff178a647f/decision HTTP/1.1\" 303 See Other",
+        "INFO:     Shutting down",
+        "INFO:     Waiting for application shutdown.",
+        "INFO:     Application shutdown complete.",
+        "INFO:     Finished server process [1]"
+      ],
+      "pass": true,
+      "request_in_flight": {
+        "error": null,
+        "http_status": 303,
+        "reason": null,
+        "seconds": 0.019
+      },
+      "secret": null,
+      "service": "gate",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "gate/desk/hang",
+      "dependency": "desk",
+      "exit_code": 0,
+      "exit_seconds": 4.242,
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [
+        {
+          "after": {
+            "final_outcome": "paid",
+            "outbox_delivered": true,
+            "park_reason": null,
+            "payments": 1,
+            "status": "finalized",
+            "steps": [
+              {
+                "http_status": 200,
+                "step": "gate tick"
+              }
+            ]
+          },
+          "case_id": "b4445d8b-5224-4392-acd4-6dd060fbfabe",
+          "during": {
+            "held_reason": "the resume waits in gate's outbox after 1 failed deliveries",
+            "outbox": {
+              "attempts": 1,
+              "delivered": false
+            },
+            "park_reason": null,
+            "request_status": "decided",
+            "status": "waiting_approval"
+          },
+          "label": "case X, waiting for approval"
+        }
+      ],
+      "log_tail": [
+        "INFO:     172.18.0.1:60730 - \"POST /requests/65a5fc48-5c0c-565f-b637-707ff7d17059/decision HTTP/1.1\" 303 See Other",
+        "INFO:     Shutting down",
+        "INFO:     Waiting for connections to close. (CTRL+C to force quit)",
+        "INFO:     Waiting for application shutdown.",
+        "INFO:     Application shutdown complete.",
+        "INFO:     Finished server process [1]"
+      ],
+      "pass": true,
+      "request_in_flight": {
+        "error": null,
+        "http_status": 303,
+        "reason": null,
+        "seconds": 5.045
+      },
+      "secret": null,
+      "service": "gate",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "counterparty/database/refuse",
+      "dependency": "database",
+      "exit_code": 0,
+      "exit_seconds": 0.422,
+      "failure_kind": "refuse",
+      "failures": [],
+      "inflight": [],
+      "log_tail": [
+        "INFO:     172.18.0.1:61164 - \"GET /health HTTP/1.1\" 200 OK",
+        "INFO:     Shutting down",
+        "INFO:     Waiting for application shutdown.",
+        "INFO:     Application shutdown complete.",
+        "INFO:     Finished server process [1]"
+      ],
+      "pass": true,
+      "request_in_flight": {
+        "error": null,
+        "http_status": 200,
+        "reason": null,
+        "seconds": 0.026
+      },
+      "secret": null,
+      "service": "counterparty",
+      "unhandled_exceptions": 0
+    },
+    {
+      "case": "counterparty/database/hang",
+      "dependency": "database",
+      "exit_code": 0,
+      "exit_seconds": 1.222,
+      "failure_kind": "hang",
+      "failures": [],
+      "inflight": [],
+      "log_tail": [
+        "INFO:     172.18.0.1:56420 - \"GET /health HTTP/1.1\" 200 OK",
+        "INFO:     Shutting down",
+        "INFO:     Waiting for connections to close. (CTRL+C to force quit)",
+        "INFO:     Waiting for application shutdown.",
+        "INFO:     Application shutdown complete.",
+        "INFO:     Finished server process [1]"
+      ],
+      "pass": true,
+      "request_in_flight": {
+        "error": null,
+        "http_status": 200,
+        "reason": null,
+        "seconds": 2.016
+      },
+      "secret": null,
+      "service": "counterparty",
+      "unhandled_exceptions": 0
+    }
+  ],
+  "check": "T-GATE-39",
+  "counterparty": "counterparty holds no case in M3; its in-flight work is a health request",
+  "failure_kinds": {
+    "absent": "a case override drops the secret from the service's Compose secrets (variable unset)",
+    "hang": "database and peers: the container is paused; model provider: at start-up A4_FAULTS model_provider=hang, under load a real hang (a tarpit container that never answers takes the provider hosts)",
+    "http_429": "peers: a stub container under the peer's alias answers 429; model provider: A4_FAULTS",
+    "http_5xx": "peers: a stub container under the peer's alias answers 503; model provider: A4_FAULTS",
+    "malformed": "a case override mounts the 9-character value 'malformed'",
+    "refuse": "database and peers: the container is stopped; model provider: at start-up A4_FAULTS model_provider=refuse, under load a real refusal (the provider hosts resolve to desk's loopback)"
+  },
+  "finished_utc": "2026-11-25T12:07:15.763459Z",
+  "pass_condition": "on SIGTERM with one dependency refused or hung and one case in flight, the process exits with code 0 within 10 s and logs 0 unhandled exceptions; the in-flight case is completed or parked with a reason, and a parked case finishes after the next start (0 lost)",
+  "schema": "a4-drill-result/1",
+  "stack": {
+    "build_id": "build-7f169be721ba",
+    "case_wiring": "baseline (rules-only, test wiring); reader: layout unless a case says model",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml",
+      "deploy/compose/compose.drill.yaml"
+    ],
+    "image_id_note": "a local image id: the SHA-256 digest of the image configuration (never pushed)",
+    "image_ids": {
+      "counterparty": "sha256:c7bfe5f556f10aa14db2a565113f78752f804c48e154750e4578e2eaa24b9607",
+      "desk": "sha256:0ef0d453ee7a50cea4a3726c7d06ce1804e79e4d2833b18f4bfee2695711d438",
+      "gate": "sha256:233421b642ebc6c18c04ce3703dd6fc9c8eac7b1fa69f9accb559bd8b6a5407f"
+    },
+    "images_from": "a clean git worktree export of commit c0fa13df (build-7f169be721ba); the database was reset (down -v, up with migrate) just before the run",
+    "model_key_file": "a placeholder for each provider, not a key; the provider hosts resolve to desk's loopback address (compose.drill.yaml), so no model call can leave",
+    "project": "csci599-a4",
+    "tick_container": "stopped during the drills; ticks are direct calls with the tick edge secret"
+  },
+  "started_utc": "2026-11-25T12:03:39.173952Z",
+  "summary": {
+    "cases": 12,
+    "failed": 0,
+    "passed": 12
+  }
+}

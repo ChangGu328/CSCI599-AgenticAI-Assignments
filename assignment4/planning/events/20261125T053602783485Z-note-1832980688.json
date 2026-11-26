@@ -1,0 +1,38 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-t-dep-09-compose-20261125.json",
+      "sha256": "d30119155fc7cbdb2cdc79a889839717a1c8fa9847a3378fa44610cbddede30c"
+    },
+    {
+      "path": "planning/evidence/m3-t-dep-09-compose-harness-20261125.json",
+      "sha256": "6e2721cef354f0684f5411ea922a136bc95453697e87a2934e1bf9fcb10e1170"
+    },
+    {
+      "path": "planning/evidence/m3-t-dep-09-compose-20261125.py.txt",
+      "sha256": "3a27b8aa823f74ce0bf0652f95754289ec3a0d6c392dcc812043b6aeccdc20e9"
+    },
+    {
+      "path": "planning/evidence/m3-t-eval-01-baseline-compose-20261125.json",
+      "sha256": "1b475ba3a96eb9fd1fa6cd0bfd62b73ce3bc76d22602a58e37c31c4650ce8334"
+    },
+    {
+      "path": "planning/evidence/m3-t-eval-01-baseline-compose-20261125.sh.txt",
+      "sha256": "6864f1d13b6b720a58fbc3f0eeecc1d3aebecca8f914dc45b653427c2cde5568"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "6c1891118ec19f095baa8379a6faec67b68c32aa"
+  },
+  "id": "20261125T053602783485Z-note-1832980688",
+  "kind": "note",
+  "previous": [
+    "20261125T053534059015Z-run-25943227cc"
+  ],
+  "recorded_at_utc": "2026-11-25T05:36:02.783485Z",
+  "schema": "a4-ledger/1",
+  "seal": "2a3b8f90bbfd9f8bb358a20afb5305680b050115374ec58b01bc1c26912936ae",
+  "summary": "M3 Compose runs at 6c189111, build build-aa677edd3952: T-DEP-09 passed (1 payment, case finalized, 3 of 3 read-only containers, 0 read-only errors); T-EVAL-01 baseline over 120 dev tasks through intake and gate forms, 63 of 120 strict, A-5 subset 1 of 24"
+}

@@ -1,0 +1,34 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-deploy-summary-20261125.json",
+      "sha256": "b519e98b3332fa84c0f023b4ade44e81b3170645d698387f9bb47455af46d530"
+    },
+    {
+      "path": "planning/evidence/m3-deploy-phase1-record-20261125.json",
+      "sha256": "ea4776385332dbd3d5004519c498a0e18aac1e7a22ef09a54b2ef6fa9884f735"
+    },
+    {
+      "path": "planning/evidence/m3-deploy-phase2-stopped-record-20261125.json",
+      "sha256": "aedb51251cfecfeb70d98bab0a3c56bb6f08b9207aea5016ef8cc89eec68f751"
+    },
+    {
+      "path": "planning/evidence/m3-deploy-phase2-record-20261125.json",
+      "sha256": "5922eb815cd3e30f9545db23eef34f518b73e81a18b9f497f49ee50aee7ae10a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "eeda5c3fc46f8c367f11cc248e845dddc5e986c9"
+  },
+  "id": "20261125T064351486926Z-change-407cbbd44a",
+  "kind": "change",
+  "previous": [
+    "20261125T063643783242Z-prompt-8bdb95fed4"
+  ],
+  "recorded_at_utc": "2026-11-25T06:43:51.486926Z",
+  "schema": "a4-ledger/1",
+  "seal": "d7982c8c7bb525c6a0281b4796a9564d119d516d7a20460d6d15d035d2cfa2e5",
+  "summary": "M3 deploy of the walking skeleton to the dedicated project completed with the baseline wiring; three services healthy"
+}

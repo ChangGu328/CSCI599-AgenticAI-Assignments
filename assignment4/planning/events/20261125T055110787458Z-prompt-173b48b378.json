@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-25T055053Z-owner-names-the-dedicated-assignment-4-project.md",
+      "sha256": "4add626986e62e94f441fdf636ac7341b4fd65d8bf02182877fb4aa4ed5671bc"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "f532d4b70ec38b94c6cd5db588f9f41a5d06267a"
+  },
+  "id": "20261125T055110787458Z-prompt-173b48b378",
+  "kind": "prompt",
+  "previous": [
+    "20261125T054301426549Z-prompt-7e03e9cc23",
+    "20261125T054556608147Z-change-5014b3bf84"
+  ],
+  "recorded_at_utc": "2026-11-25T05:51:10.787458Z",
+  "schema": "a4-ledger/1",
+  "seal": "cab73b5e66cf285846bfdf2fdd30a974608089593e546085eb4586d4bb89db81",
+  "summary": "Owner states that Assignment 4 uses its dedicated GCP project (id not recorded); the first deploy phase already ran there"
+}

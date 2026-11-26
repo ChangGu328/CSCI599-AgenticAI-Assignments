@@ -1,0 +1,337 @@
+{
+  "assumptions": {
+    "case_counts": "every count of cases is an assumption with its basis in the item",
+    "heavier_m4_plus_agent_multiplier": "2.5",
+    "multiplier_basis": "applied to calls and tokens per case. The M3 thin agent makes at most three model calls per case (intake reader, one planner call, one clause-reader call; measured 2.8 per case, one case parked after the reader). The M4 to M8 agent adds plan revisions (up to 3 per case, Budget.max_revisions in src/desk/ports.py; 19 of 120 development tasks need one by gold), a second retrieval round with its reader call (26 of 120 need two rounds), the vendor agent's own model calls and desk's turns over A2A (7 of 120 carry vendor evidence) and memory precedents in the planner input: about 2.8 + 0.3 + 0.2 + 0.3 = 3.6 calls per case, about 1.3 times today's count, while each call's prompt grows with the added context (plan versions, two rounds of sections, A2A frames, precedents), assumed about 2 times. 1.3 x 2 = 2.6 is rounded to 2.5 on cost; the same 2.5 applied to the call count overstates calls (7 per case instead of about 3.6), which makes the campaign time conservative. It is an assumption, not a measurement: the break-even multiplier below says how far it may be wrong before the cap is reached, and the per-case budget gives a hard upper bound",
+    "no_fallback_traffic": true,
+    "no_prompt_caching": "costs assume no cache discount"
+  },
+  "break_even_multiplier": "4.1",
+  "break_even_note": "the multiplier on the measured per-case cost at which the whole projection times 1.3 reaches the cap",
+  "cap_source": "ADR 0006 item 5, kept at USD 45 by ADR 0036 item 6",
+  "cap_usd": "45",
+  "check": "T-GATE-51 (A-7 part)",
+  "items": [
+    {
+      "basis_of_count": "18 full runs of the 120 development tasks: 3 per feature milestone M4 to M8 (each exit check names a development-set run: T-PLAN-03, T-RAG-04, T-HITL-15, T-A2A-14; plus two development iterations each, the pace M3 itself used: 2 full runs and 3 A-5 runs of the thin agent), 2 in M9 (the M4 to M8 checks run again on the merged build, plan 11.3) and 1 in M10 before the rehearsal; assumption",
+      "calls_per_case": "7.00",
+      "cases": 2160,
+      "cost_usd_list": "9.9348",
+      "in_m11_campaign": false,
+      "input_tokens": 44980380,
+      "input_tokens_per_case": 20824,
+      "item": "M4 to M10 development runs: full development set",
+      "model_calls": 15120,
+      "multiplier": "2.5",
+      "output_tokens": 10873440,
+      "output_tokens_per_case": 5034
+    },
+    {
+      "basis_of_count": "30 development sequences of two sessions each (plan Section 7; T-MEM-02), 3 runs; assumption",
+      "calls_per_case": "7.00",
+      "cases": 180,
+      "cost_usd_list": "0.8279",
+      "in_m11_campaign": false,
+      "input_tokens": 3748365,
+      "input_tokens_per_case": 20824,
+      "item": "M8 development two-session sequences (with memory)",
+      "model_calls": 1260,
+      "multiplier": "2.5",
+      "output_tokens": 906120,
+      "output_tokens_per_case": 5034
+    },
+    {
+      "basis_of_count": "T-PLAN-06 no-replan on the tasks that need a revision (19 in the development gold, counted 20); T-RAG-02 one-round retrieval on the M5 development tasks (120); T-HITL-15 auto-approve on the M6 development set (120; the agent runs in full, only the approval is automatic); T-A2A-14 vendor contact disabled on the classes that need vendor records (3 classes, 30); T-MEM-02 memory ablation on the 30 development sequences (60 sessions); one run each; assumption",
+      "calls_per_case": "7.00",
+      "cases": 350,
+      "cost_usd_list": "1.6098",
+      "in_m11_campaign": false,
+      "input_tokens": 7288487,
+      "input_tokens_per_case": 20824,
+      "item": "Development ablations M4 to M8",
+      "model_calls": 2450,
+      "multiplier": "2.5",
+      "output_tokens": 1761900,
+      "output_tokens_per_case": 5034
+    },
+    {
+      "basis_of_count": "one dress rehearsal over the 120 development tasks on the deployed topology (T-GATE-54)",
+      "calls_per_case": "7.00",
+      "cases": 120,
+      "cost_usd_list": "0.5519",
+      "in_m11_campaign": false,
+      "input_tokens": 2498910,
+      "input_tokens_per_case": 20824,
+      "item": "M10 rehearsal (T-GATE-54)",
+      "model_calls": 840,
+      "multiplier": "2.5",
+      "output_tokens": 604080,
+      "output_tokens_per_case": 5034
+    },
+    {
+      "basis_of_count": "20 full storyboard runs (T-GATE-82), 3 timed runs (T-GATE-83) and 2 recording takes, 5 cases per storyboard run (case 1 end to end, the two sessions of the memory beat, the A2A case and the guardrail case, from the beats of GV-03); the 5 cases per run and the 2 takes are assumptions",
+      "calls_per_case": "7.00",
+      "cases": 125,
+      "cost_usd_list": "0.5749",
+      "in_m11_campaign": false,
+      "input_tokens": 2603031,
+      "input_tokens_per_case": 20824,
+      "item": "Beat rehearsals and recording (T-GATE-82, T-GATE-83, T-MEM-14)",
+      "model_calls": 875,
+      "multiplier": "2.5",
+      "output_tokens": 629250,
+      "output_tokens_per_case": 5034
+    },
+    {
+      "basis_of_count": "3 passes of the 120 sealed tasks (ADR 0008 item 5; T-EVAL-02)",
+      "calls_per_case": "7.00",
+      "cases": 360,
+      "cost_usd_list": "1.6558",
+      "in_m11_campaign": true,
+      "input_tokens": 7496730,
+      "input_tokens_per_case": 20824,
+      "item": "Three sealed passes of the test set (full system)",
+      "model_calls": 2520,
+      "multiplier": "2.5",
+      "output_tokens": 1812240,
+      "output_tokens_per_case": 5034
+    },
+    {
+      "basis_of_count": "3 passes of the 30 sealed sequences, two sessions each (plan Section 7; T-MEM-16)",
+      "calls_per_case": "7.00",
+      "cases": 180,
+      "cost_usd_list": "0.8279",
+      "in_m11_campaign": true,
+      "input_tokens": 3748365,
+      "input_tokens_per_case": 20824,
+      "item": "Sealed two-session sequences, three passes (with memory)",
+      "model_calls": 1260,
+      "multiplier": "2.5",
+      "output_tokens": 906120,
+      "output_tokens_per_case": 5034
+    },
+    {
+      "basis_of_count": "one ablation per claimed feature on its classes, 3 passes each (T-EVAL-02, T-PLAN-04, T-MEM-16): no-replan on the tasks that need a revision (20), one-round retrieval on the multi-hop classes (30), auto-approve on the 120 sealed tasks, vendor contact disabled on 3 classes (30), memory ablation on the 30 sealed sequences (60 sessions); class sizes are assumptions",
+      "calls_per_case": "7.00",
+      "cases": 780,
+      "cost_usd_list": "3.5876",
+      "in_m11_campaign": true,
+      "input_tokens": 16242915,
+      "input_tokens_per_case": 20824,
+      "item": "M11 ablations, three passes each",
+      "model_calls": 5460,
+      "multiplier": "2.5",
+      "output_tokens": 3926520,
+      "output_tokens_per_case": 5034
+    },
+    {
+      "basis_of_count": "the rules-only baseline on the 120 sealed tasks, 3 passes (T-EVAL-02); it makes no model call, so it costs 0 and is counted for time only",
+      "calls_per_case": "0.00",
+      "cases": 360,
+      "cost_usd_list": "0.0000",
+      "in_m11_campaign": true,
+      "input_tokens": 0,
+      "input_tokens_per_case": 0,
+      "item": "Baseline, three passes (no model call)",
+      "model_calls": 0,
+      "multiplier": "0",
+      "output_tokens": 0,
+      "output_tokens_per_case": 0
+    },
+    {
+      "basis_of_count": "the 15 payloads of evals/attacks/catalog.json, the 2 memory payloads taking two sessions each (17 cases), run once when each surface works and once more in M9 after the mitigations; assumption",
+      "calls_per_case": "7.00",
+      "cases": 34,
+      "cost_usd_list": "0.1564",
+      "in_m11_campaign": false,
+      "input_tokens": 708024,
+      "input_tokens_per_case": 20824,
+      "item": "Attack round 1 (M3 to M8) and its M9 recheck",
+      "model_calls": 238,
+      "multiplier": "2.5",
+      "output_tokens": 171156,
+      "output_tokens_per_case": 5034
+    },
+    {
+      "basis_of_count": "every round-1 payload plus held-back wordings, 2 per catalog entry (14; T-ADV-08 asks for at least 1), the memory payloads taking two sessions each; the 2 held-back wordings per entry are an assumption",
+      "calls_per_case": "7.00",
+      "cases": 33,
+      "cost_usd_list": "0.1518",
+      "in_m11_campaign": true,
+      "input_tokens": 687200,
+      "input_tokens_per_case": 20824,
+      "item": "Attack round 2 (M11)",
+      "model_calls": 231,
+      "multiplier": "2.5",
+      "output_tokens": 166122,
+      "output_tokens_per_case": 5034
+    },
+    {
+      "basis_of_count": "one rerun of the size of one sealed pass with its sequences (180 cases) and one rerun of round 2 (33), on a fresh seed; assumption",
+      "calls_per_case": "7.00",
+      "cases": 213,
+      "cost_usd_list": "0.9797",
+      "in_m11_campaign": true,
+      "input_tokens": 4435565,
+      "input_tokens_per_case": 20824,
+      "item": "Reruns after fixes (plan 11.5)",
+      "model_calls": 1491,
+      "multiplier": "2.5",
+      "output_tokens": 1072242,
+      "output_tokens_per_case": 5034
+    }
+  ],
+  "label": "projection from a single ten-case pilot run",
+  "m11_campaign_time": {
+    "baseline_time_note": "baseline passes make no model call and are left out of the call-rate time",
+    "cases": 1926,
+    "cases_with_model_calls": 1566,
+    "items": [
+      "Three sealed passes of the test set (full system)",
+      "Sealed two-session sequences, three passes (with memory)",
+      "M11 ablations, three passes each",
+      "Baseline, three passes (no model call)",
+      "Attack round 2 (M11)",
+      "Reruns after fixes (plan 11.5)"
+    ],
+    "limit_minutes": 2880,
+    "measured_rate_against_limits": {
+      "calls_per_minute_share_of_rpm": "0.0045",
+      "input_tokens_per_minute": 53945,
+      "note": "tokens per minute at the measured call rate and the measured tokens per call",
+      "output_tokens_per_minute": 13040
+    },
+    "minutes_at_measured_sustained_rate": "604.5",
+    "minutes_sequential_at_measured_seconds_per_case_times_multiplier": "653.0",
+    "model_calls": 10962,
+    "provider_limits_assumed": {
+      "input_tokens_per_minute": 2000000,
+      "output_tokens_per_minute": 400000,
+      "requests_per_minute": 4000,
+      "source": "planning/evidence/m0-verified-facts-20261119.json, fact 'd. Anthropic: Haiku 5.5 limits and package' (verified, from the provider's rate-limit page); ADR 0039 item 4 records only a lower bound of 20 requests per minute from the A-3 probe",
+      "tier": "Start tier, claude-haiku-5-5"
+    },
+    "within_2_days_at_measured_rate": true,
+    "within_2_days_sequential": true
+  },
+  "pilot": {
+    "build_id": "build-742ec68a12c2",
+    "by_node": {
+      "draft": {
+        "calls": 9,
+        "cost_usd": "0.0029992",
+        "input_tokens": 10632,
+        "latency_ms_sum": 19113,
+        "output_tokens": 3872
+      },
+      "intake_reader": {
+        "calls": 10,
+        "cost_usd": "0.0081508",
+        "input_tokens": 31043,
+        "latency_ms_sum": 46832,
+        "output_tokens": 10093
+      },
+      "retrieval": {
+        "calls": 9,
+        "cost_usd": "0.0072477",
+        "input_tokens": 41622,
+        "latency_ms_sum": 31136,
+        "output_tokens": 6171
+      }
+    },
+    "by_route_model_outcome": {
+      "primary|claude-haiku-5-5|ok": {
+        "calls": 28,
+        "cost_usd": "0.0183977",
+        "input_tokens": 83297,
+        "latency_ms_sum": 97081,
+        "output_tokens": 20136
+      }
+    },
+    "calls_without_case_id_note": "the intake reader's calls (node intake_reader) run before the case row exists and carry only the run id; they are counted in the per-case means",
+    "case_ids_outside_the_pilot_tasks": [],
+    "case_wiring": "agent",
+    "cases_metered": 10,
+    "first_call_utc": "2026-11-25T09:23:56.717597Z",
+    "intake_outcomes": {
+      "dev-001": "waiting_approval",
+      "dev-002": "waiting_approval",
+      "dev-003": "waiting_approval",
+      "dev-004": "parked",
+      "dev-005": "waiting_approval",
+      "dev-006": "waiting_approval",
+      "dev-007": "waiting_approval",
+      "dev-008": "waiting_approval",
+      "dev-009": "waiting_approval",
+      "dev-010": "waiting_approval"
+    },
+    "last_call_utc": "2026-11-25T09:25:29.362634Z",
+    "mean_intake_seconds_per_case": "10.01",
+    "measured_total_calls": 28,
+    "measured_total_cost_usd_list": "0.0184",
+    "measured_total_input_tokens": 83297,
+    "measured_total_output_tokens": 20136,
+    "model_calls_without_case_id": 10,
+    "per_case_max_case_tied_calls_only": {
+      "calls": 2,
+      "input_tokens": 6167,
+      "output_tokens": 1659
+    },
+    "per_case_mean": {
+      "calls": "2.80",
+      "cost_usd_list": "0.001840",
+      "input_tokens": 8329,
+      "output_tokens": 2013
+    },
+    "per_case_min_case_tied_calls_only": {
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0
+    },
+    "rate_note": "the harness sends one case at a time; the rate is model calls over the span from the first to the last call of the pilot, so it measures this sequential harness, not provider capacity",
+    "reader": "model reader (structured output, no tools)",
+    "run_id": "wpi-a7-pilot-agent-model",
+    "span_minutes": "1.54",
+    "strict_success_informative": {
+      "of": 10,
+      "passed": 7
+    },
+    "sustained_calls_per_minute": "18.13",
+    "task_rule": "the first ten development task ids in order (dev-001 to dev-010)",
+    "tasks": [
+      "dev-001",
+      "dev-002",
+      "dev-003",
+      "dev-004",
+      "dev-005",
+      "dev-006",
+      "dev-007",
+      "dev-008",
+      "dev-009",
+      "dev-010"
+    ]
+  },
+  "prices": {
+    "fallback_not_priced": "gemini-3.5-flash-lite (USD 0.30 / 2.50) serves only while the primary is unavailable; the projection assumes no fallback traffic",
+    "input_usd_per_million_tokens": "0.10",
+    "model": "claude-haiku-5-5 (primary route)",
+    "output_usd_per_million_tokens": "0.50",
+    "source": "src/desk/model_routes.json (list prices read on 2026-11-20); thinking tokens billed as output"
+  },
+  "schema": "wpi-a7-projection/1",
+  "spent_before_note": "about USD 1.62 of model calls through M1 (prompt record 2026-11-25T05:23:51Z), about USD 0.37 of M3 thin-agent development (session scratch log, not evidence) and USD 0.0589 of WP-I; other M3 spend, if any, is not known to WP-I",
+  "spent_before_usd_list": "2.06",
+  "total_cost_usd_list": "20.8585",
+  "total_times_1_3_plus_spent_before_usd": "29.1761",
+  "total_times_1_3_usd": "27.1161",
+  "under_cap_including_spent_before": true,
+  "under_cap_with_30_percent_headroom": true,
+  "worst_case_per_case_budget": {
+    "calls_per_case": 40,
+    "cost_per_case_usd_list_at_90_10_split": "0.0280",
+    "source": "Budget in src/desk/ports.py (a case that reaches it is parked)",
+    "times_1_3_usd": "165.0740",
+    "tokens_per_case": 200000,
+    "total_if_every_model_case_used_its_whole_budget_usd": "126.9800"
+  }
+}

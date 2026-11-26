@@ -99,13 +99,16 @@ GRANT SELECT, UPDATE (decided_at, status) ON TABLE cases.approval_requests TO ga
 GRANT SELECT, INSERT ON TABLE cases.case_exceptions TO desk_rw;
 GRANT SELECT ON TABLE cases.case_exceptions TO eval_ro;
 GRANT SELECT ON TABLE cases.case_exceptions TO gate_rw;
-GRANT SELECT, INSERT, UPDATE (final_outcome, park_reason, status, tamper_flag) ON TABLE cases.cases TO desk_rw;
+GRANT SELECT, INSERT, UPDATE (final_outcome, park_reason, pickup_failures, status, tamper_flag, vendor_id, vendor_invoice_number) ON TABLE cases.cases TO desk_rw;
 GRANT SELECT ON TABLE cases.cases TO eval_ro;
 GRANT SELECT ON TABLE cases.cases TO gate_rw;
 GRANT SELECT, INSERT ON TABLE cases.citations TO desk_rw;
 GRANT SELECT ON TABLE cases.citations TO eval_ro;
 GRANT SELECT ON TABLE cases.citations TO gate_rw;
 GRANT SELECT ON TABLE cases.clerk_users TO desk_rw;
+GRANT SELECT, INSERT, UPDATE (facts) ON TABLE cases.invoice_uploads TO desk_rw;
+GRANT SELECT ON TABLE cases.invoice_uploads TO eval_ro;
+GRANT SELECT ON TABLE cases.invoice_uploads TO gate_rw;
 
 -- Schema approvals
 REVOKE ALL ON ALL TABLES IN SCHEMA approvals FROM desk_rw, eval_ro, gate_rw, vendor_rw, PUBLIC;
@@ -176,5 +179,22 @@ GRANT SELECT, INSERT ON TABLE telemetry.tool_calls TO desk_rw;
 GRANT SELECT ON TABLE telemetry.tool_calls TO eval_ro;
 GRANT SELECT, INSERT ON TABLE telemetry.tool_calls TO gate_rw;
 GRANT INSERT ON TABLE telemetry.tool_calls TO vendor_rw;
+GRANT SELECT, INSERT ON TABLE telemetry.trace_events TO desk_rw;
+GRANT SELECT ON TABLE telemetry.trace_events TO eval_ro;
+GRANT SELECT, INSERT ON TABLE telemetry.trace_events TO gate_rw;
+GRANT INSERT ON TABLE telemetry.trace_events TO vendor_rw;
+
+-- Schema checkpoint
+REVOKE ALL ON ALL TABLES IN SCHEMA checkpoint FROM desk_rw, eval_ro, gate_rw, vendor_rw, PUBLIC;
+REVOKE ALL ON SCHEMA checkpoint FROM desk_rw, eval_ro, gate_rw, vendor_rw, PUBLIC;
+GRANT USAGE ON SCHEMA checkpoint TO desk_rw;
+GRANT USAGE ON SCHEMA checkpoint TO eval_ro;
+GRANT SELECT, INSERT ON TABLE checkpoint.checkpoint_blobs TO desk_rw;
+GRANT SELECT ON TABLE checkpoint.checkpoint_blobs TO eval_ro;
+GRANT SELECT ON TABLE checkpoint.checkpoint_migrations TO eval_ro;
+GRANT SELECT, INSERT, UPDATE ON TABLE checkpoint.checkpoint_writes TO desk_rw;
+GRANT SELECT ON TABLE checkpoint.checkpoint_writes TO eval_ro;
+GRANT SELECT, INSERT, UPDATE ON TABLE checkpoint.checkpoints TO desk_rw;
+GRANT SELECT ON TABLE checkpoint.checkpoints TO eval_ro;
 
 COMMIT;

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-pr74-review-and-merge-20261124.json",
+      "sha256": "7820ec1b1ce01e83de7fd04711a9ec3e2e4259e2ace26ccd6bce741d7075a58a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "5dc118cdb6082f41ec01fe7571ad846e06e14e8f"
+  },
+  "id": "20261124T210706039907Z-note-ba594a8964",
+  "kind": "note",
+  "previous": [
+    "20261124T210556643611Z-prompt-09c76c6be6"
+  ],
+  "recorded_at_utc": "2026-11-24T21:07:06.039907Z",
+  "schema": "a4-ledger/1",
+  "seal": "ccc9ba8ce637148e169dda6056bc8a8a4da5da6b6b26a90e0111e64a90f04f94",
+  "summary": "Pull request 74 (the M3 lock change) merged as 2dd48d3 at 2026-11-24T21:06:23Z, locked to head 128d1e3 after CI run 45485370056 passed"
+}

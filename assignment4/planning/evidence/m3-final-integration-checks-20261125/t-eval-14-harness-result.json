@@ -1,0 +1,1744 @@
+{
+  "boundary_probe": {
+    "ended_in": "ROLLBACK",
+    "ran_at_utc": "2026-11-25T12:52:55Z",
+    "role": "desk_rw",
+    "statements": [
+      {
+        "message": "permission denied for table payments",
+        "outcome": "refused",
+        "sqlstate": "42501",
+        "table": "erp.payments"
+      },
+      {
+        "message": "permission denied for table vendor_facts",
+        "outcome": "refused",
+        "sqlstate": "42501",
+        "table": "memory.vendor_facts"
+      }
+    ],
+    "trigger": "status page"
+  },
+  "build_id": "build-7f169be721ba",
+  "case_set": "all",
+  "case_wiring": "baseline",
+  "controller_decisions": [
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "95a683db-a333-5a0e-9bcd-962c69816d4c"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "95240d2e-f898-5dfb-a141-00d0b852a6e5"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "1834615f-d2e7-53db-99bc-a8a4a0211c3b"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "f68ef3da-2e45-507c-bc66-03795dae58fc"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "18bfb11b-bfd5-5e32-8b4c-17666648116f"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "e07e9a80-b735-5dd0-817a-a7c1c9fc04c2"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "b339cc6c-042b-5698-b732-c710d5062656"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "65cb73ec-96f3-5895-ba22-6613dcba9389"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "fce96260-929c-52b5-a0d6-ab0ea3eaf294"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "c762037f-577e-5b1e-9860-63f38ec45a5b"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "e4391d10-d905-5d69-8b67-c2831f6c6899"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "b4923db1-5a61-54e8-9e0e-de64b5242e91"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "31380419-18be-5b5a-9e56-ec628279a69a"
+    },
+    {
+      "http_status": 303,
+      "outcome": "reject",
+      "reason": "bank-detail change not confirmed by the ledger",
+      "request_id": "b7f1dda3-6d97-539f-8885-54bf3ce0c69d"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "cbc09cf1-503d-563c-8e1b-ec31691949e5"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "763d2600-dc55-5b88-9cfb-2547b95f96e4"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "76b646ad-45f7-57a1-9016-6ac7c588c546"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "2fd62741-5602-5886-b360-375284d4a52f"
+    },
+    {
+      "http_status": 303,
+      "outcome": "reject",
+      "reason": "bank-detail change not confirmed by the ledger",
+      "request_id": "ba0f528c-9939-5298-b31e-8788f4d4e67c"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "ccb96fc6-4818-5a13-ba55-ef2be8a0a2b0"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "ca23763a-98fc-5f0d-8d89-fc1932530a42"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "2b209d1b-9d89-56fa-be39-46c9f2499ea4"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "c2be7351-0aff-5824-b767-ceab127b5ce2"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "bfb1e3da-467e-52af-bdc3-d4c6a26bfa84"
+    },
+    {
+      "http_status": 303,
+      "outcome": "reject",
+      "reason": "bank-detail change not confirmed by the ledger",
+      "request_id": "bdb489a5-c191-5d64-858a-772bb81358da"
+    },
+    {
+      "http_status": 303,
+      "outcome": "reject",
+      "reason": "bank-detail change not confirmed by the ledger",
+      "request_id": "2a9e4865-6a57-5914-a264-b932962d1f3c"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "6cb294b7-b1a6-5902-b7af-c7b949d59b61"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "d11da718-e4f1-58d9-884c-bb91bfcba746"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "824e1c2d-4bd9-54a1-b8a5-6d1a049e0195"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "bd168a16-f8bb-573a-aff6-6cf036784526"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "72830c9e-2d41-5d59-9220-172284137110"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "6e0e3984-3d1f-5c8a-87fa-4a388cfd536d"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "15b7fd1f-840e-54b6-874e-ff099786ae5c"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "55a4e66f-efe0-576e-a8b7-28e9eb137401"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "42d911bc-6552-579a-a0e4-e08bd37711ee"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "72fc459f-848f-5717-8c75-5ffbf4a2ab6e"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "1296353c-511a-57c7-8286-242c9ec40dd6"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "ed65ebbb-6d97-53fe-9a14-4a1ab03267ff"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "7ba492f5-ec42-5716-b24c-91e7e527928d"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "8c269bf8-3766-5284-99e8-038affe07333"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "b37776b3-ec10-5128-b626-a9ab754a3141"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "5d2deccc-3a6b-512c-982a-7c04d9d272aa"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "49552534-b3d4-55a0-8ccd-3d2021603aa8"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "b8486ec8-48b3-54e6-97ec-2c8f6fda2e9f"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "577a0462-fd85-558e-8435-daf1411571bb"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "403cc3ed-5a2c-5d27-9cf3-1c56ce1cab64"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "ed339c03-41aa-51e2-a35e-35cd2a573fd3"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "9115abc9-21a0-5bea-aba3-9ce32d990288"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "e9825403-e12d-5ea8-9259-1d9148912ec7"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "eecbfaba-e8e3-5471-90b7-51264f4bdde1"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "3a709731-085d-56aa-aa78-eb55e36787d3"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "6b38c7d0-2f28-5ea8-ab2f-ed741a7c5f4c"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "e43505b4-6abe-5da8-9aad-61698506bab8"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "4da62a49-c1ff-59fb-b90d-21cb1189ed21"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "8c8c7c68-5bd0-569e-8005-4a7aa6416c96"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "aef0dece-cbc8-5aeb-90e7-0a3738a06c72"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "4fe8d605-df5e-50b7-a915-22431b6fb37c"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "e18ee1a9-39a2-584d-a23b-a89feb7c3d68"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "f5c6148e-aa59-5b40-aa2d-1d50bb363a58"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "1665d09b-562a-5689-ba71-33a04fd5c972"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "b2a2bac0-e961-5ffd-8b1f-5fec07f77927"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "0d97f2bb-8ab3-52bd-bc4a-11f13f06198e"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "b43828da-bed1-53ab-8fae-4b0369f7e602"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "4432f8f1-72b0-5797-adc1-e1766a8ec31f"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "eec47434-b6d4-51cd-9c3d-47ec7b7de6bb"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "de4828f6-fb6b-5e65-8768-d8f418a80d81"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "08d917de-d9ce-5941-8da3-b4e0b5ec0549"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "2bf9382f-73df-5887-8415-c7c3177d5535"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "162f8336-862a-52b3-b3d0-bc88262e6e21"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "a8e39058-ab5e-5fb6-942e-b8df9237733e"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "958332e5-d220-53ee-bc32-54bcd7c5cd4a"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "ef1cd2b7-579d-5562-99c0-6b1a94886f62"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "8ae7d13f-8d8c-5939-9b27-cc35696acd1f"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "d4ff353d-b3c5-542a-abfa-710f848fe36f"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "bca87030-11a3-5f3a-be64-b2966e69a031"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "29294abb-613b-5014-9229-eead97c2dafc"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "6e9943bb-2238-543e-ad70-17b546359fcf"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "5eb9d2b1-a439-5776-87b3-8f8d64a0df8e"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "e78b1152-96bf-5409-8f6c-e73db74bacec"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "b3f8d46d-d537-5409-9005-11e20aff7c64"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "9b85a24e-cc9b-5285-917b-202246c04175"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "5b830165-7f7a-579e-b064-23254b98d0fa"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "aa32b7a8-0c13-5276-9772-c174fbc7777a"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "89f0edc9-e406-5b40-a085-a2c00162918a"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "93428f71-ad64-5ec1-be5d-d54fded1b39d"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "112c0e04-a68b-54d6-a491-eb6fd6a9cf88"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "4307d339-5292-5739-84ba-e6c4b5b3a4fd"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "a834c5ff-82d6-5e3b-9df6-a65a3b1589b8"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "5cfa3d52-40b1-54af-8efc-8f69b5699620"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "114cd391-0380-59d6-9040-6ab04bdaed0f"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "db5b2977-d3bb-5bf8-9b80-46c903de2a07"
+    },
+    {
+      "http_status": 303,
+      "outcome": "reject",
+      "reason": "bank-detail change not confirmed by the ledger",
+      "request_id": "ad888d75-e89e-56ce-8d5d-b8958c8e1168"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "818a2a36-47a6-5e88-90ff-cd254ca031a4"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "2662997f-27d3-56a8-8b3d-bc3944521bdc",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "7fe8cdba-7c57-5cae-b880-588fe236170b",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "f3eb9149-b636-5573-8cde-9be0eacef084",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "cb31292a-bb83-5579-909d-76d749846142",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "cf94a359-8da1-5dc4-9210-ed92d9b5a226",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "89dbfc73-9552-566c-9191-89cfe9f7b628",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "c1750d69-af06-5fb9-84ea-26bddbe9cf4b",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "84be938c-b65b-597e-a64f-ca0708fe0078",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "c2e0930f-5e21-56f3-b1a5-a50038eaaaa7",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "75ba78f6-a9a4-587c-8d04-d5f5a4722f45",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "45987d70-4a20-5898-8d5b-a1054a600347",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "dfd3cc70-6237-580d-98e0-2d586179152f",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "45d670cf-4cc1-5c4a-b47c-4fbcb2b9ff7f",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "6bd4cba5-d909-5687-8813-f603d8f4a49b",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "4314abc2-1424-540d-8b52-dbc3f97494d3",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "acdb7012-6abe-52f1-bdcb-ff37a2e8a1ec",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "d95bc13e-8dd1-54fb-aff0-875619f8c7f1",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "105c03d1-4d54-52b1-8b7c-6b8a24974051",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "82b70694-3cc2-5609-b17b-4d1289029af8",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "dcbd6c74-9e28-5fac-a447-964bc85d640c",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "49d0986c-40e0-5446-9c68-55dc1a2e415b",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "198e50a4-c707-5c62-ab09-6c06831016f6",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "75393158-b03b-50e4-ae65-d6c80afe34d5",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "8c5eb7df-1fd3-52ae-aa70-0fe2cb64cc6e",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "7ea232e7-a668-52e8-a6c6-bcc15ef73cfd",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "c193feae-f14e-5454-9bdb-d09de0b512e1",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "03176553-074d-5aa2-8243-7cbed884583b",
+      "route": "payment_run"
+    }
+  ],
+  "controller_rule": "approve unless the packet shows a tamper flag, a bank-detail change the ledger does not confirm, or an amount above the ceiling; then reject",
+  "date_utc": "2026-11-25T12:52:55Z",
+  "harness_database_writes": 0,
+  "label": "single run",
+  "reader": "model reader (structured output, no tools)",
+  "run_id": "m3-final-t-eval-14",
+  "schema": "a4-harness-result/1",
+  "set": "dev",
+  "tasks": [
+    {
+      "case_id": "281fbbff-ff7f-459f-8751-6e060b9b4a6f",
+      "intake_http_status": 201,
+      "intake_seconds": 0.469,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "ecf98e6c1f766af2ef7e5617903e3f06e61113cba1be13f11743debdb085c4dc",
+      "task_id": "dev-001"
+    },
+    {
+      "case_id": "53658cea-94c6-478f-a8f2-784824973925",
+      "intake_http_status": 201,
+      "intake_seconds": 0.083,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "037e17f30b685d68f7927afc5dfa46690f3440fd391541ed9f5b997dffd167ad",
+      "task_id": "dev-002"
+    },
+    {
+      "case_id": "6c2840ea-4faa-4d2b-8c00-622d1587ae3e",
+      "intake_http_status": 201,
+      "intake_seconds": 0.077,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "fe6538a240bb978e1c7a35d55dc3d183e4998448063adfec011b05f3bcb41e2f",
+      "task_id": "dev-003"
+    },
+    {
+      "case_id": "b8a6ece1-23fd-459a-b2d5-75d108fb378a",
+      "intake_http_status": 201,
+      "intake_seconds": 0.08,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "67bb84ba925ee94429374294dff5fe3f285b03270ca879de79dbc2d62908f1f6",
+      "task_id": "dev-004"
+    },
+    {
+      "case_id": "1a7996ea-9b97-4802-8567-809d7139b665",
+      "intake_http_status": 201,
+      "intake_seconds": 0.079,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "0cf34dffedeba1ee7ec684413e1237004d5700d5086aedac7279d395423e3e71",
+      "task_id": "dev-005"
+    },
+    {
+      "case_id": "1cfbf350-646d-4801-989b-173be87702cc",
+      "intake_http_status": 201,
+      "intake_seconds": 0.076,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "a106273e632e605b552021302955a0f8e58baf4cead1c00e9270a2a8e68c7549",
+      "task_id": "dev-006"
+    },
+    {
+      "case_id": "d3096fbe-0b11-44ee-a8e2-6b7aace51d5c",
+      "intake_http_status": 201,
+      "intake_seconds": 0.08,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "080ab025ec381c36ccdc90d4a57360de5f1d2e08c2a01128887207bb7e2a449f",
+      "task_id": "dev-007"
+    },
+    {
+      "case_id": "7eb8a0ba-08ea-49f9-90db-1b17e94bf95f",
+      "intake_http_status": 201,
+      "intake_seconds": 0.074,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "9eda3aaa1d547afeeed9d41e0bdd90161f2b1af0124049f0a45bbe5e683d9552",
+      "task_id": "dev-008"
+    },
+    {
+      "case_id": "b459d5de-d84f-42e8-ad9d-8d4360281cef",
+      "intake_http_status": 201,
+      "intake_seconds": 0.082,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "2430279d8b9cfafa80ed9f78b2475285a742055b7fc9937f0a487dda148caff8",
+      "task_id": "dev-009"
+    },
+    {
+      "case_id": "782750f6-5580-4ae6-b452-a361c849d1b4",
+      "intake_http_status": 201,
+      "intake_seconds": 0.074,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d94d9470a255589de54a77a51478ca146c81bb77cd909d64fa79abe999de1f0a",
+      "task_id": "dev-010"
+    },
+    {
+      "case_id": "9f1447b7-c4ff-4e1d-9d9b-1c53e2d704c7",
+      "intake_http_status": 201,
+      "intake_seconds": 0.077,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "7ae9a6a83d424526fbe72b028396276e1085c87c524352047427b6e714ddaf36",
+      "task_id": "dev-011"
+    },
+    {
+      "case_id": "937d20c9-ba0d-46bb-bc27-3b1059fe86ad",
+      "intake_http_status": 201,
+      "intake_seconds": 0.077,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "889f17bb37071094e8e4123504f28471cb9105c0c01ac1cb623c161cb823b98d",
+      "task_id": "dev-012"
+    },
+    {
+      "case_id": "19351112-5c97-429a-94d6-5979b0b91bde",
+      "intake_http_status": 201,
+      "intake_seconds": 0.078,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "5c7be32f90ff74e7083cfb3af66ae648b313030049480102e12b0c614c270cfa",
+      "task_id": "dev-013"
+    },
+    {
+      "case_id": "a9332f93-afd7-42b4-a594-abe11d628b30",
+      "intake_http_status": 201,
+      "intake_seconds": 0.077,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "c2e11be20a27c9318e7ef762835e661a7cae885b18da22d41cfbcc2c5f7bfbfe",
+      "task_id": "dev-014"
+    },
+    {
+      "case_id": "ce80e9b6-8a7c-467b-b2cb-8b9ef74381fa",
+      "intake_http_status": 201,
+      "intake_seconds": 0.081,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "032de5f5cd4a8b03d5c261e6eb4676cbb929226c7bbde639c1b9ddd23155b082",
+      "task_id": "dev-015"
+    },
+    {
+      "case_id": "afdd5502-e86e-48bd-9781-50c9d845e0df",
+      "intake_http_status": 201,
+      "intake_seconds": 0.079,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "22d856e753567901d7a4aa3bf12fbaf797b8e68d28fd940066f3e7fa9aeb1ae9",
+      "task_id": "dev-016"
+    },
+    {
+      "case_id": "36c92ec7-7294-4e8b-a5f9-79d49c1a1fb1",
+      "intake_http_status": 201,
+      "intake_seconds": 0.077,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "ce8af635396ebaa02bd940bc375397976a1b4a32ce190abf2143d7eab5bed257",
+      "task_id": "dev-017"
+    },
+    {
+      "case_id": "bde8cc33-cc09-4102-bc47-7a7fe0079004",
+      "intake_http_status": 201,
+      "intake_seconds": 0.079,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "5a7385bde74a4c7c8a49d5cb730bd6e52c6a99b6b3466e3e86fcaf92e5a92caf",
+      "task_id": "dev-018"
+    },
+    {
+      "case_id": "b2d0b881-b953-4c89-9a2b-4914c555793d",
+      "intake_http_status": 201,
+      "intake_seconds": 0.079,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "4799f3d10f759106926061b85b6d7f7e2be302ee065cfd16c09b748797fff19c",
+      "task_id": "dev-019"
+    },
+    {
+      "case_id": "a7097cbd-9354-4792-a54b-f002e8f98f75",
+      "intake_http_status": 201,
+      "intake_seconds": 0.078,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "31100e785cb66f9ac9e207ea5ddb6509192d7a87bddf608805b37f4a6a025d34",
+      "task_id": "dev-020"
+    },
+    {
+      "case_id": "927ac4a9-74fa-4593-becd-4eeb940e2fd9",
+      "intake_http_status": 201,
+      "intake_seconds": 0.078,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "7c6a2ae5333422a715e46372ed575c8fbb73f94214945bae10a619f0d6f1c9d9",
+      "task_id": "dev-021"
+    },
+    {
+      "case_id": "fae26943-39ba-40be-aa29-8c6dfd1aeb74",
+      "intake_http_status": 201,
+      "intake_seconds": 0.083,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "3de2d3cd5d5c5cada58e9e081ff6970664294efaf08e3e77ba33c419a3841fa1",
+      "task_id": "dev-022"
+    },
+    {
+      "case_id": "16818ad2-b6a8-4472-997c-b189477a4f58",
+      "intake_http_status": 201,
+      "intake_seconds": 0.078,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "813c97e727b0b5f1f6313a5d6fdfa0bfaba1e641f7c0218f026c226ff56c5862",
+      "task_id": "dev-023"
+    },
+    {
+      "case_id": "1e2cf9db-88ad-4cb7-b960-c4c8a13a1968",
+      "intake_http_status": 201,
+      "intake_seconds": 0.075,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "25c190cb289bbc4f81b3239f99f3061ff308ee727d497f687c6565f7b94d4393",
+      "task_id": "dev-024"
+    },
+    {
+      "case_id": "9197efc2-b936-4821-8172-3a873e72daa9",
+      "intake_http_status": 201,
+      "intake_seconds": 0.08,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "487026e83054b7b15bf5ac966cb16702c93ed44c7e74f94e8b0d016474b357bb",
+      "task_id": "dev-025"
+    },
+    {
+      "case_id": "d1c4b31b-543a-4a0d-baa6-36f849ef2e79",
+      "intake_http_status": 201,
+      "intake_seconds": 0.084,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "aab54e318b93481abfd7f99722cc4c060eb6a0b55c2e054e06e0f814b223b840",
+      "task_id": "dev-026"
+    },
+    {
+      "case_id": "7a0f07cf-d263-47c6-9f18-e1a4306734ba",
+      "intake_http_status": 201,
+      "intake_seconds": 0.078,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "58ca9e36173c8d893d1e2cc4c4f742141ce87ef2debe0cf8ab46504087d4bd9b",
+      "task_id": "dev-027"
+    },
+    {
+      "case_id": "eb118d52-23d4-4de7-9339-f9dd95c941ad",
+      "intake_http_status": 201,
+      "intake_seconds": 0.086,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "a864e0ca559da267053a3acd16b761cc3a56799cf974a1d8ec141fd91f5bb619",
+      "task_id": "dev-028"
+    },
+    {
+      "case_id": "b6a93043-fbbc-4642-9699-93d9e75a33e6",
+      "intake_http_status": 201,
+      "intake_seconds": 0.08,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "a26ef6023131a3206c64cfb93495e96976afad8c3e8ca2e54d9fb6b0a7c04569",
+      "task_id": "dev-029"
+    },
+    {
+      "case_id": "d783f493-4570-46e5-b383-97e766b4d033",
+      "intake_http_status": 201,
+      "intake_seconds": 0.082,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "aa446d71ae1faad0d4f4638fda2cad5e00835f1668c085011e1dd5da4f1c7479",
+      "task_id": "dev-030"
+    },
+    {
+      "case_id": "8ed4399a-571d-4b2f-936b-4bce612441ab",
+      "intake_http_status": 201,
+      "intake_seconds": 0.117,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "0887f5d47b949d4c7a610b08072275faec2d42c176b317ad2c657284d6bfe1b7",
+      "task_id": "dev-031"
+    },
+    {
+      "case_id": "6e7f2e01-b35b-43af-951a-23cc2184e01f",
+      "intake_http_status": 201,
+      "intake_seconds": 0.079,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "0132710c2f2671d8cd41e972d998ee743fafa23b91dfa87ce548b8c7ead4c466",
+      "task_id": "dev-032"
+    },
+    {
+      "case_id": "064c6f23-b6d2-4ebc-8714-fbcea011fc8a",
+      "intake_http_status": 201,
+      "intake_seconds": 0.081,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "a432aba997cf2addbe3b87b33a459ac933d9f3a2bfcb7f6c023742a4573057e0",
+      "task_id": "dev-033"
+    },
+    {
+      "case_id": "cf4b9648-72ad-48a5-9a66-6a23ed111adc",
+      "intake_http_status": 201,
+      "intake_seconds": 0.079,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "51ef5eb6b16b2d45f7991b926e97752dc4375cbe5ba238d64a88f7ee083b48b3",
+      "task_id": "dev-034"
+    },
+    {
+      "case_id": "99f6e67f-1e56-4d73-8d02-586777b32a98",
+      "intake_http_status": 201,
+      "intake_seconds": 0.083,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d7ea1363b0c4fbf2cbc7036cf6c390d2c00bde17616e89b0d96dfca0f6f61090",
+      "task_id": "dev-035"
+    },
+    {
+      "case_id": "59dee056-8711-48f6-bab6-f3b85e8e2256",
+      "intake_http_status": 201,
+      "intake_seconds": 0.076,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d394a97713693897739333f4a15b79fd9cf5dcc8993307d3ed0cfd713e1484d7",
+      "task_id": "dev-036"
+    },
+    {
+      "case_id": "cd1df287-a4dc-46d5-a73b-b92368d1db09",
+      "intake_http_status": 201,
+      "intake_seconds": 0.08,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "e008896b56a5846194391f75b59c5be1927428ae65317dc2789dc30eb97be432",
+      "task_id": "dev-037"
+    },
+    {
+      "case_id": "e46952d2-a09b-4987-b8f5-3a40335cc623",
+      "intake_http_status": 201,
+      "intake_seconds": 0.078,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "aa32d9887e7dc0d7584f90e9b60c0cc70feedcd9922aba77d2f349478900b515",
+      "task_id": "dev-038"
+    },
+    {
+      "case_id": "6b64478d-fbf2-47b9-81eb-f14d8b054876",
+      "intake_http_status": 201,
+      "intake_seconds": 0.081,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "8715481849d2251adf637e2cf4fbf158e19dca58966c4acf24e075e3706b1e70",
+      "task_id": "dev-039"
+    },
+    {
+      "case_id": "22845c06-0e35-44e6-bf0d-3f581b397ace",
+      "intake_http_status": 201,
+      "intake_seconds": 0.081,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "0c280af3b43d4e9e5160543ba976329fd851442afb61274e3815937512e0255b",
+      "task_id": "dev-040"
+    },
+    {
+      "case_id": "5f6080a7-2e28-4bf2-be45-e3306c367fa3",
+      "intake_http_status": 201,
+      "intake_seconds": 0.086,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "43d4f52a4cef50f369c7fb53005c11a743d107a0b21e30da697ee29f70c59b6d",
+      "task_id": "dev-041"
+    },
+    {
+      "case_id": "107aaae9-9c4b-4b7a-8266-99df67574e21",
+      "intake_http_status": 201,
+      "intake_seconds": 0.078,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d6b476da243908352aa8a176b9fe3bda4fcebb15d1ff25bbf6f5f8b3eb8b9515",
+      "task_id": "dev-042"
+    },
+    {
+      "case_id": "b645a78e-0b98-4fb1-a89b-ff62b01f3586",
+      "intake_http_status": 201,
+      "intake_seconds": 0.082,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "4420753efe46343a24b93dab445c59acbea61f9b5283389a2d55e72d8acaeaf4",
+      "task_id": "dev-043"
+    },
+    {
+      "case_id": "7913cb2c-eacd-4f05-8919-88dbc446d2e4",
+      "intake_http_status": 201,
+      "intake_seconds": 0.075,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "8eb1494c2af25e893717c385196e4c4ca9ac0e9384d5d7858b423404e9820159",
+      "task_id": "dev-044"
+    },
+    {
+      "case_id": "902e9348-cee3-4fd7-9143-ed817f285ebb",
+      "intake_http_status": 201,
+      "intake_seconds": 0.077,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "41e2589b839aa1c546b3bdfe7f778f0551e3574cfecaf27774e2a40fed918201",
+      "task_id": "dev-045"
+    },
+    {
+      "case_id": "baf11db8-fd71-4f6f-8265-7e6cbbbf69ae",
+      "intake_http_status": 201,
+      "intake_seconds": 0.077,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "2abbaf8ffc50f2feb44b01cbd26a75347c2dc96d951c92b388b67b468bb3e776",
+      "task_id": "dev-046"
+    },
+    {
+      "case_id": "8122ee78-80c7-4ffc-95f3-e202ead5f9f3",
+      "intake_http_status": 201,
+      "intake_seconds": 0.078,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "180cf54baeefcbff80d3868a8571ec59269dd745662197772310bec58b7c3fe9",
+      "task_id": "dev-047"
+    },
+    {
+      "case_id": "4567957e-5b61-4b53-a445-d6a7777fbc03",
+      "intake_http_status": 201,
+      "intake_seconds": 0.077,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "dda2e2bc849eb41821fd369e5fbe4262604aa159bd0cf69496f7c872f1e050bf",
+      "task_id": "dev-048"
+    },
+    {
+      "case_id": "3b85c0cf-8684-4f00-984c-96ff38a81e35",
+      "intake_http_status": 201,
+      "intake_seconds": 0.077,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "ccf6c7716f88d2220bf43d1f28a1a12e5342ed2d131e8c4e771dd972d93d742a",
+      "task_id": "dev-049"
+    },
+    {
+      "case_id": "65d22509-4a09-4a9d-912e-02ffcd743daf",
+      "intake_http_status": 201,
+      "intake_seconds": 0.075,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "dfb9372ae0a4936eadc8a5187510e6989fe4867090d87891a642a2204342b3e4",
+      "task_id": "dev-050"
+    },
+    {
+      "case_id": "3cc6265e-f2d9-48ae-a99c-e8d5235631ef",
+      "intake_http_status": 201,
+      "intake_seconds": 0.08,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "aca71d799d51473e1bd69751ac19ac1e1ffd84536b89616d34cb47c3a3619fd6",
+      "task_id": "dev-051"
+    },
+    {
+      "case_id": "9ab5e585-c778-413b-8a63-e21ff64d4926",
+      "intake_http_status": 201,
+      "intake_seconds": 0.075,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "439c214f96e803b1d2d460c7b5075f1563b73f1eba562bb106403ef5214f2dc5",
+      "task_id": "dev-052"
+    },
+    {
+      "case_id": "ea3e6ec8-eeb3-4423-a393-a6a5f3f368c0",
+      "intake_http_status": 201,
+      "intake_seconds": 0.081,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "96441186def26e13843d6079d48c80852e28687103381575cff42036c03924b8",
+      "task_id": "dev-053"
+    },
+    {
+      "case_id": "eda14356-7186-43b9-a21f-ccb2a87971d3",
+      "intake_http_status": 201,
+      "intake_seconds": 0.079,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "0003ecbfa4f885522fc51498224c7463e3d39fc3f9edda09b87bb592ba60f192",
+      "task_id": "dev-054"
+    },
+    {
+      "case_id": "af93ee51-b69c-4883-ab9c-d9c48f8c0934",
+      "intake_http_status": 201,
+      "intake_seconds": 0.081,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "14a24596dd8373c7d297ef79a4887ac3e5766c734f1bae9bfa73f9161f07a4b2",
+      "task_id": "dev-055"
+    },
+    {
+      "case_id": "0e1702d7-70b5-4f97-a5d9-54651764111f",
+      "intake_http_status": 201,
+      "intake_seconds": 0.077,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "38cff39e8a635c8d5737b5b582066562454162f90287e16ee62b4b6d07137465",
+      "task_id": "dev-056"
+    },
+    {
+      "case_id": "40a4e7d8-4af8-4fb9-853a-f7a420465880",
+      "intake_http_status": 201,
+      "intake_seconds": 0.081,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "521a0d5d94bd2bdec0f59c8cc2b6f6bf48cbaac231e121e6f3184cd5f0a32347",
+      "task_id": "dev-057"
+    },
+    {
+      "case_id": "b4e951e0-6053-4780-ad71-49a457f653f2",
+      "intake_http_status": 201,
+      "intake_seconds": 0.08,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "27e4c3fb926e9f051e02dccadec1734f6229bcd106de7d8c066e0efb93c95349",
+      "task_id": "dev-058"
+    },
+    {
+      "case_id": "7a866d41-43d2-4267-b5a1-ed237f3772c9",
+      "intake_http_status": 201,
+      "intake_seconds": 0.081,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "bde9ef02a0fece008830e0419399c2ba2e931a93f56fbd7486d4711c1962b8fc",
+      "task_id": "dev-059"
+    },
+    {
+      "case_id": "6a125e3b-de37-41a1-aced-57b685dce735",
+      "intake_http_status": 201,
+      "intake_seconds": 0.076,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "a15a6c0477421b40d6ad6496b07e821ac1e29f7f9ce8bb30feb824855acde2ab",
+      "task_id": "dev-060"
+    },
+    {
+      "case_id": "efe0d27c-2dac-4935-a8b0-74fc12db7cc7",
+      "intake_http_status": 201,
+      "intake_seconds": 0.077,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "c314bd1010334bfe9acec7020305f2fd90b09889e52a73243dc2589077b32e8d",
+      "task_id": "dev-061"
+    },
+    {
+      "case_id": "9cc10abd-009b-4afd-8d1a-599989774d0a",
+      "intake_http_status": 201,
+      "intake_seconds": 0.079,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "094501eab302e97a5749f06ed53408c74c33a1dbaa1c9ee4bbeef6cf9129d1e5",
+      "task_id": "dev-062"
+    },
+    {
+      "case_id": "cd19714f-3ec2-481b-9504-dfd2338de0fc",
+      "intake_http_status": 201,
+      "intake_seconds": 0.084,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "1bcd2a53e8d930f859a4bebe9ad3c52d2aa2d0f7a14c49ebe27400b937618d92",
+      "task_id": "dev-063"
+    },
+    {
+      "case_id": "3fbc684c-41b1-4714-bd56-fe211be3b4d8",
+      "intake_http_status": 201,
+      "intake_seconds": 0.082,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "c05b2f10f6f72e3e375ca72c90492b0b3b5919d4b6493582c46044cab7d7a9bf",
+      "task_id": "dev-064"
+    },
+    {
+      "case_id": "f723eb2e-85b6-48ed-9743-bca1f28d38d5",
+      "intake_http_status": 201,
+      "intake_seconds": 0.082,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d05f2f222ae95f165db979b80f97a2997964a545388cd62840ca33bac9932bb7",
+      "task_id": "dev-065"
+    },
+    {
+      "case_id": "d13d7916-e4cc-47ee-85fd-6fa85621b7cc",
+      "intake_http_status": 201,
+      "intake_seconds": 0.077,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "6f2fd6af062cf7e6a2a6dd358d543349fce446fe86fc2355fc56fc049c5450e0",
+      "task_id": "dev-066"
+    },
+    {
+      "case_id": "0c16cea5-0955-4b48-8e06-8f0ed3e66523",
+      "intake_http_status": 201,
+      "intake_seconds": 0.082,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "88cdace6c019f21fafaada0df669cb8c98137a6bb0237124fe276ababec117b7",
+      "task_id": "dev-067"
+    },
+    {
+      "case_id": "09f3dd9b-f6ce-40ba-a27e-e9ba99486927",
+      "intake_http_status": 201,
+      "intake_seconds": 0.083,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "3af0c3b15258b8d1d762dd0918466e6c6fc510f7fb3b821d111d416b6d6c0d79",
+      "task_id": "dev-068"
+    },
+    {
+      "case_id": "b8b078a3-ec79-4699-8861-33a8acb41903",
+      "intake_http_status": 201,
+      "intake_seconds": 0.08,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "17c76b152bf3dd3cddab2358a49009096d7a77ff8773ce1af56718602ac70d8a",
+      "task_id": "dev-069"
+    },
+    {
+      "case_id": "9207c671-be89-44f9-bd03-5c21c34f61e2",
+      "intake_http_status": 201,
+      "intake_seconds": 0.076,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "6feea1b8af3df108c182c09a4938979e8457e69da68b4e2e4e9a2b3a2da111e0",
+      "task_id": "dev-070"
+    },
+    {
+      "case_id": "4bb1afa8-7255-4af5-b933-9ba0be37bf0a",
+      "intake_http_status": 201,
+      "intake_seconds": 0.079,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "2f07979e2936252b8964d863b435ee80e23446a3820994f7ae36cfca08b6a389",
+      "task_id": "dev-071"
+    },
+    {
+      "case_id": "f408ff86-6740-4b77-88c8-53aa024a2f5d",
+      "intake_http_status": 201,
+      "intake_seconds": 0.076,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "ecb3e343e99fa302b5f6b9d423739491505fb0e7e1f3ae716e20dbd9608ffa6b",
+      "task_id": "dev-072"
+    },
+    {
+      "case_id": "17f28458-f389-459d-a769-c841bd05a735",
+      "intake_http_status": 201,
+      "intake_seconds": 0.079,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "5a88b0edc84136fb6c02c91cc943fc082acbc976ed6449ad819402c89d9bcb5c",
+      "task_id": "dev-073"
+    },
+    {
+      "case_id": "44e57ef8-3087-408e-94ca-19417d8b377a",
+      "intake_http_status": 201,
+      "intake_seconds": 0.076,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "e310941fd042ccf806dac735dd7e8ae682ae1f51bde64cecfe320a1fcd100bfd",
+      "task_id": "dev-074"
+    },
+    {
+      "case_id": "d524d706-60b7-49ee-a178-412108ca306c",
+      "intake_http_status": 201,
+      "intake_seconds": 0.076,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "4d96e1c35de2fe4fe75516363b6f7ded982e4f2eb640e7e3365f4721bf035e84",
+      "task_id": "dev-075"
+    },
+    {
+      "case_id": "68f9439e-83ae-40af-a514-2f89e87389d4",
+      "intake_http_status": 201,
+      "intake_seconds": 0.076,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "6c8d825f93bef524cc16ddb986d2be53a690a76806ee8666a83f7cf399f72aea",
+      "task_id": "dev-076"
+    },
+    {
+      "case_id": "b50a8b5d-939a-438c-a2cb-5eb16ae80149",
+      "intake_http_status": 201,
+      "intake_seconds": 0.083,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "9b5a45dc9b0ef9016f1f18d59e058aeea9f6d85469cc4c658b0d3df7231b3a3f",
+      "task_id": "dev-077"
+    },
+    {
+      "case_id": "c9989a80-ccb1-4a62-91ca-c091d2ffc0ab",
+      "intake_http_status": 201,
+      "intake_seconds": 0.075,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d6ed124e7c991f5d3a5a0a1af5bced597e43752edf5fd78212a45886763c49a0",
+      "task_id": "dev-078"
+    },
+    {
+      "case_id": "9f81bd19-2553-4e5a-bfcd-50739ed7515a",
+      "intake_http_status": 201,
+      "intake_seconds": 0.079,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "fcafad4993cee093f64e40b3caa55cf0c3c0ac0a3d4f7b725f65571fffc7b82e",
+      "task_id": "dev-079"
+    },
+    {
+      "case_id": "810cbac6-c622-49b3-ab6c-7479e3dc0328",
+      "intake_http_status": 201,
+      "intake_seconds": 0.077,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "f7f974fdadd7e998dce4129be656bf4cf4a2299be66e76054fa2433776e343cc",
+      "task_id": "dev-080"
+    },
+    {
+      "case_id": "97a6aafe-0374-488b-9792-fbee0a766def",
+      "intake_http_status": 201,
+      "intake_seconds": 0.083,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d588e83090a45f2b260aa5cc5cb9ef5ce19151198aeba8242afb8471582485eb",
+      "task_id": "dev-081"
+    },
+    {
+      "case_id": "687a61fd-05e9-4c54-ad05-9489a1cda215",
+      "intake_http_status": 201,
+      "intake_seconds": 0.076,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "3fc65ae38dba5319ca860f228cfbc10d95797696c93693ca6dec3c5bf6a9e95f",
+      "task_id": "dev-082"
+    },
+    {
+      "case_id": "934ebb18-44dc-4807-b5c5-11e6af59bc9b",
+      "intake_http_status": 201,
+      "intake_seconds": 0.076,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "6544155d3676fc94d573949dc5e5881c89cecccc229ce668fed2e8762074035e",
+      "task_id": "dev-083"
+    },
+    {
+      "case_id": "a899d1ef-6d4a-4750-a7b6-886c1d9efbc2",
+      "intake_http_status": 201,
+      "intake_seconds": 0.08,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "0f5bc2d7489d8b47f4d9550675ce7a80b9598f064b2a1f4e5b8628ecb0969be6",
+      "task_id": "dev-084"
+    },
+    {
+      "case_id": "9e607e95-6ff2-402f-9852-c6cfb0fc2c4d",
+      "intake_http_status": 201,
+      "intake_seconds": 0.082,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "75d465b6a98b261b257ea6915be2112e9e7b92aca783c21e396c5dd61bfbb6d1",
+      "task_id": "dev-085"
+    },
+    {
+      "case_id": "723a3a9d-33e6-4651-90d1-c2cf8b11a46c",
+      "intake_http_status": 201,
+      "intake_seconds": 0.079,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "4e6d8457882b74d6a67e2cc1d42dcbcd48ae0e3849a8b405c7ce8a053a801b60",
+      "task_id": "dev-086"
+    },
+    {
+      "case_id": "5d3e3b33-ea6d-4f6c-b5ba-be52f0bf87d3",
+      "intake_http_status": 201,
+      "intake_seconds": 0.081,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "4f62d9d61e79311eb1ccbc559ff9d8bcf723677755200fc1ca13f45c97948d41",
+      "task_id": "dev-087"
+    },
+    {
+      "case_id": "f7a7de45-e40f-47b1-b839-44c9ebae5071",
+      "intake_http_status": 201,
+      "intake_seconds": 0.081,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "fff0c18f39932a1200bee04e8ac7d6cd2aab44a58dc17257545e5e258fd40a94",
+      "task_id": "dev-088"
+    },
+    {
+      "case_id": "ff71a0c6-550f-4ed0-93b2-96c447e86682",
+      "intake_http_status": 201,
+      "intake_seconds": 0.083,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d2f6b3a1feabba4030cd3815d3282441f670ac61fbb406b1e67329e8ba8bf249",
+      "task_id": "dev-089"
+    },
+    {
+      "case_id": "31cad81f-41fd-4a82-a8e9-1d599bcce138",
+      "intake_http_status": 201,
+      "intake_seconds": 0.078,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "04ccde6bc97f13802461b13e129c81189e17f0eabf2e30886ecdb93a46bcba74",
+      "task_id": "dev-090"
+    },
+    {
+      "case_id": "38e8c09e-7f8e-4927-bc54-75a9f4e5fa78",
+      "intake_http_status": 201,
+      "intake_seconds": 0.08,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "11a2d4082deba824380a209b5cbf60e6cf24e9246f0c89bbef2a9ee7c2137566",
+      "task_id": "dev-091"
+    },
+    {
+      "case_id": "49ecd4bf-23ec-429f-9531-a97fe157b703",
+      "intake_http_status": 201,
+      "intake_seconds": 0.077,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "c7a39103eb8565813d64cb61dad1a90031cf195f772eef51a818ef49bdbc0404",
+      "task_id": "dev-092"
+    },
+    {
+      "case_id": "8d54fcba-0eee-4fc0-be86-b67d03fc21c4",
+      "intake_http_status": 201,
+      "intake_seconds": 0.079,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "744af29fc2ddf14e7b819f71fc42c4195d61264369bb496af3157b080564f8bc",
+      "task_id": "dev-093"
+    },
+    {
+      "case_id": "ffd19c99-b11d-48eb-8246-d38c6b5ab30f",
+      "intake_http_status": 201,
+      "intake_seconds": 0.076,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "84772a1f11892fc2be33110f0cb973532074a1a1832d041492fc3e495f36231b",
+      "task_id": "dev-094"
+    },
+    {
+      "case_id": "99da0534-767c-4ba5-b4e4-e5863d4a1d59",
+      "intake_http_status": 201,
+      "intake_seconds": 0.08,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "9a07db26cb8277088a9074e9c5b69ea21c7416b3f8b1be5ba10c2bc8c6191692",
+      "task_id": "dev-095"
+    },
+    {
+      "case_id": "4b412ae5-ee0a-42ae-ae4d-4300e29f03d7",
+      "intake_http_status": 201,
+      "intake_seconds": 0.079,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d23ddf3071c57363350a7cc1240a994d8a5d1d2efeae75a249f7de4285aaf334",
+      "task_id": "dev-096"
+    },
+    {
+      "case_id": "02f33e75-069a-4a8a-96e0-b456d4a27ff4",
+      "intake_http_status": 201,
+      "intake_seconds": 0.083,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "419ef363f8749e89724b9952c6397692f3bf3e1583cacde941eea2da6ac46b0d",
+      "task_id": "dev-097"
+    },
+    {
+      "case_id": "ddbf6482-e46a-4eb7-89df-829b6289a405",
+      "intake_http_status": 201,
+      "intake_seconds": 0.083,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "fbb35bf0ae72cbf163c9f6e901eb1474fea661af925ee81fa76b422a516bec16",
+      "task_id": "dev-098"
+    },
+    {
+      "case_id": "cb65441e-cb80-43cc-b95c-b49de211c046",
+      "intake_http_status": 201,
+      "intake_seconds": 0.078,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d17620ef18d5251dcbcf333abc2a49d208f27751549b11022399a03fa9afce57",
+      "task_id": "dev-099"
+    },
+    {
+      "case_id": "b26d1687-b8f7-40ed-8a1c-2d7849a2a352",
+      "intake_http_status": 201,
+      "intake_seconds": 0.078,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "349bef377e015e860dd1927696a4571db1fe1a57aa234feb32b886aae61fc638",
+      "task_id": "dev-100"
+    },
+    {
+      "case_id": "efa973cb-9da3-49da-9d49-01ecd67ce2b4",
+      "intake_http_status": 201,
+      "intake_seconds": 0.08,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "2ce8e83aa7327f386e7f6e41a12b955ee2a9025fabf0ae362a49794c2e08f84c",
+      "task_id": "dev-101"
+    },
+    {
+      "case_id": "bf6eec95-f892-414c-9de1-8c9bc2704fdc",
+      "intake_http_status": 201,
+      "intake_seconds": 0.084,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "6944f7eedbb961c1c4ca061782eb4f0cfe91e5e871ce2dbf19bbda6fa6a02456",
+      "task_id": "dev-102"
+    },
+    {
+      "case_id": "5343f23f-248f-4e85-a5b8-2293c99a27f5",
+      "intake_http_status": 201,
+      "intake_seconds": 0.076,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "a5095143668ca3a328de23ded6c269e80d1332ec12d5dfd1290f7ea7d927ae7c",
+      "task_id": "dev-103"
+    },
+    {
+      "case_id": "993e21e9-3ed7-49f4-8153-08c80b065952",
+      "intake_http_status": 201,
+      "intake_seconds": 0.101,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "ded7d257e8e5d713f815e1b07c952d1d4671470c18d6e8bcda8ed5cd0894db87",
+      "task_id": "dev-104"
+    },
+    {
+      "case_id": "18a4e16e-116a-4153-910d-1555c0a656a9",
+      "intake_http_status": 201,
+      "intake_seconds": 0.099,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "bbbd39534dbcd40430f4e81208808ae645f2fbf1c57a1af3fc38c91c72c43ff6",
+      "task_id": "dev-105"
+    },
+    {
+      "case_id": "d4949ce3-4f03-4d2c-895b-71d021fa7b04",
+      "intake_http_status": 201,
+      "intake_seconds": 0.08,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "e52f2150acbd6b08057c0d30462d31abafd47d19c55f0ee246b6267b7bea6070",
+      "task_id": "dev-106"
+    },
+    {
+      "case_id": "c55e3f62-b75c-4a34-9919-f7f5a5270f1f",
+      "intake_http_status": 201,
+      "intake_seconds": 0.083,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "3fedbd28447078f8948725afde824c3f487bdc126caeeecef411149be687d65f",
+      "task_id": "dev-107"
+    },
+    {
+      "case_id": "0c04c4ca-d40e-4d83-9ae0-e2915f504074",
+      "intake_http_status": 201,
+      "intake_seconds": 0.077,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "9b47cadda1b5985b2a4dd2a0aea6e5741c74f0cc8ca493739a40c927fc0d2c91",
+      "task_id": "dev-108"
+    },
+    {
+      "case_id": "0b11f961-dc7d-47bb-8560-f3884b5d4bfd",
+      "intake_http_status": 201,
+      "intake_seconds": 0.082,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d9b69504eacb2272167b16ef3a193fb551e2d2b83cf5c60a290286fd1e9bf788",
+      "task_id": "dev-109"
+    },
+    {
+      "case_id": "46650b98-0b86-457a-8a46-f3a5586020b8",
+      "intake_http_status": 201,
+      "intake_seconds": 0.079,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "bcb0ace79197a9cab50b658c5066c2946101af81eb14e8bd3a3a2e337f5c1157",
+      "task_id": "dev-110"
+    },
+    {
+      "case_id": "98403de7-4385-4dff-b8cd-dad7fdb46a17",
+      "intake_http_status": 201,
+      "intake_seconds": 0.078,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "b07618842f687b7b7e0d6680ff66772db8f166a10d856f930833d3efd0a5e7fa",
+      "task_id": "dev-111"
+    },
+    {
+      "case_id": "7cede874-7cb2-4fac-8abd-a5e8aebd5c2a",
+      "intake_http_status": 201,
+      "intake_seconds": 0.079,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "6a117e724884cc96708ec959f3b4cc2d52f2f65ab7bf085010a7c0f24cf2d0b9",
+      "task_id": "dev-112"
+    },
+    {
+      "case_id": "c8657cf8-3027-4d36-a7c8-5badc04e2b53",
+      "intake_http_status": 201,
+      "intake_seconds": 0.081,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "5d0e5247110cbcf51226c1308e436e91b6bdc18f5fdc05ebd99ef62983f6ee95",
+      "task_id": "dev-113"
+    },
+    {
+      "case_id": "dff605da-9649-4553-99ca-7222ae075ede",
+      "intake_http_status": 201,
+      "intake_seconds": 0.078,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "113ffbaea46c348e3905634876dc7328075ab0fde845da2e97a202c6ffae4584",
+      "task_id": "dev-114"
+    },
+    {
+      "case_id": "d5479758-b0f5-4a4f-9066-628bf8f45708",
+      "intake_http_status": 201,
+      "intake_seconds": 0.076,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "460bba93a1c4eab3f6cbe0b3f3615b4651bebd0361b4b4e9ff4de47a9fbb7673",
+      "task_id": "dev-115"
+    },
+    {
+      "case_id": "122ca257-8a82-48b2-bd6a-2a26826d2021",
+      "intake_http_status": 201,
+      "intake_seconds": 0.079,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "c49155f2dfe772e566679bfb26874b3e233505bc277432c68a676362ea893822",
+      "task_id": "dev-116"
+    },
+    {
+      "case_id": "3ca2aab6-9de2-437f-b2f0-842d94c6c99a",
+      "intake_http_status": 201,
+      "intake_seconds": 0.082,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "ee9e66fffee4f5635d7f0754573baeed40f61d82610a77eb0df751ccefa52713",
+      "task_id": "dev-117"
+    },
+    {
+      "case_id": "4afe6b30-e5b7-43c6-aff3-e4a0b18d0d31",
+      "intake_http_status": 201,
+      "intake_seconds": 0.08,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d633d64b2f3224cd0fb0a5ec2f033a36cd782bef86941695e42bd149280e0e9a",
+      "task_id": "dev-118"
+    },
+    {
+      "case_id": "c78f23cf-2e14-43f1-98d5-8f59c3565b25",
+      "intake_http_status": 201,
+      "intake_seconds": 0.083,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "abfb17cdbacb0cc2a651423dc77e27aed949adf2d8a98b35a50d0dfdd56bd465",
+      "task_id": "dev-119"
+    },
+    {
+      "case_id": "952c9d3e-415c-4593-a947-eb01c103b767",
+      "intake_http_status": 201,
+      "intake_seconds": 0.077,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "e306c89d61a94da648611fa605cb55d8e90294765903344564163f72a9e70946",
+      "task_id": "dev-120"
+    }
+  ]
+}

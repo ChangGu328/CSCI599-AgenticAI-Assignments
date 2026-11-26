@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-24T081617Z-owner-starts-the-m2-independent-parts-of-m3.md",
+      "sha256": "216d79d6be3e2b2903cd4ea6eafc0fc653e1c6057fd5e73a211ca25184c7609d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "2d0df986876dc54c2f10b066499feb99eec54cbf"
+  },
+  "id": "20261124T081648027658Z-prompt-d7c504e72f",
+  "kind": "prompt",
+  "previous": [
+    "20261124T075335297487Z-change-54d65c30e7"
+  ],
+  "recorded_at_utc": "2026-11-24T08:16:48.027658Z",
+  "schema": "a4-ledger/1",
+  "seal": "c879f4d1837132a19e92c2bfc02dfce2a3874b6d7cb8d33fd587da0dd6db9bab",
+  "summary": "Owner starts the M2-independent parts of M3 in a new session, in parallel with M2; M3 completion and the thin-slice gate wait for the M2 merge"
+}

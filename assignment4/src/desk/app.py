@@ -1,0 +1,473 @@
+"""The desk web service (M3 skeleton): health, status, clerk sign-in, the case queue, the case page with
+its trace panel, intake's upload limits and the two internal edges (resume from gate, tick from the
+scheduler).
+
+A request that needs a dependency that is missing or failing answers 503 with a reason instead of failing:
+the case store, the trace store and the user directory are ports that the service can start without, and
+the health endpoint reports each as degraded with its cause. The run segments of a case (intake, resume and
+the tick's pickups of parked and orphaned cases) are in desk.segments.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import datetime
+import functools
+import os
+import time
+import uuid
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from starlette.applications import Starlette
+from starlette.middleware import Middleware
+from starlette.middleware.sessions import SessionMiddleware
+from starlette.requests import Request
+from starlette.responses import HTMLResponse, JSONResponse
+from starlette.routing import Route
+
+from servicekit.config import (
+    ServiceConfig,
+    database_dependency,
+    edges_configured,
+    load_config,
+    peer_dependency,
+    secret_dependency,
+    static_dependency,
+    trace_status,
+)
+from servicekit.health import OK, Dependency, degraded, health_report
+from servicekit.identity import form_token_matches
+from servicekit.pg import Database, PostgresTraceReader, PostgresTraceSink, PostgresUserDirectory
+from servicekit.redaction import Redactor
+from servicekit.settings import Problems
+from servicekit.trace import TraceSink, TraceUnavailableError, TraceWriter
+from servicekit.trace_schema import GuardrailAction, GuardrailLayer, ServiceName
+from servicekit.web import (
+    ServiceRuntime,
+    UserDirectory,
+    finish_or_drain,
+    internal_edge,
+    read_form,
+    render,
+    require_user,
+    shared_routes,
+    signed_in_user,
+    template_environment,
+    unavailable,
+)
+
+from .baseline import RulesDecisionMaker
+from .casework import WIRINGS, CaseRunner
+from .evidence import CaseEvidenceReader, PostgresEvidenceReader
+from .intake import UploadLimits, UploadRefusedError, validate_upload
+from .model_factory import ModelFactory, load_keys
+from .ports import CaseServices
+from .probe import run_boundary_probe
+from .reading import InvoiceReader, LayoutReader, ModelReader
+from .segments import (
+    LOCK_SEED,
+    PICKUP_LIMIT,
+    TICK_BUDGET_SECONDS,
+    CaseBusyError,
+    IntakePorts,
+    IntakeRequest,
+    pick_up,
+    run_intake,
+    run_resume,
+)
+from .state import ParkReason
+from .store import CaseStore, Ledger, PostgresApprovalStore, UploadDates
+from .tracepanel import CaseTraceReader, panel_columns
+
+TEMPLATES = Path(__file__).resolve().parent / "templates"
+DEPENDENCIES = frozenset(
+    {"database", "model_provider", "gate", "trace", "secret:session", "secret:edge", "secret:database"}
+)
+# Room for the multipart boundaries and headers around the file itself.
+MULTIPART_OVERHEAD = 16_384
+
+
+@dataclass
+class DeskPorts:
+    """The ports of desk. A test passes its own; the service builds them from its database (database_ports)."""
+
+    trace_sink: TraceSink | None = None
+    trace_reader: CaseTraceReader | None = None
+    users: UserDirectory | None = None
+    case_store: CaseStore | None = None
+    ledger: Ledger | None = None
+    approvals: PostgresApprovalStore | None = None
+    reader: InvoiceReader | None = None
+    wiring: str | None = None
+    models: ModelFactory | None = None
+    evidence: CaseEvidenceReader | None = None
+
+
+def database_ports(database: Database, env: Mapping[str, str], problems: Problems) -> DeskPorts:
+    """The database-backed ports, with the case wiring and the reader that the configuration names."""
+    wiring = env.get("A4_CASE_WIRING", "").strip() or None
+    if wiring not in (None, *WIRINGS):
+        problems.add(f"A4_CASE_WIRING must be one of {', '.join(WIRINGS)}; intake is refused")
+        wiring = None
+    if wiring is None:
+        problems.add("A4_CASE_WIRING is absent; intake is refused")
+    reader_name = env.get("A4_READER", "model").strip()
+    if reader_name not in ("model", "layout"):
+        problems.add("A4_READER must be model or layout; the model reader is used")
+        reader_name = "model"
+    return DeskPorts(
+        trace_sink=PostgresTraceSink(database),
+        trace_reader=PostgresTraceReader(database),
+        users=PostgresUserDirectory(database, "cases.clerk_users"),
+        case_store=CaseStore(database),
+        ledger=Ledger(database),
+        approvals=PostgresApprovalStore(database),
+        reader=LayoutReader() if reader_name == "layout" else None,
+        wiring=wiring,
+        evidence=PostgresEvidenceReader(database),
+    )
+
+
+def _model_dependency(factory: ModelFactory | None) -> Dependency:
+    async def probe() -> Any:
+        if factory is None:
+            return degraded("the model routes are not configured")
+        if not factory.has_key(factory.routes.primary.provider):
+            return degraded("no API key for the primary route")
+        last = factory.health.last.get("primary")
+        if last not in (None, "ok"):
+            return degraded(f"the last primary attempt ended {last}")
+        return OK
+
+    return Dependency(name="model_provider", probe=probe)
+
+
+def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = None) -> Starlette:
+    env = dict(os.environ if env is None else env)
+    config: ServiceConfig = load_config(
+        "desk",
+        env,
+        inbound_edges=("resume", "tick"),
+        outbound=False,
+        peer_variable="A4_GATE_URL",
+        known_dependencies=DEPENDENCIES,
+    )
+    database = Database(config.database) if config.database is not None else None
+    if ports is None:
+        ports = database_ports(database, env, config.problems) if database is not None else DeskPorts()
+    redactor = Redactor(config.secrets)
+    trace = TraceWriter(ports.trace_sink, redactor, service=ServiceName.DESK, build_id=config.build.build_id)
+    factory = ModelFactory.from_env(env, trace, config.faults, config.problems)
+    if ports.reader is None and factory is not None:
+        ports.reader = ModelReader(factory)
+    if ports.models is None:
+        ports.models = factory
+    runner = (
+        CaseRunner(database, lambda: case_services(ports, trace))
+        if database is not None and ports.wiring is not None
+        else None
+    )
+    for secret in load_keys(env, config.problems).values():
+        redactor.register(secret)
+    limits = UploadLimits.from_env(env, config.problems)
+    dependencies = (
+        database_dependency(config.database, config.database_reason),
+        _model_dependency(factory),
+        peer_dependency("gate", config.peer_url),
+        static_dependency("trace", trace_status(trace.available, config.database_reason)),
+        secret_dependency("secret:session", config.session_secret is not None, "absent or malformed"),
+        secret_dependency("secret:edge", edges_configured(config, outbound=False), "absent or malformed"),
+        secret_dependency("secret:database", config.database is not None, "absent or malformed"),
+    )
+    runtime = ServiceRuntime(
+        config=config,
+        dependencies=dependencies,
+        redactor=redactor,
+        trace=trace,
+        users=ports.users,
+        templates=template_environment(TEMPLATES),
+        extra_health=lambda: {
+            "case_wiring": ports.wiring,
+            "reader": ports.reader.label if ports.reader is not None else None,
+        },
+        status_template="desk_status.html",
+    )
+
+    def probe_trace(result: dict[str, Any]) -> None:
+        for statement in result["statements"]:
+            refused = statement["outcome"] == "refused"
+            trace.write(
+                "guardrail",
+                node="boundary_probe",
+                layer=GuardrailLayer.PAYMENT_BOUNDARY.value,
+                action=(GuardrailAction.BLOCKED if refused else GuardrailAction.ALLOWED).value,
+                rule=f"{result['role']} insert into {statement['table']} ({result['trigger']})",
+                detail=f"SQLSTATE {statement['sqlstate']}" if refused else "accepted, rolled back",
+            )
+
+    async def boundary_probe(request: Request) -> HTMLResponse | JSONResponse:
+        wants_json = "application/json" in request.headers.get("accept", "")
+        form = await read_form(request)
+        if not form_token_matches(request.session.get("form_token"), form.get("form_token")):
+            return JSONResponse({"error": "refused", "reason": "the form expired"}, status_code=403)
+        if database is None:
+            return unavailable("the database is not configured")
+        try:
+            result = await asyncio.to_thread(run_boundary_probe, database, trigger="status page")
+        except Exception as error:
+            return unavailable(f"the probe could not reach the database: {type(error).__name__}")
+        try:
+            await asyncio.to_thread(probe_trace, result)
+        except TraceUnavailableError:
+            result["trace"] = "not written: the trace store is unavailable"
+        if wants_json:
+            return JSONResponse(result)
+        report = await health_report(config.build, dependencies, config.faults, config.problem_list)
+        return render(runtime, request, "desk_status.html", report=report, probe=result)
+
+    async def queue(request: Request) -> HTMLResponse:
+        if ports.case_store is None:
+            return render(runtime, request, "queue.html", 503, cases=[], reason="The case store is not configured.")
+        try:
+            cases = await asyncio.to_thread(ports.case_store.cases)
+        except Exception:
+            return render(runtime, request, "queue.html", 503, cases=[], reason="The case store is unavailable.")
+        return render(runtime, request, "queue.html", cases=cases, reason=None)
+
+    async def case_columns(case_id: uuid.UUID) -> dict[str, Any] | None:
+        """The panel's columns, or None when the trace store is absent or failing (the caller answers 503)."""
+        if ports.trace_reader is None:
+            return None
+        try:
+            events: Sequence[Any] = await asyncio.to_thread(ports.trace_reader.events_for, case_id)
+        except Exception:
+            return None
+        return panel_columns(events)
+
+    async def case_evidence(case_id: uuid.UUID) -> dict[str, list[dict[str, Any]]] | None:
+        """The case's evidence trail, or None when it cannot be read (the page then says so)."""
+        if ports.evidence is None:
+            return None
+        try:
+            trail: dict[str, list[dict[str, Any]]] = await asyncio.to_thread(ports.evidence.evidence_for, case_id)
+        except Exception:
+            return None
+        return trail
+
+    async def case_page(request: Request) -> HTMLResponse | JSONResponse:
+        case_id = _case_id(request)
+        if case_id is None:
+            return JSONResponse({"error": "not found"}, status_code=404)
+        columns = await case_columns(case_id)
+        evidence = await case_evidence(case_id)
+        if columns is None:
+            empty = panel_columns([])
+            return render(
+                runtime,
+                request,
+                "case.html",
+                503,
+                case_id=case_id,
+                reason="The trace store is unavailable.",
+                evidence=evidence,
+                **empty,
+            )
+        return render(runtime, request, "case.html", case_id=case_id, reason=None, evidence=evidence, **columns)
+
+    async def case_trace(request: Request) -> JSONResponse:
+        case_id = _case_id(request)
+        if case_id is None:
+            return JSONResponse({"error": "not found"}, status_code=404)
+        columns = await case_columns(case_id)
+        return unavailable("the trace store is unavailable") if columns is None else JSONResponse(columns)
+
+    async def intake(request: Request) -> JSONResponse:
+        # The size is refused from the declared length before any of the body is read.
+        declared = request.headers.get("content-length", "")
+        if not declared.isdigit():
+            return JSONResponse({"error": "refused", "reason": "the upload must declare its length"}, status_code=411)
+        if int(declared) > limits.max_bytes + MULTIPART_OVERHEAD:
+            return JSONResponse({"error": "refused", "reason": "the upload is too large"}, status_code=413)
+        form = await request.form(max_files=1, max_fields=8)
+        try:
+            token = form.get("form_token")
+            fields = {name: value for name, value in form.items() if isinstance(value, str)}
+            upload = form.get("invoice")
+            data = (
+                await upload.read(limits.max_bytes + 1) if upload is not None and not isinstance(upload, str) else None
+            )
+        finally:
+            await form.close()
+        if not form_token_matches(request.session.get("form_token"), token if isinstance(token, str) else None):
+            expired = {"error": "refused", "reason": "the form expired; open the queue again"}
+            return JSONResponse(expired, status_code=403)
+        if data is None:
+            return JSONResponse({"error": "refused", "reason": "no invoice file"}, status_code=400)
+        try:
+            pages = await asyncio.to_thread(validate_upload, data, limits)
+        except UploadRefusedError as refusal:
+            return JSONResponse({"error": "refused", "reason": str(refusal)}, status_code=422)
+        if runner is None or ports.case_store is None or ports.ledger is None or ports.reader is None:
+            return unavailable("intake is not configured: database, case wiring or reader missing")
+        try:
+            dates = UploadDates(*(_date(fields.get(name)) for name in DATE_FIELDS))
+        except ValueError:
+            return JSONResponse({"error": "refused", "reason": "a date is not YYYY-MM-DD"}, status_code=422)
+        intake_request = IntakeRequest(
+            data=data,
+            pages=pages,
+            clerk_instruction=fields.get("clerk_instruction", "")[:5_000],
+            clerk=str(signed_in_user(request)),
+            dates=dates,
+            run_id=_run_id(fields.get("run_id")),
+        )
+        assert database is not None
+        intake_ports = IntakePorts(ports.case_store, ports.ledger, ports.reader)
+        try:
+            waited = await finish_or_drain(
+                runtime.draining, lambda: run_intake(intake_request, intake_ports, runner, trace, database)
+            )
+        except Exception as error:
+            return unavailable(f"intake failed: {type(error).__name__}")
+        if not waited.finished:
+            return unavailable(
+                "desk is shutting down: a case this upload opened is taken up again after the restart;"
+                " a case list without it means the upload was not stored and must be sent again"
+            )
+        return JSONResponse(waited.value, status_code=201)
+
+    async def resume(request: Request) -> JSONResponse:
+        if runner is None or database is None:
+            return unavailable("the case graph is not configured")
+        try:
+            body = await request.json()
+            request_id = uuid.UUID(str(body["request_id"]))
+        except (ValueError, KeyError, TypeError):
+            return JSONResponse({"error": "refused", "reason": "a request_id is required"}, status_code=400)
+        if ports.case_store is None:
+            return unavailable("the case store is not configured")
+        case_store = ports.case_store
+        try:
+            waited = await finish_or_drain(
+                runtime.draining, lambda: run_resume(database, runner, case_store, request_id)
+            )
+        except CaseBusyError:
+            return unavailable("a segment of this case is running; gate's tick sends the resume again")
+        except Exception as error:
+            return unavailable(f"the resume failed: {type(error).__name__}")
+        if not waited.finished:
+            return unavailable("desk is shutting down; gate's tick sends the resume again")
+        outcome = waited.value
+        if outcome is None:
+            return JSONResponse({"error": "not found", "reason": "no such approval request"}, status_code=404)
+        return JSONResponse(outcome)
+
+    async def tick(request: Request) -> JSONResponse:
+        """The scheduled tick: the boundary probe runs as a self-check, then the cases parked for a failing
+        dependency and the orphaned cases are taken up (desk.segments), each reported with its outcome, while
+        the tick's budget lasts; a failing database is reported, never raised."""
+        started = time.monotonic()
+        items: list[dict[str, Any]] = []
+        if database is not None:
+            try:
+                result = await asyncio.to_thread(run_boundary_probe, database, trigger="scheduled self-check")
+                await asyncio.to_thread(probe_trace, result)
+                items.append({"item": "boundary_probe", **result})
+            except Exception as error:
+                items.append({"item": "boundary_probe", "outcome": "pending", "reason": type(error).__name__})
+        if database is None or runner is None or ports.case_store is None or ports.ledger is None:
+            return JSONResponse({"service": "desk", "items": items})
+        if ports.reader is None:
+            return JSONResponse({"service": "desk", "items": items, "note": "no reader: no case is taken up"})
+        intake_ports = IntakePorts(ports.case_store, ports.ledger, ports.reader)
+        try:
+            listed = await asyncio.to_thread(
+                intake_ports.case_store.pickup_candidates, ParkReason.DEPENDENCY_UNAVAILABLE, PICKUP_LIMIT, LOCK_SEED
+            )
+        except Exception as error:
+            items.append({"item": "cases", "outcome": "pending", "reason": f"the case store: {type(error).__name__}"})
+            return JSONResponse({"service": "desk", "items": items})
+        for row in listed:
+            case_id = uuid.UUID(str(row["case_id"]))
+            remaining = TICK_BUDGET_SECONDS - (time.monotonic() - started)
+            entry: dict[str, Any] = {"item": "case", "case_id": str(case_id)}
+            if remaining <= 0 or runtime.draining.is_set():
+                items.append({**entry, "outcome": "left for the next tick", "reason": "the tick's budget is spent"})
+                continue
+            work = functools.partial(pick_up, case_id, intake_ports, runner, trace, database)
+            waited = await finish_or_drain(runtime.draining, work, budget=remaining)
+            if waited.finished and waited.value is not None:
+                items.append(waited.value)
+            else:
+                reason = (
+                    "desk is shutting down; the case is taken up again after the restart"
+                    if waited.stopped == "draining"
+                    else "still running when the tick's budget ended; it holds the case's lock and goes on"
+                )
+                items.append({**entry, "outcome": "running", "reason": reason})
+        return JSONResponse({"service": "desk", "items": items})
+
+    routes = [
+        *shared_routes(runtime),
+        Route("/", require_user(runtime, queue), methods=["GET"]),
+        Route("/cases/{case_id}", require_user(runtime, case_page), methods=["GET"]),
+        Route("/cases/{case_id}/trace.json", require_user(runtime, case_trace), methods=["GET"]),
+        Route("/intake", require_user(runtime, intake), methods=["POST"]),
+        Route("/boundary-probe", require_user(runtime, boundary_probe), methods=["POST"]),
+        Route("/internal/resume", internal_edge(runtime, "resume", resume), methods=["POST"]),
+        Route("/internal/tick", internal_edge(runtime, "tick", tick), methods=["POST"]),
+    ]
+    middleware = []
+    if config.session_secret is not None:
+        middleware.append(
+            Middleware(
+                SessionMiddleware,
+                secret_key=config.session_secret.reveal(),
+                session_cookie="desk_session",
+                same_site="lax",
+                https_only=config.cookie_secure,
+            )
+        )
+    app = Starlette(routes=routes, middleware=middleware)
+    app.state.runtime = runtime
+    app.state.model_factory = factory
+    return app
+
+
+DATE_FIELDS = ("case_date", "invoice_received_date", "scheduled_payment_run_date")
+
+
+def _date(value: str | None) -> datetime.date | None:
+    return datetime.date.fromisoformat(value) if value else None
+
+
+def _run_id(value: str | None) -> str:
+    if value and len(value) <= 80 and value.replace("-", "").replace("_", "").isalnum():
+        return value
+    return f"intake-{uuid.uuid4()}"
+
+
+def case_services(ports: DeskPorts, trace: TraceWriter) -> CaseServices:
+    """The case services of the configured wiring; the skeleton keeps the M3 stubs but writes its rows."""
+    services = CaseServices(trace=trace)
+    if ports.approvals is not None:
+        services.approvals = ports.approvals
+    if ports.case_store is not None:
+        services.cases = ports.case_store
+    if ports.wiring == "baseline" and ports.ledger is not None:
+        services.decision_maker = RulesDecisionMaker(ports.ledger)
+    if ports.wiring == "agent" and ports.ledger is not None:
+        from .agent import database_agent_services
+
+        services = database_agent_services(services, ports.ledger.database, trace, ports.models)
+    return services
+
+
+def _case_id(request: Request) -> uuid.UUID | None:
+    try:
+        return uuid.UUID(str(request.path_params["case_id"]))
+    except ValueError:
+        return None

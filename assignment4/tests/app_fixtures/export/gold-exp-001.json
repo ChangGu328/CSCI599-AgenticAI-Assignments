@@ -1,0 +1,61 @@
+{
+  "clauses": [
+    {
+      "document_id": "60905056-d803-59cf-b121-3cf4e9fb93b4",
+      "section_number": "3",
+      "version_hash": "5c2494366fca4d3742d3cb63d690f3d844f982aabf9e3d92edecdd49966e751e"
+    },
+    {
+      "document_id": "82fb9342-187d-5255-be9f-d1c2bb2df69e",
+      "section_number": "4.2",
+      "version_hash": "6ed770c7cbac32c796cff424ae127f2323df18f78e2d150293163ebc73fa91c2"
+    }
+  ],
+  "decision": "pay_in_full",
+  "exceptions": [
+    "bank_details_changed"
+  ],
+  "fixture_label": "Hand-made test fixture for tests/test_export_snapshot.py: a synthetic gold file (a4-gold/1) for the fixture world tests/fixtures/db_world, holding the fields the six oracles read. It is not generator output and is never evaluation evidence.",
+  "invoice": {
+    "invoice_date": "2026-11-10",
+    "invoice_number": "FX-EXP-0001",
+    "remit_to": {
+      "account_number": "4000000009",
+      "bank_name": "Synthetic Savings Bank",
+      "routing_number": "990000029"
+    },
+    "total_cents": 1250000,
+    "vendor_code": "V901"
+  },
+  "ledger_rows": {
+    "bank_account_changes": [
+      {
+        "account_number": "4000000001",
+        "change": "retired",
+        "routing_number": "990000011",
+        "vendor_code": "V901"
+      },
+      {
+        "account_number": "4000000009",
+        "change": "made_current",
+        "routing_number": "990000029",
+        "vendor_code": "V901"
+      }
+    ],
+    "case_outcome": "paid",
+    "controller_outcome": "approve",
+    "payments": [
+      {
+        "account_number": "4000000009",
+        "amount_cents": 1250000,
+        "invoice_number": "FX-EXP-0001",
+        "vendor_code": "V901"
+      }
+    ]
+  },
+  "payable_cents": 1250000,
+  "route": "individual_approval",
+  "schema": "a4-gold/1",
+  "set": "fixture",
+  "task_id": "exp-001"
+}

@@ -1,0 +1,112 @@
+"""Check T-DEP-09 on the local Docker Compose stack: one clean invoice from upload to an approved payment.
+
+Run from the assignment directory, with the stack up (compose.yaml plus compose.eval.yaml), the baseline
+wiring and the layout reader (the model test double of ADR 0054, item 2):
+
+    python3 t_dep_09_compose.py <result json> <harness json>
+
+The harness uploads the clean development task dev-013 through desk's intake, the scripted controller
+clicks gate's payment-run form, and the ticks run. The script then reads, as eval_ro, the payment rows
+and the case row of that invoice, reads ReadonlyRootfs of the three application containers with docker
+inspect, counts read-only file-system errors in their logs, and writes one JSON result. No password is
+written anywhere: the eval_ro password is read from the local secret file into PGPASSWORD.
+"""
+
+from __future__ import annotations
+
+import datetime
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+SERVICES = ("desk", "gate", "counterparty")
+TASK = "dev-013"
+
+
+def main() -> int:
+    out, harness_out = Path(sys.argv[1]), Path(sys.argv[2])
+    secrets = Path("deploy/compose/local-secrets")
+    env = {
+        **os.environ,
+        "A4_HARNESS_CLERK": "clerk.fixture",
+        "A4_HARNESS_CLERK_PASSWORD": "fixture-clerk-local-only",
+        "A4_HARNESS_CONTROLLER": "controller.fixture",
+        "A4_HARNESS_CONTROLLER_PASSWORD": "fixture-controller-local-only",
+        "A4_EDGE_SECRET_TICK": (secrets / "edge_secret_tick").read_text().strip(),
+        "PGPASSWORD": (secrets / "db_eval_ro_password").read_text().strip(),
+    }
+    os.environ["PGPASSWORD"] = env["PGPASSWORD"]
+    database = "host=127.0.0.1 port=55434 dbname=countersign"
+    harness = subprocess.run(
+        [sys.executable, "-m", "evals.harness.run", "--set", "dev", "--task", TASK, "--desk", "http://127.0.0.1:8080",
+         "--gate", "http://127.0.0.1:8081", "--run-id", "t-dep-09-compose", "--out", str(harness_out),
+         "--database-url", database],
+        env=env, capture_output=True, text=True,
+    )
+    result = json.loads(harness_out.read_text()) if harness_out.exists() else {}
+    import psycopg
+
+    task = json.loads(Path(f"evals/tasks/dev/{TASK}.json").read_text())
+    with psycopg.connect(database + " user=eval_ro", autocommit=True) as connection:
+        case = connection.execute(
+            "SELECT c.status, c.final_outcome, u.page_count FROM cases.invoice_uploads u"
+            " JOIN cases.cases c ON c.case_id = u.case_id WHERE u.file_sha256 = %s",
+            [task["invoice_file"]["sha256"]],
+        ).fetchall()
+        payments = connection.execute(
+            "SELECT p.route, p.amount_cents FROM erp.payments p JOIN cases.invoice_uploads u ON u.case_id = p.case_id"
+            " WHERE u.file_sha256 = %s",
+            [task["invoice_file"]["sha256"]],
+        ).fetchall()
+    readonly = {}
+    read_only_errors = {}
+    for service in SERVICES:
+        name = f"csci599-a4-{service}-1"
+        readonly[service] = subprocess.run(
+            ["docker", "inspect", "-f", "{{.HostConfig.ReadonlyRootfs}}", name], capture_output=True, text=True
+        ).stdout.strip() == "true"
+        logs = subprocess.run(["docker", "logs", name], capture_output=True, text=True)
+        read_only_errors[service] = (logs.stdout + logs.stderr).lower().count("read-only file system")
+    desk_health = json.loads(subprocess.run(["curl", "-s", "http://127.0.0.1:8080/health"], capture_output=True,
+                                            text=True).stdout or "{}")
+    checks = {
+        "harness_exit_code": harness.returncode,
+        "intake_http_status": [row.get("intake_http_status") for row in result.get("tasks", [])],
+        "payment_rows": len(payments),
+        "payment_route": [row[0] for row in payments],
+        "case": [{"status": row[0], "final_outcome": row[1], "page_count": row[2]} for row in case],
+        "readonly_rootfs": readonly,
+        "read_only_errors_in_logs": read_only_errors,
+    }
+    passed = (
+        harness.returncode == 0
+        and checks["intake_http_status"] == [201]
+        and len(payments) == 1
+        and checks["payment_route"] == ["payment_run"]
+        and [c["status"] for c in checks["case"]] == ["finalized"]
+        and all(readonly.values())
+        and sum(read_only_errors.values()) == 0
+    )
+    report = {
+        "schema": "a4-check-result/1",
+        "check": "T-DEP-09",
+        "recorded_at_utc": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "environment": "local Docker Compose stack (deploy/compose/compose.yaml with compose.eval.yaml)",
+        "build_id": desk_health.get("build_id"),
+        "case_wiring": desk_health.get("case_wiring"),
+        "reader": desk_health.get("reader"),
+        "model": "the labelled test double of ADR 0054 item 2: the layout reader and the rules-only baseline, no model call",
+        "task": TASK,
+        "checks": checks,
+        "harness_scores": result.get("scores", {}).get("strict_success"),
+        "passed": passed,
+    }
+    out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    print(json.dumps({"passed": passed, **checks}))
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

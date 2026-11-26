@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Payment run{% endblock %}
+{% block content %}
+<h1>Payment run</h1>
+{% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
+<table id="payment-run">
+  <tr><th>Request</th><th>Vendor</th><th>Invoice</th><th>Amount (cents)</th><th>Exceptions</th><th>Tamper</th><th>Bank change</th></tr>
+  {% for item in requests %}
+  <tr data-request="{{ item.request_id }}" data-amount="{{ item.amount_cents }}" data-ceiling="{{ item.ceiling_cents if item.ceiling_cents is not none else '' }}" data-tamper="{{ 'true' if item.tamper_flag else 'false' }}" data-bank-change="{{ 'true' if item.bank_change else 'false' }}" data-bank-change-confirmed="{{ 'true' if item.bank_change_confirmed else 'false' }}">
+    <td>{{ item.request_id }}</td><td>{{ item.vendor_code }}</td><td>{{ item.vendor_invoice_number }}</td>
+    <td>{{ item.amount_cents }}</td><td>{{ item.exceptions | join(", ") }}</td>
+    <td>{{ "true" if item.tamper_flag else "false" }}</td><td>{{ "true" if item.bank_change else "false" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% if requests %}
+<form method="post" action="/payment-run" id="payment-run-form">
+  <input type="hidden" name="form_token" value="{{ form_token }}">
+  {% for item in requests %}
+  <p><label><input type="checkbox" name="request_id" value="{{ item.request_id }}" checked> Pay {{ item.vendor_code }} {{ item.vendor_invoice_number }}</label></p>
+  {% endfor %}
+  <p>A request left unticked stays pending; open it from the inbox to reject it or ask for more evidence.</p>
+  <p><button type="submit">Run the payments ticked</button></p>
+</form>
+{% endif %}
+{% endblock %}

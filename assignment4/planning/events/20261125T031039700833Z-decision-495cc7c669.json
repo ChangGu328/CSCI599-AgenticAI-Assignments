@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0054-the-m3-end-to-end-path-on-the-merged-schema.md",
+      "sha256": "c522e5ce3801bab22a65fec0892fc8dc3034b094dca05efa3e9a9446597d8c81"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "eb0d164199d821390c7b9aedfa1c689e76071ee6"
+  },
+  "id": "20261125T031039700833Z-decision-495cc7c669",
+  "kind": "decision",
+  "previous": [
+    "20261125T030600446360Z-note-efe4a5810c"
+  ],
+  "recorded_at_utc": "2026-11-25T03:10:39.700833Z",
+  "schema": "a4-ledger/1",
+  "seal": "9f8d0e2540e0912d40c9f8187bace19cf2b160341839bad6158355a759133fe7",
+  "summary": "ADR 0054: the M3 end-to-end path on the merged schema: intake records, reader, checkpoint schema, trace store, approval seam, harness, rules-only baseline, counterparty skeleton, M2 role names in deploy"
+}

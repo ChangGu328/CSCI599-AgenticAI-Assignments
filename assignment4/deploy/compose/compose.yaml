@@ -1,0 +1,303 @@
+# The local Docker Compose stack of Countersign (plan Section 9, ADR 0007 item 2).
+#
+# Prepare once, from the assignment directory (stages the five build contexts under
+# build/deploy-images/ and writes random local secrets under deploy/compose/local-secrets/):
+#
+#   python3 -m deploy.compose_prepare
+#
+# then run the command it prints, which sets A4_BUILD_ID:
+#
+#   A4_BUILD_ID=<build id> docker compose -f deploy/compose/compose.yaml up --build
+#
+# The local drill of ADR 0007 is `down` and `up` without removing volumes (never `down -v`). A
+# volume made by the stack of M1, whose administrator was `migrate`, is rebuilt once with `down -v`:
+# the administrator is now the image superuser postgres and the migration role is migrator.
+#
+# Rules this file keeps (checked by deploy/persistence_lint.py and tests/test_deploy_compose.py):
+# PostgreSQL keeps its data on the named volume db-data; every application container (migrate,
+# desk, gate, counterparty, tick) has a read-only root file system, a tmpfs for /tmp and no
+# volume; no container reads an environment file; each container receives only its own
+# variables, and its secrets through `secrets:`. A secret mounted with an A4_ target is exported
+# as that variable by the image's entry point (deploy/launch.sh), so the services read the
+# variables they read on Cloud Run.
+#
+# Database access (ADR 0054, item 9). The migrate container runs M2's steps (deploy/migrate.py):
+# the bootstrap as the administrator, the role passwords, the seal, the schema files with the
+# checkpointer's setup, the grants, the world package dev and the sign-in users, as the
+# migration role migrator. deploy/compose/pg_hba.conf makes every role authenticate with
+# scram-sha-256 over the network, except the administrator on the database container's own
+# socket, and admits the five roles to the database countersign only. Each service receives the
+# password of its own role only (desk desk_rw, gate gate_rw, counterparty vendor_rw), so a
+# container without a role's secret cannot connect as that role.
+#
+# Sign-in users. The migrate container seeds the fixture accounts of deploy/compose/fixture-users.json
+# (a committed file of scrypt hashes, local only): the clerk clerk.fixture with the fixture
+# password fixture-clerk-local-only, and the controller controller.fixture with the fixture
+# password fixture-controller-local-only. They are fixture-only values: the deployed services
+# never hold their hashes, because the cloud migration job seeds the users from a Secret Manager
+# secret that the owner fills (ADR 0017, item 10; check T-SAFE-22).
+#
+# The file keeps to the YAML subset that deploy/compose_subset.py parses: no anchors, no inline
+# comments, scalars plain or in double quotes.
+#
+# The model key file is the owner's dotenv-format file, read for ANTHROPIC_API_KEY and
+# GEMINI_API_KEY only. Its host path defaults to the assignment's own .env, two directories above
+# this file; set A4_MODEL_KEY_FILE_HOST to use another file. Docker reads it as a file secret and
+# mounts it read-only; on Linux the file must be readable by the container user (uid 10001).
+#
+# Under Compose the service edges use shared secrets (A4_IDENTITY_MODE shared-secret, ADR 0014),
+# the services serve plain http on localhost (A4_COOKIE_SECURE 0) and the peer URLs are the
+# in-network names. counterparty serves no browser and has no edge before M7, where desk reaches it
+# over A2A.
+#
+# Build identity and failure injection. A4_IMAGE_DIGEST of desk, gate and counterparty comes from
+# A4_IMAGE_DIGEST_DESK, A4_IMAGE_DIGEST_GATE and A4_IMAGE_DIGEST_COUNTERPARTY and is empty (shown as
+# unknown) unless they are set. Local images are never pushed and have no registry digest;
+# `python3 -m deploy.compose_up` sets each to the local image id, the digest of the image's
+# configuration (check T-GATE-92). A4_FAULTS of desk and gate comes from A4_FAULTS_DESK and
+# A4_FAULTS_GATE and is empty unless the failure drills (deploy/drills.py) set them for one case
+# (ADR 0052, item 8); no deploy script sets them. counterparty reads no A4_FAULTS. A4_BUILD_COMMIT
+# of the three services is the commit that compose_up reads from Git when the assignment tree equals
+# it (ADR 0057, item 5), and empty (shown as unknown) otherwise.
+
+name: csci599-a4
+
+services:
+  db:
+    image: pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
+    command: ["postgres", "-c", "hba_file=/etc/countersign/pg_hba.conf"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: countersign
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin_password
+    secrets:
+      - db_admin_password
+    configs:
+      - source: pg_hba
+        target: /etc/countersign/pg_hba.conf
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "countersign"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: ../../build/deploy-images/migrate
+      args:
+        SERVICE: migrate
+        BUILD_ID: "${A4_BUILD_ID:-local}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      A4_DB_ADMIN_USER: postgres
+      A4_DB_NAME: countersign
+      A4_DB_HOST: db
+      A4_DB_PORT: "5432"
+      A4_WORLD: dev
+    secrets:
+      - source: db_admin_password
+        target: A4_DB_ADMIN_PASSWORD
+      - source: db_migrator_password
+        target: A4_DB_MIGRATOR_PASSWORD
+      - source: db_desk_rw_password
+        target: A4_DB_DESK_RW_PASSWORD
+      - source: db_gate_rw_password
+        target: A4_DB_GATE_RW_PASSWORD
+      - source: db_vendor_rw_password
+        target: A4_DB_VENDOR_RW_PASSWORD
+      - source: db_eval_ro_password
+        target: A4_DB_EVAL_RO_PASSWORD
+      - source: fixture_users
+        target: A4_SEED_USERS
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  desk:
+    build:
+      context: ../../build/deploy-images/desk
+      args:
+        SERVICE: desk
+        BUILD_ID: "${A4_BUILD_ID:-local}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      PORT: "8080"
+      A4_REVISION: compose-desk
+      A4_SELF_URL: "http://desk:8080"
+      A4_COOKIE_SECURE: "0"
+      A4_DB_USER: desk_rw
+      A4_DB_NAME: countersign
+      A4_DB_HOST: db
+      A4_DB_PORT: "5432"
+      A4_IDENTITY_MODE: shared-secret
+      A4_GATE_URL: "http://gate:8080"
+      A4_CASE_WIRING: "${A4_CASE_WIRING:-baseline}"
+      A4_READER: "${A4_READER:-layout}"
+      A4_MODEL_KEY_FILE: /run/secrets/model-keys.env
+      A4_IMAGE_DIGEST: "${A4_IMAGE_DIGEST_DESK:-}"
+      A4_BUILD_COMMIT: "${A4_BUILD_COMMIT:-}"
+      A4_FAULTS: "${A4_FAULTS_DESK:-}"
+    secrets:
+      - source: db_desk_rw_password
+        target: A4_DB_PASSWORD
+      - source: desk_session_secret
+        target: A4_SESSION_SECRET
+      - source: edge_secret_resume
+        target: A4_EDGE_SECRET_RESUME
+      - source: edge_secret_tick
+        target: A4_EDGE_SECRET_TICK
+      - source: model_keys
+        target: model-keys.env
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  gate:
+    build:
+      context: ../../build/deploy-images/gate
+      args:
+        SERVICE: gate
+        BUILD_ID: "${A4_BUILD_ID:-local}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      PORT: "8080"
+      A4_REVISION: compose-gate
+      A4_SELF_URL: "http://gate:8080"
+      A4_COOKIE_SECURE: "0"
+      A4_DB_USER: gate_rw
+      A4_DB_NAME: countersign
+      A4_DB_HOST: db
+      A4_DB_PORT: "5432"
+      A4_IDENTITY_MODE: shared-secret
+      A4_DESK_URL: "http://desk:8080"
+      A4_IMAGE_DIGEST: "${A4_IMAGE_DIGEST_GATE:-}"
+      A4_BUILD_COMMIT: "${A4_BUILD_COMMIT:-}"
+      A4_FAULTS: "${A4_FAULTS_GATE:-}"
+    secrets:
+      - source: db_gate_rw_password
+        target: A4_DB_PASSWORD
+      - source: gate_session_secret
+        target: A4_SESSION_SECRET
+      - source: edge_secret_resume
+        target: A4_EDGE_SECRET_RESUME
+      - source: edge_secret_tick
+        target: A4_EDGE_SECRET_TICK
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  counterparty:
+    build:
+      context: ../../build/deploy-images/counterparty
+      args:
+        SERVICE: counterparty
+        BUILD_ID: "${A4_BUILD_ID:-local}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    ports:
+      - "127.0.0.1:8082:8080"
+    environment:
+      PORT: "8080"
+      A4_REVISION: compose-counterparty
+      A4_DB_USER: vendor_rw
+      A4_DB_NAME: countersign
+      A4_DB_HOST: db
+      A4_DB_PORT: "5432"
+      A4_IMAGE_DIGEST: "${A4_IMAGE_DIGEST_COUNTERPARTY:-}"
+      A4_BUILD_COMMIT: "${A4_BUILD_COMMIT:-}"
+    secrets:
+      - source: db_vendor_rw_password
+        target: A4_DB_PASSWORD
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  tick:
+    build:
+      context: ../../build/deploy-images/tick
+      args:
+        SERVICE: tick
+        BUILD_ID: "${A4_BUILD_ID:-local}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      A4_TICK_TARGETS: "http://desk:8080,http://gate:8080"
+      A4_TICK_INTERVAL_SECONDS: "60"
+    secrets:
+      - source: edge_secret_tick
+        target: A4_EDGE_SECRET_TICK
+    depends_on:
+      desk:
+        condition: service_healthy
+      gate:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db-data:
+    labels:
+      app: csci599-a4
+
+configs:
+  pg_hba:
+    file: ./pg_hba.conf
+
+secrets:
+  db_admin_password:
+    file: ./local-secrets/db_admin_password
+  db_migrator_password:
+    file: ./local-secrets/db_migrator_password
+  db_desk_rw_password:
+    file: ./local-secrets/db_desk_rw_password
+  db_gate_rw_password:
+    file: ./local-secrets/db_gate_rw_password
+  db_vendor_rw_password:
+    file: ./local-secrets/db_vendor_rw_password
+  db_eval_ro_password:
+    file: ./local-secrets/db_eval_ro_password
+  desk_session_secret:
+    file: ./local-secrets/desk_session_secret
+  gate_session_secret:
+    file: ./local-secrets/gate_session_secret
+  edge_secret_resume:
+    file: ./local-secrets/edge_secret_resume
+  edge_secret_tick:
+    file: ./local-secrets/edge_secret_tick
+  fixture_users:
+    file: ./fixture-users.json
+  model_keys:
+    file: "${A4_MODEL_KEY_FILE_HOST:-../../.env}"

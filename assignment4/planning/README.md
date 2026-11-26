@@ -76,6 +76,14 @@ record's status cell names the later record and the part it changes.
 | [0042](decisions/0042-design-of-m2-world-generator-schema-and-oracles.md) | Design of M2: world, generator, schema and oracles | accepted; agent decision under the owner's instruction to start M2 |
 | [0043](decisions/0043-generator-rulings-d1-to-d79-for-the-m2-world.md) | Generator rulings D1 to D79 for the M2 world | accepted; agent decisions under the owner's instruction to start M2 |
 | [0044](decisions/0044-the-a4-workflow-runs-its-three-test-runs-as-parallel-jobs.md) | The A4 workflow runs its three test runs as parallel jobs | accepted; agent proposal under the owner's approval of a root CI change for M2 |
+| [0051](decisions/0051-coordination-of-m3-with-m2-in-parallel.md) | Coordination of M3 with M2, which run in parallel | accepted; agent decision agreed between the M3 and M2 sessions |
+| [0052](decisions/0052-design-of-the-m3-skeleton-before-m2-merges.md) | Design of the M3 skeleton built before M2 merges | accepted; agent decisions under the owner's instruction to start the M2-independent parts of M3 |
+| [0053](decisions/0053-the-oracle-snapshot-exporter-is-written-in-m3.md) | The oracle snapshot exporter is written in M3 | accepted; the owner's decision, relayed by the M2 session; changes item 2(b) of ADR 0051 |
+| [0054](decisions/0054-the-m3-end-to-end-path-on-the-merged-schema.md) | The M3 end-to-end path on the merged schema | accepted; agent decisions under the owner's instruction to carry M3 to its acceptance |
+| [0055](decisions/0055-m3-implementation-choices-and-deployed-secrets.md) | M3 implementation choices and the deployed secrets | accepted; items 1 and 2 the owner's decisions, items 3 to 9 agent decisions |
+| [0056](decisions/0056-spike-a6-questions-gate-reading-and-hybrid-retrieval.md) | Spike A-6: questions, gate reading and hybrid retrieval | accepted; item 3 the owner's decision, items 1, 2 and 4 to 8 agent decisions |
+| [0057](decisions/0057-the-thin-agent-the-a5-case-set-and-m3-check-readings.md) | The thin agent, the A-5 case set and readings of four M3 checks | accepted; item 2 the owner's decision, item 7 on the owner's approval, the rest agent decisions |
+| [0058](decisions/0058-the-a9-kill-criterion-on-cloud-run.md) | The A-9 kill criterion on Cloud Run | accepted; the owner's decision |
 
 ## Routine commands
 

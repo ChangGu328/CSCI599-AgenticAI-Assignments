@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0057-the-thin-agent-the-a5-case-set-and-m3-check-readings.md",
+      "sha256": "2fa2570513fbfa38678236726902878fe157ad862eeafd14d9a5bc5e278b9530"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "99bf72702e377a87c45e5a63746d308314b0814f"
+  },
+  "id": "20261125T093937869075Z-decision-84ab17fce7",
+  "kind": "decision",
+  "previous": [
+    "20261125T093253593305Z-change-ef46f1c213"
+  ],
+  "recorded_at_utc": "2026-11-25T09:39:37.869075Z",
+  "schema": "a4-ledger/1",
+  "seal": "c59b6ccfc6617d0554e6e35ffdd6bb130f8f5d6e626f50fb9cea44020a436564",
+  "summary": "ADR 0057: the thin agent, the owner's A-5 case set, readings of the drill and live checks, segment leases and deadlines, the started-call trace event and the invoice-number trigger"
+}

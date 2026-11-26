@@ -1,0 +1,58 @@
+{
+  "schema": "a4-pull-request-record/1",
+  "recorded_at_utc": "2026-11-24T21:06:41Z",
+  "milestone": "M3",
+  "recorded_in": "the M3 work unit on the branch a4/m3-walking-skeleton, right after the merge",
+  "sources": "Every revision, time, run and path below was read with gh and git at the recording time.",
+  "pull_request": {
+    "number": 74,
+    "path": "pull/74",
+    "title": "A4 M3: declare the application's runtime dependencies (lock change)",
+    "head_branch": "a4/m3-lock-app",
+    "base_branch": "main",
+    "base_revision": "2d0df986876dc54c2f10b066499feb99eec54cbf",
+    "opened_at_utc": "2026-11-24T20:52:51Z",
+    "content": "The one lock change of M3 (plan Section 11.3; ADR 0051, items 3 and 5): [project].dependencies for the application's runtime; uv.lock adds itsdangerous 2.2.0, jinja2 3.1.6, markupsafe 3.0.4 and python-multipart 0.0.33 and changes no other package; the license delta of the four packages; one ledger event; every path under assignment4/.",
+    "approvals": [
+      {"action": "push and open the pull request", "prompt_record": "planning/prompts/2026-11-24T205146Z-owner-approves-push-and-pr-of-the-m3-lock-branch.md", "event": "20261124T205203866210Z-prompt-231c5b7647"},
+      {"action": "merge once the required workflow passes on the exact head", "prompt_record": "planning/prompts/2026-11-24T210539Z-owner-approves-merge-of-pr74-after-ci.md", "event": "20261124T210556643611Z-prompt-09c76c6be6"}
+    ]
+  },
+  "head": {
+    "revision": "128d1e30d9dd5b8795c2708a5b55a090d6c3ec98",
+    "push_gate": "the staged scan, the history scan of assignment4 (gitleaks 8.30.1) and workflow.py check --base origin/main, each exit 0, on the lock branch immediately before the push",
+    "workflow_run": {
+      "run_id": 45485370056,
+      "workflow": "Assignment 4 offline verification",
+      "job": "Offline checks",
+      "event": "pull_request",
+      "head": "128d1e30d9dd5b8795c2708a5b55a090d6c3ec98",
+      "created_at_utc": "2026-11-24T20:52:57Z",
+      "completed_at_utc": "2026-11-24T20:54:22Z",
+      "conclusion": "success"
+    }
+  },
+  "review": {
+    "kind": "the agent's own review of the lock change; no independent reviewer read this pull request",
+    "verified": "the lock check; only the four named packages are added; their upload dates fall before the cooling window's date; the license of each was checked in three places with matching SHA-256 (planning/evidence/m3-dependency-licenses-delta-20261124.json); ruff, the format check, mypy and the unit tests passed on the head before the commit; the workflow passed on the exact head"
+  },
+  "merge": {
+    "merge_commit": "2dd48d3537fd3016c0f50b4484468d947301e70b",
+    "merged_at_utc": "2026-11-24T21:06:23Z",
+    "method": "merge commit with --match-head-commit, locked to the head 128d1e30d9dd5b8795c2708a5b55a090d6c3ec98 that the workflow passed",
+    "parents": ["2d0df986876dc54c2f10b066499feb99eec54cbf", "128d1e30d9dd5b8795c2708a5b55a090d6c3ec98"],
+    "paths_changed": [
+      "assignment4/planning/events/20261124T082804350200Z-change-a2cd3a6256.json",
+      "assignment4/planning/evidence/m3-dependency-licenses-delta-20261124.json",
+      "assignment4/pyproject.toml",
+      "assignment4/uv.lock"
+    ]
+  },
+  "runs_on_main_after_the_merge": [
+    {"run_id": 45487677184, "workflow": "Assignment 4 offline verification", "event": "push", "head": "2dd48d3", "created_at_utc": "2026-11-24T21:06:26Z", "status_at_recording": "in progress; its conclusion goes into a later record"}
+  ],
+  "after_merge": {
+    "m3_branch": "a4/m3-walking-skeleton already holds 128d1e3 through its merge commit 9dcec3d; it merges origin/main again after M2 (ADR 0051, item 5)",
+    "m2_session": "told that the lock change is on main, so that it merges origin/main into its branch as planned"
+  }
+}

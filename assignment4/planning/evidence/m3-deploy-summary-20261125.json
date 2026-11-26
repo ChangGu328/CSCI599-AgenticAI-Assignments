@@ -1,0 +1,41 @@
+{
+  "schema": "a4-deploy-summary/1",
+  "recorded_at_utc": "2026-11-25T06:43:27Z",
+  "milestone": "M3",
+  "checks": ["T-GATE-32", "T-DEP-13"],
+  "recorded_by": "the agent of the M3 session",
+  "authority": [
+    "planning/prompts/2026-11-25T052351Z-owner-approves-m3-cloud-resources-model-spend-and-secrets.md",
+    "planning/prompts/2026-11-25T055053Z-owner-names-the-dedicated-assignment-4-project.md"
+  ],
+  "project": "the dedicated Assignment 4 project; its id and number are left out of every repository file (AGENTS.md)",
+  "source_revision": "eeda5c3f (a4/m3-walking-skeleton), deployed from a clean detached worktree of that commit, so no uncommitted file entered an image",
+  "command": "uv run --no-sync python -m deploy.cloud.deploy --project <project> --case-wiring baseline --live --record <scratch>/m3-deploy-phase2.json",
+  "runs": [
+    {
+      "record": "planning/evidence/m3-deploy-phase1-record-20261125.json",
+      "started_utc": "2026-11-25T05:50:16Z",
+      "outcome": "stopped on purpose after 12 of 67 steps at the check that the owner has filled the model key secrets; it created only the free resources (service accounts, the Artifact Registry repository and three empty secrets)"
+    },
+    {
+      "record": "planning/evidence/m3-deploy-phase2-stopped-record-20261125.json",
+      "started_utc": "2026-11-25T06:20:41Z",
+      "outcome": "stopped at its first check, a read: the billing check failed after 37.4 seconds with a quota error of the billing API (exit status 1); it created nothing. The same read printed True a minute later."
+    },
+    {
+      "record": "planning/evidence/m3-deploy-phase2-record-20261125.json",
+      "started_utc": "2026-11-25T06:21:51Z",
+      "outcome": "complete: 67 of 67 steps, exit status 0, build build-0cdcd272ab96; the Cloud SQL instance step ran from about 2026-11-25T06:28:01Z to 06:38:25Z (623.9 seconds); the migration job ran once in 80.4 seconds"
+    }
+  ],
+  "billing_window": "The noticeable cost of ADR 0007 item 1 (the Cloud SQL instance) starts with its creation in the complete run, about 2026-11-25T06:28:01Z; the resources stay until M12 by the owner's approval.",
+  "desk_configuration": "A4_CASE_WIRING=baseline (the rules-only baseline; the thin agent's wiring is deployed later with --case-wiring agent) and A4_READER=model (the production reader; the layout reader of the test wiring is never deployed)",
+  "health_after_deploy": {
+    "checked_at_utc": "2026-11-25T06:42:50Z",
+    "method": "GET /health on each service URL with curl; counterparty with and without an identity token of the deploying account",
+    "desk": "status ok on the second request; the first, sent while gate had no warm instance, reported gate degraded (probe failed: ReadTimeout) and every other dependency ok (database, model_provider, trace, secret:session, secret:edge, secret:database); case_wiring baseline; reader 'model reader (structured output, no tools)'",
+    "gate": "status ok; database, desk, trace, secret:session, secret:edge and secret:database ok",
+    "counterparty": "403 without a token (the service does not allow unauthenticated calls); with a token status ok, database_role vendor_rw, build build-0cdcd272ab96, no configuration problems"
+  },
+  "not_covered_here": "The live checks of T-DEP-13 that sign in (clerk and controller) need the owner's passwords and are run by the owner; the end-to-end case on the deployed services, A-9 (T-DEP-03) and the scheduler ticks are recorded separately."
+}

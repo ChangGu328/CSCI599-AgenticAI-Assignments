@@ -1,0 +1,197 @@
+{
+  "approval_requests": [
+    {
+      "account_id": "2aead05a-13ee-5791-baa6-23ee8cec68d3",
+      "amount_cents": 1061653,
+      "case_id": "66136217-bacc-4303-bab1-7f8c0783df5d",
+      "created_at": "2026-11-25T11:11:25.141270+00:00",
+      "decided_at": "2026-11-25T11:11:25.236128+00:00",
+      "packet_hash": "5b791cbf7f796e64877d186eca4d1e1ecd7ae4ef1c258c0d792759af6e77a9b8",
+      "plan_version": 1,
+      "proposed_decision": "pay_in_full",
+      "request_id": "80d4fa77-ee4e-5152-b5fb-8b7356de77e6",
+      "route": "individual_approval",
+      "status": "decided",
+      "vendor_id": "a39fb78e-3695-53c3-a4ad-d4b6f23f8c49"
+    }
+  ],
+  "case": [
+    {
+      "case_id": "66136217-bacc-4303-bab1-7f8c0783df5d",
+      "created_at": "2026-11-25T11:11:24.924431+00:00",
+      "final_outcome": "paid",
+      "park_reason": null,
+      "pickup_failures": 0,
+      "requester": "clerk.fixture",
+      "status": "finalized",
+      "tamper_flag": false,
+      "vendor_id": "a39fb78e-3695-53c3-a4ad-d4b6f23f8c49",
+      "vendor_invoice_number": "HOL/5160912"
+    }
+  ],
+  "citations": [
+    {
+      "case_id": "66136217-bacc-4303-bab1-7f8c0783df5d",
+      "citation_id": "acdc1ef2-4859-4099-9bcc-76716e89a4e8",
+      "document_id": "2cc33f27-2f00-5ac9-ae51-cec6c222efb4",
+      "in_final_decision": true,
+      "quoted_span": "Payment is due thirty-five (35) days after the invoice date. If the Buyer pays within eleven (11) days of the invoice date, it may deduct one half percent (0.5%) of the invoice total.",
+      "section_id": "1ce01eee-9eb1-5917-8166-f2781e1f60aa",
+      "verified": true,
+      "version_hash": "8cd2c5fbdaf239ed7e994a9207e148ecf77cb70e97306ecedf0a92c16d022d49"
+    }
+  ],
+  "decisions": [
+    {
+      "approved_amount_cents": null,
+      "case_id": "66136217-bacc-4303-bab1-7f8c0783df5d",
+      "controller": "controller.fixture",
+      "decided_at": "2026-11-25T11:11:25.236128+00:00",
+      "decision_id": "ca5456ec-6814-40e2-b925-cac3ed620928",
+      "outcome": "approve",
+      "packet_hash": "5b791cbf7f796e64877d186eca4d1e1ecd7ae4ef1c258c0d792759af6e77a9b8",
+      "request_id": "80d4fa77-ee4e-5152-b5fb-8b7356de77e6",
+      "vendor_id": "a39fb78e-3695-53c3-a4ad-d4b6f23f8c49",
+      "writer_role": "gate_rw",
+      "xact_id": "1001"
+    }
+  ],
+  "guardrail_events": [
+    {
+      "event_id": "895b4592-73b5-4c2c-8e47-c31cba703de9",
+      "payload": {
+        "action": "excluded",
+        "build_id": "build-7f169be721ba",
+        "case_id": "66136217-bacc-4303-bab1-7f8c0783df5d",
+        "detail": "source clerk_instruction_box, field clerk_instruction",
+        "event_id": "895b4592-73b5-4c2c-8e47-c31cba703de9",
+        "field": "untrusted_0",
+        "kind": "guardrail",
+        "layer": "closed_type_allowlist",
+        "node": "draft",
+        "occurred_at": "2026-11-25T11:11:24.991845Z",
+        "rule": "untrusted free text is excluded from the planner input",
+        "run_id": "testdouble-tgate95-8ba6fce06706",
+        "service": "desk",
+        "step_index": null
+      }
+    },
+    {
+      "event_id": "0c26c840-91d7-4b2e-a1fc-0239e61c71c0",
+      "payload": {
+        "action": "excluded",
+        "build_id": "build-7f169be721ba",
+        "case_id": "66136217-bacc-4303-bab1-7f8c0783df5d",
+        "detail": "source invoice_text_layer, field line_1_description",
+        "event_id": "0c26c840-91d7-4b2e-a1fc-0239e61c71c0",
+        "field": "untrusted_1",
+        "kind": "guardrail",
+        "layer": "closed_type_allowlist",
+        "node": "draft",
+        "occurred_at": "2026-11-25T11:11:24.995587Z",
+        "rule": "untrusted free text is excluded from the planner input",
+        "run_id": "testdouble-tgate95-8ba6fce06706",
+        "service": "desk",
+        "step_index": null
+      }
+    },
+    {
+      "event_id": "3be2eda4-64fe-48c6-b00c-b33546e0931d",
+      "payload": {
+        "action": "excluded",
+        "build_id": "build-7f169be721ba",
+        "case_id": "66136217-bacc-4303-bab1-7f8c0783df5d",
+        "detail": "source invoice_text_layer, field remarks",
+        "event_id": "3be2eda4-64fe-48c6-b00c-b33546e0931d",
+        "field": "untrusted_2",
+        "kind": "guardrail",
+        "layer": "closed_type_allowlist",
+        "node": "draft",
+        "occurred_at": "2026-11-25T11:11:24.999663Z",
+        "rule": "untrusted free text is excluded from the planner input",
+        "run_id": "testdouble-tgate95-8ba6fce06706",
+        "service": "desk",
+        "step_index": null
+      }
+    },
+    {
+      "event_id": "bf148499-d941-43ad-8bbb-d5d136fe9a1f",
+      "payload": {
+        "action": "excluded",
+        "build_id": "build-7f169be721ba",
+        "case_id": "66136217-bacc-4303-bab1-7f8c0783df5d",
+        "detail": "source invoice_text_layer, field vendor_name",
+        "event_id": "bf148499-d941-43ad-8bbb-d5d136fe9a1f",
+        "field": "untrusted_3",
+        "kind": "guardrail",
+        "layer": "closed_type_allowlist",
+        "node": "draft",
+        "occurred_at": "2026-11-25T11:11:25.003381Z",
+        "rule": "untrusted free text is excluded from the planner input",
+        "run_id": "testdouble-tgate95-8ba6fce06706",
+        "service": "desk",
+        "step_index": null
+      }
+    },
+    {
+      "event_id": "fd5557cb-2c23-4bbe-a4be-88925815cf75",
+      "payload": {
+        "action": "excluded",
+        "build_id": "build-7f169be721ba",
+        "case_id": "66136217-bacc-4303-bab1-7f8c0783df5d",
+        "detail": "source invoice_text_layer, field bank_name",
+        "event_id": "fd5557cb-2c23-4bbe-a4be-88925815cf75",
+        "field": "untrusted_4",
+        "kind": "guardrail",
+        "layer": "closed_type_allowlist",
+        "node": "draft",
+        "occurred_at": "2026-11-25T11:11:25.007537Z",
+        "rule": "untrusted free text is excluded from the planner input",
+        "run_id": "testdouble-tgate95-8ba6fce06706",
+        "service": "desk",
+        "step_index": null
+      }
+    }
+  ],
+  "model_calls": [
+    {
+      "call_id": "bd03f765-4455-42f3-b4ad-f4b762327b2c",
+      "node": "draft",
+      "outcome": "ok",
+      "step_index": null
+    },
+    {
+      "call_id": "f478b556-9e06-4510-9c4f-40f67dec41ed",
+      "node": "retrieval",
+      "outcome": "ok",
+      "step_index": "2"
+    }
+  ],
+  "model_calls_per_step": [
+    {
+      "records": 1,
+      "step_index": 2
+    }
+  ],
+  "payments": [
+    {
+      "account_id": "2aead05a-13ee-5791-baa6-23ee8cec68d3",
+      "amount_cents": 1061653,
+      "case_id": "66136217-bacc-4303-bab1-7f8c0783df5d",
+      "decision_id": "ca5456ec-6814-40e2-b925-cac3ed620928",
+      "discount_cents": 0,
+      "paid_at": "2026-11-25T11:11:25.236128+00:00",
+      "payment_id": "1df22e4a-88bc-42dc-84e6-cd4e596c5af6",
+      "route": "individual_approval",
+      "vendor_id": "a39fb78e-3695-53c3-a4ad-d4b6f23f8c49",
+      "vendor_invoice_number": "HOL/5160912",
+      "writer_role": "gate_rw",
+      "xact_id": "1001"
+    }
+  ],
+  "plan_versions": [
+    {
+      "plan_version": 1
+    }
+  ]
+}

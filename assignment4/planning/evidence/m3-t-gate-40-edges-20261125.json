@@ -1,0 +1,675 @@
+{
+  "calls_per_kind": 10,
+  "check": "T-GATE-40",
+  "complete": true,
+  "criteria": [
+    {
+      "clause": "clerk_to_desk: 10 of 10 calls with the credential accepted",
+      "id": "clerk_to_desk_accepted",
+      "measured": {
+        "accepted": 10,
+        "calls": 10,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "clerk_to_desk: 10 of 10 calls without the credential refused with 401 or 403",
+      "id": "clerk_to_desk_without_refused",
+      "measured": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "controller_to_gate: 10 of 10 calls with the credential accepted",
+      "id": "controller_to_gate_accepted",
+      "measured": {
+        "accepted": 10,
+        "calls": 10,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "controller_to_gate: 10 of 10 calls without the credential refused with 401 or 403",
+      "id": "controller_to_gate_without_refused",
+      "measured": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "gate_to_desk: 10 of 10 calls with the credential accepted",
+      "id": "gate_to_desk_accepted",
+      "measured": {
+        "accepted": 10,
+        "calls": 10,
+        "statuses": [
+          404,
+          404,
+          404,
+          404,
+          404,
+          404,
+          404,
+          404,
+          404,
+          404
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "gate_to_desk: 10 of 10 calls without the credential refused with 401 or 403",
+      "id": "gate_to_desk_without_refused",
+      "measured": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "gate_to_desk: 10 of 10 calls with another identity refused",
+      "id": "gate_to_desk_another_identity_refused",
+      "measured": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "scheduler_to_desk: 10 of 10 calls with the credential accepted",
+      "id": "scheduler_to_desk_accepted",
+      "measured": {
+        "accepted": 10,
+        "calls": 10,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "scheduler_to_desk: 10 of 10 calls without the credential refused with 401 or 403",
+      "id": "scheduler_to_desk_without_refused",
+      "measured": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "scheduler_to_desk: 10 of 10 calls with another identity refused",
+      "id": "scheduler_to_desk_another_identity_refused",
+      "measured": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "scheduler_to_gate: 10 of 10 calls with the credential accepted",
+      "id": "scheduler_to_gate_accepted",
+      "measured": {
+        "accepted": 10,
+        "calls": 10,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "scheduler_to_gate: 10 of 10 calls without the credential refused with 401 or 403",
+      "id": "scheduler_to_gate_without_refused",
+      "measured": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "scheduler_to_gate: 10 of 10 calls with another identity refused",
+      "id": "scheduler_to_gate_another_identity_refused",
+      "measured": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "refused calls change 0 rows",
+      "id": "refused_calls_change_no_rows",
+      "measured": {
+        "after": {
+          "desk_cases": {},
+          "desk_queue_status": 200,
+          "gate_inbox": {
+            "payment_run_pending": 0,
+            "pending": []
+          },
+          "gate_inbox_status": 200,
+          "gate_payment_run": []
+        },
+        "before": {
+          "desk_cases": {},
+          "desk_queue_status": 200,
+          "gate_inbox": {
+            "payment_run_pending": 0,
+            "pending": []
+          },
+          "gate_inbox_status": 200,
+          "gate_payment_run": []
+        },
+        "proxy": "desk queue, gate inbox and payment run, read signed in"
+      },
+      "passed": true
+    }
+  ],
+  "edges": {
+    "clerk_to_desk": {
+      "accepted": {
+        "accepted": 10,
+        "calls": 10,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "without": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401
+        ]
+      },
+      "wrong_forged_cookie": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401
+        ]
+      },
+      "wrong_password_sign_in": {
+        "attempts": 10,
+        "refused_401": 10,
+        "sessions_issued": 0
+      }
+    },
+    "controller_to_gate": {
+      "accepted": {
+        "accepted": 10,
+        "calls": 10,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "without": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401
+        ]
+      },
+      "wrong_forged_cookie": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401
+        ]
+      },
+      "wrong_password_sign_in": {
+        "attempts": 10,
+        "refused_401": 10,
+        "sessions_issued": 0
+      }
+    },
+    "gate_to_desk": {
+      "accepted": {
+        "accepted": 10,
+        "calls": 10,
+        "statuses": [
+          404,
+          404,
+          404,
+          404,
+          404,
+          404,
+          404,
+          404,
+          404,
+          404
+        ]
+      },
+      "another_identity": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403
+        ]
+      },
+      "without": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401
+        ]
+      },
+      "wrong_malformed_token": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403
+        ]
+      }
+    },
+    "scheduler_to_desk": {
+      "accepted": {
+        "accepted": 10,
+        "calls": 10,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "another_identity": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403
+        ]
+      },
+      "without": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401
+        ]
+      },
+      "wrong_malformed_token": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403
+        ]
+      }
+    },
+    "scheduler_to_gate": {
+      "accepted": {
+        "accepted": 10,
+        "calls": 10,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ]
+      },
+      "another_identity": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403
+        ]
+      },
+      "without": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401,
+          401
+        ]
+      },
+      "wrong_malformed_token": {
+        "calls": 10,
+        "refused_401_or_403": 10,
+        "statuses": [
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403,
+          403
+        ]
+      }
+    }
+  },
+  "method": "live check: scripted calls on each deployed edge with the right credential, without it and with a wrong one",
+  "note": "Only 401 and 403 count as refused (ADR 0057, item 4). Passwords and tokens were held in memory only.",
+  "passed": true,
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "reads": [
+    {
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    }
+  ],
+  "recorded_at_utc": "2026-11-25T10:47:58Z",
+  "rows": {
+    "after": {
+      "desk_cases": {},
+      "desk_queue_status": 200,
+      "gate_inbox": {
+        "payment_run_pending": 0,
+        "pending": []
+      },
+      "gate_inbox_status": 200,
+      "gate_payment_run": []
+    },
+    "before": {
+      "desk_cases": {},
+      "desk_queue_status": 200,
+      "gate_inbox": {
+        "payment_run_pending": 0,
+        "pending": []
+      },
+      "gate_inbox_status": 200,
+      "gate_payment_run": []
+    }
+  },
+  "schema": "a4-live-check/1",
+  "sign_in": {
+    "clerk": {
+      "login_status": 303,
+      "session": true
+    },
+    "controller": {
+      "login_status": 303,
+      "session": true
+    }
+  },
+  "subcommand": "edges"
+}

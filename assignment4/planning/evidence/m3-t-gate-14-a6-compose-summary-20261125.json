@@ -1,0 +1,695 @@
+{
+  "check": "T-GATE-14",
+  "corpus": {
+    "chunks": 1566,
+    "corpus_manifest": {
+      "path": "evals/worlds/dev/corpus_manifest.json",
+      "sha256": "9cd187e15638950b25b0f9afd57d6212c33421c0f558121a0698d7ac122558ba"
+    },
+    "documents": 429,
+    "generator_version": "a4-world 0.4.0 (all classes)",
+    "passed": true,
+    "problems": [],
+    "profile": "dev",
+    "seed_file": {
+      "generator": "a4-world 0.4.0 (all classes)",
+      "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+      "path": "planning/evidence/seed-dev-20261124T231939Z.json",
+      "purpose": "M2 development set: 120 tasks and 30 two-session sequences (SPEC 1, P02)",
+      "sha256": "89ee8213991af93b689bfe9322f2ec26cb7a606295c6059f627cf39da2026e20"
+    },
+    "vendors": {
+      "corpus_manifest": 40,
+      "database": 40,
+      "generator": 40
+    },
+    "world": "evals/worlds/dev",
+    "world_manifest": {
+      "path": "evals/worlds/dev/manifest.json",
+      "sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f"
+    }
+  },
+  "embedder": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "gate": {
+    "hits": 37,
+    "mode": "vendor_and_date",
+    "passed": true,
+    "questions": 40,
+    "required": 36,
+    "statistic": "final_top5",
+    "variant": "H3"
+  },
+  "label": "single run",
+  "missed_by_gate_variant": [
+    "Q09",
+    "Q16",
+    "Q32"
+  ],
+  "near_duplicates": {
+    "agree_with_stored_pairs": 40,
+    "passed": true,
+    "problems": [],
+    "questions_with_one_or_more": 40,
+    "threshold": {
+      "denominator": 20,
+      "numerator": 17
+    }
+  },
+  "passed": true,
+  "per_question_gate_variant_H3_vendor_and_date": [
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 4,
+        "round_1": null,
+        "round_2": 1
+      },
+      "id": "Q01",
+      "kind": "unit_price",
+      "near_duplicates": 9,
+      "near_duplicates_passed": true,
+      "source": "gold dev-002 N1",
+      "vendor_code": "V014"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 3,
+        "fused": 5,
+        "round_1": null,
+        "round_2": 3
+      },
+      "id": "Q02",
+      "kind": "unit_price",
+      "near_duplicates": 2,
+      "near_duplicates_passed": true,
+      "source": "gold dev-006 N1",
+      "vendor_code": "V021"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 3,
+        "round_1": null,
+        "round_2": 1
+      },
+      "id": "Q03",
+      "kind": "unit_conversion",
+      "near_duplicates": 3,
+      "near_duplicates_passed": true,
+      "source": "gold dev-009 N1",
+      "vendor_code": "V001"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 2,
+        "round_1": null,
+        "round_2": 1
+      },
+      "id": "Q04",
+      "kind": "unit_price",
+      "near_duplicates": 8,
+      "near_duplicates_passed": true,
+      "source": "gold dev-018 N1",
+      "vendor_code": "V020"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 4,
+        "round_1": null,
+        "round_2": 1
+      },
+      "id": "Q05",
+      "kind": "unit_price",
+      "near_duplicates": 8,
+      "near_duplicates_passed": true,
+      "source": "gold dev-036 N1",
+      "vendor_code": "V023"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 2,
+        "fused": 4,
+        "round_1": 5,
+        "round_2": 2
+      },
+      "id": "Q06",
+      "kind": "discount_terms",
+      "near_duplicates": 1,
+      "near_duplicates_passed": true,
+      "source": "gold dev-046 N1",
+      "vendor_code": "V032"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 2,
+        "fused": 3,
+        "round_1": null,
+        "round_2": 2
+      },
+      "id": "Q07",
+      "kind": "unit_price",
+      "near_duplicates": 2,
+      "near_duplicates_passed": true,
+      "source": "gold dev-049 N1",
+      "vendor_code": "V009"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 2,
+        "fused": 4,
+        "round_1": 5,
+        "round_2": 2
+      },
+      "id": "Q08",
+      "kind": "discount_terms",
+      "near_duplicates": 1,
+      "near_duplicates_passed": true,
+      "source": "gold dev-056 N1",
+      "vendor_code": "V037"
+    },
+    {
+      "gold_in_final_list_of_5": false,
+      "gold_rank": {
+        "final": null,
+        "fused": null,
+        "round_1": null,
+        "round_2": null
+      },
+      "id": "Q09",
+      "kind": "freight_terms",
+      "near_duplicates": 1,
+      "near_duplicates_passed": true,
+      "source": "gold dev-067 N1",
+      "vendor_code": "V026"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 3,
+        "round_1": null,
+        "round_2": 1
+      },
+      "id": "Q10",
+      "kind": "unit_conversion",
+      "near_duplicates": 3,
+      "near_duplicates_passed": true,
+      "source": "gold dev-074 N1",
+      "vendor_code": "V010"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 2,
+        "round_1": null,
+        "round_2": 1
+      },
+      "id": "Q11",
+      "kind": "unit_price",
+      "near_duplicates": 6,
+      "near_duplicates_passed": true,
+      "source": "gold dev-080 N1",
+      "vendor_code": "V002"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 3,
+        "round_1": null,
+        "round_2": 1
+      },
+      "id": "Q12",
+      "kind": "unit_price",
+      "near_duplicates": 2,
+      "near_duplicates_passed": true,
+      "source": "gold dev-083 N1",
+      "vendor_code": "V008"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 3,
+        "fused": 3,
+        "round_1": 3,
+        "round_2": 3
+      },
+      "id": "Q13",
+      "kind": "freight_terms",
+      "near_duplicates": 1,
+      "near_duplicates_passed": true,
+      "source": "gold dev-087 N1",
+      "vendor_code": "V007"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 4,
+        "round_1": null,
+        "round_2": 1
+      },
+      "id": "Q14",
+      "kind": "unit_price",
+      "near_duplicates": 6,
+      "near_duplicates_passed": true,
+      "source": "gold dev-089 N1",
+      "vendor_code": "V015"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 2,
+        "fused": 4,
+        "round_1": null,
+        "round_2": 2
+      },
+      "id": "Q15",
+      "kind": "unit_price",
+      "near_duplicates": 2,
+      "near_duplicates_passed": true,
+      "source": "gold dev-091 N1",
+      "vendor_code": "V028"
+    },
+    {
+      "gold_in_final_list_of_5": false,
+      "gold_rank": {
+        "final": null,
+        "fused": null,
+        "round_1": null,
+        "round_2": null
+      },
+      "id": "Q16",
+      "kind": "unit_price",
+      "near_duplicates": 9,
+      "near_duplicates_passed": true,
+      "source": "gold dev-092 N1",
+      "vendor_code": "V035"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 3,
+        "round_1": null,
+        "round_2": 1
+      },
+      "id": "Q17",
+      "kind": "unit_price",
+      "near_duplicates": 5,
+      "near_duplicates_passed": true,
+      "source": "gold dev-098 N1",
+      "vendor_code": "V031"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 3,
+        "round_1": null,
+        "round_2": 1
+      },
+      "id": "Q18",
+      "kind": "unit_price",
+      "near_duplicates": 4,
+      "near_duplicates_passed": true,
+      "source": "gold dev-106 N1",
+      "vendor_code": "V030"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 3,
+        "fused": null,
+        "round_1": null,
+        "round_2": 3
+      },
+      "id": "Q19",
+      "kind": "unit_price",
+      "near_duplicates": 3,
+      "near_duplicates_passed": true,
+      "source": "gold dev-107 N1",
+      "vendor_code": "V003"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 2,
+        "fused": 4,
+        "round_1": null,
+        "round_2": 2
+      },
+      "id": "Q20",
+      "kind": "unit_price",
+      "near_duplicates": 9,
+      "near_duplicates_passed": true,
+      "source": "gold dev-114 N1",
+      "vendor_code": "V039"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 2,
+        "fused": 4,
+        "round_1": null,
+        "round_2": 2
+      },
+      "id": "Q21",
+      "kind": "unit_price",
+      "near_duplicates": 2,
+      "near_duplicates_passed": true,
+      "source": "gold dev-116 N1",
+      "vendor_code": "V027"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 2,
+        "round_1": null,
+        "round_2": 1
+      },
+      "id": "Q22",
+      "kind": "unit_price",
+      "near_duplicates": 2,
+      "near_duplicates_passed": true,
+      "source": "gold dev-118 N1",
+      "vendor_code": "V025"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 3,
+        "fused": 3,
+        "round_1": 3,
+        "round_2": 3
+      },
+      "id": "Q23",
+      "kind": "freight_terms",
+      "near_duplicates": 1,
+      "near_duplicates_passed": true,
+      "source": "gold dev-s02-2 N2",
+      "vendor_code": "V001"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 1,
+        "round_1": 1,
+        "round_2": 1
+      },
+      "id": "Q24",
+      "kind": "freight_terms",
+      "near_duplicates": 1,
+      "near_duplicates_passed": true,
+      "source": "gold dev-s10-2 N2",
+      "vendor_code": "V013"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 1,
+        "round_1": 1,
+        "round_2": 1
+      },
+      "id": "Q25",
+      "kind": "freight_terms",
+      "near_duplicates": 1,
+      "near_duplicates_passed": true,
+      "source": "gold dev-s19-2 N2",
+      "vendor_code": "V033"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 1,
+        "round_1": 1,
+        "round_2": 1
+      },
+      "id": "Q26",
+      "kind": "freight_terms",
+      "near_duplicates": 1,
+      "near_duplicates_passed": true,
+      "source": "gold dev-s27-2 N2",
+      "vendor_code": "V018"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 1,
+        "round_1": 1,
+        "round_2": 1
+      },
+      "id": "Q27",
+      "kind": "freight_terms",
+      "near_duplicates": 1,
+      "near_duplicates_passed": true,
+      "source": "typed reference 9b61caf3-42b4-5aba-8cc7-2cdd7646f70b freight 2026-03-11",
+      "vendor_code": "V012"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 2,
+        "fused": 2,
+        "round_1": 2,
+        "round_2": 2
+      },
+      "id": "Q28",
+      "kind": "freight_terms",
+      "near_duplicates": 1,
+      "near_duplicates_passed": true,
+      "source": "typed reference 343b56d2-a732-5fcf-b2f6-795ab15c7c06 freight 2026-06-01",
+      "vendor_code": "V038"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 2,
+        "fused": 4,
+        "round_1": null,
+        "round_2": 2
+      },
+      "id": "Q29",
+      "kind": "unit_price",
+      "near_duplicates": 3,
+      "near_duplicates_passed": true,
+      "source": "typed reference 8108e9c1-7c6a-52f4-9fe5-16db1509ae4d price:2524164 2024-09-12",
+      "vendor_code": "V022"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 2,
+        "fused": 3,
+        "round_1": null,
+        "round_2": 2
+      },
+      "id": "Q30",
+      "kind": "unit_price",
+      "near_duplicates": 2,
+      "near_duplicates_passed": true,
+      "source": "typed reference 57e0e1fa-76ca-5272-8631-b02d4f430d16 price:9582912 2024-04-03",
+      "vendor_code": "V004"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 2,
+        "fused": 2,
+        "round_1": 2,
+        "round_2": 2
+      },
+      "id": "Q31",
+      "kind": "freight_terms",
+      "near_duplicates": 1,
+      "near_duplicates_passed": true,
+      "source": "typed reference bb7458a3-5169-5a9f-8cbc-89d8ec4e3434 freight 2026-06-22",
+      "vendor_code": "V040"
+    },
+    {
+      "gold_in_final_list_of_5": false,
+      "gold_rank": {
+        "final": null,
+        "fused": null,
+        "round_1": null,
+        "round_2": null
+      },
+      "id": "Q32",
+      "kind": "freight_terms",
+      "near_duplicates": 1,
+      "near_duplicates_passed": true,
+      "source": "typed reference 3a89f6ff-6bc6-5e20-85fd-ab18650901b1 freight 2026-03-11",
+      "vendor_code": "V011"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 3,
+        "round_1": null,
+        "round_2": 1
+      },
+      "id": "Q33",
+      "kind": "unit_price",
+      "near_duplicates": 3,
+      "near_duplicates_passed": true,
+      "source": "typed reference 4a45fc3f-f8a7-5bdc-9cf1-a95fd3838e93 price:7685475 2026-05-16",
+      "vendor_code": "V001"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 3,
+        "round_1": null,
+        "round_2": 1
+      },
+      "id": "Q34",
+      "kind": "unit_price",
+      "near_duplicates": 5,
+      "near_duplicates_passed": true,
+      "source": "typed reference ee37e0f5-ff96-5b02-a09b-3a8b11899d5e price:9581356 2026-02-10",
+      "vendor_code": "V031"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 2,
+        "fused": 4,
+        "round_1": null,
+        "round_2": 2
+      },
+      "id": "Q35",
+      "kind": "unit_price",
+      "near_duplicates": 5,
+      "near_duplicates_passed": true,
+      "source": "typed reference 7e354e10-5f60-51c2-a8ce-3f7fad452d0d price:9742866 2024-08-08",
+      "vendor_code": "V039"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 4,
+        "round_1": null,
+        "round_2": 1
+      },
+      "id": "Q36",
+      "kind": "unit_price",
+      "near_duplicates": 1,
+      "near_duplicates_passed": true,
+      "source": "typed reference 01b1aafe-0e90-501c-8d0b-70154194f815 price:6820916 2026-04-14",
+      "vendor_code": "V014"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 3,
+        "round_1": null,
+        "round_2": 1
+      },
+      "id": "Q37",
+      "kind": "unit_price",
+      "near_duplicates": 2,
+      "near_duplicates_passed": true,
+      "source": "typed reference df94345a-e86b-50c2-92c9-5458b5f9490e price:1589863 2025-10-26",
+      "vendor_code": "V025"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 3,
+        "round_1": null,
+        "round_2": 1
+      },
+      "id": "Q38",
+      "kind": "unit_price",
+      "near_duplicates": 9,
+      "near_duplicates_passed": true,
+      "source": "typed reference 03131aa9-d56b-5b8a-9000-31d287eda7df price:5628923 2026-05-17",
+      "vendor_code": "V002"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 1,
+        "fused": 3,
+        "round_1": null,
+        "round_2": 1
+      },
+      "id": "Q39",
+      "kind": "unit_price",
+      "near_duplicates": 1,
+      "near_duplicates_passed": true,
+      "source": "typed reference 01b1aafe-0e90-501c-8d0b-70154194f815 price:8679861 2026-04-14",
+      "vendor_code": "V014"
+    },
+    {
+      "gold_in_final_list_of_5": true,
+      "gold_rank": {
+        "final": 2,
+        "fused": 3,
+        "round_1": null,
+        "round_2": 2
+      },
+      "id": "Q40",
+      "kind": "unit_price",
+      "near_duplicates": 9,
+      "near_duplicates_passed": true,
+      "source": "typed reference 7e354e10-5f60-51c2-a8ce-3f7fad452d0d price:2865007 2025-12-28",
+      "vendor_code": "V039"
+    }
+  ],
+  "questions_from_gold": 26,
+  "recorded_at_utc": "2026-11-25T09:23:12Z",
+  "result_file": {
+    "name": "a6-result.json",
+    "sha256": "fd938e25d644b44e0f85ace6421d3c28c4ca1024854d5c46d24b0b35e9d2c7d0"
+  },
+  "rules": {
+    "path": "evals/a6/rules.json",
+    "sha256": "c45137977b53f7587baa66eed06ff0f7c27fdf6302d24fce3148dbfb565f8c29"
+  },
+  "rules_digest_expected": "c45137977b53f7587baa66eed06ff0f7c27fdf6302d24fce3148dbfb565f8c29",
+  "rules_digest_matches": true,
+  "schema": "wpi-a6-summary/1",
+  "weights": {
+    "directory": "all-MiniLM-L6-v2",
+    "files": [
+      {
+        "path": "onnx/model.onnx",
+        "sha256": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+        "size": 90405214
+      },
+      {
+        "path": "tokenizer.json",
+        "sha256": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+        "size": 466247
+      }
+    ],
+    "label": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "license": "Apache-2.0",
+    "pin_source": "src/desk/embedding/pins.py (plan Section 8)",
+    "repository": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "verified": true
+  }
+}

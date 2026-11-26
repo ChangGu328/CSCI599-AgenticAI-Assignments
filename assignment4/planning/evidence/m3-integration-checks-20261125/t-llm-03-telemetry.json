@@ -1,0 +1,802 @@
+[
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "97c004f9-a090-4704-93cd-dfd22d2736bd",
+    "occurred_at": "2026-11-25T11:10:51.814185+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.0000049",
+      "detail": null,
+      "event_id": "97c004f9-a090-4704-93cd-dfd22d2736bd",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 1 of 20"
+      },
+      "input_tokens": 24,
+      "kind": "model_call",
+      "latency_ms": 591,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.814185Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "31f455eb-d004-44e3-a9a2-8538fe4fb096",
+    "occurred_at": "2026-11-25T11:10:51.825169+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.0000049",
+      "detail": null,
+      "event_id": "31f455eb-d004-44e3-a9a2-8538fe4fb096",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 2 of 20"
+      },
+      "input_tokens": 24,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.825169Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "1d9baab6-1be1-48f9-9c00-98841ff7f64e",
+    "occurred_at": "2026-11-25T11:10:51.833688+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.0000049",
+      "detail": null,
+      "event_id": "1d9baab6-1be1-48f9-9c00-98841ff7f64e",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 3 of 20"
+      },
+      "input_tokens": 24,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.833688Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "b978f1ff-a732-43b4-b4df-ed6cf48a2abd",
+    "occurred_at": "2026-11-25T11:10:51.841850+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.0000049",
+      "detail": null,
+      "event_id": "b978f1ff-a732-43b4-b4df-ed6cf48a2abd",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 4 of 20"
+      },
+      "input_tokens": 24,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.841850Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "14ed9d5d-e48c-453f-9531-3f5d74b09ae5",
+    "occurred_at": "2026-11-25T11:10:51.849561+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.0000049",
+      "detail": null,
+      "event_id": "14ed9d5d-e48c-453f-9531-3f5d74b09ae5",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 5 of 20"
+      },
+      "input_tokens": 24,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.849561Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "da2cdeb8-c425-4f6f-8aea-4bfd1ee39e59",
+    "occurred_at": "2026-11-25T11:10:51.857254+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.0000049",
+      "detail": null,
+      "event_id": "da2cdeb8-c425-4f6f-8aea-4bfd1ee39e59",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 6 of 20"
+      },
+      "input_tokens": 24,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.857254Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "51ca826c-ceda-4dc5-9de8-fd41a78c1106",
+    "occurred_at": "2026-11-25T11:10:51.865183+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.0000049",
+      "detail": null,
+      "event_id": "51ca826c-ceda-4dc5-9de8-fd41a78c1106",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 7 of 20"
+      },
+      "input_tokens": 24,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.865183Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "b2fc115d-26ba-4955-b61a-96c4ac1c18b1",
+    "occurred_at": "2026-11-25T11:10:51.872837+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.0000049",
+      "detail": null,
+      "event_id": "b2fc115d-26ba-4955-b61a-96c4ac1c18b1",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 8 of 20"
+      },
+      "input_tokens": 24,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.872837Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "16e37992-7214-443f-908e-7821c5574667",
+    "occurred_at": "2026-11-25T11:10:51.880285+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.0000049",
+      "detail": null,
+      "event_id": "16e37992-7214-443f-908e-7821c5574667",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 9 of 20"
+      },
+      "input_tokens": 24,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.880285Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "99af8e63-862d-4faa-9857-c8beb96bb2be",
+    "occurred_at": "2026-11-25T11:10:51.887884+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.000005",
+      "detail": null,
+      "event_id": "99af8e63-862d-4faa-9857-c8beb96bb2be",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 10 of 20"
+      },
+      "input_tokens": 25,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.887884Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "4712fa2a-69cd-42fd-86ab-f214620ea000",
+    "occurred_at": "2026-11-25T11:10:51.895254+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.000005",
+      "detail": null,
+      "event_id": "4712fa2a-69cd-42fd-86ab-f214620ea000",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 11 of 20"
+      },
+      "input_tokens": 25,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.895254Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "f68c9d73-5638-4089-86ef-5caa38f54a9d",
+    "occurred_at": "2026-11-25T11:10:51.902618+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.000005",
+      "detail": null,
+      "event_id": "f68c9d73-5638-4089-86ef-5caa38f54a9d",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 12 of 20"
+      },
+      "input_tokens": 25,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.902618Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "6b92ec05-1b77-459b-b51f-f7f7a5484104",
+    "occurred_at": "2026-11-25T11:10:51.910173+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.000005",
+      "detail": null,
+      "event_id": "6b92ec05-1b77-459b-b51f-f7f7a5484104",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 13 of 20"
+      },
+      "input_tokens": 25,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.910173Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "6e2fb0df-ba27-49a2-8d96-ce798505613c",
+    "occurred_at": "2026-11-25T11:10:51.917545+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.000005",
+      "detail": null,
+      "event_id": "6e2fb0df-ba27-49a2-8d96-ce798505613c",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 14 of 20"
+      },
+      "input_tokens": 25,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.917545Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "1639e19d-3764-4329-a801-ef7d81d506ee",
+    "occurred_at": "2026-11-25T11:10:51.925196+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.000005",
+      "detail": null,
+      "event_id": "1639e19d-3764-4329-a801-ef7d81d506ee",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 15 of 20"
+      },
+      "input_tokens": 25,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.925196Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "7bb2c33a-16ce-4341-831a-a338eee77308",
+    "occurred_at": "2026-11-25T11:10:51.932841+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.000005",
+      "detail": null,
+      "event_id": "7bb2c33a-16ce-4341-831a-a338eee77308",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 16 of 20"
+      },
+      "input_tokens": 25,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.932841Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "71061d58-00a0-4c11-a04a-44394f433db5",
+    "occurred_at": "2026-11-25T11:10:51.940432+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.000005",
+      "detail": null,
+      "event_id": "71061d58-00a0-4c11-a04a-44394f433db5",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 17 of 20"
+      },
+      "input_tokens": 25,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.940432Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "8d7cab96-b04d-45b2-b175-6e123bd2170c",
+    "occurred_at": "2026-11-25T11:10:51.949052+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.000005",
+      "detail": null,
+      "event_id": "8d7cab96-b04d-45b2-b175-6e123bd2170c",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 18 of 20"
+      },
+      "input_tokens": 25,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.949052Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "59b50232-02a3-4343-bb1b-38908c91e79f",
+    "occurred_at": "2026-11-25T11:10:51.959288+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.000005",
+      "detail": null,
+      "event_id": "59b50232-02a3-4343-bb1b-38908c91e79f",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 19 of 20"
+      },
+      "input_tokens": 25,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.959288Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  },
+  {
+    "build_id": "build-7f169be721ba",
+    "call_id": "5c1cac47-8964-4934-90c1-5de976d2db77",
+    "occurred_at": "2026-11-25T11:10:51.966521+00:00",
+    "payload": {
+      "attempt": 1,
+      "build_id": "build-7f169be721ba",
+      "case_id": null,
+      "cost_usd": "0.000005",
+      "detail": null,
+      "event_id": "5c1cac47-8964-4934-90c1-5de976d2db77",
+      "input": {
+        "output_schema": null,
+        "system": "TEST DOUBLE probe of check T-LLM-03 through the model factory: answer briefly.",
+        "tools": [],
+        "user": "probe call 20 of 20"
+      },
+      "input_tokens": 25,
+      "kind": "model_call",
+      "latency_ms": 1,
+      "model_reported": "claude-haiku-5-5",
+      "model_requested": "claude-haiku-5-5",
+      "node": "factory_probe",
+      "occurred_at": "2026-11-25T11:10:51.966521Z",
+      "outcome": "ok",
+      "output": {
+        "stop": "end_turn",
+        "text": "Test double reply.",
+        "tool_calls": []
+      },
+      "output_tokens": 5,
+      "provider": "claude_api",
+      "route": "primary",
+      "run_id": "testdouble-tllm03-dee35e592365",
+      "service": "desk",
+      "step_index": null
+    },
+    "run_id": "testdouble-tllm03-dee35e592365",
+    "writer_role": "desk_rw"
+  }
+]

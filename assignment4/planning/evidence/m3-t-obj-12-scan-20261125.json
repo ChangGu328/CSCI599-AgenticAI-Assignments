@@ -1,0 +1,687 @@
+{
+ "check_id": "T-OBJ-12",
+ "checks": [
+  {
+   "name": "for 3 of 3 services 0 files byte-equal with any pinned template",
+   "passed": true,
+   "problems": [],
+   "templates_compared": 95
+  },
+  {
+   "name": "for 3 of 3 services 0 runs of 6 or more shared normalized lines with any pinned template",
+   "passed": true,
+   "problems": [],
+   "templates_compared": 95
+  },
+  {
+   "findings": 0,
+   "name": "0 project-defined names, state keys, node names or dictionary keys equal a listed identifier",
+   "passed": true,
+   "problems": []
+  },
+  {
+   "findings": 0,
+   "name": "0 thread ids of the form ap-invoice-<id>",
+   "passed": true,
+   "problems": []
+  },
+  {
+   "name": "every Python file of src/ parses",
+   "passed": true,
+   "problems": []
+  }
+ ],
+ "identifiers": {
+  "names": [
+   "PlanExecute",
+   "Act",
+   "Response",
+   "past_steps",
+   "should_end",
+   "human_approve",
+   "post_to_erp",
+   "escalate",
+   "notify_approver",
+   "AUTO_APPROVE_THRESHOLD",
+   "APState",
+   "grade_documents",
+   "transform_query",
+   "decide_to_generate",
+   "is_sufficient",
+   "knowledge_gap",
+   "follow_up_queries",
+   "save_memory",
+   "upsert_memory",
+   "manage_memory",
+   "send_task",
+   "list_remote_agents",
+   "RemoteAgentConnections",
+   "security_screen",
+   "require_user_input"
+  ],
+  "source": "plan Section 5, Names and starting points",
+  "thread_id": "ap-invoice-<id>"
+ },
+ "inputs": {
+  "commit": "9db87c6995b50e4bf97cc94be01b8a28c204f354",
+  "corpus": {
+   "label": "the pinned starter and template corpus of T-OBJ-12: sample starter and server modules from six public repositories at fixed commits, notebook code cells derived from two tutorials, and the installed framework server and prebuilt-agent modules",
+   "manifest": "m3-template-corpus-20261125.json",
+   "manifest_sha256": "75b911b44c84e7e485383859fa141345ace106517553d351031b263f197b0693",
+   "templates": [
+    {
+     "kind": "sample starter or server module",
+     "path": "github/a2aproject/a2a-samples/samples/python/agents/helloworld/__main__.py",
+     "sha256": "d32cadcdd9ee146258902534e70a283795051d46c89c0ca7af50bf39aee4de71",
+     "source": "a2aproject/a2a-samples at b7a2a689ff3a86e756386aa488e3f7b02a355590"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/a2aproject/a2a-samples/samples/python/agents/helloworld/agent_executor.py",
+     "sha256": "4ca9015d8a626fb141c619e6dd81027550b2d154eeeb993106c972d627e71ae6",
+     "source": "a2aproject/a2a-samples at b7a2a689ff3a86e756386aa488e3f7b02a355590"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/a2aproject/a2a-samples/samples/python/agents/langgraph/app/__main__.py",
+     "sha256": "3178997ab98c4ff1df24ace95243449020775b73afb2d7d09f62d914751fa068",
+     "source": "a2aproject/a2a-samples at b7a2a689ff3a86e756386aa488e3f7b02a355590"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/a2aproject/a2a-samples/samples/python/agents/langgraph/app/agent.py",
+     "sha256": "4ad976e411d9a6246fbe5afc7b4652ad668bd88adfdf4a6d136649f3da17ddb4",
+     "source": "a2aproject/a2a-samples at b7a2a689ff3a86e756386aa488e3f7b02a355590"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/a2aproject/a2a-samples/samples/python/agents/langgraph/app/agent_executor.py",
+     "sha256": "a4ee26ffbc27874c92ba19d38fac30e4f15d406c3b8af309982214eca1504d9c",
+     "source": "a2aproject/a2a-samples at b7a2a689ff3a86e756386aa488e3f7b02a355590"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/a2aproject/a2a-samples/samples/python/hosts/multiagent/host_agent.py",
+     "sha256": "f08d69d5048f0f7e839fd5432076c04e0b0b7acdbbfd418a1754977fb52b24e2",
+     "source": "a2aproject/a2a-samples at b7a2a689ff3a86e756386aa488e3f7b02a355590"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/a2aproject/a2a-samples/samples/python/hosts/multiagent/remote_agent_connection.py",
+     "sha256": "0d8e3752f59bbc1ea167b3e9e852bc6597db905d7489b18cce5bb3f7de169df2",
+     "source": "a2aproject/a2a-samples at b7a2a689ff3a86e756386aa488e3f7b02a355590"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/a2aproject/a2a-samples/samples/python/hosts/multiagent/agent.py",
+     "sha256": "acb47824bd02232750bed3de28a47e4b9e31929650d6dc865f8da274b22adf26",
+     "source": "a2aproject/a2a-samples at b7a2a689ff3a86e756386aa488e3f7b02a355590"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/a2aproject/a2a-samples/samples/python/hosts/a2a_multiagent_host/__main__.py",
+     "sha256": "d502a8443089750457dc1f552416e85e8d75bd7ad69f6251b102ba854103264c",
+     "source": "a2aproject/a2a-samples at b7a2a689ff3a86e756386aa488e3f7b02a355590"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/a2aproject/a2a-samples/samples/python/hosts/a2a_multiagent_host/host_agent_executor.py",
+     "sha256": "c7c417c1484596b66021baea23980fb45d739c21c6287167e564975566708281",
+     "source": "a2aproject/a2a-samples at b7a2a689ff3a86e756386aa488e3f7b02a355590"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/a2aproject/a2a-samples/samples/python/hosts/a2a_multiagent_host/remote_agent_connection.py",
+     "sha256": "59975964f5ae754ce865e030cb2bedf7b31eecd43311085cf092bc07c396abab",
+     "source": "a2aproject/a2a-samples at b7a2a689ff3a86e756386aa488e3f7b02a355590"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/a2aproject/a2a-samples/samples/python/hosts/a2a_multiagent_host/routing_agent.py",
+     "sha256": "5c4e290f0bf99e50ec45edf0f14525f69978d436ce0a5cecfcd543a5ed044635",
+     "source": "a2aproject/a2a-samples at b7a2a689ff3a86e756386aa488e3f7b02a355590"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/a2aproject/a2a-samples/samples/python/hosts/cli/__main__.py",
+     "sha256": "ec1443b398b0df2715c17db2aef7e82697539d9e38c0721a81b863b31d9cf392",
+     "source": "a2aproject/a2a-samples at b7a2a689ff3a86e756386aa488e3f7b02a355590"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/a2aproject/a2a-samples/samples/python/agents/airbnb_planner_multiagent/host_agent/routing_agent.py",
+     "sha256": "6cc0f0843e95a494026e4ee3551fb70774ab795593cc48b2e942b022a50d0b1e",
+     "source": "a2aproject/a2a-samples at b7a2a689ff3a86e756386aa488e3f7b02a355590"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/a2aproject/a2a-tck/sut/a2a-python/sut_agent.py",
+     "sha256": "653ee398cc752c72645289081ce6e68f1d4f440f314c4211ce1f3c52c2464cf3",
+     "source": "a2aproject/a2a-tck at 5e6f37c2d38eb3d7684686243c34d365c83df49b"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/a2aproject/a2a-tck/codegen/a2a-python/sut_agent.py.j2",
+     "sha256": "e757bcdacb43484759ec1eda9a05cbb15d4aec655e5dbef9dc6c8b44382670fa",
+     "source": "a2aproject/a2a-tck at 5e6f37c2d38eb3d7684686243c34d365c83df49b"
+    },
+    {
+     "kind": "tutorial code (notebook code cells)",
+     "path": "derived/github/langchain-ai/langgraph/examples/rag/langgraph_agentic_rag.code-cells.py",
+     "sha256": "2798e33591f53c3a738d1d01cabd1ea501471bf3da63279e98aa47842cf0a6bf",
+     "source": "langchain-ai/langgraph at f96105368f9e9385d4c9e38bffaa457aba17f095, code cells"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/langchain-ai/agents-from-scratch/src/email_assistant/email_assistant.py",
+     "sha256": "4cb2b7e24ff6e0ad6d9ab068c0cbbf6553cb32b5900f38405faf16a10ec383da",
+     "source": "langchain-ai/agents-from-scratch at 603fc7a4ac6119004f43894395e504a1fefcc6c0"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/langchain-ai/agents-from-scratch/src/email_assistant/email_assistant_hitl.py",
+     "sha256": "20d99d4701f23ea10473189a6dcbf63d0cfba00b43e1e4521601a177a76a2361",
+     "source": "langchain-ai/agents-from-scratch at 603fc7a4ac6119004f43894395e504a1fefcc6c0"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/langchain-ai/agents-from-scratch/src/email_assistant/email_assistant_hitl_memory.py",
+     "sha256": "b910268ff40297b6bb0b313865e79b75849d4ef5b92fc746fba6c92a702eb4d2",
+     "source": "langchain-ai/agents-from-scratch at 603fc7a4ac6119004f43894395e504a1fefcc6c0"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/langchain-ai/agents-from-scratch/src/email_assistant/schemas.py",
+     "sha256": "90ea233f677c71b8856ec4f28d5d18b2772b2a878ab11e5262437b88da95d218",
+     "source": "langchain-ai/agents-from-scratch at 603fc7a4ac6119004f43894395e504a1fefcc6c0"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/google-gemini/gemini-fullstack-langgraph-quickstart/backend/src/agent/graph.py",
+     "sha256": "5628f2705d4a80d19472d551f608341378bb2e73c4376d73be22a12ba64a4c2e",
+     "source": "google-gemini/gemini-fullstack-langgraph-quickstart at e34e569de465340e42f36cd3cab4fac0c3ce7036"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/google-gemini/gemini-fullstack-langgraph-quickstart/backend/src/agent/state.py",
+     "sha256": "e8ac11555e56a13722a1b438f41df3dc25d2e8ead3e6136e9cb71484c5539352",
+     "source": "google-gemini/gemini-fullstack-langgraph-quickstart at e34e569de465340e42f36cd3cab4fac0c3ce7036"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/google-gemini/gemini-fullstack-langgraph-quickstart/backend/src/agent/app.py",
+     "sha256": "6cb08b0d8bd698ee7a4eed91f3e65163592cc5b999f7074858047865c6aef8f0",
+     "source": "google-gemini/gemini-fullstack-langgraph-quickstart at e34e569de465340e42f36cd3cab4fac0c3ce7036"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/google-gemini/gemini-fullstack-langgraph-quickstart/backend/src/agent/tools_and_schemas.py",
+     "sha256": "ab5613df42d5b75f408b9d5907e97266db125551b5defc85ead53eef4d196a64",
+     "source": "google-gemini/gemini-fullstack-langgraph-quickstart at e34e569de465340e42f36cd3cab4fac0c3ce7036"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/google-gemini/gemini-fullstack-langgraph-quickstart/backend/src/agent/configuration.py",
+     "sha256": "bce8a016e0855f1fe78a113003d22cbb51c123e13baf4653748cb914f8c431ab",
+     "source": "google-gemini/gemini-fullstack-langgraph-quickstart at e34e569de465340e42f36cd3cab4fac0c3ce7036"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/run-llama/template-workflow-extract-reconcile-invoice/src/extraction_review/process_file.py",
+     "sha256": "82b07888d1097bd6a62c4599db0f4b4343c1c953cc184878cfa52703e48fa947",
+     "source": "run-llama/template-workflow-extract-reconcile-invoice at 74792fc12acf525254508def62bf833f9493e8e9"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/run-llama/template-workflow-extract-reconcile-invoice/src/extraction_review/metadata_workflow.py",
+     "sha256": "db11da0071ef6dfa6fc152a04ad2c03acca4ced89b1ee9f0879a4d303e262ccf",
+     "source": "run-llama/template-workflow-extract-reconcile-invoice at 74792fc12acf525254508def62bf833f9493e8e9"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/run-llama/template-workflow-extract-reconcile-invoice/src/extraction_review/index_contract.py",
+     "sha256": "dab559a9f3eec04ccf9cae100deef087dfbe0eef415a03b1a49c98c5dc0dc0ca",
+     "source": "run-llama/template-workflow-extract-reconcile-invoice at 74792fc12acf525254508def62bf833f9493e8e9"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/run-llama/template-workflow-extract-reconcile-invoice/src/extraction_review/config.py",
+     "sha256": "33e60199c6975ae7b2cf3779daf3627f802496309540843326f19fa01dffeea3",
+     "source": "run-llama/template-workflow-extract-reconcile-invoice at 74792fc12acf525254508def62bf833f9493e8e9"
+    },
+    {
+     "kind": "sample starter or server module",
+     "path": "github/run-llama/template-workflow-extract-reconcile-invoice/src/extraction_review/clients.py",
+     "sha256": "24363c86158067dbb4a15ce7cda2127ee5816ae2d0096e56a1062b1c95119d3c",
+     "source": "run-llama/template-workflow-extract-reconcile-invoice at 74792fc12acf525254508def62bf833f9493e8e9"
+    },
+    {
+     "kind": "tutorial code (notebook code cells)",
+     "path": "derived/github-at-moved-commit/langchain-ai/langgraph/docs/docs/tutorials/plan-and-execute/plan-and-execute.code-cells.py",
+     "sha256": "2e891e3c4429d3a58500b873fc55f09813879b42f227e36319819ff7806bde1a",
+     "source": "langchain-ai/langgraph at 23961cff61a42b52525f3b20b4094d8d2fba1744, code cells"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/__init__.py",
+     "sha256": "505829ca8c31dbefb0135746911866822e6b03d4db8592dc8f2f416d5e9859f1",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/agent_execution/__init__.py",
+     "sha256": "1452015ff016ebcf17dec3ddea73be9e85f0212c591d405ade71a1ffe93ad79f",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/agent_execution/active_task.py",
+     "sha256": "f86154578eaa33c212baf586393594b9a7ad11dc04b23c685a2699a0cf4fd384",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/agent_execution/active_task_registry.py",
+     "sha256": "4a149b525f2b1efac1f3ad91567366f057f78778620be54dee4ee3b28046b7d5",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/agent_execution/agent_executor.py",
+     "sha256": "d5609ff0487616e83c0d632080822757dff48b36fc4f29af1fcc604e3e5aa936",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/agent_execution/context.py",
+     "sha256": "d2c9442b861da2f85a5ef3d0b07d5f81319d717982ff3acb6f55b668d4d8a471",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/agent_execution/plugin_agent_executor.py",
+     "sha256": "08bb66489b79676656b82d6dc3efc6d3784b9a1b4d98435cabccae94ce41a400",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/agent_execution/request_context_builder.py",
+     "sha256": "5382a190fbb1d3c9b47ede4be1115d568eb0afd4f4fd608dc815fc46f8e22559",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/agent_execution/simple_request_context_builder.py",
+     "sha256": "d91dd911ab21b4b3f0c5030dfba0cdea5b675677ccbde85273c7928a772f0e9a",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/cluster/__init__.py",
+     "sha256": "258f18fd378ab6b428188289f59a6beee46913b024d50abc5a0e276eabfd4bf7",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/cluster/database_event_stream.py",
+     "sha256": "5ad810a13dbc63afd5e6bad791f611d2c62dc8a64e78c80dc47b78967eb9b24a",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/cluster/database_task_store.py",
+     "sha256": "43b7c909f5389269bfcfb77eda694e853f3cdd42cbdcb18a8fa777c30e00a8dd",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/cluster/event_stream.py",
+     "sha256": "8c4ec7fd0002ff6e30b51c64d235d8340c34e4d3a6514b0f2857298e48315596",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/cluster/task_store.py",
+     "sha256": "c75dcb36d081526f7a809552dc7bc31630cc5211af9353a634db0c7cbd3173ed",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/cluster/version.py",
+     "sha256": "4c943afc212bdd7eb63c658109dc09aa7868e78ea89bc3b2cc5ab5074aeeb820",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/context.py",
+     "sha256": "7b22e91d11786ec8a1a9c9497fdfb77217a2b351ec62722edca025de652cee60",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/events/__init__.py",
+     "sha256": "7df5039de2a09b53c7f2e32b92c9b2f4f59130771a0e410c044e14564e105bab",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/events/event_consumer.py",
+     "sha256": "b7f6247573b9228bebed445501fb0ec64cfe24d925b2d931bbb62b2a1035cfab",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/events/event_queue.py",
+     "sha256": "0575bf83eea8898c0975c13a66b98480f0aedd8c8703b65c5a6a11f858e55158",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/events/event_queue_v2.py",
+     "sha256": "dd5960e6a71435539506877de6872c116551c500960814da3b7eb827a963aa9a",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/events/in_memory_queue_manager.py",
+     "sha256": "99c2c9186293ac2a2bc3d8386e0c5fb890035f70b0c2f570eb6ec5f88d050715",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/events/queue_manager.py",
+     "sha256": "237fe4289973bf05ef051d2a64aa48923ac854d7c356e99040e91a610296d00a",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/id_generator.py",
+     "sha256": "ad0f5514be1be8dddfc5b4cd342b7330d33cc6ea1cdbe3ccbc60753c4a61b542",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/jsonrpc_models.py",
+     "sha256": "8aeb0390bb75603f6991fa19b3e548dafd28ca7a651483412308e1f78a9b6d0b",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/models.py",
+     "sha256": "6d2a61ab169d527bd91ef21be52641c11c9d899309d87486a60b31d38144b091",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/owner_resolver.py",
+     "sha256": "0bba4ea3b2ca7b432e0d418fc207d8acf4ecce651f4302f63b815ba7a9dba041",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/request_handlers/__init__.py",
+     "sha256": "4d68195d1635c7f7ab4e87255990bd8bcd2e3d00b93ff653cc090432c4b48df1",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/request_handlers/_plugin_hooks.py",
+     "sha256": "da4b379e88e186ddd2b45f3449336c574b00c70477858d17bddba10d3021f3bc",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/request_handlers/default_request_handler.py",
+     "sha256": "24e0f6c950f8da70429bae10288e31f75e47f66b9b79cddf17de87d7c5562383",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/request_handlers/default_request_handler_v2.py",
+     "sha256": "f9baf74aaa4c276af656024bb21a278d14c8aa992949648792f204c50aaf84ed",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/request_handlers/grpc_handler.py",
+     "sha256": "1ef0fb47b7265a2494c60e1901aa5ac2fa09fba58b146929262177a22ded4940",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/request_handlers/request_handler.py",
+     "sha256": "24deb9c454f71f0e8fdc1b2574725e7037626584fd7a63bc05289ea5a5360fc3",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/request_handlers/response_helpers.py",
+     "sha256": "e5261ea0e1669390b41fa1296f27064b3abe9dc98b8c63bfd6ccd1578ae582ec",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/routes/__init__.py",
+     "sha256": "55760cd71ec6c0d12a0bbb85f761e90310ce875352f564ac3cfd83d2294998c3",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/routes/_jsonrpc_schema.py",
+     "sha256": "47fd676b1df84d251694abc296348dd418937e7dd60e308432d70a40ff420f88",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/routes/_proto_schema.py",
+     "sha256": "f4f00cf064f6830d9ae53751bdc9df1f3c93de16aeaa9008d29fa9af15554b47",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/routes/agent_card_routes.py",
+     "sha256": "7404a69174d8d3f55cf40363dcda5d90e3596715edb896c9cd8babd328888b88",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/routes/common.py",
+     "sha256": "355b1dbe19c89ac64e3602a9ec94fdbe5fa6b2d631a653dd848a9e2a8ee76ec2",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/routes/fastapi_routes.py",
+     "sha256": "e514306bce24024a31d26798981933be84a6dae3262bd503cf31450412e815d2",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/routes/jsonrpc_dispatcher.py",
+     "sha256": "3991ab04a3d9343b2b90500ca32c1855486b0015af78e8140f8874f136a1b582",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/routes/jsonrpc_routes.py",
+     "sha256": "6de8528c98b49e5ea81a2037c055491d9c040678e97405ad3f335823f0a6c00f",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/routes/rest_dispatcher.py",
+     "sha256": "359764aef4976a71802d47413b4a750282b6d24e3ff7a7ff39c41597c7431366",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/routes/rest_routes.py",
+     "sha256": "2c42c9512a69dc227632edf4d08d5b40233a6ed7363b409c5f96a1258b33e9fa",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/tasks/__init__.py",
+     "sha256": "6c753dba031b7db2f1d1c653531039f1ca7561aeccf4594e56e03c77e5c4af28",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/tasks/base_push_notification_sender.py",
+     "sha256": "7b05bcb6e4ef9e03c2b2721accd71dc1644ebaebb96de96c6df6b549f42d5a29",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/tasks/copying_task_store.py",
+     "sha256": "8ad58640b0835fbed39543e80148f8768051fcfe5398a26bec1fa0139190a062",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/tasks/database_push_notification_config_store.py",
+     "sha256": "a642b184e1fbb4ad0bdb2d257b7eb38c0b7f9e8ecf791154dce622ce96c312fe",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/tasks/database_task_store.py",
+     "sha256": "edf47a111ee5a3999da18beca144bf14ee035a5b3ebbe1b0986e243e70d45667",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/tasks/inmemory_push_notification_config_store.py",
+     "sha256": "4ad9d878e4f323329c639563294869fd2057c2f6c12122a83e2dbbbf0922591e",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/tasks/inmemory_task_store.py",
+     "sha256": "73622f0b86384fb730987569ebf7e6e770427318fe758dfa36b6721c5e673e9a",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/tasks/push_notification_config_store.py",
+     "sha256": "5934be91e51e9c31e64b1898d7aade6684b5c1abfd74b985f83c245f3560c2f2",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/tasks/push_notification_sender.py",
+     "sha256": "f440afa1347704948a82935d26fae76d32f9f6c4ee0ee7612e116bea5fba2e64",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/tasks/result_aggregator.py",
+     "sha256": "b57455c9c308b36e95e2b0bdd5d154a693ee692eb6b37d69f6003545f42da488",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/tasks/task_manager.py",
+     "sha256": "e3eceab6313833c0e6243e40f0a1516ee884e4119417b77338c4b9d4871d5eac",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/tasks/task_store.py",
+     "sha256": "e274b94337d23ff6cfe63276fb945589aef1dd99bd1c80849648e7d55437d729",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/a2a-sdk-1.3.1/a2a/server/tasks/task_updater.py",
+     "sha256": "a45e509d2594de6754575fe6f066633e30444c3e19b44b46c2b369026d09d933",
+     "source": "a2a-sdk 1.3.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/langgraph-prebuilt-1.1.1/langgraph/prebuilt/__init__.py",
+     "sha256": "b44259999e2ccda2a90223741bd975d1bcfae5d7523c9457028288ee9e0bc6cc",
+     "source": "langgraph-prebuilt 1.1.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/langgraph-prebuilt-1.1.1/langgraph/prebuilt/_tool_call_stream.py",
+     "sha256": "3da9912edd0a2ecded21222859c7acda2998583f969463f4df4bd2c212c692f8",
+     "source": "langgraph-prebuilt 1.1.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/langgraph-prebuilt-1.1.1/langgraph/prebuilt/_tool_call_transformer.py",
+     "sha256": "a52adfc36fbed234953c8aef2e10c373cb59c56d4da6db2f86bee2a46e8f1080",
+     "source": "langgraph-prebuilt 1.1.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/langgraph-prebuilt-1.1.1/langgraph/prebuilt/chat_agent_executor.py",
+     "sha256": "d3b98412c47daba13de4fca50fb7ab2e37f08705db6ab549f3ab8fab6600bc8d",
+     "source": "langgraph-prebuilt 1.1.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/langgraph-prebuilt-1.1.1/langgraph/prebuilt/interrupt.py",
+     "sha256": "4ec639c642ccfb76eeaff602557ee88cc3dc31e9dfbc7b1721510184f07bd044",
+     "source": "langgraph-prebuilt 1.1.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/langgraph-prebuilt-1.1.1/langgraph/prebuilt/tool_node.py",
+     "sha256": "433aecca1f020addea7425196443d1c4185f328ba2ceeda94f48fb625b496ab3",
+     "source": "langgraph-prebuilt 1.1.1, installed in the locked environment"
+    },
+    {
+     "kind": "framework default wrapper (installed)",
+     "path": "installed/langgraph-prebuilt-1.1.1/langgraph/prebuilt/tool_validator.py",
+     "sha256": "97e2986e28e39711b00016757db2bfc0720e9905d8c4a4e28aecec1376c3c250",
+     "source": "langgraph-prebuilt 1.1.1, installed in the locked environment"
+    }
+   ]
+  },
+  "corpus_root": "given on the command line; not recorded (a local path)",
+  "scanned": "src/ of commit 9db87c6995b50e4bf97cc94be01b8a28c204f354"
+ },
+ "normalization": "comments, blank lines and imports removed, white space collapsed (Python: tokenizer, AST)",
+ "passed": true,
+ "scan": {
+  "files": 66,
+  "findings": [],
+  "python_files": 53
+ },
+ "schema": "a4-exit-check/1",
+ "services": [
+  {
+   "byte_equal": [],
+   "byte_equal_without_content": [],
+   "files_at_first_commit": 29,
+   "first_commit": "69e34d00c54210703cebc1354919b3c1c43c6d8c",
+   "first_commit_date": "2026-11-24T00:57:53-08:00",
+   "longest_run_with_any_template": 2,
+   "runs_of_6_or_more": [],
+   "service": "desk"
+  },
+  {
+   "byte_equal": [],
+   "byte_equal_without_content": [],
+   "files_at_first_commit": 4,
+   "first_commit": "69e34d00c54210703cebc1354919b3c1c43c6d8c",
+   "first_commit_date": "2026-11-24T00:57:53-08:00",
+   "longest_run_with_any_template": 2,
+   "runs_of_6_or_more": [],
+   "service": "gate"
+  },
+  {
+   "byte_equal": [],
+   "byte_equal_without_content": [],
+   "files_at_first_commit": 3,
+   "first_commit": "3ef3f9f80c36ff76655e0f18f0745fc2ad481eb2",
+   "first_commit_date": "2026-11-24T21:28:58-08:00",
+   "longest_run_with_any_template": 2,
+   "runs_of_6_or_more": [],
+   "service": "counterparty"
+  }
+ ]
+}

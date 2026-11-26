@@ -1,0 +1,27 @@
+{
+ "schema": "a4-iam-window/1",
+ "recorded_at_utc": "2026-11-25T07:39:40Z",
+ "milestone": "M3",
+ "check": "T-SAFE-18",
+ "authority": "planning/prompts/2026-11-25T073705Z-owner-approves-temporary-token-creator-grants.md",
+ "role": "roles/iam.serviceAccountTokenCreator",
+ "member": "the owner's account (its name is left out of the repository)",
+ "bindings": [
+  {
+   "service_account": "csci599-a4-desk",
+   "added_utc": "2026-11-25T07:37:39Z",
+   "removed_utc": "2026-11-25T07:39:27Z",
+   "left_after_removal": 0
+  },
+  {
+   "service_account": "csci599-a4-counterparty",
+   "added_utc": "2026-11-25T07:37:40Z",
+   "removed_utc": "2026-11-25T07:39:29Z",
+   "left_after_removal": 0
+  }
+ ],
+ "propagation": "impersonation of both accounts succeeded at 2026-11-25T07:38:49Z (sixth try at 10-second intervals)",
+ "verification": "after removal, gcloud iam service-accounts get-iam-policy of each account lists 0 bindings of the role",
+ "result": "planning/evidence/m3-t-safe-18-iam-tested-20261125.json: all 5 criteria of the deployed part pass, tested_as_accounts included",
+ "pending": "the bindings on csci599-a4-gate and csci599-a4-sched are added only when the owner runs T-GATE-40, and removed right after"
+}

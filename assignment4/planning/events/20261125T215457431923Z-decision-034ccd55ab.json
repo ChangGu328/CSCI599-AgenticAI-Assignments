@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0058-the-a9-kill-criterion-on-cloud-run.md",
+      "sha256": "5745b4b79bc9d974323c2b3fa99e3f5b07be0130a4dc63a333e5c172fca2c67b"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "b1ba81bbfb1bf01eafe02d21ad1545acd9a34a96"
+  },
+  "id": "20261125T215457431923Z-decision-034ccd55ab",
+  "kind": "decision",
+  "previous": [
+    "20261125T215457307324Z-prompt-0c8edd5034"
+  ],
+  "recorded_at_utc": "2026-11-25T21:54:57.431923Z",
+  "schema": "a4-ledger/1",
+  "seal": "b4ef99d2f672064ecd058e454f342718cdc222800956303e9bb1a3c78ca93c38",
+  "summary": "ADR 0058: on Cloud Run a segment cannot be killed from outside; 15 of 15 interruptions lost no case; the tick's resume of a dead segment is shown under Compose and in the database tests"
+}

@@ -1,8 +1,9 @@
 """Offline checks of the grants generator, db/grants.py (T-SAFE-01). Standard library only.
 
-They read the seven committed schema files and db/grants.sql and never write to
-the repository: every failing case mutates the schema text in memory, and the
-command-line cases run on copies in a temporary directory. Covered: every table
+They read the eight committed schema files (the seven of M2 and
+db/checkpoint.sql of M3) and db/grants.sql and never write to the repository:
+every failing case mutates the schema text in memory, and the command-line cases
+run on copies in a temporary directory. Covered: every table
 has exactly one complete grant block; generation is deterministic and
 byte-equal to the committed grants file; each policy invariant fails generation
 when it is broken (desk_rw's writes on the money tables and on the bank-detail
@@ -11,7 +12,8 @@ telemetry table and on cases.plan_versions, eval_ro on the two user tables,
 desk_rw on a memory table that the policy does not name), as do a missing role,
 an unknown role, a duplicate block, a wrong schema and the other format errors;
 the output is ASCII with LF line ends and one final newline; the privilege
-model that db/catalog.py compares with the live catalog.
+model that db/catalog.py compares with the live catalog; the grants of the M3
+tables (ADR 0054, items 1, 3 and 4).
 
 Checks: T-SAFE-01
 """
@@ -36,6 +38,7 @@ from db import grants  # noqa: E402
 
 GRANTS_PATH = grants.DB_DIR / grants.GRANTS_FILE
 CREATE_TABLE_LINE = re.compile(r"^CREATE TABLE ([a-z_]+)\.([a-z_]+) \($", re.MULTILINE)
+EXTERNAL_LINE = re.compile(r"^-- @external ([a-z_]+)\.([a-z_]+)$", re.MULTILINE)
 
 CHECKPOINT_TEXT = """\
 CREATE SCHEMA checkpoint;
@@ -107,15 +110,28 @@ class GrantsGeneratorTests(unittest.TestCase):
         for fragment in fragments:
             self.assertIn(fragment, str(raised.exception))
 
-    def test_the_seven_schema_files_are_read_in_apply_order(self) -> None:
-        self.assertEqual(list(self.texts), ["erp", "kb", "cases", "approvals", "memory", "vendor", "telemetry"])
+    def test_the_schema_files_are_read_in_apply_order(self) -> None:
+        self.assertEqual(
+            list(self.texts), ["erp", "kb", "cases", "approvals", "memory", "vendor", "telemetry", "checkpoint"]
+        )
+        self.assertEqual(grants.SCHEMA_ORDER[-1], grants.CHECKPOINT_SCHEMA)
 
-    def test_every_table_of_the_seven_files_has_exactly_one_complete_block(self) -> None:
+    def test_every_table_of_the_schema_files_has_exactly_one_complete_block(self) -> None:
         for schema, text in self.texts.items():
             with self.subTest(schema=schema):
-                declared = [f"{found}.{name}" for found, name in CREATE_TABLE_LINE.findall(text)]
+                declared = [
+                    f"{found}.{name}"
+                    for _, found, name in sorted(
+                        [(match.start(), *match.groups()) for match in CREATE_TABLE_LINE.finditer(text)]
+                        + [(match.start(), *match.groups()) for match in EXTERNAL_LINE.finditer(text)]
+                    )
+                ]
                 self.assertTrue(declared, f"{schema}.sql declares no table")
                 self.assertTrue(all(name.startswith(f"{schema}.") for name in declared))
+                external = bool(EXTERNAL_LINE.search(text))
+                self.assertEqual(
+                    external, schema == grants.CHECKPOINT_SCHEMA, "only the checkpoint tables are external"
+                )
                 tables = grants.parse_schema_file(schema, text)
                 self.assertEqual([table.qualified for table in tables], declared)
                 for table in tables:
@@ -224,7 +240,8 @@ class GrantsGeneratorTests(unittest.TestCase):
 
     def test_no_role_updates_or_deletes_trace_rows(self) -> None:
         tables = [table.qualified for table in grants.parse_schema_file("telemetry", self.texts["telemetry"])]
-        self.assertEqual(len(tables), 4)
+        self.assertEqual(len(tables), 5)
+        self.assertIn("telemetry.trace_events", tables)
         for table in tables:
             for role in grants.ANNOTATED_ROLES:
                 for change, privileges in (
@@ -273,6 +290,47 @@ class GrantsGeneratorTests(unittest.TestCase):
         self.assertIn("GRANT SELECT, INSERT, UPDATE ON TABLE checkpoint.checkpoints TO desk_rw;", output)
         texts["checkpoint"] = CHECKPOINT_TEXT.replace("gate_rw: none", "gate_rw: SELECT")
         self.assert_refused(texts, "gate_rw holds SELECT on checkpoint.checkpoints")
+
+    def test_the_m3_tables_carry_the_grants_of_adr_0054(self) -> None:
+        declared = {table.qualified: table for table in grants.checked_tables(self.texts)}
+
+        def granted(table: str) -> dict[str, str]:
+            return {role: ", ".join(item.sql() for item in held) for role, held in declared[table].grants.items()}
+
+        self.assertEqual(
+            granted("cases.invoice_uploads"),
+            {"desk_rw": "SELECT, INSERT, UPDATE (facts)", "gate_rw": "SELECT", "vendor_rw": "", "eval_ro": "SELECT"},
+        )
+        self.assertEqual(
+            granted("telemetry.trace_events"),
+            {"desk_rw": "SELECT, INSERT", "gate_rw": "SELECT, INSERT", "vendor_rw": "INSERT", "eval_ro": "SELECT"},
+        )
+        checkpoint = {name: table for name, table in declared.items() if table.schema == grants.CHECKPOINT_SCHEMA}
+        self.assertEqual(
+            sorted(checkpoint),
+            [
+                "checkpoint.checkpoint_blobs",
+                "checkpoint.checkpoint_migrations",
+                "checkpoint.checkpoint_writes",
+                "checkpoint.checkpoints",
+            ],
+        )
+        self.assertTrue(all(table.columns is None for table in checkpoint.values()), "the library creates them")
+        desk = {name: granted(name)["desk_rw"] for name in checkpoint}
+        self.assertEqual(
+            desk,
+            {
+                "checkpoint.checkpoint_blobs": "SELECT, INSERT",
+                "checkpoint.checkpoint_migrations": "",
+                "checkpoint.checkpoint_writes": "SELECT, INSERT, UPDATE",
+                "checkpoint.checkpoints": "SELECT, INSERT, UPDATE",
+            },
+            "desk_rw holds the row rights the checkpointer uses at run time, no DELETE and nothing on its migrations",
+        )
+        for name in checkpoint:
+            with self.subTest(table=name):
+                self.assertEqual((granted(name)["gate_rw"], granted(name)["vendor_rw"]), ("", ""))
+                self.assertEqual(granted(name)["eval_ro"], "SELECT")
 
     def test_an_external_table_takes_table_level_privileges_only(self) -> None:
         texts = dict(self.texts)

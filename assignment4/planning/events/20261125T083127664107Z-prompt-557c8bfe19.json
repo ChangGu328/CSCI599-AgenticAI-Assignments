@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-25T083105Z-owner-sets-the-a5-case-set-and-approves-the-template-corpus.md",
+      "sha256": "c451aaa060c2d60b3a07b6f5e18d7d152747f702963d82aac6db0d20714ce1f4"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "4de980e40a7f5ec393c1465f76dc7dcbb04f457c"
+  },
+  "id": "20261125T083127664107Z-prompt-557c8bfe19",
+  "kind": "prompt",
+  "previous": [
+    "20261125T073944705945Z-change-a03769a543"
+  ],
+  "recorded_at_utc": "2026-11-25T08:31:27.664107Z",
+  "schema": "a4-ledger/1",
+  "seal": "14cd19d248e9ed02dc461914e63518ad1fe46c2c61d48eb62ba44b21bfd5d105",
+  "summary": "Owner sets the A-5 case set to the 24 flagged cases plus all 10 C05 cases and approves the template corpus download for T-OBJ-12"
+}

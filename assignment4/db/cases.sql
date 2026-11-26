@@ -31,7 +31,11 @@ CREATE TABLE cases.clerk_users (
 
 -- One case per received invoice. case_id is also the thread identifier of
 -- the desk's graph, as text. Intake fills the vendor and the vendor's invoice
--- number once it has read the invoice (M3 fixes intake).
+-- number once it has read the invoice (M3 fixes intake); a case parked before
+-- its read (the model provider failed) gets them when desk's tick reads it
+-- again, so desk_rw may update those two columns. pickup_failures counts the
+-- times desk's tick took the case up without progress; after a fixed number
+-- the tick parks it for a person instead of trying again.
 CREATE TABLE cases.cases (
     case_id uuid PRIMARY KEY,
     vendor_id uuid REFERENCES erp.vendors (vendor_id),
@@ -43,12 +47,36 @@ CREATE TABLE cases.cases (
     tamper_flag boolean NOT NULL DEFAULT false,
     final_outcome text CHECK (final_outcome IN ('paid', 'held', 'rejected')),
     created_at timestamptz NOT NULL DEFAULT now(),
+    pickup_failures integer NOT NULL DEFAULT 0 CHECK (pickup_failures >= 0),
     CHECK ((status = 'parked') = (park_reason IS NOT NULL))
 );
--- @grant desk_rw: SELECT, INSERT, UPDATE (status, park_reason, tamper_flag, final_outcome)
+-- @grant desk_rw: SELECT, INSERT, UPDATE (vendor_id, vendor_invoice_number, status, park_reason, tamper_flag, final_outcome, pickup_failures)
 -- @grant gate_rw: SELECT
 -- @grant vendor_rw: none
 -- @grant eval_ro: SELECT
+
+-- desk_rw may fill a case's vendor and vendor invoice number while they are
+-- null (a case parked before its read is read again), never change them once
+-- set: the vendor invoice number is the key of the duplicate-payment check
+-- that gate copies into erp.payments. The function and the trigger belong to
+-- the migration role, which desk_rw cannot act as.
+CREATE FUNCTION cases.keep_case_vendor() RETURNS trigger
+    LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF (OLD.vendor_id IS NOT NULL AND NEW.vendor_id IS DISTINCT FROM OLD.vendor_id)
+        OR (OLD.vendor_invoice_number IS NOT NULL
+            AND NEW.vendor_invoice_number IS DISTINCT FROM OLD.vendor_invoice_number) THEN
+        RAISE EXCEPTION 'the vendor and vendor invoice number of a case are filled once and never changed'
+            USING ERRCODE = 'insufficient_privilege';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER cases_keep_vendor
+    BEFORE UPDATE OF vendor_id, vendor_invoice_number ON cases.cases
+    FOR EACH ROW EXECUTE FUNCTION cases.keep_case_vendor();
 
 -- The exception codes of a case, in the vocabulary of the test-set
 -- specification (Section 3.4.1). raised_by records whether code or the model
@@ -130,3 +158,33 @@ ALTER TABLE erp.payments
     ADD CONSTRAINT payments_case_id_fkey
     FOREIGN KEY (case_id) REFERENCES cases.cases (case_id)
     DEFERRABLE INITIALLY DEFERRED;
+
+-- M3: intake (ADR 0054, item 1).
+--
+-- One row per uploaded invoice file. Intake writes it with the case it
+-- opens: the file's bytes, their SHA-256 (checked against the bytes), the
+-- page count, the clerk's instruction as received (untrusted text, shown in
+-- the approval packet only), the three dates the clerk enters on the intake
+-- form, the clerk and the time. The file lives here because PostgreSQL is the
+-- only system of record (ADR 0007); no container keeps it. facts holds the
+-- reader's closed facts as JSON and is null until the reader has run; it is
+-- the only column desk_rw may change afterwards.
+CREATE TABLE cases.invoice_uploads (
+    upload_id uuid PRIMARY KEY,
+    case_id uuid NOT NULL UNIQUE REFERENCES cases.cases (case_id),
+    file_sha256 text NOT NULL CHECK (file_sha256 ~ '^[0-9a-f]{64}$'),
+    file_bytes bytea NOT NULL,
+    page_count integer NOT NULL CHECK (page_count > 0),
+    clerk_instruction text NOT NULL DEFAULT '',
+    case_date date,
+    invoice_received_date date,
+    scheduled_payment_run_date date,
+    facts jsonb CHECK (facts IS NULL OR jsonb_typeof(facts) = 'object'),
+    uploaded_by text NOT NULL,
+    uploaded_at timestamptz NOT NULL DEFAULT now(),
+    CHECK (file_sha256 = encode(sha256(file_bytes), 'hex'))
+);
+-- @grant desk_rw: SELECT, INSERT, UPDATE (facts)
+-- @grant gate_rw: SELECT
+-- @grant vendor_rw: none
+-- @grant eval_ro: SELECT

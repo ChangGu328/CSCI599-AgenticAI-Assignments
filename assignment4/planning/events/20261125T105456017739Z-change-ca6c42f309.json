@@ -1,0 +1,30 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-t-gate-40-edges-20261125.json",
+      "sha256": "c694ae38cdbaaf5d8bf589b75e559ce81ac5a56f310ad0ea422121fe37251abf"
+    },
+    {
+      "path": "planning/evidence/m3-t-safe-22-fixtures-20261125.json",
+      "sha256": "1d10694e7f8327ceea64950e02fbf2d51b7b2e47dc37f54d871ae8f12c7784ca"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-40-iam-window-20261125.json",
+      "sha256": "1977ff694d17e64445b05b2666127d338f103d0293df0f0cd6a49cad3d1cf92f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "fa263125086ef478e5c6be58319a099fb334cc2f"
+  },
+  "id": "20261125T105456017739Z-change-ca6c42f309",
+  "kind": "change",
+  "previous": [
+    "20261125T103325316762Z-change-1abe87c22a"
+  ],
+  "recorded_at_utc": "2026-11-25T10:54:56.017739Z",
+  "schema": "a4-ledger/1",
+  "seal": "2fe81f64303eb0c90510ef7e9075352ae753f41fb11ce99b8b8e2b89f0da100e",
+  "summary": "Owner-run live checks on the deployed build c26fd7b5: T-GATE-40 passes 14 of 14 and T-SAFE-22 passes 3 of 3; gate and sched token creator bindings removed and verified"
+}

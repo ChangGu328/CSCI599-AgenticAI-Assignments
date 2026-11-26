@@ -1,0 +1,254 @@
+{
+  "artifacts": [
+    "t-llm-03-telemetry.json",
+    "t-llm-03-double-log.json"
+  ],
+  "case_wiring": "agent",
+  "check": "T-LLM-03",
+  "criteria": [
+    {
+      "name": "the probe made 20 calls through desk's model factory",
+      "pass": true,
+      "probe": {
+        "calls": 20,
+        "exit_code": 0,
+        "replies": [
+          {
+            "attempts": "1",
+            "cost_usd": "0.0000049",
+            "input_tokens": "24",
+            "latency_ms": "591",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.0000049",
+            "input_tokens": "24",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.0000049",
+            "input_tokens": "24",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.0000049",
+            "input_tokens": "24",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.0000049",
+            "input_tokens": "24",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.0000049",
+            "input_tokens": "24",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.0000049",
+            "input_tokens": "24",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.0000049",
+            "input_tokens": "24",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.0000049",
+            "input_tokens": "24",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.000005",
+            "input_tokens": "25",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.000005",
+            "input_tokens": "25",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.000005",
+            "input_tokens": "25",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.000005",
+            "input_tokens": "25",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.000005",
+            "input_tokens": "25",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.000005",
+            "input_tokens": "25",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.000005",
+            "input_tokens": "25",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.000005",
+            "input_tokens": "25",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.000005",
+            "input_tokens": "25",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.000005",
+            "input_tokens": "25",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          },
+          {
+            "attempts": "1",
+            "cost_usd": "0.000005",
+            "input_tokens": "25",
+            "latency_ms": "1",
+            "model": "claude-haiku-5-5",
+            "output_tokens": "5",
+            "provider": "claude_api"
+          }
+        ]
+      }
+    },
+    {
+      "answered": 20,
+      "name": "the double answered 20 requests",
+      "pass": true
+    },
+    {
+      "name": "20 telemetry rows",
+      "pass": true,
+      "rows": 20
+    },
+    {
+      "failures": [],
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "name": "each row has provider, model id, input and output tokens, latency in ms and list-price cost",
+      "pass": true,
+      "providers": [
+        "claude_api"
+      ]
+    },
+    {
+      "factory_module_imports_an_sdk": true,
+      "modules": [
+        "anthropic",
+        "google.genai",
+        "google.generativeai",
+        "openai"
+      ],
+      "name": "the import scan finds 0 provider SDK imports outside the factory module",
+      "offenders": [],
+      "pass": true,
+      "scanned": "src/ of the tree the images were built from"
+    }
+  ],
+  "finished_utc": "2026-11-25T11:10:52Z",
+  "label": "integration run on the local Docker Compose stack with the TEST DOUBLE model provider (deploy/model_double.py); not live model evidence",
+  "pass": true,
+  "pass_condition": "20 calls yield 20 telemetry rows, each with a non-empty provider, model identifier, input tokens, output tokens, latency in milliseconds and list-price cost; the import scan finds 0 provider SDK imports outside the factory module.",
+  "reader": "layout",
+  "run_id": "testdouble-tllm03-dee35e592365",
+  "schema": "a4-m3-integration-result/1",
+  "sentinel_sha256": "a4e65f9410c385568e907a84657df1da9c71d1aa09902600e0d1e242c9c3d246",
+  "stack": {
+    "browser": "Google Chrome 158.0.8127.36 (--headless=new, DevTools protocol; deploy/headless.py)",
+    "build_id": "build-7f169be721ba",
+    "commit": "e52c7778ad71eceb6bea0cfe1c00fb5b650d5386",
+    "commit_note": "the working tree equals its commit",
+    "image_ids": {
+      "counterparty": "sha256:17d2bf02df3574dcc78c048b9b40932270967bd7bf33d01a21fccd1c5dc90dce",
+      "desk": "sha256:89444863b7886a800be318f5883e75480cba46ce093da8f560675b76816bb572",
+      "gate": "sha256:3d754a1ada6884d3114b96534388b4aac4727c3c52a4739603d1ae682e988d07"
+    }
+  },
+  "started_utc": "2026-11-25T11:10:50Z"
+}

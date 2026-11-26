@@ -1,0 +1,5642 @@
+{
+  "case_filter": [],
+  "cases": [
+    {
+      "case": "desk/database/refuse",
+      "degraded_naming_the_cause": [],
+      "dependency": "database",
+      "failure_kind": "refuse",
+      "failures": [],
+      "health_match_seconds": 1.077,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:18:05.670480835Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.001,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:18:05.670480835Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.1:60636 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60652 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60660 - \"GET /status HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60674 - \"GET /login HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:47604 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:47620 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:35586 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:41246 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:58618 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:56062 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:52548 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:51418 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:37828 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:46988 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:34182 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:44650 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.6:33952 - \"POST /internal/tick HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:33992 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:55742 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:33994 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60956 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.006
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.001
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.011
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /",
+            "skipped": "needs the broken dependency"
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.067
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:18:06.342516Z",
+            "report": {
+              "configuration_problems": [],
+              "dependencies": {
+                "database": {
+                  "reason": "probe failed: OperationalError",
+                  "state": "degraded"
+                },
+                "gate": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "model_provider": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:18:06.342516Z"
+            },
+            "t": 1.077
+          }
+        ],
+        "restore": {
+          "mode": "same process",
+          "polls": [
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:18:06.342516Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "gate": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "model_provider": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:18:06.342516Z"
+              },
+              "t": 0.0
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 0.0,
+      "secret": null,
+      "service": "desk"
+    },
+    {
+      "case": "gate/database/refuse",
+      "degraded_naming_the_cause": [],
+      "dependency": "database",
+      "failure_kind": "refuse",
+      "failures": [],
+      "health_match_seconds": 1.077,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:18:05.663205418Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.083,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:18:05.663205418Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.4:49664 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.4:49672 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60814 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60826 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60830 - \"GET /status HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60836 - \"GET /login HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:41240 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.4:37280 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.4:52414 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:56046 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.4:40936 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:51430 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.4:49988 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:46970 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.4:44810 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:44630 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.6:46812 - \"POST /internal/tick HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.4:58390 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:55716 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.4:58398 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:64746 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.006
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.002
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.01
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /",
+            "skipped": "needs the broken dependency"
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /payment-run",
+            "skipped": "needs the broken dependency"
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.067
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:18:06.110662Z",
+            "report": {
+              "configuration_problems": [],
+              "dependencies": {
+                "database": {
+                  "reason": "probe failed: OperationalError",
+                  "state": "degraded"
+                },
+                "desk": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:18:06.110662Z"
+            },
+            "t": 1.077
+          }
+        ],
+        "restore": {
+          "mode": "same process",
+          "polls": [
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:18:06.110662Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "desk": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:18:06.110662Z"
+              },
+              "t": 0.001
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 0.001,
+      "secret": null,
+      "service": "gate"
+    },
+    {
+      "case": "counterparty/database/refuse",
+      "degraded_naming_the_cause": [],
+      "dependency": "database",
+      "failure_kind": "refuse",
+      "failures": [],
+      "health_match_seconds": 1.078,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:4006e4c9992ac09842aca4e696ac809f8c4f2e97260b5153b69980dbc0d2f3af",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:18:05.66062871Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.098,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:4006e4c9992ac09842aca4e696ac809f8c4f2e97260b5153b69980dbc0d2f3af",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:18:05.66062871Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.1:55336 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:55350 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:55364 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:55376 - \"GET /status HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:41236 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:56030 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:51426 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:46972 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:44640 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:55732 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:63902 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.004
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.001
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.001
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.067
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:18:05.997538Z",
+            "report": {
+              "configuration_problems": [],
+              "dependencies": {
+                "database": {
+                  "reason": "connection failed",
+                  "state": "degraded"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:18:05.997538Z"
+            },
+            "t": 1.078
+          }
+        ],
+        "restore": {
+          "mode": "same process",
+          "polls": [
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:18:05.997538Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:18:05.997538Z"
+              },
+              "t": 0.001
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 0.001,
+      "secret": null,
+      "service": "counterparty"
+    },
+    {
+      "case": "desk/database/hang",
+      "degraded_naming_the_cause": [],
+      "dependency": "database",
+      "failure_kind": "hang",
+      "failures": [],
+      "health_match_seconds": 1.071,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:19:13.171013338Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.01,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:19:13.171013338Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.3:34004 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60976 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:58894 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:58908 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:58924 - \"GET /status HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:58932 - \"GET /login HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:42398 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:42400 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:42410 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:37506 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:36718 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:45664 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:41158 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:58918 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:42514 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:57812 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.6:57666 - \"POST /internal/tick HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:59242 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:40634 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:48886 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:61826 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 2.006
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.003
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 2.027
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.004
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /",
+            "skipped": "needs the broken dependency"
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.061
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:19:13.878319Z",
+            "report": {
+              "configuration_problems": [],
+              "dependencies": {
+                "database": {
+                  "reason": "no answer within 2 s",
+                  "state": "degraded"
+                },
+                "gate": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "model_provider": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:19:13.878319Z"
+            },
+            "t": 1.071
+          }
+        ],
+        "restore": {
+          "mode": "same process",
+          "polls": [
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:19:13.878319Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "gate": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "model_provider": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:19:13.878319Z"
+              },
+              "t": 0.0
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 0.0,
+      "secret": null,
+      "service": "desk"
+    },
+    {
+      "case": "gate/database/hang",
+      "degraded_naming_the_cause": [],
+      "dependency": "database",
+      "failure_kind": "hang",
+      "failures": [],
+      "health_match_seconds": 1.072,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:19:13.162878546Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.113,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:19:13.162878546Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.4:58414 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:64774 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.4:55412 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.4:55414 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:64132 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:64140 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.4:55428 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:64146 - \"GET /status HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:64154 - \"GET /login HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:37492 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.4:58476 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:45676 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.4:56304 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:58944 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.4:37170 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:57834 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.6:41194 - \"POST /internal/tick HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.4:51468 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:40660 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.4:52324 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:55946 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 2.009
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.003
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 2.019
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.005
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /",
+            "skipped": "needs the broken dependency"
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /payment-run",
+            "skipped": "needs the broken dependency"
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.061
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:19:13.618976Z",
+            "report": {
+              "configuration_problems": [],
+              "dependencies": {
+                "database": {
+                  "reason": "no answer within 2 s",
+                  "state": "degraded"
+                },
+                "desk": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:19:13.618976Z"
+            },
+            "t": 1.072
+          }
+        ],
+        "restore": {
+          "mode": "same process",
+          "polls": [
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:19:13.618976Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "desk": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:19:13.618976Z"
+              },
+              "t": 0.001
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 0.001,
+      "secret": null,
+      "service": "gate"
+    },
+    {
+      "case": "counterparty/database/hang",
+      "degraded_naming_the_cause": [],
+      "dependency": "database",
+      "failure_kind": "hang",
+      "failures": [],
+      "health_match_seconds": 1.072,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:4006e4c9992ac09842aca4e696ac809f8c4f2e97260b5153b69980dbc0d2f3af",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:19:13.160128713Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.133,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:4006e4c9992ac09842aca4e696ac809f8c4f2e97260b5153b69980dbc0d2f3af",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:19:13.160128713Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.1:63934 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:37488 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:64492 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:62326 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:62338 - \"GET /status HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:45690 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:58918 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:57824 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:40646 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:64140 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 2.012
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.003
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.002
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.062
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:19:13.496923Z",
+            "report": {
+              "configuration_problems": [],
+              "dependencies": {
+                "database": {
+                  "reason": "no answer within 2 s",
+                  "state": "degraded"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:19:13.496923Z"
+            },
+            "t": 1.072
+          }
+        ],
+        "restore": {
+          "mode": "same process",
+          "polls": [
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:19:13.496923Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:19:13.496923Z"
+              },
+              "t": 0.001
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 0.001,
+      "secret": null,
+      "service": "counterparty"
+    },
+    {
+      "case": "desk/model_provider/refuse",
+      "degraded_naming_the_cause": [],
+      "dependency": "model_provider",
+      "failure_kind": "refuse",
+      "failures": [],
+      "health_match_seconds": 1.03,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:20:20.660914675Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.01,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:20:20.660914675Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.1:55854 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.006
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.001
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.01
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /",
+            "seconds": 0.007
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.02
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:20:21.277914Z",
+            "report": {
+              "configuration_problems": [],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "gate": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "model_provider": {
+                  "reason": "connection refused",
+                  "state": "degraded"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": {
+                "model_provider": "refuse"
+              },
+              "process_started_at": "2026-11-25T08:20:21.277914Z"
+            },
+            "t": 1.03
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.0
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:21:23.341380Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "gate": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "model_provider": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:21:23.341380Z"
+              },
+              "t": 1.01
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.01,
+      "secret": null,
+      "service": "desk"
+    },
+    {
+      "case": "desk/model_provider/hang",
+      "degraded_naming_the_cause": [],
+      "dependency": "model_provider",
+      "failure_kind": "hang",
+      "failures": [],
+      "health_match_seconds": 1.03,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:21:24.609039635Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.01,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:21:24.609039635Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.1:64528 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 2.011
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.003
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 2.021
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.005
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /",
+            "seconds": 0.007
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.02
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:21:25.299788Z",
+            "report": {
+              "configuration_problems": [],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "gate": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "model_provider": {
+                  "reason": "no answer within 2 s",
+                  "state": "degraded"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": {
+                "model_provider": "hang"
+              },
+              "process_started_at": "2026-11-25T08:21:25.299788Z"
+            },
+            "t": 1.03
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.0
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:22:26.980038Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "gate": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "model_provider": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:22:26.980038Z"
+              },
+              "t": 1.01
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.01,
+      "secret": null,
+      "service": "desk"
+    },
+    {
+      "case": "desk/gate/refuse",
+      "degraded_naming_the_cause": [],
+      "dependency": "gate",
+      "failure_kind": "refuse",
+      "failures": [],
+      "health_match_seconds": 1.031,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:22:28.601717179Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.01,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:22:28.601717179Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.1:63274 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:63282 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:63286 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:63296 - \"GET /status HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:63306 - \"GET /login HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:63322 - \"GET /login HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:63322 - \"POST /login HTTP/1.1\" 303 See Other",
+            "INFO:     172.18.0.1:63322 - \"GET / HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:50436 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:56408 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:50834 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.6:43256 - \"POST /internal/tick HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:55008 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:52016 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:51024 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:57810 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.008
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.002
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.013
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /",
+            "seconds": 0.006
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.021
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:22:29.209970Z",
+            "report": {
+              "configuration_problems": [],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "gate": {
+                  "reason": "probe failed: ConnectError",
+                  "state": "degraded"
+                },
+                "model_provider": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:22:29.209970Z"
+            },
+            "t": 1.031
+          }
+        ],
+        "restore": {
+          "mode": "same process",
+          "polls": [
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:22:29.209970Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "gate": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "model_provider": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:22:29.209970Z"
+              },
+              "t": 0.0
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 0.0,
+      "secret": null,
+      "service": "desk"
+    },
+    {
+      "case": "desk/gate/hang",
+      "degraded_naming_the_cause": [],
+      "dependency": "gate",
+      "failure_kind": "hang",
+      "failures": [],
+      "health_match_seconds": 1.03,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:23:31.683342389Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.001,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:23:31.683342389Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.1:57848 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:57854 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:56804 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:56816 - \"GET /status HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:56830 - \"GET /login HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:56838 - \"GET /login HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:56838 - \"POST /login HTTP/1.1\" 303 See Other",
+            "INFO:     172.18.0.1:56838 - \"GET / HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:53342 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:43166 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.6:40148 - \"POST /internal/tick HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:43424 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:35886 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:60132 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:55406 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 1.53
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.003
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 1.528
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.003
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /",
+            "seconds": 0.007
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.02
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:23:32.325686Z",
+            "report": {
+              "configuration_problems": [],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "gate": {
+                  "reason": "probe failed: ReadTimeout",
+                  "state": "degraded"
+                },
+                "model_provider": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:23:32.325686Z"
+            },
+            "t": 1.03
+          }
+        ],
+        "restore": {
+          "mode": "same process",
+          "polls": [
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:23:32.325686Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "gate": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "model_provider": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:23:32.325686Z"
+              },
+              "t": 0.0
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 0.0,
+      "secret": null,
+      "service": "desk"
+    },
+    {
+      "case": "desk/secret:database(database_password)/absent",
+      "degraded_naming_the_cause": [
+        "database",
+        "trace"
+      ],
+      "dependency": "secret:database",
+      "failure_kind": "absent",
+      "failures": [],
+      "health_match_seconds": 1.075,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:24:33.792714667Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.01,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:24:33.792714667Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.1:62460 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:53648 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.006
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.002
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.01
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /",
+            "skipped": "needs the broken dependency"
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.064
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:24:34.498057Z",
+            "report": {
+              "configuration_problems": [
+                "secret A4_DB_PASSWORD is absent"
+              ],
+              "dependencies": {
+                "database": {
+                  "reason": "not configured: secret:database (A4_DB_PASSWORD) is absent or malformed",
+                  "state": "degraded"
+                },
+                "gate": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "model_provider": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": "absent or malformed",
+                  "state": "degraded"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": "no trace store: the database is not configured: secret:database (A4_DB_PASSWORD) is absent or malformed",
+                  "state": "degraded"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:24:34.498057Z"
+            },
+            "t": 1.075
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.0
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:25:36.318396Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "gate": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "model_provider": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:25:36.318396Z"
+              },
+              "t": 1.01
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.01,
+      "secret": "database_password",
+      "service": "desk"
+    },
+    {
+      "case": "gate/secret:database(database_password)/absent",
+      "degraded_naming_the_cause": [
+        "database",
+        "trace"
+      ],
+      "dependency": "secret:database",
+      "failure_kind": "absent",
+      "failures": [],
+      "health_match_seconds": 1.074,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:24:33.7889595Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.095,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:24:33.7889595Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.4:40856 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:58150 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.005
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.001
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.009
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /",
+            "skipped": "needs the broken dependency"
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /payment-run",
+            "skipped": "needs the broken dependency"
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.065
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:24:34.261226Z",
+            "report": {
+              "configuration_problems": [
+                "secret A4_DB_PASSWORD is absent"
+              ],
+              "dependencies": {
+                "database": {
+                  "reason": "not configured: secret:database (A4_DB_PASSWORD) is absent or malformed",
+                  "state": "degraded"
+                },
+                "desk": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": "absent or malformed",
+                  "state": "degraded"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": "no trace store: the database is not configured: secret:database (A4_DB_PASSWORD) is absent or malformed",
+                  "state": "degraded"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:24:34.261226Z"
+            },
+            "t": 1.074
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.001
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:25:36.079343Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "desk": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:25:36.079343Z"
+              },
+              "t": 1.011
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.011,
+      "secret": "database_password",
+      "service": "gate"
+    },
+    {
+      "case": "counterparty/secret:database(database_password)/absent",
+      "degraded_naming_the_cause": [
+        "database"
+      ],
+      "dependency": "secret:database",
+      "failure_kind": "absent",
+      "failures": [],
+      "health_match_seconds": 1.072,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:4006e4c9992ac09842aca4e696ac809f8c4f2e97260b5153b69980dbc0d2f3af",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:24:33.786742917Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.109,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:4006e4c9992ac09842aca4e696ac809f8c4f2e97260b5153b69980dbc0d2f3af",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:24:33.786742917Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.1:64150 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.001
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.001
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.001
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.065
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:24:34.122609Z",
+            "report": {
+              "configuration_problems": [],
+              "dependencies": {
+                "database": {
+                  "reason": "no login attempted: secret:database is absent: A4_DB_PASSWORD is not set",
+                  "state": "degraded"
+                },
+                "secret:database": {
+                  "reason": "absent: A4_DB_PASSWORD is not set",
+                  "state": "degraded"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:24:34.122609Z"
+            },
+            "t": 1.072
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.001
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:25:35.952927Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:25:35.952927Z"
+              },
+              "t": 1.011
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.011,
+      "secret": "database_password",
+      "service": "counterparty"
+    },
+    {
+      "case": "desk/secret:database(database_password)/malformed",
+      "degraded_naming_the_cause": [
+        "database",
+        "trace"
+      ],
+      "dependency": "secret:database",
+      "failure_kind": "malformed",
+      "failures": [],
+      "health_match_seconds": 1.074,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:25:37.691809335Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.005,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:25:37.691809335Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.1:62584 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.2:49312 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.006
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.001
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.01
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /",
+            "skipped": "needs the broken dependency"
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.064
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:25:38.382158Z",
+            "report": {
+              "configuration_problems": [
+                "secret A4_DB_PASSWORD is malformed"
+              ],
+              "dependencies": {
+                "database": {
+                  "reason": "not configured: secret:database (A4_DB_PASSWORD) is absent or malformed",
+                  "state": "degraded"
+                },
+                "gate": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "model_provider": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": "absent or malformed",
+                  "state": "degraded"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": "no trace store: the database is not configured: secret:database (A4_DB_PASSWORD) is absent or malformed",
+                  "state": "degraded"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:25:38.382158Z"
+            },
+            "t": 1.074
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.0
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:26:40.206020Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "gate": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "model_provider": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:26:40.206020Z"
+              },
+              "t": 1.011
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.011,
+      "secret": "database_password",
+      "service": "desk"
+    },
+    {
+      "case": "gate/secret:database(database_password)/malformed",
+      "degraded_naming_the_cause": [
+        "database",
+        "trace"
+      ],
+      "dependency": "secret:database",
+      "failure_kind": "malformed",
+      "failures": [],
+      "health_match_seconds": 1.074,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:25:37.68640721Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.099,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:25:37.68640721Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.3:39510 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:56812 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.005
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.011
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.009
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /",
+            "skipped": "needs the broken dependency"
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /payment-run",
+            "skipped": "needs the broken dependency"
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.064
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:25:38.121860Z",
+            "report": {
+              "configuration_problems": [
+                "secret A4_DB_PASSWORD is malformed"
+              ],
+              "dependencies": {
+                "database": {
+                  "reason": "not configured: secret:database (A4_DB_PASSWORD) is absent or malformed",
+                  "state": "degraded"
+                },
+                "desk": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": "absent or malformed",
+                  "state": "degraded"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": "no trace store: the database is not configured: secret:database (A4_DB_PASSWORD) is absent or malformed",
+                  "state": "degraded"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:25:38.121860Z"
+            },
+            "t": 1.074
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.001
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:26:39.976747Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "desk": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:26:39.976747Z"
+              },
+              "t": 1.005
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.005,
+      "secret": "database_password",
+      "service": "gate"
+    },
+    {
+      "case": "counterparty/secret:database(database_password)/malformed",
+      "degraded_naming_the_cause": [
+        "database"
+      ],
+      "dependency": "secret:database",
+      "failure_kind": "malformed",
+      "failures": [],
+      "health_match_seconds": 1.075,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:4006e4c9992ac09842aca4e696ac809f8c4f2e97260b5153b69980dbc0d2f3af",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:25:37.69132571Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.119,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:4006e4c9992ac09842aca4e696ac809f8c4f2e97260b5153b69980dbc0d2f3af",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:25:37.69132571Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.1:59712 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.001
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.001
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.001
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.064
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:25:38.027664Z",
+            "report": {
+              "configuration_problems": [],
+              "dependencies": {
+                "database": {
+                  "reason": "no login attempted: secret:database is malformed: A4_DB_PASSWORD is not 12 or more printable characters",
+                  "state": "degraded"
+                },
+                "secret:database": {
+                  "reason": "malformed: A4_DB_PASSWORD is not 12 or more printable characters",
+                  "state": "degraded"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:25:38.027664Z"
+            },
+            "t": 1.075
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.001
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:26:39.885417Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:26:39.885417Z"
+              },
+              "t": 1.01
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.01,
+      "secret": "database_password",
+      "service": "counterparty"
+    },
+    {
+      "case": "desk/secret:session(session)/absent",
+      "degraded_naming_the_cause": [],
+      "dependency": "secret:session",
+      "failure_kind": "absent",
+      "failures": [],
+      "health_match_seconds": 1.049,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:26:41.540721546Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.008,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:26:41.540721546Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.2:49924 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60352 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.006
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.002
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.011
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": "sign-in is unavailable: the session secret is not configured",
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /",
+            "skipped": "needs the broken dependency"
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.039
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:26:42.210047Z",
+            "report": {
+              "configuration_problems": [
+                "secret A4_SESSION_SECRET is absent"
+              ],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "gate": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "model_provider": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": "absent or malformed",
+                  "state": "degraded"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:26:42.210047Z"
+            },
+            "t": 1.049
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.0
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:27:43.987741Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "gate": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "model_provider": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:27:43.987741Z"
+              },
+              "t": 1.01
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.01,
+      "secret": "session",
+      "service": "desk"
+    },
+    {
+      "case": "gate/secret:session(session)/absent",
+      "degraded_naming_the_cause": [],
+      "dependency": "secret:session",
+      "failure_kind": "absent",
+      "failures": [],
+      "health_match_seconds": 1.05,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:26:41.536701462Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.096,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:26:41.536701462Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.3:58426 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:63006 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.006
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.001
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.009
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": "sign-in is unavailable: the session secret is not configured",
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /",
+            "skipped": "needs the broken dependency"
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /payment-run",
+            "skipped": "needs the broken dependency"
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.04
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:26:41.967611Z",
+            "report": {
+              "configuration_problems": [
+                "secret A4_SESSION_SECRET is absent"
+              ],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "desk": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": "absent or malformed",
+                  "state": "degraded"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:26:41.967611Z"
+            },
+            "t": 1.05
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.001
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:27:43.748660Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "desk": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:27:43.748660Z"
+              },
+              "t": 1.011
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.011,
+      "secret": "session",
+      "service": "gate"
+    },
+    {
+      "case": "desk/secret:session(session)/malformed",
+      "degraded_naming_the_cause": [],
+      "dependency": "secret:session",
+      "failure_kind": "malformed",
+      "failures": [],
+      "health_match_seconds": 1.048,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:27:45.369469381Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.01,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:27:45.369469381Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.1:58258 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.3:41368 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.006
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.001
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.01
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": "sign-in is unavailable: the session secret is not configured",
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /",
+            "skipped": "needs the broken dependency"
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.038
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:27:46.010054Z",
+            "report": {
+              "configuration_problems": [
+                "secret A4_SESSION_SECRET is malformed"
+              ],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "gate": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "model_provider": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": "absent or malformed",
+                  "state": "degraded"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:27:46.010054Z"
+            },
+            "t": 1.048
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.0
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:28:47.782075Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "gate": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "model_provider": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:28:47.782075Z"
+              },
+              "t": 1.01
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.01,
+      "secret": "session",
+      "service": "desk"
+    },
+    {
+      "case": "gate/secret:session(session)/malformed",
+      "degraded_naming_the_cause": [],
+      "dependency": "secret:session",
+      "failure_kind": "malformed",
+      "failures": [],
+      "health_match_seconds": 1.048,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:27:45.367817464Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.089,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:27:45.367817464Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.2:35730 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:62570 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.006
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.001
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.009
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": "sign-in is unavailable: the session secret is not configured",
+            "request": "GET /login",
+            "seconds": 0.004
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /",
+            "skipped": "needs the broken dependency"
+          },
+          {
+            "needs_broken": true,
+            "request": "GET /payment-run",
+            "skipped": "needs the broken dependency"
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.038
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:27:45.790470Z",
+            "report": {
+              "configuration_problems": [
+                "secret A4_SESSION_SECRET is malformed"
+              ],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "desk": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": "absent or malformed",
+                  "state": "degraded"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:27:45.790470Z"
+            },
+            "t": 1.048
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.001
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:28:47.554390Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "desk": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:28:47.554390Z"
+              },
+              "t": 1.011
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.011,
+      "secret": "session",
+      "service": "gate"
+    },
+    {
+      "case": "desk/secret:edge(edge_resume)/absent",
+      "degraded_naming_the_cause": [],
+      "dependency": "secret:edge",
+      "failure_kind": "absent",
+      "failures": [],
+      "health_match_seconds": 1.048,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:28:49.156830841Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.003,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:28:49.156830841Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.3:56128 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:59506 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.006
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.001
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.01
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /",
+            "seconds": 0.006
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.037
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:28:49.814772Z",
+            "report": {
+              "configuration_problems": [
+                "secret A4_EDGE_SECRET_RESUME is absent"
+              ],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "gate": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "model_provider": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": "absent or malformed",
+                  "state": "degraded"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:28:49.814772Z"
+            },
+            "t": 1.048
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.0
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:29:51.591434Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "gate": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "model_provider": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:29:51.591434Z"
+              },
+              "t": 1.01
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.01,
+      "secret": "edge_resume",
+      "service": "desk"
+    },
+    {
+      "case": "gate/secret:edge(edge_resume)/absent",
+      "degraded_naming_the_cause": [],
+      "dependency": "secret:edge",
+      "failure_kind": "absent",
+      "failures": [],
+      "health_match_seconds": 1.048,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:28:49.160331633Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.112,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:28:49.160331633Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.2:36392 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:56002 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.005
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.001
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.008
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /",
+            "seconds": 0.011
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /payment-run",
+            "seconds": 0.006
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.038
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:28:49.574927Z",
+            "report": {
+              "configuration_problems": [
+                "secret A4_EDGE_SECRET_RESUME is absent"
+              ],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "desk": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": "absent or malformed",
+                  "state": "degraded"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:28:49.574927Z"
+            },
+            "t": 1.048
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.001
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:29:51.372024Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "desk": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:29:51.372024Z"
+              },
+              "t": 1.011
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.011,
+      "secret": "edge_resume",
+      "service": "gate"
+    },
+    {
+      "case": "desk/secret:edge(edge_resume)/malformed",
+      "degraded_naming_the_cause": [],
+      "dependency": "secret:edge",
+      "failure_kind": "malformed",
+      "failures": [],
+      "health_match_seconds": 1.05,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:29:52.916456801Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.01,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:29:52.916456801Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.1:60400 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.2:60248 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.006
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.001
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.009
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /",
+            "seconds": 0.005
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.04
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:29:53.578254Z",
+            "report": {
+              "configuration_problems": [
+                "secret A4_EDGE_SECRET_RESUME is malformed"
+              ],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "gate": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "model_provider": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": "absent or malformed",
+                  "state": "degraded"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:29:53.578254Z"
+            },
+            "t": 1.05
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.001
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:30:55.594585Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "gate": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "model_provider": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:30:55.594585Z"
+              },
+              "t": 1.006
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.006,
+      "secret": "edge_resume",
+      "service": "desk"
+    },
+    {
+      "case": "gate/secret:edge(edge_resume)/malformed",
+      "degraded_naming_the_cause": [],
+      "dependency": "secret:edge",
+      "failure_kind": "malformed",
+      "failures": [],
+      "health_match_seconds": 1.051,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:29:52.912429968Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.169,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:29:52.912429968Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.3:36358 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:62340 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.006
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.009
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.009
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /",
+            "seconds": 0.01
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /payment-run",
+            "seconds": 0.006
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.04
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:29:53.333973Z",
+            "report": {
+              "configuration_problems": [
+                "secret A4_EDGE_SECRET_RESUME is malformed"
+              ],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "desk": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": "absent or malformed",
+                  "state": "degraded"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:29:53.333973Z"
+            },
+            "t": 1.051
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.002
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:30:55.320062Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "desk": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:30:55.320062Z"
+              },
+              "t": 1.007
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.007,
+      "secret": "edge_resume",
+      "service": "gate"
+    },
+    {
+      "case": "desk/secret:edge(edge_tick)/absent",
+      "degraded_naming_the_cause": [],
+      "dependency": "secret:edge",
+      "failure_kind": "absent",
+      "failures": [],
+      "health_match_seconds": 1.04,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:30:56.846052386Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.001,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:30:56.846052386Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.3:60724 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:65284 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.007
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.002
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.011
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /",
+            "seconds": 0.006
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.039
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:30:57.542365Z",
+            "report": {
+              "configuration_problems": [
+                "secret A4_EDGE_SECRET_TICK is absent"
+              ],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "gate": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "model_provider": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": "absent or malformed",
+                  "state": "degraded"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:30:57.542365Z"
+            },
+            "t": 1.04
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.0
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:31:59.397873Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "gate": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "model_provider": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:31:59.397873Z"
+              },
+              "t": 1.002
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.002,
+      "secret": "edge_tick",
+      "service": "desk"
+    },
+    {
+      "case": "gate/secret:edge(edge_tick)/absent",
+      "degraded_naming_the_cause": [],
+      "dependency": "secret:edge",
+      "failure_kind": "absent",
+      "failures": [],
+      "health_match_seconds": 1.043,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:30:56.847943011Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.107,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:30:56.847943011Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.2:41420 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:64876 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.006
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.001
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.009
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /",
+            "seconds": 0.011
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /payment-run",
+            "seconds": 0.007
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.039
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:30:57.287046Z",
+            "report": {
+              "configuration_problems": [
+                "secret A4_EDGE_SECRET_TICK is absent"
+              ],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "desk": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": "absent or malformed",
+                  "state": "degraded"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:30:57.287046Z"
+            },
+            "t": 1.043
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.001
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:31:59.149039Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "desk": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:31:59.149039Z"
+              },
+              "t": 1.003
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.003,
+      "secret": "edge_tick",
+      "service": "gate"
+    },
+    {
+      "case": "desk/secret:edge(edge_tick)/malformed",
+      "degraded_naming_the_cause": [],
+      "dependency": "secret:edge",
+      "failure_kind": "malformed",
+      "failures": [],
+      "health_match_seconds": 1.047,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:32:00.68769318Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.005,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:32:00.68769318Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.3:54862 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:64244 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.007
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.002
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.011
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.012
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /",
+            "seconds": 0.006
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.042
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:32:01.366984Z",
+            "report": {
+              "configuration_problems": [
+                "secret A4_EDGE_SECRET_TICK is malformed"
+              ],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "gate": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "model_provider": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": "absent or malformed",
+                  "state": "degraded"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:32:01.366984Z"
+            },
+            "t": 1.047
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.001
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:33:03.325402Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "gate": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "model_provider": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:33:03.325402Z"
+              },
+              "t": 1.006
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.006,
+      "secret": "edge_tick",
+      "service": "desk"
+    },
+    {
+      "case": "gate/secret:edge(edge_tick)/malformed",
+      "degraded_naming_the_cause": [],
+      "dependency": "secret:edge",
+      "failure_kind": "malformed",
+      "failures": [],
+      "health_match_seconds": 1.047,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:32:00.691552096Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.117,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:32:00.691552096Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.2:43494 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:61590 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.006
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.001
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.01
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.002
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /",
+            "seconds": 0.011
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /payment-run",
+            "seconds": 0.007
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.042
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:32:01.122269Z",
+            "report": {
+              "configuration_problems": [
+                "secret A4_EDGE_SECRET_TICK is malformed"
+              ],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "desk": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": "absent or malformed",
+                  "state": "degraded"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:32:01.122269Z"
+            },
+            "t": 1.047
+          }
+        ],
+        "restore": {
+          "mode": "restart with the normal configuration",
+          "polls": [
+            {
+              "error": "RemoteProtocolError",
+              "http_status": null,
+              "t": 0.001
+            },
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:33:03.074918Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "desk": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:33:03.074918Z"
+              },
+              "t": 1.006
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 1.006,
+      "secret": "edge_tick",
+      "service": "gate"
+    },
+    {
+      "case": "gate/desk/refuse",
+      "degraded_naming_the_cause": [],
+      "dependency": "desk",
+      "failure_kind": "refuse",
+      "failures": [],
+      "health_match_seconds": 1.026,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:33:04.909395876Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.005,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:33:04.909395876Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.1:60808 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60822 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60838 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60842 - \"GET /status HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60848 - \"GET /login HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60854 - \"GET /login HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60854 - \"POST /login HTTP/1.1\" 303 See Other",
+            "INFO:     172.18.0.1:60854 - \"GET / HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60854 - \"GET /payment-run HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:54526 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:39794 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.6:59728 - \"POST /internal/tick HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:55788 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:50976 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:34774 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:44406 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60924 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 0.01
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.002
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 0.014
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.003
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /",
+            "seconds": 0.012
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /payment-run",
+            "seconds": 0.007
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.021
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:33:05.325751Z",
+            "report": {
+              "configuration_problems": [],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "desk": {
+                  "reason": "probe failed: ConnectError",
+                  "state": "degraded"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:33:05.325751Z"
+            },
+            "t": 1.026
+          }
+        ],
+        "restore": {
+          "mode": "same process",
+          "polls": [
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:33:05.325751Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "desk": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:33:05.325751Z"
+              },
+              "t": 0.0
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 0.0,
+      "secret": null,
+      "service": "gate"
+    },
+    {
+      "case": "gate/desk/hang",
+      "degraded_naming_the_cause": [],
+      "dependency": "desk",
+      "failure_kind": "hang",
+      "failures": [],
+      "health_match_seconds": 1.026,
+      "observation": {
+        "container": {
+          "after_60s": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "healthy",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:34:08.179728086Z",
+            "status": "running"
+          },
+          "after_60s_seconds": 61.001,
+          "first": {
+            "exists": true,
+            "exit_code": 0,
+            "finished_at": "0001-01-01T00:00:00Z",
+            "health": "starting",
+            "image": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a",
+            "paused": false,
+            "restart_count": 0,
+            "running": true,
+            "started_at": "2026-11-25T08:34:08.179728086Z",
+            "status": "running"
+          }
+        },
+        "log": {
+          "tail": [
+            "INFO:     172.18.0.1:60958 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60964 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60980 - \"GET /health/live HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60990 - \"GET /status HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:60994 - \"GET /login HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:61008 - \"GET /login HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:61008 - \"POST /login HTTP/1.1\" 303 See Other",
+            "INFO:     172.18.0.1:61008 - \"GET / HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:61008 - \"GET /payment-run HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:47118 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:55278 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:43468 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:52642 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.6:39554 - \"POST /internal/tick HTTP/1.1\" 200 OK",
+            "INFO:     127.0.0.1:41900 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     172.18.0.1:55368 - \"GET /health HTTP/1.1\" 200 OK",
+            "INFO:     Started server process [1]",
+            "INFO:     Waiting for application startup.",
+            "INFO:     Application startup complete.",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          "unhandled_exceptions": 0
+        },
+        "pages": [
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health",
+            "seconds": 1.526
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /health/live",
+            "seconds": 0.003
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /status",
+            "seconds": 1.531
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /login",
+            "seconds": 0.005
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /",
+            "seconds": 0.013
+          },
+          {
+            "error": null,
+            "http_status": 200,
+            "needs_broken": false,
+            "reason": null,
+            "request": "GET /payment-run",
+            "seconds": 0.008
+          }
+        ],
+        "polls": [
+          {
+            "error": "RemoteProtocolError",
+            "http_status": null,
+            "t": 0.021
+          },
+          {
+            "http_status": 200,
+            "process_started_at": "2026-11-25T08:34:08.615240Z",
+            "report": {
+              "configuration_problems": [],
+              "dependencies": {
+                "database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "desk": {
+                  "reason": "probe failed: ReadTimeout",
+                  "state": "degraded"
+                },
+                "secret:database": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:edge": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "secret:session": {
+                  "reason": null,
+                  "state": "ok"
+                },
+                "trace": {
+                  "reason": null,
+                  "state": "ok"
+                }
+              },
+              "fault_injection": null,
+              "process_started_at": "2026-11-25T08:34:08.615240Z"
+            },
+            "t": 1.026
+          }
+        ],
+        "restore": {
+          "mode": "same process",
+          "polls": [
+            {
+              "http_status": 200,
+              "process_started_at": "2026-11-25T08:34:08.615240Z",
+              "report": {
+                "configuration_problems": [],
+                "dependencies": {
+                  "database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "desk": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:database": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:edge": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "secret:session": {
+                    "reason": null,
+                    "state": "ok"
+                  },
+                  "trace": {
+                    "reason": null,
+                    "state": "ok"
+                  }
+                },
+                "fault_injection": null,
+                "process_started_at": "2026-11-25T08:34:08.615240Z"
+              },
+              "t": 0.0
+            }
+          ]
+        }
+      },
+      "pass": true,
+      "restored_ok_seconds": 0.0,
+      "secret": null,
+      "service": "gate"
+    }
+  ],
+  "check": "T-GATE-36",
+  "failure_kinds": {
+    "absent": "a case override drops the secret from the service's Compose secrets (variable unset)",
+    "hang": "database and peers: the container is paused; model provider: at start-up A4_FAULTS model_provider=hang, under load a real hang (a tarpit container that never answers takes the provider hosts)",
+    "http_429": "peers: a stub container under the peer's alias answers 429; model provider: A4_FAULTS",
+    "http_5xx": "peers: a stub container under the peer's alias answers 503; model provider: A4_FAULTS",
+    "malformed": "a case override mounts the 9-character value 'malformed'",
+    "refuse": "database and peers: the container is stopped; model provider: at start-up A4_FAULTS model_provider=refuse, under load a real refusal (the provider hosts resolve to desk's loopback)"
+  },
+  "finished_utc": "2026-11-25T08:35:09.483289Z",
+  "pass_condition": "0 restarts 60 s after start; within 30 s the health endpoint answers 200 under the reason rule; pages needing no broken dependency answer 200; once restored the same process reports ok within 60 s (a secret or A4_FAULTS is read at start-up: restored by a restart)",
+  "reason_rule": "the broken dependency is degraded; every other dependency is ok, or degraded only when its reason names the broken dependency as the cause",
+  "schema": "a4-drill-result/1",
+  "stack": {
+    "build_id": "build-be862768adb8",
+    "case_wiring": "baseline (rules-only, test wiring); reader: layout unless a case says model",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml",
+      "deploy/compose/compose.drill.yaml"
+    ],
+    "image_id_note": "a local image id: the SHA-256 digest of the image configuration (never pushed)",
+    "image_ids": {
+      "counterparty": "sha256:4006e4c9992ac09842aca4e696ac809f8c4f2e97260b5153b69980dbc0d2f3af",
+      "desk": "sha256:bafa6551ff9251428b9c2c8d6cdd4259ac7b506b9315229f3a579dae69c85b33",
+      "gate": "sha256:8ac3e5b646427c1c80a1a2eb9f6203e8230c7033db18595dcd425abb034b7b9a"
+    },
+    "images_from": "a git worktree of commit 4de980e4 with the fixes copied over (build-be862768adb8; src/desk/agent work in progress left out)",
+    "model_key_file": "a placeholder for each provider, not a key; the provider hosts resolve to desk's loopback address (compose.drill.yaml), so no model call can leave",
+    "project": "csci599-a4",
+    "tick_container": "stopped during the drills; ticks are direct calls with the tick edge secret"
+  },
+  "started_utc": "2026-11-25T08:18:02.811782Z",
+  "summary": {
+    "cases": 30,
+    "failed": 0,
+    "passed": 30
+  }
+}

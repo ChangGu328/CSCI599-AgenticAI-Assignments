@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-24T210539Z-owner-approves-merge-of-pr74-after-ci.md",
+      "sha256": "a119352431a71a3af7e56572648b92cf2e33660eeb0ed75f77a7b3938e5e39d3"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "d800c2ab1623ec3b3b878fa9ba53c125b93b8d57"
+  },
+  "id": "20261124T210556643611Z-prompt-09c76c6be6",
+  "kind": "prompt",
+  "previous": [
+    "20261124T205203866210Z-prompt-231c5b7647"
+  ],
+  "recorded_at_utc": "2026-11-24T21:05:56.643611Z",
+  "schema": "a4-ledger/1",
+  "seal": "97f4d805f73a99c5972020217fa8bfc8fd69259009aa6c9e165bb0410acca360",
+  "summary": "Owner approves merging pull request 74 (the M3 lock change) once the required workflow passes on its exact head"
+}

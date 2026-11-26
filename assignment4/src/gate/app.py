@@ -1,0 +1,351 @@
+"""The gate web service (M3 skeleton): health, status, controller sign-in, the approval inbox shell and
+the scheduler's tick. Nothing here calls a model.
+
+Failure handling (plan Section 5; checks T-GATE-37 to T-GATE-39). A request that needs the database while
+it fails gets 503 with a reason, never 500. A decision is recorded in one transaction and its resume is then
+sent to desk under a short timeout (RESUME_TIMEOUT_SECONDS); a delivery that fails or times out leaves the
+outbox row for the tick, which sends rows only while its budget (TICK_BUDGET_SECONDS, below the tick
+driver's deadline) lasts and leaves the rest for the next tick.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import os
+import threading
+import time
+import uuid
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from starlette.applications import Starlette
+from starlette.middleware import Middleware
+from starlette.middleware.sessions import SessionMiddleware
+from starlette.requests import Request
+from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse
+from starlette.routing import Route
+
+from servicekit.config import (
+    ServiceConfig,
+    database_dependency,
+    edges_configured,
+    load_config,
+    peer_dependency,
+    secret_dependency,
+    static_dependency,
+    trace_status,
+)
+from servicekit.identity import EdgeCredentials, form_token_matches
+from servicekit.pg import Database, PostgresTraceSink, PostgresUserDirectory
+from servicekit.redaction import Redactor
+from servicekit.trace import TraceSink, TraceWriter
+from servicekit.trace_schema import ServiceName
+from servicekit.web import (
+    ServiceRuntime,
+    UserDirectory,
+    finish_or_drain,
+    internal_edge,
+    read_form,
+    read_pairs,
+    render,
+    require_user,
+    shared_routes,
+    signed_in_user,
+    template_environment,
+)
+
+from .store import DecisionRefusedError, GateStore, NotPendingError
+
+TEMPLATES = Path(__file__).resolve().parent / "templates"
+DEPENDENCIES = frozenset({"database", "desk", "trace", "secret:session", "secret:edge", "secret:database"})
+
+
+@dataclass
+class GatePorts:
+    trace_sink: TraceSink | None = None
+    users: UserDirectory | None = None
+    store: GateStore | None = None
+
+
+def database_ports(database: Database) -> GatePorts:
+    return GatePorts(
+        trace_sink=PostgresTraceSink(database),
+        users=PostgresUserDirectory(database, "approvals.controller_users"),
+        store=GateStore(database),
+    )
+
+
+# The longest one resume delivery may take (connect 2 s, send 2 s, wait 5 s for desk's answer, 1 s for a
+# connection): desk resumes a case in well under a second, and a resume that times out is sent again by
+# the tick, which desk answers as already applied.
+RESUME_TIMEOUT_SECONDS = 10.0
+RESUME_TIMEOUT = {"connect": 2.0, "write": 2.0, "read": 5.0, "pool": 1.0}
+# The tick sends rows only while this budget lasts, below the 30 s deadline of the tick driver
+# (deploy/tick.py) and of the scheduler; a row that could not finish inside it waits for the next tick.
+TICK_BUDGET_SECONDS = 20.0
+
+
+def post_within(url: str, body: dict[str, Any], headers: Mapping[str, str]) -> Any:
+    """POSTs under the per-phase timeouts and, since a peer that answers slowly byte by byte would pass them,
+    under a wall-clock bound too: the request runs in a daemon thread and the caller stops waiting at
+    RESUME_TIMEOUT_SECONDS. A request given up on may still reach desk later, which answers a resume it already
+    applied as applied; the outbox row stays undelivered and the tick sends it again."""
+    import httpx
+
+    outcome: dict[str, Any] = {}
+
+    def send() -> None:
+        try:
+            outcome["answer"] = httpx.post(
+                url, json=body, headers=dict(headers), timeout=httpx.Timeout(**RESUME_TIMEOUT)
+            )
+        except Exception as error:
+            outcome["error"] = error
+
+    worker = threading.Thread(target=send, daemon=True)
+    worker.start()
+    worker.join(RESUME_TIMEOUT_SECONDS)
+    if worker.is_alive():
+        raise TimeoutError(f"desk gave no whole answer within {RESUME_TIMEOUT_SECONDS:g} s")
+    if "error" in outcome:
+        raise outcome["error"]
+    return outcome["answer"]
+
+
+def deliver(
+    store: GateStore,
+    desk_url: str | None,
+    credentials: EdgeCredentials | None,
+    rows: list[dict[str, Any]],
+    budget: float | None = None,
+) -> list[dict[str, Any]]:
+    """Sends each outbox row's resume to desk (seam step 3); a failure leaves the row for the next tick, and
+    with a budget a row is started only when it can finish inside it."""
+
+    started = time.monotonic()
+    outcomes: list[dict[str, Any]] = []
+    for row in rows:
+        if budget is not None and time.monotonic() - started + RESUME_TIMEOUT_SECONDS > budget:
+            detail = "left for the next tick: the tick's budget is spent"
+            outcomes.append({"outbox_id": str(row["outbox_id"]), "delivered": False, "detail": detail})
+            continue
+        delivered = False
+        detail = "desk is not configured"
+        if desk_url is not None and credentials is not None:
+            try:
+                headers = credentials.headers_for(desk_url)
+                answer = post_within(f"{desk_url}/internal/resume", {"request_id": str(row["request_id"])}, headers)
+                delivered = 200 <= answer.status_code < 300
+                detail = f"desk answered HTTP {answer.status_code}"
+            except Exception as error:
+                detail = f"delivery failed: {type(error).__name__}"
+        try:
+            store.mark(row["outbox_id"], delivered)
+        except Exception as error:  # the row keeps its state and is sent again by the next tick
+            detail += f"; the attempt was not recorded ({type(error).__name__})"
+            delivered = False
+        outcomes.append({"outbox_id": str(row["outbox_id"]), "delivered": delivered, "detail": detail})
+    return outcomes
+
+
+def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = None) -> Starlette:
+    env = dict(os.environ if env is None else env)
+    config: ServiceConfig = load_config(
+        "gate",
+        env,
+        inbound_edges=("tick",),
+        outbound=True,
+        peer_variable="A4_DESK_URL",
+        known_dependencies=DEPENDENCIES,
+    )
+    database = Database(config.database) if config.database is not None else None
+    if ports is None:
+        ports = database_ports(database) if database is not None else GatePorts()
+    redactor = Redactor(config.secrets)
+    trace = TraceWriter(ports.trace_sink, redactor, service=ServiceName.GATE, build_id=config.build.build_id)
+    dependencies = (
+        database_dependency(config.database, config.database_reason),
+        peer_dependency("desk", config.peer_url),
+        static_dependency("trace", trace_status(trace.available, config.database_reason)),
+        secret_dependency("secret:session", config.session_secret is not None, "absent or malformed"),
+        secret_dependency("secret:edge", edges_configured(config, outbound=True), "absent or malformed"),
+        secret_dependency("secret:database", config.database is not None, "absent or malformed"),
+    )
+    runtime = ServiceRuntime(
+        config=config,
+        dependencies=dependencies,
+        redactor=redactor,
+        trace=trace,
+        users=ports.users,
+        templates=template_environment(TEMPLATES),
+    )
+
+    async def send_resumes(rows: list[dict[str, Any]]) -> None:
+        """Sends the resumes of decisions just recorded; whatever fails waits in the outbox for the tick, and
+        the decision's answer never waits on it past the drain grace."""
+        if not rows or ports.store is None:
+            return
+        store = ports.store
+        try:
+            await finish_or_drain(runtime.draining, lambda: deliver(store, config.peer_url, config.credentials, rows))
+        except Exception:  # the decision is recorded; its outbox row is sent again by the tick
+            return
+
+    async def inbox(request: Request) -> HTMLResponse:
+        if ports.store is None:
+            return render(
+                runtime,
+                request,
+                "inbox.html",
+                503,
+                requests=[],
+                payment_run_count=0,
+                reason="The approval store is not configured.",
+            )
+        try:
+            individual = await asyncio.to_thread(ports.store.pending, "individual_approval")
+            payment_run = await asyncio.to_thread(ports.store.pending, "payment_run")
+        except Exception:
+            return render(
+                runtime,
+                request,
+                "inbox.html",
+                503,
+                requests=[],
+                payment_run_count=0,
+                reason="The approval store is unavailable.",
+            )
+        return render(
+            runtime, request, "inbox.html", requests=individual, payment_run_count=len(payment_run), reason=None
+        )
+
+    async def packet_page(request: Request) -> HTMLResponse:
+        request_id = _uuid(request.path_params.get("request_id"))
+        if ports.store is None or request_id is None:
+            return render(runtime, request, "packet.html", 404, packet={}, reason="No such request.")
+        try:
+            packet = await asyncio.to_thread(ports.store.packet, request_id)
+        except Exception:
+            return render(runtime, request, "packet.html", 503, packet={}, reason="The approval store is unavailable.")
+        if packet is None:
+            return render(runtime, request, "packet.html", 404, packet={}, reason="No such request.")
+        return render(runtime, request, "packet.html", packet=packet, reason=None)
+
+    async def decide(request: Request) -> HTMLResponse | RedirectResponse:
+        request_id = _uuid(request.path_params.get("request_id"))
+        form = await read_form(request)
+        if not form_token_matches(request.session.get("form_token"), form.get("form_token")):
+            return render(runtime, request, "packet.html", 403, packet={}, reason="The form expired; open it again.")
+        if ports.store is None or request_id is None:
+            return render(runtime, request, "packet.html", 404, packet={}, reason="No such request.")
+        raw_amount = form.get("approved_amount_cents", "").strip()
+        amount = int(raw_amount) if raw_amount.isdigit() and form.get("outcome") == "approve_lower" else None
+        controller = str(signed_in_user(request))
+        try:
+            decided = await asyncio.to_thread(
+                ports.store.decide, request_id, form.get("outcome", ""), controller, amount
+            )
+        except (NotPendingError, DecisionRefusedError) as refusal:
+            return render(runtime, request, "packet.html", 409, packet={}, reason=str(refusal))
+        except Exception as error:
+            reason = f"The decision could not be recorded: the approval store is unavailable ({type(error).__name__})."
+            return render(runtime, request, "packet.html", 503, packet={}, reason=reason)
+        await send_resumes([{"outbox_id": decided.outbox_id, "request_id": decided.request_id}])
+        return RedirectResponse("/", status_code=303)
+
+    async def payment_run_page(request: Request) -> HTMLResponse:
+        if ports.store is None:
+            return render(
+                runtime, request, "payment_run.html", 503, requests=[], reason="The approval store is not configured."
+            )
+        try:
+            items = await asyncio.to_thread(ports.store.pending, "payment_run")
+        except Exception:
+            return render(
+                runtime, request, "payment_run.html", 503, requests=[], reason="The approval store is unavailable."
+            )
+        return render(runtime, request, "payment_run.html", requests=items, reason=None)
+
+    async def payment_run(request: Request) -> HTMLResponse | RedirectResponse:
+        pairs = await read_pairs(request, 65_536)
+        token = next((value for key, value in pairs if key == "form_token"), None)
+        if not form_token_matches(request.session.get("form_token"), token):
+            return render(
+                runtime, request, "payment_run.html", 403, requests=[], reason="The form expired; open it again."
+            )
+        if ports.store is None:
+            return render(
+                runtime, request, "payment_run.html", 503, requests=[], reason="The approval store is not configured."
+            )
+        controller = str(signed_in_user(request))
+        rows: list[dict[str, Any]] = []
+        for key, value in pairs:
+            request_id = _uuid(value) if key == "request_id" else None
+            if request_id is None:
+                continue
+            try:
+                decided = await asyncio.to_thread(ports.store.decide, request_id, "approve", controller, None)
+            except (NotPendingError, DecisionRefusedError):
+                continue
+            except Exception as error:
+                await send_resumes(rows)
+                reason = (
+                    f"The payment run stopped: the approval store is unavailable ({type(error).__name__});"
+                    f" {len(rows)} request(s) were approved before it stopped."
+                )
+                return render(runtime, request, "payment_run.html", 503, requests=[], reason=reason)
+            rows.append({"outbox_id": decided.outbox_id, "request_id": decided.request_id})
+        await send_resumes(rows)
+        return RedirectResponse("/payment-run", status_code=303)
+
+    async def tick(request: Request) -> JSONResponse:
+        if ports.store is None:
+            return JSONResponse({"service": "gate", "items": [], "note": "the approval store is not configured"})
+        try:
+            rows = await asyncio.to_thread(ports.store.undelivered)
+        except Exception as error:
+            return JSONResponse(
+                {"service": "gate", "items": [], "note": f"the outbox is unavailable: {type(error).__name__}"}
+            )
+        store = ports.store
+        waited = await finish_or_drain(
+            runtime.draining,
+            lambda: deliver(store, config.peer_url, config.credentials, rows, budget=TICK_BUDGET_SECONDS),
+        )
+        if not waited.finished:
+            note = "gate is shutting down; every undelivered row waits for the next tick"
+            return JSONResponse({"service": "gate", "items": [], "note": note})
+        return JSONResponse({"service": "gate", "items": waited.value})
+
+    routes = [
+        *shared_routes(runtime),
+        Route("/", require_user(runtime, inbox), methods=["GET"]),
+        Route("/requests/{request_id}", require_user(runtime, packet_page), methods=["GET"]),
+        Route("/requests/{request_id}/decision", require_user(runtime, decide), methods=["POST"]),
+        Route("/payment-run", require_user(runtime, payment_run_page), methods=["GET"]),
+        Route("/payment-run", require_user(runtime, payment_run), methods=["POST"]),
+        Route("/internal/tick", internal_edge(runtime, "tick", tick), methods=["POST"]),
+    ]
+    middleware = []
+    if config.session_secret is not None:
+        middleware.append(
+            Middleware(
+                SessionMiddleware,
+                secret_key=config.session_secret.reveal(),
+                session_cookie="gate_session",
+                same_site="lax",
+                https_only=config.cookie_secure,
+            )
+        )
+    app = Starlette(routes=routes, middleware=middleware)
+    app.state.runtime = runtime
+    return app
+
+
+def _uuid(value: Any) -> uuid.UUID | None:
+    try:
+        return uuid.UUID(str(value))
+    except ValueError:
+        return None

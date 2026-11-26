@@ -1,0 +1,15 @@
+#!/bin/sh
+# WP-I scratch runner: one harness run over the running Docker Compose stack of project csci599-a4.
+# Run from the assignment directory of the clean export of the commit the images were built from:
+#   sh harness_run.sh <python> <run id> <result json> <harness selection arguments...>
+# The fixture sign-in accounts are the committed local-only Compose fixtures (deploy/compose/compose.yaml);
+# the tick edge secret and the eval_ro password are read from the export's deploy/compose/local-secrets/
+# into the environment of the harness process only; no value is printed or written to the result file.
+set -e
+PY="$1"; RUN_ID="$2"; OUT="$3"; shift 3
+SECRETS=deploy/compose/local-secrets
+A4_HARNESS_CLERK=clerk.fixture A4_HARNESS_CLERK_PASSWORD=fixture-clerk-local-only \
+A4_HARNESS_CONTROLLER=controller.fixture A4_HARNESS_CONTROLLER_PASSWORD=fixture-controller-local-only \
+A4_EDGE_SECRET_TICK="$(cat $SECRETS/edge_secret_tick)" PGPASSWORD="$(cat $SECRETS/db_eval_ro_password)" \
+"$PY" -m evals.harness.run --set dev --desk http://127.0.0.1:8080 --gate http://127.0.0.1:8081 \
+  --run-id "$RUN_ID" --out "$OUT" --database-url "host=127.0.0.1 port=55434 dbname=countersign" "$@"

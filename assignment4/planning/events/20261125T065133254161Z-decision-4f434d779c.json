@@ -1,0 +1,30 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0056-spike-a6-questions-gate-reading-and-hybrid-retrieval.md",
+      "sha256": "7a51a38932d611e5ec24869e3f7213c60489ffc6840f4b37e2a986a3db361a89"
+    },
+    {
+      "path": "planning/evidence/m3-a6-runs-summary-20261125.json",
+      "sha256": "934d518a963896bda501d65f47f09dffc7ec99a96e88ce15fc5dbb2463e805ab"
+    },
+    {
+      "path": "planning/evidence/m3-a6-variants-log-20261125.md",
+      "sha256": "8e0691b1538d032640a624c9155cf834c6fc3de04d8f44b9815d1747a712f45d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "f4aa6d91885eddcd83390c4b94185d5c8ee445d0"
+  },
+  "id": "20261125T065133254161Z-decision-4f434d779c",
+  "kind": "decision",
+  "previous": [
+    "20261125T064351486926Z-change-407cbbd44a"
+  ],
+  "recorded_at_utc": "2026-11-25T06:51:33.254161Z",
+  "schema": "a4-ledger/1",
+  "seal": "45a4a71a4f98b9f9f728bfebf5f1bfa80063fba03a12071af34f105ec9ce9248",
+  "summary": "ADR 0056: spike A-6 questions, literal gate reading, owner's hybrid retrieval; development measurement 37 of 40"
+}

@@ -1,0 +1,20 @@
+{
+  "comment": "Model routes of the desk (ADR 0039): the primary and the fallback, with the settings spike A-3 measured. Prices are list prices in USD per million tokens, read on 2026-11-20 (spikes/a3_bakeoff/bakeoff.json); thinking tokens are billed as output. Claude prices hold for prompts up to 100,000 tokens.",
+  "primary": {
+    "provider": "claude_api",
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "max_output_tokens": 6144,
+    "timeout_seconds": 300,
+    "max_attempts": 2,
+    "price_usd_per_million_tokens": {"input": "0.10", "output": "0.50"}
+  },
+  "fallback": {
+    "provider": "gemini_api",
+    "model": "gemini-3.5-flash-lite",
+    "max_output_tokens": 2048,
+    "timeout_seconds": 120,
+    "max_attempts": 2,
+    "price_usd_per_million_tokens": {"input": "0.30", "output": "2.50"}
+  }
+}

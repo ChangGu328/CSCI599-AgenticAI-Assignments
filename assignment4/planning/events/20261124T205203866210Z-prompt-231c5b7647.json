@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-24T205146Z-owner-approves-push-and-pr-of-the-m3-lock-branch.md",
+      "sha256": "ed912ec2fda1b3fb98f95688ece51fe40f1dcbeac861463d8f5ed4d1465bcf53"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "d8e966af0a31e8f9cc275c0a52c7ff4c31075407"
+  },
+  "id": "20261124T205203866210Z-prompt-231c5b7647",
+  "kind": "prompt",
+  "previous": [
+    "20261124T092522260429Z-note-604281a46d"
+  ],
+  "recorded_at_utc": "2026-11-24T20:52:03.866210Z",
+  "schema": "a4-ledger/1",
+  "seal": "d0d0a26a1a539ae05205179649776572fcb2251369b73904a716356559093324",
+  "summary": "Owner approves pushing a4/m3-lock-app and opening its pull request against main; the merge needs its own approval"
+}

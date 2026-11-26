@@ -1,0 +1,19 @@
+# Clean: a read-only application service with a tmpfs and no volume, a database on a named volume.
+name: clean
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    volumes:
+      - db-data:/var/lib/postgresql/data
+  app:
+    build:
+      context: ./app
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+
+volumes:
+  db-data:
+    labels:
+      app: clean

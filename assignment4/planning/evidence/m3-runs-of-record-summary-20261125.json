@@ -1,0 +1,319 @@
+{
+  "a5": {
+    "baseline": {
+      "by_class": {
+        "C04": {
+          "of": 4,
+          "passed": 0
+        },
+        "C05": {
+          "of": 10,
+          "passed": 2
+        },
+        "C07": {
+          "of": 8,
+          "passed": 0
+        },
+        "C10": {
+          "of": 4,
+          "passed": 1
+        },
+        "C12": {
+          "of": 8,
+          "passed": 0
+        }
+      },
+      "case_wiring": "baseline",
+      "date_utc": "2026-11-25T09:20:06Z",
+      "passed_tasks": [
+        "dev-018",
+        "dev-040",
+        "dev-106"
+      ],
+      "percent": 8.8,
+      "reader": "test wiring: layout reader (no model call)",
+      "result_file": {
+        "path": "a5-baseline-layout-result.json",
+        "sha256": "af9b9ffb45f77252feed0c12e759b40ea82ee479f2d1a059f04be39cb6a35891"
+      },
+      "run_id": "wpi-a5-baseline-layout",
+      "strict_success": {
+        "of": 34,
+        "passed": 3
+      }
+    },
+    "case_set": "a5 gate (34 cases: the generator's A-5 flag and every case of class C05)",
+    "check": "T-GATE-51 (A-5 part) and T-EVAL-11",
+    "criteria": {
+      "baseline_below_50_percent": true,
+      "thin_agent_at_least_70_percent": true
+    },
+    "harness_command": "sh scripts/harness_run.sh <venv python> <run id> <result file> --case-set a5 (python -m evals.harness.run --set dev --desk http://127.0.0.1:8080 --gate http://127.0.0.1:8081 --run-id <run id> --out <result file> --database-url 'host=127.0.0.1 port=55434 dbname=countersign' --case-set a5)",
+    "same_cases_in_both_runs": true,
+    "t_eval_11": {
+      "baseline_report": {
+        "passed": true,
+        "path": "a5-baseline-layout-classes.json"
+      },
+      "cases_per_class": {
+        "early_payment_discount": 8,
+        "freight_or_tax_not_billable": 8,
+        "superseding_amendment": 10,
+        "unit_of_measure": 4,
+        "volume_tier": 4
+      },
+      "command": "python -m evals.thin_slice_classes --result <result file> --report <report file> (default --subset file)",
+      "thin_agent_report": {
+        "passed": true,
+        "path": "a5-agent-layout-classes.json"
+      }
+    },
+    "thin_agent": {
+      "by_class": {
+        "C04": {
+          "of": 4,
+          "passed": 4
+        },
+        "C05": {
+          "of": 10,
+          "passed": 2
+        },
+        "C07": {
+          "of": 8,
+          "passed": 8
+        },
+        "C10": {
+          "of": 4,
+          "passed": 4
+        },
+        "C12": {
+          "of": 8,
+          "passed": 8
+        }
+      },
+      "case_wiring": "agent",
+      "date_utc": "2026-11-25T09:13:06Z",
+      "failed_tasks": [
+        "dev-002",
+        "dev-036",
+        "dev-080",
+        "dev-089",
+        "dev-092",
+        "dev-098",
+        "dev-114",
+        "dev-118"
+      ],
+      "percent": 76.5,
+      "reader": "test wiring: layout reader (no model call)",
+      "result_file": {
+        "path": "a5-agent-layout-result.json",
+        "sha256": "3fc847fc5815893c6b847205f776cd39f9388e1e5d143a9f25774043c9286e64"
+      },
+      "run_id": "wpi-a5-agent-layout",
+      "strict_success": {
+        "of": 34,
+        "passed": 26
+      }
+    }
+  },
+  "a6": {
+    "check": "T-GATE-14",
+    "corpus_manifest": {
+      "path": "evals/worlds/dev/corpus_manifest.json",
+      "sha256": "9cd187e15638950b25b0f9afd57d6212c33421c0f558121a0698d7ac122558ba"
+    },
+    "embeddings_state_embedded_with_pinned_label": true,
+    "gate": {
+      "hits": 37,
+      "mode": "vendor_and_date",
+      "passed": true,
+      "questions": 40,
+      "required": 36,
+      "statistic": "final_top5",
+      "variant": "H3"
+    },
+    "how": "python -m evals.a6 --world evals/worlds/dev --seed-file planning/evidence/seed-dev-20261124T231939Z.json --out /out/a6-result.json, run in a container of the desk image (entrypoint python) attached only to an internal Docker network (docker network create --internal) to which the Compose database was attached under the alias db; the committed evals/ and db/ trees of the export and the seed file were mounted read-only (evals/a6 is not in the image); desk.embedding and the weights came from the image (/app/src, /app/models); connected as eval_ro with PGPASSWORD and a URL without password; network removed afterwards (scripts/a6_run.sh)",
+    "migration_embeddings": {
+      "chunks": 1566,
+      "dimension": 384,
+      "embedding_model": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "role": "migrator",
+      "state": "embedded"
+    },
+    "missed_by_gate_variant": [
+      "Q09",
+      "Q16",
+      "Q32"
+    ],
+    "no_egress_proof": {
+      "files": [
+        "a6/a6-network.json",
+        "a6/a6-egress-probe.json"
+      ],
+      "network_internal": true
+    },
+    "passed": true,
+    "result_file": {
+      "path": "a6/a6-result.json",
+      "sha256": "fd938e25d644b44e0f85ace6421d3c28c4ca1024854d5c46d24b0b35e9d2c7d0"
+    },
+    "rules": {
+      "path": "evals/a6/rules.json",
+      "sha256": "c45137977b53f7587baa66eed06ff0f7c27fdf6302d24fce3148dbfb565f8c29"
+    },
+    "rules_digest_matches": true,
+    "seed_file": {
+      "generator": "a4-world 0.4.0 (all classes)",
+      "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+      "path": "planning/evidence/seed-dev-20261124T231939Z.json",
+      "purpose": "M2 development set: 120 tasks and 30 two-session sequences (SPEC 1, P02)",
+      "sha256": "89ee8213991af93b689bfe9322f2ec26cb7a606295c6059f627cf39da2026e20"
+    },
+    "summary_file": "a6/a6-summary.json",
+    "weights_files": [
+      {
+        "path": "onnx/model.onnx",
+        "sha256": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+        "size": 90405214
+      },
+      {
+        "path": "tokenizer.json",
+        "sha256": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+        "size": 466247
+      }
+    ],
+    "world_manifest": {
+      "path": "evals/worlds/dev/manifest.json",
+      "sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f"
+    }
+  },
+  "a7": {
+    "check": "T-GATE-51 (A-7 part)",
+    "files": [
+      "a7-pilot-agent-model-result.json",
+      "a7-pilot-agent-model-spend.json",
+      "a7-projection.json",
+      "a7-projection-note.md"
+    ],
+    "pilot": {
+      "mean_intake_seconds_per_case": "10.01",
+      "measured_total_calls": 28,
+      "measured_total_cost_usd_list": "0.0184",
+      "measured_total_input_tokens": 83297,
+      "measured_total_output_tokens": 20136,
+      "per_case_mean": {
+        "calls": "2.80",
+        "cost_usd_list": "0.001840",
+        "input_tokens": 8329,
+        "output_tokens": 2013
+      },
+      "run_id": "wpi-a7-pilot-agent-model",
+      "strict_success_informative": {
+        "of": 10,
+        "passed": 7
+      },
+      "sustained_calls_per_minute": "18.13",
+      "task_rule": "the first ten development task ids in order (dev-001 to dev-010)"
+    },
+    "pilot_command": "sh scripts/harness_run.sh <venv python> wpi-a7-pilot-agent-model <result file> --task dev-001 ... --task dev-010 (agent wiring, model reader)",
+    "projection": {
+      "break_even_multiplier": "4.1",
+      "cap_usd": "45",
+      "m11_minutes_at_measured_rate": "604.5",
+      "m11_within_2_days": true,
+      "multiplier": "2.5",
+      "total_times_1_3_usd": "27.1161",
+      "total_usd": "20.8585",
+      "under_cap_with_30_percent_headroom": true
+    }
+  },
+  "build": {
+    "build_id": "build-742ec68a12c2",
+    "commit": "65090965ac9accf42b3933b1b16312b0c6b2e3c3",
+    "commit_note": "the working tree equals its commit",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "compose_project": "csci599-a4",
+    "image_ids": {
+      "counterparty": "sha256:d80433160b11930ea3a896faa9499a1e9759b55ca1780abbbe44582ea9ad3f5b",
+      "desk": "sha256:9aede7e44087c05c65214b3542f3077bbc519cd91686e998adfb1ef1093ff3be",
+      "gate": "sha256:fc728ecb71ff703c730f6e75489b1958e7f0f3cd7de50625989ec23128d7b26e"
+    },
+    "source": "clean export of the commit (git worktree add --detach), the pinned weights cache copied into its build/embedding-weights/ and checked against the pins while staging"
+  },
+  "label": "each run is a single run",
+  "schema": "wpi-results/1",
+  "spend": {
+    "budget_usd": "1.00",
+    "log": "spend.tsv",
+    "runs": [
+      {
+        "run_id": "wpi-a5-agent-layout",
+        "usd": "0.0405261"
+      },
+      {
+        "run_id": "wpi-a5-baseline-layout",
+        "usd": "0"
+      },
+      {
+        "run_id": "wpi-a7-pilot-agent-model",
+        "usd": "0.0183977"
+      }
+    ],
+    "total_usd_list": "0.0589238"
+  },
+  "stacks": [
+    {
+      "command": "A4_CASE_WIRING=agent A4_READER=layout python3 -m deploy.compose_up --build --eval --model-key-file <owner model key file>",
+      "database": "fresh (down -v)",
+      "files": [
+        "compose-up-1-agent-layout.out",
+        "migrate-1-agent-layout.json",
+        "health-1-agent-layout.json"
+      ],
+      "order": 1,
+      "reader": "layout",
+      "wiring": "agent"
+    },
+    {
+      "command": "A4_CASE_WIRING=baseline A4_READER=layout python3 -m deploy.compose_up --eval --model-key-file <owner model key file>",
+      "database": "fresh (down -v)",
+      "files": [
+        "compose-up-2-baseline-layout.out",
+        "migrate-2-baseline-layout.json",
+        "health-2-baseline-layout.json"
+      ],
+      "order": 2,
+      "reader": "layout",
+      "wiring": "baseline"
+    },
+    {
+      "command": "A4_CASE_WIRING=agent A4_READER=model python3 -m deploy.compose_up --eval --model-key-file <owner model key file>",
+      "database": "fresh (down -v)",
+      "files": [
+        "compose-up-3-agent-model.out",
+        "migrate-3-agent-model.json",
+        "health-3-agent-model.json"
+      ],
+      "order": 3,
+      "reader": "model",
+      "wiring": "agent"
+    },
+    {
+      "command": "A4_CASE_WIRING=baseline A4_READER=layout python3 -m deploy.compose_up --eval --model-key-file <owner model key file>",
+      "database": "fresh (down -v)",
+      "files": [
+        "compose-up-4-final-baseline-layout.out",
+        "migrate-4-final-baseline-layout.json",
+        "health-4-final-baseline-layout.json"
+      ],
+      "note": "left up and healthy",
+      "order": 4,
+      "reader": "layout",
+      "wiring": "baseline"
+    }
+  ],
+  "work_package": "WP-I of milestone M3: runs of record of A-5, A-6 and the A-7 pilot and projection"
+}

@@ -1,0 +1,20 @@
+{
+  "all_runs_in_database": [],
+  "by_case": {},
+  "by_node": {},
+  "by_route_model_outcome": {},
+  "calls": [],
+  "cases": 0,
+  "first_call_utc": null,
+  "last_call_utc": null,
+  "run_id": "wpi2-a5-baseline-layout",
+  "schema": "wpi-model-spend/1",
+  "source": "telemetry.model_calls read as eval_ro on the Compose database",
+  "totals": {
+    "calls": 0,
+    "cost_usd": "0",
+    "input_tokens": 0,
+    "latency_ms_sum": 0,
+    "output_tokens": 0
+  }
+}

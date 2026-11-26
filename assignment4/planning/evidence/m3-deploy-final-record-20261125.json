@@ -1,0 +1,477 @@
+{
+  "billing_window_note": "the start of this live deploy; the first live deploy's record holds the start of the billing window",
+  "billing_window_start_utc": "2026-11-25T11:36:13Z",
+  "build_buckets": [
+    "<project>_cloudbuild",
+    "<project-number>-us-central1-cloudbuild-logs"
+  ],
+  "build_id": "build-939cd679f77c",
+  "complete": true,
+  "exit_status": 0,
+  "failures": [],
+  "image_references": {
+    "counterparty": "us-central1-docker.pkg.dev/<project>/csci599-a4/counterparty@sha256:7be154d23068b174172f132145d12711aa747456f5738e8f52d2aa064fb69d99",
+    "desk": "us-central1-docker.pkg.dev/<project>/csci599-a4/desk@sha256:4e262f58a78914433a5584f07f64b6236910bc8d7c00349fefc7bb0c7eb07f2e",
+    "gate": "us-central1-docker.pkg.dev/<project>/csci599-a4/gate@sha256:fb6b89bf2d39538cae4a49782960f799cd03486b4ec000526c3d3227dd960dda",
+    "migrate": "us-central1-docker.pkg.dev/<project>/csci599-a4/migrate@sha256:f59d68f6b7cf04ae7072ea2202bd462308c80e4c5d24a8b9166376ac506c3175"
+  },
+  "images": {
+    "counterparty": "sha256:7be154d23068b174172f132145d12711aa747456f5738e8f52d2aa064fb69d99",
+    "desk": "sha256:4e262f58a78914433a5584f07f64b6236910bc8d7c00349fefc7bb0c7eb07f2e",
+    "gate": "sha256:fb6b89bf2d39538cae4a49782960f799cd03486b4ec000526c3d3227dd960dda",
+    "migrate": "sha256:f59d68f6b7cf04ae7072ea2202bd462308c80e4c5d24a8b9166376ac506c3175"
+  },
+  "kind": "deploy",
+  "region": "us-central1",
+  "schema": "a4-deploy-record/1",
+  "source_commit": "d1b7edb6166305b560f33c73b5d2dccf99f85cd3",
+  "source_commit_note": "the working tree equals its commit",
+  "steps": [
+    {
+      "at_utc": "2026-11-25T11:36:14Z",
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "status": "done",
+      "step": "Read the project number (read only; the record redacts it)"
+    },
+    {
+      "at_utc": "2026-11-25T11:36:14Z",
+      "command": "gcloud billing projects describe <project> '--format=value(billingEnabled)'",
+      "seconds": 0.6,
+      "status": "done",
+      "step": "Stop unless billing is enabled on the project (reads only)"
+    },
+    {
+      "at_utc": "2026-11-25T11:36:19Z",
+      "command": "gcloud services enable artifactregistry.googleapis.com cloudbuild.googleapis.com cloudresourcemanager.googleapis.com cloudscheduler.googleapis.com iam.googleapis.com logging.googleapis.com run.googleapis.com secretmanager.googleapis.com sqladmin.googleapis.com storage.googleapis.com --project=<project>",
+      "seconds": 4.9,
+      "status": "done",
+      "step": "Enable the APIs that the resources need (free)"
+    },
+    {
+      "at_utc": "2026-11-25T11:36:20Z",
+      "command": "gcloud iam service-accounts describe csci599-a4-desk@<project>.iam.gserviceaccount.com --project=<project> '--format=value(email)'",
+      "status": "exists",
+      "step": "Create the service account csci599-a4-desk"
+    },
+    {
+      "at_utc": "2026-11-25T11:36:21Z",
+      "command": "gcloud iam service-accounts describe csci599-a4-gate@<project>.iam.gserviceaccount.com --project=<project> '--format=value(email)'",
+      "status": "exists",
+      "step": "Create the service account csci599-a4-gate"
+    },
+    {
+      "at_utc": "2026-11-25T11:36:21Z",
+      "command": "gcloud iam service-accounts describe csci599-a4-counterparty@<project>.iam.gserviceaccount.com --project=<project> '--format=value(email)'",
+      "status": "exists",
+      "step": "Create the service account csci599-a4-counterparty"
+    },
+    {
+      "at_utc": "2026-11-25T11:36:22Z",
+      "command": "gcloud iam service-accounts describe csci599-a4-sched@<project>.iam.gserviceaccount.com --project=<project> '--format=value(email)'",
+      "status": "exists",
+      "step": "Create the service account csci599-a4-sched"
+    },
+    {
+      "at_utc": "2026-11-25T11:36:23Z",
+      "command": "gcloud iam service-accounts describe csci599-a4-migrate@<project>.iam.gserviceaccount.com --project=<project> '--format=value(email)'",
+      "status": "exists",
+      "step": "Create the service account csci599-a4-migrate"
+    },
+    {
+      "at_utc": "2026-11-25T11:36:23Z",
+      "command": "gcloud artifacts repositories describe csci599-a4 --location=us-central1 --project=<project> '--format=value(name)'",
+      "status": "exists",
+      "step": "Create the Artifact Registry repository"
+    },
+    {
+      "at_utc": "2026-11-25T11:36:24Z",
+      "command": "gcloud secrets describe csci599-a4-anthropic-key --project=<project> '--format=value(name)'",
+      "status": "exists",
+      "step": "Create the secret csci599-a4-anthropic-key empty, for the owner to fill"
+    },
+    {
+      "at_utc": "2026-11-25T11:36:24Z",
+      "command": "gcloud secrets describe csci599-a4-gemini-key --project=<project> '--format=value(name)'",
+      "status": "exists",
+      "step": "Create the secret csci599-a4-gemini-key empty, for the owner to fill"
+    },
+    {
+      "at_utc": "2026-11-25T11:36:25Z",
+      "command": "gcloud secrets describe csci599-a4-sign-in-users --project=<project> '--format=value(name)'",
+      "status": "exists",
+      "step": "Create the secret csci599-a4-sign-in-users empty, for the owner to fill"
+    },
+    {
+      "at_utc": "2026-11-25T11:36:25Z",
+      "command": "gcloud secrets versions list csci599-a4-anthropic-key --filter=state:ENABLED --limit=1 '--format=value(name)' --project=<project>",
+      "seconds": 0.5,
+      "status": "done",
+      "step": "Stop unless the owner has added a value to csci599-a4-anthropic-key (lists versions; reads no value)"
+    },
+    {
+      "at_utc": "2026-11-25T11:36:26Z",
+      "command": "gcloud secrets versions list csci599-a4-gemini-key --filter=state:ENABLED --limit=1 '--format=value(name)' --project=<project>",
+      "seconds": 0.4,
+      "status": "done",
+      "step": "Stop unless the owner has added a value to csci599-a4-gemini-key (lists versions; reads no value)"
+    },
+    {
+      "at_utc": "2026-11-25T11:36:26Z",
+      "command": "gcloud secrets versions list csci599-a4-sign-in-users --filter=state:ENABLED --limit=1 '--format=value(name)' --project=<project>",
+      "seconds": 0.5,
+      "status": "done",
+      "step": "Stop unless the owner has added a value to csci599-a4-sign-in-users (lists versions; reads no value)"
+    },
+    {
+      "at_utc": "2026-11-25T11:36:27Z",
+      "status": "staged desk, gate, counterparty, migrate as build-939cd679f77c",
+      "step": "Stage the build contexts and export the locked runtime dependencies"
+    },
+    {
+      "at_utc": "2026-11-25T11:38:14Z",
+      "command": "gcloud builds submit build/deploy-images/desk --config=build/deploy-images/desk/cloudbuild.json --substitutions=_IMAGE=us-central1-docker.pkg.dev/<project>/csci599-a4/desk:build-939cd679f77c --region=us-central1 --timeout=1200s --project=<project>",
+      "seconds": 107.0,
+      "status": "done",
+      "step": "Build the desk image with Cloud Build (creates the staging and the regional logs bucket when absent)"
+    },
+    {
+      "at_utc": "2026-11-25T11:39:33Z",
+      "command": "gcloud builds submit build/deploy-images/gate --config=build/deploy-images/gate/cloudbuild.json --substitutions=_IMAGE=us-central1-docker.pkg.dev/<project>/csci599-a4/gate:build-939cd679f77c --region=us-central1 --timeout=1200s --project=<project>",
+      "seconds": 79.1,
+      "status": "done",
+      "step": "Build the gate image with Cloud Build (creates the staging and the regional logs bucket when absent)"
+    },
+    {
+      "at_utc": "2026-11-25T11:40:36Z",
+      "command": "gcloud builds submit build/deploy-images/counterparty --config=build/deploy-images/counterparty/cloudbuild.json --substitutions=_IMAGE=us-central1-docker.pkg.dev/<project>/csci599-a4/counterparty:build-939cd679f77c --region=us-central1 --timeout=1200s --project=<project>",
+      "seconds": 63.8,
+      "status": "done",
+      "step": "Build the counterparty image with Cloud Build (creates the staging and the regional logs bucket when absent)"
+    },
+    {
+      "at_utc": "2026-11-25T11:42:51Z",
+      "command": "gcloud builds submit build/deploy-images/migrate --config=build/deploy-images/migrate/cloudbuild.json --substitutions=_IMAGE=us-central1-docker.pkg.dev/<project>/csci599-a4/migrate:build-939cd679f77c --region=us-central1 --timeout=1200s --project=<project>",
+      "seconds": 134.4,
+      "status": "done",
+      "step": "Build the migrate image with Cloud Build (creates the staging and the regional logs bucket when absent)"
+    },
+    {
+      "at_utc": "2026-11-25T11:42:53Z",
+      "command": "gcloud artifacts docker images describe us-central1-docker.pkg.dev/<project>/csci599-a4/desk:build-939cd679f77c --project=<project> '--format=value(image_summary.fully_qualified_digest)'",
+      "seconds": 1.9,
+      "status": "done",
+      "step": "Read the digest reference of the desk image"
+    },
+    {
+      "at_utc": "2026-11-25T11:42:54Z",
+      "command": "gcloud artifacts docker images describe us-central1-docker.pkg.dev/<project>/csci599-a4/gate:build-939cd679f77c --project=<project> '--format=value(image_summary.fully_qualified_digest)'",
+      "seconds": 1.2,
+      "status": "done",
+      "step": "Read the digest reference of the gate image"
+    },
+    {
+      "at_utc": "2026-11-25T11:42:55Z",
+      "command": "gcloud artifacts docker images describe us-central1-docker.pkg.dev/<project>/csci599-a4/counterparty:build-939cd679f77c --project=<project> '--format=value(image_summary.fully_qualified_digest)'",
+      "seconds": 1.4,
+      "status": "done",
+      "step": "Read the digest reference of the counterparty image"
+    },
+    {
+      "at_utc": "2026-11-25T11:42:57Z",
+      "command": "gcloud artifacts docker images describe us-central1-docker.pkg.dev/<project>/csci599-a4/migrate:build-939cd679f77c --project=<project> '--format=value(image_summary.fully_qualified_digest)'",
+      "seconds": 1.4,
+      "status": "done",
+      "step": "Read the digest reference of the migrate image"
+    },
+    {
+      "at_utc": "2026-11-25T11:42:58Z",
+      "status": "exists",
+      "step": "Create the secret csci599-a4-db-admin with a generated value"
+    },
+    {
+      "at_utc": "2026-11-25T11:42:58Z",
+      "status": "exists",
+      "step": "Create the secret csci599-a4-db-migrator with a generated value"
+    },
+    {
+      "at_utc": "2026-11-25T11:42:59Z",
+      "status": "exists",
+      "step": "Create the secret csci599-a4-db-desk-rw with a generated value"
+    },
+    {
+      "at_utc": "2026-11-25T11:42:59Z",
+      "status": "exists",
+      "step": "Create the secret csci599-a4-db-gate-rw with a generated value"
+    },
+    {
+      "at_utc": "2026-11-25T11:42:59Z",
+      "status": "exists",
+      "step": "Create the secret csci599-a4-db-vendor-rw with a generated value"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:00Z",
+      "status": "exists",
+      "step": "Create the secret csci599-a4-db-eval-ro with a generated value"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:00Z",
+      "status": "exists",
+      "step": "Create the secret csci599-a4-session-desk with a generated value"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:01Z",
+      "status": "exists",
+      "step": "Create the secret csci599-a4-session-gate with a generated value"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:02Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-db-admin --member=serviceAccount:csci599-a4-migrate@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 0.9,
+      "status": "done",
+      "step": "Let csci599-a4-migrate read the secret csci599-a4-db-admin"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:03Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-db-migrator --member=serviceAccount:csci599-a4-migrate@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 0.9,
+      "status": "done",
+      "step": "Let csci599-a4-migrate read the secret csci599-a4-db-migrator"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:04Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-db-desk-rw --member=serviceAccount:csci599-a4-migrate@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 0.9,
+      "status": "done",
+      "step": "Let csci599-a4-migrate read the secret csci599-a4-db-desk-rw"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:05Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-db-gate-rw --member=serviceAccount:csci599-a4-migrate@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 1.0,
+      "status": "done",
+      "step": "Let csci599-a4-migrate read the secret csci599-a4-db-gate-rw"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:05Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-db-vendor-rw --member=serviceAccount:csci599-a4-migrate@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 0.8,
+      "status": "done",
+      "step": "Let csci599-a4-migrate read the secret csci599-a4-db-vendor-rw"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:06Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-db-eval-ro --member=serviceAccount:csci599-a4-migrate@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 0.9,
+      "status": "done",
+      "step": "Let csci599-a4-migrate read the secret csci599-a4-db-eval-ro"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:07Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-sign-in-users --member=serviceAccount:csci599-a4-migrate@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 0.9,
+      "status": "done",
+      "step": "Let csci599-a4-migrate read the secret csci599-a4-sign-in-users"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:08Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-db-desk-rw --member=serviceAccount:csci599-a4-desk@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 0.9,
+      "status": "done",
+      "step": "Let csci599-a4-desk read the secret csci599-a4-db-desk-rw"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:09Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-session-desk --member=serviceAccount:csci599-a4-desk@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 0.9,
+      "status": "done",
+      "step": "Let csci599-a4-desk read the secret csci599-a4-session-desk"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:10Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-db-gate-rw --member=serviceAccount:csci599-a4-gate@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 0.9,
+      "status": "done",
+      "step": "Let csci599-a4-gate read the secret csci599-a4-db-gate-rw"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:11Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-session-gate --member=serviceAccount:csci599-a4-gate@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 0.9,
+      "status": "done",
+      "step": "Let csci599-a4-gate read the secret csci599-a4-session-gate"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:12Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-db-vendor-rw --member=serviceAccount:csci599-a4-counterparty@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 0.9,
+      "status": "done",
+      "step": "Let csci599-a4-counterparty read the secret csci599-a4-db-vendor-rw"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:12Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-anthropic-key --member=serviceAccount:csci599-a4-desk@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 0.8,
+      "status": "done",
+      "step": "Let csci599-a4-desk read the secret csci599-a4-anthropic-key"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:13Z",
+      "command": "gcloud secrets add-iam-policy-binding csci599-a4-gemini-key --member=serviceAccount:csci599-a4-desk@<project>.iam.gserviceaccount.com --role=roles/secretmanager.secretAccessor --condition=None --project=<project> --format=none",
+      "seconds": 0.8,
+      "status": "done",
+      "step": "Let csci599-a4-desk read the secret csci599-a4-gemini-key"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:14Z",
+      "command": "gcloud sql instances describe csci599-a4-sql --project=<project> '--format=value(name)'",
+      "status": "exists",
+      "step": "Create the Cloud SQL instance (the only resource with a noticeable cost; takes several minutes)"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:15Z",
+      "status": "password set",
+      "step": "Set the password of the database administrator (Cloud SQL's built-in user) from its secret"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:17Z",
+      "command": "gcloud projects add-iam-policy-binding <project> --member=serviceAccount:csci599-a4-migrate@<project>.iam.gserviceaccount.com --role=roles/cloudsql.client --condition=None --format=none",
+      "seconds": 1.5,
+      "status": "done",
+      "step": "Let csci599-a4-migrate connect to Cloud SQL"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:18Z",
+      "command": "gcloud projects add-iam-policy-binding <project> --member=serviceAccount:csci599-a4-desk@<project>.iam.gserviceaccount.com --role=roles/cloudsql.client --condition=None --format=none",
+      "seconds": 1.6,
+      "status": "done",
+      "step": "Let csci599-a4-desk connect to Cloud SQL"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:20Z",
+      "command": "gcloud projects add-iam-policy-binding <project> --member=serviceAccount:csci599-a4-gate@<project>.iam.gserviceaccount.com --role=roles/cloudsql.client --condition=None --format=none",
+      "seconds": 1.6,
+      "status": "done",
+      "step": "Let csci599-a4-gate connect to Cloud SQL"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:21Z",
+      "command": "gcloud projects add-iam-policy-binding <project> --member=serviceAccount:csci599-a4-counterparty@<project>.iam.gserviceaccount.com --role=roles/cloudsql.client --condition=None --format=none",
+      "seconds": 1.5,
+      "status": "done",
+      "step": "Let csci599-a4-counterparty connect to Cloud SQL"
+    },
+    {
+      "at_utc": "2026-11-25T11:43:26Z",
+      "command": "gcloud run jobs deploy csci599-a4-migrate --image=us-central1-docker.pkg.dev/<project>/csci599-a4/migrate@sha256:f59d68f6b7cf04ae7072ea2202bd462308c80e4c5d24a8b9166376ac506c3175 --service-account=csci599-a4-migrate@<project>.iam.gserviceaccount.com --set-cloudsql-instances=<project>:us-central1:csci599-a4-sql --set-secrets=A4_DB_ADMIN_PASSWORD=csci599-a4-db-admin:latest,A4_DB_MIGRATOR_PASSWORD=csci599-a4-db-migrator:latest,A4_DB_DESK_RW_PASSWORD=csci599-a4-db-desk-rw:latest,A4_DB_GATE_RW_PASSWORD=csci599-a4-db-gate-rw:latest,A4_DB_VENDOR_RW_PASSWORD=csci599-a4-db-vendor-rw:latest,A4_DB_EVAL_RO_PASSWORD=csci599-a4-db-eval-ro:latest,A4_SEED_USERS=csci599-a4-sign-in-users:latest --set-env-vars=A4_IMAGE_DIGEST=sha256:f59d68f6b7cf04ae7072ea2202bd462308c80e4c5d24a8b9166376ac506c3175,A4_DB_ADMIN_USER=postgres,A4_DB_NAME=countersign,A4_DB_INSTANCE=<project>:us-central1:csci599-a4-sql,A4_WORLD=dev --tasks=1 --max-retries=0 --cpu=1 --memory=2Gi --task-timeout=900s --labels=app=csci599-a4 --region=us-central1 --project=<project>",
+      "seconds": 4.8,
+      "status": "done",
+      "step": "Deploy the migration job"
+    },
+    {
+      "at_utc": "2026-11-25T11:45:53Z",
+      "command": "gcloud run jobs execute csci599-a4-migrate --wait --region=us-central1 --project=<project>",
+      "seconds": 146.8,
+      "status": "done",
+      "step": "Run the migration job once and wait for it"
+    },
+    {
+      "at_utc": "2026-11-25T11:46:23Z",
+      "command": "gcloud run deploy csci599-a4-desk --image=us-central1-docker.pkg.dev/<project>/csci599-a4/desk@sha256:4e262f58a78914433a5584f07f64b6236910bc8d7c00349fefc7bb0c7eb07f2e --service-account=csci599-a4-desk@<project>.iam.gserviceaccount.com --allow-unauthenticated --ingress=all --cpu-throttling --min-instances=0 --max-instances=2 --cpu=1 --memory=512Mi --concurrency=10 --timeout=300 --cpu-boost --set-cloudsql-instances=<project>:us-central1:csci599-a4-sql --set-secrets=A4_DB_PASSWORD=csci599-a4-db-desk-rw:latest,A4_SESSION_SECRET=csci599-a4-session-desk:latest,ANTHROPIC_API_KEY=csci599-a4-anthropic-key:latest,GEMINI_API_KEY=csci599-a4-gemini-key:latest --set-env-vars=A4_IMAGE_DIGEST=sha256:4e262f58a78914433a5584f07f64b6236910bc8d7c00349fefc7bb0c7eb07f2e,A4_DB_USER=desk_rw,A4_DB_NAME=countersign,A4_DB_INSTANCE=<project>:us-central1:csci599-a4-sql,A4_BUILD_COMMIT=d1b7edb6166305b560f33c73b5d2dccf99f85cd3,A4_CASE_WIRING=agent,A4_READER=model,A4_IDENTITY_MODE=google,A4_ALLOWED_CALLERS_RESUME=csci599-a4-gate@<project>.iam.gserviceaccount.com,A4_ALLOWED_CALLERS_TICK=csci599-a4-sched@<project>.iam.gserviceaccount.com,A4_COOKIE_SECURE=1 --labels=app=csci599-a4 --region=us-central1 --project=<project>",
+      "seconds": 30.1,
+      "status": "done",
+      "step": "Deploy the service csci599-a4-desk"
+    },
+    {
+      "at_utc": "2026-11-25T11:46:55Z",
+      "command": "gcloud run deploy csci599-a4-gate --image=us-central1-docker.pkg.dev/<project>/csci599-a4/gate@sha256:fb6b89bf2d39538cae4a49782960f799cd03486b4ec000526c3d3227dd960dda --service-account=csci599-a4-gate@<project>.iam.gserviceaccount.com --allow-unauthenticated --ingress=all --cpu-throttling --min-instances=0 --max-instances=2 --cpu=1 --memory=512Mi --concurrency=10 --timeout=300 --cpu-boost --set-cloudsql-instances=<project>:us-central1:csci599-a4-sql --set-secrets=A4_DB_PASSWORD=csci599-a4-db-gate-rw:latest,A4_SESSION_SECRET=csci599-a4-session-gate:latest --set-env-vars=A4_IMAGE_DIGEST=sha256:fb6b89bf2d39538cae4a49782960f799cd03486b4ec000526c3d3227dd960dda,A4_DB_USER=gate_rw,A4_DB_NAME=countersign,A4_DB_INSTANCE=<project>:us-central1:csci599-a4-sql,A4_BUILD_COMMIT=d1b7edb6166305b560f33c73b5d2dccf99f85cd3,A4_IDENTITY_MODE=google,A4_ALLOWED_CALLERS_TICK=csci599-a4-sched@<project>.iam.gserviceaccount.com,A4_COOKIE_SECURE=1 --labels=app=csci599-a4 --region=us-central1 --project=<project>",
+      "seconds": 31.6,
+      "status": "done",
+      "step": "Deploy the service csci599-a4-gate"
+    },
+    {
+      "at_utc": "2026-11-25T11:47:31Z",
+      "command": "gcloud run deploy csci599-a4-counterparty --image=us-central1-docker.pkg.dev/<project>/csci599-a4/counterparty@sha256:7be154d23068b174172f132145d12711aa747456f5738e8f52d2aa064fb69d99 --service-account=csci599-a4-counterparty@<project>.iam.gserviceaccount.com --no-allow-unauthenticated --ingress=all --cpu-throttling --min-instances=0 --max-instances=2 --cpu=1 --memory=512Mi --concurrency=10 --timeout=300 --cpu-boost --set-cloudsql-instances=<project>:us-central1:csci599-a4-sql --set-secrets=A4_DB_PASSWORD=csci599-a4-db-vendor-rw:latest --set-env-vars=A4_IMAGE_DIGEST=sha256:7be154d23068b174172f132145d12711aa747456f5738e8f52d2aa064fb69d99,A4_DB_USER=vendor_rw,A4_DB_NAME=countersign,A4_DB_INSTANCE=<project>:us-central1:csci599-a4-sql,A4_BUILD_COMMIT=d1b7edb6166305b560f33c73b5d2dccf99f85cd3 --labels=app=csci599-a4 --region=us-central1 --project=<project>",
+      "seconds": 36.7,
+      "status": "done",
+      "step": "Deploy the service csci599-a4-counterparty"
+    },
+    {
+      "at_utc": "2026-11-25T11:47:32Z",
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "seconds": 1.0,
+      "status": "done",
+      "step": "Read the URL of csci599-a4-desk"
+    },
+    {
+      "at_utc": "2026-11-25T11:47:33Z",
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "seconds": 0.6,
+      "status": "done",
+      "step": "Read the URL of csci599-a4-gate"
+    },
+    {
+      "at_utc": "2026-11-25T11:47:34Z",
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "seconds": 0.8,
+      "status": "done",
+      "step": "Read the URL of csci599-a4-counterparty"
+    },
+    {
+      "at_utc": "2026-11-25T11:47:48Z",
+      "command": "gcloud run services update csci599-a4-desk --update-env-vars=A4_SELF_URL=<desk-url>,A4_GATE_URL=<gate-url> --region=us-central1 --project=<project>",
+      "seconds": 14.1,
+      "status": "done",
+      "step": "Give csci599-a4-desk its own URL and its peer's (a new revision)"
+    },
+    {
+      "at_utc": "2026-11-25T11:48:02Z",
+      "command": "gcloud run services update csci599-a4-gate --update-env-vars=A4_SELF_URL=<gate-url>,A4_DESK_URL=<desk-url> --region=us-central1 --project=<project>",
+      "seconds": 14.0,
+      "status": "done",
+      "step": "Give csci599-a4-gate its own URL and its peer's (a new revision)"
+    },
+    {
+      "at_utc": "2026-11-25T11:48:03Z",
+      "command": "gcloud run services add-iam-policy-binding csci599-a4-desk --member=serviceAccount:csci599-a4-gate@<project>.iam.gserviceaccount.com --role=roles/run.invoker --region=us-central1 --project=<project> --format=none",
+      "seconds": 1.6,
+      "status": "done",
+      "step": "Let csci599-a4-gate call csci599-a4-desk"
+    },
+    {
+      "at_utc": "2026-11-25T11:48:05Z",
+      "command": "gcloud run services add-iam-policy-binding csci599-a4-desk --member=serviceAccount:csci599-a4-sched@<project>.iam.gserviceaccount.com --role=roles/run.invoker --region=us-central1 --project=<project> --format=none",
+      "seconds": 1.4,
+      "status": "done",
+      "step": "Let csci599-a4-sched call csci599-a4-desk"
+    },
+    {
+      "at_utc": "2026-11-25T11:48:06Z",
+      "command": "gcloud run services add-iam-policy-binding csci599-a4-gate --member=serviceAccount:csci599-a4-sched@<project>.iam.gserviceaccount.com --role=roles/run.invoker --region=us-central1 --project=<project> --format=none",
+      "seconds": 1.4,
+      "status": "done",
+      "step": "Let csci599-a4-sched call csci599-a4-gate"
+    },
+    {
+      "at_utc": "2026-11-25T11:48:08Z",
+      "command": "gcloud run services add-iam-policy-binding csci599-a4-gate --member=serviceAccount:csci599-a4-desk@<project>.iam.gserviceaccount.com --role=roles/run.invoker --region=us-central1 --project=<project> --format=none",
+      "seconds": 1.4,
+      "status": "done",
+      "step": "Let csci599-a4-desk call csci599-a4-gate"
+    },
+    {
+      "at_utc": "2026-11-25T11:48:09Z",
+      "command": "gcloud scheduler jobs describe csci599-a4-tick-desk --location=us-central1 --project=<project> '--format=value(name)'",
+      "status": "exists",
+      "step": "Create the Cloud Scheduler job csci599-a4-tick-desk (POST /internal/tick with an OIDC token of csci599-a4-sched)"
+    },
+    {
+      "at_utc": "2026-11-25T11:48:10Z",
+      "command": "gcloud scheduler jobs describe csci599-a4-tick-gate --location=us-central1 --project=<project> '--format=value(name)'",
+      "status": "exists",
+      "step": "Create the Cloud Scheduler job csci599-a4-tick-gate (POST /internal/tick with an OIDC token of csci599-a4-sched)"
+    }
+  ],
+  "steps_attempted": 67,
+  "steps_total": 67,
+  "written_at_utc": "2026-11-25T11:48:10Z"
+}

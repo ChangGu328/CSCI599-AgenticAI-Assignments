@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "97937b1774e33daa99510ebfe63bad1095272250"
+  },
+  "id": "20261124T092224189246Z-run-75190d492b",
+  "kind": "run",
+  "previous": [
+    "20261124T092222335798Z-run-9fdf01a0d5"
+  ],
+  "recorded_at_utc": "2026-11-24T09:22:24.189246Z",
+  "run": {
+    "duration_seconds": 1.626,
+    "exit_code": 0,
+    "label": "m3-mypy"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "d1799c89439dd6435ec46a308c4d2ba1e0fff4e6a2e38f04db5c69e752721b50",
+  "summary": "Run 'm3-mypy' exited with status 0"
+}

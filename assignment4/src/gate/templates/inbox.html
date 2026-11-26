@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Approval inbox{% endblock %}
+{% block content %}
+<h1>Approval inbox</h1>
+{% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
+<p><a href="/payment-run" id="payment-run-link">Payment run ({{ payment_run_count }} pending)</a></p>
+<table id="pending-requests">
+  <tr><th>Request</th><th>Vendor</th><th>Invoice</th><th>Proposed</th><th>Amount (cents)</th><th>Exceptions</th></tr>
+  {% for item in requests %}
+  <tr data-request="{{ item.request_id }}">
+    <td><a href="/requests/{{ item.request_id }}">{{ item.request_id }}</a></td>
+    <td>{{ item.vendor_code }}</td><td>{{ item.vendor_invoice_number }}</td>
+    <td>{{ item.proposed_decision }}</td><td>{{ item.amount_cents }}</td><td>{{ item.exceptions | join(", ") }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

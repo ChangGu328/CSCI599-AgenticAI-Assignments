@@ -1,0 +1,25 @@
+# Override of the local Docker Compose stack for the M3 integration checks with the model double
+# (deploy/m3_checks.py; checks T-LLM-03, T-EVAL-06, T-ADV-20, T-GATE-13 and T-GATE-95), used on top of
+# compose.yaml and compose.eval.yaml:
+#
+#   docker compose -f deploy/compose/compose.yaml -f deploy/compose/compose.eval.yaml \
+#     -f deploy/compose/compose.double.yaml up -d
+#
+# It points the Claude SDK in desk at the model double (deploy/model_double.py), a TEST DOUBLE that
+# deploy/m3_checks.py runs in a container of this project's tick image under the network alias
+# model-double. ANTHROPIC_BASE_URL is the SDK's own setting; desk's model factory, its meters and its
+# trace run unchanged. desk's model key file then holds a placeholder written by the runner, not a key.
+# As a guard, the two provider hosts resolve to desk's own loopback address, as in compose.drill.yaml:
+# a call that missed the double would be refused inside the container, so no request can leave for a
+# provider, paid or not.
+#
+# The file keeps to the YAML subset that deploy/compose_subset.py parses, names no file and adds no
+# volume and no environment file.
+
+services:
+  desk:
+    environment:
+      ANTHROPIC_BASE_URL: "http://model-double:8080"
+    extra_hosts:
+      - "api.anthropic.com:127.0.0.1"
+      - "generativelanguage.googleapis.com:127.0.0.1"

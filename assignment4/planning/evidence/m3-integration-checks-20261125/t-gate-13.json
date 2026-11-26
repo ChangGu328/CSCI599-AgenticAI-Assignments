@@ -1,0 +1,77 @@
+{
+  "after_plan_items": [
+    "plan version 1: load_purchase_order, load_receipts, fetch_terms, compute_payable"
+  ],
+  "artifacts": [
+    "t-gate-13-during.html",
+    "t-gate-13-during.png",
+    "t-gate-13-after.html",
+    "t-gate-13-after.png"
+  ],
+  "case_id": "78c30788-13f9-491d-b196-59578971e14e",
+  "case_wiring": "agent",
+  "check": "T-GATE-13",
+  "criteria": [
+    {
+      "http_status": 200,
+      "name": "the case page answered 200 in the headless browser",
+      "pass": true
+    },
+    {
+      "all_panel_headings": [
+        "Plan",
+        "Expectation",
+        "Verification",
+        "Revision"
+      ],
+      "headings": [
+        "Plan",
+        "Expectation",
+        "Verification",
+        "Revision"
+      ],
+      "name": "the panel renders the four headings exactly Plan, Expectation, Verification, Revision",
+      "pass": true
+    },
+    {
+      "during": {
+        "case_status": "open",
+        "case_verified_yet": false,
+        "clause_reader_answered": false,
+        "intake_answered": false
+      },
+      "name": "at least one trace event of the case appears under Plan while the case runs",
+      "pass": true,
+      "plan_items": [
+        "plan version 1: load_purchase_order, load_receipts, fetch_terms, compute_payable"
+      ]
+    }
+  ],
+  "finished_utc": "2026-11-25T11:11:24Z",
+  "intake": {
+    "case_id": "78c30788-13f9-491d-b196-59578971e14e",
+    "http_status": 201,
+    "park_reason": "evidence_gap",
+    "status": "parked"
+  },
+  "label": "integration run on the local Docker Compose stack with the TEST DOUBLE model provider (deploy/model_double.py); not live model evidence",
+  "pass": true,
+  "pass_condition": "The panel renders the four headings exactly Plan, Expectation, Verification, Revision, and at least one trace event of the skeleton case appears under Plan while the case runs",
+  "reader": "layout",
+  "run_id": "testdouble-tgate13-dda43f445e0b",
+  "schema": "a4-m3-integration-result/1",
+  "sentinel_sha256": "a4e65f9410c385568e907a84657df1da9c71d1aa09902600e0d1e242c9c3d246",
+  "stack": {
+    "browser": "Google Chrome 158.0.8127.36 (--headless=new, DevTools protocol; deploy/headless.py)",
+    "build_id": "build-7f169be721ba",
+    "commit": "e52c7778ad71eceb6bea0cfe1c00fb5b650d5386",
+    "commit_note": "the working tree equals its commit",
+    "image_ids": {
+      "counterparty": "sha256:17d2bf02df3574dcc78c048b9b40932270967bd7bf33d01a21fccd1c5dc90dce",
+      "desk": "sha256:89444863b7886a800be318f5883e75480cba46ce093da8f560675b76816bb572",
+      "gate": "sha256:3d754a1ada6884d3114b96534388b4aac4727c3c52a4739603d1ae682e988d07"
+    }
+  },
+  "started_utc": "2026-11-25T11:10:52Z",
+  "task_id": "dev-021"
+}

@@ -1,0 +1,5 @@
+"""Planted: no argument list creates a Cloud SQL instance."""
+
+
+def create_repository(project: str) -> tuple[str, ...]:
+    return ("gcloud", "artifacts", "repositories", "create", "example", f"--project={project}")

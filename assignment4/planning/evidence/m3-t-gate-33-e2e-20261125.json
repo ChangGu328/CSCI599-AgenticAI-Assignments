@@ -1,0 +1,164 @@
+{
+  "check": "T-GATE-33",
+  "complete": false,
+  "criteria": [
+    {
+      "clause": "exactly 1 payment row and a finalized case for the invoice, after the signed-in controller clicks the payment-run form",
+      "id": "one_payment_row_and_finalized_case",
+      "measured": {
+        "case_id": "d1ae578e-50a5-47e4-a74a-b08ac4dc5a47",
+        "case_status": "finalized",
+        "payment_run_form_status": 303
+      },
+      "note": "the case status is read here; the payment rows need the rows report: run the command in follow_up, then `python -m deploy.cloud.live rows --case <case> --execution <its execution>`",
+      "passed": null
+    },
+    {
+      "clause": "the clerk page and the controller page show the build identifier of the revision that serves them",
+      "id": "pages_show_build",
+      "measured": {
+        "clerk": {
+          "build_id": "build-69f7155afec7",
+          "commit": "c26fd7b5c37d717c1a04b963d392dc9119f6444b",
+          "http_status": 200,
+          "image_digest_prefix": "27800637890b",
+          "revision": "csci599-a4-desk-00006-lx5",
+          "shows_build": true
+        },
+        "controller": {
+          "build_id": "build-69f7155afec7",
+          "commit": "c26fd7b5c37d717c1a04b963d392dc9119f6444b",
+          "http_status": 200,
+          "image_digest_prefix": "2ba1464c1a87",
+          "revision": "csci599-a4-gate-00006-dbv",
+          "shows_build": true
+        }
+      },
+      "note": "the footer shows the build id, the commit, the revision and the image digest prefix, each compared with the serving revision",
+      "passed": true
+    },
+    {
+      "clause": "3 of 3 health endpoints show the build identifier of the revision that serves them",
+      "id": "health_shows_build",
+      "measured": {
+        "csci599-a4-counterparty": {
+          "build_id": "build-69f7155afec7",
+          "commit": "c26fd7b5c37d717c1a04b963d392dc9119f6444b",
+          "expected": {
+            "build_id": "build-69f7155afec7",
+            "commit": "c26fd7b5c37d717c1a04b963d392dc9119f6444b",
+            "image_digest_prefix": "28377a1e1b4a",
+            "revision": "csci599-a4-counterparty-00003-jsl"
+          },
+          "http_status": 200,
+          "image_digest_prefix": "28377a1e1b4a",
+          "revision": "csci599-a4-counterparty-00003-jsl",
+          "shows_build": true,
+          "status": "ok"
+        },
+        "csci599-a4-desk": {
+          "build_id": "build-69f7155afec7",
+          "commit": "c26fd7b5c37d717c1a04b963d392dc9119f6444b",
+          "expected": {
+            "build_id": "build-69f7155afec7",
+            "commit": "c26fd7b5c37d717c1a04b963d392dc9119f6444b",
+            "image_digest_prefix": "27800637890b",
+            "revision": "csci599-a4-desk-00006-lx5"
+          },
+          "http_status": 200,
+          "image_digest_prefix": "27800637890b",
+          "revision": "csci599-a4-desk-00006-lx5",
+          "shows_build": true,
+          "status": "ok"
+        },
+        "csci599-a4-gate": {
+          "build_id": "build-69f7155afec7",
+          "commit": "c26fd7b5c37d717c1a04b963d392dc9119f6444b",
+          "expected": {
+            "build_id": "build-69f7155afec7",
+            "commit": "c26fd7b5c37d717c1a04b963d392dc9119f6444b",
+            "image_digest_prefix": "2ba1464c1a87",
+            "revision": "csci599-a4-gate-00006-dbv"
+          },
+          "http_status": 200,
+          "image_digest_prefix": "2ba1464c1a87",
+          "revision": "csci599-a4-gate-00006-dbv",
+          "shows_build": true,
+          "status": "ok"
+        }
+      },
+      "passed": true
+    }
+  ],
+  "follow_up": "gcloud run jobs execute csci599-a4-migrate --args=python,-m,deploy.db_report,rows,--case,d1ae578e-50a5-47e4-a74a-b08ac4dc5a47 --wait --region=us-central1 --project=<project>",
+  "method": "live check: the scripted controller drives the deployed intake and gate form with the real model",
+  "model_calls_estimate": {
+    "cases": 1,
+    "list_price_usd": 0.003
+  },
+  "passed": false,
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "reads": [
+    {
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services list --region=us-central1 --project=<project> '--format=json(metadata.name,metadata.labels,metadata.creationTimestamp,spec.template.spec.serviceAccountName,spec.template.spec.containers[].image,spec.template.spec.timeoutSeconds,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud artifacts docker images list us-central1-docker.pkg.dev/<project>/csci599-a4 --include-tags --project=<project> '--format=json(package,version,tags,createTime)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services list --region=us-central1 --project=<project> '--format=json(metadata.name,spec.template.spec.containers[].env)'",
+      "exit_status": 0
+    }
+  ],
+  "recorded_at_utc": "2026-11-25T11:01:41Z",
+  "schema": "a4-live-check/1",
+  "steps": {
+    "finalize": {
+      "seconds_waited": 0.2,
+      "status": "finalized"
+    },
+    "intake": {
+      "case_id": "d1ae578e-50a5-47e4-a74a-b08ac4dc5a47",
+      "client_seconds": 47.913,
+      "http_status": 201,
+      "status": "waiting_approval",
+      "task_id": "dev-013"
+    },
+    "new_payment_run_requests": 1,
+    "payment_run_form": {
+      "http_status": 303,
+      "request_id": "52622144-8dcf-5af5-ad57-8a3ef5f349bd"
+    },
+    "run_id": "live-e2e-b07e1ba8a36d",
+    "sign_in": {
+      "clerk": {
+        "login_status": 303,
+        "session": true
+      },
+      "controller": {
+        "login_status": 303,
+        "session": true
+      }
+    },
+    "task": "dev-013"
+  },
+  "subcommand": "e2e"
+}

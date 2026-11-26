@@ -1,0 +1,11 @@
+#!/bin/sh
+# Check T-EVAL-01 on the local Docker Compose stack: the harness and the scripted controller drive the
+# real intake and gate form over HTTP, and the rules-only baseline runs on the 120 development tasks.
+# Usage, from the assignment directory: sh t_eval_01_compose.sh <result json>
+set -e
+SECRETS=deploy/compose/local-secrets
+A4_HARNESS_CLERK=clerk.fixture A4_HARNESS_CLERK_PASSWORD=fixture-clerk-local-only \
+A4_HARNESS_CONTROLLER=controller.fixture A4_HARNESS_CONTROLLER_PASSWORD=fixture-controller-local-only \
+A4_EDGE_SECRET_TICK="$(cat $SECRETS/edge_secret_tick)" PGPASSWORD="$(cat $SECRETS/db_eval_ro_password)" \
+uv run --no-sync python -m evals.harness.run --set dev --desk http://127.0.0.1:8080 --gate http://127.0.0.1:8081 \
+  --run-id m3-t-eval-01-baseline-compose --out "$1" --database-url "host=127.0.0.1 port=55434 dbname=countersign"

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status - desk</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #fafafa; }
+header, footer { padding: 0.6rem 1rem; background: #20313f; color: #fff; }
+header a, footer a { color: #fff; }
+main { padding: 1rem; max-width: 72rem; margin: 0 auto; }
+footer { font-size: 0.8rem; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #ccc; padding: 0.3rem 0.6rem; text-align: left; }
+.degraded { color: #a40000; font-weight: 600; }
+.ok { color: #1b6e20; }
+.notice { background: #fff4ce; padding: 0.6rem; border: 1px solid #e6c200; }
+</style>
+</head>
+<body>
+<header>
+  <strong>Countersign</strong> desk
+  | <a href="/login">Sign in</a>
+  | <a href="/status">Status</a>
+</header>
+<main>
+
+<h1>Service status: desk</h1>
+<table id="build-table">
+  <tbody><tr><th>Build identifier</th><td data-field="build_id">build-7f169be721ba</td></tr>
+  <tr><th>Commit</th><td data-field="commit">unknown</td></tr>
+  <tr><th>Revision</th><td data-field="revision">compose-desk</td></tr>
+  <tr><th>Process start time</th><td data-field="process_started_at">2026-11-25T12:06:47.329326Z</td></tr>
+  <tr><th>Image digest prefix</th><td data-field="image_digest_prefix">0ef0d453ee7a</td></tr>
+  <tr><th>Overall</th><td class="ok">ok</td></tr>
+</tbody></table>
+<h2>Dependencies</h2>
+<table id="dependency-table">
+  <tbody><tr><th>Dependency</th><th>State</th><th>Reason</th></tr>
+  
+  <tr><td>database</td><td class="ok">ok</td><td></td></tr>
+  
+  <tr><td>model_provider</td><td class="ok">ok</td><td></td></tr>
+  
+  <tr><td>gate</td><td class="ok">ok</td><td></td></tr>
+  
+  <tr><td>trace</td><td class="ok">ok</td><td></td></tr>
+  
+  <tr><td>secret:session</td><td class="ok">ok</td><td></td></tr>
+  
+  <tr><td>secret:edge</td><td class="ok">ok</td><td></td></tr>
+  
+  <tr><td>secret:database</td><td class="ok">ok</td><td></td></tr>
+  
+</tbody></table>
+
+
+
+<h2>Boundary probe</h2>
+<p>Runs, as the role that runs the model, an insert into erp.payments and an insert into the trusted memory
+table, in one transaction that is always rolled back, and shows the database's answer.</p>
+
+<p class="notice">Sign in to run the probe.</p>
+
+
+
+
+</main>
+<footer>
+  Build <span id="build-id">build-7f169be721ba</span>, commit <span id="commit">unknown</span>,
+  revision <span id="revision">compose-desk</span>,
+  process started <span id="process-started-at">2026-11-25T12:06:47.329326Z</span>,
+  image <span id="image-digest-prefix">0ef0d453ee7a</span>
+</footer>
+
+</body></html>

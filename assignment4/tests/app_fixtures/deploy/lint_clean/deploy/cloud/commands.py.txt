@@ -1,0 +1,14 @@
+"""A Cloud SQL for PostgreSQL definition."""
+
+
+def create_sql_instance(project: str) -> tuple[str, ...]:
+    return (
+        "gcloud",
+        "beta",
+        "sql",
+        "instances",
+        "create",
+        "example-sql",
+        "--database-version=POSTGRES_17",
+        f"--project={project}",
+    )

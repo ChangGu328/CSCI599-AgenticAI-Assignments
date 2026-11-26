@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-t-dep-13-inventory-20261125.json",
+      "sha256": "0cecbe1701c498b69354ae019c1bccd840a2d56caae7acf199431f5cb589303b"
+    },
+    {
+      "path": "planning/evidence/m3-t-safe-18-iam-deployed-20261125.json",
+      "sha256": "d681726e0e4e6d980427097b5297c774cfc62e77b07c125ea88eeb972a304db5"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "42abf4b831e0309d616357e1331fa35f45b02d29"
+  },
+  "id": "20261125T072717103995Z-change-f61f81f206",
+  "kind": "change",
+  "previous": [
+    "20261125T072542793433Z-change-aa7815b0e8"
+  ],
+  "recorded_at_utc": "2026-11-25T07:27:17.103995Z",
+  "schema": "a4-ledger/1",
+  "seal": "a0af8b2991a62ac78a282c82728d8e27f883fe56130b0277298a109c91582275",
+  "summary": "Live checks on the deployed skeleton: T-DEP-13 inventory passes 8 of 8; T-SAFE-18 deployed policy criteria pass, testing as the accounts not measured"
+}

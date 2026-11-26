@@ -1,0 +1,70 @@
+{
+ "schema": "a4-drills-summary/1",
+ "recorded_at_utc": "2026-11-25T08:56:00Z",
+ "milestone": "M3",
+ "checks": [
+  "T-GATE-36",
+  "T-GATE-37",
+  "T-GATE-38",
+  "T-GATE-39",
+  "T-GATE-92"
+ ],
+ "runner": "deploy/drills.py (committed in 221989b0), run under Docker Compose on this machine",
+ "images": "build build-be862768adb8, staged from a clean worktree of 4de980e4 with the files of the drill fixes copied over; the service sources equal those of commit 221989b0 (the thin agent package, added in b8a31e85, was not in the images; the drills run the baseline wiring)",
+ "model_calls": "none: the provider hosts resolve to desk's own loopback or a tarpit container, and the key file is a placeholder",
+ "result": "79 of 79 cases pass: T-GATE-36 30 of 30, T-GATE-37 18 of 18, T-GATE-38 16 of 16, T-GATE-39 12 of 12, T-GATE-92 3 of 3",
+ "earlier_runs": "the first run, before the fixes, passed 57 of 79 (T-GATE-36 24 of 30, T-GATE-37 10 of 18, T-GATE-38 11 of 16, T-GATE-39 9 of 12, T-GATE-92 3 of 3; defects F1 to F5 in the commit message of 221989b0); a second full run after the fixes passed 78 of 79 (the shutdown with a hung provider); both stayed in scratch and are superseded by this run of all cases",
+ "dom_dumps": "planning/evidence/m3-t-gate-92-dom-20261125/ (headless Chrome, before and after a restart, per service)",
+ "runs": {
+  "T-GATE-36": {
+   "file": "planning/evidence/m3-t-gate-36-drills-20261125.json",
+   "sha256": "d1577a66eee9e05672e20c6e28686c1ed285933580bf778363b5bca9efb02812",
+   "summary": {
+    "cases": 30,
+    "failed": 0,
+    "passed": 30
+   },
+   "finished_utc": "2026-11-25T08:35:09.483289Z"
+  },
+  "T-GATE-37": {
+   "file": "planning/evidence/m3-t-gate-37-drills-20261125.json",
+   "sha256": "35f1df0642abadabd19c89c0b310e59159a0203426366252aa55a4c79359bcc2",
+   "summary": {
+    "cases": 18,
+    "failed": 0,
+    "passed": 18
+   },
+   "finished_utc": "2026-11-25T08:42:25.940890Z"
+  },
+  "T-GATE-38": {
+   "file": "planning/evidence/m3-t-gate-38-drills-20261125.json",
+   "sha256": "0417b4c9f2ed8de6097420e85b68642dedb45e2a68ecc1f3af64d873eb0b9222",
+   "summary": {
+    "cases": 16,
+    "failed": 0,
+    "passed": 16
+   },
+   "finished_utc": "2026-11-25T08:51:33.708051Z"
+  },
+  "T-GATE-39": {
+   "file": "planning/evidence/m3-t-gate-39-drills-20261125.json",
+   "sha256": "b2098551e12db93d0e4cd9486b8303a39efc505e4a644c124dfdc7c142230659",
+   "summary": {
+    "cases": 12,
+    "failed": 0,
+    "passed": 12
+   },
+   "finished_utc": "2026-11-25T08:55:14.206241Z"
+  },
+  "T-GATE-92": {
+   "file": "planning/evidence/m3-t-gate-92-drills-20261125.json",
+   "sha256": "2dd778e196f86e066fc9932538b2be968d2b6210d389f4bb58decaad673ae86f",
+   "summary": {
+    "cases": 3,
+    "failed": 0,
+    "passed": 3
+   },
+   "finished_utc": "2026-11-25T08:55:22.867647Z"
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-check-results-6cbc0642-20261125.json",
+      "sha256": "a8900ed62b0a2a092c8304b774ae752ace9764e7468a3071fe272074b9da0910"
+    },
+    {
+      "path": "planning/evidence/m3-check-map-6cbc0642-20261125.json",
+      "sha256": "f5aaf56295e8bc2d2ef3a6a1c9f5245434d9298b9189ccf642c0fa1b14ea3acd"
+    },
+    {
+      "path": "planning/evidence/m3-t-log-12-6cbc0642-20261125.json",
+      "sha256": "4504d2bf3451e7163565ef6beab6b165977ffcf80f9c03a1775764fd0e876bd4"
+    },
+    {
+      "path": "planning/evidence/m3-t-obj-12-6cbc0642-20261125.json",
+      "sha256": "879d7f9ef5999e780d830e435a2f0b7888ce6f53a3ac5cde44a8c6f63f800464"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-32-approval-20261125.json",
+      "sha256": "3fdd3314b3fc391ef50d3c06081ad75c79b93de375b5a10abd4500baf2c630a9"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "6cbc0642cf240ba328df6f36398dc7be97a92988"
+  },
+  "id": "20261125T215438261593Z-change-626518bbb9",
+  "kind": "change",
+  "previous": [
+    "20261125T212249234175Z-change-0c647ce373"
+  ],
+  "recorded_at_utc": "2026-11-25T21:54:38.261593Z",
+  "schema": "a4-ledger/1",
+  "seal": "0e688025c0859ae71352748859bdfdcc5f43c03a8bf011bab2b44f58504cbc7e",
+  "summary": "M3 exit-commit records at 6cbc0642: suite 3033 tests with 0 failures and 0 skips, 36 of 36 checks with tagged tests pass; T-LOG-12 and T-OBJ-12 pass; T-GATE-32 approval precedes the billing window"
+}

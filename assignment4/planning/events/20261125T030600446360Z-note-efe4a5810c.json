@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-pr75-pr76-merges-20261125.json",
+      "sha256": "7d56335ef90bb1195334e5ffc4bbe3b0b9da9b002bd8e831cb6463c9c7e5c1dd"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "d48330f226c241166e5a2b867fd77c8ae1a81222"
+  },
+  "id": "20261125T030600446360Z-note-efe4a5810c",
+  "kind": "note",
+  "previous": [
+    "20261125T030521998674Z-decision-badf8e1a59"
+  ],
+  "recorded_at_utc": "2026-11-25T03:06:00.446360Z",
+  "schema": "a4-ledger/1",
+  "seal": "ef4bc691f7ef668ff66351ed6af3ecc5169f989e49e9908d5d4a1c6a622ba624",
+  "summary": "Merge outcomes of pull requests 76 (CI split, 441b40e) and 75 (M2, f44686f), and the main run after pull request 74 (success)"
+}

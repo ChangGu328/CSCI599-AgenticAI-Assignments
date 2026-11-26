@@ -1,0 +1,37 @@
+"""Near misses that give no finding: a labelled cache, constants, writes under the tmpfs, reads."""
+
+import io
+import tempfile
+from pathlib import Path
+
+LIMITS = {"pages": 20, "bytes": 10_000_000}
+_TEMPLATES: dict[str, str] = {}  # a4-cache: rendered templates, rebuilt after every start
+SCRATCH = Path("/tmp") / "uploads"
+
+
+def template(name: str) -> str:
+    if name not in _TEMPLATES:
+        _TEMPLATES[name] = name.upper()
+    return _TEMPLATES[name]
+
+
+def keep_upload(data: bytes) -> None:
+    (SCRATCH / "upload.pdf").write_bytes(data)
+    with open("/tmp/upload.log", "a", encoding="utf-8") as handle:
+        handle.write("kept\n")
+    with tempfile.TemporaryDirectory() as directory:
+        (Path(directory) / "copy.pdf").write_bytes(data)
+    _, path = tempfile.mkstemp()
+    with open(path, "wb") as handle:
+        handle.write(data)
+
+
+def read_settings(path: Path, reader: object) -> str:
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    reader.open(io.BytesIO(text.encode("utf-8")))
+    return path.read_text(encoding="utf-8")
+
+
+def spool(target: Path, data: bytes) -> None:
+    target.write_bytes(data)  # a4-tmpfs: the caller passes a path under /tmp/uploads

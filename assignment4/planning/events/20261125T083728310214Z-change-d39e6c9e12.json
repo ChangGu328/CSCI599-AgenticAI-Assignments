@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-template-corpus-20261125.json",
+      "sha256": "75b911b44c84e7e485383859fa141345ace106517553d351031b263f197b0693"
+    },
+    {
+      "path": "planning/evidence/m3-t-obj-12-scan-20261125.json",
+      "sha256": "4856e83cfa2f43a13143ad46d40be867f283ceb903cd88a71aee5aba9d48cd04"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "9db87c6995b50e4bf97cc94be01b8a28c204f354"
+  },
+  "id": "20261125T083728310214Z-change-d39e6c9e12",
+  "kind": "change",
+  "previous": [
+    "20261125T083127664107Z-prompt-557c8bfe19"
+  ],
+  "recorded_at_utc": "2026-11-25T08:37:28.310214Z",
+  "schema": "a4-ledger/1",
+  "seal": "74832de02b984880d775f4ab8dceff341b1102e128a82fc912953c9b79c97381",
+  "summary": "T-OBJ-12 template corpus pinned (95 templates: 30 downloaded from six approved repositories, 2 derived, 63 installed); scan at 9db87c69 passes 5 of 5"
+}

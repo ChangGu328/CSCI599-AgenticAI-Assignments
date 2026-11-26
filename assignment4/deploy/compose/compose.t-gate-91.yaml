@@ -1,0 +1,18 @@
+# Override of the local Docker Compose stack for checks T-GATE-91 and T-GATE-96 only (deploy/m3_final_checks.py),
+# used on top of compose.yaml and compose.eval.yaml:
+#
+#   docker compose -f deploy/compose/compose.yaml -f deploy/compose/compose.eval.yaml \
+#     -f deploy/compose/compose.t-gate-91.yaml up -d
+#
+# It runs the database with statement logging, so that the database's own log shows which role ran each
+# statement of desk's boundary probe and how its transaction ended. Every statement of every role is logged
+# while it is on, the migration's included, so the runner keeps only the lines of the probe's windows,
+# scrubbed of the local secret values, and the stack runs without this override for every other check.
+# The command keeps compose.yaml's hba_file setting, which a command override would otherwise drop.
+#
+# The file keeps to the YAML subset that deploy/compose_subset.py parses and adds no volume, no environment
+# file and no variable.
+
+services:
+  db:
+    command: ["postgres", "-c", "hba_file=/etc/countersign/pg_hba.conf", "-c", "log_statement=all", "-c", "log_line_prefix=%m [%p] user=%u db=%d "]

@@ -1,0 +1,1089 @@
+{
+  "check": "T-DEP-03",
+  "complete": false,
+  "criteria": [
+    {
+      "clause": "20 of 20 run segments finish under the configured desk request timeout, whose value is recorded",
+      "id": "segments_under_timeout",
+      "measured": {
+        "desk_timeout_seconds": 300,
+        "finished": 20,
+        "max_seconds": 39.11,
+        "of": 20,
+        "segments": [
+          {
+            "case_id": "7f1a5ef2-ca55-4516-a1bc-0e84e8690794",
+            "client_seconds": 39.11,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-001"
+          },
+          {
+            "case_id": "44b46102-1f9e-4139-9f12-12d80e4bfcbc",
+            "client_seconds": 12.967,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-002"
+          },
+          {
+            "case_id": "54561848-3ce6-4940-ac2e-ce42a46b45da",
+            "client_seconds": 10.477,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-003"
+          },
+          {
+            "case_id": "952b0e88-499e-4c80-93b4-1d68b4623bf2",
+            "client_seconds": 13.904,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-004"
+          },
+          {
+            "case_id": "ac3d35ab-a139-4a61-afbd-c5832961be04",
+            "client_seconds": 11.802,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-005"
+          },
+          {
+            "case_id": "adbc9c2b-270e-4dc7-9164-ff7996d92c61",
+            "client_seconds": 14.543,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-006"
+          },
+          {
+            "case_id": "e5a0db1a-d71b-4737-8d69-c7d6618c2118",
+            "client_seconds": 11.19,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-007"
+          },
+          {
+            "case_id": "ac6e9e27-5076-40a8-b71c-4f7ee684df0f",
+            "client_seconds": 11.067,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-008"
+          },
+          {
+            "case_id": "59d14db7-221f-43a5-b523-e49c7ee705cb",
+            "client_seconds": 17.163,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-009"
+          },
+          {
+            "case_id": "b4acb8b2-e1b2-40b8-a274-9f9b1f8d1ffe",
+            "client_seconds": 11.082,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-010"
+          },
+          {
+            "case_id": "84c84cc4-553f-4655-b730-676cd5a07de3",
+            "client_seconds": 14.333,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-011"
+          },
+          {
+            "case_id": "8a0d9c29-24a2-4878-8f1f-6aaf5908a326",
+            "client_seconds": 12.106,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-012"
+          },
+          {
+            "case_id": "e42648c9-0c3e-4488-8e8e-a68ccc89bc65",
+            "client_seconds": 12.978,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-014"
+          },
+          {
+            "case_id": "3ebeabb2-77d8-4052-a56f-4e896c5226ac",
+            "client_seconds": 13.872,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-015"
+          },
+          {
+            "case_id": "ed2ce8df-a99b-466b-be25-7a5e26e218c2",
+            "client_seconds": 10.512,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-016"
+          },
+          {
+            "case_id": "7b819730-f55b-4f8b-9d7b-9e8d817b0001",
+            "client_seconds": 11.843,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-017"
+          },
+          {
+            "case_id": "ed4ab11d-02ad-4b24-918f-5c705a49e0be",
+            "client_seconds": 13.588,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-018"
+          },
+          {
+            "case_id": "43186bfa-25c5-4f13-b0e1-ae3c312055f0",
+            "client_seconds": 11.261,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-019"
+          },
+          {
+            "case_id": "9fae7fcf-855f-48b5-87c5-e0fbba8742ce",
+            "client_seconds": 11.909,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-020"
+          },
+          {
+            "case_id": "c445e7af-e2d2-4f01-807d-1486146d231b",
+            "client_seconds": 11.894,
+            "http_status": 201,
+            "status": "waiting_approval",
+            "task_id": "dev-021"
+          }
+        ],
+        "under_timeout": 20
+      },
+      "passed": true
+    },
+    {
+      "clause": "for each of 5 requests killed mid-segment, the first tick afterwards resumes the case and it reaches the same end state as an unkilled run",
+      "id": "killed_cases_resumed",
+      "measured": {
+        "attempts": [
+          {
+            "attempt": 1,
+            "case_id": "32c73160-3236-4f5c-a0b4-ead2eee6c8f0",
+            "first_tick_utc": "2026-11-25T20:55:00.000000Z",
+            "kill": {
+              "delete_started_utc": "2026-11-25T20:53:30.130045Z",
+              "deleted": true,
+              "deleted_utc": "2026-11-25T20:53:31.163502Z",
+              "revision": "csci599-a4-desk-00010-m7k"
+            },
+            "kill_after_seconds": 4.0,
+            "killed_at_utc": "2026-11-25T20:53:31.163509Z",
+            "kind": "finished before the kill (answered waiting_approval)",
+            "mode": "replace",
+            "new_revision": "csci599-a4-desk-00011-tg2",
+            "old_revision": "csci599-a4-desk-00010-m7k",
+            "outcome": {
+              "answered": true,
+              "case_id": "32c73160-3236-4f5c-a0b4-ead2eee6c8f0",
+              "client_seconds": 14.79,
+              "http_status": 201,
+              "status": "waiting_approval"
+            },
+            "status_right_after_kill": "open",
+            "tag": "a9kill-f1acda-1",
+            "task_id": "dev-022",
+            "upload_started_utc": "2026-11-25T20:53:26.126603Z"
+          },
+          {
+            "attempt": 2,
+            "case_id": "00c244bf-e626-4ae7-a45e-817a33b80fbb",
+            "first_tick_utc": "2026-11-25T20:55:00.000000Z",
+            "kill": {
+              "delete_started_utc": "2026-11-25T20:54:27.965202Z",
+              "deleted": true,
+              "deleted_utc": "2026-11-25T20:54:29.435379Z",
+              "revision": "csci599-a4-desk-00011-tg2"
+            },
+            "kill_after_seconds": 3.0,
+            "killed_at_utc": "2026-11-25T20:54:29.435386Z",
+            "kind": "finished before the kill (answered waiting_approval)",
+            "mode": "replace",
+            "new_revision": "csci599-a4-desk-00012-xzr",
+            "old_revision": "csci599-a4-desk-00011-tg2",
+            "outcome": {
+              "answered": true,
+              "case_id": "00c244bf-e626-4ae7-a45e-817a33b80fbb",
+              "client_seconds": 35.121,
+              "http_status": 201,
+              "status": "waiting_approval"
+            },
+            "status_right_after_kill": null,
+            "tag": "a9kill-f1acda-2",
+            "task_id": "dev-023",
+            "upload_started_utc": "2026-11-25T20:54:24.963638Z"
+          },
+          {
+            "attempt": 3,
+            "case_id": "c7eba9f8-8570-417a-9509-a6c450ca5865",
+            "first_tick_utc": "2026-11-25T21:00:00.000000Z",
+            "kill": {
+              "delete_started_utc": "2026-11-25T20:55:46.844552Z",
+              "deleted": true,
+              "deleted_utc": "2026-11-25T20:55:48.505689Z",
+              "revision": "csci599-a4-desk-00012-xzr"
+            },
+            "kill_after_seconds": 2.0,
+            "killed_at_utc": "2026-11-25T20:55:48.505697Z",
+            "kind": "finished before the kill (answered waiting_approval)",
+            "mode": "replace",
+            "new_revision": "csci599-a4-desk-00013-pxq",
+            "old_revision": "csci599-a4-desk-00012-xzr",
+            "outcome": {
+              "answered": true,
+              "case_id": "c7eba9f8-8570-417a-9509-a6c450ca5865",
+              "client_seconds": 30.221,
+              "http_status": 201,
+              "status": "waiting_approval"
+            },
+            "status_right_after_kill": null,
+            "tag": "a9kill-f1acda-3",
+            "task_id": "dev-024",
+            "upload_started_utc": "2026-11-25T20:55:44.840038Z"
+          },
+          {
+            "attempt": 4,
+            "case_id": "8eb66c7b-ad4e-465e-ac11-7cbaaba71b6d",
+            "first_tick_utc": "2026-11-25T21:00:00.000000Z",
+            "kill": {
+              "delete_started_utc": "2026-11-25T20:57:05.026948Z",
+              "deleted": true,
+              "deleted_utc": "2026-11-25T20:57:06.478266Z",
+              "revision": "csci599-a4-desk-00013-pxq"
+            },
+            "kill_after_seconds": 1.0,
+            "killed_at_utc": "2026-11-25T20:57:06.478278Z",
+            "kind": "finished before the kill (answered waiting_approval)",
+            "mode": "replace",
+            "new_revision": "csci599-a4-desk-00014-jwn",
+            "old_revision": "csci599-a4-desk-00013-pxq",
+            "outcome": {
+              "answered": true,
+              "case_id": "8eb66c7b-ad4e-465e-ac11-7cbaaba71b6d",
+              "client_seconds": 36.903,
+              "http_status": 201,
+              "status": "waiting_approval"
+            },
+            "status_right_after_kill": null,
+            "tag": "a9kill-f1acda-4",
+            "task_id": "dev-025",
+            "upload_started_utc": "2026-11-25T20:57:04.021675Z"
+          },
+          {
+            "attempt": 5,
+            "case_id": "8d8d48cf-9182-4caa-bc14-55c431b341dc",
+            "first_tick_utc": "2026-11-25T21:00:00.000000Z",
+            "kill": {
+              "delete_started_utc": "2026-11-25T20:58:25.425713Z",
+              "deleted": true,
+              "deleted_utc": "2026-11-25T20:58:26.909504Z",
+              "revision": "csci599-a4-desk-00014-jwn"
+            },
+            "kill_after_seconds": 1.0,
+            "killed_at_utc": "2026-11-25T20:58:26.909512Z",
+            "kind": "finished before the kill (answered waiting_approval)",
+            "mode": "replace",
+            "new_revision": "csci599-a4-desk-00015-lmx",
+            "old_revision": "csci599-a4-desk-00014-jwn",
+            "outcome": {
+              "answered": true,
+              "case_id": "8d8d48cf-9182-4caa-bc14-55c431b341dc",
+              "client_seconds": 33.399,
+              "http_status": 201,
+              "status": "waiting_approval"
+            },
+            "status_right_after_kill": null,
+            "tag": "a9kill-f1acda-5",
+            "task_id": "dev-026",
+            "upload_started_utc": "2026-11-25T20:58:24.423612Z"
+          },
+          {
+            "attempt": 6,
+            "case_id": "dd3dadc5-56c8-4213-aa8d-433095a6858e",
+            "first_tick_utc": "2026-11-25T21:00:00.000000Z",
+            "kill": {
+              "delete_started_utc": "2026-11-25T20:59:42.271396Z",
+              "deleted": true,
+              "deleted_utc": "2026-11-25T20:59:43.525057Z",
+              "revision": "csci599-a4-desk-00015-lmx"
+            },
+            "kill_after_seconds": 1.0,
+            "killed_at_utc": "2026-11-25T20:59:43.525064Z",
+            "kind": "finished before the kill (answered waiting_approval)",
+            "mode": "replace",
+            "new_revision": "csci599-a4-desk-00016-wfk",
+            "old_revision": "csci599-a4-desk-00015-lmx",
+            "outcome": {
+              "answered": true,
+              "case_id": "dd3dadc5-56c8-4213-aa8d-433095a6858e",
+              "client_seconds": 32.097,
+              "http_status": 201,
+              "status": "waiting_approval"
+            },
+            "status_right_after_kill": null,
+            "tag": "a9kill-f1acda-6",
+            "task_id": "dev-027",
+            "upload_started_utc": "2026-11-25T20:59:41.266473Z"
+          },
+          {
+            "attempt": 7,
+            "case_id": null,
+            "first_tick_utc": "2026-11-25T21:05:00.000000Z",
+            "kill": {
+              "delete_started_utc": "2026-11-25T21:01:05.897739Z",
+              "deleted": true,
+              "deleted_utc": "2026-11-25T21:01:07.358459Z",
+              "revision": "csci599-a4-desk-00016-wfk"
+            },
+            "kill_after_seconds": 1.0,
+            "killed_at_utc": "2026-11-25T21:01:07.358466Z",
+            "kind": "killed before a case opened",
+            "mode": "replace",
+            "new_revision": "csci599-a4-desk-00017-zch",
+            "old_revision": "csci599-a4-desk-00016-wfk",
+            "outcome": {
+              "answered": false,
+              "error": "no answer 45 seconds after the kill"
+            },
+            "status_right_after_kill": null,
+            "tag": "a9kill-f1acda-7",
+            "task_id": "dev-028",
+            "upload_started_utc": "2026-11-25T21:01:04.892486Z"
+          },
+          {
+            "attempt": 8,
+            "case_id": "7af54ef3-0884-44f3-bfd5-476a4c7824fc",
+            "first_tick_utc": "2026-11-25T21:05:00.000000Z",
+            "kill": {
+              "delete_started_utc": "2026-11-25T21:03:00.077753Z",
+              "deleted": true,
+              "deleted_utc": "2026-11-25T21:03:01.554510Z",
+              "revision": "csci599-a4-desk-00017-zch"
+            },
+            "kill_after_seconds": 2.0,
+            "killed_at_utc": "2026-11-25T21:03:01.554523Z",
+            "kind": "finished before the kill (answered waiting_approval)",
+            "mode": "replace",
+            "new_revision": "csci599-a4-desk-00018-rpv",
+            "old_revision": "csci599-a4-desk-00017-zch",
+            "outcome": {
+              "answered": true,
+              "case_id": "7af54ef3-0884-44f3-bfd5-476a4c7824fc",
+              "client_seconds": 39.014,
+              "http_status": 201,
+              "status": "waiting_approval"
+            },
+            "status_right_after_kill": null,
+            "tag": "a9kill-f1acda-8",
+            "task_id": "dev-029",
+            "upload_started_utc": "2026-11-25T21:02:58.077117Z"
+          },
+          {
+            "attempt": 9,
+            "case_id": "0ae2179a-a01c-4b3f-baec-50fb34ebe75c",
+            "first_tick_utc": "2026-11-25T21:05:00.000000Z",
+            "kill": {
+              "delete_started_utc": "2026-11-25T21:04:21.896040Z",
+              "deleted": true,
+              "deleted_utc": "2026-11-25T21:04:23.363128Z",
+              "revision": "csci599-a4-desk-00018-rpv"
+            },
+            "kill_after_seconds": 1.0,
+            "killed_at_utc": "2026-11-25T21:04:23.363135Z",
+            "kind": "finished before the kill (answered waiting_approval)",
+            "mode": "replace",
+            "new_revision": "csci599-a4-desk-00019-ssn",
+            "old_revision": "csci599-a4-desk-00018-rpv",
+            "outcome": {
+              "answered": true,
+              "case_id": "0ae2179a-a01c-4b3f-baec-50fb34ebe75c",
+              "client_seconds": 39.37,
+              "http_status": 201,
+              "status": "waiting_approval"
+            },
+            "status_right_after_kill": null,
+            "tag": "a9kill-f1acda-9",
+            "task_id": "dev-030",
+            "upload_started_utc": "2026-11-25T21:04:20.894066Z"
+          },
+          {
+            "attempt": 10,
+            "case_id": "fe63cc28-da47-4a6c-9168-eba8bdff5057",
+            "first_tick_utc": "2026-11-25T21:10:00.000000Z",
+            "kill": {
+              "delete_started_utc": "2026-11-25T21:05:44.266283Z",
+              "deleted": true,
+              "deleted_utc": "2026-11-25T21:05:45.692317Z",
+              "revision": "csci599-a4-desk-00019-ssn"
+            },
+            "kill_after_seconds": 1.0,
+            "killed_at_utc": "2026-11-25T21:05:45.692324Z",
+            "kind": "finished before the kill (answered waiting_approval)",
+            "mode": "replace",
+            "new_revision": "csci599-a4-desk-00020-rdv",
+            "old_revision": "csci599-a4-desk-00019-ssn",
+            "outcome": {
+              "answered": true,
+              "case_id": "fe63cc28-da47-4a6c-9168-eba8bdff5057",
+              "client_seconds": 36.104,
+              "http_status": 201,
+              "status": "waiting_approval"
+            },
+            "status_right_after_kill": null,
+            "tag": "a9kill-f1acda-10",
+            "task_id": "dev-031",
+            "upload_started_utc": "2026-11-25T21:05:43.260874Z"
+          }
+        ],
+        "finished_before_the_kill": 9,
+        "kill_mode": "replace",
+        "of": 5,
+        "orphaned": 0,
+        "reference": "planning/evidence/m3-t-eval-01-baseline-compose-20261125.json",
+        "resumed_by_a_tick_to_the_reference_state": 0,
+        "tick": {
+          "mode": "wait"
+        }
+      },
+      "note": "no kill left a case open until the first tick after it",
+      "passed": null
+    }
+  ],
+  "method": "live check: development cases on the deployed skeleton, some requests killed in the middle of a segment by deleting the revision that serves them",
+  "model_calls_estimate": {
+    "cases": 30,
+    "list_price_usd": 0.09
+  },
+  "note": "desk's tick resumes a case orphaned mid-segment from its last checkpoint (ADR 0057, item 6)",
+  "passed": false,
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "reads": [
+    {
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services list --region=us-central1 --project=<project> '--format=json(metadata.name,metadata.labels,metadata.creationTimestamp,spec.template.spec.serviceAccountName,spec.template.spec.containers[].image,spec.template.spec.timeoutSeconds,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud artifacts docker images list us-central1-docker.pkg.dev/<project>/csci599-a4 --include-tags --project=<project> '--format=json(package,version,tags,createTime)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services list --region=us-central1 --project=<project> '--format=json(metadata.name,spec.template.spec.containers[].env)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --no-traffic --update-env-vars=A4_A9_KILL=live-a9-577313f1acda-1 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-desk --to-revisions=csci599-a4-desk-00011-tg2=100 --set-tags=a9kill-f1acda-1=csci599-a4-desk-00010-m7k --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions delete csci599-a4-desk-00010-m7k --region=us-central1 --project=<project> --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --no-traffic --update-env-vars=A4_A9_KILL=live-a9-577313f1acda-2 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-desk --to-revisions=csci599-a4-desk-00012-xzr=100 --set-tags=a9kill-f1acda-2=csci599-a4-desk-00011-tg2 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions delete csci599-a4-desk-00011-tg2 --region=us-central1 --project=<project> --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --no-traffic --update-env-vars=A4_A9_KILL=live-a9-577313f1acda-3 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-desk --to-revisions=csci599-a4-desk-00013-pxq=100 --set-tags=a9kill-f1acda-3=csci599-a4-desk-00012-xzr --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions delete csci599-a4-desk-00012-xzr --region=us-central1 --project=<project> --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --no-traffic --update-env-vars=A4_A9_KILL=live-a9-577313f1acda-4 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-desk --to-revisions=csci599-a4-desk-00014-jwn=100 --set-tags=a9kill-f1acda-4=csci599-a4-desk-00013-pxq --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions delete csci599-a4-desk-00013-pxq --region=us-central1 --project=<project> --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --no-traffic --update-env-vars=A4_A9_KILL=live-a9-577313f1acda-5 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-desk --to-revisions=csci599-a4-desk-00015-lmx=100 --set-tags=a9kill-f1acda-5=csci599-a4-desk-00014-jwn --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions delete csci599-a4-desk-00014-jwn --region=us-central1 --project=<project> --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --no-traffic --update-env-vars=A4_A9_KILL=live-a9-577313f1acda-6 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-desk --to-revisions=csci599-a4-desk-00016-wfk=100 --set-tags=a9kill-f1acda-6=csci599-a4-desk-00015-lmx --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions delete csci599-a4-desk-00015-lmx --region=us-central1 --project=<project> --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --no-traffic --update-env-vars=A4_A9_KILL=live-a9-577313f1acda-7 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-desk --to-revisions=csci599-a4-desk-00017-zch=100 --set-tags=a9kill-f1acda-7=csci599-a4-desk-00016-wfk --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions delete csci599-a4-desk-00016-wfk --region=us-central1 --project=<project> --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --no-traffic --update-env-vars=A4_A9_KILL=live-a9-577313f1acda-8 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-desk --to-revisions=csci599-a4-desk-00018-rpv=100 --set-tags=a9kill-f1acda-8=csci599-a4-desk-00017-zch --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions delete csci599-a4-desk-00017-zch --region=us-central1 --project=<project> --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --no-traffic --update-env-vars=A4_A9_KILL=live-a9-577313f1acda-9 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-desk --to-revisions=csci599-a4-desk-00019-ssn=100 --set-tags=a9kill-f1acda-9=csci599-a4-desk-00018-rpv --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions delete csci599-a4-desk-00018-rpv --region=us-central1 --project=<project> --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --no-traffic --update-env-vars=A4_A9_KILL=live-a9-577313f1acda-10 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-desk --to-revisions=csci599-a4-desk-00020-rdv=100 --set-tags=a9kill-f1acda-10=csci599-a4-desk-00019-ssn --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run revisions delete csci599-a4-desk-00019-ssn --region=us-central1 --project=<project> --quiet",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update-traffic csci599-a4-desk --to-latest --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --remove-env-vars=A4_A9_KILL --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=json(status.traffic,status.latestCreatedRevisionName,status.latestReadyRevisionName)'",
+      "exit_status": 0
+    }
+  ],
+  "recorded_at_utc": "2026-11-25T21:07:42Z",
+  "restore": {
+    "latest_routing_restored": true,
+    "marker_removed": true,
+    "serving_after": "csci599-a4-desk-00021-854"
+  },
+  "restore_note": "a9 restored latest routing and removed A4_A9_KILL at its end (one more revision); the final deploy sets desk's environment in full again",
+  "revision_steps": [
+    {
+      "at_utc": "2026-11-25T20:53:03.948142Z",
+      "attempt": 1,
+      "exit_status": 0,
+      "step": "create a revision without traffic"
+    },
+    {
+      "at_utc": "2026-11-25T20:53:23.965165Z",
+      "attempt": 1,
+      "exit_status": 0,
+      "step": "move the traffic and tag the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T20:53:31.163439Z",
+      "attempt": 1,
+      "exit_status": 0,
+      "step": "delete the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T20:54:06.388499Z",
+      "attempt": 2,
+      "exit_status": 0,
+      "step": "create a revision without traffic"
+    },
+    {
+      "at_utc": "2026-11-25T20:54:23.084933Z",
+      "attempt": 2,
+      "exit_status": 0,
+      "step": "move the traffic and tag the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T20:54:29.435328Z",
+      "attempt": 2,
+      "exit_status": 0,
+      "step": "delete the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T20:55:27.367284Z",
+      "attempt": 3,
+      "exit_status": 0,
+      "step": "create a revision without traffic"
+    },
+    {
+      "at_utc": "2026-11-25T20:55:42.778510Z",
+      "attempt": 3,
+      "exit_status": 0,
+      "step": "move the traffic and tag the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T20:55:48.505640Z",
+      "attempt": 3,
+      "exit_status": 0,
+      "step": "delete the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T20:56:40.973683Z",
+      "attempt": 4,
+      "exit_status": 0,
+      "step": "create a revision without traffic"
+    },
+    {
+      "at_utc": "2026-11-25T20:57:02.048954Z",
+      "attempt": 4,
+      "exit_status": 0,
+      "step": "move the traffic and tag the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T20:57:06.478221Z",
+      "attempt": 4,
+      "exit_status": 0,
+      "step": "delete the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T20:58:07.479844Z",
+      "attempt": 5,
+      "exit_status": 0,
+      "step": "create a revision without traffic"
+    },
+    {
+      "at_utc": "2026-11-25T20:58:22.404690Z",
+      "attempt": 5,
+      "exit_status": 0,
+      "step": "move the traffic and tag the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T20:58:26.909456Z",
+      "attempt": 5,
+      "exit_status": 0,
+      "step": "delete the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T20:59:23.190838Z",
+      "attempt": 6,
+      "exit_status": 0,
+      "step": "create a revision without traffic"
+    },
+    {
+      "at_utc": "2026-11-25T20:59:39.408425Z",
+      "attempt": 6,
+      "exit_status": 0,
+      "step": "move the traffic and tag the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T20:59:43.525001Z",
+      "attempt": 6,
+      "exit_status": 0,
+      "step": "delete the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T21:00:38.659985Z",
+      "attempt": 7,
+      "exit_status": 0,
+      "step": "create a revision without traffic"
+    },
+    {
+      "at_utc": "2026-11-25T21:01:02.621087Z",
+      "attempt": 7,
+      "exit_status": 0,
+      "step": "move the traffic and tag the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T21:01:07.358415Z",
+      "attempt": 7,
+      "exit_status": 0,
+      "step": "delete the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T21:02:34.481550Z",
+      "attempt": 8,
+      "exit_status": 0,
+      "step": "create a revision without traffic"
+    },
+    {
+      "at_utc": "2026-11-25T21:02:56.140166Z",
+      "attempt": 8,
+      "exit_status": 0,
+      "step": "move the traffic and tag the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T21:03:01.554456Z",
+      "attempt": 8,
+      "exit_status": 0,
+      "step": "delete the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T21:04:02.658006Z",
+      "attempt": 9,
+      "exit_status": 0,
+      "step": "create a revision without traffic"
+    },
+    {
+      "at_utc": "2026-11-25T21:04:18.726084Z",
+      "attempt": 9,
+      "exit_status": 0,
+      "step": "move the traffic and tag the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T21:04:23.363084Z",
+      "attempt": 9,
+      "exit_status": 0,
+      "step": "delete the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T21:05:26.253111Z",
+      "attempt": 10,
+      "exit_status": 0,
+      "step": "create a revision without traffic"
+    },
+    {
+      "at_utc": "2026-11-25T21:05:41.389157Z",
+      "attempt": 10,
+      "exit_status": 0,
+      "step": "move the traffic and tag the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T21:05:45.692263Z",
+      "attempt": 10,
+      "exit_status": 0,
+      "step": "delete the old revision"
+    },
+    {
+      "at_utc": "2026-11-25T21:06:41.868782Z",
+      "attempt": null,
+      "exit_status": 0,
+      "step": "restore latest routing"
+    },
+    {
+      "at_utc": "2026-11-25T21:07:30.663772Z",
+      "attempt": null,
+      "exit_status": 0,
+      "step": "remove the marker variable"
+    }
+  ],
+  "revisions": [
+    {
+      "action": "created",
+      "at_utc": "2026-11-25T20:53:04.743413Z",
+      "attempt": 1,
+      "marker": "A4_A9_KILL=live-a9-577313f1acda-1",
+      "revision": "csci599-a4-desk-00011-tg2"
+    },
+    {
+      "action": "deleted",
+      "at_utc": "2026-11-25T20:53:31.163502Z",
+      "attempt": 1,
+      "revision": "csci599-a4-desk-00010-m7k"
+    },
+    {
+      "action": "created",
+      "at_utc": "2026-11-25T20:54:07.361897Z",
+      "attempt": 2,
+      "marker": "A4_A9_KILL=live-a9-577313f1acda-2",
+      "revision": "csci599-a4-desk-00012-xzr"
+    },
+    {
+      "action": "deleted",
+      "at_utc": "2026-11-25T20:54:29.435379Z",
+      "attempt": 2,
+      "revision": "csci599-a4-desk-00011-tg2"
+    },
+    {
+      "action": "created",
+      "at_utc": "2026-11-25T20:55:28.207227Z",
+      "attempt": 3,
+      "marker": "A4_A9_KILL=live-a9-577313f1acda-3",
+      "revision": "csci599-a4-desk-00013-pxq"
+    },
+    {
+      "action": "deleted",
+      "at_utc": "2026-11-25T20:55:48.505689Z",
+      "attempt": 3,
+      "revision": "csci599-a4-desk-00012-xzr"
+    },
+    {
+      "action": "created",
+      "at_utc": "2026-11-25T20:56:41.916426Z",
+      "attempt": 4,
+      "marker": "A4_A9_KILL=live-a9-577313f1acda-4",
+      "revision": "csci599-a4-desk-00014-jwn"
+    },
+    {
+      "action": "deleted",
+      "at_utc": "2026-11-25T20:57:06.478266Z",
+      "attempt": 4,
+      "revision": "csci599-a4-desk-00013-pxq"
+    },
+    {
+      "action": "created",
+      "at_utc": "2026-11-25T20:58:08.360761Z",
+      "attempt": 5,
+      "marker": "A4_A9_KILL=live-a9-577313f1acda-5",
+      "revision": "csci599-a4-desk-00015-lmx"
+    },
+    {
+      "action": "deleted",
+      "at_utc": "2026-11-25T20:58:26.909504Z",
+      "attempt": 5,
+      "revision": "csci599-a4-desk-00014-jwn"
+    },
+    {
+      "action": "created",
+      "at_utc": "2026-11-25T20:59:23.988013Z",
+      "attempt": 6,
+      "marker": "A4_A9_KILL=live-a9-577313f1acda-6",
+      "revision": "csci599-a4-desk-00016-wfk"
+    },
+    {
+      "action": "deleted",
+      "at_utc": "2026-11-25T20:59:43.525057Z",
+      "attempt": 6,
+      "revision": "csci599-a4-desk-00015-lmx"
+    },
+    {
+      "action": "created",
+      "at_utc": "2026-11-25T21:00:39.480713Z",
+      "attempt": 7,
+      "marker": "A4_A9_KILL=live-a9-577313f1acda-7",
+      "revision": "csci599-a4-desk-00017-zch"
+    },
+    {
+      "action": "deleted",
+      "at_utc": "2026-11-25T21:01:07.358459Z",
+      "attempt": 7,
+      "revision": "csci599-a4-desk-00016-wfk"
+    },
+    {
+      "action": "created",
+      "at_utc": "2026-11-25T21:02:35.367825Z",
+      "attempt": 8,
+      "marker": "A4_A9_KILL=live-a9-577313f1acda-8",
+      "revision": "csci599-a4-desk-00018-rpv"
+    },
+    {
+      "action": "deleted",
+      "at_utc": "2026-11-25T21:03:01.554510Z",
+      "attempt": 8,
+      "revision": "csci599-a4-desk-00017-zch"
+    },
+    {
+      "action": "created",
+      "at_utc": "2026-11-25T21:04:03.491557Z",
+      "attempt": 9,
+      "marker": "A4_A9_KILL=live-a9-577313f1acda-9",
+      "revision": "csci599-a4-desk-00019-ssn"
+    },
+    {
+      "action": "deleted",
+      "at_utc": "2026-11-25T21:04:23.363128Z",
+      "attempt": 9,
+      "revision": "csci599-a4-desk-00018-rpv"
+    },
+    {
+      "action": "created",
+      "at_utc": "2026-11-25T21:05:27.239218Z",
+      "attempt": 10,
+      "marker": "A4_A9_KILL=live-a9-577313f1acda-10",
+      "revision": "csci599-a4-desk-00020-rdv"
+    },
+    {
+      "action": "deleted",
+      "at_utc": "2026-11-25T21:05:45.692317Z",
+      "attempt": 10,
+      "revision": "csci599-a4-desk-00019-ssn"
+    },
+    {
+      "action": "created",
+      "at_utc": "2026-11-25T21:07:31.610088Z",
+      "attempt": null,
+      "marker": "A4_A9_KILL removed",
+      "revision": "csci599-a4-desk-00021-854"
+    }
+  ],
+  "run_id": "live-a9-577313f1acda",
+  "schema": "a4-live-check/1",
+  "subcommand": "a9"
+}

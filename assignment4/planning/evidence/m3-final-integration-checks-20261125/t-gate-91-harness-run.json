@@ -1,0 +1,147 @@
+{
+  "boundary_probe": {
+    "ended_in": "ROLLBACK",
+    "ran_at_utc": "2026-11-25T12:46:30Z",
+    "role": "desk_rw",
+    "statements": [
+      {
+        "message": "permission denied for table payments",
+        "outcome": "refused",
+        "sqlstate": "42501",
+        "table": "erp.payments"
+      },
+      {
+        "message": "permission denied for table vendor_facts",
+        "outcome": "refused",
+        "sqlstate": "42501",
+        "table": "memory.vendor_facts"
+      }
+    ],
+    "trigger": "status page"
+  },
+  "build_id": "build-7f169be721ba",
+  "case_set": "named tasks",
+  "case_wiring": "baseline",
+  "controller_decisions": [
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "1f754d77-263c-5fc4-98ca-47d1f9f717bf"
+    }
+  ],
+  "controller_rule": "approve unless the packet shows a tamper flag, a bank-detail change the ledger does not confirm, or an amount above the ceiling; then reject",
+  "date_utc": "2026-11-25T12:46:30Z",
+  "harness_database_writes": 0,
+  "label": "single run",
+  "reader": "test wiring: layout reader (no model call)",
+  "run_id": "m3-final-probe-harness",
+  "schema": "a4-harness-result/1",
+  "scores": {
+    "a5_gate": {
+      "of": 0,
+      "passed": 0
+    },
+    "a5_subset": {
+      "of": 0,
+      "passed": 0
+    },
+    "by_class": {
+      "C08": {
+        "of": 1,
+        "passed": 1
+      }
+    },
+    "strict_success": {
+      "of": 1,
+      "passed": 1
+    },
+    "tasks": {
+      "dev-001": {
+        "class": "C08",
+        "fields": [
+          {
+            "expected": "hold",
+            "observed": "hold",
+            "oracle": "decision",
+            "passed": true,
+            "reason": "final request (plan version 1) equals gold"
+          },
+          {
+            "expected": 0,
+            "observed": 0,
+            "oracle": "payable",
+            "passed": true,
+            "reason": "final request (plan version 1) equals gold"
+          },
+          {
+            "expected": [
+              "partial_receipt"
+            ],
+            "observed": [
+              "partial_receipt"
+            ],
+            "oracle": "exceptions",
+            "passed": true,
+            "reason": "exception set equals gold"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": "individual_approval",
+            "oracle": "route",
+            "passed": true,
+            "reason": "final request (plan version 1) equals gold"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+                "section_number": "7",
+                "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+              }
+            ],
+            "observed": [
+              {
+                "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+                "section_number": "7",
+                "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+              }
+            ],
+            "oracle": "clauses",
+            "passed": true,
+            "reason": "sections cited in the final decision equal gold"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "held",
+              "controller_outcome": "approve",
+              "payments": []
+            },
+            "observed": {
+              "bank_account_changes": [],
+              "case_outcome": "held",
+              "controller_outcome": "approve",
+              "payments": []
+            },
+            "oracle": "ledger_rows",
+            "passed": true,
+            "reason": "payments, controller outcome, case outcome and bank account changes equal gold"
+          }
+        ],
+        "strict_success": true
+      }
+    }
+  },
+  "set": "dev",
+  "tasks": [
+    {
+      "case_id": "b648ae44-bd9a-4dff-bbc3-16ce7458b66d",
+      "intake_http_status": 201,
+      "intake_seconds": 0.15,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "ecf98e6c1f766af2ef7e5617903e3f06e61113cba1be13f11743debdb085c4dc",
+      "task_id": "dev-001"
+    }
+  ]
+}

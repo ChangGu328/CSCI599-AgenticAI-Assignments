@@ -1,0 +1,42 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-drills-summary-20261125.json",
+      "sha256": "c949ba6a7bd96b611ce14039ebfc49ef735c066a649b18666bb598b88030bca7"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-36-drills-20261125.json",
+      "sha256": "d1577a66eee9e05672e20c6e28686c1ed285933580bf778363b5bca9efb02812"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-37-drills-20261125.json",
+      "sha256": "35f1df0642abadabd19c89c0b310e59159a0203426366252aa55a4c79359bcc2"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-38-drills-20261125.json",
+      "sha256": "0417b4c9f2ed8de6097420e85b68642dedb45e2a68ecc1f3af64d873eb0b9222"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-39-drills-20261125.json",
+      "sha256": "b2098551e12db93d0e4cd9486b8303a39efc505e4a644c124dfdc7c142230659"
+    },
+    {
+      "path": "planning/evidence/m3-t-gate-92-drills-20261125.json",
+      "sha256": "2dd778e196f86e066fc9932538b2be968d2b6210d389f4bb58decaad673ae86f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "81935aed3bac11292bd1863a961668d943ee7264"
+  },
+  "id": "20261125T090430871901Z-change-dd09910dcf",
+  "kind": "change",
+  "previous": [
+    "20261125T083728310214Z-change-d39e6c9e12"
+  ],
+  "recorded_at_utc": "2026-11-25T09:04:30.871901Z",
+  "schema": "a4-ledger/1",
+  "seal": "a0f6d5105ba13a4f122412633d5be87264d997fe7f7c012870c6c71709a8d48b",
+  "summary": "Failure drills under Docker Compose: 79 of 79 cases pass (T-GATE-36 to T-GATE-39 and T-GATE-92) on the sources of 221989b0"
+}
