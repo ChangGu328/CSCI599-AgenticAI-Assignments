@@ -11,6 +11,7 @@ the tick's pickups of parked and orphaned cases) are in desk.segments.
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import datetime
 import functools
 import os
@@ -64,6 +65,7 @@ from .casework import WIRINGS, CaseRunner
 from .evidence import CaseEvidenceReader, PostgresEvidenceReader
 from .intake import UploadLimits, UploadRefusedError, validate_upload
 from .model_factory import ModelFactory, load_keys
+from .planning.screen import PlanDetailReader, PostgresPlanDetailReader
 from .ports import CaseServices
 from .probe import run_boundary_probe
 from .reading import InvoiceReader, LayoutReader, ModelReader
@@ -104,6 +106,7 @@ class DeskPorts:
     wiring: str | None = None
     models: ModelFactory | None = None
     evidence: CaseEvidenceReader | None = None
+    plans: PlanDetailReader | None = None
 
 
 def database_ports(database: Database, env: Mapping[str, str], problems: Problems) -> DeskPorts:
@@ -128,6 +131,7 @@ def database_ports(database: Database, env: Mapping[str, str], problems: Problem
         reader=LayoutReader() if reader_name == "layout" else None,
         wiring=wiring,
         evidence=PostgresEvidenceReader(database),
+        plans=PostgresPlanDetailReader(database),
     )
 
 
@@ -257,12 +261,23 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
             return None
         return trail
 
+    async def case_plans(case_id: uuid.UUID) -> list[dict[str, Any]] | None:
+        """The case's stored plan versions with their triggers and diffs, or None when they cannot be read."""
+        if ports.plans is None:
+            return None
+        try:
+            plans: list[dict[str, Any]] = await asyncio.to_thread(ports.plans.plans_for, case_id)
+        except Exception:
+            return None
+        return plans
+
     async def case_page(request: Request) -> HTMLResponse | JSONResponse:
         case_id = _case_id(request)
         if case_id is None:
             return JSONResponse({"error": "not found"}, status_code=404)
         columns = await case_columns(case_id)
         evidence = await case_evidence(case_id)
+        plans = await case_plans(case_id)
         if columns is None:
             empty = panel_columns([])
             return render(
@@ -273,9 +288,12 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
                 case_id=case_id,
                 reason="The trace store is unavailable.",
                 evidence=evidence,
+                plans=plans,
                 **empty,
             )
-        return render(runtime, request, "case.html", case_id=case_id, reason=None, evidence=evidence, **columns)
+        return render(
+            runtime, request, "case.html", case_id=case_id, reason=None, evidence=evidence, plans=plans, **columns
+        )
 
     async def case_trace(request: Request) -> JSONResponse:
         case_id = _case_id(request)
@@ -459,10 +477,12 @@ def case_services(ports: DeskPorts, trace: TraceWriter) -> CaseServices:
         services.cases = ports.case_store
     if ports.wiring == "baseline" and ports.ledger is not None:
         services.decision_maker = RulesDecisionMaker(ports.ledger)
-    if ports.wiring == "agent" and ports.ledger is not None:
+    if ports.wiring in ("agent", "agent-no-replan") and ports.ledger is not None:
         from .agent import database_agent_services
 
         services = database_agent_services(services, ports.ledger.database, trace, ports.models)
+        if ports.wiring == "agent-no-replan":  # test-only ablation (T-PLAN-06): no revision is ever made
+            services.budget = dataclasses.replace(services.budget, max_revisions=0)
     return services
 
 

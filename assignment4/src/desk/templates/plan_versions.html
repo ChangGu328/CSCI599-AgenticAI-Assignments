@@ -1,0 +1,26 @@
+{# The planning partial of the case page (M4, desk.planning.screen): every stored plan version, its writer,
+   the mismatch that caused it, its steps with their expectations and its diff from the parent. #}
+<section id="plan-versions" data-case="{{ case_id }}">
+  <h2>Plan versions</h2>
+  {% if plans is none %}
+  <p class="notice">The plan versions cannot be read now.</p>
+  {% else %}
+  {% for plan in plans %}
+  <article class="plan-version" data-version="{{ plan.version }}" data-written-by="{{ plan.written_by }}">
+    <p class="plan-caption"><strong>Plan version {{ plan.version }}</strong>, written by {{ plan.written_by }}{% if plan.parent_version is not none %}, revision of version {{ plan.parent_version }} ({{ plan.revision_kind or "unnamed" }}){% endif %}</p>
+    {% if plan.trigger %}<p class="plan-trigger" data-trigger="mismatch">Expectation not met: {{ plan.trigger }}</p>{% endif %}
+    <ol class="plan-steps">
+      {% for step in plan.steps %}
+      <li data-step="{{ step.index }}" data-kind="{{ step.kind }}"{% if step.frozen %} data-frozen="true"{% endif %}>{{ step.kind }}{% if step.arguments %} ({{ step.arguments }}){% endif %}; expects {{ step.expects }}{% if step.frozen %}; kept from the parent{% endif %}</li>
+      {% endfor %}
+    </ol>
+    {% if plan.diff %}
+    <p class="plan-caption">Diff from version {{ plan.parent_version }}</p>
+    <ul class="plan-diff">{% for line in plan.diff %}<li>{{ line }}</li>{% endfor %}</ul>
+    {% endif %}
+  </article>
+  {% else %}
+  <p class="none">none</p>
+  {% endfor %}
+  {% endif %}
+</section>

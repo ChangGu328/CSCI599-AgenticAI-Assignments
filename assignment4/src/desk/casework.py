@@ -7,7 +7,10 @@ it (plan row A-9). desk_rw never runs the checkpointer's setup: the migration ro
 
 The wiring of the case services is chosen by A4_CASE_WIRING and shown on the health endpoint:
 "skeleton" (the M3 stubs), "baseline" (the rules-only baseline, test-only wiring that makes no model
-call; ADR 0054, item 7), "agent" (the thin agent of spike A-5, desk.agent).
+call; ADR 0054, item 7), "agent" (the agent: the M4 planner and reviser over the typed ledger steps,
+desk.agent and desk.planning), "agent-no-replan" (TEST-ONLY wiring of the no-replan ablation of check
+T-PLAN-06: the agent with a revision budget of 0, so the replan node parks every case at its first
+mismatch and no revision is made).
 """
 
 from __future__ import annotations
@@ -27,7 +30,8 @@ from .ports import CaseServices
 from .state import CaseState, CaseStatus
 from .store import Lease
 
-WIRINGS = ("skeleton", "baseline", "agent")
+WIRINGS = ("skeleton", "baseline", "agent", "agent-no-replan")
+TEST_ONLY_WIRINGS = frozenset({"baseline", "agent-no-replan"})
 
 
 def bind_to_lease(services: CaseServices, lease: Lease) -> CaseServices:

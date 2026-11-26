@@ -40,6 +40,7 @@
   <ul>{% for item in evidence.payment %}<li data-evidence="payment" data-id="{{ item.id }}">{{ item.amount_cents }} cents for invoice {{ item.vendor_invoice_number }}, {{ item.route }}, at {{ item.paid_at }}</li>{% else %}<li class="none">none</li>{% endfor %}</ul>
   {% endif %}
 </section>
+{% include "plan_versions.html" %}
 <script>
 // Live trace: reload the panel's data every two seconds while the case runs.
 (function () {
