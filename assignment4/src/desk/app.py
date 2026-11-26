@@ -63,6 +63,7 @@ from .baseline import RulesDecisionMaker
 from .casework import WIRINGS, CaseRunner
 from .evidence import CaseEvidenceReader, PostgresEvidenceReader
 from .intake import UploadLimits, UploadRefusedError, validate_upload
+from .memory.service import memory_ablated
 from .model_factory import ModelFactory, load_keys
 from .ports import CaseServices
 from .probe import run_boundary_probe
@@ -104,6 +105,9 @@ class DeskPorts:
     wiring: str | None = None
     models: ModelFactory | None = None
     evidence: CaseEvidenceReader | None = None
+    # M8: the memory ablation is test-only wiring (A4_MEMORY_ABLATION=1); the embedder is loaded on first use.
+    memory_ablated: bool = False
+    embedder: Any = None
 
 
 def database_ports(database: Database, env: Mapping[str, str], problems: Problems) -> DeskPorts:
@@ -128,6 +132,7 @@ def database_ports(database: Database, env: Mapping[str, str], problems: Problem
         reader=LayoutReader() if reader_name == "layout" else None,
         wiring=wiring,
         evidence=PostgresEvidenceReader(database),
+        memory_ablated=memory_ablated(env),
     )
 
 
@@ -192,6 +197,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
         extra_health=lambda: {
             "case_wiring": ports.wiring,
             "reader": ports.reader.label if ports.reader is not None else None,
+            "memory": "ablated (test-only wiring)" if ports.memory_ablated else "on",
         },
         status_template="desk_status.html",
     )
@@ -463,6 +469,12 @@ def case_services(ports: DeskPorts, trace: TraceWriter) -> CaseServices:
         from .agent import database_agent_services
 
         services = database_agent_services(services, ports.ledger.database, trace, ports.models)
+        if not ports.memory_ablated:
+            from .memory.service import LazyPinnedEmbedder, PostgresMemory
+
+            if ports.embedder is None:
+                ports.embedder = LazyPinnedEmbedder()
+            services.memory = PostgresMemory(ports.ledger.database, trace, embedder=ports.embedder)
     return services
 
 

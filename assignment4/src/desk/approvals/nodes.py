@@ -12,14 +12,16 @@ from ..ports import CaseServices
 from ..state import CaseState, CaseStatus, DecisionProposal
 
 
-def packet_hash(state: CaseState, proposal: DecisionProposal) -> str:
-    """The hash the controller's decision is bound to (M6 completes the packet's fields)."""
+def packet_hash(state: CaseState, proposal: DecisionProposal, memory_change: str | None = None) -> str:
+    """The hash the controller's decision is bound to (M6 completes the packet's fields); memory_change is the
+    digest of the proposed memory change (M8, servicekit.memory_change)."""
     facts = state.get("facts")
     body = {
         "case_id": str(state.get("case_id")),
         "vendor_code": str(facts.vendor_code) if facts is not None else None,
         "vendor_invoice_number": str(facts.vendor_invoice_number) if facts is not None else None,
         "proposal": proposal.model_dump(mode="json"),
+        "memory_change": memory_change,
     }
     return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
 
@@ -27,7 +29,7 @@ def packet_hash(state: CaseState, proposal: DecisionProposal) -> str:
 def make_approval_request(services: CaseServices) -> Any:
     def approval_request(state: CaseState) -> dict[str, Any]:
         proposal = state["proposal"]
-        digest = packet_hash(state, proposal)
+        digest = packet_hash(state, proposal, services.memory.propose(state))
         request_id = services.approvals.insert_if_absent(state, proposal, digest)
         return {"approval_request_id": request_id, "packet_hash": digest, "status": CaseStatus.WAITING_APPROVAL}
 

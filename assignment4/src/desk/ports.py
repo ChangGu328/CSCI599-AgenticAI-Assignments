@@ -15,6 +15,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Protocol
 
+from servicekit.memory_change import memory_change_digest
 from servicekit.trace import TraceWriter
 
 from .state import (
@@ -70,6 +71,10 @@ class VendorContact(Protocol):
 
 class MemoryRecall(Protocol):
     def recall(self, state: CaseState) -> list[uuid.UUID]: ...
+
+    def propose(self, state: CaseState) -> str:
+        """Writes the proposed memory change of the approval request and returns its digest (M8)."""
+        ...
 
 
 class CaseRecorder(Protocol):
@@ -211,6 +216,9 @@ class StubMemoryRecall:
 
     def recall(self, state: CaseState) -> list[uuid.UUID]:
         return []
+
+    def propose(self, state: CaseState) -> str:
+        return memory_change_digest([])
 
 
 class StubApprovalStore:

@@ -379,6 +379,9 @@ class SegmentTest(unittest.TestCase):
                 self_admin("SELECT pg_terminate_backend(%s)", [holder["lease"].backend_pid])
                 return []
 
+            def propose(self, state: Any) -> str:
+                return desk_ports.StubMemoryRecall().propose(state)
+
         self_admin = self.admin
 
         def services() -> Any:
