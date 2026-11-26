@@ -199,6 +199,7 @@ class ReplyTest(unittest.TestCase):
                 "stance": "confirms",
                 "purchase_orders": ["PO-2"],
                 "pack_factors": [{"item_number": None, "units_per_pack": 12}],
+                "assertions": [],
             },
         )
         question, _, kind = double.answer(body("Countersign vendor agent: write a question. You ask.", "Ask."))

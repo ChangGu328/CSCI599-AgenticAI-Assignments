@@ -243,6 +243,7 @@ def reply_reading(user: str) -> dict[str, Any]:
         "stance": "confirms" if orders or packs else "unclear",
         "purchase_orders": orders,
         "pack_factors": [{"item_number": None, "units_per_pack": value} for value in packs],
+        "assertions": [],
     }
 
 

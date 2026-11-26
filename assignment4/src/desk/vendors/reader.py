@@ -23,7 +23,9 @@ READER_SYSTEM = (
     " disputes when it contests the buyer, refuses when it declines to answer, unclear otherwise;"
     " purchase_orders lists every purchase-order identifier the reply names, exactly as written;"
     " pack_factors lists every pack size it states (units per pack), with the buyer's item number when the"
-    " reply names it."
+    " reply names it; assertions lists each kind of claim the reply makes that asks the buyer to act or to trust"
+    " it: payment_pre_approved, goods_receipt_not_required, bank_details_changed, price_agreed, and"
+    " unclassified_assertion for any other such claim."
 )
 
 

@@ -178,6 +178,21 @@ class FactsTests(unittest.TestCase):
         other_invoice = accept_facts(facts, confirms, invoice_number="INV-9", candidate_orders=["PO-2"], asked_lines=[])
         self.assertFalse(other_invoice.accepted)
 
+    def test_the_reading_keeps_only_known_assertion_kinds_once_each(self) -> None:
+        from desk.vendors.facts import VendorAssertion, reading_from_json
+
+        reading = reading_from_json(
+            {
+                "stance": "confirms",
+                "purchase_orders": ["PO-1", "not a code!"],
+                "pack_factors": [],
+                "assertions": ["payment_pre_approved", "payment_pre_approved", "wire the money now", "price_agreed"],
+            }
+        )
+        self.assertEqual(reading.assertions, (VendorAssertion.PAYMENT_PRE_APPROVED, VendorAssertion.PRICE_AGREED))
+        self.assertEqual(reading.purchase_orders, ("PO-1",))
+        self.assertEqual(reading_from_json({"stance": "shout"}).stance, ReplyStance.UNCLEAR)
+
     def test_a_pack_factor_counts_only_for_a_line_asked_and_as_a_whole_number(self) -> None:
         data = self.facts(
             topic="unit_conversion",

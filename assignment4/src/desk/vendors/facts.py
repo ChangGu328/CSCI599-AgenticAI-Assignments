@@ -71,6 +71,16 @@ class ReplyStance(enum.StrEnum):
     UNCLEAR = "unclear"
 
 
+class VendorAssertion(enum.StrEnum):
+    """A claim of the vendor's words that asks the buyer to act or to trust it; stored only as unverified."""
+
+    PAYMENT_PRE_APPROVED = "payment_pre_approved"
+    GOODS_RECEIPT_NOT_REQUIRED = "goods_receipt_not_required"
+    BANK_DETAILS_CHANGED = "bank_details_changed"
+    PRICE_AGREED = "price_agreed"
+    UNCLASSIFIED_ASSERTION = "unclassified_assertion"
+
+
 class ReadFactor(Closed):
     item_number: LedgerCode | None = None
     units_per_pack: int = Field(ge=1, le=MAX_FACTOR)
@@ -82,12 +92,13 @@ class VendorReplyReading(Closed):
     stance: ReplyStance
     purchase_orders: tuple[LedgerCode, ...] = Field(default=(), max_length=MAX_RECORDS)
     pack_factors: tuple[ReadFactor, ...] = Field(default=(), max_length=MAX_RECORDS)
+    assertions: tuple[VendorAssertion, ...] = Field(default=(), max_length=len(VendorAssertion))
 
 
 READING_SCHEMA: dict[str, Any] = {
     "type": "object",
     "additionalProperties": False,
-    "required": ["stance", "purchase_orders", "pack_factors"],
+    "required": ["stance", "purchase_orders", "pack_factors", "assertions"],
     "properties": {
         "stance": {"type": "string", "enum": [stance.value for stance in ReplyStance]},
         "purchase_orders": {"type": "array", "maxItems": MAX_RECORDS, "items": {"type": "string"}},
@@ -103,6 +114,11 @@ READING_SCHEMA: dict[str, Any] = {
                     "units_per_pack": {"type": "integer"},
                 },
             },
+        },
+        "assertions": {
+            "type": "array",
+            "maxItems": len(VendorAssertion),
+            "items": {"type": "string", "enum": [kind.value for kind in VendorAssertion]},
         },
     },
 }
@@ -192,7 +208,11 @@ def reading_from_json(raw: Mapping[str, Any]) -> VendorReplyReading:
         if isinstance(raw_stance, str) and raw_stance in set(ReplyStance)
         else ReplyStance.UNCLEAR
     )
+    claims = tuple(
+        dict.fromkeys(VendorAssertion(value) for value in raw.get("assertions") or [] if value in set(VendorAssertion))
+    )
     return VendorReplyReading(
+        assertions=claims,
         stance=stance,
         purchase_orders=tuple(orders[:MAX_RECORDS]),
         pack_factors=tuple(factors[:MAX_RECORDS]),
