@@ -408,6 +408,25 @@ class RevisionTest(unittest.TestCase):
             ["another_order_1", "vendor_dispute_shipment_quantity", "accept_observed", "park_for_a_person"],
         )
 
+    def test_several_covering_orders_offer_the_vendor_even_without_a_delivery_note(self) -> None:
+        plan = _first_plan()
+        orders = tuple(
+            LedgerRef(kind=LedgerKind.PURCHASE_ORDER, code=LedgerCode(f"PO-77{n}"), ledger_id=uuid.uuid4())
+            for n in (1, 2)
+        )
+        diagnosis = Diagnosis(candidate_orders=orders, delivery_notes_printed=False, goods_lines=2)
+        offered = alternatives(_mismatch(plan, 0, Predicate.PURCHASE_ORDER_FOUND), plan, diagnosis)
+        self.assertEqual(
+            [item.ident for item in offered],
+            [
+                "another_order_1",
+                "another_order_2",
+                "vendor_dispute_shipment_quantity",
+                "accept_observed",
+                "park_for_a_person",
+            ],
+        )
+
     def test_a_unit_without_factor_offers_amended_terms_and_a_dispute_each_once(self) -> None:
         plan = _first_plan()
         mismatch = _mismatch(plan, 1, Predicate.RECEIPTS_COVER_INVOICED_QUANTITY)

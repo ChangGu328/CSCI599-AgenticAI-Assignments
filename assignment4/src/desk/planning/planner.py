@@ -94,8 +94,9 @@ REVISER_SYSTEM = (
     " receipts.\n"
     "- amended_terms: read the governing terms again for a need that the observation opened (unit_of_measure for"
     " a pack size, superseding_amendment for an amendment), then run the failed step again.\n"
-    "- vendor_dispute: ask the vendor's agent (shipment_quantity: its shipment record of a printed delivery note"
-    " names the order and the shipped quantity; unit_conversion: the units per pack), then continue.\n"
+    "- vendor_dispute: ask the vendor's agent (shipment_quantity: its shipment record, found by a printed"
+    " delivery note or by its invoice number, names the order and the shipped quantity; unit_conversion: the"
+    " units per pack), then continue.\n"
     "- accept_observed: let the failed step stand as observed and continue, so the payable rules decide with"
     " that fact (for example a real receipt shortfall leads to a hold or a part payment).\n"
     "- recheck: the world changed during a wait; run the steps from the changed one again.\n"
@@ -104,7 +105,8 @@ REVISER_SYSTEM = (
     " accepting a gap. Accept the observed state when the ledger already settles the question (a quantity"
     " shortfall with every unit known, no order after the vendor was asked, a unit with no factor after the"
     " contract and the vendor were asked). When several orders cover the invoice and they do not give one"
-    " result, do not guess between them: ask the vendor. Escalate only when nothing else can settle it."
+    " result, do not guess between them: ask the vendor; when they give one result, loading one of them is"
+    " enough. Park the case for a person only when nothing else can settle it."
     " Answer only with the JSON object of the schema."
 )
 

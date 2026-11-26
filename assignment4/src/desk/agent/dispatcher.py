@@ -160,7 +160,9 @@ class AgentDispatcher:
         def find_order(arguments: BaseModel) -> BaseModel:
             assert isinstance(arguments, VendorArguments)
             candidates = context.covering_orders(state)
-            found = len(candidates) == 1 or (len(candidates) > 1 and context.orders_agree(state, candidates))
+            # Exactly one covering order is found; several are a mismatch whose diagnosis says whether they give
+            # one result, and the reviser chooses (another order, the vendor's shipment record, or a person).
+            found = len(candidates) == 1
             work.order_step_ran = True
             if found:
                 establish(candidates[0], by_search=True)

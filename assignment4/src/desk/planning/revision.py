@@ -12,8 +12,9 @@ The alternatives, by what the mismatch shows:
   order of the vendor that covers the invoiced items (at most three), loaded with its receipts;
 - amended terms: the terms read again for a need that only an observation opens: unit_of_measure when an
   invoiced unit has no known factor, superseding_amendment when the verification found the terms short;
-- a vendor dispute: shipment_quantity (the vendor's shipment record of a printed delivery note names the
-  order and the shipped quantity) or unit_conversion (the vendor states the units per pack), each asked once;
+- a vendor dispute: shipment_quantity (the vendor's shipment record, found by a printed delivery note or by the
+  vendor's invoice number, names the order and the shipped quantity) or unit_conversion (the vendor states the
+  units per pack), each asked once;
 - accept the observed state: the failed step stands as observed and the plan goes on, so the payable rules
   decide with that fact (a receipt shortfall, no confirmed order); never offered for a failed invariant of the
   verify node, which only new evidence or a person can clear;
@@ -140,7 +141,9 @@ def alternatives(mismatch: MismatchRecord, plan: PlanVersion, diagnosis: Diagnos
         for number, order in enumerate(diagnosis.candidate_orders[:MAX_ORDER_ALTERNATIVES], start=1):
             adds = ("load_purchase_order", "load_receipts") if diagnosis.goods_lines else ("load_purchase_order",)
             found.append(Alternative(f"another_order_{number}", AlternativeKind.ANOTHER_ORDER, order=order, adds=adds))
-        if diagnosis.delivery_notes_printed and DisputeTopic.SHIPMENT_QUANTITY not in diagnosis.asked_topics:
+        if DisputeTopic.SHIPMENT_QUANTITY not in diagnosis.asked_topics:
+            # The vendor's shipment record names the order; the vendor finds it by a printed delivery note or by
+            # its own invoice number.
             found.append(_dispute(DisputeTopic.SHIPMENT_QUANTITY, ("find_purchase_order",)))
     elif predicate in (Predicate.RECEIPTS_COVER_INVOICED_QUANTITY, Predicate.PAYABLE_COMPUTED) and (
         diagnosis.lines_without_unit_factor
