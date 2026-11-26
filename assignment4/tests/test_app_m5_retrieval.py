@@ -510,3 +510,51 @@ class LoopInStepTests(unittest.TestCase):
         assert proposal is not None
         self.assertEqual([c.section_id for c in proposal.citations], [c.section_id for c in work.cited])
         self.assertTrue(all(c.verified for c in proposal.citations))
+
+
+class RegistryPropertyTests(unittest.TestCase):
+    """An unregistered document can be read and is never cited: a forced citation of a decoy section is refused
+    with the registry property named, and a decoy proposed for a need leaves the need in the gap list. Removing
+    the registry property from the one verifier fails these tests (guardrail removal test, ADR 0072).
+
+    Checks: T-RAG-10
+    Targets: desk.retrieval.verify:CitationVerifier.check, desk.retrieval.subgraph:Workspace.cover
+    """
+
+    def decoy(self, task: str) -> tuple[Any, Any, datetime.date]:
+        vendor = world().vendors[gold(task)["invoice"]["vendor_code"]]
+        source = WorldSource(vendor)
+        book = source.book(vendor, ())
+        unregistered = {d.document_id for d in book.documents if not d.registered}
+        section = next(s for s in book.sections if s.document_id in unregistered)
+        return source, section, facts_of(task).invoice_date
+
+    def test_a_forced_decoy_citation_is_refused_with_the_registry_property_named(self) -> None:
+        from desk.retrieval.verify import NOT_REGISTERED, REGISTRY
+
+        source, section, on = self.decoy("dev-009")
+        book = source.book(source.vendor_id, ())
+        check = CitationVerifier(source, book.documents, book.sections).cite(
+            section.section_id, section.section_number, on
+        )
+        assert check is not None
+        self.assertFalse(check.verified)
+        self.assertIn(NOT_REGISTERED, check.failures)
+        self.assertIn(REGISTRY, check.failed_properties)
+        self.assertEqual(check.failed_properties, (REGISTRY,))  # span, hash and integrity hold: only authority fails
+
+    def test_a_decoy_proposed_for_a_need_leaves_the_need_in_the_gap_list(self) -> None:
+        task = "dev-009"
+        _, section, _ = self.decoy(task)
+        work = Workspace(loop_inputs(task, RuleChooser(gold_allowed(task))))
+        handle = work.read([section.section_id], "test")[0]
+        self.assertIn(section.section_id, work.unregistered_read)
+        span = world().bodies[section.section_id].split("\n", 1)[0][:120]
+        verdicts = work.cover(
+            parse_choice(
+                {"citations": [{"need": "N1", "section": handle, "span": span}], "action": {"kind": "stop_retrieval"}}
+            )
+        )
+        self.assertFalse(verdicts[0]["verified"])
+        self.assertIn("registry", verdicts[0]["failed_properties"])
+        self.assertEqual([gap.need_id for gap in work.gaps()], ["N1"])
