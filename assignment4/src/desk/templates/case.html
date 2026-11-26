@@ -33,7 +33,7 @@
   <p class="trail-caption"><strong>Plan versions</strong></p>
   <ul>{% for item in evidence.plan_version %}<li data-evidence="plan_version" data-id="{{ item.id }}">plan version {{ item.version }}</li>{% else %}<li class="none">none</li>{% endfor %}</ul>
   <p class="trail-caption"><strong>Citations</strong></p>
-  <ul>{% for item in evidence.citation %}<li data-evidence="citation" data-id="{{ item.id }}">{{ item.document_number }} section {{ item.section_number }} ({{ item.heading }}): "{{ item.quoted_span }}"{% if item.verified %}, verified{% else %}, not verified{% endif %}{% if item.in_final_decision %}, in the final decision{% endif %}</li>{% else %}<li class="none">none</li>{% endfor %}</ul>
+  <ul>{% for item in evidence.citation %}<li data-evidence="citation" data-id="{{ item.id }}"><a class="citation-link" href="/cases/{{ case_id }}/citations/{{ item.id }}">{{ item.document_number }} section {{ item.section_number }}</a> ({{ item.heading }}): "{{ item.quoted_span }}"{% if item.verified %}, verified{% else %}, not verified{% endif %}{% if item.in_final_decision %}, in the final decision{% endif %}</li>{% else %}<li class="none">none</li>{% endfor %}</ul>
   <p class="trail-caption"><strong>Approval decisions</strong></p>
   <ul>{% for item in evidence.decision %}<li data-evidence="decision" data-id="{{ item.id }}">{{ item.outcome }}{% if item.approved_amount_cents %} ({{ item.approved_amount_cents }} cents){% endif %} by {{ item.controller }} at {{ item.decided_at }}</li>{% else %}<li class="none">none</li>{% endfor %}</ul>
   <p class="trail-caption"><strong>Payments</strong></p>

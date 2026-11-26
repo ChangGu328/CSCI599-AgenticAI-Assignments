@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import uuid
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -61,6 +61,7 @@ from ..state import (
     ApprovalRoute,
     BudgetUse,
     CaseState,
+    Citation,
     CodeText,
     DecisionProposal,
     ExceptionCode,
@@ -174,6 +175,11 @@ class CaseWork:
     groups: dict[uuid.UUID, str] | None = None
     park: ParkReason | None = None
     park_detail: str | None = None
+    # M5: the iterative retrieval's verified citation of each final evidence need, in need order, and its
+    # count of final needs left without one (desk.retrieval.loop); None while the loop has not run.
+    cited: tuple[Citation, ...] | None = None
+    cited_gaps: int = 0
+    retrieval: Any = None
 
 
 def _used_sections(terms: GoverningTerms) -> set[uuid.UUID]:
@@ -219,6 +225,9 @@ class AgentContext:
         self.reader = ClauseReader(models) if models is not None else None
         self.planner = ThinPlanner(models, trace)
         self._work: dict[uuid.UUID, CaseWork] = {}
+        # M5: the iterative retrieval that runs after the one-shot screen of the fetch-terms step
+        # (desk.retrieval.loop.IterativeRetrieval.after_screen); None keeps the thin agent's one-shot path.
+        self.after_screen: Callable[[AgentContext, CaseState, int | None], None] | None = None
 
     # Case work, stops and budgets.
     def work(self, state: CaseState) -> CaseWork:
@@ -365,15 +374,28 @@ class AgentContext:
         try:
             book = self.book(state)
             found = one_shot(self.source, book, state["vendor_id"], facts)
-            groups = self.groups(state)
+            self.groups(state)
             self._record_injection(state, found)
         except Exception as error:
             self.stop(state, stop_reason(error), f"retrieval stopped: {type(error).__name__}")
             return work
+        self.read_round(state, found, step_index)
+        if self.after_screen is not None and work.park is None and work.terms is not None:
+            self.after_screen(self, state, step_index)
+        return work
+
+    def read_round(self, state: CaseState, found: RetrievalRound, step_index: int | None) -> None:
+        """One clause reader call over a round's candidate sections; work.terms is set only when the terms pass
+        every check, and the case parks otherwise (the one-shot screen, and M5's reading of the sections its
+        loop cited)."""
+        work = self.work(state)
+        facts = state["facts"]
+        book = self.book(state)
+        groups = self.groups(state)
         work.found = found
         if self.reader is None:
             self.stop(state, ParkReason.DEPENDENCY_UNAVAILABLE, "no model factory is configured")
-            return work
+            return
         try:
             self.admit_model_call(state)
             reading = self.reader.read(
@@ -389,7 +411,7 @@ class AgentContext:
                 RULE_UNREADABLE,
                 str(error),
             )
-            return work
+            return
         except Exception as error:  # a model route, the trace, the database or the model budget
             reason = stop_reason(error)
             self.stop(state, reason, f"the clause reader did not answer: {type(error).__name__}")
@@ -397,7 +419,7 @@ class AgentContext:
                 self.guard(
                     state, "retrieval", GuardrailLayer.TOOL_POLICY, GuardrailAction.PARKED, RULE_BUDGET, str(error)
                 )
-            return work
+            return
         work.reading = reading
         self.charge_model(state, reading.model_calls, reading.input_tokens + reading.output_tokens)
         statements = reading.statements
@@ -415,7 +437,7 @@ class AgentContext:
             unverified = self.unverified_sections(state, terms)
         except Exception as error:
             self.stop(state, stop_reason(error), f"the citation verifier could not read: {type(error).__name__}")
-            return work
+            return
         if unverified:
             work.quarantined = terms
             self.stop(state, ParkReason.EVIDENCE_GAP, RULE_UNVERIFIED_TERMS)
@@ -427,7 +449,7 @@ class AgentContext:
                 RULE_UNVERIFIED_TERMS,
                 "; ".join(unverified),
             )
-            return work
+            return
         gaps = [f"no governing statement for {need.value}" for need in coverage_gaps(found, terms)]
         if statements.drops:
             gaps.append(f"{statements.dropped} statement(s) dropped by validation")
@@ -459,7 +481,6 @@ class AgentContext:
                 "items " + ", ".join(stand_ins),
             )
         work.terms = terms
-        return work
 
     def unverified_sections(self, state: CaseState, terms: GoverningTerms) -> list[str]:
         """The sections that governing terms come from and that fail the citation verifier, read again now."""
@@ -509,6 +530,28 @@ class AgentContext:
         book = self.book(state)
         facts = state["facts"]
         verifier = CitationVerifier(self.source, book.documents, book.sections)
+        if work.cited is not None:
+            # M5: the decision cites the iterative retrieval's verified citation of each final need, checked again.
+            work.checks = [verifier.check(citation, facts.invoice_date) for citation in work.cited]
+            for checked in work.checks:
+                if not checked.verified:
+                    self.guard(
+                        state,
+                        "verify",
+                        GuardrailLayer.RETRIEVAL_AUTHORITY,
+                        GuardrailAction.BLOCKED,
+                        RULE_UNCITED,
+                        "; ".join(checked.failures),
+                    )
+            work.uncited_needs = work.cited_gaps + sum(1 for checked in work.checks if not checked.verified)
+            work.proposal = DecisionProposal(
+                decision=assessment.decision,
+                route=assessment.route,
+                amount_cents=assessment.payable_cents,
+                exception_codes=(assessment.code,) if assessment.code is not None else (),
+                citations=tuple(checked.citation for checked in work.checks),
+            )
+            return work.proposal
         fallback = Citations(book, self.source, facts.invoice_date)
         sections = {section.section_id: section for section in book.sections}
         checks: list[CitationCheck] = []
@@ -839,10 +882,14 @@ def agent_services(
     source: AgentSource,
     trace: TraceWriter,
     models: ModelFactory | None,
+    after_screen: Callable[[AgentContext, CaseState, int | None], None] | None = None,
 ) -> CaseServices:
-    """The case services of the agent wiring, on top of the given services' approval store and case recorder."""
+    """The case services of the agent wiring, on top of the given services' approval store and case recorder.
+
+    after_screen is M5's iterative retrieval, run after the one-shot screen of the fetch-terms step."""
     budget = Budget()
     context = AgentContext(source, models, trace, budget)
+    context.after_screen = after_screen
     services.planner = AgentPlanner(context)
     services.dispatcher = AgentDispatcher(context)
     services.retriever = AgentRetriever(context)
@@ -853,10 +900,14 @@ def agent_services(
 
 
 def database_agent_services(
-    services: CaseServices, database: Any, trace: TraceWriter, models: ModelFactory | None
+    services: CaseServices,
+    database: Any,
+    trace: TraceWriter,
+    models: ModelFactory | None,
+    after_screen: Callable[[AgentContext, CaseState, int | None], None] | None = None,
 ) -> CaseServices:
     """The agent wiring over desk's database, with the service's own model factory (None without keys)."""
-    return agent_services(services, PostgresAgentSource(database), trace, models)
+    return agent_services(services, PostgresAgentSource(database), trace, models, after_screen)
 
 
 __all__ = [

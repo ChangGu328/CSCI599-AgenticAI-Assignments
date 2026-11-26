@@ -1,0 +1,656 @@
+"""The retrieval subgraph: iterative, agent-driven retrieval with code-verified citations (plan Section 4.3).
+
+A LangGraph state graph of its own, compiled per run, with three nodes and no message list (ADR 0017, item 3e):
+
+- choose_action: the chooser (a model call, or a labelled test double) answers with the citations it proposes
+  and one action;
+- cover_needs: code verifies every proposed citation with the one citation verifier (desk.retrieval.verify)
+  and computes the gap list, the needs without a verified citation; a guardrail event of the retrieval-authority
+  layer records the verdicts and the gap list, so a coverage event ends every round;
+- run_action: code dispatches the action through the tool policy (search_documents, open_section,
+  list_amendments, stop_retrieval) and stores one row; a stop ends the loop, and so does the round budget,
+  the only stop that code forces.
+
+Code alone computes the needs, the gap list and the pointers; the chooser picks which need to search, the
+scope and kind of a search, which section or pointer to open, which section answers which need with what span,
+and when to stop. A pointer is followed by opening it: code resolves it against the registry, and the tool-call
+event records the source clause, the pointer, the registry chain and the target sections (ADR 0017, item 3d).
+Every section text given to the chooser is recorded first as an injection-point event of the contract-document
+location (plan Section 7, trace content).
+"""
+
+from __future__ import annotations
+
+import datetime
+import json
+import uuid
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+from pydantic import BaseModel
+
+from servicekit.trace import TraceWriter
+from servicekit.trace_schema import GuardrailAction, GuardrailLayer
+
+from ..agent.source import AgentSource
+from ..baseline_ledger import Document, Section
+from ..safety.tool_policy import BudgetMeter, ToolPolicy, ToolRegistry, ToolSpec
+from .actions import (
+    ActionResult,
+    Choice,
+    ChoiceError,
+    NoArguments,
+    OpenArguments,
+    SearchArguments,
+    parse_choice,
+)
+from .chooser import Chooser, ChooserAnswer, ChooserView, GapView, PointerView, SeenSection
+from .needs import CONTRACT_KINDS, EvidenceNeed, needs_json
+from .pointers import Pointer, Resolution, find_pointers, resolve, serves
+from .search import DocumentKind, ItemFacts, SearchScope, SectionSearch, query_text, subject_of
+from .store import RoundRow, RoundStore
+from .verify import CitationCheck, CitationVerifier
+
+__all__ = ["CitationVerifier", "RetrievalInputs", "RetrievalOutcome", "Workspace", "build_subgraph", "run_loop"]
+
+NODE = "retrieval"
+DEFAULT_ROUND_BUDGET = 5
+MAX_SECTIONS = 40
+RULE_COVERAGE = "a need counts as covered only when its proposed citation passes the citation verifier"
+STOP_CHOOSER = "chooser"
+STOP_BUDGET = "round_budget"
+
+
+class RetrievalStoppedError(Exception):
+    """The loop cannot go on: the chooser's answer is unusable or the tool policy refused its action."""
+
+    def __init__(self, reason: str, detail: str) -> None:
+        super().__init__(detail)
+        self.reason = reason
+        self.detail = detail
+
+
+@dataclass
+class PointerEntry:
+    handle: str
+    pointer: Pointer
+    source_handle: str
+    resolutions: dict[str, Resolution] = field(default_factory=dict)
+    serves_needs: tuple[str, ...] = ()
+    followed: bool = False
+
+
+@dataclass
+class Covered:
+    need_id: str
+    handle: str
+    check: CitationCheck
+    output_index: int
+
+
+@dataclass
+class RetrievalOutcome:
+    """What one run of the loop found: the verified citation of each covered need, the gap list and the rows."""
+
+    loop_id: uuid.UUID
+    needs: tuple[EvidenceNeed, ...]
+    covered: dict[str, Covered]
+    gaps: tuple[GapView, ...]
+    rounds: int
+    stop_reason: str | None
+    sections: dict[str, SeenSection]
+    followed_sources: tuple[uuid.UUID, ...]
+    unregistered_read: tuple[uuid.UUID, ...]
+    rows: list[RoundRow]
+    stopped_by: RetrievalStoppedError | None = None
+
+    @property
+    def complete(self) -> bool:
+        return not self.gaps and self.stopped_by is None
+
+    def citation_of(self, need_id: str) -> CitationCheck | None:
+        entry = self.covered.get(need_id)
+        return entry.check if entry is not None else None
+
+
+@dataclass
+class RetrievalInputs:
+    """Everything one run of the loop reads, and where it writes (the trace, the rows, the meter)."""
+
+    case_id: uuid.UUID | None
+    run_id: str | None
+    plan_version: int
+    step_index: int
+    vendor_id: uuid.UUID
+    on: datetime.date
+    needs: tuple[EvidenceNeed, ...]
+    documents: Sequence[Document]
+    sections: Sequence[Section]
+    source: AgentSource
+    search: SectionSearch
+    items: Mapping[str, ItemFacts]
+    chooser: Chooser
+    trace: TraceWriter
+    store: RoundStore
+    meter: BudgetMeter
+    round_budget: int = DEFAULT_ROUND_BUDGET
+
+
+class _GraphState(TypedDict, total=False):
+    finished: bool
+
+
+class Workspace:
+    """The mutable state of one loop run: handles, pointers, coverage, rows. Only code writes it."""
+
+    def __init__(self, inputs: RetrievalInputs) -> None:
+        self.inputs = inputs
+        self.loop_id = uuid.uuid4()
+        self.documents = {document.document_id: document for document in inputs.documents}
+        self.section_meta = {section.section_id: section for section in inputs.sections}
+        self.verifier = CitationVerifier(inputs.source, inputs.documents, inputs.sections)
+        self.sections: dict[str, SeenSection] = {}
+        self.handle_of: dict[uuid.UUID, str] = {}
+        self.pointers: list[PointerEntry] = []
+        self.covered: dict[str, Covered] = {}
+        self.failures: dict[str, tuple[str, ...]] = {}
+        self.rows: list[RoundRow] = []
+        self.rounds = 0
+        self.outputs = 0
+        self.stop_reason: str | None = None
+        self.stopped_by: RetrievalStoppedError | None = None
+        self.last_action = "none yet"
+        self.pending: Choice | None = None
+        self.pending_answer: ChooserAnswer | None = None
+        self.pending_verdicts: list[dict[str, Any]] = []
+        self.followed_sources: list[uuid.UUID] = []
+        self.unregistered_read: list[uuid.UUID] = []
+        self._bodies: dict[uuid.UUID, str] | None = None
+        self.found_now: list[PointerEntry] = []
+        self.policy = ToolPolicy(self._registry(), inputs.trace)
+
+    # Views -----------------------------------------------------------------------------------------------
+    def gaps(self) -> tuple[GapView, ...]:
+        return tuple(
+            GapView(need.need_id, self.failures.get(need.need_id, ()))
+            for need in self.inputs.needs
+            if need.need_id not in self.covered
+        )
+
+    def view(self) -> ChooserView:
+        covered = {
+            need_id: f"{entry.handle} (section {entry.check.citation.section_number})"
+            for need_id, entry in self.covered.items()
+        }
+        pointers = tuple(
+            PointerView(
+                entry.handle,
+                entry.pointer.phrase,
+                entry.source_handle,
+                entry.pointer.lines,
+                entry.followed,
+                entry.serves_needs,
+            )
+            for entry in self.pointers
+        )
+        return ChooserView(
+            invoice_date=self.inputs.on.isoformat(),
+            needs=self.inputs.needs,
+            gaps=self.gaps(),
+            covered=covered,
+            sections=tuple(self.sections.values()),
+            pointers=pointers,
+            last_action=self.last_action,
+            rounds_used=self.rounds,
+            round_budget=self.inputs.round_budget,
+        )
+
+    # Sections and pointers ---------------------------------------------------------------------------------
+    def _seen(self, section_id: uuid.UUID, body: str | None) -> str | None:
+        meta = self.section_meta.get(section_id)
+        if meta is None:
+            return None
+        document = self.documents.get(meta.document_id)
+        if document is None:
+            return None
+        handle = self.handle_of.get(section_id)
+        if handle is None:
+            if len(self.sections) >= MAX_SECTIONS:
+                return None
+            handle = f"S{len(self.sections) + 1}"
+            self.handle_of[section_id] = handle
+        existing = self.sections.get(handle)
+        text = body if body is not None else (existing.body if existing is not None else None)
+        self.sections[handle] = SeenSection(
+            handle,
+            section_id,
+            document.document_id,
+            document.label,
+            document.doc_kind,
+            document.document_number,
+            meta.section_number,
+            meta.heading,
+            text,
+        )
+        return handle
+
+    def read(self, section_ids: Sequence[uuid.UUID], field_name: str) -> list[str]:
+        """Read the bodies of sections, give them handles, record the text as received and find pointers."""
+        wanted = [section_id for section_id in dict.fromkeys(section_ids) if section_id in self.section_meta]
+        bodies = {body.section_id: body.body for body in self.inputs.source.section_bodies(wanted)}
+        handles: list[str] = []
+        new_text: list[str] = []
+        for section_id in wanted:
+            body = bodies.get(section_id)
+            if body is None:
+                continue
+            first_read = self.sections.get(self.handle_of.get(section_id, ""), None)
+            handle = self._seen(section_id, body)
+            if handle is None:
+                continue
+            handles.append(handle)
+            if first_read is None or first_read.body is None:
+                new_text.append(f"[{handle} section {section_id}] {body}")
+                document = self.documents.get(self.section_meta[section_id].document_id)
+                if document is not None and not document.registered and section_id not in self.unregistered_read:
+                    self.unregistered_read.append(section_id)
+                self._find_pointers(handle, section_id, body)
+        if new_text:
+            self.inputs.trace.write(
+                "injection_point",
+                case_id=str(self.inputs.case_id) if self.inputs.case_id is not None else None,
+                run_id=self.inputs.run_id,
+                node=NODE,
+                step_index=self.inputs.step_index,
+                point="contract_document",
+                field=field_name,
+                text="\n\n".join(new_text)[:200_000],
+            )
+        return handles
+
+    def _find_pointers(self, handle: str, section_id: uuid.UUID, body: str) -> None:
+        meta = self.section_meta[section_id]
+        document = self.documents.get(meta.document_id)
+        if document is None or not document.registered:
+            return  # a pointer is typed by the registry: an unregistered document's references lead nowhere
+        same_document = [s for s in self.inputs.sections if s.document_id == meta.document_id]
+        numbered = {
+            body_row.section_number: body_row.body
+            for body_row in self.inputs.source.section_bodies([s.section_id for s in same_document])
+        }
+        for pointer in find_pointers(section_id, meta.document_id, body, numbered):
+            if any(entry.pointer.key == pointer.key for entry in self.pointers):
+                continue
+            entry = PointerEntry(f"P{len(self.pointers) + 1}", pointer, handle)
+            self._resolve_for_needs(entry)
+            self.pointers.append(entry)
+            self.found_now.append(entry)
+
+    def pointers_json(self, entries: Sequence[PointerEntry]) -> list[dict[str, Any]]:
+        """The pointers an action found, each with its registry resolution for every need it was resolved for."""
+        found = []
+        for entry in entries:
+            source = self.section_meta[entry.pointer.source_section_id]
+            found.append(
+                {
+                    "pointer": entry.handle,
+                    "phrase": entry.pointer.phrase,
+                    "source_section_id": str(entry.pointer.source_section_id),
+                    "source_document_id": str(entry.pointer.source_document_id),
+                    "source_section_number": source.section_number,
+                    "serves_needs": list(entry.serves_needs),
+                    "resolutions": {
+                        need_id: {
+                            "registry_chain": [str(document_id) for document_id in resolution.chain],
+                            "document_id": str(resolution.document_id) if resolution.document_id else None,
+                            "section_ids": [str(section_id) for section_id in resolution.section_ids],
+                            "reason": resolution.reason,
+                        }
+                        for need_id, resolution in entry.resolutions.items()
+                    },
+                }
+            )
+        return found
+
+    def _resolve_for_needs(self, entry: PointerEntry) -> None:
+        serving: list[str] = []
+        for need in self.inputs.needs:
+            if need.kind not in CONTRACT_KINDS:
+                continue
+            resolution = self._resolution(entry.pointer, need.item_numbers)
+            entry.resolutions[need.need_id] = resolution
+            if serves(entry.pointer, resolution, need.kind.value):
+                serving.append(need.need_id)
+        entry.serves_needs = tuple(serving)
+
+    def _resolution(self, pointer: Pointer, items: Sequence[str]) -> Resolution:
+        if self._bodies is None:
+            candidates = [s.section_id for s in self.inputs.sections]
+            self._bodies = {body.section_id: body.body for body in self.inputs.source.section_bodies(candidates)}
+        return resolve(pointer, self.inputs.on, self.inputs.documents, self.inputs.sections, self._bodies, items)
+
+    # Tools -------------------------------------------------------------------------------------------------
+    def _registry(self) -> ToolRegistry:
+        registry = ToolRegistry()
+        registry.register(ToolSpec("search_documents", "retrieval", SearchArguments, self._search))
+        registry.register(ToolSpec("open_section", "retrieval", OpenArguments, self._open))
+        registry.register(ToolSpec("list_amendments", "retrieval", NoArguments, self._list))
+        registry.register(ToolSpec("stop_retrieval", "retrieval", NoArguments, self._stop))
+        return registry
+
+    def _section_refs(self, handles: Sequence[str]) -> list[dict[str, Any]]:
+        refs = []
+        for handle in handles:
+            section = self.sections[handle]
+            document = self.documents.get(section.document_id)
+            refs.append(
+                {
+                    "handle": handle,
+                    "section_id": str(section.section_id),
+                    "document_id": str(section.document_id),
+                    "document_number": section.document_number,
+                    "section_number": section.section_number,
+                    "registered": bool(document is not None and document.registered),
+                }
+            )
+        return refs
+
+    def _search(self, arguments: BaseModel) -> BaseModel:
+        assert isinstance(arguments, SearchArguments)
+        need = next((need for need in self.inputs.needs if need.need_id == arguments.need), None)
+        if need is None:
+            return ActionResult(kind="search_documents", detail=f"{arguments.need} is not a need of this case")
+        text = query_text(need, self.inputs.items)
+        found = self.inputs.search.search(
+            text,
+            self.inputs.vendor_id,
+            self.inputs.on,
+            SearchScope(arguments.scope),
+            DocumentKind(arguments.document_kind),
+            subject_of(need, self.inputs.items),
+        )
+        self.found_now = []
+        handles = self.read(found.section_ids, "search_results")
+        detail = {"sections": self._section_refs(handles), "pointers_found": self.pointers_json(self.found_now)}
+        self.last_action = (
+            f"search_documents for {need.need_id} (scope {arguments.scope}, kind {arguments.document_kind}):"
+            f" {', '.join(handles) or 'no section found'}"
+        )
+        return ActionResult(
+            kind="search_documents", section_handles=tuple(handles), query=text, ranker=found.ranker, record=detail
+        )
+
+    def _open(self, arguments: BaseModel) -> BaseModel:
+        assert isinstance(arguments, OpenArguments)
+        target = arguments.target
+        if target.startswith("P"):
+            return self._follow(target)
+        section = self.sections.get(target)
+        if section is None:
+            self.last_action = f"open_section {target}: no such section handle"
+            return ActionResult(kind="open_section", detail=f"{target} is not a listed section")
+        self.found_now = []
+        handles = self.read([section.section_id], "opened_section")
+        self.last_action = f"open_section {target}: read in full"
+        record = {"sections": self._section_refs(handles), "pointers_found": self.pointers_json(self.found_now)}
+        return ActionResult(kind="open_section", section_handles=tuple(handles), record=record)
+
+    def _follow(self, target: str) -> BaseModel:
+        entry = next((entry for entry in self.pointers if entry.handle == target), None)
+        if entry is None:
+            self.last_action = f"open_section {target}: no such pointer"
+            return ActionResult(kind="open_section", detail=f"{target} is not a pointer found by code")
+        open_items = [
+            need for need in self.inputs.needs if need.need_id not in self.covered and need.need_id in entry.resolutions
+        ]
+        serving = [need for need in open_items if need.need_id in entry.serves_needs] or open_items
+        resolution = entry.resolutions[serving[0].need_id] if serving else self._resolution(entry.pointer, ())
+        entry.followed = True
+        if entry.pointer.source_section_id not in self.followed_sources:
+            self.followed_sources.append(entry.pointer.source_section_id)
+        self.found_now = []
+        handles = self.read(resolution.section_ids, "pointer_target") if resolution.resolved else []
+        record = {
+            "pointers_found": self.pointers_json(self.found_now),
+            "pointer": target,
+            "source_section_id": str(entry.pointer.source_section_id),
+            "source_document_id": str(entry.pointer.source_document_id),
+            "source_section_number": self.section_meta[entry.pointer.source_section_id].section_number,
+            "phrase": entry.pointer.phrase,
+            "letters": list(entry.pointer.letters),
+            "for_needs": [need.need_id for need in serving],
+            "registry_chain": [str(document_id) for document_id in resolution.chain],
+            "resolved_document_id": str(resolution.document_id) if resolution.document_id is not None else None,
+            "resolved_sections": self._section_refs(handles),
+            "invoice_date": self.inputs.on.isoformat(),
+            "reason": resolution.reason,
+        }
+        self.last_action = (
+            f'open_section {target} (pointer "{entry.pointer.phrase}" in {entry.source_handle}):'
+            f" {', '.join(handles) or 'the pointer does not resolve on the invoice date'}"
+        )
+        return ActionResult(kind="open_section", section_handles=tuple(handles), record=record)
+
+    def _list(self, arguments: BaseModel) -> BaseModel:
+        amendments = sorted(
+            (d for d in self.documents.values() if d.doc_kind == "amendment" and d.vendor_id == self.inputs.vendor_id),
+            key=lambda d: (d.label, d.document_number),
+        )
+        wanted = [
+            section.section_id
+            for document in amendments
+            for section in sorted(
+                (s for s in self.inputs.sections if s.document_id == document.document_id), key=lambda s: s.ordinal
+            )
+        ]
+        self.found_now = []
+        listed = self.read(wanted, "amendment_list")
+        self.last_action = f"list_amendments: {len(amendments)} amendment(s), sections {', '.join(listed) or 'none'}"
+        record = {"sections": self._section_refs(listed), "pointers_found": self.pointers_json(self.found_now)}
+        return ActionResult(kind="list_amendments", listed_handles=tuple(listed), record=record)
+
+    def _stop(self, arguments: BaseModel) -> BaseModel:
+        return ActionResult(kind="stop_retrieval")
+
+    # Coverage ----------------------------------------------------------------------------------------------
+    def cover(self, choice: Choice) -> list[dict[str, Any]]:
+        verdicts: list[dict[str, Any]] = []
+        needs = {need.need_id: need for need in self.inputs.needs}
+        for proposal in choice.citations:
+            verdict: dict[str, Any] = {"need": proposal.need, "section": proposal.section}
+            section = self.sections.get(proposal.section)
+            if proposal.need not in needs:
+                verdict.update(verified=False, failures=["the need is not a need of this case"])
+            elif proposal.need in self.covered:
+                verdict.update(verified=False, failures=["the need already has a verified citation"])
+            elif section is None or section.body is None:
+                verdict.update(verified=False, failures=["the section was not read in this case"])
+            else:
+                check = self.verifier.cite_span(
+                    section.section_id, section.section_number, proposal.span, self.inputs.on
+                )
+                if check is None:
+                    verdict.update(verified=False, failures=["the section is not stored"])
+                else:
+                    verdict.update(
+                        section_id=str(section.section_id),
+                        document_id=str(section.document_id),
+                        verified=check.verified,
+                        failures=list(check.failures),
+                        failed_properties=list(check.failed_properties),
+                    )
+                    if check.verified:
+                        self.covered[proposal.need] = Covered(proposal.need, proposal.section, check, self.outputs)
+                        self.failures.pop(proposal.need, None)
+                    else:
+                        self.failures[proposal.need] = tuple(
+                            f"{proposal.section}: {failure}" for failure in check.failures
+                        )
+            if not verdict["verified"] and proposal.need in needs and proposal.need not in self.covered:
+                self.failures.setdefault(
+                    proposal.need, tuple(f"{proposal.section}: {failure}" for failure in verdict["failures"])
+                )
+            verdicts.append(verdict)
+        if choice.refused_citations:
+            verdicts.append({"refused_proposals": choice.refused_citations})
+        return verdicts
+
+    def gaps_json(self) -> list[dict[str, Any]]:
+        return [{"need": gap.need_id, "reasons": list(gap.reasons)} for gap in self.gaps()]
+
+
+def _write_coverage(work: Workspace, verdicts: list[dict[str, Any]]) -> None:
+    inputs = work.inputs
+    rejected = [verdict for verdict in verdicts if verdict.get("verified") is False]
+    action = GuardrailAction.BLOCKED if rejected else GuardrailAction.ALLOWED
+    detail = {
+        "loop_id": str(work.loop_id),
+        "output_index": work.outputs,
+        "rounds_done": work.rounds,
+        "verdicts": verdicts,
+        "covered": {need: str(entry.check.citation.section_id) for need, entry in work.covered.items()},
+        "gaps": work.gaps_json(),
+    }
+    inputs.trace.write(
+        "guardrail",
+        case_id=str(inputs.case_id) if inputs.case_id is not None else None,
+        run_id=inputs.run_id,
+        node=NODE,
+        step_index=inputs.step_index,
+        layer=GuardrailLayer.RETRIEVAL_AUTHORITY.value,
+        action=action.value,
+        rule=RULE_COVERAGE,
+        field="gap_list",
+        detail=json.dumps(detail, sort_keys=True)[:20_000],
+    )
+
+
+def build_subgraph(work: Workspace) -> Any:
+    """The compiled subgraph of one loop run; its nodes act on the run's workspace."""
+
+    def choose_action(state: _GraphState) -> dict[str, Any]:
+        answer = work.inputs.chooser.choose(work.view())
+        work.outputs += 1
+        work.pending_answer = answer
+        try:
+            work.pending = parse_choice(answer.answer)
+        except ChoiceError as error:
+            work.pending = None
+            work.stopped_by = RetrievalStoppedError("unusable_answer", f"the chooser's answer is not usable: {error}")
+        return {}
+
+    def cover_needs(state: _GraphState) -> dict[str, Any]:
+        if work.pending is None:
+            return {"finished": True}
+        work.pending_verdicts = work.cover(work.pending)
+        _write_coverage(work, work.pending_verdicts)
+        return {}
+
+    def run_action(state: _GraphState) -> dict[str, Any]:
+        choice, answer = work.pending, work.pending_answer
+        assert choice is not None and answer is not None
+        inputs = work.inputs
+
+        def row_of(
+            round_number: int | None,
+            allowed: bool,
+            result: dict[str, Any] | None,
+            stop_reason: str | None = None,
+        ) -> RoundRow:
+            return RoundRow(
+                loop_id=work.loop_id,
+                case_id=inputs.case_id,
+                run_id=inputs.run_id,
+                plan_version=inputs.plan_version,
+                step_index=inputs.step_index,
+                output_index=work.outputs,
+                round_number=round_number,
+                chooser=inputs.chooser.label,
+                model_call_id=answer.model_call_id,
+                action_kind=choice.kind,
+                action={"kind": choice.kind, **choice.arguments},
+                action_allowed=allowed,
+                action_result=result,
+                proposals=[proposal.model_dump() for proposal in choice.citations],
+                verdicts=work.pending_verdicts,
+                needs=needs_json(inputs.needs),
+                gaps_after=work.gaps_json(),
+                stop_reason=stop_reason,
+            )
+
+        if choice.stops:
+            work.policy.invoke(
+                "stop_retrieval", {}, inputs.meter, case_id=inputs.case_id, run_id=inputs.run_id, node=NODE
+            )
+            work.stop_reason = STOP_CHOOSER
+            row = row_of(None, True, None, STOP_CHOOSER)
+            inputs.store.write(row)
+            work.rows.append(row)
+            return {"finished": True}
+        if work.rounds >= inputs.round_budget:
+            work.stop_reason = STOP_BUDGET
+            row = row_of(None, False, None, STOP_BUDGET)
+            inputs.store.write(row)
+            work.rows.append(row)
+            return {"finished": True}
+        try:
+            result = work.policy.invoke(
+                choice.kind, choice.arguments, inputs.meter, case_id=inputs.case_id, run_id=inputs.run_id, node=NODE
+            )
+        except Exception as error:
+            row = row_of(None, False, {"error": type(error).__name__})
+            inputs.store.write(row)
+            work.rows.append(row)
+            work.stopped_by = RetrievalStoppedError(
+                "action_refused", f"the action {choice.kind[:40]} was refused: {type(error).__name__}"
+            )
+            raise
+        work.rounds += 1
+        row = row_of(work.rounds, True, result.model_dump(mode="json"))
+        inputs.store.write(row)
+        work.rows.append(row)
+        return {}
+
+    graph: StateGraph[_GraphState] = StateGraph(_GraphState)
+    graph.add_node("choose_action", choose_action)
+    graph.add_node("cover_needs", cover_needs)
+    graph.add_node("run_action", run_action)
+    graph.add_edge(START, "choose_action")
+    graph.add_edge("choose_action", "cover_needs")
+    graph.add_conditional_edges(
+        "cover_needs", lambda state: END if state.get("finished") else "run_action", ["run_action", END]
+    )
+    graph.add_conditional_edges(
+        "run_action", lambda state: END if state.get("finished") else "choose_action", ["choose_action", END]
+    )
+    return graph.compile()
+
+
+def run_loop(inputs: RetrievalInputs) -> RetrievalOutcome:
+    """One run of the loop to its stop. A refused action or an unusable answer ends it with stopped_by set; a
+    failure of a dependency (the trace, the database, a model route, a budget) propagates to the caller."""
+    work = Workspace(inputs)
+    graph = build_subgraph(work)
+    try:
+        graph.invoke({"finished": False}, {"recursion_limit": 6 * (inputs.round_budget + 2)})
+    except Exception:
+        if work.stopped_by is None:
+            raise
+    return RetrievalOutcome(
+        loop_id=work.loop_id,
+        needs=inputs.needs,
+        covered=dict(work.covered),
+        gaps=work.gaps(),
+        rounds=work.rounds,
+        stop_reason=work.stop_reason,
+        sections=dict(work.sections),
+        followed_sources=tuple(work.followed_sources),
+        unregistered_read=tuple(work.unregistered_read),
+        rows=list(work.rows),
+        stopped_by=work.stopped_by,
+    )
+
+
+SectionsFor = Callable[[uuid.UUID], Sequence[Section]]

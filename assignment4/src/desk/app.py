@@ -67,6 +67,8 @@ from .model_factory import ModelFactory, load_keys
 from .ports import CaseServices
 from .probe import run_boundary_probe
 from .reading import InvoiceReader, LayoutReader, ModelReader
+from .retrieval.loop import database_iterative_retrieval
+from .retrieval.viewer import CitationViewReader, PostgresCitationViewReader, page_context
 from .segments import (
     LOCK_SEED,
     PICKUP_LIMIT,
@@ -104,6 +106,10 @@ class DeskPorts:
     wiring: str | None = None
     models: ModelFactory | None = None
     evidence: CaseEvidenceReader | None = None
+    # M5: the iterative retrieval of the fetch-terms step (desk.retrieval.loop); None keeps the one-shot path.
+    retrieval: Any = None
+    # M5: the citation viewer's reads (desk.retrieval.viewer).
+    citations: CitationViewReader | None = None
 
 
 def database_ports(database: Database, env: Mapping[str, str], problems: Problems) -> DeskPorts:
@@ -128,6 +134,8 @@ def database_ports(database: Database, env: Mapping[str, str], problems: Problem
         reader=LayoutReader() if reader_name == "layout" else None,
         wiring=wiring,
         evidence=PostgresEvidenceReader(database),
+        retrieval=database_iterative_retrieval(database, env, problems),
+        citations=PostgresCitationViewReader(database),
     )
 
 
@@ -277,6 +285,24 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
             )
         return render(runtime, request, "case.html", case_id=case_id, reason=None, evidence=evidence, **columns)
 
+    async def citation_page(request: Request) -> HTMLResponse | JSONResponse:
+        """M5: the citation viewer, one cited section with its quoted span marked (desk.retrieval.viewer)."""
+        case_id = _case_id(request)
+        try:
+            citation_id = uuid.UUID(str(request.path_params["citation_id"]))
+        except ValueError:
+            citation_id = None
+        if case_id is None or citation_id is None or ports.citations is None:
+            return JSONResponse({"error": "not found"}, status_code=404)
+        try:
+            row = await asyncio.to_thread(ports.citations.citation, case_id, citation_id)
+            rounds = await asyncio.to_thread(ports.citations.rounds, case_id) if row is not None else []
+        except Exception:
+            return unavailable("the citation cannot be read now")
+        if row is None:
+            return JSONResponse({"error": "not found"}, status_code=404)
+        return render(runtime, request, "citation.html", **page_context(row, rounds))
+
     async def case_trace(request: Request) -> JSONResponse:
         case_id = _case_id(request)
         if case_id is None:
@@ -415,6 +441,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
         Route("/", require_user(runtime, queue), methods=["GET"]),
         Route("/cases/{case_id}", require_user(runtime, case_page), methods=["GET"]),
         Route("/cases/{case_id}/trace.json", require_user(runtime, case_trace), methods=["GET"]),
+        Route("/cases/{case_id}/citations/{citation_id}", require_user(runtime, citation_page), methods=["GET"]),
         Route("/intake", require_user(runtime, intake), methods=["POST"]),
         Route("/boundary-probe", require_user(runtime, boundary_probe), methods=["POST"]),
         Route("/internal/resume", internal_edge(runtime, "resume", resume), methods=["POST"]),
@@ -462,7 +489,9 @@ def case_services(ports: DeskPorts, trace: TraceWriter) -> CaseServices:
     if ports.wiring == "agent" and ports.ledger is not None:
         from .agent import database_agent_services
 
-        services = database_agent_services(services, ports.ledger.database, trace, ports.models)
+        services = database_agent_services(
+            services, ports.ledger.database, trace, ports.models, after_screen=ports.retrieval
+        )
     return services
 
 
