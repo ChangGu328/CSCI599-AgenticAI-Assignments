@@ -158,8 +158,10 @@ CREATE TABLE cases.approval_requests (
 -- itself (desk.state.PlanVersion as JSON), its diff from the parent and the
 -- writer (the planner model call, the reviser model call or code) with the
 -- telemetry id of that model call. A mismatch is one immutable row with the
--- step, the predicate, the expected and the observed value, its source and
--- the evidence ids it was observed on. desk inserts both, insert-if-absent
+-- step, the predicate, the expected and the observed value, its source, the
+-- evidence ids it was observed on and what detected it: a step's check, the
+-- verify node, the re-check after a vendor wait, or the controller's request
+-- for more evidence (an evidence gap). desk inserts both, insert-if-absent
 -- under their keys; gate reads the versions for the approval packet. No role
 -- may change or delete a row: the grants give no UPDATE or DELETE, and the
 -- trigger refuses both for every role, the owner included.
@@ -223,7 +225,7 @@ CREATE TABLE cases.mismatches (
     observed jsonb NOT NULL,
     source text NOT NULL CHECK (source IN ('ledger_state', 'evidence_gap', 'world_change')),
     evidence_ids uuid[] NOT NULL DEFAULT '{}',
-    detected_by text NOT NULL CHECK (detected_by IN ('check', 'verify', 'recheck')),
+    detected_by text NOT NULL CHECK (detected_by IN ('check', 'verify', 'recheck', 'controller')),
     created_at timestamptz NOT NULL DEFAULT now(),
     FOREIGN KEY (case_id, plan_version) REFERENCES cases.plan_versions (case_id, version)
 );
