@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Plan version{% endblock %}
+{% block extra_head %}{% include "partials/approvals.css.html" %}{% endblock %}
+{% block content %}
+{% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
+{% if version %}
+<h1>Plan version {{ version.version }}</h1>
+<p><a href="/requests/{{ request_id }}">Back to the packet</a></p>
+<table id="plan-version" class="facts">
+  <tr><th>Version</th><td data-field="version">{{ version.version }}</td></tr>
+  <tr><th>Parent</th><td data-field="parent_version">{{ version.parent_version if version.parent_version is not none else "" }}</td></tr>
+  <tr><th>Revision kind</th><td data-field="revision_kind">{{ version.revision_kind or "" }}</td></tr>
+  <tr><th>Steps kept frozen</th><td data-field="frozen_through">{{ version.frozen_through }}</td></tr>
+  <tr><th>Caused by</th><td data-field="caused_by">{{ version.caused_by or "" }}</td></tr>
+  <tr><th>Written by</th><td data-field="written_by">{{ version.written_by or "approval request (fallback row)" }}</td></tr>
+</table>
+<h2>Trigger</h2>
+{% if version.trigger %}
+<table id="trigger" class="facts">
+  <tr><th>Kind</th><td data-field="trigger_kind">{{ version.trigger.kind }}</td></tr>
+  <tr><th>Source</th><td data-field="trigger_source">{{ version.trigger.source or "" }}</td></tr>
+  {% if version.trigger.predicate %}<tr><th>Predicate</th><td data-field="trigger_predicate">{{ version.trigger.predicate }}</td></tr>
+  <tr><th>Expected / observed</th><td data-field="trigger_values">{{ version.trigger.expected }} / {{ version.trigger.observed }}</td></tr>
+  <tr><th>Detected by</th><td data-field="trigger_detected_by">{{ version.trigger.detected_by }}</td></tr>{% endif %}
+  {% if version.trigger.need %}<tr><th>Evidence asked for</th><td data-field="trigger_need">{{ version.trigger.need }} (line {{ version.trigger.line_number }})</td></tr>{% endif %}
+</table>
+{% else %}<p id="trigger-none">The first version of the plan; no mismatch caused it.</p>{% endif %}
+<h2>Diff from the parent</h2>
+<p>{{ version.diff_source }}</p>
+{% if version.diff %}
+<ul id="diff">
+  {% for item in version.diff.kept or [] %}<li data-change="kept">kept step {{ item.index }}: {{ item.kind }}</li>{% endfor %}
+  {% for item in version.diff.removed or [] %}<li data-change="removed">removed step {{ item.index }}: {{ item.kind }}</li>{% endfor %}
+  {% for item in version.diff.added or [] %}<li data-change="added">added step {{ item.index }}: {{ item.kind }}</li>{% endfor %}
+</ul>
+{% else %}<p id="diff-none">No parent, so no diff.</p>{% endif %}
+<h2>Steps</h2>
+<ol id="steps" start="0">
+  {% for step in version.plan.steps %}<li data-kind="{{ step.action.kind }}">{{ step.action.kind }}{% for condition in step.expects %}; expects {{ condition.predicate }}{% endfor %}</li>{% endfor %}
+</ol>
+{% endif %}
+{% endblock %}

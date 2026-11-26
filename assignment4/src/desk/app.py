@@ -59,6 +59,7 @@ from servicekit.web import (
     unavailable,
 )
 
+from .approvals.store import PostgresApprovalStore
 from .baseline import RulesDecisionMaker
 from .casework import WIRINGS, CaseRunner
 from .evidence import CaseEvidenceReader, PostgresEvidenceReader
@@ -79,7 +80,7 @@ from .segments import (
     run_resume,
 )
 from .state import ParkReason
-from .store import CaseStore, Ledger, PostgresApprovalStore, UploadDates
+from .store import CaseStore, Ledger, UploadDates
 from .tracepanel import CaseTraceReader, panel_columns
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
@@ -348,6 +349,11 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
             request_id = uuid.UUID(str(body["request_id"]))
         except (ValueError, KeyError, TypeError):
             return JSONResponse({"error": "refused", "reason": "a request_id is required"}, status_code=400)
+        if set(body) != {"request_id"}:
+            # The resume value carries the request id only (ADR 0017 item 2c; ADR 0081 item 10): a value that claims a
+            # decision, an amount or anything else is refused before any case is touched.
+            reason = "the resume carries the request_id only; other fields are refused"
+            return JSONResponse({"error": "refused", "reason": reason}, status_code=400)
         if ports.case_store is None:
             return unavailable("the case store is not configured")
         case_store = ports.case_store

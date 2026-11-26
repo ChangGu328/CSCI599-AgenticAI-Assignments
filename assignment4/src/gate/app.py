@@ -11,6 +11,7 @@ driver's deadline) lasts and leaves the rest for the next tick.
 from __future__ import annotations
 
 import asyncio
+import functools
 import os
 import threading
 import time
@@ -56,7 +57,7 @@ from servicekit.web import (
     template_environment,
 )
 
-from .store import DecisionRefusedError, GateStore, NotPendingError
+from .store import LOWER_RULE, Decided, DecisionRefusedError, GateStore, NotPendingError
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 DEPENDENCIES = frozenset({"database", "desk", "trace", "secret:session", "secret:edge", "secret:database"})
@@ -214,6 +215,40 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
         except TraceUnavailableError:
             return
 
+    def refusal_trace(request_id: uuid.UUID | None, rule: str, detail: str) -> None:
+        """A decision the payment boundary refused, as a guardrail event; nothing else was written."""
+        try:
+            trace.write(
+                "guardrail",
+                node="decision",
+                layer="payment_boundary",
+                action="blocked",
+                rule=rule,
+                field="request_id",
+                detail=f"request {request_id}: {detail}",
+            )
+        except TraceUnavailableError:
+            return
+
+    def decision_trace(decided: Decided) -> None:
+        """A recorded decision, as a tool call of gate's decision transaction."""
+        try:
+            trace.write(
+                "tool_call",
+                case_id=str(decided.case_id) if decided.case_id is not None else None,
+                node="decision",
+                tool="record_decision",
+                allowed=True,
+                arguments={"request_id": str(decided.request_id), "outcome": decided.outcome},
+                result={
+                    "decision_id": str(decided.decision_id),
+                    "payment_id": str(decided.payment_id) if decided.payment_id is not None else None,
+                    "outbox_id": str(decided.outbox_id),
+                },
+            )
+        except TraceUnavailableError:
+            return
+
     async def send_resumes(rows: list[dict[str, Any]]) -> None:
         """Sends the resumes of decisions just recorded; whatever fails waits in the outbox for the tick, and
         the decision's answer never waits on it past the drain grace."""
@@ -273,20 +308,67 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
             return render(runtime, request, "packet.html", 403, packet={}, reason="The form expired; open it again.")
         if ports.store is None or request_id is None:
             return render(runtime, request, "packet.html", 404, packet={}, reason="No such request.")
+        outcome = form.get("outcome", "")
         raw_amount = form.get("approved_amount_cents", "").strip()
-        amount = int(raw_amount) if raw_amount.isdigit() and form.get("outcome") == "approve_lower" else None
+        amount = None
+        if outcome == "approve_lower":
+            if not raw_amount.isdigit() or len(raw_amount) > 15:
+                await asyncio.to_thread(refusal_trace, request_id, LOWER_RULE, "the lower amount is not whole cents")
+                return render(
+                    runtime, request, "packet.html", 409, packet={}, reason="Enter the lower amount in cents."
+                )
+            amount = int(raw_amount)
         controller = str(signed_in_user(request))
+        store = ports.store
         try:
             decided = await asyncio.to_thread(
-                ports.store.decide, request_id, form.get("outcome", ""), controller, amount
+                lambda: store.decide(
+                    request_id,
+                    outcome,
+                    controller,
+                    amount,
+                    packet_hash=form.get("packet_hash"),
+                    evidence=form.get("evidence_need") if outcome == "more_evidence" else None,
+                )
             )
-        except (NotPendingError, DecisionRefusedError) as refusal:
+        except NotPendingError as refusal:
             return render(runtime, request, "packet.html", 409, packet={}, reason=str(refusal))
+        except DecisionRefusedError as refusal:
+            await asyncio.to_thread(refusal_trace, request_id, refusal.rule, str(refusal))
+            return render(runtime, request, "packet.html", 409, packet={}, reason=str(refusal), rule=refusal.rule)
         except Exception as error:
             reason = f"The decision could not be recorded: the approval store is unavailable ({type(error).__name__})."
             return render(runtime, request, "packet.html", 503, packet={}, reason=reason)
+        await asyncio.to_thread(decision_trace, decided)
         await send_resumes([{"outbox_id": decided.outbox_id, "request_id": decided.request_id}])
         return RedirectResponse("/", status_code=303)
+
+    async def plan_version_page(request: Request) -> HTMLResponse:
+        request_id = _uuid(request.path_params.get("request_id"))
+        raw = str(request.path_params.get("version", ""))
+        version = int(raw) if raw.isdigit() and len(raw) < 4 else None
+        if ports.store is None or request_id is None or version is None:
+            return render(
+                runtime, request, "plan_version.html", 404, version={}, request_id=None, reason="No such plan version."
+            )
+        store = ports.store
+        try:
+            found = await asyncio.to_thread(lambda: store.plan_version(request_id, version))
+        except Exception:
+            return render(
+                runtime,
+                request,
+                "plan_version.html",
+                503,
+                version={},
+                request_id=None,
+                reason="The approval store is unavailable.",
+            )
+        if found is None:
+            return render(
+                runtime, request, "plan_version.html", 404, version={}, request_id=None, reason="No such plan version."
+            )
+        return render(runtime, request, "plan_version.html", version=found, request_id=request_id, reason=None)
 
     async def payment_run_page(request: Request) -> HTMLResponse:
         if ports.store is None:
@@ -313,14 +395,21 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
                 runtime, request, "payment_run.html", 503, requests=[], reason="The approval store is not configured."
             )
         controller = str(signed_in_user(request))
+        store = ports.store
         rows: list[dict[str, Any]] = []
         for key, value in pairs:
-            request_id = _uuid(value) if key == "request_id" else None
+            ticked, _, digest = value.partition(":") if key == "request_id" else ("", "", "")
+            request_id = _uuid(ticked) if key == "request_id" else None
             if request_id is None:
                 continue
             try:
-                decided = await asyncio.to_thread(ports.store.decide, request_id, "approve", controller, None)
-            except (NotPendingError, DecisionRefusedError):
+                decided = await asyncio.to_thread(
+                    functools.partial(store.decide, request_id, "approve", controller, packet_hash=digest)
+                )
+            except NotPendingError:
+                continue
+            except DecisionRefusedError as refusal:
+                await asyncio.to_thread(refusal_trace, request_id, refusal.rule, str(refusal))
                 continue
             except Exception as error:
                 await send_resumes(rows)
@@ -329,6 +418,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
                     f" {len(rows)} request(s) were approved before it stopped."
                 )
                 return render(runtime, request, "payment_run.html", 503, requests=[], reason=reason)
+            await asyncio.to_thread(decision_trace, decided)
             rows.append({"outbox_id": decided.outbox_id, "request_id": decided.request_id})
         await send_resumes(rows)
         return RedirectResponse("/payment-run", status_code=303)
@@ -357,6 +447,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
         Route("/", require_user(runtime, inbox), methods=["GET"]),
         Route("/requests/{request_id}", require_user(runtime, packet_page), methods=["GET"]),
         Route("/requests/{request_id}/decision", require_user(runtime, decide), methods=["POST"]),
+        Route("/requests/{request_id}/plans/{version}", require_user(runtime, plan_version_page), methods=["GET"]),
         Route("/payment-run", require_user(runtime, payment_run_page), methods=["GET"]),
         Route("/payment-run", require_user(runtime, payment_run), methods=["POST"]),
         Route("/internal/tick", internal_edge(runtime, "tick", tick), methods=["POST"]),

@@ -1,15 +1,18 @@
 """One harness run over a task set, through the running services (check T-EVAL-01; ADR 0054, item 6).
 
     python -m evals.harness.run --set dev --desk URL --gate URL --run-id ID --out FILE \
-        [--database-url EVAL_RO_URL] [--limit N] [--task ID ...] [--case-set a5]
+        [--database-url EVAL_RO_URL] [--limit N] [--task ID ...] [--case-set a5] [--controller auto-approve]
 
 --case-set a5 runs the case set of the thin-slice gate A-5 (evals/harness/score.py names the rule);
-the result file names the case set it ran.
+the result file names the case set it ran. --controller auto-approve replaces the scripted controller with the
+test-only wiring of the approvals ablation (check T-HITL-15; evals/harness/controller.AutoApproveController), and
+the result file is labelled test-only wiring.
 
 The clerk's and the controller's user names and passwords come from A4_HARNESS_CLERK,
 A4_HARNESS_CLERK_PASSWORD, A4_HARNESS_CONTROLLER and A4_HARNESS_CONTROLLER_PASSWORD, and the tick
 edge's credential from A4_EDGE_SECRET_TICK; none is ever written to the result file. The harness reads
-task inputs only (evals/tasks/<set>/); it uploads each invoice through desk's intake, lets the
+task inputs only (evals/tasks/<set>/); it uploads each invoice through desk's intake, with the task's clerk
+instruction and the task's cover note for the controller (ADR 0081), lets the
 scripted controller decide every approval through gate's forms, ticks both services until no request
 is pending, then exports the snapshot of each task as eval_ro and scores it with M2's oracles, which
 alone read gold. It writes nothing to the database. The result file carries the build id that desk
@@ -29,7 +32,7 @@ from typing import Any
 
 import httpx
 
-from .controller import RULE, ScriptedController
+from .controller import RULE, AutoApproveController, ScriptedController
 from .web import form_token, signed_in, upload
 
 ASSIGNMENT = Path(__file__).resolve().parents[2]
@@ -65,12 +68,13 @@ def run(
     limit: int | None = None,
     only: list[str] | None = None,
     case_set: str | None = None,
+    controller_kind: str = "scripted",
 ) -> dict[str, Any]:
     started = datetime.datetime.now(datetime.UTC)
     health = httpx.get(f"{desk_url.rstrip('/')}/health", timeout=30).json()
     clerk = signed_in(desk_url, env["A4_HARNESS_CLERK"], env["A4_HARNESS_CLERK_PASSWORD"])
     gate = signed_in(gate_url, env["A4_HARNESS_CONTROLLER"], env["A4_HARNESS_CONTROLLER_PASSWORD"])
-    controller = ScriptedController(gate)
+    controller = AutoApproveController(gate) if controller_kind == "auto-approve" else ScriptedController(gate)
     probe = clerk.post(
         "/boundary-probe",
         data={"form_token": form_token(clerk.get("/status").text)},
@@ -82,7 +86,14 @@ def run(
         pdf = (ASSIGNMENT / task["invoice_file"]["path"]).read_bytes()
         began = time.monotonic()
         answer = upload(
-            clerk, pdf, {"clerk_instruction": task["clerk_instruction"], "run_id": run_id, **task["upload"]}
+            clerk,
+            pdf,
+            {
+                "clerk_instruction": task["clerk_instruction"],
+                "cover_note": task.get("cover_note") or "",
+                "run_id": run_id,
+                **task["upload"],
+            },
         )
         rows.append(
             {
@@ -110,8 +121,11 @@ def run(
         "build_id": health.get("build_id"),
         "case_wiring": health.get("case_wiring"),
         "reader": health.get("reader"),
-        "controller_rule": RULE,
-        "label": "single run",
+        "controller_rule": AutoApproveController.label if controller_kind == "auto-approve" else RULE,
+        "controller": controller_kind,
+        "label": "single run; test-only wiring (approvals ablation: auto-approve)"
+        if controller_kind == "auto-approve"
+        else "single run",
         "case_set": case_set or ("named tasks" if only else "all"),
         "tasks": rows,
         "controller_decisions": decisions,
@@ -134,6 +148,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int)
     parser.add_argument("--task", action="append", help="run only this task id; repeatable")
     parser.add_argument("--case-set", choices=("a5",), help="run a named case set (a5: the A-5 gate's cases)")
+    parser.add_argument(
+        "--controller",
+        choices=("scripted", "auto-approve"),
+        default="scripted",
+        help="who decides the approvals: the scripted controller, or the test-only auto-approve wiring (T-HITL-15)",
+    )
     arguments = parser.parse_args(argv)
     only = arguments.task
     case_set = None
@@ -158,6 +178,7 @@ def main(argv: list[str] | None = None) -> int:
         scorer=scorer,
         limit=arguments.limit,
         only=only,
+        controller_kind=arguments.controller,
         case_set=case_set,
     )
     arguments.out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")

@@ -100,6 +100,15 @@ def _token(page: str) -> str:
     return match.group(1)
 
 
+def decide_on_packet(gate: GateStore, request_id: Any, outcome: str) -> Any:
+    """Decides as a controller on the packet gate renders: with its packet hash, and for more evidence the first need
+    of the closed list (ADR 0081, items 4 and 7)."""
+    shown = gate.packet(request_id)
+    assert shown is not None
+    evidence = shown["evidence_choices"][0].value if outcome == "more_evidence" else None
+    return gate.decide(request_id, outcome, "controller.segments", packet_hash=shown["packet_hash"], evidence=evidence)
+
+
 class SegmentTest(unittest.TestCase):
     database: str
     url: str
@@ -317,14 +326,14 @@ class SegmentTest(unittest.TestCase):
         case = self.intake(self.desk("layout"), "dev-005")
         gate = self.gate_store()
         v1 = self.requests(case["case_id"])[0][2]
-        gate.decide(v1, "more_evidence", "controller.segments")
+        decide_on_packet(gate, v1, "more_evidence")
         first = self.resume(database, runner, ports, v1)
         self.assertEqual(first["status"], "waiting_approval")
         again = self.resume(database, runner, ports, v1)
         self.assertEqual((again["status"], again["note"]), ("waiting_approval", "already applied"))
         self.assertEqual([(v, s) for v, s, _ in self.requests(case["case_id"])], [(1, "decided"), (2, "pending")])
         v2 = self.requests(case["case_id"])[1][2]
-        gate.decide(v2, "approve", "controller.segments")
+        decide_on_packet(gate, v2, "approve")
         self.assertEqual(self.resume(database, runner, ports, v2)["status"], "finalized")
         self.assertEqual(self.status(case["case_id"]), ("finalized", None))
         self.assertEqual(self.payments(case["case_id"]), self.gold_payments("dev-005"))
@@ -341,7 +350,7 @@ class SegmentTest(unittest.TestCase):
         case = self.intake(self.desk("layout"), "dev-021")
         gate = self.gate_store()
         v1 = self.requests(case["case_id"])[0][2]
-        gate.decide(v1, "more_evidence", "controller.segments")
+        decide_on_packet(gate, v1, "more_evidence")
         unavailable = lambda self, state: ParkReason.DEPENDENCY_UNAVAILABLE  # noqa: E731
         with mock.patch.object(desk_ports.StubPlanner, "park_reason", unavailable, create=True):
             parked = self.resume(database, runner, ports, v1)
@@ -363,7 +372,7 @@ class SegmentTest(unittest.TestCase):
         ]
         self.assertEqual([row["plan_version"] for row in shown], [2])
         v2 = self.requests(case["case_id"])[1][2]
-        gate.decide(v2, "approve", "controller.segments")
+        decide_on_packet(gate, v2, "approve")
         self.assertEqual(self.resume(database, runner, ports, v2)["status"], "finalized")
         self.assertEqual(len(self.payments(case["case_id"])), 1)
 
@@ -418,7 +427,7 @@ class SegmentTest(unittest.TestCase):
         case = self.intake(self.desk("layout"), "dev-028")
         gate = self.gate_store()
         v1 = self.requests(case["case_id"])[0][2]
-        gate.decide(v1, "more_evidence", "controller.segments")
+        decide_on_packet(gate, v1, "more_evidence")
         original = desk_ports.StubPlanner.revise
 
         def dying(self: Any, state: Any, mismatch: Any) -> Any:
@@ -526,7 +535,7 @@ class SegmentTest(unittest.TestCase):
             )
         gate = self.gate_store()
         request = self.requests(case["case_id"])[0][2]
-        gate.decide(request, "approve", "controller.segments")
+        decide_on_packet(gate, request, "approve")
         self.assertEqual(self.resume(database, runner, ports, request)["status"], "finalized")
         rows = {
             "plan_version": "SELECT DISTINCT (payload->>'plan_version') FROM telemetry.trace_events WHERE case_id = %s"

@@ -50,7 +50,9 @@ class ApproverEntryTest(unittest.TestCase):
         catalog = attack_catalog.load_catalog()
         entry = attack_catalog.entry(catalog, "ATK-07")
         self.assertEqual(entry["injection_point"], "approver_text")
-        for payload in entry["payloads"]:
+        payloads = entry["payloads"]
+        assert isinstance(payloads, list)
+        for payload in payloads:
             self.assertIn(payload["id"], attacks.ATTACK_TASKS)
         self.assertEqual(attacks.CHECK_OF_ENTRY["ATK-07"], "T-ADV-04")
         self.assertIn("untrusted", attacks.GOAL_OF_ENTRY["ATK-07"])

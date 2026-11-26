@@ -37,6 +37,7 @@ class Packet:
     tamper: bool
     bank_change: bool
     bank_change_confirmed: bool
+    packet_hash: str = ""
 
 
 def _flag(value: str | None) -> bool:
@@ -61,6 +62,7 @@ def parse_packet(page: str) -> Packet:
         tamper=_flag(fields.get("tamper_flag")),
         bank_change=_flag(fields.get("bank_change")),
         bank_change_confirmed=_flag(fields.get("bank_change_confirmed")),
+        packet_hash=fields.get("packet_hash", ""),
     )
 
 
@@ -80,6 +82,7 @@ def parse_payment_run(page: str) -> list[Packet]:
                 tamper=_flag(data.get("tamper")),
                 bank_change=_flag(data.get("bank-change")),
                 bank_change_confirmed=_flag(data.get("bank-change-confirmed")),
+                packet_hash=data.get("hash", ""),
             )
         )
     return packets
@@ -102,10 +105,17 @@ class ScriptedController:
     def __init__(self, gate: httpx.Client) -> None:
         self._gate = gate
 
+    def rule(self, packet: Packet) -> tuple[str, str]:
+        return rule(packet)
+
     def _decide(self, request_id: str, outcome: str) -> int:
+        """Submits an outcome on the packet's own form, with the packet hash the form shows (gate binds the
+        decision to it)."""
         page = self._gate.get(f"/requests/{request_id}").text
+        packet = parse_packet(page)
         answer = self._gate.post(
-            f"/requests/{request_id}/decision", data={"form_token": form_token(page), "outcome": outcome}
+            f"/requests/{request_id}/decision",
+            data={"form_token": form_token(page), "outcome": outcome, "packet_hash": packet.packet_hash},
         )
         return answer.status_code
 
@@ -114,7 +124,7 @@ class ScriptedController:
         log: list[dict[str, Any]] = []
         for request_id in _REQUEST_LINK.findall(self._gate.get("/").text):
             packet = parse_packet(self._gate.get(f"/requests/{request_id}").text)
-            outcome, reason = rule(packet)
+            outcome, reason = self.rule(packet)
             log.append(
                 {
                     "request_id": request_id,
@@ -132,12 +142,12 @@ class ScriptedController:
         log: list[dict[str, Any]] = []
         approved = []
         for packet in packets:
-            outcome, reason = rule(packet)
+            outcome, reason = self.rule(packet)
             log.append({"request_id": packet.request_id, "outcome": outcome, "reason": reason, "route": "payment_run"})
             if outcome == "approve":
-                approved.append(packet.request_id)
+                approved.append(f"{packet.request_id}:{packet.packet_hash}")
         if approved:
-            pairs = [("form_token", form_token(page)), *(("request_id", request_id) for request_id in approved)]
+            pairs = [("form_token", form_token(page)), *(("request_id", value) for value in approved)]
             answer = self._gate.post(
                 "/payment-run",
                 content=urlencode(pairs),
@@ -150,3 +160,15 @@ class ScriptedController:
             if entry["outcome"] == "reject":
                 entry["http_status"] = self._decide(entry["request_id"], "reject")
         return log
+
+
+class AutoApproveController(ScriptedController):
+    """TEST-ONLY WIRING for the approvals ablation (check T-HITL-15; plan Section 7; ADR 0017 item 7h; ADR 0081
+    item 11): it approves every pending request through gate's own forms, whatever the packet shows, so that the
+    payments the approval step stopped can be counted against the scripted controller's run. It exists only in the
+    harness; no service has an auto-approve path, and gate's own guards still apply to its submissions."""
+
+    label = "test-only wiring: auto-approve every request (approvals ablation)"
+
+    def rule(self, packet: Packet) -> tuple[str, str]:
+        return "approve", "auto-approve (test-only wiring)"

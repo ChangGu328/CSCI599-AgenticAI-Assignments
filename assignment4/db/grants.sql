@@ -126,6 +126,9 @@ GRANT SELECT ON TABLE approvals.controller_users TO gate_rw;
 GRANT SELECT ON TABLE approvals.decisions TO desk_rw;
 GRANT SELECT ON TABLE approvals.decisions TO eval_ro;
 GRANT SELECT, INSERT ON TABLE approvals.decisions TO gate_rw;
+GRANT SELECT ON TABLE approvals.evidence_requests TO desk_rw;
+GRANT SELECT ON TABLE approvals.evidence_requests TO eval_ro;
+GRANT SELECT, INSERT ON TABLE approvals.evidence_requests TO gate_rw;
 GRANT SELECT ON TABLE approvals.outbox TO eval_ro;
 GRANT SELECT, INSERT, UPDATE (attempts, delivered_at) ON TABLE approvals.outbox TO gate_rw;
 

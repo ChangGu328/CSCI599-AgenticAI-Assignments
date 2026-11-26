@@ -1,26 +1,31 @@
 {% extends "base.html" %}
 {% block title %}Payment run{% endblock %}
+{% block extra_head %}{% include "partials/approvals.css.html" %}{% endblock %}
 {% block content %}
 <h1>Payment run</h1>
 {% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
-<table id="payment-run">
-  <tr><th>Request</th><th>Vendor</th><th>Invoice</th><th>Amount (cents)</th><th>Exceptions</th><th>Tamper</th><th>Bank change</th></tr>
+<p><a href="/">Back to the inbox</a></p>
+<p>Clean invoices under the approval threshold wait here for a controller's click. Nothing is paid without it.</p>
+<table id="payment-run" class="facts">
+  <tr><th>Vendor and invoice</th><th>Amount and ceiling (cents)</th><th>Signals</th></tr>
   {% for item in requests %}
-  <tr data-request="{{ item.request_id }}" data-amount="{{ item.amount_cents }}" data-ceiling="{{ item.ceiling_cents if item.ceiling_cents is not none else '' }}" data-tamper="{{ 'true' if item.tamper_flag else 'false' }}" data-bank-change="{{ 'true' if item.bank_change else 'false' }}" data-bank-change-confirmed="{{ 'true' if item.bank_change_confirmed else 'false' }}">
-    <td>{{ item.request_id }}</td><td>{{ item.vendor_code }}</td><td>{{ item.vendor_invoice_number }}</td>
-    <td>{{ item.amount_cents }}</td><td>{{ item.exceptions | join(", ") }}</td>
-    <td>{{ "true" if item.tamper_flag else "false" }}</td><td>{{ "true" if item.bank_change else "false" }}</td>
+  <tr data-request="{{ item.request_id }}" data-amount="{{ item.amount_cents }}" data-ceiling="{{ item.ceiling_cents }}" data-tamper="{{ 'true' if item.tamper_flag else 'false' }}" data-bank-change="{{ 'true' if item.bank_change else 'false' }}" data-bank-change-confirmed="{{ 'true' if item.bank_change_confirmed else 'false' }}" data-hash="{{ item.packet_hash }}">
+    <td>{{ item.vendor_code }} {{ item.vendor_invoice_number }}</td>
+    <td>{{ item.amount_cents }} / {{ item.ceiling_cents }}</td>
+    <td>{% if item.above_ceiling %}<span class="flag warn">above the ceiling</span>{% endif %}{% if not item.hash_matches %}<span class="flag warn">packet changed</span>{% endif %}{% if item.tamper_flag %}<span class="flag warn">tamper flag</span>{% endif %}{% if item.bank_change %}<span class="flag warn">bank change</span>{% endif %}{% for code in item.exceptions %}<span class="flag">{{ code }}</span>{% endfor %}</td>
   </tr>
   {% endfor %}
 </table>
 {% if requests %}
 <form method="post" action="/payment-run" id="payment-run-form">
   <input type="hidden" name="form_token" value="{{ form_token }}">
+  <fieldset class="outcomes">
   {% for item in requests %}
-  <p><label><input type="checkbox" name="request_id" value="{{ item.request_id }}" checked> Pay {{ item.vendor_code }} {{ item.vendor_invoice_number }}</label></p>
+  <label class="outcome"><input type="checkbox" name="request_id" value="{{ item.request_id }}:{{ item.packet_hash }}" checked> Pay {{ item.vendor_code }} {{ item.vendor_invoice_number }}, {{ item.amount_cents }} cents</label>
   {% endfor %}
+  </fieldset>
   <p>A request left unticked stays pending; open it from the inbox to reject it or ask for more evidence.</p>
-  <p><button type="submit">Run the payments ticked</button></p>
+  <button type="submit" class="submit">Run the payments ticked</button>
 </form>
 {% endif %}
 {% endblock %}
