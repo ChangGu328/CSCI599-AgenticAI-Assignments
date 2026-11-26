@@ -22,11 +22,14 @@ import datetime
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
-from ..agent.source import AgentSource
 from ..baseline import Registry, governs
 from ..baseline_ledger import Document, Section
 from ..state import Citation, CodeText, LedgerCode
+
+if TYPE_CHECKING:
+    from ..agent.source import AgentSource
 
 SPAN_LIMIT = 240
 MAX_PROPOSED_SPAN = 400
@@ -71,7 +74,7 @@ class CitationCheck:
         return tuple(dict.fromkeys(FAILURE_PROPERTY.get(failure, failure) for failure in self.failures))
 
 
-def default_span(body: str) -> str:
+def quoted_span(body: str) -> str:
     """The span code quotes when it cites a section by itself: the first line, cut at a word end."""
     first = body.split("\n", 1)[0].rstrip()
     if len(first) > SPAN_LIMIT:
@@ -130,7 +133,7 @@ class CitationVerifier:
         stored = self._source.section_text(section_id)
         if stored is None:
             return None
-        return self.check(self._citation(section_id, section_number, stored.document_id, default_span(stored.body)), on)
+        return self.check(self._citation(section_id, section_number, stored.document_id, quoted_span(stored.body)), on)
 
     def cite_span(
         self, section_id: uuid.UUID, section_number: str, proposed: str, on: datetime.date

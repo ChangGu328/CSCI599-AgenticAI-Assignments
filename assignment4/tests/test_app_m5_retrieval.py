@@ -25,6 +25,7 @@ from desk.agent.assess import Assessment
 from desk.agent.services import CITATION_UNVERIFIED, AgentContext, AgentVerifier
 from desk.agent.terms import GoverningTerms
 from desk.baseline import Registry, governs
+from desk.retrieval import verify as verify_module
 from desk.retrieval.actions import output_schema, parse_choice
 from desk.retrieval.chooser import RuleChooser, SeenSection
 from desk.retrieval.needs import EvidenceNeed, NeedKind, evidence_needs
@@ -306,6 +307,14 @@ class CoverageTests(unittest.TestCase):
         )
         work.cover(exact)
         self.assertEqual(work.gaps(), ())
+
+    def test_coverage_and_the_verify_case_node_use_one_verifier(self) -> None:
+        """Targets: desk.retrieval.verify:CitationVerifier"""
+        from desk.agent import citations as agent_citations
+        from desk.retrieval import subgraph
+
+        self.assertIs(subgraph.CitationVerifier, verify_module.CitationVerifier)
+        self.assertIs(agent_citations.CitationVerifier, verify_module.CitationVerifier)
 
     def test_no_model_output_schema_of_the_retrieval_package_grades_relevance(self) -> None:
         """Targets: desk.retrieval.actions:output_schema"""
