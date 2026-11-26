@@ -2,8 +2,9 @@
 
 ADR 0014 puts one bearer token per vendor on the desk-to-counterparty edge, checked by middleware in
 counterparty; ADR 0091, item 2, binds the token to the user of the A2A call context. Each vendor's token
-reaches the process as the environment variable A4_VENDOR_TOKEN_<vendor code> (a mounted secret under
-Docker Compose, Secret Manager on Cloud Run). Only the SHA-256 digest of each token stays in memory; no
+reaches the process as the environment variable A4_VENDOR_TOKEN_<vendor code> (Secret Manager on Cloud Run,
+one secret per vendor) or, under Docker Compose, as a line of the file that A4_VENDOR_TOKEN_FILE names (a
+mounted secret, the local .env form of ADR 0014). Only the SHA-256 digest of each token stays in memory; no
 token is logged, stored or put into an Agent Card.
 
 VendorBinding is plain ASGI middleware in front of the vendor endpoints `/vendors/<code>/a2a`:
@@ -28,6 +29,7 @@ import json
 import re
 from collections.abc import Awaitable, Callable, Mapping, MutableMapping
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from starlette.authentication import AuthCredentials, SimpleUser
@@ -61,8 +63,18 @@ class VendorTokens:
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> VendorTokens:
+        """The tokens of A4_VENDOR_TOKEN_<code> variables and, under Docker Compose, of the dotenv-format file
+        that A4_VENDOR_TOKEN_FILE names (one A4_VENDOR_TOKEN_<code>=<value> line per vendor)."""
         digests: dict[str, bytes] = {}
         problems: list[str] = []
+        merged = dict(env)
+        token_file = env.get("A4_VENDOR_TOKEN_FILE", "").strip()
+        if token_file:
+            found, problem = read_token_file(token_file)
+            merged = {**found, **merged}
+            if problem:
+                problems.append(problem)
+        env = merged
         for name in sorted(env):
             if not name.startswith(TOKEN_VARIABLE_PREFIX):
                 continue
@@ -88,6 +100,20 @@ class VendorTokens:
             if hmac.compare_digest(candidate, expected):
                 found = code
         return found
+
+
+def read_token_file(path: str) -> tuple[dict[str, str], str | None]:
+    """The A4_VENDOR_TOKEN_<code> lines of a dotenv-format file, and a problem (no value) when it is unreadable."""
+    try:
+        lines = Path(path).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return {}, "A4_VENDOR_TOKEN_FILE cannot be read"
+    found: dict[str, str] = {}
+    for line in lines:
+        name, sep, value = line.strip().partition("=")
+        if sep and name.strip().startswith(TOKEN_VARIABLE_PREFIX):
+            found[name.strip()] = value.strip()
+    return found, None
 
 
 def bearer_value(headers: list[tuple[bytes, bytes]]) -> str | None:

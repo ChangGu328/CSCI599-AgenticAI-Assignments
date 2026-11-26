@@ -22,6 +22,7 @@ import re
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -46,6 +47,22 @@ class PeerUnavailableError(Exception):
     """The vendor agent did not answer: refused, timed out or answered with a transport error."""
 
 
+def read_token_file(path: str) -> dict[str, str]:
+    """The A4_VENDOR_TOKEN_<code> lines of a dotenv-format file; nothing when no file is named or it is unreadable."""
+    if not path:
+        return {}
+    try:
+        lines = Path(path).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return {}
+    found: dict[str, str] = {}
+    for line in lines:
+        name, sep, value = line.strip().partition("=")
+        if sep and name.strip().startswith(TOKEN_PREFIX):
+            found[name.strip()] = value.strip()
+    return found
+
+
 @dataclass(frozen=True)
 class VendorDirectory:
     base_url: str
@@ -56,6 +73,9 @@ class VendorDirectory:
     def from_env(
         cls, env: Mapping[str, str], identity_header: Callable[[], str | None] | None = None
     ) -> VendorDirectory:
+        """The allowlist from A4_VENDOR_BASE_URL and the A4_VENDOR_TOKEN_<code> variables, or under Docker Compose
+        the lines of the dotenv-format file that A4_VENDOR_TOKEN_FILE names."""
+        env = {**read_token_file(env.get("A4_VENDOR_TOKEN_FILE", "").strip()), **env}
         tokens = {
             name[len(TOKEN_PREFIX) :]: value.strip()
             for name, value in env.items()

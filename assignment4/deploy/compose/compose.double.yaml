@@ -11,13 +11,20 @@
 # trace run unchanged. desk's model key file then holds a placeholder written by the runner, not a key.
 # As a guard, the two provider hosts resolve to desk's own loopback address, as in compose.drill.yaml:
 # a call that missed the double would be refused inside the container, so no request can leave for a
-# provider, paid or not.
+# provider, paid or not. From M7 the vendor agents of counterparty are pointed at the same double, with
+# the same guard, so a vendor turn makes no provider call either.
 #
 # The file keeps to the YAML subset that deploy/compose_subset.py parses, names no file and adds no
 # volume and no environment file.
 
 services:
   desk:
+    environment:
+      ANTHROPIC_BASE_URL: "http://model-double:8080"
+    extra_hosts:
+      - "api.anthropic.com:127.0.0.1"
+      - "generativelanguage.googleapis.com:127.0.0.1"
+  counterparty:
     environment:
       ANTHROPIC_BASE_URL: "http://model-double:8080"
     extra_hosts:

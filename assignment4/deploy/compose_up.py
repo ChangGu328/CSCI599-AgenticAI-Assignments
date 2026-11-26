@@ -148,6 +148,7 @@ def stage(root: Path) -> str:
     """Stages the build contexts and the local secrets, as compose_prepare does; returns the build identifier."""
     staged = build_context.stage_images(root, COMPOSE_IMAGES, build_context.subprocess_exporter(root), test_wiring=True)
     local_secrets.ensure()
+    local_secrets.ensure_vendor_tokens()
     return staged.build_id
 
 

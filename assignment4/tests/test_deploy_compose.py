@@ -123,6 +123,9 @@ class ComposeFileTests(unittest.TestCase):
                 "A4_IMAGE_DIGEST",
                 "A4_BUILD_COMMIT",
                 "A4_FAULTS",
+                "A4_VENDOR_BASE_URL",
+                "A4_VENDOR_TOKEN_FILE",
+                "A4_VENDOR_CONTACT",
             },
             "gate": {
                 "PORT",
@@ -148,6 +151,8 @@ class ComposeFileTests(unittest.TestCase):
                 "A4_DB_PORT",
                 "A4_IMAGE_DIGEST",
                 "A4_BUILD_COMMIT",
+                "A4_VENDOR_TOKEN_FILE",
+                "A4_MODEL_KEY_FILE",
             },
             "tick": {"A4_TICK_TARGETS", "A4_TICK_INTERVAL_SECONDS"},
         }
@@ -178,6 +183,7 @@ class ComposeFileTests(unittest.TestCase):
                 "A4_EDGE_SECRET_RESUME": "edge_secret_resume",
                 "A4_EDGE_SECRET_TICK": "edge_secret_tick",
                 "model-keys.env": "model_keys",
+                "vendor-tokens.env": "vendor_tokens",
             },
             "gate": {
                 "A4_DB_PASSWORD": "db_gate_rw_password",
@@ -185,7 +191,11 @@ class ComposeFileTests(unittest.TestCase):
                 "A4_EDGE_SECRET_RESUME": "edge_secret_resume",
                 "A4_EDGE_SECRET_TICK": "edge_secret_tick",
             },
-            "counterparty": {"A4_DB_PASSWORD": "db_vendor_rw_password"},
+            "counterparty": {
+                "A4_DB_PASSWORD": "db_vendor_rw_password",
+                "vendor-tokens.env": "vendor_tokens",
+                "model-keys.env": "model_keys",
+            },
             "tick": {"A4_EDGE_SECRET_TICK": "edge_secret_tick"},
         }
         for name, targets in expected.items():
@@ -224,7 +234,10 @@ class ComposeFileTests(unittest.TestCase):
         declared = mapping(self.document["secrets"])
         generated = {name: mapping(declared[name])["file"] for name in local_secrets.SECRET_NAMES}
         self.assertEqual(generated, {name: f"./local-secrets/{name}" for name in local_secrets.SECRET_NAMES})
-        self.assertEqual(set(declared), {*local_secrets.SECRET_NAMES, "model_keys", "fixture_users"})
+        self.assertEqual(
+            set(declared), {*local_secrets.SECRET_NAMES, local_secrets.VENDOR_TOKENS, "model_keys", "fixture_users"}
+        )
+        self.assertEqual(mapping(declared[local_secrets.VENDOR_TOKENS])["file"], "./local-secrets/vendor_tokens")
         self.assertEqual(mapping(declared["fixture_users"])["file"], "./fixture-users.json")
         self.assertTrue((COMPOSE_PATH.parent / "fixture-users.json").is_file())
         self.assertNotIn("db_migrate_password", local_secrets.SECRET_NAMES)

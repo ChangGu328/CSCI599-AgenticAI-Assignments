@@ -134,9 +134,9 @@ SERVICE_SECRETS: dict[str, tuple[SecretMount, ...]] = {
 }
 # Mounts that are not drilled but stay when a secret is dropped: (source, target).
 OTHER_MOUNTS: dict[str, tuple[tuple[str, str], ...]] = {
-    "desk": (("model_keys", "model-keys.env"),),
+    "desk": (("model_keys", "model-keys.env"), ("vendor_tokens", "vendor-tokens.env")),
     "gate": (),
-    "counterparty": (),
+    "counterparty": (("vendor_tokens", "vendor-tokens.env"), ("model_keys", "model-keys.env")),
 }
 # The reason rule of the start-up check (the coordinator's decision on T-GATE-36): the broken dependency is
 # degraded; any other dependency is ok, or degraded only with a reason that names the broken dependency as its

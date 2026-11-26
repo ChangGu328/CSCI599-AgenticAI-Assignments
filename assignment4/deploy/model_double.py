@@ -21,6 +21,11 @@ The reply depends on the kind of request, told from the first words of the syste
   (every list empty). A scripted answer names a section as {"$section": {"document": label, "section":
   number}}, which the double replaces with the id of the matching section in the request's evidence blocks
   (the text "unresolved section" when none matches), so a script can be written before the case runs;
+- vendor_question and vendor_reply (counterparty.voice, M7): a short question, and a reply worded from the
+  record facts in the request ("order <number>" and "pack <factor>" for each fact), so that the reply text
+  states exactly the facts that counterparty's code filled in;
+- vendor_reply_reader (desk.vendors.reader, M7): the closed reading of such a reply: the orders and pack
+  factors it states, stance confirms when it states one, unclear otherwise;
 - other: the smallest object of the output schema, or a short text when no schema is given.
 
 Control endpoints, for the runner only: GET /health; GET /exchanges, every exchange in order, each with the
@@ -58,7 +63,13 @@ KINDS: tuple[tuple[str, str], ...] = (
     ("You plan how an accounts-payable desk", "planner"),
     ("You read one supplier invoice", "intake_reader"),
     ("You extract contract terms", "clause_reader"),
+    # M7: the vendor agents of counterparty (counterparty.voice) and desk's reply reader (desk.vendors.reader).
+    ("Countersign vendor agent: write a question.", "vendor_question"),
+    ("Countersign vendor agent: write a reply.", "vendor_reply"),
+    ("Countersign vendor reply reader.", "vendor_reply_reader"),
 )
+_REPLY_FACTS = re.compile(r"Your records say, as JSON:\n(.*)\n")
+_UNTRUSTED_REPLY = re.compile(r"<untrusted_vendor_reply>\n(.*)\n</untrusted_vendor_reply>", re.DOTALL)
 STEP_KINDS = ("load_purchase_order", "find_purchase_order", "load_receipts", "fetch_terms", "compute_payable")
 SECTION_MARK = "$section"
 UNRESOLVED = "unresolved section"
@@ -202,6 +213,39 @@ def planner_plan(planner_input: str, steps: Sequence[str] | None = None) -> dict
     return {"steps": plan}
 
 
+def vendor_words(user: str) -> str:
+    """A vendor agent's reply worded from the record facts in its request: the orders and pack factors only."""
+    match = _REPLY_FACTS.search(user)
+    try:
+        facts = json.loads(match.group(1)) if match else {}
+    except ValueError:
+        facts = {}
+    orders = sorted(
+        {str(item.get("buyer_po_number")) for item in facts.get("shipments") or [] if isinstance(item, Mapping)}
+    )
+    packs = [
+        str(item.get("units_per_pack"))
+        for item in facts.get("conversions") or []
+        if isinstance(item, Mapping) and item.get("units_per_pack") is not None
+    ]
+    if not orders and not packs:
+        return "Test double reply: our records hold nothing for this invoice."
+    return "Test double reply: " + "; ".join([*(f"order {o}" for o in orders), *(f"pack {p}" for p in packs)]) + "."
+
+
+def reply_reading(user: str) -> dict[str, Any]:
+    """desk's reader of a vendor reply, reading the double's own wording back."""
+    match = _UNTRUSTED_REPLY.search(user)
+    text = match.group(1) if match else ""
+    orders = re.findall(r"order (\S+?)[;.]", text)
+    packs = [int(value) for value in re.findall(r"pack (\d+)", text)]
+    return {
+        "stance": "confirms" if orders or packs else "unclear",
+        "purchase_orders": orders,
+        "pack_factors": [{"item_number": None, "units_per_pack": value} for value in packs],
+    }
+
+
 def keyed_reply(entries: Any, kind: str, user: str) -> Any:
     """The reply of the first keyed entry of this kind whose texts all appear in the user text, or None."""
     for entry in entries if isinstance(entries, list) else []:
@@ -250,6 +294,8 @@ class DoubleState:
             value: Any = resolve_sections(keyed, evidence_sections(user))
         elif isinstance(replies, Mapping) and kind in replies:
             value = resolve_sections(replies[kind], evidence_sections(user))
+        elif kind == "vendor_reply_reader":
+            value = reply_reading(user)
         elif kind == "planner":
             steps = script.get("planner_steps")
             chosen = [str(step) for step in steps if step in STEP_KINDS] if isinstance(steps, list) else None
@@ -258,7 +304,12 @@ class DoubleState:
             value = smallest(schema)
         else:
             value = None
-        text = json.dumps(value, sort_keys=True) if value is not None else "Test double reply."
+        if kind == "vendor_reply" and value is None:
+            text = vendor_words(user)
+        elif kind == "vendor_question" and value is None:
+            text = "Test double question: please give the reference first."
+        else:
+            text = json.dumps(value, sort_keys=True) if value is not None else "Test double reply."
         response = {
             "id": f"{REPLY_ID_PREFIX}{sequence:06d}",
             "type": "message",
