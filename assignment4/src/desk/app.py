@@ -63,6 +63,7 @@ from .baseline import RulesDecisionMaker
 from .casework import WIRINGS, CaseRunner
 from .evidence import CaseEvidenceReader, PostgresEvidenceReader
 from .intake import UploadLimits, UploadRefusedError, validate_upload
+from .memory.hits import MemoryHitsReader, PostgresMemoryHits
 from .memory.service import memory_ablated
 from .model_factory import ModelFactory, load_keys
 from .ports import CaseServices
@@ -108,6 +109,7 @@ class DeskPorts:
     # M8: the memory ablation is test-only wiring (A4_MEMORY_ABLATION=1); the embedder is loaded on first use.
     memory_ablated: bool = False
     embedder: Any = None
+    memory_hits: MemoryHitsReader | None = None
 
 
 def database_ports(database: Database, env: Mapping[str, str], problems: Problems) -> DeskPorts:
@@ -133,6 +135,7 @@ def database_ports(database: Database, env: Mapping[str, str], problems: Problem
         wiring=wiring,
         evidence=PostgresEvidenceReader(database),
         memory_ablated=memory_ablated(env),
+        memory_hits=PostgresMemoryHits(database),
     )
 
 
@@ -263,6 +266,16 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
             return None
         return trail
 
+    async def case_memory_hits(case_id: uuid.UUID) -> dict[str, Any] | None:
+        """The case's memory hits (M8), or None when they cannot be read (the page then says so)."""
+        if ports.memory_hits is None:
+            return None
+        try:
+            hits: dict[str, Any] = await asyncio.to_thread(ports.memory_hits.hits_for, case_id)
+        except Exception:
+            return None
+        return hits
+
     async def case_page(request: Request) -> HTMLResponse | JSONResponse:
         case_id = _case_id(request)
         if case_id is None:
@@ -281,7 +294,10 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
                 evidence=evidence,
                 **empty,
             )
-        return render(runtime, request, "case.html", case_id=case_id, reason=None, evidence=evidence, **columns)
+        hits = await case_memory_hits(case_id)
+        return render(
+            runtime, request, "case.html", case_id=case_id, reason=None, evidence=evidence, memory_hits=hits, **columns
+        )
 
     async def case_trace(request: Request) -> JSONResponse:
         case_id = _case_id(request)

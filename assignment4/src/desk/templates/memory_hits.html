@@ -1,0 +1,20 @@
+<section id="memory-hits">
+  <h2>Long-term memory recalled for this case</h2>
+  {% if memory_hits is none %}
+  <p class="notice">The memory hits cannot be read now.</p>
+  {% else %}
+  <p>{{ memory_hits.recalls }} recall(s); only trusted rows written by gate from a controller's decision can appear.{% for note in memory_hits.degraded %} Degraded: {{ note }}.{% endfor %}</p>
+  <ul>
+    {% for fact in memory_hits.facts %}
+    <li data-memory-fact="{{ fact.fact_id }}">fact {{ fact.fact_id }}: {{ fact.attribute }} = {{ fact.value_integer }} (valid from {{ fact.valid_from }}), trust level {{ fact.trust_level }}, written by {{ fact.writer_role }} at revision {{ fact.writer_revision }}, source decision {{ fact.source_decision_id }}{% if fact.decision_outcome %} ({{ fact.decision_outcome }} by {{ fact.decision_controller }} at {{ fact.decided_at }}){% endif %}{% if fact.superseded_at %}, superseded since{% endif %}</li>
+    {% endfor %}
+    {% for item in memory_hits.precedents %}
+    <li data-memory-precedent="{{ item.precedent_id }}">precedent {{ item.precedent_id }}: {{ item.exception_code }} resolved as {{ item.decision }}, clause {{ item.section_id }}, trust level {{ item.trust_level }}, source decision {{ item.source_decision_id }}</li>
+    {% endfor %}
+    {% for item in memory_hits.left_out %}
+    <li data-memory-left-out="{{ item.precedent_id }}">precedent {{ item.precedent_id }} left out: {{ item.reason }}</li>
+    {% endfor %}
+    {% if not memory_hits.facts and not memory_hits.precedents and not memory_hits.left_out %}<li class="none">none</li>{% endif %}
+  </ul>
+  {% endif %}
+</section>

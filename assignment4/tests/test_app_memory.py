@@ -687,6 +687,13 @@ class MemoryViewTests(MemoryDatabaseTest):
         claim = re.search(r'<table id="claims">(.*?)</table>', html, re.S)
         assert claim is not None
         self.assertIn("unverified", claim.group(1))
+        from desk.memory.hits import PostgresMemoryHits
+
+        hits = PostgresMemoryHits(self.roles["desk_rw"]).hits_for(reader["case_id"])
+        self.assertEqual([row["fact_id"] for row in hits["facts"]], [fact["fact_id"]])
+        self.assertEqual(
+            (hits["facts"][0]["decision_outcome"], hits["facts"][0]["trust_level"]), ("approve", "trusted")
+        )
 
 
 class PlanComparisonTests(unittest.TestCase):
