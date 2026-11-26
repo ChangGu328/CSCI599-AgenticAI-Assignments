@@ -507,6 +507,42 @@ class RevisionTest(unittest.TestCase):
         self.assertNotIn(loop.SENTINEL, provider.received[0].user)  # the clerk's text never reaches the reviser
 
 
+class PlanConsequenceTest(unittest.TestCase):
+    """The payable follows what the plan's own steps established: a billed price that neither the order nor the
+    terms read so far state is a mismatch of the order step, and a plan that goes on without a confirmed order
+    holds the invoice with the order-reference exception.
+
+    Checks: T-PLAN-12
+    Targets: desk.agent.dispatcher:AgentDispatcher.run, desk.agent.services:AgentContext.assessment
+    """
+
+    def test_a_price_off_the_order_is_a_mismatch_of_the_order_step(self) -> None:
+        lines = (agent_fixtures.goods(1, "1000001", 100, 1_100), agent_fixtures.goods(2, "1000002", 10, 2_000))
+        state = loop.case_state(facts=agent_fixtures.invoice(lines))
+        answers: dict[str, Any] = {
+            "draft": loop.plan_answer,
+            "retrieval": loop.reader_answer,
+            "replan": lambda _: {"choice": "escalate"},
+        }
+        result, _, _ = loop.run_case(answers, state=state)
+        mismatch = result["mismatches"][0]
+        self.assertEqual((mismatch.step_index, mismatch.predicate), (0, Predicate.UNIT_PRICE_WITHIN_CONTRACT))
+
+    def test_going_on_without_a_confirmed_order_holds_with_the_order_reference_exception(self) -> None:
+        source = agent_fixtures.FakeAgentSource(ledger_book=agent_fixtures.book(purchase_orders=()))
+        state = loop.case_state(facts=agent_fixtures.invoice(po=None))
+        answers: dict[str, Any] = {
+            "draft": loop.plan_answer_for_search,
+            "retrieval": loop.reader_answer,
+            "replan": lambda _: {"choice": "accept_observed"},
+        }
+        result, _, _ = loop.run_case(answers, source=source, state=state)
+        self.assertEqual(result["mismatches"][0].predicate, Predicate.PURCHASE_ORDER_FOUND)
+        proposal = result["proposal"]
+        self.assertEqual((proposal.decision.value, proposal.amount_cents), ("hold", 0))
+        self.assertIn("po_reference", [code.value for code in proposal.exception_codes])
+
+
 FORBIDDEN_IMPORTS = ("anthropic", "google.genai", "google.generativeai", "desk.model_factory")
 
 

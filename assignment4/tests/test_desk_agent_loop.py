@@ -162,6 +162,18 @@ def plan_answer(request: ModelRequest | None = None, **overrides: Any) -> dict[s
     return {"steps": overrides.get("steps", steps)}
 
 
+def plan_answer_for_search(request: ModelRequest | None = None) -> dict[str, Any]:
+    """The M4 planner's answer for an invoice that prints no order: search for it, read the terms, compute."""
+    needs = schema_needs(request)
+    return {
+        "steps": [
+            {"kind": "find_purchase_order", "vendor_id": str(VENDOR)},
+            {"kind": "fetch_terms", "vendor_id": str(VENDOR), "needs": needs},
+            {"kind": "compute_payable", "invoice_id": str(CASE)},
+        ]
+    }
+
+
 def thin_plan_answer(**overrides: Any) -> dict[str, Any]:
     """The M3 thin planner's answer (desk.agent.planner), kept for that module's own tests."""
     steps = [

@@ -61,7 +61,11 @@ LEDGER_KINDS: frozenset[str] = frozenset(
 )
 # The closed catalogue of postconditions per step kind (ADR 0017, item 1c).
 POSTCONDITIONS: dict[str, tuple[Predicate, ...]] = {
-    "load_purchase_order": (Predicate.PURCHASE_ORDER_FOUND, Predicate.PURCHASE_ORDER_OPEN),
+    "load_purchase_order": (
+        Predicate.PURCHASE_ORDER_FOUND,
+        Predicate.PURCHASE_ORDER_OPEN,
+        Predicate.UNIT_PRICE_WITHIN_CONTRACT,
+    ),
     "find_purchase_order": (Predicate.PURCHASE_ORDER_FOUND,),
     "load_receipts": (Predicate.RECEIPTS_COVER_INVOICED_QUANTITY,),
     "fetch_terms": (Predicate.TERMS_CITED_AND_VERIFIED,),

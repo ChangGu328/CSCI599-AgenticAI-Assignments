@@ -161,7 +161,7 @@ def alternatives(mismatch: MismatchRecord, plan: PlanVersion, diagnosis: Diagnos
         predicate in (Predicate.TERMS_CITED_AND_VERIFIED, Predicate.UNIT_PRICE_WITHIN_CONTRACT)
         and not diagnosis.amendment_terms_read
     ):
-        adds = ("fetch_terms", *(("compute_payable",) if diagnosis.from_verification else ()))
+        adds = ("fetch_terms", *(("compute_payable",) if diagnosis.from_verification else rerun))
         found.append(
             Alternative(
                 "amended_terms", AlternativeKind.AMENDED_TERMS, need=ExceptionCode.SUPERSEDING_AMENDMENT, adds=adds

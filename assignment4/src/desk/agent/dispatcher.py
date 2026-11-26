@@ -72,6 +72,7 @@ class OrderLoaded(_Arguments):
     found: bool
     open: bool
     lines: int = Field(ge=0)
+    prices_match: bool = True
 
 
 class ReceiptsLoaded(_Arguments):
@@ -129,7 +130,32 @@ class AgentDispatcher:
             work.order_step_ran = True
             if covers and is_open:
                 establish(order, by_search=False)
-            return OrderLoaded(found=covers, open=is_open, lines=len(order.lines) if order else 0)
+            elif work.order is None:
+                work.order_reference_failed = True  # the printed or loaded number gave no usable order
+                work.assessment = work.proposal = None
+            return OrderLoaded(
+                found=covers,
+                open=is_open,
+                lines=len(order.lines) if order else 0,
+                prices_match=order is not None and billed_prices_match(order),
+            )
+
+        def billed_prices_match(order: PurchaseOrder) -> bool:
+            """Every goods line billed in its order line's unit is billed at that line's price or at a unit price
+            in force that the terms read so far state for the item."""
+            rules = context.rules(state).rules
+            terms = context.plan_terms(state)
+            for line in rules.goods_lines():
+                order_line = rules.order_line_for(order, line)
+                if order_line is None or str(line.unit) != order_line.uom:
+                    continue
+                stated = terms.prices.get(str(line.item_number)) if line.item_number is not None else None
+                in_force = (
+                    stated.unit_price_cents if stated is not None and str(stated.unit) == order_line.uom else None
+                )
+                if line.unit_price_cents not in (order_line.unit_price_cents, in_force):
+                    return False
+            return True
 
         def find_order(arguments: BaseModel) -> BaseModel:
             assert isinstance(arguments, VendorArguments)
@@ -138,6 +164,9 @@ class AgentDispatcher:
             work.order_step_ran = True
             if found:
                 establish(candidates[0], by_search=True)
+            elif work.order is None:
+                work.order_reference_failed = True  # no order, or several that give different results
+                work.assessment = work.proposal = None
             return OrderLoaded(found=found, open=found, lines=len(candidates[0].lines) if found else 0)
 
         def load_receipts(arguments: BaseModel) -> BaseModel:
@@ -206,7 +235,11 @@ class AgentDispatcher:
         meter.steps += 1
         values: dict[Predicate, bool] = {}
         if isinstance(result, OrderLoaded):
-            values = {Predicate.PURCHASE_ORDER_FOUND: result.found, Predicate.PURCHASE_ORDER_OPEN: result.open}
+            values = {
+                Predicate.PURCHASE_ORDER_FOUND: result.found,
+                Predicate.PURCHASE_ORDER_OPEN: result.open,
+                Predicate.UNIT_PRICE_WITHIN_CONTRACT: result.prices_match,
+            }
         elif isinstance(result, ReceiptsLoaded):
             values = {
                 Predicate.RECEIPTS_COVER_INVOICED_QUANTITY: result.lines_compared > 0
