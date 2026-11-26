@@ -64,7 +64,8 @@
 # A4_FAULTS_GATE and is empty unless the failure drills (deploy/drills.py) set them for one case
 # (ADR 0052, item 8); no deploy script sets them. counterparty reads no A4_FAULTS. A4_BUILD_COMMIT
 # of the three services is the commit that compose_up reads from Git when the assignment tree equals
-# it (ADR 0057, item 5), and empty (shown as unknown) otherwise.
+# it (ADR 0057, item 5), and empty (shown as unknown) otherwise. The published host ports and the
+# project name can be moved for a stack that runs beside another (deploy/stackenv.py, ADR 0081).
 
 name: csci599-a4
 
@@ -135,7 +136,7 @@ services:
     tmpfs:
       - /tmp
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${A4_DESK_HOST_PORT:-8080}:8080"
     environment:
       PORT: "8080"
       A4_REVISION: compose-desk
@@ -190,7 +191,7 @@ services:
     tmpfs:
       - /tmp
     ports:
-      - "127.0.0.1:8081:8080"
+      - "127.0.0.1:${A4_GATE_HOST_PORT:-8081}:8080"
     environment:
       PORT: "8080"
       A4_REVISION: compose-gate
@@ -234,7 +235,7 @@ services:
     tmpfs:
       - /tmp
     ports:
-      - "127.0.0.1:8082:8080"
+      - "127.0.0.1:${A4_COUNTERPARTY_HOST_PORT:-8082}:8080"
     environment:
       PORT: "8080"
       A4_REVISION: compose-counterparty

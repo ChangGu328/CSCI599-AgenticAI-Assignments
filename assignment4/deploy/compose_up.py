@@ -32,10 +32,11 @@ import sys
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
-from deploy import build_context, local_secrets
+from deploy import build_context, local_secrets, stackenv
 from deploy.compose_prepare import COMPOSE_FILE, COMPOSE_IMAGES
 
-PROJECT = "csci599-a4"
+# The Compose project: csci599-a4 unless A4_COMPOSE_PROJECT names another (deploy/stackenv.py, ADR 0081).
+PROJECT = stackenv.project(os.environ)
 EVAL_FILE = "deploy/compose/compose.eval.yaml"
 DRILL_FILE = "deploy/compose/compose.drill.yaml"
 DIGEST_SERVICES = ("desk", "gate", "counterparty")
