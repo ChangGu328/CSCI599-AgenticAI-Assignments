@@ -756,3 +756,36 @@ class PlanComparisonTests(unittest.TestCase):
             ],
         )
         self.assertEqual(same[0]["marked"], 0)
+
+
+class RememberedFactorTests(unittest.TestCase):
+    """No database: a recalled trusted conversion supplies the factor the payable rules lack (desk.agent.assess)."""
+
+    def test_a_recalled_conversion_of_the_family_gives_the_factor_and_names_its_fact(self) -> None:
+        """Checks: T-MEM-01, T-MEM-03"""
+        from desk.agent.assess import remembered_factor
+        from desk.memory.recall import RecalledFact
+        from desk.memory.service import conversions_by_key
+
+        fact_id = uuid.uuid4()
+        facts = [
+            RecalledFact(
+                fact_id=fact_id,
+                vendor_id=NORTH,
+                attribute=conversion_attribute("Tubing and cable", "RL", "M"),
+                item_id=None,
+                value_integer=15,
+                valid_from=datetime.date(2026, 4, 24),
+                source_decision_id=uuid.uuid4(),
+                case_id=uuid.uuid4(),
+            )
+        ]
+        remembered = conversions_by_key(facts)
+        self.assertEqual(
+            remembered_factor(remembered, "Tubing and cable", "RL", "M"), (Decimal(15), f"memory:{fact_id}")
+        )
+        self.assertEqual(
+            remembered_factor(remembered, "Tubing and cable", "M", "RL"),
+            (Decimal(1) / Decimal(15), f"memory:{fact_id}"),
+        )
+        self.assertIsNone(remembered_factor(remembered, "Tubing and cables", "RL", "M"), "another family gets none")

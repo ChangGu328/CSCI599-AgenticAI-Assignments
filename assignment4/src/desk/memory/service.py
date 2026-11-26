@@ -20,7 +20,16 @@ from servicekit.trace import TraceWriter
 
 from ..state import CaseState
 from .proposals import ConversionSource, MemoryProposer
-from .recall import NODE, TOOL, Embedder, MemoryReader, RecallResult, recall_for
+from .recall import NODE, TOOL, Embedder, MemoryReader, RecalledFact, RecallResult, recall_for
+from .vocabulary import parse_conversion
+
+
+def conversions_by_key(facts: list[RecalledFact]) -> dict[tuple[str, str, str], tuple[int, uuid.UUID]]:
+    found: dict[tuple[str, str, str], tuple[int, uuid.UUID]] = {}
+    for fact in facts:
+        key = parse_conversion(fact.attribute)
+        found.setdefault((key.family, key.from_uom, key.to_uom), (fact.value_integer, fact.fact_id))
+    return found
 
 
 def write_recall_event(trace: TraceWriter, state: CaseState, result: RecallResult) -> None:
@@ -71,6 +80,11 @@ class PostgresMemory:
     def propose(self, state: CaseState) -> str:
         with self._database.transaction() as connection:
             return self.proposer.write(connection, state)
+
+    def remembered_conversions(self, ids: list[uuid.UUID]) -> dict[tuple[str, str, str], tuple[int, uuid.UUID]]:
+        """The current trusted unit conversions among the given recalled ids, keyed by family and unit pair."""
+        with self._database.connect(autocommit=True) as connection:
+            return conversions_by_key(MemoryReader(connection).facts_by_id(ids))
 
 
 class MemoryOnConnection:

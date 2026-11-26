@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import uuid
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -172,6 +172,7 @@ class CaseWork:
     dates: CaseDates | None = None
     history: tuple[HistoryLine, ...] | None = None
     groups: dict[uuid.UUID, str] | None = None
+    remembered: dict[tuple[str, str, str], tuple[int, uuid.UUID]] | None = None
     park: ParkReason | None = None
     park_detail: str | None = None
 
@@ -219,6 +220,8 @@ class AgentContext:
         self.reader = ClauseReader(models) if models is not None else None
         self.planner = ThinPlanner(models, trace)
         self._work: dict[uuid.UUID, CaseWork] = {}
+        # M8: reads the trusted conversions among recalled fact ids (desk.memory.service); None without memory.
+        self.remembered: Callable[[list[uuid.UUID]], dict[tuple[str, str, str], tuple[int, uuid.UUID]]] | None = None
 
     # Case work, stops and budgets.
     def work(self, state: CaseState) -> CaseWork:
@@ -321,8 +324,17 @@ class AgentContext:
             history=work.history,
             groups=self.groups(state),
             bank_change=bool(state.get("bank_change")),
+            remembered=self.remembered_conversions(state),
         )
         return ContractRules(inputs)
+
+    def remembered_conversions(self, state: CaseState) -> dict[tuple[str, str, str], tuple[int, uuid.UUID]]:
+        """The trusted conversions among the facts recall put in the state (M8), read by id; none without memory."""
+        work = self.work(state)
+        if work.remembered is None:
+            refs = list(state.get("memory_refs") or [])
+            work.remembered = self.remembered(refs) if self.remembered is not None and refs else {}
+        return work.remembered
 
     def planning(self, state: CaseState) -> PlanningFacts:
         work = self.work(state)
@@ -843,6 +855,7 @@ def agent_services(
     """The case services of the agent wiring, on top of the given services' approval store and case recorder."""
     budget = Budget()
     context = AgentContext(source, models, trace, budget)
+    context.remembered = getattr(services.memory, "remembered_conversions", None)
     services.planner = AgentPlanner(context)
     services.dispatcher = AgentDispatcher(context)
     services.retriever = AgentRetriever(context)

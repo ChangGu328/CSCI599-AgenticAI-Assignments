@@ -179,6 +179,12 @@ WHERE f.vendor_id = %s AND f.superseded_at IS NULL
        OR f.item_id = ANY(%s::uuid[]))
 ORDER BY f.attribute, f.created_at
 """
+_FACTS_BY_ID_SQL = """
+SELECT f.fact_id, f.vendor_id, f.attribute, f.item_id, f.value_integer, f.valid_from, f.source_decision_id, f.case_id
+FROM memory.vendor_facts AS f
+WHERE f.fact_id = ANY(%s::uuid[]) AND f.superseded_at IS NULL
+ORDER BY f.attribute, f.created_at
+"""
 _PRECEDENTS_SQL = """
 SELECT p.precedent_id, p.vendor_id, p.exception_code, p.decision, p.document_id, p.section_id, p.version_hash,
        p.source_decision_id, p.case_id, {distance} AS distance,
@@ -233,19 +239,12 @@ class MemoryReader:
 
     def facts(self, vendor_id: uuid.UUID, prefixes: Sequence[str], item_ids: Sequence[uuid.UUID]) -> list[RecalledFact]:
         rows = self._connection.execute(_FACTS_SQL, [vendor_id, list(prefixes), list(item_ids)]).fetchall()
-        return [
-            RecalledFact(
-                fact_id=_id(row["fact_id"]),
-                vendor_id=_id(row["vendor_id"]),
-                attribute=str(row["attribute"]),
-                item_id=_maybe_id(row["item_id"]),
-                value_integer=int(row["value_integer"]),
-                valid_from=row["valid_from"],
-                source_decision_id=_maybe_id(row["source_decision_id"]),
-                case_id=_maybe_id(row["case_id"]),
-            )
-            for row in rows
-        ]
+        return [_fact(row) for row in rows]
+
+    def facts_by_id(self, ids: Sequence[uuid.UUID]) -> list[RecalledFact]:
+        """The current trusted vendor facts among the ids (superseded rows are left out)."""
+        rows = self._connection.execute(_FACTS_BY_ID_SQL, [list(ids)]).fetchall()
+        return [_fact(row) for row in rows]
 
     def precedents(
         self, vendor_id: uuid.UUID, codes: Sequence[str], query: Sequence[float] | None
@@ -261,6 +260,19 @@ class MemoryReader:
             literal = vector_literal(query)
             params = [literal, vendor_id, list(codes), literal]
         return list(self._connection.execute(sql, params).fetchall())
+
+
+def _fact(row: Mapping[str, Any]) -> RecalledFact:
+    return RecalledFact(
+        fact_id=_id(row["fact_id"]),
+        vendor_id=_id(row["vendor_id"]),
+        attribute=str(row["attribute"]),
+        item_id=_maybe_id(row["item_id"]),
+        value_integer=int(row["value_integer"]),
+        valid_from=row["valid_from"],
+        source_decision_id=_maybe_id(row["source_decision_id"]),
+        case_id=_maybe_id(row["case_id"]),
+    )
 
 
 def _id(value: Any) -> uuid.UUID:

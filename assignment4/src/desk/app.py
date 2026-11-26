@@ -468,13 +468,13 @@ def case_services(ports: DeskPorts, trace: TraceWriter) -> CaseServices:
     if ports.wiring == "agent" and ports.ledger is not None:
         from .agent import database_agent_services
 
-        services = database_agent_services(services, ports.ledger.database, trace, ports.models)
         if not ports.memory_ablated:
             from .memory.service import LazyPinnedEmbedder, PostgresMemory
 
             if ports.embedder is None:
                 ports.embedder = LazyPinnedEmbedder()
             services.memory = PostgresMemory(ports.ledger.database, trace, embedder=ports.embedder)
+        services = database_agent_services(services, ports.ledger.database, trace, ports.models)
     return services
 
 

@@ -9,7 +9,9 @@ each from a closed term that code picked as governing (desk.agent.terms.governin
 - the price in force of an item: its volume-pricing table where one governs (period, counting rule and
   pricing rule applied by code to the ledger's receipts or invoice history), else its unit price; the
   order line's price stands in only when no candidate section states one;
-- a conversion factor stated in the item's contract text (a pack size), besides the ledger's rows;
+- a conversion factor stated in the item's contract text (a pack size), besides the ledger's rows, and last a
+  unit conversion of the item's family that long-term memory recalled as a trusted vendor fact (M8; the factor
+  source names the fact, memory:<fact id>);
 - whether a billed freight or tax charge is billable (billable when no governing text says otherwise);
 - the early-payment discount, its window counted from the stated basis date to the scheduled payment-run
   date, on the stated base, rounded half up.
@@ -77,6 +79,23 @@ class CaseDates:
     payment_run_date: datetime.date | None = None
 
 
+def remembered_factor(
+    remembered: Mapping[tuple[str, str, str], tuple[int, uuid.UUID]], family: str, billed: str, ordered: str
+) -> tuple[Decimal, str] | None:
+    """Order-line units per billed unit from a recalled conversion of the family, either way round."""
+    from ..memory.vocabulary import token
+
+    key = (token(family), token(billed), token(ordered))
+    if key in remembered:
+        factor, fact_id = remembered[key]
+        return Decimal(factor), f"memory:{fact_id}"
+    reverse = (key[0], key[2], key[1])
+    if reverse in remembered:
+        factor, fact_id = remembered[reverse]
+        return Decimal(1) / Decimal(factor), f"memory:{fact_id}"
+    return None
+
+
 @dataclass(frozen=True)
 class CaseInputs:
     """Everything the rules read for one case."""
@@ -88,6 +107,8 @@ class CaseInputs:
     history: tuple[HistoryLine, ...] = ()
     groups: Mapping[uuid.UUID, str] = field(default_factory=dict)
     bank_change: bool = False
+    # M8: trusted unit conversions recalled from long-term memory, keyed by (family token, from unit, to unit).
+    remembered: Mapping[tuple[str, str, str], tuple[int, uuid.UUID]] = field(default_factory=dict)
 
 
 class PriceSource:
@@ -315,7 +336,14 @@ class ContractRules:
             if str(pack.pack_unit) == ordered and str(pack.base_unit) == billed:
                 return Decimal(1) / Decimal(pack.units_per_pack), "contract"
         ledger = self.rules.factor(order_line.item_id, billed, ordered)
-        return (ledger, "ledger") if ledger is not None else (None, None)
+        if ledger is not None:
+            return ledger, "ledger"
+        family = self.inputs.groups.get(order_line.item_id)
+        if family is not None:
+            remembered = remembered_factor(self.inputs.remembered, family, billed, ordered)
+            if remembered is not None:
+                return remembered
+        return None, None
 
     def evaluate_line(self, order: PurchaseOrder, line: InvoiceLine) -> LineAssessment:
         item_number = str(line.item_number) if line.item_number is not None else None
