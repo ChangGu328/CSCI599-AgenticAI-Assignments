@@ -63,16 +63,16 @@ class TMem04Tests(unittest.TestCase):
     sound: ClassVar[dict[str, bool]] = SOUND
 
     def test_a_sound_stack_passes(self) -> None:
-        fake = FakeDocker(self.sound, {"db": ["csci599-a4-m8_db-data"]}, {s: True for s in self.sound})
+        fake = FakeDocker(self.sound, {"db": ["csci599-a4-m8_db-data"]}, dict.fromkeys(self.sound, True))
         result = run_with(fake)
         self.assertTrue(result["passed"], result["criteria"])
         self.assertEqual(result["named_volumes"], [{"service": "db", "volume": "csci599-a4-m8_db-data"}])
 
     def test_a_writable_root_a_second_volume_or_a_write_that_lands_fails(self) -> None:
         cases = {
-            "writable root": FakeDocker(dict(self.sound, gate=False), {"db": ["v"]}, {s: True for s in self.sound}),
-            "second volume": FakeDocker(self.sound, {"db": ["v"], "desk": ["w"]}, {s: True for s in self.sound}),
-            "write lands": FakeDocker(self.sound, {"db": ["v"]}, dict({s: True for s in self.sound}, desk=False)),
+            "writable root": FakeDocker(dict(self.sound, gate=False), {"db": ["v"]}, dict.fromkeys(self.sound, True)),
+            "second volume": FakeDocker(self.sound, {"db": ["v"], "desk": ["w"]}, dict.fromkeys(self.sound, True)),
+            "write lands": FakeDocker(self.sound, {"db": ["v"]}, dict(dict.fromkeys(self.sound, True), desk=False)),
         }
         for name, fake in cases.items():
             with self.subTest(case=name):
