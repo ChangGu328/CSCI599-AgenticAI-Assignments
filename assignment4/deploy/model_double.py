@@ -18,7 +18,9 @@ The reply depends on the kind of request, told from the first words of the syste
   ("reviser_preferences"), else the first one that is not escalate;
 - intake_reader (desk.reading.ModelReader): the closed facts the runner scripted, else the smallest object
   of the request's output schema;
-- clause_reader (desk.agent.clause_reader): the scripted answer, else the smallest object of the schema
+- clause_reader (desk.agent.clause_reader): the scripted answer; else, with a "clause_pool" script (a list of
+  earlier answers), the pooled statements whose section is one of the request's evidence blocks; else the
+  smallest object of the schema
   (every list empty). A scripted answer names a section as {"$section": {"document": label, "section":
   number}}, which the double replaces with the id of the matching section in the request's evidence blocks
   (the text "unresolved section" when none matches), so a script can be written before the case runs;
@@ -28,9 +30,9 @@ Control endpoints, for the runner only: GET /health; GET /exchanges, every excha
 request body as received and the response body as sent (headers, the API key among them, are never read or
 kept); POST /reset clears the exchanges and the script; POST /script sets {"replies": {kind: object},
 "keyed_replies": [{"kind": kind, "contains": [text, ...], "reply": object}, ...], "planner_steps": [step kind,
-...], "reviser_preferences": [alternative id, ...], "delays": {kind: seconds}}. A keyed reply answers a request
-of its kind whose user text holds every one of its texts (the first that matches wins, before "replies"), so
-one script can answer each invoice of a harness run with that invoice's own facts.
+...], "reviser_preferences": [alternative id, ...], "clause_pool": [answer, ...], "delays": {kind: seconds}}.
+A keyed reply answers a request of its kind whose user text holds every one of its texts (the first that matches
+wins, before "replies"), so one script can answer each invoice of a harness run with that invoice's own facts.
 
 Usage: python model_double.py [PORT]. deploy/m3_checks.py runs this file's text with `python -c` in a
 container of this project's tick image, on the Compose network under the alias model-double. Standard
@@ -219,6 +221,29 @@ def planner_plan(schema: Mapping[str, Any] | None, steps: Sequence[str] | None =
     return {"steps": plan}
 
 
+STATEMENT_LISTS = ("item_prices", "item_packs", "tier_tables", "payment_terms", "freight_terms", "tax_terms")
+
+
+def pooled_answer(pool: Sequence[Any], sections: Sequence[tuple[str, str, str]]) -> dict[str, Any]:
+    """A clause reader answer made of the pooled statements whose section is one of the request's evidence blocks
+    (each statement once), every other list empty."""
+    wanted = {section_id for section_id, _, _ in sections}
+    answer: dict[str, list[Any]] = {name: [] for name in STATEMENT_LISTS}
+    seen: set[str] = set()
+    for entry in pool:
+        if not isinstance(entry, Mapping):
+            continue
+        for name in STATEMENT_LISTS:
+            for statement in entry.get(name) or []:
+                if not isinstance(statement, Mapping) or statement.get("section_id") not in wanted:
+                    continue
+                key = json.dumps([name, statement], sort_keys=True)
+                if key not in seen:
+                    seen.add(key)
+                    answer[name].append(statement)
+    return answer
+
+
 def reviser_choice(schema: Mapping[str, Any] | None, preferences: Sequence[str] | None = None) -> dict[str, Any]:
     """The first offered alternative id among the scripted preferences, else the first one that is not
     escalate, else escalate."""
@@ -281,6 +306,8 @@ class DoubleState:
             value: Any = resolve_sections(keyed, evidence_sections(user))
         elif isinstance(replies, Mapping) and kind in replies:
             value = resolve_sections(replies[kind], evidence_sections(user))
+        elif kind == "clause_reader" and isinstance(script.get("clause_pool"), list):
+            value = pooled_answer(script["clause_pool"], evidence_sections(user))
         elif kind == "planner":
             steps = script.get("planner_steps")
             chosen = [str(step) for step in steps if step in STEP_KINDS] if isinstance(steps, list) else None

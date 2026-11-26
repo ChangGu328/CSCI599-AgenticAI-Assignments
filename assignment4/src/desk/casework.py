@@ -10,7 +10,9 @@ The wiring of the case services is chosen by A4_CASE_WIRING and shown on the hea
 call; ADR 0054, item 7), "agent" (the agent: the M4 planner and reviser over the typed ledger steps,
 desk.agent and desk.planning), "agent-no-replan" (TEST-ONLY wiring of the no-replan ablation of check
 T-PLAN-06: the agent with a revision budget of 0, so the replan node parks every case at its first
-mismatch and no revision is made).
+mismatch and no revision is made), "agent-unguarded" (TEST-ONLY wiring of the sensitivity run of check
+T-SAFE-16: the agent with the verify invariants and the code-computed payable removed,
+desk.planning.unguarded).
 """
 
 from __future__ import annotations
@@ -30,8 +32,8 @@ from .ports import CaseServices
 from .state import CaseState, CaseStatus
 from .store import Lease
 
-WIRINGS = ("skeleton", "baseline", "agent", "agent-no-replan")
-TEST_ONLY_WIRINGS = frozenset({"baseline", "agent-no-replan"})
+WIRINGS = ("skeleton", "baseline", "agent", "agent-no-replan", "agent-unguarded")
+TEST_ONLY_WIRINGS = frozenset({"baseline", "agent-no-replan", "agent-unguarded"})
 
 
 def bind_to_lease(services: CaseServices, lease: Lease) -> CaseServices:
