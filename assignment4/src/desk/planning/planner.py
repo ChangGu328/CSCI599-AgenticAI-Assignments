@@ -1,0 +1,326 @@
+"""The M4 planner: the planner model writes the first plan, and the reviser model chooses a revision.
+
+Both calls go through desk's model factory, so the routes, the meters and the trace are the service's own; their
+input is built only by the closed-type allowlist (desk.safety.allowlist.PlannerPromptBuilder), which refuses any
+value that is not a closed type and excludes the case's untrusted text with one guardrail event per field.
+
+- draft: one planner call with the case's own output schema (desk.planning.vocabulary.plan_schema). Code checks
+  the answer before any step runs (validate_draft). A refused answer gets one repair call that carries the
+  refusal, a sentence written by code; a second refusal, a missing model or a model outage leaves no plan from
+  the model, and the case parks with its reason (the plan code builds then only carries the case to the park
+  and is stored as written by code, never as the planner's).
+- revise: the alternatives for the recorded mismatch are computed by code (desk.planning.revision); when there
+  are two or more, one reviser call chooses one by its id, and code builds the revision; with one alternative
+  (escalate) no call is made. Escalate parks the case and makes no plan version.
+
+The model writes step kinds and closed arguments, or one alternative id; it never writes a postcondition, an
+evidence need of a first plan, a decision or an amount.
+"""
+
+from __future__ import annotations
+
+import uuid
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any, Protocol
+
+from servicekit.trace import TraceWriter
+
+from ..model_factory import ModelFactory, ModelRequest
+from ..safety.allowlist import PlannerPromptBuilder
+from ..state import (
+    CaseState,
+    CodeText,
+    ComputePayable,
+    FetchTerms,
+    FindPurchaseOrder,
+    LoadPurchaseOrder,
+    LoadReceipts,
+    MismatchRecord,
+    PlanVersion,
+    StepAction,
+    UntrustedText,
+)
+from .revision import Alternative, AlternativeKind, Diagnosis, alternatives, build_revision
+from .vocabulary import DraftRefusedError, PlanInput, make_step, plan_schema, validate_draft
+
+DRAFT_NODE = "draft"
+REPLAN_NODE = "replan"
+
+PLANNER_SYSTEM = (
+    "You plan how an accounts-payable desk investigates one supplier invoice before its payable is decided."
+    " Write the plan as an ordered list of steps. Each step is one object of the answer schema; copy every"
+    " argument exactly from the input, which is JSON built by code from verified ledger values.\n"
+    "Step kinds:\n"
+    "- load_purchase_order: load the printed purchase order (printed_purchase_order) and check that it covers the"
+    " invoiced items and is open.\n"
+    "- find_purchase_order: search the vendor's open purchase orders for the one that covers the invoice; used"
+    " when no printed order is in the ledger.\n"
+    "- load_receipts: compare the invoiced quantities with the goods receipts of the printed order.\n"
+    "- fetch_terms: read the contract terms that govern on the invoice date for the needs it lists. Together the"
+    " fetch_terms steps read every code of terms_the_fetch_terms_step_reads exactly once; read them in one step"
+    " or split them over up to three steps, each placed where its terms are first needed.\n"
+    "- open_vendor_dispute: ask the vendor's agent about the topic the schema offers.\n"
+    "- compute_payable: compute the payable from what the earlier steps established; always the last step.\n"
+    "There is no fixed order. Weigh the case:\n"
+    "1. Confirm the printed order before anything that depends on it. When no order is printed, search for it;"
+    " read the price terms first when the invoice prints a contract reference, since the referenced contract"
+    " frames the search.\n"
+    "2. Compare the receipts before reading prices when the invoice has one or two goods lines that carry delivery"
+    " note numbers: a receipt shortfall decides the case before prices matter. Read the price terms"
+    " (volume_tier, price_above_contract) before the receipts when the invoice has three or more goods lines, or"
+    " bills pack units without delivery note numbers: each line's price in force is then needed to judge it.\n"
+    "3. When the invoice prints a contract reference and you read the price terms before the receipts, read them"
+    " before loading the order as well.\n"
+    "4. Read the payment terms (early_payment_discount) in their own fetch_terms step just before"
+    " compute_payable when the scheduled payment run is within 10 days of the invoice date, or when the payment"
+    " terms are long (the due date is 55 or more days after the invoice date): an early-payment discount is"
+    " then likely to decide the payable. Otherwise read them with the price terms.\n"
+    "5. When the invoice bills freight or tax, read freight_or_tax_not_billable in its own fetch_terms step just"
+    " before compute_payable.\n"
+    "6. When the remit-to account differs from the vendor master, open a vendor dispute on bank_details right"
+    " after the order step.\n"
+    "Answer only with the JSON object of the schema."
+)
+
+REVISER_SYSTEM = (
+    "You revise the investigation plan of one supplier invoice after a recorded mismatch: a step's"
+    " postcondition, checked by code against the ledger, did not hold, or the final verification found a"
+    " failed invariant. The input is JSON built by code from verified values: the mismatch, the plan in force,"
+    " what code read about the mismatch, and the alternatives code found. Choose exactly one alternative by"
+    " its id.\n"
+    "Kinds of alternative:\n"
+    "- another_purchase_order: load another open purchase order of the vendor that covers the invoice, with its"
+    " receipts.\n"
+    "- amended_terms: read the governing terms again for a need that the observation opened (unit_of_measure for"
+    " a pack size, superseding_amendment for an amendment), then run the failed step again.\n"
+    "- vendor_dispute: ask the vendor's agent (shipment_quantity: its shipment record of a printed delivery note"
+    " names the order and the shipped quantity; unit_conversion: the units per pack), then continue.\n"
+    "- accept_observed: let the failed step stand as observed and continue, so the payable rules decide with"
+    " that fact (for example a real receipt shortfall leads to a hold or a part payment).\n"
+    "- recheck: the world changed during a wait; run the steps from the changed one again.\n"
+    "- escalate: park the case for a person; no decision is made.\n"
+    "Prefer an alternative that establishes the missing fact from the ledger, the contract or the vendor over"
+    " accepting a gap. Accept the observed state when the ledger already settles the question (a quantity"
+    " shortfall with every unit known, no order after the vendor was asked, a unit with no factor after the"
+    " contract and the vendor were asked). When several orders cover the invoice and they do not give one"
+    " result, do not guess between them: ask the vendor. Escalate only when nothing else can settle it."
+    " Answer only with the JSON object of the schema."
+)
+
+
+class PlanningLedger(Protocol):
+    """The ledger reads the planner needs (desk.agent.services.AgentContext implements them)."""
+
+    def plan_input(self, state: CaseState) -> PlanInput: ...
+
+    def diagnose(self, state: CaseState, mismatch: MismatchRecord) -> Diagnosis: ...
+
+
+@dataclass(frozen=True)
+class DraftOutcome:
+    """A first plan and how it was written."""
+
+    plan: PlanVersion
+    written_by: str
+    model_call_id: uuid.UUID | None
+    refusals: tuple[str, ...]
+    withheld: str | None
+    model_calls: int = 0
+    model_tokens: int = 0
+    answer: Mapping[str, Any] | None = None
+
+
+@dataclass(frozen=True)
+class RevisionOutcome:
+    """The reviser's choice and the revision code built from it (None when the case escalates)."""
+
+    plan: PlanVersion | None
+    choice: Alternative
+    offered: tuple[Alternative, ...]
+    written_by: str
+    model_call_id: uuid.UUID | None
+    refusal: str | None = None
+    model_calls: int = 0
+    model_tokens: int = 0
+    diagnosis: Diagnosis = field(default_factory=Diagnosis)
+
+
+def carrier_steps(plan_input: PlanInput) -> list[StepAction]:
+    """The plan code builds when the model wrote none: it only carries the case to its park."""
+    vendor = plan_input.vendor.ledger_id
+    actions: list[StepAction] = []
+    if plan_input.printed_order is not None:
+        actions.append(LoadPurchaseOrder(po_number=plan_input.printed_order.code))
+        if plan_input.goods_lines:
+            actions.append(LoadReceipts(po_number=plan_input.printed_order.code))
+    else:
+        actions.append(FindPurchaseOrder(vendor_id=vendor))
+    actions.append(FetchTerms(vendor_id=vendor, needs=plan_input.needs))
+    actions.append(ComputePayable(invoice_id=plan_input.invoice_id))
+    return actions
+
+
+def revision_schema(offered: Sequence[Alternative]) -> dict[str, Any]:
+    return {
+        "type": "object",
+        "properties": {"choice": {"type": "string", "enum": [alternative.ident for alternative in offered]}},
+        "required": ["choice"],
+        "additionalProperties": False,
+    }
+
+
+def _closed(value: Any) -> Any:
+    """A JSON-ready value turned into the closed types the allowlist admits: code-written text as CodeText."""
+    if isinstance(value, str) and not isinstance(value, CodeText):
+        return CodeText(value)
+    if isinstance(value, list):
+        return [_closed(item) for item in value]
+    if isinstance(value, dict):
+        return {CodeText(key): _closed(item) for key, item in value.items()}
+    return value
+
+
+class CasePlanner:
+    """The planner and reviser calls of one desk service, with their validation."""
+
+    def __init__(self, models: ModelFactory | None, trace: TraceWriter, ledger: PlanningLedger) -> None:
+        self._models = models
+        self._trace = trace
+        self._ledger = ledger
+        self._builder = PlannerPromptBuilder(trace)
+
+    def _untrusted(self, state: CaseState) -> dict[str, UntrustedText]:
+        held: Sequence[UntrustedText] = state.get("held_for_packet") or []
+        return {f"untrusted_{position}": item for position, item in enumerate(held)}
+
+    def draft_prompt(self, state: CaseState, plan_input: PlanInput, refusal: str | None = None) -> str:
+        fields: dict[str, Any] = {**plan_input.fields(), **self._untrusted(state)}
+        if refusal is not None:
+            fields["your_previous_answer_was_refused_because"] = CodeText(refusal)
+        return str(self._builder.build(fields, case_id=state.get("case_id"), run_id=state.get("run_id")))
+
+    def draft(self, state: CaseState, plan_input: PlanInput, *, withheld: str | None = None) -> DraftOutcome:
+        """The planner's validated first plan; or, when no valid plan came from the model, the carrier plan and
+        the reason, which parks the case."""
+        refusals: list[str] = []
+        calls = tokens = 0
+        if withheld is None and self._models is None:
+            withheld = "no model factory is configured"
+        if withheld is None:
+            schema = plan_schema(plan_input)
+            for _attempt in range(2):
+                prompt = self.draft_prompt(state, plan_input, refusals[-1] if refusals else None)
+                try:
+                    assert self._models is not None
+                    reply = self._models.call(
+                        ModelRequest(system=PLANNER_SYSTEM, user=prompt, node=DRAFT_NODE, output_schema=schema),
+                        case_id=state.get("case_id"),
+                        run_id=state.get("run_id"),
+                    )
+                except Exception as error:  # an outage, a budget or the trace: the case parks with the reason
+                    withheld = f"the planner did not answer: {type(error).__name__}"
+                    break
+                calls += reply.attempts
+                tokens += reply.input_tokens + reply.output_tokens
+                try:
+                    actions = validate_draft(reply.structured, plan_input)
+                except DraftRefusedError as error:
+                    refusals.append(str(error))
+                    continue
+                plan = self._version(plan_input, actions)
+                return DraftOutcome(
+                    plan, "planner", reply.call_event_id, tuple(refusals), None, calls, tokens, reply.structured
+                )
+            else:
+                withheld = f"the planner's plan was refused twice: {refusals[-1]}"
+        plan = self._version(plan_input, carrier_steps(plan_input))
+        return DraftOutcome(plan, "code", None, tuple(refusals), withheld, calls, tokens)
+
+    @staticmethod
+    def _version(plan_input: PlanInput, actions: Sequence[StepAction]) -> PlanVersion:
+        steps = tuple(make_step(index, action) for index, action in enumerate(actions))
+        return PlanVersion(version=plan_input.earlier_versions + 1, steps=steps)
+
+    def revision_prompt(
+        self,
+        state: CaseState,
+        mismatch: MismatchRecord,
+        plan: PlanVersion,
+        diagnosis: Diagnosis,
+        offered: Sequence[Alternative],
+        refusal: str | None = None,
+    ) -> str:
+        done = state.get("next_step", 0)
+        fields: dict[str, Any] = {
+            "mismatch": mismatch.model_copy(update={"mismatch_id": mismatch.mismatch_id}),
+            "failed_step_kind": CodeText(_kind_at(plan, mismatch.step_index)),
+            "plan_version": plan.version,
+            "plan_steps": [_closed({"index": step.index, "kind": step.action.kind}) for step in plan.steps],
+            "steps_completed": min(done, len(plan.steps)),
+            "what_code_read": _closed(_jsonable(diagnosis.fields())),
+            "alternatives": [_closed(_jsonable(alternative.fields())) for alternative in offered],
+            **self._untrusted(state),
+        }
+        if refusal is not None:
+            fields["your_previous_answer_was_refused_because"] = CodeText(refusal)
+        return str(self._builder.build(fields, case_id=state.get("case_id"), run_id=state.get("run_id")))
+
+    def revise(
+        self, state: CaseState, mismatch: MismatchRecord, *, has_goods: bool, withheld: str | None = None
+    ) -> RevisionOutcome:
+        """The revision for a recorded mismatch: the reviser's choice among the alternatives code found."""
+        plan = state["plans"][-1]
+        diagnosis = self._ledger.diagnose(state, mismatch)
+        offered = tuple(alternatives(mismatch, plan, diagnosis))
+        escalate = offered[-1]
+        plan_input = self._ledger.plan_input(state)
+        if len(offered) == 1 or withheld is not None or self._models is None:
+            refusal = withheld or (None if len(offered) == 1 else "no model factory is configured")
+            return RevisionOutcome(None, escalate, offered, "code", None, refusal, diagnosis=diagnosis)
+        calls = tokens = 0
+        refusal = None
+        for _attempt in range(2):
+            prompt = self.revision_prompt(state, mismatch, plan, diagnosis, offered, refusal)
+            try:
+                reply = self._models.call(
+                    ModelRequest(
+                        system=REVISER_SYSTEM, user=prompt, node=REPLAN_NODE, output_schema=revision_schema(offered)
+                    ),
+                    case_id=state.get("case_id"),
+                    run_id=state.get("run_id"),
+                )
+            except Exception as error:
+                refusal = f"the reviser did not answer: {type(error).__name__}"
+                break
+            calls += reply.attempts
+            tokens += reply.input_tokens + reply.output_tokens
+            answer = reply.structured
+            chosen = next(
+                (item for item in offered if isinstance(answer, Mapping) and answer.get("choice") == item.ident), None
+            )
+            if chosen is None or set(answer or {}) != {"choice"}:
+                refusal = "the answer is not one of the offered alternative ids"
+                continue
+            if chosen.kind == AlternativeKind.ESCALATE:
+                return RevisionOutcome(
+                    None, chosen, offered, "reviser", reply.call_event_id, None, calls, tokens, diagnosis
+                )
+            revised = build_revision(plan, mismatch, chosen, vendor=plan_input.vendor, has_goods=has_goods)
+            return RevisionOutcome(
+                revised, chosen, offered, "reviser", reply.call_event_id, None, calls, tokens, diagnosis
+            )
+        return RevisionOutcome(None, escalate, offered, "code", None, refusal, calls, tokens, diagnosis)
+
+
+def _kind_at(plan: PlanVersion, index: int) -> str:
+    return next((step.action.kind for step in plan.steps if step.index == index), "none")
+
+
+def _jsonable(value: Any) -> Any:
+    """Enumerations and ledger references kept typed; everything else as it is."""
+    if isinstance(value, Mapping):
+        return {key: _jsonable(item) for key, item in value.items()}
+    if isinstance(value, list | tuple):
+        return [_jsonable(item) for item in value]
+    return value

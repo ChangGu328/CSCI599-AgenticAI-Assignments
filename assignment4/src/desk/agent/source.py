@@ -172,6 +172,12 @@ class PostgresAgentSource:
             text=text,
         )
 
+    def order_by_number(self, number: str) -> tuple[uuid.UUID, str] | None:
+        """Any purchase order of the ledger with exactly this number, whatever its vendor (M4: the number an
+        invoice prints is loaded before code knows whether the order is the vendor's)."""
+        rows = self._rows("SELECT po_id, po_number FROM erp.purchase_orders WHERE po_number = %s LIMIT 1", [number])
+        return (_uuid(rows[0]["po_id"]), str(rows[0]["po_number"])) if rows else None
+
     def invoice_history(self, vendor_id: uuid.UUID) -> list[HistoryLine]:
         return [
             HistoryLine(

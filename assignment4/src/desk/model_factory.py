@@ -478,6 +478,8 @@ class ModelReply:
     # The reply's JSON object when the request named an output schema and the text parses as one; the
     # caller validates it against its own closed types before using any value of it.
     structured: dict[str, Any] | None = None
+    # The id of the trace's model_call record of the answered attempt, which a stored plan version cites.
+    call_event_id: UUID | None = None
 
 
 def structured_reply(text: str | None) -> dict[str, Any] | None:
@@ -634,7 +636,7 @@ class ModelFactory:
                         "the reply names another model",
                     )
                     break
-                cost = self._record(
+                cost, call_event_id = self._record(
                     route,
                     request,
                     case_id,
@@ -660,6 +662,7 @@ class ModelFactory:
                     cost_usd=cost,
                     attempts=attempts,
                     structured=structured_reply(reply.text) if request.output_schema is not None else None,
+                    call_event_id=call_event_id,
                 )
         raise ModelUnavailableError("no model route answered")
 
@@ -692,10 +695,10 @@ class ModelFactory:
         latency_ms: int,
         output: Any,
         detail: str | None,
-    ) -> Decimal:
+    ) -> tuple[Decimal, UUID]:
         cost = route.price.cost(input_tokens, output_tokens)
         self.health.last[route.role] = outcome.value
-        self._trace.write(
+        event = self._trace.write(
             "model_call",
             case_id=str(case_id) if case_id is not None else None,
             run_id=run_id,
@@ -715,7 +718,7 @@ class ModelFactory:
             output=output,
             detail=detail,
         )
-        return cost
+        return cost, event.event_id
 
 
 def _output(reply: ProviderReply) -> dict[str, Any]:

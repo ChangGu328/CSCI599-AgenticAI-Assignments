@@ -26,7 +26,9 @@ from .state import (
     DecisionSeen,
     ExceptionCode,
     InvoiceFacts,
+    MismatchRecord,
     ParkReason,
+    PlanVersion,
 )
 
 _REQUEST_NAMESPACE = uuid.UUID("6f1c3f0e-4d4b-4c61-9a59-3c1b9b0c5a10")
@@ -303,6 +305,75 @@ class CaseStore:
                         citation.verified,
                     ],
                 )
+
+    # M4: plan versions and mismatches (desk.planning.nodes.PlanRecorder); both rows are immutable.
+    def record_plan_version(
+        self,
+        case_id: uuid.UUID,
+        plan: PlanVersion,
+        *,
+        written_by: str,
+        model_call_id: uuid.UUID | None,
+        diff: dict[str, Any],
+    ) -> None:
+        """Insert-if-absent under (case, version): running the node again changes no row."""
+        with self._write() as connection:
+            connection.execute(
+                "INSERT INTO cases.plan_versions (case_id, version, parent_version, frozen_through, revision_kind,"
+                " caused_by, plan, diff, written_by, model_call_id) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+                " ON CONFLICT (case_id, version) DO NOTHING",
+                [
+                    case_id,
+                    plan.version,
+                    plan.parent_version,
+                    plan.frozen_through,
+                    plan.revision_kind.value if plan.revision_kind is not None else None,
+                    plan.caused_by,
+                    _json(plan.model_dump(mode="json")),
+                    _json(diff),
+                    written_by,
+                    model_call_id,
+                ],
+            )
+
+    def record_mismatch(self, case_id: uuid.UUID, mismatch: MismatchRecord, *, detected_by: str) -> None:
+        with self._write() as connection:
+            connection.execute(
+                "INSERT INTO cases.mismatches (mismatch_id, case_id, plan_version, step_index, predicate, expected,"
+                " observed, source, evidence_ids, detected_by) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"
+                " ON CONFLICT (mismatch_id) DO NOTHING",
+                [
+                    mismatch.mismatch_id,
+                    case_id,
+                    mismatch.plan_version,
+                    mismatch.step_index,
+                    mismatch.predicate.value,
+                    _json(mismatch.model_dump(mode="json")["expected"]),
+                    _json(mismatch.model_dump(mode="json")["observed"]),
+                    mismatch.source.value,
+                    list(mismatch.evidence_ids),
+                    detected_by,
+                ],
+            )
+
+    def plan_versions(self, case_id: uuid.UUID) -> list[dict[str, Any]]:
+        """The stored plan versions of a case, oldest first, for the case page."""
+        with self._database.connect(autocommit=True) as connection:
+            rows = connection.execute(
+                "SELECT version, parent_version, frozen_through, revision_kind, caused_by, plan, diff, written_by,"
+                " model_call_id, created_at FROM cases.plan_versions WHERE case_id = %s ORDER BY version",
+                [case_id],
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+    def mismatches(self, case_id: uuid.UUID) -> list[dict[str, Any]]:
+        with self._database.connect(autocommit=True) as connection:
+            rows = connection.execute(
+                "SELECT mismatch_id, plan_version, step_index, predicate, expected, observed, source, evidence_ids,"
+                " detected_by, created_at FROM cases.mismatches WHERE case_id = %s ORDER BY created_at",
+                [case_id],
+            ).fetchall()
+        return [dict(row) for row in rows]
 
     def cases(self, limit: int = 100) -> list[dict[str, Any]]:
         with self._database.connect(autocommit=True) as connection:

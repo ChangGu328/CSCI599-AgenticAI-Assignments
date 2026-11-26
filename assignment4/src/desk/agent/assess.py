@@ -523,9 +523,12 @@ class ContractRules:
             return candidates[0], True
         return None, True
 
-    def assess(self) -> Assessment:
+    def assess(self, established: tuple[PurchaseOrder | None, bool] | None = None) -> Assessment:
+        """The assessment of the case. established, when given, is the order that the plan's own steps
+        established and whether the printed number failed (M4: the payable follows what the plan observed);
+        without it the order comes from the matching rule (compared_order)."""
         facts, settings = self.facts, self.book.settings
-        order, reference_problem = self.compared_order()
+        order, reference_problem = established if established is not None else self.compared_order()
         satisfied: list[ExceptionCode] = []
         if self.rules.is_duplicate(order):
             satisfied.append(ExceptionCode.DUPLICATE)
