@@ -54,7 +54,8 @@
 # the same owner's model key file as desk, for their own model calls. A4_VENDOR_CONTACT of desk is
 # a2a unless a run of the A2A ablation sets it to disabled (test-only wiring, check T-A2A-14);
 # A4_PLANNER_DOUBLE of desk is empty unless an M7 Compose check sets it to vendor-dispute, the labelled
-# stand-in for the planner revision of M4 (test-plan rule 7).
+# stand-in for the planner revision of M4 (test-plan rule 7); A4_A2A_KILL_POINT of desk is empty unless
+# the drill of check T-A2A-08 sets it to exit desk at one point of a send.
 #
 # Build identity and failure injection. A4_IMAGE_DIGEST of desk, gate and counterparty comes from
 # A4_IMAGE_DIGEST_DESK, A4_IMAGE_DIGEST_GATE and A4_IMAGE_DIGEST_COUNTERPARTY and is empty (shown as
@@ -158,6 +159,7 @@ services:
       A4_VENDOR_TOKEN_FILE: /run/secrets/vendor-tokens.env
       A4_VENDOR_CONTACT: "${A4_VENDOR_CONTACT:-a2a}"
       A4_PLANNER_DOUBLE: "${A4_PLANNER_DOUBLE:-}"
+      A4_A2A_KILL_POINT: "${A4_A2A_KILL_POINT:-}"
     secrets:
       - source: db_desk_rw_password
         target: A4_DB_PASSWORD

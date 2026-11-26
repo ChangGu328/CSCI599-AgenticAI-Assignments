@@ -127,6 +127,7 @@ class ComposeFileTests(unittest.TestCase):
                 "A4_VENDOR_TOKEN_FILE",
                 "A4_VENDOR_CONTACT",
                 "A4_PLANNER_DOUBLE",
+                "A4_A2A_KILL_POINT",
             },
             "gate": {
                 "PORT",

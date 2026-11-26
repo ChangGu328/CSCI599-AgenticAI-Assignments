@@ -28,6 +28,7 @@ later run recovers them by their stored identifiers.
 from __future__ import annotations
 
 import asyncio
+import os
 import uuid
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
@@ -44,6 +45,14 @@ from .peer import PeerRefusedError, PeerUnavailableError, VendorDirectory, Vendo
 from .reader import ReplyUnreadableError, VendorReplyReader
 from .rounds import Round, RoundStore, SentMessage, unanswered_messages
 
+# The kill points of the T-A2A-08 drill (test-only wiring, A4_A2A_KILL_POINT): after the message row is
+# committed and before the send; after the vendor's server accepted the send and before its task id is stored;
+# after the task id is stored.
+KILL_AFTER_INTENT = "after_intent"
+KILL_AFTER_ACCEPTANCE = "after_acceptance"
+KILL_AFTER_TASK_STORED = "after_task_stored"
+KILL_POINTS = (KILL_AFTER_INTENT, KILL_AFTER_ACCEPTANCE, KILL_AFTER_TASK_STORED)
+KILL_EXIT_STATUS = 75
 MAX_ROUNDS = 2
 MAX_TURNS = 4
 COMPLETED = "TASK_STATE_COMPLETED"
@@ -137,6 +146,12 @@ class A2AVendorContact:
     # Called with the case, the round and the facts after desk accepted a round's facts; the long-term memory
     # of M8 records the vendor's statements here on the merged build (none before it).
     on_accepted: Callable[[CaseState, Round, VendorFacts], None] | None = None
+    # Test-only wiring of the T-A2A-08 drill: the process exits at this point of a send (KILL_POINTS).
+    kill_point: str | None = None
+
+    def _kill_at(self, point: str) -> None:
+        if self.kill_point == point:
+            os._exit(KILL_EXIT_STATUS)
 
     def bound(self, lease: Lease) -> A2AVendorContact:
         return replace(self, rounds=self.rounds.bound(lease))
@@ -210,8 +225,11 @@ class A2AVendorContact:
             task_id=round_.task_id or "",
             references=body.get("references", []),
         )
+        self._kill_at(KILL_AFTER_INTENT)
         _, task = self._call(state, step, vendor, lambda client: self._send(client, message))
+        self._kill_at(KILL_AFTER_ACCEPTANCE)
         self.rounds.store_reply(round_.round_id, sent.message_id, task.id, _state_name(task))
+        self._kill_at(KILL_AFTER_TASK_STORED)
         return task
 
     def _get(self, state: CaseState, step: PlanStep, vendor: str, round_: Round) -> Any:

@@ -6,6 +6,8 @@
   T-A2A-14); the health endpoint names the contact in use.
 - A4_PLANNER_DOUBLE set to vendor-dispute is test-only wiring for the Compose checks: the labelled stand-in
   for the planner revision of M4 (desk.vendors.testing), named on the health endpoint.
+- A4_A2A_KILL_POINT is test-only wiring of the T-A2A-08 drill: desk's process exits at that point of a send
+  (after the intent commit, after send acceptance, after the task id is stored); named on the health endpoint.
 - With A4_IDENTITY_MODE google (Cloud Run), each request also carries desk's identity token for the
   counterparty service in X-Serverless-Authorization; under Docker Compose it carries none.
 
@@ -28,7 +30,7 @@ from ..model_factory import ModelFactory
 from ..ports import VendorContact
 from .agent_ledger import AgentDisputeLedger, case_vendor_facts
 from .capture import FrameRecorder
-from .contact import A2AVendorContact, DisabledVendorContact
+from .contact import KILL_POINTS, A2AVendorContact, DisabledVendorContact
 from .peer import VendorDirectory
 from .reader import VendorReplyReader
 from .rounds import PostgresRoundStore
@@ -51,6 +53,8 @@ class VendorLinkConfig:
     problems: list[str] = field(default_factory=list)
     # Test-only wiring: the labelled stand-in for the planner revision that opens a dispute (desk.vendors.testing).
     planner_double: str | None = None
+    # Test-only wiring of the T-A2A-08 drill: the point of a send where desk's process exits.
+    kill_point: str | None = None
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> VendorLinkConfig:
@@ -70,6 +74,10 @@ class VendorLinkConfig:
                 return header.removeprefix("Bearer ") or None
 
         directory = VendorDirectory.from_env(env, identity_header=identity)
+        kill_point = env.get("A4_A2A_KILL_POINT", "").strip() or None
+        if kill_point not in (None, *KILL_POINTS):
+            problems.append(f"A4_A2A_KILL_POINT must be empty or one of {', '.join(KILL_POINTS)}; it is ignored")
+            kill_point = None
         planner_double = env.get("A4_PLANNER_DOUBLE", "").strip() or None
         if planner_double not in (None, PLANNER_DOUBLE):
             problems.append(f"A4_PLANNER_DOUBLE must be empty or {PLANNER_DOUBLE}; it is ignored")
@@ -78,7 +86,9 @@ class VendorLinkConfig:
             problems.append("A4_VENDOR_BASE_URL is absent: no vendor agent can be contacted")
         if mode == "a2a" and not directory.tokens:
             problems.append("no vendor token is configured (A4_VENDOR_TOKEN_<vendor code>)")
-        return cls(directory=directory, mode=mode, problems=problems, planner_double=planner_double)
+        return cls(
+            directory=directory, mode=mode, problems=problems, planner_double=planner_double, kill_point=kill_point
+        )
 
     def register_secrets(self, redactor: Redactor) -> None:
         for token in self.directory.tokens.values():
@@ -93,6 +103,7 @@ class VendorLinkConfig:
             "vendor_contact": self.label,
             "vendor_agents_listed": len(self.directory.tokens) if self.directory.base_url else 0,
             "planner_double": DISPUTE_DOUBLE_LABEL if self.planner_double else None,
+            "a2a_kill_point": f"test-only wiring: exit {self.kill_point}" if self.kill_point else None,
         }
 
     def planner(self, planner: Any) -> Any:
@@ -125,6 +136,7 @@ def vendor_contact_builder(
             ledger=AgentDisputeLedger(context, database),
             trace=trace,
             transport=config.transport,
+            kill_point=config.kill_point,
         )
 
     return build

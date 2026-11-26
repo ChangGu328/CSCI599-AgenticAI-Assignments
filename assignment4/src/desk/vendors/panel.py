@@ -43,6 +43,8 @@ MODEL_CALLS_SQL = (
 )
 EVENT_TABLES = ("telemetry.trace_events", "telemetry.model_calls", "telemetry.tool_calls", "telemetry.guardrail_events")
 TICK_ROUNDS = 10
+# The run id of the frames the tick's advance writes, so a drill can tell them from a case's own frames.
+TICK_RUN_ID = "tick-vendor-rounds"
 
 
 def frame_view(row: dict[str, Any]) -> dict[str, Any]:
@@ -180,7 +182,7 @@ def advance_open_rounds(
             finally:
                 recorder.record(
                     case_id=round_.case_id,
-                    run_id=None,
+                    run_id=TICK_RUN_ID,
                     step_index=None,
                     vendor_code=vendor,
                     exchanges=peer.log.exchanges,
