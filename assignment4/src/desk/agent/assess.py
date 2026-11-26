@@ -78,6 +78,16 @@ class CaseDates:
 
 
 @dataclass(frozen=True)
+class VendorRecordFacts:
+    """What vendor agents stated from their own records over A2A and desk's code accepted (M7, desk.vendors):
+    the purchase order that the shipment record of the invoiced delivery names, and the pack factor of a billed
+    unit, keyed by buyer item number and billed unit. Empty when no vendor was asked."""
+
+    named_orders: tuple[str, ...] = ()
+    pack_factors: Mapping[tuple[str, str], int] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class CaseInputs:
     """Everything the rules read for one case."""
 
@@ -88,6 +98,7 @@ class CaseInputs:
     history: tuple[HistoryLine, ...] = ()
     groups: Mapping[uuid.UUID, str] = field(default_factory=dict)
     bank_change: bool = False
+    vendor: VendorRecordFacts = field(default_factory=VendorRecordFacts)
 
 
 class PriceSource:
@@ -315,7 +326,11 @@ class ContractRules:
             if str(pack.pack_unit) == ordered and str(pack.base_unit) == billed:
                 return Decimal(1) / Decimal(pack.units_per_pack), "contract"
         ledger = self.rules.factor(order_line.item_id, billed, ordered)
-        return (ledger, "ledger") if ledger is not None else (None, None)
+        if ledger is not None:
+            return ledger, "ledger"
+        # M7: a pack factor that the vendor's own shipment line states, accepted by desk.vendors.
+        vendor = self.inputs.vendor.pack_factors.get((str(line.item_number), billed)) if line.item_number else None
+        return (Decimal(vendor), "vendor_record") if vendor is not None else (None, None)
 
     def evaluate_line(self, order: PurchaseOrder, line: InvoiceLine) -> LineAssessment:
         item_number = str(line.item_number) if line.item_number is not None else None
@@ -521,6 +536,10 @@ class ContractRules:
             return candidates[0], True
         if candidates and len({self._outcome(order) for order in candidates}) == 1:
             return candidates[0], True
+        # M7: the order that the vendor's shipment record of the invoiced delivery names, when it is a candidate.
+        named = [order for order in candidates if order.po_number in self.inputs.vendor.named_orders]
+        if len(named) == 1:
+            return named[0], True
         return None, True
 
     def assess(self) -> Assessment:

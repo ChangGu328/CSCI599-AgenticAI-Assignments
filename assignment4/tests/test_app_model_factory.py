@@ -112,7 +112,9 @@ class MetersTest(unittest.TestCase):
                 for name in names:
                     if any(name == sdk or name.startswith(sdk + ".") for sdk in SDK_MODULES):
                         offenders.append(path.relative_to(app_path.SRC).as_posix())
-        self.assertEqual(sorted(set(offenders)), ["desk/model_factory.py"])
+        # Each service that calls a model does so in one metered module: desk's factory and, from M7, the vendor
+        # agents' own model client in counterparty, which shares no code with desk (check T-A2A-02).
+        self.assertEqual(sorted(set(offenders)), ["counterparty/voice.py", "desk/model_factory.py"])
 
 
 class RoutingTest(unittest.TestCase):

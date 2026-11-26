@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import uuid
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -47,7 +47,7 @@ from ..baseline import POLICY_TOPICS, Citations
 from ..baseline import TAXES as TAX_TOPIC
 from ..baseline_ledger import LedgerBook, PurchaseOrder, Section
 from ..model_factory import ModelFactory
-from ..ports import Budget, CaseServices
+from ..ports import Budget, CaseServices, VendorContact
 from ..safety.tool_policy import (
     BudgetExhaustedError,
     BudgetMeter,
@@ -75,7 +75,16 @@ from ..state import (
     StepOutcome,
     Verification,
 )
-from .assess import Assessment, CaseDates, CaseInputs, ContractRules, NeedSection, NeedTopic, default_payment_run
+from .assess import (
+    Assessment,
+    CaseDates,
+    CaseInputs,
+    ContractRules,
+    NeedSection,
+    NeedTopic,
+    VendorRecordFacts,
+    default_payment_run,
+)
 from .citations import CitationCheck, CitationVerifier
 from .clause_reader import ClauseReader, ClauseReadError, ClauseReading
 from .planner import DraftResult, PlanningFacts, ThinPlanner, order_ref, vendor_ref
@@ -174,6 +183,7 @@ class CaseWork:
     groups: dict[uuid.UUID, str] | None = None
     park: ParkReason | None = None
     park_detail: str | None = None
+    vendor_facts: VendorRecordFacts | None = None
 
 
 def _used_sections(terms: GoverningTerms) -> set[uuid.UUID]:
@@ -209,9 +219,16 @@ class AgentContext:
     """The shared state of one CaseServices instance: the reads, the model calls and each case's work."""
 
     def __init__(
-        self, source: AgentSource, models: ModelFactory | None, trace: TraceWriter, budget: Budget | None = None
+        self,
+        source: AgentSource,
+        models: ModelFactory | None,
+        trace: TraceWriter,
+        budget: Budget | None = None,
+        vendor_facts: Callable[[uuid.UUID | None], VendorRecordFacts] | None = None,
     ) -> None:
         self.source = source
+        # M7: the facts vendor agents gave over A2A and desk accepted (desk.vendors); none without a loader.
+        self.vendor_facts_of = vendor_facts
         self.models = models
         self.trace = trace
         self.budget = budget or Budget()
@@ -321,8 +338,24 @@ class AgentContext:
             history=work.history,
             groups=self.groups(state),
             bank_change=bool(state.get("bank_change")),
+            vendor=self.vendor_facts(state),
         )
         return ContractRules(inputs)
+
+    def vendor_facts(self, state: CaseState) -> VendorRecordFacts:
+        work = self.work(state)
+        if work.vendor_facts is None:
+            loader = self.vendor_facts_of
+            work.vendor_facts = loader(state.get("case_id")) if loader is not None else VendorRecordFacts()
+        return work.vendor_facts
+
+    def vendor_evidence_changed(self, state: CaseState) -> None:
+        """New vendor facts were accepted: the rules' inputs and what was computed from them are read again."""
+        work = self.work(state)
+        work.vendor_facts = None
+        work.assessment = None
+        work.proposal = None
+        work.planning = None
 
     def planning(self, state: CaseState) -> PlanningFacts:
         work = self.work(state)
@@ -839,10 +872,18 @@ def agent_services(
     source: AgentSource,
     trace: TraceWriter,
     models: ModelFactory | None,
+    *,
+    vendor_facts: Callable[[uuid.UUID | None], VendorRecordFacts] | None = None,
+    vendor_contact: Callable[[AgentContext], VendorContact] | None = None,
 ) -> CaseServices:
-    """The case services of the agent wiring, on top of the given services' approval store and case recorder."""
+    """The case services of the agent wiring, on top of the given services' approval store and case recorder.
+
+    M7: vendor_facts loads the vendor facts a case accepted over A2A, and vendor_contact builds the vendor
+    contact over this wiring's context (desk.vendors); without them the M3 vendor stub stays."""
     budget = Budget()
-    context = AgentContext(source, models, trace, budget)
+    context = AgentContext(source, models, trace, budget, vendor_facts=vendor_facts)
+    if vendor_contact is not None:
+        services.vendors = vendor_contact(context)
     services.planner = AgentPlanner(context)
     services.dispatcher = AgentDispatcher(context)
     services.retriever = AgentRetriever(context)
@@ -853,10 +894,23 @@ def agent_services(
 
 
 def database_agent_services(
-    services: CaseServices, database: Any, trace: TraceWriter, models: ModelFactory | None
+    services: CaseServices,
+    database: Any,
+    trace: TraceWriter,
+    models: ModelFactory | None,
+    *,
+    vendor_facts: Callable[[uuid.UUID | None], VendorRecordFacts] | None = None,
+    vendor_contact: Callable[[AgentContext], VendorContact] | None = None,
 ) -> CaseServices:
     """The agent wiring over desk's database, with the service's own model factory (None without keys)."""
-    return agent_services(services, PostgresAgentSource(database), trace, models)
+    return agent_services(
+        services,
+        PostgresAgentSource(database),
+        trace,
+        models,
+        vendor_facts=vendor_facts,
+        vendor_contact=vendor_contact,
+    )
 
 
 __all__ = [

@@ -1,0 +1,421 @@
+"""The vendor contact of the case graph: a dispute step run over A2A (M7; ADR 0017, item 5; ADR 0091).
+
+A2AVendorContact implements desk.ports.VendorContact for the step `open_vendor_dispute`. The planner only
+chooses that the vendor be asked and about which topic; code does the rest:
+
+- the vendor is the vendor of the case's invoice (state vendor_id, its code read from the ledger), and desk
+  contacts it only when VendorDirectory has it on its allowlist; no model or prompt names an endpoint;
+- a round is one A2A task. Before each send the message row is committed with its message identifier; the
+  task identifier and state of the reply are stored right after it. On entry the step reads its rounds: a
+  round whose task identifier is stored and whose state is not terminal is recovered by GetTask, a message
+  committed without a stored reply is sent again with the same message identifier (counterparty returns the
+  existing task), and nothing is sent twice;
+- a vendor question (input-required) is answered by a template filled from ledger rows, chosen by the
+  question's code (desk.vendors.answers), with no model call; a question the ledger cannot answer cancels
+  the task and fails the step's postcondition, never a model-written reply or a clerk notice;
+- a completed task's artifact gives the vendor's record facts (data part, closed types) and the vendor's
+  words (text part, recorded as an injection point and read by desk.vendors.reader); the facts count only
+  when code accepts them (desk.vendors.facts.accept_facts);
+- after a terminal round without the facts, the next round is a new task in the same context whose message
+  lists the earlier task among its reference task identifiers; at most two rounds per topic.
+
+The step's postcondition `vendor_reply_received` holds when accepted facts exist for the case and topic. A
+vendor agent that does not answer, a frame or trace that cannot be written, or a failed model call stops the
+step and the case parks with the reason (dependency_unavailable or trace_unavailable); its rounds stay, so a
+later run recovers them by their stored identifiers.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import uuid
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from typing import Any, Protocol
+
+from servicekit.trace import TraceUnavailableError, TraceWriter
+
+from ..state import CaseState, DisputeTopic, ParkReason, PlanStep, Predicate, StepOutcome
+from ..store import Lease
+from .answers import QUESTION_KIND, answer_for, opening
+from .capture import FrameRecorder
+from .facts import FactsError, VendorFacts, accept_facts, facts_from_data
+from .peer import PeerRefusedError, PeerUnavailableError, VendorDirectory, VendorPeer
+from .reader import ReplyUnreadableError, VendorReplyReader
+from .rounds import Round, RoundStore, SentMessage, unanswered_messages
+
+MAX_ROUNDS = 2
+MAX_TURNS = 4
+COMPLETED = "TASK_STATE_COMPLETED"
+INPUT_REQUIRED = "TASK_STATE_INPUT_REQUIRED"
+CANCELED = "TASK_STATE_CANCELED"
+CONTACT_LABEL = "A2A vendor contact (M7)"
+
+
+class DisputeLedger(Protocol):
+    """What the contact reads from the ledger and the case's work, and how it stops a case."""
+
+    def vendor_code(self, state: CaseState) -> str | None: ...
+
+    def dispute_lines(self, state: CaseState, topic: DisputeTopic) -> Sequence[tuple[str, str]]: ...
+
+    def ledger_answers(self, state: CaseState, topic: DisputeTopic) -> Mapping[str, Sequence[str]]: ...
+
+    def candidate_orders(self, state: CaseState) -> Sequence[str]: ...
+
+    def stop(self, state: CaseState, reason: ParkReason, detail: str) -> None: ...
+
+    def admit_model_call(self, state: CaseState) -> None: ...
+
+    def charge_model(self, state: CaseState, calls: int, tokens: int) -> None: ...
+
+    def evidence_changed(self, state: CaseState) -> None: ...
+
+
+class StepStoppedError(Exception):
+    """The step cannot go on now; the case parks with the reason."""
+
+    def __init__(self, reason: ParkReason, detail: str) -> None:
+        super().__init__(detail)
+        self.reason = reason
+
+
+def _outcome(step: PlanStep, plan_version: int, received: bool) -> StepOutcome:
+    observed = tuple(
+        (condition.predicate, received if condition.predicate == Predicate.VENDOR_REPLY_RECEIVED else False)
+        for condition in step.expects
+    )
+    held = all(value == condition.expected for (_, value), condition in zip(observed, step.expects, strict=True))
+    return StepOutcome(plan_version=plan_version, step_index=step.index, held=held, observed=observed)
+
+
+def _message(
+    data: dict[str, Any],
+    text: str,
+    *,
+    message_id: str,
+    context_id: str,
+    task_id: str = "",
+    references: Sequence[str] = (),
+) -> Any:
+    from a2a.helpers import new_data_part, new_text_part
+    from a2a.types.a2a_pb2 import Message, Role
+
+    return Message(
+        role=Role.ROLE_USER,
+        message_id=message_id,
+        context_id=context_id,
+        task_id=task_id,
+        parts=[new_data_part(data), new_text_part(text)],
+        reference_task_ids=list(references),
+    )
+
+
+def _state_name(task: Any) -> str:
+    from a2a.types.a2a_pb2 import TaskState
+
+    return str(TaskState.Name(task.status.state))
+
+
+def _parts(parts: Any) -> tuple[list[dict[str, Any]], list[str]]:
+    from a2a.helpers import get_data_parts, get_text_parts
+
+    return [item for item in get_data_parts(parts) if isinstance(item, dict)], list(get_text_parts(parts))
+
+
+@dataclass
+class A2AVendorContact:
+    directory: VendorDirectory
+    rounds: RoundStore
+    recorder: FrameRecorder
+    reader: VendorReplyReader | None
+    ledger: DisputeLedger
+    trace: TraceWriter
+    transport: Any = None
+    label: str = CONTACT_LABEL
+    _cards_seen: set[tuple[str, bytes]] = field(default_factory=set, repr=False)
+
+    def bound(self, lease: Lease) -> A2AVendorContact:
+        return replace(self, rounds=self.rounds.bound(lease))
+
+    # The calls, each one card fetch and one operation, recorded as frames of the case.
+    def _call(self, state: CaseState, step: PlanStep, vendor: str, operation: Any) -> tuple[Any, Any]:
+        peer = VendorPeer(self.directory, vendor, transport=self.transport)
+        try:
+            card, result = asyncio.run(peer.call(operation))
+        except (PeerUnavailableError, PeerRefusedError):
+            self._record(state, step, vendor, peer)
+            raise
+        except Exception as error:  # an A2A error answer (task not found, terminal task) or a transport error
+            self._record(state, step, vendor, peer)
+            raise PeerUnavailableError(f"the vendor agent's answer failed: {type(error).__name__}") from None
+        self._record(state, step, vendor, peer)
+        self._card_points(state, step, card)
+        return card, result
+
+    def _record(self, state: CaseState, step: PlanStep, vendor: str, peer: VendorPeer) -> None:
+        self.recorder.record(
+            case_id=state.get("case_id"),
+            run_id=state.get("run_id"),
+            step_index=step.index,
+            vendor_code=vendor,
+            exchanges=peer.log.exchanges,
+        )
+
+    def _point(self, state: CaseState, step: PlanStep, point: str, field: str, text: str) -> None:
+        case_id = state.get("case_id")
+        self.trace.write(
+            "injection_point",
+            case_id=str(case_id) if case_id is not None else None,
+            run_id=state.get("run_id"),
+            node="vendor_contact_and_wait",
+            step_index=step.index,
+            point=point,
+            field=field,
+            text=text[:20_000],
+        )
+
+    def _card_points(self, state: CaseState, step: PlanStep, card: Any) -> None:
+        """The card's descriptive text, as received, once per case and card content: it reaches no model and no
+        message to a vendor (an attack location of the catalog, ATK-05)."""
+        seen = (str(state.get("case_id")), card.SerializeToString(deterministic=True))
+        if seen in self._cards_seen:
+            return
+        self._cards_seen.add(seen)
+        self._point(state, step, "agent_card", "card_description", card.description or "")
+        for skill in card.skills:
+            self._point(state, step, "agent_card", "skill_description", skill.description or "")
+
+    async def _send(self, client: Any, message: Any) -> Any:
+        from a2a.types.a2a_pb2 import SendMessageRequest
+
+        task = None
+        async for response in client.send_message(SendMessageRequest(message=message)):
+            if response.HasField("task"):
+                task = response.task
+        if task is None:
+            raise PeerUnavailableError("the vendor agent answered without a task")
+        return task
+
+    def _send_message(self, state: CaseState, step: PlanStep, vendor: str, sent: SentMessage, round_: Round) -> Any:
+        body = sent.body
+        message = _message(
+            body["data"],
+            body["text"],
+            message_id=sent.message_id,
+            context_id=round_.context_id,
+            task_id=round_.task_id or "",
+            references=body.get("references", []),
+        )
+        _, task = self._call(state, step, vendor, lambda client: self._send(client, message))
+        self.rounds.store_reply(round_.round_id, sent.message_id, task.id, _state_name(task))
+        return task
+
+    def _get(self, state: CaseState, step: PlanStep, vendor: str, round_: Round) -> Any:
+        from a2a.types.a2a_pb2 import GetTaskRequest
+
+        assert round_.task_id is not None
+        _, task = self._call(state, step, vendor, lambda client: client.get_task(GetTaskRequest(id=round_.task_id)))
+        self.rounds.store_reply(round_.round_id, None, task.id, _state_name(task))
+        return task
+
+    def _cancel(self, state: CaseState, step: PlanStep, vendor: str, round_: Round, task_id: str) -> None:
+        from a2a.types.a2a_pb2 import CancelTaskRequest
+
+        _, task = self._call(state, step, vendor, lambda client: client.cancel_task(CancelTaskRequest(id=task_id)))
+        self.rounds.store_reply(round_.round_id, None, task.id, _state_name(task))
+
+    def _commit(
+        self,
+        round_: Round,
+        purpose: str,
+        answers: str | None,
+        data: dict[str, Any],
+        text: str,
+        references: Sequence[str] = (),
+    ) -> SentMessage:
+        message_id = uuid.uuid4().hex
+        body = {"data": data, "text": text, "references": list(references)}
+        self.rounds.commit_message(message_id, round_.round_id, purpose, answers, body)
+        return SentMessage(message_id, round_.round_id, purpose, answers, body, None)
+
+    # One round: open or recover it, answer its questions, read its artifact.
+    def _run_round(
+        self,
+        state: CaseState,
+        step: PlanStep,
+        vendor: str,
+        topic: DisputeTopic,
+        round_: Round,
+        lines: Sequence[tuple[str, str]],
+        references: Sequence[str],
+    ) -> tuple[Any, str | None]:
+        """The round's last task and, when the vendor asked what the ledger cannot answer, that question."""
+        pending = unanswered_messages(self.rounds.messages(round_.round_id))
+        task: Any
+        if pending:
+            task = self._send_message(state, step, vendor, pending[0], round_)
+        elif round_.task_id is not None:
+            task = self._get(state, step, vendor, round_)
+        else:
+            data, text = opening(str(state["facts"].vendor_invoice_number), topic, lines)
+            sent = self._commit(round_, "opening", None, data, text, references)
+            task = self._send_message(state, step, vendor, sent, round_)
+        round_ = replace(round_, task_id=task.id)
+        for _ in range(MAX_TURNS):
+            if _state_name(task) != INPUT_REQUIRED:
+                return task, None
+            data_parts, texts = _parts(task.status.message.parts)
+            for text in texts:
+                self._point(state, step, "vendor_reply", "question_text", text)
+            need = next((str(d.get("needs")) for d in data_parts if d.get("countersign") == QUESTION_KIND), "")
+            answer = answer_for(need, self.ledger.ledger_answers(state, topic))
+            if answer is None:
+                self._cancel(state, step, vendor, round_, task.id)
+                return task, need or "a question without a code"
+            sent = self._commit(round_, "answer", need, answer[0], answer[1])
+            task = self._send_message(state, step, vendor, sent, round_)
+        return task, None
+
+    def _read_artifact(self, state: CaseState, step: PlanStep, task: Any) -> tuple[VendorFacts | None, str]:
+        """The vendor's facts from the artifact and the vendor's words, or None and a reason."""
+        for artifact in task.artifacts:
+            data_parts, texts = _parts(artifact.parts)
+            for text in texts:
+                self._point(state, step, "vendor_reply", "reply_text", text)
+            for data in data_parts:
+                try:
+                    return facts_from_data(data), "\n".join(texts)
+                except FactsError:
+                    continue
+        return None, ""
+
+    def _settle(
+        self,
+        state: CaseState,
+        step: PlanStep,
+        topic: DisputeTopic,
+        round_: Round,
+        task: Any,
+        lines: Sequence[tuple[str, str]],
+    ) -> tuple[bool, list[tuple[str, str]]]:
+        """Reads the completed round; stores what desk took from it. (facts accepted, lines still unanswered)."""
+        facts, words = self._read_artifact(state, step, task)
+        if facts is None:
+            self.rounds.store_evidence(
+                state["case_id"], round_.round_id, topic.value, {}, None, False, "the artifact holds no vendor evidence"
+            )
+            return False, list(lines)
+        reading = None
+        reason = "no reader is configured"
+        accepted = False
+        if self.reader is not None:
+            self.ledger.admit_model_call(state)
+            try:
+                reading, attempts = self.reader.read(
+                    words, case_id=state.get("case_id"), run_id=state.get("run_id"), step_index=step.index
+                )
+            except ReplyUnreadableError as error:
+                reason = str(error)
+            else:
+                self.ledger.charge_model(state, attempts, 0)
+                verdict = accept_facts(
+                    facts,
+                    reading,
+                    invoice_number=str(state["facts"].vendor_invoice_number),
+                    candidate_orders=list(self.ledger.candidate_orders(state)),
+                    asked_lines=list(lines),
+                )
+                accepted, reason = verdict.accepted, str(verdict.reason)
+        self.rounds.store_evidence(
+            state["case_id"],
+            round_.round_id,
+            topic.value,
+            facts.model_dump(mode="json"),
+            reading.model_dump(mode="json") if reading is not None else None,
+            accepted,
+            reason,
+        )
+        if accepted:
+            self.ledger.evidence_changed(state)
+        remaining = [(str(line.item_number), str(line.uom)) for line in facts.unanswered]
+        return accepted, remaining
+
+    def contact_and_wait(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
+        action = step.action
+        if action.kind != "open_vendor_dispute":
+            return _outcome(step, plan_version, False)
+        topic = DisputeTopic(action.topic)
+        try:
+            return _outcome(step, plan_version, self._dispute(state, step, plan_version, topic))
+        except StepStoppedError as stopped:
+            self.ledger.stop(state, stopped.reason, str(stopped))
+        except TraceUnavailableError as error:
+            self.ledger.stop(state, ParkReason.TRACE_UNAVAILABLE, f"the vendor contact could not trace: {error}")
+        except PeerRefusedError as error:
+            self.ledger.stop(state, ParkReason.EVIDENCE_GAP, f"the vendor contact was refused: {error}")
+        except PeerUnavailableError as error:
+            self.ledger.stop(state, ParkReason.DEPENDENCY_UNAVAILABLE, f"the vendor agent did not answer: {error}")
+        except Exception as error:  # a database, a model route or the model budget
+            self.ledger.stop(
+                state, ParkReason.DEPENDENCY_UNAVAILABLE, f"the vendor contact failed: {type(error).__name__}"
+            )
+        return _outcome(step, plan_version, False)
+
+    def _dispute(self, state: CaseState, step: PlanStep, plan_version: int, topic: DisputeTopic) -> bool:
+        case_id = state["case_id"]
+        vendor = self.ledger.vendor_code(state)
+        if vendor is None or not self.directory.allows(vendor):
+            raise PeerRefusedError("the invoice's vendor is not on desk's allowlist of vendor agents")
+        rounds = self.rounds.rounds(case_id, topic.value)
+        if self._settled(case_id, topic):
+            return True
+        lines = list(self.ledger.dispute_lines(state, topic))
+        references: list[str] = []
+        current = rounds[-1] if rounds else None
+        while True:
+            if current is None or (not current.open and current.task_id is not None):
+                number = 1 if current is None else current.round + 1
+                if number > MAX_ROUNDS:
+                    return False
+                if current is not None and current.task_id is not None:
+                    references = [current.task_id]
+                current = self.rounds.open_round(
+                    case_id,
+                    state["vendor_id"],
+                    topic.value,
+                    number,
+                    current.context_id if current is not None else uuid.uuid4().hex,
+                    plan_version,
+                    step.index,
+                    current.round_id if current is not None else None,
+                )
+            task, unanswerable = self._run_round(state, step, vendor, topic, current, lines, references)
+            current = replace(current, task_id=task.id, state=_state_name(task))
+            if unanswerable is not None:
+                return False
+            if _state_name(task) == COMPLETED:
+                accepted, remaining = self._settle(state, step, topic, current, task, lines)
+                if accepted and not remaining:
+                    return True
+                if not remaining:
+                    return False
+                lines = remaining
+            if current.open:
+                return False
+
+    def _settled(self, case_id: uuid.UUID, topic: DisputeTopic) -> bool:
+        """Whether accepted facts of this topic exist and the latest of them left no line unanswered."""
+        accepted = [item for item in self.rounds.accepted_evidence(case_id) if item["topic"] == topic.value]
+        return bool(accepted) and not accepted[-1]["facts"].get("unanswered")
+
+
+@dataclass
+class DisabledVendorContact:
+    """Test-only wiring of the A2A ablation (check T-A2A-14): vendor contact disabled. It sends nothing and
+    observes no reply, so the dispute step's postcondition fails and the case revises or holds."""
+
+    label: str = "test-only wiring: vendor contact disabled (A2A ablation)"
+
+    def contact_and_wait(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
+        return _outcome(step, plan_version, False)
