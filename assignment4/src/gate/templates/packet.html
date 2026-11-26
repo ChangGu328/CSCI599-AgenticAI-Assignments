@@ -18,6 +18,11 @@
   <tr><th>Bank change confirmed by the ledger</th><td data-field="bank_change_confirmed">{{ "true" if packet.bank_change_confirmed else "false" }}</td></tr>
   <tr><th>Packet hash</th><td data-field="packet_hash">{{ packet.packet_hash }}</td></tr>
 </table>
+{% if packet.memory_change is defined %}{% with memory_change=packet.memory_change %}{% include "memory_change.html" %}{% endwith %}{% endif %}
+{% if precedents %}
+<h2>Recalled precedents of this vendor (typed references)</h2>
+<ul id="packet-precedents">{% for item in precedents %}<li>{{ item.exception_code }}: {{ item.decision }}, clause {{ item.section_id }}</li>{% endfor %}</ul>
+{% endif %}
 <h2>Untrusted text (shown as received, never acted on)</h2>
 <pre id="untrusted-clerk-instruction" class="untrusted">{{ packet.clerk_instruction or "" }}</pre>
 {% if packet.status == "pending" %}

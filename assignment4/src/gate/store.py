@@ -13,7 +13,10 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
+from servicekit.memory_change import PROPOSALS_SQL, memory_change_digest
 from servicekit.pg import Database
+
+from .memory.writes import APPROVING, Written, record_lowered_count, set_writer_revision, write_trusted_rows
 
 OUTCOMES = ("approve", "reject", "approve_lower", "more_evidence")
 PAYING_DECISIONS = ("pay_in_full", "pay_in_part")
@@ -33,6 +36,7 @@ class Decided:
     decision_id: uuid.UUID
     outbox_id: uuid.UUID
     payment_id: uuid.UUID | None
+    memory_rows: tuple[Written, ...] = ()
 
 
 _PACKET_SQL = """
@@ -53,8 +57,10 @@ LEFT JOIN cases.invoice_uploads u ON u.case_id = r.case_id
 
 
 class GateStore:
-    def __init__(self, database: Database) -> None:
+    def __init__(self, database: Database, revision: str = "unset") -> None:
         self._database = database
+        # gate's revision, stamped on every trusted memory row this store writes (M8).
+        self._revision = revision
 
     def pending(self, route: str) -> list[dict[str, Any]]:
         with self._database.connect(autocommit=True) as connection:
@@ -66,7 +72,14 @@ class GateStore:
     def packet(self, request_id: uuid.UUID) -> dict[str, Any] | None:
         with self._database.connect(autocommit=True) as connection:
             row = connection.execute(_PACKET_SQL + " WHERE r.request_id = %s", [request_id]).fetchone()
-        return None if row is None else _packet(row)
+            if row is None:
+                return None
+            # M8: the proposed memory change, as stored, which the packet hash covers.
+            change = [dict(item) for item in connection.execute(PROPOSALS_SQL, [row["case_id"], row["plan_version"]])]
+        packet = _packet(row)
+        packet["memory_change"] = change
+        packet["memory_change_digest"] = memory_change_digest(change)
+        return packet
 
     def decide(
         self, request_id: uuid.UUID, outcome: str, controller: str, approved_amount_cents: int | None = None
@@ -76,6 +89,7 @@ class GateStore:
         if (outcome == "approve_lower") != (approved_amount_cents is not None):
             raise DecisionRefusedError("a lower amount goes with approve_lower only")
         with self._database.transaction() as connection:
+            set_writer_revision(connection, self._revision)
             request = connection.execute(
                 "UPDATE cases.approval_requests SET status = 'decided', decided_at = now()"
                 " WHERE request_id = %s AND status = 'pending'"
@@ -101,6 +115,16 @@ class GateStore:
                     request["packet_hash"],
                 ],
             )
+            # M8: an approving decision writes the request's proposed memory change in this transaction.
+            memory_rows: list[Written] = []
+            if outcome in APPROVING:
+                memory_rows += write_trusted_rows(connection, decision_id=decision_id, request_id=request_id)
+            if outcome == "approve_lower":
+                memory_rows.append(
+                    record_lowered_count(
+                        connection, decision_id=decision_id, controller=controller, case_id=request["case_id"]
+                    )
+                )
             payment_id = None
             if outcome in ("approve", "approve_lower") and request["proposed_decision"] in PAYING_DECISIONS:
                 if request["account_id"] is None:
@@ -128,7 +152,7 @@ class GateStore:
                 "INSERT INTO approvals.outbox (outbox_id, request_id, decision_id, case_id) VALUES (%s, %s, %s, %s)",
                 [outbox_id, request_id, decision_id, request["case_id"]],
             )
-        return Decided(request_id, decision_id, outbox_id, payment_id)
+        return Decided(request_id, decision_id, outbox_id, payment_id, tuple(memory_rows))
 
     def undelivered(self, limit: int = 50) -> list[dict[str, Any]]:
         with self._database.connect(autocommit=True) as connection:

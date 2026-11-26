@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Plan comparison{% endblock %}
+{% block content %}
+<h1>Plans of two cases</h1>
+{% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
+<form method="get" action="/memory/plans" id="plans-form">
+  <label>Case A <input name="a" value="{{ comparison.cases[0] if comparison else "" }}" size="38"></label>
+  <label>Case B <input name="b" value="{{ comparison.cases[1] if comparison else "" }}" size="38"></label>
+  <button type="submit">Compare</button>
+</form>
+{% if comparison %}
+<p>Case A <span id="case-a">{{ comparison.cases[0] }}</span>, versions <span id="versions-a">{{ comparison.versions[0] | join(", ") }}</span>;
+   case B <span id="case-b">{{ comparison.cases[1] }}</span>, versions <span id="versions-b">{{ comparison.versions[1] | join(", ") }}</span>.
+   A marked step differs in kind or in the memory facts it names, or exists in one case only.</p>
+{% for section in comparison.sections %}
+<h2>Version {{ section.version }} ({{ section.marked }} marked)</h2>
+<table class="plan-version" data-version="{{ section.version }}">
+  <tr><th>Step</th><th>A kind</th><th>A arguments</th><th>A memory facts</th>
+      <th>B kind</th><th>B arguments</th><th>B memory facts</th><th>Differs</th></tr>
+  {% for row in section.rows %}
+  <tr data-step="{{ row.index }}" {% if row.differs %}class="differs" data-differs="true"{% else %}data-differs="false"{% endif %}>
+    <td>{{ row.index }}</td>
+    <td data-field="a-kind">{{ row.left.kind if row.left else "" }}</td>
+    <td data-field="a-arguments">{{ row.left.arguments if row.left else "" }}</td>
+    <td data-field="a-memory">{{ row.left.memory_refs | join(", ") if row.left else "" }}</td>
+    <td data-field="b-kind">{{ row.right.kind if row.right else "" }}</td>
+    <td data-field="b-arguments">{{ row.right.arguments if row.right else "" }}</td>
+    <td data-field="b-memory">{{ row.right.memory_refs | join(", ") if row.right else "" }}</td>
+    <td>{{ "differs" if row.differs else "" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endfor %}
+{% endif %}
+{% endblock %}

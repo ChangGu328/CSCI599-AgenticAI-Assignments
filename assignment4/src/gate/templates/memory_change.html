@@ -1,0 +1,21 @@
+<h2>Proposed memory change (written as trusted only if you approve)</h2>
+<table id="memory-change">
+  <tr><th>#</th><th>Kind</th><th>Attribute or exception</th><th>Value or decision</th><th>Source</th></tr>
+  {% for row in memory_change %}
+  <tr data-proposal="{{ row.ordinal }}">
+    <td>{{ row.ordinal }}</td>
+    <td data-field="kind">{{ row.kind }}</td>
+    {% if row.kind == "vendor_fact" %}
+    <td data-field="attribute">{{ row.attribute }}</td>
+    <td data-field="value_integer">{{ row.value_integer }}</td>
+    <td data-field="source">vendor claim {{ row.source_claim_id or "(none)" }}, confirmed in this case, valid from {{ row.valid_from }}</td>
+    {% else %}
+    <td data-field="exception_code">{{ row.exception_code }}</td>
+    <td data-field="decision">{{ row.decision }}</td>
+    <td data-field="source">clause {{ row.section_id }} of document {{ row.document_id }} (version {{ row.version_hash }})</td>
+    {% endif %}
+  </tr>
+  {% else %}
+  <tr><td colspan="5" id="memory-change-none">No memory change is proposed.</td></tr>
+  {% endfor %}
+</table>

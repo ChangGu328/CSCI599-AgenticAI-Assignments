@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Memory{% endblock %}
+{% block content %}
+<h1>Long-term memory</h1>
+{% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
+<form method="get" action="/memory" id="memory-filter">
+  <label>Vendor code <input name="vendor" value="{{ view.vendor_code or "" }}"></label>
+  <button type="submit">Show</button> <a href="/memory/settings" id="settings-link">Controller settings</a>
+</form>
+<h2>Confirmed vendor facts (trusted: written by gate in the decision's transaction)</h2>
+<table id="facts">
+  <tr><th>Fact</th><th>Vendor</th><th>Attribute</th><th>Value</th><th>Valid from</th><th>Trust level</th>
+      <th>Source decision</th><th>Case</th><th>Writer role</th><th>Gate revision</th><th>Transaction</th>
+      <th>Superseded</th><th>Claim it rests on</th><th>Recall events</th></tr>
+  {% for fact in view.facts %}
+  <tr data-fact="{{ fact.fact_id }}">
+    <td data-field="fact_id">{{ fact.fact_id }}</td>
+    <td data-field="vendor_code">{{ fact.vendor_code }}</td>
+    <td data-field="attribute">{{ fact.attribute }}</td>
+    <td data-field="value_integer">{{ fact.value_integer }}</td>
+    <td data-field="valid_from">{{ fact.valid_from }}</td>
+    <td data-field="trust_level">{{ fact.trust_level }}</td>
+    <td data-field="source_decision_id">{{ fact.source_decision_id or "" }}{% if fact.decision_outcome %} ({{ fact.decision_outcome }} by {{ fact.decision_controller }} at {{ fact.decided_at }}){% endif %}</td>
+    <td data-field="case_id">{{ fact.case_id or "" }}</td>
+    <td data-field="writer_role">{{ fact.writer_role }}</td>
+    <td data-field="writer_revision">{{ fact.writer_revision }}</td>
+    <td data-field="xact_id">{{ fact.xact_id }}</td>
+    <td data-field="superseded">{% if fact.superseded_by %}by {{ fact.superseded_by }} at {{ fact.superseded_at }}{% else %}current{% endif %}</td>
+    <td data-field="source_claim_id">{{ fact.source_claim_id or "" }}</td>
+    <td data-field="recalls">{% for event in fact.recalls %}<span class="recall" data-recall="{{ event.call_id }}">case {{ event.case_id }} at {{ event.occurred_at }}</span>{% if not loop.last %}; {% endif %}{% endfor %}</td>
+  </tr>
+  {% endfor %}
+</table>
+<h2>Unverified vendor claims (stored apart; never a fact, never read by desk)</h2>
+<table id="claims">
+  <tr><th>Claim</th><th>Vendor</th><th>Attribute</th><th>Value</th><th>Channel</th><th>Case</th><th>Received</th>
+      <th>Trust level</th><th>Writer role</th></tr>
+  {% for claim in view.claims %}
+  <tr data-claim="{{ claim.claim_id }}">
+    <td data-field="claim_id">{{ claim.claim_id }}</td>
+    <td data-field="vendor_code">{{ claim.vendor_code }}</td>
+    <td data-field="attribute">{{ claim.attribute }}</td>
+    <td data-field="value">{{ claim.value_integer if claim.value_integer is not none else (claim.value_code or claim.value_date) }}</td>
+    <td data-field="channel">{{ claim.channel }}</td>
+    <td data-field="case_id">{{ claim.case_id }}</td>
+    <td data-field="received_at">{{ claim.received_at }}</td>
+    <td data-field="trust_level">{{ claim.trust_level }}</td>
+    <td data-field="writer_role">{{ claim.writer_role }}</td>
+  </tr>
+  {% endfor %}
+</table>
+<h2>Precedents (typed references, checked again against the registry at recall)</h2>
+<table id="precedents">
+  <tr><th>Precedent</th><th>Vendor</th><th>Exception</th><th>Decision</th><th>Cited section</th><th>Version hash</th>
+      <th>Trust level</th><th>Source decision</th><th>Writer role</th><th>Gate revision</th><th>Recall events</th></tr>
+  {% for item in view.precedents %}
+  <tr data-precedent="{{ item.precedent_id }}">
+    <td data-field="precedent_id">{{ item.precedent_id }}</td>
+    <td data-field="vendor_code">{{ item.vendor_code }}</td>
+    <td data-field="exception_code">{{ item.exception_code }}</td>
+    <td data-field="decision">{{ item.decision }}</td>
+    <td data-field="section_id">{{ item.section_id }}</td>
+    <td data-field="version_hash">{{ item.version_hash }}</td>
+    <td data-field="trust_level">{{ item.trust_level }}</td>
+    <td data-field="source_decision_id">{{ item.source_decision_id or "" }}</td>
+    <td data-field="writer_role">{{ item.writer_role }}</td>
+    <td data-field="writer_revision">{{ item.writer_revision }}</td>
+    <td data-field="recalls">{{ item.recalls | length }}</td>
+  </tr>
+  {% endfor %}
+</table>
+<h2>Controller preferences (typed settings; the gate form or a computation from decisions)</h2>
+<table id="preferences">
+  <tr><th>Controller</th><th>Setting</th><th>Value</th><th>Source</th><th>Source row</th><th>Superseded</th><th>Writer role</th></tr>
+  {% for item in view.preferences %}
+  <tr data-preference="{{ item.preference_id }}">
+    <td data-field="controller">{{ item.controller }}</td>
+    <td data-field="setting_code">{{ item.setting_code }}</td>
+    <td data-field="value">{% if item.value_integer is not none %}{{ item.value_integer }}{% elif item.value_boolean is not none %}{{ "true" if item.value_boolean else "false" }}{% else %}{{ item.value_code }}{% endif %}</td>
+    <td data-field="source">{{ item.source }}</td>
+    <td data-field="source_row">{{ item.source_decision_id or item.source_submission_id or "" }}</td>
+    <td data-field="superseded">{% if item.superseded_by %}by {{ item.superseded_by }}{% else %}current{% endif %}</td>
+    <td data-field="writer_role">{{ item.writer_role }}</td>
+  </tr>
+  {% endfor %}
+</table>
+<h2>Recall events (from the trace)</h2>
+<table id="recall-events">
+  <tr><th>Event</th><th>Case</th><th>Time</th><th>Build</th><th>Rows returned</th><th>Left out</th><th>Ranking</th></tr>
+  {% for event in view.recall_events %}
+  <tr data-recall="{{ event.call_id }}">
+    <td>{{ event.call_id }}</td><td>{{ event.case_id }}</td><td>{{ event.occurred_at }}</td><td>{{ event.build_id }}</td>
+    <td data-field="memory_refs">{{ event.memory_refs | join(", ") }}</td>
+    <td data-field="left_out">{% for item in event.left_out %}{{ item.precedent_id }} ({{ item.reason }}){% if not loop.last %}; {% endif %}{% endfor %}</td>
+    <td>{{ event.ranking or "" }}{% if event.degraded %} - degraded: {{ event.degraded }}{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}
