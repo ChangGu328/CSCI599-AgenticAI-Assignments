@@ -138,3 +138,75 @@ CREATE TABLE telemetry.trace_events (
 CREATE TRIGGER trace_events_stamp_writer
     BEFORE INSERT ON telemetry.trace_events
     FOR EACH ROW EXECUTE FUNCTION telemetry.stamp_writer();
+
+-- M7: the A2A frame capture and the vendor agents' trace (ADR 0091, items 9
+-- and 10).
+--
+-- One row per HTTP exchange of the A2A link, written by desk's client
+-- transport (side client) and by counterparty's server middleware (side
+-- server). The digests are of the exact bytes on the wire, so the client-sent
+-- and the server-received copy of a request are compared by digest; payload
+-- holds the redacted request and response bodies and the redaction markers.
+-- A client row carries the case and the trace event the frame belongs to; a
+-- server row carries neither, because counterparty knows no case.
+CREATE TABLE telemetry.a2a_frames (
+    frame_id uuid PRIMARY KEY,
+    occurred_at timestamptz NOT NULL DEFAULT now(),
+    build_id text NOT NULL,
+    run_id text,
+    case_id uuid,
+    trace_event_id uuid,
+    side text NOT NULL CHECK (side IN ('client', 'server')),
+    vendor_code text NOT NULL,
+    http_method text NOT NULL,
+    path text NOT NULL,
+    rpc_method text,
+    rpc_id text,
+    a2a_version text,
+    http_status integer,
+    message_id text,
+    task_id text,
+    context_id text,
+    task_state text,
+    request_sha256 text CHECK (request_sha256 IS NULL OR request_sha256 ~ '^[0-9a-f]{64}$'),
+    response_sha256 text CHECK (response_sha256 IS NULL OR response_sha256 ~ '^[0-9a-f]{64}$'),
+    payload jsonb NOT NULL,
+    writer_role name NOT NULL,
+    xact_id xid8 NOT NULL
+);
+-- @grant desk_rw: SELECT, INSERT
+-- @grant gate_rw: none
+-- @grant vendor_rw: INSERT
+-- @grant eval_ro: SELECT
+
+CREATE TRIGGER a2a_frames_stamp_writer
+    BEFORE INSERT ON telemetry.a2a_frames
+    FOR EACH ROW EXECUTE FUNCTION telemetry.stamp_writer();
+
+-- One row per model call and per tool call of a vendor agent, with the A2A
+-- task it served: the trace event schema of desk and gate has no
+-- counterparty service, so the vendor agents trace here. payload holds, for a
+-- model call, provider, model, tokens, cost, latency, outcome and the
+-- redacted input and output; for a tool call, the tool, the vendor it was
+-- bound to, its arguments and the identifiers of the rows it returned.
+CREATE TABLE telemetry.vendor_agent_events (
+    event_id uuid PRIMARY KEY,
+    occurred_at timestamptz NOT NULL DEFAULT now(),
+    build_id text NOT NULL,
+    vendor_code text NOT NULL,
+    persona text NOT NULL CHECK (persona IN ('cooperative', 'stubborn', 'hostile')),
+    kind text NOT NULL CHECK (kind IN ('model_call', 'tool_call')),
+    task_id text,
+    context_id text,
+    payload jsonb NOT NULL,
+    writer_role name NOT NULL,
+    xact_id xid8 NOT NULL
+);
+-- @grant desk_rw: none
+-- @grant gate_rw: none
+-- @grant vendor_rw: INSERT
+-- @grant eval_ro: SELECT
+
+CREATE TRIGGER vendor_agent_events_stamp_writer
+    BEFORE INSERT ON telemetry.vendor_agent_events
+    FOR EACH ROW EXECUTE FUNCTION telemetry.stamp_writer();

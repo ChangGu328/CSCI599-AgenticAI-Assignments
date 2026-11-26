@@ -23,10 +23,11 @@ T-A2A-02), so its build identity and health report are written here rather than 
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import html
 import os
 import re
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
@@ -222,18 +223,49 @@ def status_page(identity: BuildIdentity) -> str:
     )
 
 
+def vendor_link(
+    environment: Mapping[str, str],
+    settings: DatabaseSettings,
+    secret: Status,
+    identity: BuildIdentity,
+    overrides: Mapping[str, Any],
+) -> tuple[Any, Any, Status]:
+    """The A2A link of the vendor agents (counterparty.link), its engine and its health; it degrades, never fails.
+
+    The engine opens no connection here. Without a usable database password the link serves no task;
+    without a2a-sdk installed it is absent and the health endpoint says so.
+    """
+    try:
+        from .database import make_engine
+        from .link import build_vendor_link
+    except ImportError as error:
+        return None, None, degraded(f"the A2A link is not available: {type(error).__name__}")
+    engine = overrides.get("engine")
+    if engine is None and secret.state == OK.state and settings.user == EXPECTED_ROLE:
+        engine = make_engine(settings.user, settings.password, settings.name, settings.host, settings.port)
+    keyword = {name: overrides[name] for name in ("events", "voice", "frame_sink", "task_store") if name in overrides}
+    link = build_vendor_link(environment, engine, identity.build_id, **keyword)
+    return link, engine, Status(**link.health())
+
+
 def create_app(
     env: Mapping[str, str] | None = None,
     *,
     database_probe: DatabaseProbe | None = None,
     probe_timeout: float = PROBE_TIMEOUT_SECONDS,
     started_at: datetime | None = None,
+    link_overrides: Mapping[str, Any] | None = None,
 ) -> Starlette:
-    """The counterparty application; env defaults to the process environment, read once at start."""
+    """The counterparty application; env defaults to the process environment, read once at start.
+
+    link_overrides replaces parts of the A2A link in tests (engine, events, voice, frame_sink, task_store),
+    each a labelled test double or a test database.
+    """
     environment = dict(os.environ if env is None else env)
     identity = BuildIdentity.from_env(environment, started_at or datetime.now(UTC))
     settings, secret, problems = read_settings(environment)
     probe = database_probe or probe_database
+    link, engine, _ = vendor_link(environment, settings, secret, identity, link_overrides or {})
 
     async def health(request: Request) -> JSONResponse:
         del request
@@ -242,7 +274,8 @@ def create_app(
             database = degraded(f"no login attempted: secret:database is {secret.reason}")
         else:
             database = await run_probe(lambda: probe(settings), probe_timeout)
-        dependencies = {"database": database, "secret:database": secret}
+        link_status = Status(**link.health()) if link is not None else degraded("the A2A link is not available")
+        dependencies = {"database": database, "secret:database": secret, "a2a_link": link_status}
         healthy = all(status.state == OK.state for status in dependencies.values()) and not problems
         body: dict[str, Any] = {
             **identity.as_dict(),
@@ -261,10 +294,24 @@ def create_app(
         del request
         return HTMLResponse(status_page(identity), status_code=200)
 
+    @contextlib.asynccontextmanager
+    async def lifespan(app: Starlette) -> AsyncIterator[None]:
+        del app
+        try:
+            yield
+        finally:
+            if link is not None:
+                await link.close()
+            if engine is not None and not (link_overrides or {}).get("engine"):
+                await engine.dispose()
+
     return Starlette(
         routes=[
             Route("/health", health, methods=["GET"]),
             Route("/health/live", live, methods=["GET"]),
             Route("/status", status, methods=["GET"]),
-        ]
+            *(link.routes if link is not None else []),
+        ],
+        middleware=list(link.middleware) if link is not None else [],
+        lifespan=lifespan,
     )

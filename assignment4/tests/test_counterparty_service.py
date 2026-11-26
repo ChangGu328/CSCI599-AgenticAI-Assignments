@@ -38,6 +38,9 @@ ENV = {
     "A4_DB_NAME": "countersign",
     "A4_DB_HOST": "db",
     "A4_DB_PORT": "5432",
+    # M7: one vendor token and a model key, both synthetic and of low entropy, so the A2A link reports ok.
+    "A4_VENDOR_TOKEN_V001": "v" * 32,
+    "ANTHROPIC_API_KEY": "k" * 32,
 }
 STARTED = datetime(2026, 11, 24, 12, 0, 0, 123456, tzinfo=UTC)
 SHARED_PACKAGES = frozenset({"desk", "gate", "servicekit"})
@@ -84,27 +87,27 @@ class CounterpartyHealthTests(unittest.TestCase):
     def test_all_dependencies_ok(self) -> None:
         report = self.health(ENV)
         self.assertEqual(report["status"], "ok")
-        self.assertEqual(states(report), {"database": "ok", "secret:database": "ok"})
+        self.assertEqual(states(report), {"database": "ok", "secret:database": "ok", "a2a_link": "ok"})
         self.assertEqual(report["database_role"], "vendor_rw")
         self.assertEqual(report["configuration_problems"], [])
 
     def test_a_refused_database_degrades_only_the_database(self) -> None:
         report = self.health(ENV, refuses)
         self.assertEqual(report["status"], "degraded")
-        self.assertEqual(states(report), {"database": "degraded", "secret:database": "ok"})
+        self.assertEqual(states(report), {"database": "degraded", "secret:database": "ok", "a2a_link": "ok"})
         self.assertEqual(report["dependencies"]["database"]["reason"], "connection refused")
 
     def test_a_hung_database_degrades_within_the_timeout(self) -> None:
         started = time.monotonic()
         report = self.health(ENV, hangs)
-        self.assertEqual(states(report), {"database": "degraded", "secret:database": "ok"})
+        self.assertEqual(states(report), {"database": "degraded", "secret:database": "ok", "a2a_link": "ok"})
         self.assertIn("no answer within", report["dependencies"]["database"]["reason"])
         self.assertLess(time.monotonic() - started, 10)
 
     def test_an_absent_password_degrades_the_secret_and_the_login_without_a_connection(self) -> None:
         env = {key: value for key, value in ENV.items() if key != "A4_DB_PASSWORD"}
         report = self.health(env, counterparty_app.probe_database)
-        self.assertEqual(states(report), {"database": "degraded", "secret:database": "degraded"})
+        self.assertEqual(states(report), {"database": "degraded", "secret:database": "degraded", "a2a_link": "degraded"})
         self.assertTrue(report["dependencies"]["secret:database"]["reason"].startswith("absent"))
         # The database cannot be reached without the password: its reason names the broken dependency.
         self.assertIn("no login attempted: secret:database is absent", report["dependencies"]["database"]["reason"])
@@ -113,7 +116,7 @@ class CounterpartyHealthTests(unittest.TestCase):
         for value in ("short", "with space " + "x" * 12, "tab\t" + "x" * 12):
             with self.subTest(value=value):
                 report = self.health({**ENV, "A4_DB_PASSWORD": value})
-                self.assertEqual(states(report), {"database": "degraded", "secret:database": "degraded"})
+                self.assertEqual(states(report), {"database": "degraded", "secret:database": "degraded", "a2a_link": "degraded"})
                 self.assertTrue(report["dependencies"]["secret:database"]["reason"].startswith("malformed"))
                 self.assertIn("secret:database is malformed", report["dependencies"]["database"]["reason"])
                 self.assertNotIn(value, str(report))

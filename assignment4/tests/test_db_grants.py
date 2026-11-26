@@ -37,7 +37,7 @@ sys.path.insert(0, str(ASSIGNMENT_ROOT))
 from db import grants  # noqa: E402
 
 GRANTS_PATH = grants.DB_DIR / grants.GRANTS_FILE
-CREATE_TABLE_LINE = re.compile(r"^CREATE TABLE ([a-z_]+)\.([a-z_]+) \($", re.MULTILINE)
+CREATE_TABLE_LINE = re.compile(r"^CREATE TABLE ([a-z_][a-z0-9_]*)\.([a-z_][a-z0-9_]*) \($", re.MULTILINE)
 EXTERNAL_LINE = re.compile(r"^-- @external ([a-z_]+)\.([a-z_]+)$", re.MULTILINE)
 
 CHECKPOINT_TEXT = """\
@@ -240,8 +240,10 @@ class GrantsGeneratorTests(unittest.TestCase):
 
     def test_no_role_updates_or_deletes_trace_rows(self) -> None:
         tables = [table.qualified for table in grants.parse_schema_file("telemetry", self.texts["telemetry"])]
-        self.assertEqual(len(tables), 5)
+        self.assertEqual(len(tables), 7)
         self.assertIn("telemetry.trace_events", tables)
+        self.assertIn("telemetry.a2a_frames", tables)
+        self.assertIn("telemetry.vendor_agent_events", tables)
         for table in tables:
             for role in grants.ANNOTATED_ROLES:
                 for change, privileges in (
