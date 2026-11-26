@@ -625,7 +625,11 @@ def build_subgraph(work: Workspace) -> Any:
     graph.add_conditional_edges(
         "run_action", lambda state: END if state.get("finished") else "choose_action", ["choose_action", END]
     )
-    return graph.compile()
+    # The loop runs inside one call of the case graph's retrieval node, which the PostgreSQL checkpointer
+    # keeps; each answer and round is a row of cases.retrieval_rounds, and a run segment that dies mid-loop
+    # runs the fetch-terms step again from the case graph's last checkpoint (ADR 0057, item 6). So the
+    # subgraph keeps no checkpoint of its own, stated explicitly (check T-DEP-08).
+    return graph.compile(checkpointer=False)
 
 
 def run_loop(inputs: RetrievalInputs) -> RetrievalOutcome:
