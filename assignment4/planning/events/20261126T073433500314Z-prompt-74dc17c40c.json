@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-26T073408Z-owner-starts-feature-milestones-m4-to-m8-m8-session.md",
+      "sha256": "a90ecf0c777aa168a871aa54c04ef9672408b12492f2cdb5dd56a2149b80309a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-memory",
+    "dirty": true,
+    "revision": "200205ffb7925d0831e0dcf89e76536a86f47003"
+  },
+  "id": "20261126T073433500314Z-prompt-74dc17c40c",
+  "kind": "prompt",
+  "previous": [
+    "20261126T021233936345Z-prompt-7b67c515fa"
+  ],
+  "recorded_at_utc": "2026-11-26T07:34:33.500314Z",
+  "schema": "a4-ledger/1",
+  "seal": "a1021e1a3007c0f310bba2c2ac593babeb85b9ae87b460c8154eaaaa7ffdbf34",
+  "summary": "Owner starts the feature milestones M4 to M8, each in its own session; M8 session record"
+}
