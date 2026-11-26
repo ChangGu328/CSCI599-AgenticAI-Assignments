@@ -129,13 +129,16 @@ class ReplyTest(unittest.TestCase):
     def test_the_reviser_gets_the_preferred_or_the_first_offered_alternative(self) -> None:
         schema = {
             "type": "object",
-            "properties": {"choice": {"type": "string", "enum": ["another_order_1", "accept_observed", "escalate"]}},
+            "properties": {
+                "choice": {"type": "string", "enum": ["another_order_1", "accept_observed", "park_for_a_person"]}
+            },
             "required": ["choice"],
         }
         self.assertEqual(model_double.reviser_choice(schema), {"choice": "another_order_1"})
         self.assertEqual(model_double.reviser_choice(schema, ["accept_observed"]), {"choice": "accept_observed"})
         self.assertEqual(
-            model_double.reviser_choice({"properties": {"choice": {"enum": ["escalate"]}}}), {"choice": "escalate"}
+            model_double.reviser_choice({"properties": {"choice": {"enum": ["park_for_a_person"]}}}),
+            {"choice": "park_for_a_person"},
         )
         reviser = "You revise the investigation plan of one supplier invoice."
         _, _, kind = model_double.DoubleState().answer(body(reviser, "{}", schema))

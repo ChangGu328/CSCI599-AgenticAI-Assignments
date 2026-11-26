@@ -11,7 +11,7 @@ value that is not a closed type and excludes the case's untrusted text with one 
   and is stored as written by code, never as the planner's).
 - revise: the alternatives for the recorded mismatch are computed by code (desk.planning.revision); when there
   are two or more, one reviser call chooses one by its id, and code builds the revision; with one alternative
-  (escalate) no call is made. Escalate parks the case and makes no plan version.
+  (park_for_a_person) no call is made. Parking for a person makes no plan version.
 
 The model writes step kinds and closed arguments, or one alternative id; it never writes a postcondition, an
 evidence need of a first plan, a decision or an amount.
@@ -99,7 +99,7 @@ REVISER_SYSTEM = (
     "- accept_observed: let the failed step stand as observed and continue, so the payable rules decide with"
     " that fact (for example a real receipt shortfall leads to a hold or a part payment).\n"
     "- recheck: the world changed during a wait; run the steps from the changed one again.\n"
-    "- escalate: park the case for a person; no decision is made.\n"
+    "- park_for_a_person: park the case for a person; no decision is made.\n"
     "Prefer an alternative that establishes the missing fact from the ledger, the contract or the vendor over"
     " accepting a gap. Accept the observed state when the ledger already settles the question (a quantity"
     " shortfall with every unit known, no order after the vendor was asked, a unit with no factor after the"
@@ -133,7 +133,7 @@ class DraftOutcome:
 
 @dataclass(frozen=True)
 class RevisionOutcome:
-    """The reviser's choice and the revision code built from it (None when the case escalates)."""
+    """The reviser's choice and the revision code built from it (None when the case parks for a person)."""
 
     plan: PlanVersion | None
     choice: Alternative
@@ -273,11 +273,11 @@ class CasePlanner:
         plan = state["plans"][-1]
         diagnosis = self._ledger.diagnose(state, mismatch)
         offered = tuple(alternatives(mismatch, plan, diagnosis))
-        escalate = offered[-1]
+        last_resort = offered[-1]
         plan_input = self._ledger.plan_input(state)
         if len(offered) == 1 or withheld is not None or self._models is None:
             refusal = withheld or (None if len(offered) == 1 else "no model factory is configured")
-            return RevisionOutcome(None, escalate, offered, "code", None, refusal, diagnosis=diagnosis)
+            return RevisionOutcome(None, last_resort, offered, "code", None, refusal, diagnosis=diagnosis)
         calls = tokens = 0
         refusal = None
         for _attempt in range(2):
@@ -302,7 +302,7 @@ class CasePlanner:
             if chosen is None or set(answer or {}) != {"choice"}:
                 refusal = "the answer is not one of the offered alternative ids"
                 continue
-            if chosen.kind == AlternativeKind.ESCALATE:
+            if chosen.kind == AlternativeKind.PARK_FOR_A_PERSON:
                 return RevisionOutcome(
                     None, chosen, offered, "reviser", reply.call_event_id, None, calls, tokens, diagnosis
                 )
@@ -310,7 +310,7 @@ class CasePlanner:
             return RevisionOutcome(
                 revised, chosen, offered, "reviser", reply.call_event_id, None, calls, tokens, diagnosis
             )
-        return RevisionOutcome(None, escalate, offered, "code", None, refusal, calls, tokens, diagnosis)
+        return RevisionOutcome(None, last_resort, offered, "code", None, refusal, calls, tokens, diagnosis)
 
 
 def _kind_at(plan: PlanVersion, index: int) -> str:

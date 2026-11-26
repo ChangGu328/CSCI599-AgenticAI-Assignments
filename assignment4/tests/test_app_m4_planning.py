@@ -405,7 +405,7 @@ class RevisionTest(unittest.TestCase):
         offered = alternatives(_mismatch(plan, 0, Predicate.PURCHASE_ORDER_FOUND), plan, diagnosis)
         self.assertEqual(
             [item.ident for item in offered],
-            ["another_order_1", "vendor_dispute_shipment_quantity", "accept_observed", "escalate"],
+            ["another_order_1", "vendor_dispute_shipment_quantity", "accept_observed", "park_for_a_person"],
         )
 
     def test_a_unit_without_factor_offers_amended_terms_and_a_dispute_each_once(self) -> None:
@@ -414,14 +414,14 @@ class RevisionTest(unittest.TestCase):
         first = alternatives(mismatch, plan, Diagnosis(lines_without_unit_factor=1))
         self.assertEqual(
             [item.ident for item in first],
-            ["amended_terms", "vendor_dispute_unit_conversion", "accept_observed", "escalate"],
+            ["amended_terms", "vendor_dispute_unit_conversion", "accept_observed", "park_for_a_person"],
         )
         later = alternatives(
             mismatch,
             plan,
             Diagnosis(lines_without_unit_factor=1, unit_terms_read=True, asked_topics=(DisputeTopic.UNIT_CONVERSION,)),
         )
-        self.assertEqual([item.ident for item in later], ["accept_observed", "escalate"])
+        self.assertEqual([item.ident for item in later], ["accept_observed", "park_for_a_person"])
 
     def test_a_failed_invariant_is_never_accepted_as_observed(self) -> None:
         plan = _first_plan()
@@ -471,12 +471,12 @@ class RevisionTest(unittest.TestCase):
         self.assertEqual(revised.steps[1].expects[0].expected, False)
         self.assertEqual(plan_diff(plan, revised)["expectations"][0]["index"], 1)
 
-    def test_escalate_makes_no_version(self) -> None:
+    def test_parking_for_a_person_makes_no_version(self) -> None:
         plan = _first_plan()
         mismatch = _mismatch(plan, 0, Predicate.PURCHASE_ORDER_FOUND)
-        escalate = alternatives(mismatch, plan, Diagnosis())[-1]
+        last_resort = alternatives(mismatch, plan, Diagnosis())[-1]
         with self.assertRaises(RevisionRefusedError):
-            build_revision(plan, mismatch, escalate, vendor=VENDOR_REF, has_goods=True)
+            build_revision(plan, mismatch, last_resort, vendor=VENDOR_REF, has_goods=True)
 
     def test_the_reviser_chooses_by_id_and_code_builds_the_revision(self) -> None:
         class Ledger:
@@ -502,7 +502,7 @@ class RevisionTest(unittest.TestCase):
         assert schema is not None
         self.assertEqual(
             schema["properties"]["choice"]["enum"],
-            ["amended_terms", "vendor_dispute_unit_conversion", "accept_observed", "escalate"],
+            ["amended_terms", "vendor_dispute_unit_conversion", "accept_observed", "park_for_a_person"],
         )
         self.assertNotIn(loop.SENTINEL, provider.received[0].user)  # the clerk's text never reaches the reviser
 
@@ -522,7 +522,7 @@ class PlanConsequenceTest(unittest.TestCase):
         answers: dict[str, Any] = {
             "draft": loop.plan_answer,
             "retrieval": loop.reader_answer,
-            "replan": lambda _: {"choice": "escalate"},
+            "replan": lambda _: {"choice": "park_for_a_person"},
         }
         result, _, _ = loop.run_case(answers, state=state)
         mismatch = result["mismatches"][0]

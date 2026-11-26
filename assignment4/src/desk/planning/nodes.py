@@ -398,7 +398,7 @@ def make_replan(services: CaseServices) -> Any:
                     services,
                     state,
                     park,
-                    f"escalated to a person ({outcome.choice.kind.value}); {history} mismatch(es) recorded",
+                    f"parked for a person ({outcome.choice.kind.value}); {history} mismatch(es) recorded",
                 )
             plan, written_by, call_id, chose = outcome.plan, outcome.written_by, outcome.model_call_id, outcome.choice
             summary = f"plan version {plan.version} from version {plan.parent_version}: {chose.kind.value}"

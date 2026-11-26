@@ -15,7 +15,7 @@ The reply depends on the kind of request, told from the first words of the syste
 - planner (desk.planning.planner): a plan of the step kinds that the request's own output schema offers (the
   per-case step-kind union), each argument the first value its schema allows; the step kinds can be scripted;
 - reviser (desk.planning.planner): the first offered alternative id among the scripted preferences
-  ("reviser_preferences"), else the first one that is not escalate;
+  ("reviser_preferences"), else the first one that is not park_for_a_person;
 - intake_reader (desk.reading.ModelReader): the closed facts the runner scripted, else the smallest object
   of the request's output schema;
 - clause_reader (desk.agent.clause_reader): the scripted answer; else, with a "clause_pool" script (a list of
@@ -221,6 +221,7 @@ def planner_plan(schema: Mapping[str, Any] | None, steps: Sequence[str] | None =
     return {"steps": plan}
 
 
+LAST_RESORT = "park_for_a_person"
 STATEMENT_LISTS = ("item_prices", "item_packs", "tier_tables", "payment_terms", "freight_terms", "tax_terms")
 
 
@@ -246,7 +247,7 @@ def pooled_answer(pool: Sequence[Any], sections: Sequence[tuple[str, str, str]])
 
 def reviser_choice(schema: Mapping[str, Any] | None, preferences: Sequence[str] | None = None) -> dict[str, Any]:
     """The first offered alternative id among the scripted preferences, else the first one that is not
-    escalate, else escalate."""
+    park_for_a_person, else park_for_a_person."""
     try:
         offered = list(schema["properties"]["choice"]["enum"]) if schema is not None else []
     except (KeyError, TypeError):
@@ -254,8 +255,8 @@ def reviser_choice(schema: Mapping[str, Any] | None, preferences: Sequence[str] 
     for preferred in preferences or ():
         if preferred in offered:
             return {"choice": preferred}
-    others = [ident for ident in offered if ident != "escalate"]
-    return {"choice": (others or offered or ["escalate"])[0]}
+    others = [ident for ident in offered if ident != LAST_RESORT]
+    return {"choice": (others or offered or [LAST_RESORT])[0]}
 
 
 def keyed_reply(entries: Any, kind: str, user: str) -> Any:

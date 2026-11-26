@@ -758,7 +758,7 @@ class AgentPlanner:
         return outcome
 
     def revise(self, state: CaseState, mismatch: MismatchRecord | None) -> PlanVersion:
-        """The Planner protocol's revise: the revision's plan, or the plan in force when the case escalates."""
+        """The Planner protocol's revise: the revision's plan, or the plan in force when the case parks for a person."""
         if mismatch is None:
             return state["plans"][-1]
         outcome = self.revision(state, mismatch)

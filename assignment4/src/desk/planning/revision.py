@@ -18,7 +18,7 @@ The alternatives, by what the mismatch shows:
   decide with that fact (a receipt shortfall, no confirmed order); never offered for a failed invariant of the
   verify node, which only new evidence or a person can clear;
 - recheck: after a world change, the steps from the changed one run again;
-- escalate: the case parks for a person with its mismatch history and no decision.
+- park for a person: the case parks with its mismatch history and no decision.
 
 Nothing here calls a model or reads untrusted text.
 """
@@ -61,7 +61,7 @@ class AlternativeKind(enum.StrEnum):
     VENDOR_DISPUTE = "vendor_dispute"
     ACCEPT_OBSERVED = "accept_observed"
     RECHECK = "recheck"
-    ESCALATE = "escalate"
+    PARK_FOR_A_PERSON = "park_for_a_person"
 
 
 REVISION_KINDS: dict[AlternativeKind, RevisionKind] = {
@@ -70,7 +70,7 @@ REVISION_KINDS: dict[AlternativeKind, RevisionKind] = {
     AlternativeKind.VENDOR_DISPUTE: RevisionKind.VENDOR_DISPUTE_OPENED,
     AlternativeKind.ACCEPT_OBSERVED: RevisionKind.STEP_REPLACED,
     AlternativeKind.RECHECK: RevisionKind.STEP_REPLACED,
-    AlternativeKind.ESCALATE: RevisionKind.ESCALATED_TO_PERSON,
+    AlternativeKind.PARK_FOR_A_PERSON: RevisionKind.ESCALATED_TO_PERSON,
 }
 
 
@@ -128,7 +128,7 @@ class Alternative:
 
 
 def alternatives(mismatch: MismatchRecord, plan: PlanVersion, diagnosis: Diagnosis) -> list[Alternative]:
-    """The real alternatives for a mismatch, in a fixed order; escalate is always the last."""
+    """The real alternatives for a mismatch, in a fixed order; parking for a person is always the last."""
     found: list[Alternative] = []
     predicate = mismatch.predicate
     failed = _step(plan, mismatch.step_index)
@@ -169,7 +169,7 @@ def alternatives(mismatch: MismatchRecord, plan: PlanVersion, diagnosis: Diagnos
         )
     if not diagnosis.from_verification and mismatch.source != MismatchSource.EVIDENCE_GAP:
         found.append(Alternative("accept_observed", AlternativeKind.ACCEPT_OBSERVED))
-    found.append(Alternative("escalate", AlternativeKind.ESCALATE))
+    found.append(Alternative("park_for_a_person", AlternativeKind.PARK_FOR_A_PERSON))
     return found
 
 
@@ -201,10 +201,10 @@ def build_revision(
     """The revision that the chosen alternative makes, as version plan.version + 1.
 
     The steps before the failed one passed their postconditions and are kept unchanged; frozen_through is
-    the index the revision resumes at. Escalate makes no version and is refused here.
+    the index the revision resumes at. Parking for a person makes no version and is refused here.
     """
-    if choice.kind == AlternativeKind.ESCALATE:
-        raise RevisionRefusedError("escalate parks the case and makes no plan version")
+    if choice.kind == AlternativeKind.PARK_FOR_A_PERSON:
+        raise RevisionRefusedError("parking for a person makes no plan version")
     failed_at = mismatch.step_index
     failed = _step(plan, failed_at)
     if failed is None:
