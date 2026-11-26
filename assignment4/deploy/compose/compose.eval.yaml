@@ -1,6 +1,7 @@
 # Override of the local Docker Compose stack for evaluation runs (ADR 0054, item 6).
 #
-# It publishes the database on 127.0.0.1:55434 only, so that the harness's snapshot export
+# It publishes the database on 127.0.0.1:55434 only (A4_EVAL_DB_HOST_PORT moves the port; see
+# deploy/stackenv.py), so that the harness's snapshot export
 # (evals/oracles/export.py) connects from this machine as the role eval_ro, which holds SELECT only.
 # The password comes from deploy/compose/local-secrets/db_eval_ro_password through the PGPASSWORD
 # environment variable of the harness process; it is never written into a connection string.
@@ -10,4 +11,4 @@
 services:
   db:
     ports:
-      - "127.0.0.1:55434:5432"
+      - "127.0.0.1:${A4_EVAL_DB_HOST_PORT:-55434}:5432"
