@@ -50,18 +50,6 @@ CREATE SCHEMA checkpoint;
 -- @grant eval_ro: SELECT
 """
 
-PLAN_VERSIONS_TEXT = """
-CREATE TABLE cases.plan_versions (
-    case_id uuid NOT NULL,
-    version integer NOT NULL,
-    PRIMARY KEY (case_id, version)
-);
--- @grant desk_rw: SELECT, INSERT
--- @grant gate_rw: SELECT
--- @grant vendor_rw: none
--- @grant eval_ro: SELECT
-"""
-
 # A memory table that the privilege policy does not name: desk_rw may hold nothing on it.
 EXTRA_MEMORY_TEXT = """
 CREATE TABLE memory.scratch_notes (
@@ -257,18 +245,20 @@ class GrantsGeneratorTests(unittest.TestCase):
                             "T-EVAL-06",
                         )
 
-    def test_no_role_updates_or_deletes_plan_versions(self) -> None:
-        allowed = self.mutated("cases", self.texts["cases"] + PLAN_VERSIONS_TEXT)
-        grants.generate(allowed)
-        for role in grants.ANNOTATED_ROLES:
-            for change, privileges in (("UPDATE", "SELECT, UPDATE (version)"), ("DELETE", "SELECT, DELETE")):
-                with self.subTest(role=role, privileges=privileges):
-                    changed = replace_grant(allowed["cases"], "cases.plan_versions", role, privileges)
-                    self.assert_refused(
-                        self.mutated("cases", changed),
-                        f"{role} holds {change} on cases.plan_versions; no role may update or delete its rows",
-                        "T-PLAN-14",
-                    )
+    def test_no_role_updates_or_deletes_plan_versions_or_mismatches(self) -> None:
+        """Checks: T-PLAN-14, T-PLAN-08"""
+        declared = [table.qualified for table in grants.parse_schema_file("cases", self.texts["cases"])]
+        for table, check in (("cases.plan_versions", "T-PLAN-14"), ("cases.mismatches", "T-PLAN-08")):
+            self.assertIn(table, declared)
+            for role in grants.ANNOTATED_ROLES:
+                for change, privileges in (("UPDATE", "SELECT, UPDATE (case_id)"), ("DELETE", "SELECT, DELETE")):
+                    with self.subTest(table=table, role=role, privileges=privileges):
+                        changed = replace_grant(self.texts["cases"], table, role, privileges)
+                        self.assert_refused(
+                            self.mutated("cases", changed),
+                            f"{role} holds {change} on {table}; no role may update or delete its rows",
+                            check,
+                        )
 
     def test_gate_rw_writes_in_cases_only_the_decided_status_of_a_request(self) -> None:
         cases = (
