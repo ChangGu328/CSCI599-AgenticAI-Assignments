@@ -320,6 +320,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
             data=data,
             pages=pages,
             clerk_instruction=fields.get("clerk_instruction", "")[:5_000],
+            cover_note=fields.get("cover_note", "")[:COVER_NOTE_LIMIT],
             clerk=str(signed_in_user(request)),
             dates=dates,
             run_id=_run_id(fields.get("run_id")),
@@ -438,6 +439,8 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
 
 
 DATE_FIELDS = ("case_date", "invoice_received_date", "scheduled_payment_run_date")
+# The cover note for the controller is kept to this many characters (ADR 0081).
+COVER_NOTE_LIMIT = 2_000
 
 
 def _date(value: str | None) -> datetime.date | None:

@@ -47,6 +47,7 @@ class NewUpload:
     clerk_instruction: str
     uploaded_by: str
     dates: UploadDates
+    cover_note: str = ""
 
 
 @dataclass(frozen=True)
@@ -159,8 +160,8 @@ class CaseStore:
             )
             connection.execute(
                 "INSERT INTO cases.invoice_uploads (upload_id, case_id, file_sha256, file_bytes, page_count,"
-                " clerk_instruction, facts, uploaded_by, case_date, invoice_received_date,"
-                " scheduled_payment_run_date) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                " clerk_instruction, cover_note, facts, uploaded_by, case_date, invoice_received_date,"
+                " scheduled_payment_run_date) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                 [
                     uuid.uuid4(),
                     case_id,
@@ -168,6 +169,7 @@ class CaseStore:
                     upload.file_bytes,
                     upload.page_count,
                     upload.clerk_instruction,
+                    upload.cover_note,
                     _json(facts.model_dump(mode="json")) if facts is not None else None,
                     upload.uploaded_by,
                     upload.dates.case_date,
@@ -227,10 +229,10 @@ class CaseStore:
         return row is not None
 
     def upload(self, case_id: uuid.UUID) -> dict[str, Any] | None:
-        """The stored upload of a case: its bytes, the clerk's instruction, the dates and the reader's facts."""
+        """The stored upload of a case: its bytes, the clerk's instruction and cover note, the dates and the facts."""
         with self._database.connect(autocommit=True) as connection:
             row = connection.execute(
-                "SELECT file_bytes, clerk_instruction, uploaded_by, case_date, invoice_received_date,"
+                "SELECT file_bytes, clerk_instruction, cover_note, uploaded_by, case_date, invoice_received_date,"
                 " scheduled_payment_run_date, facts FROM cases.invoice_uploads WHERE case_id = %s",
                 [case_id],
             ).fetchone()

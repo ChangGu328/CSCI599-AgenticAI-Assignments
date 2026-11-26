@@ -38,7 +38,7 @@ class Decided:
 _PACKET_SQL = """
 SELECT r.request_id, r.case_id, r.plan_version, r.route, r.proposed_decision, r.amount_cents, r.packet_hash,
        r.status, r.account_id, c.vendor_invoice_number, c.requester, c.tamper_flag, v.vendor_code,
-       u.clerk_instruction, u.facts,
+       u.clerk_instruction, u.cover_note, u.facts,
        EXISTS (SELECT 1 FROM erp.bank_account_change_records b
                WHERE b.vendor_id = r.vendor_id AND b.status IN ('confirmed', 'applied')
                  AND b.routing_number = u.facts #>> '{remit_to,routing_number}'

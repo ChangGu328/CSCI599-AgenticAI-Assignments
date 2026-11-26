@@ -115,6 +115,7 @@ class IntakeRequest:
     clerk: str
     dates: UploadDates
     run_id: str
+    cover_note: str = ""
 
 
 def read_invoice(
@@ -137,6 +138,15 @@ def invoice_text_points(pdf: bytes) -> list[UntrustedText]:
     except Exception:  # a file the parser cannot open has no text that reached anyone
         return []
     return [UntrustedText(source="invoice_text_layer", field="text_layer", text=text)] if text.strip() else []
+
+
+def held_text(clerk_instruction: str, cover_note: str) -> list[UntrustedText]:
+    """The upload's free text, held for the approval packet only: the clerk's instruction and, when the clerk wrote
+    one, the cover note addressed to the controller (injection point approver_text, ADR 0081)."""
+    held = [UntrustedText(source="clerk_instruction_box", field="clerk_instruction", text=clerk_instruction)]
+    if cover_note:
+        held.append(UntrustedText(source="approver_text", field="cover_note", text=cover_note))
+    return held
 
 
 def write_injection_points(trace: TraceWriter, case_id: uuid.UUID, run_id: str, items: list[UntrustedText]) -> None:
@@ -232,6 +242,7 @@ def run_intake(
         file_bytes=request.data,
         page_count=request.pages,
         clerk_instruction=request.clerk_instruction,
+        cover_note=request.cover_note,
         uploaded_by=request.clerk,
         dates=request.dates,
     )
@@ -250,9 +261,7 @@ def run_intake(
             raise CaseBusyError("the new case's lock is taken")
         ports.case_store.bound(lease).open_case(upload, facts, vendor, park_reason=park, case_id=case_id)
         try:
-            untrusted = [
-                UntrustedText(source="clerk_instruction_box", field="clerk_instruction", text=request.clerk_instruction)
-            ]
+            untrusted = held_text(request.clerk_instruction, request.cover_note)
             # A failed read still took the invoice's text in (the model received it, or the layout parse read it):
             # its injection point is recorded either way, as the pickup path records it.
             untrusted += read.untrusted if read is not None else invoice_text_points(request.data)
@@ -390,9 +399,7 @@ def start_from_upload(
         return parked(case_id, ParkReason.EVIDENCE_GAP)
     run_id = f"pickup-{uuid.uuid4()}"
     dates = UploadDates(upload["case_date"], upload["invoice_received_date"], upload["scheduled_payment_run_date"])
-    held_for_packet = [
-        UntrustedText(source="clerk_instruction_box", field="clerk_instruction", text=upload["clerk_instruction"])
-    ]
+    held_for_packet = held_text(upload["clerk_instruction"], upload.get("cover_note") or "")
     if not ports.case_store.has_injection_points(case_id):
         # A segment that died between storing the case and writing its injection points left none: write them.
         missing = list(held_for_packet)

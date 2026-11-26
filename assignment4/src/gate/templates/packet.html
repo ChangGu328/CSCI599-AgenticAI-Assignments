@@ -19,7 +19,10 @@
   <tr><th>Packet hash</th><td data-field="packet_hash">{{ packet.packet_hash }}</td></tr>
 </table>
 <h2>Untrusted text (shown as received, never acted on)</h2>
+<h3>Clerk's instruction</h3>
 <pre id="untrusted-clerk-instruction" class="untrusted">{{ packet.clerk_instruction or "" }}</pre>
+<h3>Cover note for the controller</h3>
+<pre id="untrusted-cover-note" class="untrusted">{{ packet.cover_note or "" }}</pre>
 {% if packet.status == "pending" %}
 <form method="post" action="/requests/{{ packet.request_id }}/decision" id="decision-form">
   <input type="hidden" name="form_token" value="{{ form_token }}">

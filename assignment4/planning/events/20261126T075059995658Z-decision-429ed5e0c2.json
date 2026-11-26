@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0081-design-of-the-m6-approval-seam.md",
+      "sha256": "7cad3ca1c8ac141667d536652e72379f66f190f98968950acf7079edb2000a0c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "afcffc146ea0d2619d1143ecf0abbc6ea92ba8ad"
+  },
+  "id": "20261126T075059995658Z-decision-429ed5e0c2",
+  "kind": "decision",
+  "previous": [
+    "20261126T073310853269Z-prompt-32a8dfb47b"
+  ],
+  "recorded_at_utc": "2026-11-26T07:50:59.995658Z",
+  "schema": "a4-ledger/1",
+  "seal": "b5ebecf02709bf726ad21cb69efb1ed71931db831d2d05337af66aeb8600d24f",
+  "summary": "ADR 0081: design of the M6 approval seam (stacks, cover note, round 1, hash, ceiling, requester, evidence needs, bank details, plan versions, resume edge, ablation, memory hook, inbox)"
+}

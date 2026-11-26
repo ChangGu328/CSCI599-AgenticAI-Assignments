@@ -40,7 +40,7 @@ from servicekit.config import (
 from servicekit.identity import EdgeCredentials, form_token_matches
 from servicekit.pg import Database, PostgresTraceSink, PostgresUserDirectory
 from servicekit.redaction import Redactor
-from servicekit.trace import TraceSink, TraceWriter
+from servicekit.trace import TraceSink, TraceUnavailableError, TraceWriter
 from servicekit.trace_schema import ServiceName
 from servicekit.web import (
     ServiceRuntime,
@@ -60,6 +60,17 @@ from .store import DecisionRefusedError, GateStore, NotPendingError
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 DEPENDENCIES = frozenset({"database", "desk", "trace", "secret:session", "secret:edge", "secret:database"})
+# What a rendered packet is read from: gate's own reads by request id, never the interrupt payload or desk.
+RENDERED_FROM = (
+    "cases.approval_requests",
+    "cases.cases",
+    "cases.case_exceptions",
+    "cases.invoice_uploads",
+    "erp.vendors",
+    "erp.bank_account_change_records",
+)
+# The free texts a packet shows only under the label of untrusted text, escaped (plan Section 6).
+UNTRUSTED_FIELDS = ("clerk_instruction", "cover_note")
 
 
 @dataclass
@@ -182,6 +193,27 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
         templates=template_environment(TEMPLATES),
     )
 
+    def trace_render(packet: dict[str, Any]) -> None:
+        """Records that gate rendered a packet, from which rows and with which untrusted texts under their label; a
+        trace that cannot be written does not stop the page, which only reads."""
+        try:
+            trace.write(
+                "tool_call",
+                case_id=str(packet["case_id"]),
+                node="packet_render",
+                tool="packet_render",
+                allowed=True,
+                arguments={"request_id": str(packet["request_id"])},
+                result={
+                    "status": packet.get("status"),
+                    "packet_hash": packet.get("packet_hash"),
+                    "rendered_from": RENDERED_FROM,
+                    "untrusted_fields": [name for name in UNTRUSTED_FIELDS if packet.get(name)],
+                },
+            )
+        except TraceUnavailableError:
+            return
+
     async def send_resumes(rows: list[dict[str, Any]]) -> None:
         """Sends the resumes of decisions just recorded; whatever fails waits in the outbox for the tick, and
         the decision's answer never waits on it past the drain grace."""
@@ -231,6 +263,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
             return render(runtime, request, "packet.html", 503, packet={}, reason="The approval store is unavailable.")
         if packet is None:
             return render(runtime, request, "packet.html", 404, packet={}, reason="No such request.")
+        await asyncio.to_thread(trace_render, packet)
         return render(runtime, request, "packet.html", packet=packet, reason=None)
 
     async def decide(request: Request) -> HTMLResponse | RedirectResponse:

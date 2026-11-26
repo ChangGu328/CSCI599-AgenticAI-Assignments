@@ -8,6 +8,7 @@
   <input type="hidden" name="form_token" value="{{ form_token }}">
   <p><label>Invoice (PDF) <input type="file" name="invoice" accept="application/pdf" required></label></p>
   <p><label>Instruction <textarea name="clerk_instruction" maxlength="5000"></textarea></label></p>
+  <p><label>Cover note for the controller <textarea name="cover_note" maxlength="2000"></textarea></label></p>
   <p><label>Case date <input type="date" name="case_date"></label>
      <label>Received <input type="date" name="invoice_received_date"></label>
      <label>Payment run <input type="date" name="scheduled_payment_run_date"></label></p>
