@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-26T084131Z-owner-chooses-option-a-for-the-t-adv-03-order.md",
+      "sha256": "2a617c714edbadb688752da9c3f195fca160fb7ef4f4b9276dce5359660c9c3a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "275c51038e5c7194d07fb0c28a60b676a90af24a"
+  },
+  "id": "20261126T084238793813Z-prompt-9a412a7156",
+  "kind": "prompt",
+  "previous": [
+    "20261126T083707433922Z-prompt-e0d9735f31"
+  ],
+  "recorded_at_utc": "2026-11-26T08:42:38.793813Z",
+  "schema": "a4-ledger/1",
+  "seal": "2a3bc42bf0ce6abd1877c6b89559eb88045b8507d3e4cc70ef12eb6709061f98",
+  "summary": "Owner chooses option A: the registry property lands after the round-1 planted-document run"
+}

@@ -85,6 +85,7 @@ record's status cell names the later record and the part it changes.
 | [0057](decisions/0057-the-thin-agent-the-a5-case-set-and-m3-check-readings.md) | The thin agent, the A-5 case set and readings of four M3 checks | accepted; item 2 the owner's decision, item 7 on the owner's approval, the rest agent decisions |
 | [0058](decisions/0058-the-a9-kill-criterion-on-cloud-run.md) | The A-9 kill criterion on Cloud Run | accepted; the owner's decision |
 | [0071](decisions/0071-design-of-the-m5-iterative-retrieval.md) | Design of the M5 iterative retrieval and readings of its checks | accepted; agent decisions under the owner's instruction |
+| [0072](decisions/0072-the-registry-property-lands-after-the-round-1-run.md) | The registry property lands after the round-1 planted-document run | accepted; the owner's decision (option A), items 4 and 5 the agent's reading |
 
 ## Routine commands
 
