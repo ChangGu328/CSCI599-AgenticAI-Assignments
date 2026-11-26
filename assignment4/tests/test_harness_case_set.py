@@ -17,6 +17,8 @@ from collections import Counter
 from typing import Any
 from unittest import mock
 
+import app_path  # noqa: F401
+
 from evals.harness import score
 from evals.harness.run import ASSIGNMENT
 from evals.oracles import strict

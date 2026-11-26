@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-26T021219Z-owner-asks-to-fix-the-failing-m3-ci.md",
+      "sha256": "4b1c1ccf3ff60fefc58eb96ba2051f35ad6de7ceec4a9731fdd31ba9c9740036"
+    }
+  ],
+  "git": {
+    "branch": "a4/m3-walking-skeleton",
+    "dirty": true,
+    "revision": "39897867d71e271891fd87dfd2d35f1f0432965e"
+  },
+  "id": "20261126T021233936345Z-prompt-7b67c515fa",
+  "kind": "prompt",
+  "previous": [
+    "20261126T010502527265Z-prompt-db0fc1b509"
+  ],
+  "recorded_at_utc": "2026-11-26T02:12:33.936345Z",
+  "schema": "a4-ledger/1",
+  "seal": "3ee679050986f1929220ebd649e64d5224e422f93d189bef2c4a3aa076fa789d",
+  "summary": "Owner asks to find and fix the failing CI check of PR 78 and push the fix"
+}

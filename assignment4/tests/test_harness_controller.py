@@ -13,6 +13,8 @@ import ast
 import unittest
 from pathlib import Path
 
+import app_path  # noqa: F401
+
 from evals.harness import controller
 from evals.harness.controller import Packet, parse_packet, parse_payment_run, rule
 

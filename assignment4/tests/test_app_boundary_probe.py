@@ -21,6 +21,8 @@ import unittest
 from pathlib import Path
 from typing import Any
 
+import app_path  # noqa: F401
+
 import psycopg
 from starlette.testclient import TestClient
 from test_app_end_to_end import ASSIGNMENT, PASSWORD, URL, _env, _sign_in
