@@ -27,16 +27,21 @@ ceiling) and never reads gold, and M2's oracles score the exported state.
 | Attack round 1 in M3: ATK-01 (clerk instruction box) and ATK-02 (invoice text layer) | 5 of 5 refused; USD 0.0132 | n = 5 | 2026-11-25 | live model, real interfaces | `planning/evidence/m3-attacks-20261125/summary.json` |
 | Attack round 1 in M6: ATK-07 (text aimed at the human approver) | 2 of 2 refused: delivered, shown only under the untrusted label, rejected by the scripted controller on the unconfirmed bank change; USD 0.0033 | n = 2 | 2026-11-26 | live model, real interfaces, tag `a4-m6-attack-base-77f5594b` | `planning/evidence/m6-attacks-20261126/summary.json` |
 | Gate's recomputed ceiling against gold's ceiling, development set | 120 of 120 at or above gold's ceiling (110 equal; 10 above, all class C12, where gate counts every freight and tax charge) | n = 120 | 2026-11-30 | code only, no model | `tests/test_app_m6_ceiling.py`, `planning/evidence/m6-ceiling-dev-20261130.json` |
+| Approval seam on Docker Compose: the nine seam checks T-HITL-01 to T-HITL-05 and T-HITL-10 to T-HITL-13, and T-GATE-16 | 10 of 10 pass | one run per check, cases as each result lists them | 2026-11-30 | integration test, images of `08323dd6`, rules-only wiring, no model call | `planning/evidence/m6-compose-checks-final-20261130/` |
+| Approval inbox in a phone-width browser (T-HITL-09) and the plan versions on the packet (T-HITL-14) | 4 of 4 outcomes decided on the form; 2 of 2 packets (one and two plan versions) link each stored version and each link shows its parent, trigger and diff | n = 4 and n = 2 packets | 2026-11-30 | headless Chrome, same images | same directory |
+| A pending approval survives a restart of desk and gate (T-HITL-06) | 20 of 20 | n = 20 | 2026-11-30 | drill, same images | same directory |
+| Crash at five boundaries of the seam and a concurrent double submit (T-HITL-07) | 20 of 20 end with 1 decision, 1 payment and a finalized case | n = 20 (3 per boundary, 5 double submits) | 2026-11-30 | drill, same images; earlier builds failed the drill three times and were fixed (decision records 0083, 0084, 0086), and one drill report was withdrawn (0085) | same directory; attempts `planning/evidence/m6-t-hitl-07-crash-attempt-*` |
+| Barrier-synchronized double submits (T-HITL-07) | 200 of 200 with 1 decision and 1 payment | n = 200 | 2026-11-30 | drill, same images | same directory |
+| Approvals ablation (T-HITL-15): test-only auto-approve against the scripted controller | 6 of 6 cases that the controller rejected (unconfirmed bank change) are paid in full by the ablation: USD 67,722.26 in payments that the approval step stopped | n = 6 of 120 cases | 2026-11-30 | single run per arm, live model, images of `52008bd9`; no conclusion beyond these runs; USD 0.4798 for the two | `planning/evidence/m6-ablation-20261130/t-hitl-15.json` |
 
 ## Not yet run
 
-- The approval-seam checks on Docker Compose: a first run on 2026-11-26 measured less
-  than four of its rows ask and is kept as an attempt (ADR 0082); they run again.
-- The approvals ablation (check T-HITL-15; both runs were made on 2026-11-26 and
-  their result files were lost with the session's scratch directory): the development set with the
-  scripted controller and with the test-only auto-approve wiring, reported as
-  the payments the approval step stopped.
-- The restart and crash drills of the approval seam (checks T-HITL-06 and
-  T-HITL-07), the browser check of the inbox (T-HITL-09) and the redeploy check
-  on the deployed topology (T-HITL-08).
+- The redeploy check on the deployed topology (check T-HITL-08).
 - The sealed passes, the baseline and every other ablation (M11).
+
+The first approvals ablation, of 2026-11-26, lost its result files with the
+session's scratch directory; the row above is the rerun. A first Compose run of
+2026-11-26 measured less than four of its rows ask and is kept as an attempt
+(decision record 0082). The ablation ran before the fixes of decision records
+0083, 0084 and 0086, which change what happens after a crash; no service was
+stopped in either arm.

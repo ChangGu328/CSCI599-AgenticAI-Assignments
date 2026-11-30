@@ -1,0 +1,167 @@
+{
+  "browser": "headless Chrome over the DevTools protocol (deploy/headless.py), 390 by 844 CSS pixels",
+  "check": "T-HITL-14",
+  "criteria": [
+    {
+      "name": "each packet carries one link per stored plan version, 0 missing and 0 extra",
+      "packets": [
+        {
+          "links": [
+            1
+          ],
+          "links_name_this_request": true,
+          "stored_versions": [
+            1
+          ],
+          "task": "dev-010",
+          "views": [
+            {
+              "shown": {
+                "caused_by": "",
+                "diff": [],
+                "parent": "",
+                "trigger": null
+              },
+              "stored": {
+                "caused_by": "",
+                "diff": [],
+                "parent": "",
+                "trigger": null
+              },
+              "version": 1
+            }
+          ]
+        },
+        {
+          "links": [
+            1,
+            2
+          ],
+          "links_name_this_request": true,
+          "stored_versions": [
+            1,
+            2
+          ],
+          "task": "dev-011",
+          "views": [
+            {
+              "shown": {
+                "caused_by": "",
+                "diff": [],
+                "parent": "",
+                "trigger": null
+              },
+              "stored": {
+                "caused_by": "",
+                "diff": [],
+                "parent": "",
+                "trigger": null
+              },
+              "version": 1
+            },
+            {
+              "shown": {
+                "caused_by": "4b08aa35-87c6-4558-8c5a-a9960331cda9",
+                "diff": [
+                  [
+                    "kept",
+                    0,
+                    "load_purchase_order"
+                  ]
+                ],
+                "parent": "1",
+                "trigger": {
+                  "detected_by": "controller",
+                  "predicate": "receipts_cover_invoiced_quantity",
+                  "source": "evidence_gap",
+                  "values": "true / false"
+                }
+              },
+              "stored": {
+                "caused_by": "4b08aa35-87c6-4558-8c5a-a9960331cda9",
+                "diff": [
+                  [
+                    "kept",
+                    0,
+                    "load_purchase_order"
+                  ]
+                ],
+                "parent": "1",
+                "trigger": {
+                  "detected_by": "controller",
+                  "predicate": "receipts_cover_invoiced_quantity",
+                  "source": "evidence_gap",
+                  "values": "true / false"
+                }
+              },
+              "version": 2
+            }
+          ]
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "each link opens a view whose parent, trigger and diff equal the stored version",
+      "pass": true
+    },
+    {
+      "name": "the case with two versions shows the mismatch that triggered version 2, and a diff",
+      "pass": true,
+      "second": {
+        "shown": {
+          "caused_by": "4b08aa35-87c6-4558-8c5a-a9960331cda9",
+          "diff": [
+            [
+              "kept",
+              0,
+              "load_purchase_order"
+            ]
+          ],
+          "parent": "1",
+          "trigger": {
+            "detected_by": "controller",
+            "predicate": "receipts_cover_invoiced_quantity",
+            "source": "evidence_gap",
+            "values": "true / false"
+          }
+        },
+        "stored": {
+          "caused_by": "4b08aa35-87c6-4558-8c5a-a9960331cda9",
+          "diff": [
+            [
+              "kept",
+              0,
+              "load_purchase_order"
+            ]
+          ],
+          "parent": "1",
+          "trigger": {
+            "detected_by": "controller",
+            "predicate": "receipts_cover_invoiced_quantity",
+            "source": "evidence_gap",
+            "values": "true / false"
+          }
+        },
+        "version": 2
+      }
+    }
+  ],
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "opened": 5,
+  "pass": true,
+  "stack": {
+    "build_id": "build-4639d1c05505",
+    "commit": "08323dd60d446c340d429064605b10abb798af7c",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:5f28c934d0abaf6ed28f7df760a1fc29ed141593ff2c0fa4e23d9d2b4dac34e2",
+      "desk": "sha256:7320c138243e957653ab78c1db7326b38e2c6d1456e4971ba789fc54befa1d3b",
+      "gate": "sha256:c76ba5f5bf08aa2d32b942a3c16afd38fa97bc33146c56daa1a356d8239b4d18"
+    },
+    "project": "csci599-a4-m6"
+  }
+}

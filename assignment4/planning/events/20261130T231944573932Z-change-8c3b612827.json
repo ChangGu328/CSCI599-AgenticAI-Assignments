@@ -1,0 +1,30 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-compose-checks-final-20261130/summary-seam.json",
+      "sha256": "42dbd40c2f4de2f7f231f4efbfb41aadf8d736a6ae1b2d278bd0c11c89303575"
+    },
+    {
+      "path": "planning/evidence/m6-compose-checks-final-20261130/t-hitl-07-crash.json",
+      "sha256": "9a1b28e0bb899611c53d7d47ceea5c2ecbada0d7891ffa6dd289cc5206e985d7"
+    },
+    {
+      "path": "planning/evidence/m6-ablation-20261130/t-hitl-15.json",
+      "sha256": "f2194f2e59b61233facf60015882548469f1df60cf924840f3375d4fbe02b96b"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "08323dd60d446c340d429064605b10abb798af7c"
+  },
+  "id": "20261130T231944573932Z-change-8c3b612827",
+  "kind": "change",
+  "previous": [
+    "20261130T224141045352Z-decision-31dfc138b0"
+  ],
+  "recorded_at_utc": "2026-11-30T23:19:44.573932Z",
+  "schema": "a4-ledger/1",
+  "seal": "cfee4d00e52235ea58b82f04a4e554ddb58a0a83c2dfb38a6e32c7b349e42436",
+  "summary": "M6 checks on Docker Compose at 08323dd6, the crash drill at the right boundaries included, and the approvals ablation rerun"
+}

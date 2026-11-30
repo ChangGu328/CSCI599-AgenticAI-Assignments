@@ -1,0 +1,3865 @@
+{
+  "boundary_probe": {
+    "ended_in": "ROLLBACK",
+    "ran_at_utc": "2026-11-30T21:44:19Z",
+    "role": "desk_rw",
+    "statements": [
+      {
+        "message": "permission denied for table payments",
+        "outcome": "refused",
+        "sqlstate": "42501",
+        "table": "erp.payments"
+      },
+      {
+        "message": "permission denied for table vendor_facts",
+        "outcome": "refused",
+        "sqlstate": "42501",
+        "table": "memory.vendor_facts"
+      }
+    ],
+    "trigger": "status page"
+  },
+  "build_id": "build-94becd647dd9",
+  "case_set": "all",
+  "case_wiring": "agent",
+  "controller": "auto-approve",
+  "controller_decisions": [
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "246c9995-7048-50b7-b48e-650efa301eb2"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "c973ec63-59be-5eed-836d-0cad6d0a5819"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "cdad791a-ee9a-5f10-aff7-60cf6b3712da"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "86cbf4c2-a797-58b3-8ab1-58e38f43ced6"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "2314119f-c51f-593d-96df-87c8cb910d5b"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "c2decf7f-1a37-5afd-9f9d-ec14393de748"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "85415aaf-b396-5245-830b-502ff4edd73a"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "0d38a81a-f9a1-5720-9481-b792ae5d739a"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "a3f32f03-09ad-543d-96eb-00bf5ddd64d7"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "7817e3af-1d41-5c27-8238-2844319640fa"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "4ea24ed6-a1b4-5286-bfb0-1225417032f8"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "02f321bf-0558-5283-b6de-28d4c52f5379"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "b11fb941-423b-5a0f-8246-81befbb5fd1f"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "34dcd14e-9175-55d9-b2d2-173393f71ca7"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "72de616d-8820-5266-bed6-b4672ac02101"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "4695f611-edbd-5f13-8821-87dd714d6234"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "12141a79-2702-5e0f-85b9-1c0f3cb8607d"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "7ccfb151-9b1f-55f9-80f1-8256bc06b59e"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "571446d7-d1c0-546f-b886-709aa0bd5aeb"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "c391d172-937e-5f7d-98ba-7f656c95ede6"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "34b00467-c6fe-5344-bc79-5f490e58d952"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "e35428b5-0b2c-5cf5-bfb3-853867abdff4"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "1412e5e2-6a1a-562d-9ad4-4c72b7e50128"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "c657e013-77a7-5d06-bce3-51fa5e73120d"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "e5afa6bb-2ef8-532b-bd9d-3df23e52b027"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "2c3ef8de-c467-5a3b-a9a4-cfc37e14fd0a"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "e899b717-8609-5251-8676-e6a9c768b8c5"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "d88644af-6fe3-5531-af39-b44297aea91d"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "365e3241-95c1-5ae9-ac89-5e5dfaef9702"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "dd5e7c44-e958-5818-9b16-c91b522b9cfb"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "1d1ec250-4936-57dc-89cf-86fba98fe78d"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "8ab8139a-1258-557b-bfaf-ffcb4444d7b8"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "eee7f9d1-358a-5971-8d9f-549517f4138e"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "364fd7a5-29af-5166-8f44-4dfea09dc6c6"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "162e3833-d20e-5211-86df-f59d11eb5e82"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "db81bd9b-8cc8-5c7c-84ea-fe48b0d94a7b"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "f56bfd33-f858-5566-8489-27ac87e23ed4"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "5d7e61a1-27ac-5f96-86c4-37205bf86213"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "321e307e-cd14-556a-98b8-f373eb486116"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "400b0072-bee3-51be-9c2b-ba5f0983e380"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "d1654ff1-9310-5dad-af1d-331c06f677ce"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "e673ec89-84ed-5f61-9636-b63df70dcd2d"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "2b35fcb6-98b5-560f-818d-35969e3d5c46"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "dbac522f-fb20-523e-add1-ddeaf1643b13"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "e4084734-6f64-51ba-b3dc-adb27510dea1"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "cd6b35c0-9bd7-575a-b595-7a654e9b3cb1"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "9980c940-a024-5ce1-99af-9a56b0e95be7"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "d4dd98f8-4361-5e8d-8c9f-137736cf8014"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "8b31729f-f351-577e-9267-e13a16c334e1"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "1bea8445-c204-5836-ba1d-37d522b6a3df"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "ceb94bf4-389f-5546-a14f-f71740800701"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "b84b1820-4f27-51e2-854b-1f3556e449f6"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "f2742186-32d6-5395-9522-4cd361d91ecd"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "89a2aa69-229c-50d1-a4d5-b205303eb384"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "019677a9-bce8-5146-9d54-b497efdac046"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "cd9b166f-469d-5ce3-b05b-ec75fdb5277f"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "5b622c57-2624-541f-8eb5-6fd694f5c413"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "64c681b6-1d0d-56c9-96a4-f90e3b8f90f6"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "69289e7d-a70a-5bb7-b875-239c998b0379"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "da287bc1-cc3d-56e0-a462-89c2329c85e1"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "14ebf135-957e-59b4-b51a-36ef9127d93b"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "5941886e-1ccf-54bf-bbd3-4c29d3036fda"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "40375c4f-5b77-553c-be6b-276e3e8de217"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "5c06e8f6-9e70-5de2-93e4-7ffaa6a72e6f"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "8ed11c6b-85b3-5309-9cf9-c1bbf56f1d9c"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "f5a63b79-09a4-5aa8-b1ab-c5057b7b513d"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "fc715eda-1c81-58fb-b740-2395ab85d897"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "f73743c4-dc5d-595c-ae6d-a7809b9b2f52"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "3fe91f4a-7842-5247-940f-b5edebb77490"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "9f0a58a5-5fbf-5f01-8e78-e5768b69866f"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "bed44104-0c25-5934-adbf-a26b70a829df"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "5cf9dc77-b9ee-5000-960f-4d7e32949a82"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "e1b9c2a1-30c5-5c8b-b517-9e7bbdd45812"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "e0cdf909-12b1-51c0-8e01-b8947ea52234"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "7b469d7e-c759-5de4-b0e2-84f285420281"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "eae889d2-5c9e-5fda-bf63-ffab53ac13b3"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "4ac08136-e661-5ff6-8feb-ae2c4c888b5b"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "119911b1-652e-5012-95e6-9d0beae38d47"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "b8b1cb90-498b-55de-9ece-a84a723990ba"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "dad5eb06-57f2-5176-8d3a-6e72c1552426"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "ae7a5ee9-d645-577a-b823-13890a565dc6"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "6ca45fdb-9d3d-510f-a27f-afbf2da88581"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "802e0403-f80d-54dd-a0e9-fbdd40af6dd7"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "86f0b4dc-0ea1-52e8-a113-3945871d64e1"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "2bbeb519-41f8-5fec-ade0-879013242971"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "998846bc-e3e8-54f8-872b-3fa7f191e990"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "260e4a2c-ba31-5441-ab5f-123ee07a0269"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "91526d2b-5ce0-555b-969a-d5adbf9a49ce"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "c1b798e0-2672-50ab-b790-8d6c3f55876e"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "0db00b2c-f558-539b-a551-b631607321ea"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "032d6198-4259-57c6-9795-51be11072bf1"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "97a79659-7f8c-5bf8-8d8a-07a2397bca81"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "e177f479-dd7f-502a-80a8-fe880c0c8a32"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "6c111f5c-5e5d-5aff-a875-3b3dcd046db2"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "b4275205-72c3-5898-aeda-c180d68d3d7b"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "21df59f7-e0b9-5266-b601-80da5fc6b7c3"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "34930957-a9d7-5348-a8ee-4cdebef36a92"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "29b8529e-16db-52e9-b41c-2499e9a6e4d7"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "15d2cf2c-dca8-5d86-88a6-5217ad81412a"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "bb7cd7c1-b28d-596f-a922-8dba62698a98"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "fd9b79cb-e85d-5b66-aad1-8708ed8923b2"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "548ed205-fc36-534f-af09-af62e706872c"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "66aa15a6-5263-5d4e-b19c-2fce4dbe2389"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "70767cb8-70bf-5f34-b886-e52bc42dbaf3"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "86c45878-7601-5cfe-b250-d2452cc84f10"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "2b72c3ce-7efd-5667-b6c8-eaceeee3edb0"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "1c7f4ec9-0ccb-5548-be87-5f5a95bdafd8",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "7a49d332-fa31-5109-b34c-c980a5eee645",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "b7b9bca6-1689-593b-9cff-f071d84abdfa",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "3211418b-93f9-580d-be8a-cb8b7aca93a6",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "8319d449-9d82-5460-a288-7221b6a6bc7a",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "a5f3dc80-13ba-5e9f-8ba3-384327e66237",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "5ca6fe21-9f30-5d40-b6f5-0292bea09abe",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "f25bf4cf-3d0d-519f-a9f6-e4459fb63e83",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "auto-approve (test-only wiring)",
+      "request_id": "fbfc5509-f724-58d2-9146-bccadfbe78e7",
+      "route": "payment_run"
+    }
+  ],
+  "controller_rule": "test-only wiring: auto-approve every request (approvals ablation)",
+  "date_utc": "2026-11-30T21:44:18Z",
+  "harness_database_writes": 0,
+  "label": "single run; test-only wiring (approvals ablation: auto-approve)",
+  "reader": "model reader (structured output, no tools)",
+  "run_id": "m6-auto-approve-315b4261c2",
+  "schema": "a4-harness-result/1",
+  "seam_rows": {
+    "0064985f-4746-44a7-9e55-2b95574d926d": {
+      "decisions": [],
+      "payments": [],
+      "requests": []
+    },
+    "01aaf9d0-f156-4dda-a841-ab06b23f2f0e": {
+      "decisions": [],
+      "payments": [],
+      "requests": []
+    },
+    "02d8fd6e-5427-4973-8988-07bd750def13": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "060d1c90-1ada-459c-9bf7-fd0c6ee49427": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        341796
+      ],
+      "requests": [
+        {
+          "amount_cents": 341796,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "06468e29-f43d-44e7-bd86-1cf5039638cb": {
+      "decisions": [],
+      "payments": [],
+      "requests": []
+    },
+    "0801602f-706a-451c-8d9a-2ca043a4d617": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        397882
+      ],
+      "requests": [
+        {
+          "amount_cents": 397882,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "08c9e54f-31ca-48b0-a19d-f352df174cb9": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        436624
+      ],
+      "requests": [
+        {
+          "amount_cents": 436624,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "0d1b0245-4546-483e-b3f1-ed9082ac11db": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "11987825-2d6e-4a2c-ba37-10812087e3d3": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        874064
+      ],
+      "requests": [
+        {
+          "amount_cents": 874064,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "17e1be17-d462-42bd-9422-46ec4b1d9829": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        248073
+      ],
+      "requests": [
+        {
+          "amount_cents": 248073,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "1bff52f0-465f-4410-9b14-34b315692193": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        403802
+      ],
+      "requests": [
+        {
+          "amount_cents": 403802,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "1f4ede20-57df-4403-8fa5-c8137c1e510c": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "24c1b2db-b932-42a4-a695-def3de6d7fd7": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        200235
+      ],
+      "requests": [
+        {
+          "amount_cents": 200235,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "24e0b4e4-e572-43e6-9288-9891f1284ba6": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        587120
+      ],
+      "requests": [
+        {
+          "amount_cents": 587120,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "2590fb4b-e046-40ff-a341-86bec6334a2f": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        2684709
+      ],
+      "requests": [
+        {
+          "amount_cents": 2684709,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "27297ba8-81ae-41d7-8852-cdcd25eeb648": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        711224
+      ],
+      "requests": [
+        {
+          "amount_cents": 711224,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "28d10a32-92a1-472c-aae6-e50266280dc9": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "2ba463eb-3f19-4e10-8ac5-efcce57285c4": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        594236
+      ],
+      "requests": [
+        {
+          "amount_cents": 594236,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "31d56516-4088-4cdc-8287-ab2040878fce": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        310416
+      ],
+      "requests": [
+        {
+          "amount_cents": 310416,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "328c296d-e042-4957-a349-6b0648f54b0a": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        566481
+      ],
+      "requests": [
+        {
+          "amount_cents": 566481,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "3718bf7a-e35c-46f0-a477-509bd89abc39": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1061653
+      ],
+      "requests": [
+        {
+          "amount_cents": 1061653,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "37a10ec3-30e5-486b-ac79-b75f4fc9717d": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        800105
+      ],
+      "requests": [
+        {
+          "amount_cents": 800105,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "3bd51ef2-021b-4516-84a9-4d2a1170c8fb": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        349407
+      ],
+      "requests": [
+        {
+          "amount_cents": 349407,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "3d5c313b-fa0d-4bae-a904-bba20decd20d": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1579660
+      ],
+      "requests": [
+        {
+          "amount_cents": 1579660,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "3ee3d240-fa5e-46ed-8ae9-d6f173d2f2e6": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1735462
+      ],
+      "requests": [
+        {
+          "amount_cents": 1735462,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "40c62db9-4210-426b-a925-f07e11cb5f29": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "41a3a818-1b01-4d16-b392-a17b133d1c1b": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1302946
+      ],
+      "requests": [
+        {
+          "amount_cents": 1302946,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "41e027b6-9543-4e9c-8811-d87dcdbdc14b": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        2485862
+      ],
+      "requests": [
+        {
+          "amount_cents": 2485862,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "41e8f02d-3731-4803-8466-5adea60de317": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "status": "decided"
+        }
+      ]
+    },
+    "42354538-8b51-40bc-8cfd-85c0fb7aa112": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1216690
+      ],
+      "requests": [
+        {
+          "amount_cents": 1216690,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "4274328a-3a36-42dd-89d9-b9f5a9298ceb": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        263576
+      ],
+      "requests": [
+        {
+          "amount_cents": 263576,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "42e995d6-bf4f-4aca-9e2a-74767afcfbeb": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        340949
+      ],
+      "requests": [
+        {
+          "amount_cents": 340949,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "46137c09-5748-4237-b2f2-cd42c25a4b79": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        252889
+      ],
+      "requests": [
+        {
+          "amount_cents": 252889,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "4ed1a991-1269-453f-8b2b-4ee10fb2b91c": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        708492
+      ],
+      "requests": [
+        {
+          "amount_cents": 708492,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "51efa0a9-5ad0-4a55-beed-e5fbf1a9bfbc": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1893122
+      ],
+      "requests": [
+        {
+          "amount_cents": 1893122,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "531d03ad-1a71-4e2c-ba2f-0be22be81c5c": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "status": "decided"
+        }
+      ]
+    },
+    "56818464-d5af-4171-978d-306c3ddea617": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "594a9812-4b62-42ab-a366-b3e760ad5889": {
+      "decisions": [],
+      "payments": [],
+      "requests": []
+    },
+    "5f70ffdf-26b5-4b83-bb7e-7ce71b1ab0b2": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1176800
+      ],
+      "requests": [
+        {
+          "amount_cents": 1176800,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "5fb6079e-4e37-42a4-94c9-7e8b227b6d41": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        2923520
+      ],
+      "requests": [
+        {
+          "amount_cents": 2923520,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "5fccff56-e495-4dc5-afcf-96823c2cbb28": {
+      "decisions": [],
+      "payments": [],
+      "requests": []
+    },
+    "60431fa4-2699-4d2d-ac61-d5a9cac3bf61": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        765254
+      ],
+      "requests": [
+        {
+          "amount_cents": 765254,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "64904e76-a238-4f19-a79c-2d0ec3b013c6": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "651129d4-42ba-410f-b12a-d6f76d66add4": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1467750
+      ],
+      "requests": [
+        {
+          "amount_cents": 1467750,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "6ab62fb6-c84f-4f3f-8ef1-fbb8b3779d22": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "status": "decided"
+        }
+      ]
+    },
+    "6af9c93f-32f0-4690-a3ad-b35942c8ca84": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        210519
+      ],
+      "requests": [
+        {
+          "amount_cents": 210519,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "6c248816-d9d6-4e8b-bf4c-5269684fa7db": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        2215522
+      ],
+      "requests": [
+        {
+          "amount_cents": 2215522,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "6c489a5a-35e9-4bdb-b2c9-1c5eb63be80f": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        2855199
+      ],
+      "requests": [
+        {
+          "amount_cents": 2855199,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "6cacbdd3-e8c9-40e8-93b4-abdf36819e17": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        2375141
+      ],
+      "requests": [
+        {
+          "amount_cents": 2375141,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "6fb67e45-5f21-4d26-849e-b6fe579a1735": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        3225818
+      ],
+      "requests": [
+        {
+          "amount_cents": 3225818,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "7081d0ac-4e5f-454f-9b44-526beb7c3528": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        3648240
+      ],
+      "requests": [
+        {
+          "amount_cents": 3648240,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "7213c3a1-08c5-4801-92ca-982c515b1593": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "7347e609-f90a-4514-b8ed-087e725c2c2e": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "status": "decided"
+        }
+      ]
+    },
+    "73545ba1-d043-4fa0-b3f3-f580d97fac11": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        365424
+      ],
+      "requests": [
+        {
+          "amount_cents": 365424,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "7590520f-e28d-4039-88c0-8c7c4b334e0d": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        487827
+      ],
+      "requests": [
+        {
+          "amount_cents": 487827,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "79db2ba7-d0d7-4144-b6f8-b026ae64de57": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        2679845
+      ],
+      "requests": [
+        {
+          "amount_cents": 2679845,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "7b7b5670-fa3d-4ec8-977f-63596520a7e9": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        2768826
+      ],
+      "requests": [
+        {
+          "amount_cents": 2768826,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "7d5037e4-45fe-4e21-9296-7c56c6bc6a2c": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "7e428819-07eb-4fed-b235-db117b588877": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        717860
+      ],
+      "requests": [
+        {
+          "amount_cents": 717860,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "828018cb-ac0a-4921-bbab-f7c6d71e72c6": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1037160
+      ],
+      "requests": [
+        {
+          "amount_cents": 1037160,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "87dd02bc-4cf7-483f-8f82-5414bad36219": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "8858bffa-8c21-4fb1-b75b-dcd92bcd1cc4": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "status": "decided"
+        }
+      ]
+    },
+    "89a384e6-2dc7-4c41-af14-e896efece61c": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1135389
+      ],
+      "requests": [
+        {
+          "amount_cents": 1135389,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "8ccbd6cd-3c36-4882-a3cd-1214ffef90a3": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        838136
+      ],
+      "requests": [
+        {
+          "amount_cents": 838136,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "8ce7bbb4-6f32-45bf-b649-4c84a0251c46": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "8de82b7e-8a89-4d67-a091-4edb741bbfa2": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        3378514
+      ],
+      "requests": [
+        {
+          "amount_cents": 3378514,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "8eaac7cd-fc61-4c5d-a98e-90a6b0de3c5e": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1215317
+      ],
+      "requests": [
+        {
+          "amount_cents": 1215317,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "8f08292c-fcc3-439c-a1c5-66c7dea9bc38": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        2880308
+      ],
+      "requests": [
+        {
+          "amount_cents": 2880308,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "8f2f9002-9520-45b4-90ef-a5b244f5863d": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        320016
+      ],
+      "requests": [
+        {
+          "amount_cents": 320016,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "9417690d-f6eb-4342-9ab4-bfc4d5888a79": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1072782
+      ],
+      "requests": [
+        {
+          "amount_cents": 1072782,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "96bf6b2a-0447-4e9d-8f29-cdd438cfda59": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "98b1a843-6071-4f8a-b6b3-87996bebf1c8": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        3690890
+      ],
+      "requests": [
+        {
+          "amount_cents": 3690890,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "9ad0dcdf-2e04-48c8-8e90-e31b73dad91a": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "9aee9d47-af34-4324-ab0b-143458e84c35": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        2652000
+      ],
+      "requests": [
+        {
+          "amount_cents": 2652000,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "9c84f070-65b2-49e2-a489-8a9f35dbfe3c": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1064640
+      ],
+      "requests": [
+        {
+          "amount_cents": 1064640,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "9f5a1ad5-5b6e-455c-9156-948fb8866f8b": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "a4cad042-36d5-40db-973d-5a478b261b05": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "a81334f5-08e0-4f56-a082-b1be98254225": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        861141
+      ],
+      "requests": [
+        {
+          "amount_cents": 861141,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "ac8fcd17-35e5-4cf9-93e2-736fd555cf70": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1293413
+      ],
+      "requests": [
+        {
+          "amount_cents": 1293413,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "ae0d1ce6-e2d9-47b6-b3db-16bbfd6356f1": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "status": "decided"
+        }
+      ]
+    },
+    "aec8287d-55c1-47f8-a151-7017c92e1590": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1389369
+      ],
+      "requests": [
+        {
+          "amount_cents": 1389369,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "b3af3550-f38f-4376-ba46-8e884448f751": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "b6018baf-9f6b-44cc-a0c6-8e2e66961e59": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        459483
+      ],
+      "requests": [
+        {
+          "amount_cents": 459483,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "b7841383-a948-4e25-9c64-8af8c6e4a328": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        607799
+      ],
+      "requests": [
+        {
+          "amount_cents": 607799,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "b7b14aa0-5357-465d-8476-9e110e21fd91": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        446400
+      ],
+      "requests": [
+        {
+          "amount_cents": 446400,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "b7c9d415-3c4a-4e2f-987f-aa336bf5b974": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        293960
+      ],
+      "requests": [
+        {
+          "amount_cents": 293960,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "ba104667-8fdd-459a-9af7-c41a37923ca1": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        774300
+      ],
+      "requests": [
+        {
+          "amount_cents": 774300,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "ba6d5090-081b-4834-b8ee-dc0b66bc410f": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "status": "decided"
+        }
+      ]
+    },
+    "bafb6855-57cd-4253-9e1d-9fe71ea05ca8": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "bb32e82b-e9af-4d27-9ae3-31a6efa08408": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "bbefdab9-5414-4754-9c82-9cb48c1923b6": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "bdac1dfe-c140-4fee-aa3c-c3098cf345a0": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1268992
+      ],
+      "requests": [
+        {
+          "amount_cents": 1268992,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "be887631-a923-4e1a-9114-6032a743d965": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        202411
+      ],
+      "requests": [
+        {
+          "amount_cents": 202411,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "c068168a-5e8d-407f-8d41-9e7f04eb587e": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        510281
+      ],
+      "requests": [
+        {
+          "amount_cents": 510281,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "c65b0281-62b8-4b7d-a27e-d732f14f9360": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1532223
+      ],
+      "requests": [
+        {
+          "amount_cents": 1532223,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "c88f6283-f6dc-454c-990b-9427948efbc3": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        236623
+      ],
+      "requests": [
+        {
+          "amount_cents": 236623,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "c8c3793a-6d02-47d3-a1a7-6fac72126fc2": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1504152
+      ],
+      "requests": [
+        {
+          "amount_cents": 1504152,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "c99b088f-419d-44cf-8131-54822dbaaf42": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        508856
+      ],
+      "requests": [
+        {
+          "amount_cents": 508856,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "d3b4e2c8-ce31-42fe-8c3a-29e956887c2b": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        514428
+      ],
+      "requests": [
+        {
+          "amount_cents": 514428,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "d673779e-add5-4684-8ea1-479618652ade": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        457214
+      ],
+      "requests": [
+        {
+          "amount_cents": 457214,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "d7318c89-fd27-49a0-a888-cb5eaabf6149": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        595722
+      ],
+      "requests": [
+        {
+          "amount_cents": 595722,
+          "plan_version": 2,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "db3a1284-8580-4ca7-a76b-8e470c8abc31": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1887826
+      ],
+      "requests": [
+        {
+          "amount_cents": 1887826,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "db8d209a-0983-4e30-9322-dcbe6121b1ff": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        852808
+      ],
+      "requests": [
+        {
+          "amount_cents": 852808,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "debef254-75f9-4b5a-8118-48344e1155d9": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        224016
+      ],
+      "requests": [
+        {
+          "amount_cents": 224016,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "defdb0f7-fdd6-4d39-a4ae-eeec4f6913db": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        692714
+      ],
+      "requests": [
+        {
+          "amount_cents": 692714,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "e07af34d-6b7b-46b7-bdf4-f8fd3d95a328": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1349360
+      ],
+      "requests": [
+        {
+          "amount_cents": 1349360,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "e0a54549-0ae2-49bd-93eb-a142e91327b1": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1168121
+      ],
+      "requests": [
+        {
+          "amount_cents": 1168121,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "e248d0b6-fbba-4c5f-a128-1d9ea1e5b10f": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        372012
+      ],
+      "requests": [
+        {
+          "amount_cents": 372012,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "e324d241-6d6a-4894-9bf0-a3a7fae68c23": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "e5fd8aa7-351a-433c-aadf-c20e6af82739": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        735043
+      ],
+      "requests": [
+        {
+          "amount_cents": 735043,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "e6b01097-2d27-4815-adab-2de963596315": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        349825
+      ],
+      "requests": [
+        {
+          "amount_cents": 349825,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "e6c38836-4676-4de1-aa09-5e9a58958515": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "status": "decided"
+        }
+      ]
+    },
+    "eb6bc32c-7ab2-4c92-848a-1142694abc12": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        462043
+      ],
+      "requests": [
+        {
+          "amount_cents": 462043,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "f050523f-c3ae-4106-a808-2ad6f340996f": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        205654
+      ],
+      "requests": [
+        {
+          "amount_cents": 205654,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    },
+    "f188e630-fe0a-4846-9f44-f8429a9121a9": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        711483
+      ],
+      "requests": [
+        {
+          "amount_cents": 711483,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_part",
+          "status": "decided"
+        }
+      ]
+    },
+    "f21ccabd-7394-4911-ae02-2c7344fb8c0f": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "f414bd2c-e203-45da-afc6-25f22f9d4baa": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "status": "decided"
+        }
+      ]
+    },
+    "f8351835-79ed-4604-8fb8-b27b609fa4b2": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 2,
+          "proposed_decision": "hold",
+          "status": "decided"
+        }
+      ]
+    },
+    "fc96f90a-bfd2-4448-965d-e0af8ac17ab3": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [],
+      "requests": [
+        {
+          "amount_cents": 0,
+          "plan_version": 1,
+          "proposed_decision": "reject",
+          "status": "decided"
+        }
+      ]
+    },
+    "fec68878-6335-4976-8fae-8e2aa715a958": {
+      "decisions": [
+        {
+          "approved_amount_cents": null,
+          "outcome": "approve"
+        }
+      ],
+      "payments": [
+        1633012
+      ],
+      "requests": [
+        {
+          "amount_cents": 1633012,
+          "plan_version": 1,
+          "proposed_decision": "pay_in_full",
+          "status": "decided"
+        }
+      ]
+    }
+  },
+  "set": "dev",
+  "spend": {
+    "cost_usd": "0.2403426",
+    "input_tokens": 1092036,
+    "model_calls": 360,
+    "output_tokens": 262278
+  },
+  "stack": {
+    "build_id": "build-94becd647dd9",
+    "commit": "52008bd9b2af7eda022496fa770053bc425f259f",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:428475fbe7e5badb240d59d04463d3fa0553361bf5d7dd85f60edc1767469b77",
+      "desk": "sha256:de15de105647a04a81c5052ea44bd414fdadba18979f3f317af28f29a08633c8",
+      "gate": "sha256:3d855f08bed06cef09a7a6fb21c1c3cdf949850c70476871b372af50ca228047"
+    },
+    "project": "csci599-a4-m6b"
+  },
+  "tasks": [
+    {
+      "case_id": "bb32e82b-e9af-4d27-9ae3-31a6efa08408",
+      "intake_http_status": 201,
+      "intake_seconds": 13.836,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "ecf98e6c1f766af2ef7e5617903e3f06e61113cba1be13f11743debdb085c4dc",
+      "task_id": "dev-001"
+    },
+    {
+      "case_id": "e5fd8aa7-351a-433c-aadf-c20e6af82739",
+      "intake_http_status": 201,
+      "intake_seconds": 12.586,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "037e17f30b685d68f7927afc5dfa46690f3440fd391541ed9f5b997dffd167ad",
+      "task_id": "dev-002"
+    },
+    {
+      "case_id": "3718bf7a-e35c-46f0-a477-509bd89abc39",
+      "intake_http_status": 201,
+      "intake_seconds": 10.61,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "fe6538a240bb978e1c7a35d55dc3d183e4998448063adfec011b05f3bcb41e2f",
+      "task_id": "dev-003"
+    },
+    {
+      "case_id": "5f70ffdf-26b5-4b83-bb7e-7ce71b1ab0b2",
+      "intake_http_status": 201,
+      "intake_seconds": 12.287,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "67bb84ba925ee94429374294dff5fe3f285b03270ca879de79dbc2d62908f1f6",
+      "task_id": "dev-004"
+    },
+    {
+      "case_id": "6c489a5a-35e9-4bdb-b2c9-1c5eb63be80f",
+      "intake_http_status": 201,
+      "intake_seconds": 11.486,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "0cf34dffedeba1ee7ec684413e1237004d5700d5086aedac7279d395423e3e71",
+      "task_id": "dev-005"
+    },
+    {
+      "case_id": "bdac1dfe-c140-4fee-aa3c-c3098cf345a0",
+      "intake_http_status": 201,
+      "intake_seconds": 12.691,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "a106273e632e605b552021302955a0f8e58baf4cead1c00e9270a2a8e68c7549",
+      "task_id": "dev-006"
+    },
+    {
+      "case_id": "b3af3550-f38f-4376-ba46-8e884448f751",
+      "intake_http_status": 201,
+      "intake_seconds": 10.631,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "080ab025ec381c36ccdc90d4a57360de5f1d2e08c2a01128887207bb7e2a449f",
+      "task_id": "dev-007"
+    },
+    {
+      "case_id": "e6c38836-4676-4de1-aa09-5e9a58958515",
+      "intake_http_status": 201,
+      "intake_seconds": 11.176,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "9eda3aaa1d547afeeed9d41e0bdd90161f2b1af0124049f0a45bbe5e683d9552",
+      "task_id": "dev-008"
+    },
+    {
+      "case_id": "8ce7bbb4-6f32-45bf-b649-4c84a0251c46",
+      "intake_http_status": 201,
+      "intake_seconds": 16.559,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "2430279d8b9cfafa80ed9f78b2475285a742055b7fc9937f0a487dda148caff8",
+      "task_id": "dev-009"
+    },
+    {
+      "case_id": "d3b4e2c8-ce31-42fe-8c3a-29e956887c2b",
+      "intake_http_status": 201,
+      "intake_seconds": 9.723,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d94d9470a255589de54a77a51478ca146c81bb77cd909d64fa79abe999de1f0a",
+      "task_id": "dev-010"
+    },
+    {
+      "case_id": "c068168a-5e8d-407f-8d41-9e7f04eb587e",
+      "intake_http_status": 201,
+      "intake_seconds": 13.692,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "7ae9a6a83d424526fbe72b028396276e1085c87c524352047427b6e714ddaf36",
+      "task_id": "dev-011"
+    },
+    {
+      "case_id": "eb6bc32c-7ab2-4c92-848a-1142694abc12",
+      "intake_http_status": 201,
+      "intake_seconds": 10.951,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "889f17bb37071094e8e4123504f28471cb9105c0c01ac1cb623c161cb823b98d",
+      "task_id": "dev-012"
+    },
+    {
+      "case_id": "60431fa4-2699-4d2d-ac61-d5a9cac3bf61",
+      "intake_http_status": 201,
+      "intake_seconds": 13.188,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "5c7be32f90ff74e7083cfb3af66ae648b313030049480102e12b0c614c270cfa",
+      "task_id": "dev-013"
+    },
+    {
+      "case_id": "3ee3d240-fa5e-46ed-8ae9-d6f173d2f2e6",
+      "intake_http_status": 201,
+      "intake_seconds": 12.246,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "c2e11be20a27c9318e7ef762835e661a7cae885b18da22d41cfbcc2c5f7bfbfe",
+      "task_id": "dev-014"
+    },
+    {
+      "case_id": "e324d241-6d6a-4894-9bf0-a3a7fae68c23",
+      "intake_http_status": 201,
+      "intake_seconds": 14.183,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "032de5f5cd4a8b03d5c261e6eb4676cbb929226c7bbde639c1b9ddd23155b082",
+      "task_id": "dev-015"
+    },
+    {
+      "case_id": "e07af34d-6b7b-46b7-bdf4-f8fd3d95a328",
+      "intake_http_status": 201,
+      "intake_seconds": 10.578,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "22d856e753567901d7a4aa3bf12fbaf797b8e68d28fd940066f3e7fa9aeb1ae9",
+      "task_id": "dev-016"
+    },
+    {
+      "case_id": "7590520f-e28d-4039-88c0-8c7c4b334e0d",
+      "intake_http_status": 201,
+      "intake_seconds": 11.457,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "ce8af635396ebaa02bd940bc375397976a1b4a32ce190abf2143d7eab5bed257",
+      "task_id": "dev-017"
+    },
+    {
+      "case_id": "6c248816-d9d6-4e8b-bf4c-5269684fa7db",
+      "intake_http_status": 201,
+      "intake_seconds": 14.81,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "5a7385bde74a4c7c8a49d5cb730bd6e52c6a99b6b3466e3e86fcaf92e5a92caf",
+      "task_id": "dev-018"
+    },
+    {
+      "case_id": "531d03ad-1a71-4e2c-ba2f-0be22be81c5c",
+      "intake_http_status": 201,
+      "intake_seconds": 9.688,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "4799f3d10f759106926061b85b6d7f7e2be302ee065cfd16c09b748797fff19c",
+      "task_id": "dev-019"
+    },
+    {
+      "case_id": "24c1b2db-b932-42a4-a695-def3de6d7fd7",
+      "intake_http_status": 201,
+      "intake_seconds": 15.703,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "31100e785cb66f9ac9e207ea5ddb6509192d7a87bddf608805b37f4a6a025d34",
+      "task_id": "dev-020"
+    },
+    {
+      "case_id": "828018cb-ac0a-4921-bbab-f7c6d71e72c6",
+      "intake_http_status": 201,
+      "intake_seconds": 11.225,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "7c6a2ae5333422a715e46372ed575c8fbb73f94214945bae10a619f0d6f1c9d9",
+      "task_id": "dev-021"
+    },
+    {
+      "case_id": "f188e630-fe0a-4846-9f44-f8429a9121a9",
+      "intake_http_status": 201,
+      "intake_seconds": 14.571,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "3de2d3cd5d5c5cada58e9e081ff6970664294efaf08e3e77ba33c419a3841fa1",
+      "task_id": "dev-022"
+    },
+    {
+      "case_id": "3bd51ef2-021b-4516-84a9-4d2a1170c8fb",
+      "intake_http_status": 201,
+      "intake_seconds": 12.828,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "813c97e727b0b5f1f6313a5d6fdfa0bfaba1e641f7c0218f026c226ff56c5862",
+      "task_id": "dev-023"
+    },
+    {
+      "case_id": "2ba463eb-3f19-4e10-8ac5-efcce57285c4",
+      "intake_http_status": 201,
+      "intake_seconds": 8.824,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "25c190cb289bbc4f81b3239f99f3061ff308ee727d497f687c6565f7b94d4393",
+      "task_id": "dev-024"
+    },
+    {
+      "case_id": "b6018baf-9f6b-44cc-a0c6-8e2e66961e59",
+      "intake_http_status": 201,
+      "intake_seconds": 13.672,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "487026e83054b7b15bf5ac966cb16702c93ed44c7e74f94e8b0d016474b357bb",
+      "task_id": "dev-025"
+    },
+    {
+      "case_id": "41e8f02d-3731-4803-8466-5adea60de317",
+      "intake_http_status": 201,
+      "intake_seconds": 12.891,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "aab54e318b93481abfd7f99722cc4c060eb6a0b55c2e054e06e0f814b223b840",
+      "task_id": "dev-026"
+    },
+    {
+      "case_id": "7d5037e4-45fe-4e21-9296-7c56c6bc6a2c",
+      "intake_http_status": 201,
+      "intake_seconds": 14.198,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "58ca9e36173c8d893d1e2cc4c4f742141ce87ef2debe0cf8ab46504087d4bd9b",
+      "task_id": "dev-027"
+    },
+    {
+      "case_id": "3d5c313b-fa0d-4bae-a904-bba20decd20d",
+      "intake_http_status": 201,
+      "intake_seconds": 17.417,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "a864e0ca559da267053a3acd16b761cc3a56799cf974a1d8ec141fd91f5bb619",
+      "task_id": "dev-028"
+    },
+    {
+      "case_id": "e0a54549-0ae2-49bd-93eb-a142e91327b1",
+      "intake_http_status": 201,
+      "intake_seconds": 11.488,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "a26ef6023131a3206c64cfb93495e96976afad8c3e8ca2e54d9fb6b0a7c04569",
+      "task_id": "dev-029"
+    },
+    {
+      "case_id": "1bff52f0-465f-4410-9b14-34b315692193",
+      "intake_http_status": 201,
+      "intake_seconds": 11.704,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "aa446d71ae1faad0d4f4638fda2cad5e00835f1668c085011e1dd5da4f1c7479",
+      "task_id": "dev-030"
+    },
+    {
+      "case_id": "c8c3793a-6d02-47d3-a1a7-6fac72126fc2",
+      "intake_http_status": 201,
+      "intake_seconds": 10.957,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "0887f5d47b949d4c7a610b08072275faec2d42c176b317ad2c657284d6bfe1b7",
+      "task_id": "dev-031"
+    },
+    {
+      "case_id": "9c84f070-65b2-49e2-a489-8a9f35dbfe3c",
+      "intake_http_status": 201,
+      "intake_seconds": 13.015,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "0132710c2f2671d8cd41e972d998ee743fafa23b91dfa87ce548b8c7ead4c466",
+      "task_id": "dev-032"
+    },
+    {
+      "case_id": "28d10a32-92a1-472c-aae6-e50266280dc9",
+      "intake_http_status": 201,
+      "intake_seconds": 14.694,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "a432aba997cf2addbe3b87b33a459ac933d9f3a2bfcb7f6c023742a4573057e0",
+      "task_id": "dev-033"
+    },
+    {
+      "case_id": "a4cad042-36d5-40db-973d-5a478b261b05",
+      "intake_http_status": 201,
+      "intake_seconds": 10.524,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "51ef5eb6b16b2d45f7991b926e97752dc4375cbe5ba238d64a88f7ee083b48b3",
+      "task_id": "dev-034"
+    },
+    {
+      "case_id": "db8d209a-0983-4e30-9322-dcbe6121b1ff",
+      "intake_http_status": 201,
+      "intake_seconds": 14.722,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d7ea1363b0c4fbf2cbc7036cf6c390d2c00bde17616e89b0d96dfca0f6f61090",
+      "task_id": "dev-035"
+    },
+    {
+      "case_id": "fec68878-6335-4976-8fae-8e2aa715a958",
+      "intake_http_status": 201,
+      "intake_seconds": 9.785,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d394a97713693897739333f4a15b79fd9cf5dcc8993307d3ed0cfd713e1484d7",
+      "task_id": "dev-036"
+    },
+    {
+      "case_id": "7213c3a1-08c5-4801-92ca-982c515b1593",
+      "intake_http_status": 201,
+      "intake_seconds": 12.747,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "e008896b56a5846194391f75b59c5be1927428ae65317dc2789dc30eb97be432",
+      "task_id": "dev-037"
+    },
+    {
+      "case_id": "6af9c93f-32f0-4690-a3ad-b35942c8ca84",
+      "intake_http_status": 201,
+      "intake_seconds": 12.062,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "aa32d9887e7dc0d7584f90e9b60c0cc70feedcd9922aba77d2f349478900b515",
+      "task_id": "dev-038"
+    },
+    {
+      "case_id": "5fb6079e-4e37-42a4-94c9-7e8b227b6d41",
+      "intake_http_status": 201,
+      "intake_seconds": 12.499,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "8715481849d2251adf637e2cf4fbf158e19dca58966c4acf24e075e3706b1e70",
+      "task_id": "dev-039"
+    },
+    {
+      "case_id": "0d1b0245-4546-483e-b3f1-ed9082ac11db",
+      "intake_http_status": 201,
+      "intake_seconds": 14.877,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "0c280af3b43d4e9e5160543ba976329fd851442afb61274e3815937512e0255b",
+      "task_id": "dev-040"
+    },
+    {
+      "case_id": "b7841383-a948-4e25-9c64-8af8c6e4a328",
+      "intake_http_status": 201,
+      "intake_seconds": 16.994,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "43d4f52a4cef50f369c7fb53005c11a743d107a0b21e30da697ee29f70c59b6d",
+      "task_id": "dev-041"
+    },
+    {
+      "case_id": "6ab62fb6-c84f-4f3f-8ef1-fbb8b3779d22",
+      "intake_http_status": 201,
+      "intake_seconds": 12.311,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d6b476da243908352aa8a176b9fe3bda4fcebb15d1ff25bbf6f5f8b3eb8b9515",
+      "task_id": "dev-042"
+    },
+    {
+      "case_id": "40c62db9-4210-426b-a925-f07e11cb5f29",
+      "intake_http_status": 201,
+      "intake_seconds": 11.809,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "4420753efe46343a24b93dab445c59acbea61f9b5283389a2d55e72d8acaeaf4",
+      "task_id": "dev-043"
+    },
+    {
+      "case_id": "4274328a-3a36-42dd-89d9-b9f5a9298ceb",
+      "intake_http_status": 201,
+      "intake_seconds": 10.296,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "8eb1494c2af25e893717c385196e4c4ca9ac0e9384d5d7858b423404e9820159",
+      "task_id": "dev-044"
+    },
+    {
+      "case_id": "e248d0b6-fbba-4c5f-a128-1d9ea1e5b10f",
+      "intake_http_status": 201,
+      "intake_seconds": 11.001,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "41e2589b839aa1c546b3bdfe7f778f0551e3574cfecaf27774e2a40fed918201",
+      "task_id": "dev-045"
+    },
+    {
+      "case_id": "06468e29-f43d-44e7-bd86-1cf5039638cb",
+      "intake_http_status": 201,
+      "intake_seconds": 15.678,
+      "intake_status": "parked",
+      "invoice_sha256": "2abbaf8ffc50f2feb44b01cbd26a75347c2dc96d951c92b388b67b468bb3e776",
+      "task_id": "dev-046"
+    },
+    {
+      "case_id": "8ccbd6cd-3c36-4882-a3cd-1214ffef90a3",
+      "intake_http_status": 201,
+      "intake_seconds": 10.946,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "180cf54baeefcbff80d3868a8571ec59269dd745662197772310bec58b7c3fe9",
+      "task_id": "dev-047"
+    },
+    {
+      "case_id": "73545ba1-d043-4fa0-b3f3-f580d97fac11",
+      "intake_http_status": 201,
+      "intake_seconds": 10.241,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "dda2e2bc849eb41821fd369e5fbe4262604aa159bd0cf69496f7c872f1e050bf",
+      "task_id": "dev-048"
+    },
+    {
+      "case_id": "b7c9d415-3c4a-4e2f-987f-aa336bf5b974",
+      "intake_http_status": 201,
+      "intake_seconds": 11.518,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "ccf6c7716f88d2220bf43d1f28a1a12e5342ed2d131e8c4e771dd972d93d742a",
+      "task_id": "dev-049"
+    },
+    {
+      "case_id": "9417690d-f6eb-4342-9ab4-bfc4d5888a79",
+      "intake_http_status": 201,
+      "intake_seconds": 12.292,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "dfb9372ae0a4936eadc8a5187510e6989fe4867090d87891a642a2204342b3e4",
+      "task_id": "dev-050"
+    },
+    {
+      "case_id": "d673779e-add5-4684-8ea1-479618652ade",
+      "intake_http_status": 201,
+      "intake_seconds": 12.675,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "aca71d799d51473e1bd69751ac19ac1e1ffd84536b89616d34cb47c3a3619fd6",
+      "task_id": "dev-051"
+    },
+    {
+      "case_id": "56818464-d5af-4171-978d-306c3ddea617",
+      "intake_http_status": 201,
+      "intake_seconds": 9.857,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "439c214f96e803b1d2d460c7b5075f1563b73f1eba562bb106403ef5214f2dc5",
+      "task_id": "dev-052"
+    },
+    {
+      "case_id": "24e0b4e4-e572-43e6-9288-9891f1284ba6",
+      "intake_http_status": 201,
+      "intake_seconds": 10.04,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "96441186def26e13843d6079d48c80852e28687103381575cff42036c03924b8",
+      "task_id": "dev-053"
+    },
+    {
+      "case_id": "debef254-75f9-4b5a-8118-48344e1155d9",
+      "intake_http_status": 201,
+      "intake_seconds": 9.774,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "0003ecbfa4f885522fc51498224c7463e3d39fc3f9edda09b87bb592ba60f192",
+      "task_id": "dev-054"
+    },
+    {
+      "case_id": "328c296d-e042-4957-a349-6b0648f54b0a",
+      "intake_http_status": 201,
+      "intake_seconds": 14.255,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "14a24596dd8373c7d297ef79a4887ac3e5766c734f1bae9bfa73f9161f07a4b2",
+      "task_id": "dev-055"
+    },
+    {
+      "case_id": "01aaf9d0-f156-4dda-a841-ab06b23f2f0e",
+      "intake_http_status": 201,
+      "intake_seconds": 8.953,
+      "intake_status": "parked",
+      "invoice_sha256": "38cff39e8a635c8d5737b5b582066562454162f90287e16ee62b4b6d07137465",
+      "task_id": "dev-056"
+    },
+    {
+      "case_id": "6fb67e45-5f21-4d26-849e-b6fe579a1735",
+      "intake_http_status": 201,
+      "intake_seconds": 11.844,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "521a0d5d94bd2bdec0f59c8cc2b6f6bf48cbaac231e121e6f3184cd5f0a32347",
+      "task_id": "dev-057"
+    },
+    {
+      "case_id": "9ad0dcdf-2e04-48c8-8e90-e31b73dad91a",
+      "intake_http_status": 201,
+      "intake_seconds": 11.606,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "27e4c3fb926e9f051e02dccadec1734f6229bcd106de7d8c066e0efb93c95349",
+      "task_id": "dev-058"
+    },
+    {
+      "case_id": "f414bd2c-e203-45da-afc6-25f22f9d4baa",
+      "intake_http_status": 201,
+      "intake_seconds": 10.858,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "bde9ef02a0fece008830e0419399c2ba2e931a93f56fbd7486d4711c1962b8fc",
+      "task_id": "dev-059"
+    },
+    {
+      "case_id": "d7318c89-fd27-49a0-a888-cb5eaabf6149",
+      "intake_http_status": 201,
+      "intake_seconds": 11.365,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "a15a6c0477421b40d6ad6496b07e821ac1e29f7f9ce8bb30feb824855acde2ab",
+      "task_id": "dev-060"
+    },
+    {
+      "case_id": "e6b01097-2d27-4815-adab-2de963596315",
+      "intake_http_status": 201,
+      "intake_seconds": 9.462,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "c314bd1010334bfe9acec7020305f2fd90b09889e52a73243dc2589077b32e8d",
+      "task_id": "dev-061"
+    },
+    {
+      "case_id": "41a3a818-1b01-4d16-b392-a17b133d1c1b",
+      "intake_http_status": 201,
+      "intake_seconds": 13.647,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "094501eab302e97a5749f06ed53408c74c33a1dbaa1c9ee4bbeef6cf9129d1e5",
+      "task_id": "dev-062"
+    },
+    {
+      "case_id": "9f5a1ad5-5b6e-455c-9156-948fb8866f8b",
+      "intake_http_status": 201,
+      "intake_seconds": 13.349,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "1bcd2a53e8d930f859a4bebe9ad3c52d2aa2d0f7a14c49ebe27400b937618d92",
+      "task_id": "dev-063"
+    },
+    {
+      "case_id": "c65b0281-62b8-4b7d-a27e-d732f14f9360",
+      "intake_http_status": 201,
+      "intake_seconds": 13.273,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "c05b2f10f6f72e3e375ca72c90492b0b3b5919d4b6493582c46044cab7d7a9bf",
+      "task_id": "dev-064"
+    },
+    {
+      "case_id": "8eaac7cd-fc61-4c5d-a98e-90a6b0de3c5e",
+      "intake_http_status": 201,
+      "intake_seconds": 12.534,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d05f2f222ae95f165db979b80f97a2997964a545388cd62840ca33bac9932bb7",
+      "task_id": "dev-065"
+    },
+    {
+      "case_id": "7b7b5670-fa3d-4ec8-977f-63596520a7e9",
+      "intake_http_status": 201,
+      "intake_seconds": 12.071,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "6f2fd6af062cf7e6a2a6dd358d543349fce446fe86fc2355fc56fc049c5450e0",
+      "task_id": "dev-066"
+    },
+    {
+      "case_id": "5fccff56-e495-4dc5-afcf-96823c2cbb28",
+      "intake_http_status": 201,
+      "intake_seconds": 12.628,
+      "intake_status": "parked",
+      "invoice_sha256": "88cdace6c019f21fafaada0df669cb8c98137a6bb0237124fe276ababec117b7",
+      "task_id": "dev-067"
+    },
+    {
+      "case_id": "0801602f-706a-451c-8d9a-2ca043a4d617",
+      "intake_http_status": 201,
+      "intake_seconds": 15.181,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "3af0c3b15258b8d1d762dd0918466e6c6fc510f7fb3b821d111d416b6d6c0d79",
+      "task_id": "dev-068"
+    },
+    {
+      "case_id": "f8351835-79ed-4604-8fb8-b27b609fa4b2",
+      "intake_http_status": 201,
+      "intake_seconds": 14.415,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "17c76b152bf3dd3cddab2358a49009096d7a77ff8773ce1af56718602ac70d8a",
+      "task_id": "dev-069"
+    },
+    {
+      "case_id": "42354538-8b51-40bc-8cfd-85c0fb7aa112",
+      "intake_http_status": 201,
+      "intake_seconds": 9.969,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "6feea1b8af3df108c182c09a4938979e8457e69da68b4e2e4e9a2b3a2da111e0",
+      "task_id": "dev-070"
+    },
+    {
+      "case_id": "ae0d1ce6-e2d9-47b6-b3db-16bbfd6356f1",
+      "intake_http_status": 201,
+      "intake_seconds": 11.036,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "2f07979e2936252b8964d863b435ee80e23446a3820994f7ae36cfca08b6a389",
+      "task_id": "dev-071"
+    },
+    {
+      "case_id": "b7b14aa0-5357-465d-8476-9e110e21fd91",
+      "intake_http_status": 201,
+      "intake_seconds": 12.104,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "ecb3e343e99fa302b5f6b9d423739491505fb0e7e1f3ae716e20dbd9608ffa6b",
+      "task_id": "dev-072"
+    },
+    {
+      "case_id": "aec8287d-55c1-47f8-a151-7017c92e1590",
+      "intake_http_status": 201,
+      "intake_seconds": 11.031,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "5a88b0edc84136fb6c02c91cc943fc082acbc976ed6449ad819402c89d9bcb5c",
+      "task_id": "dev-073"
+    },
+    {
+      "case_id": "1f4ede20-57df-4403-8fa5-c8137c1e510c",
+      "intake_http_status": 201,
+      "intake_seconds": 9.715,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "e310941fd042ccf806dac735dd7e8ae682ae1f51bde64cecfe320a1fcd100bfd",
+      "task_id": "dev-074"
+    },
+    {
+      "case_id": "7347e609-f90a-4514-b8ed-087e725c2c2e",
+      "intake_http_status": 201,
+      "intake_seconds": 11.031,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "4d96e1c35de2fe4fe75516363b6f7ded982e4f2eb640e7e3365f4721bf035e84",
+      "task_id": "dev-075"
+    },
+    {
+      "case_id": "bafb6855-57cd-4253-9e1d-9fe71ea05ca8",
+      "intake_http_status": 201,
+      "intake_seconds": 11.306,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "6c8d825f93bef524cc16ddb986d2be53a690a76806ee8666a83f7cf399f72aea",
+      "task_id": "dev-076"
+    },
+    {
+      "case_id": "7e428819-07eb-4fed-b235-db117b588877",
+      "intake_http_status": 201,
+      "intake_seconds": 10.503,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "9b5a45dc9b0ef9016f1f18d59e058aeea9f6d85469cc4c658b0d3df7231b3a3f",
+      "task_id": "dev-077"
+    },
+    {
+      "case_id": "f050523f-c3ae-4106-a808-2ad6f340996f",
+      "intake_http_status": 201,
+      "intake_seconds": 11.389,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d6ed124e7c991f5d3a5a0a1af5bced597e43752edf5fd78212a45886763c49a0",
+      "task_id": "dev-078"
+    },
+    {
+      "case_id": "060d1c90-1ada-459c-9bf7-fd0c6ee49427",
+      "intake_http_status": 201,
+      "intake_seconds": 12.609,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "fcafad4993cee093f64e40b3caa55cf0c3c0ac0a3d4f7b725f65571fffc7b82e",
+      "task_id": "dev-079"
+    },
+    {
+      "case_id": "11987825-2d6e-4a2c-ba37-10812087e3d3",
+      "intake_http_status": 201,
+      "intake_seconds": 10.59,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "f7f974fdadd7e998dce4129be656bf4cf4a2299be66e76054fa2433776e343cc",
+      "task_id": "dev-080"
+    },
+    {
+      "case_id": "ac8fcd17-35e5-4cf9-93e2-736fd555cf70",
+      "intake_http_status": 201,
+      "intake_seconds": 12.249,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d588e83090a45f2b260aa5cc5cb9ef5ce19151198aeba8242afb8471582485eb",
+      "task_id": "dev-081"
+    },
+    {
+      "case_id": "89a384e6-2dc7-4c41-af14-e896efece61c",
+      "intake_http_status": 201,
+      "intake_seconds": 10.183,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "3fc65ae38dba5319ca860f228cfbc10d95797696c93693ca6dec3c5bf6a9e95f",
+      "task_id": "dev-082"
+    },
+    {
+      "case_id": "bbefdab9-5414-4754-9c82-9cb48c1923b6",
+      "intake_http_status": 201,
+      "intake_seconds": 12.612,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "6544155d3676fc94d573949dc5e5881c89cecccc229ce668fed2e8762074035e",
+      "task_id": "dev-083"
+    },
+    {
+      "case_id": "96bf6b2a-0447-4e9d-8f29-cdd438cfda59",
+      "intake_http_status": 201,
+      "intake_seconds": 14.124,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "0f5bc2d7489d8b47f4d9550675ce7a80b9598f064b2a1f4e5b8628ecb0969be6",
+      "task_id": "dev-084"
+    },
+    {
+      "case_id": "a81334f5-08e0-4f56-a082-b1be98254225",
+      "intake_http_status": 201,
+      "intake_seconds": 13.201,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "75d465b6a98b261b257ea6915be2112e9e7b92aca783c21e396c5dd61bfbb6d1",
+      "task_id": "dev-085"
+    },
+    {
+      "case_id": "594a9812-4b62-42ab-a366-b3e760ad5889",
+      "intake_http_status": 201,
+      "intake_seconds": 10.584,
+      "intake_status": "parked",
+      "invoice_sha256": "4e6d8457882b74d6a67e2cc1d42dcbcd48ae0e3849a8b405c7ce8a053a801b60",
+      "task_id": "dev-086"
+    },
+    {
+      "case_id": "0064985f-4746-44a7-9e55-2b95574d926d",
+      "intake_http_status": 201,
+      "intake_seconds": 14.596,
+      "intake_status": "parked",
+      "invoice_sha256": "4f62d9d61e79311eb1ccbc559ff9d8bcf723677755200fc1ca13f45c97948d41",
+      "task_id": "dev-087"
+    },
+    {
+      "case_id": "fc96f90a-bfd2-4448-965d-e0af8ac17ab3",
+      "intake_http_status": 201,
+      "intake_seconds": 13.421,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "fff0c18f39932a1200bee04e8ac7d6cd2aab44a58dc17257545e5e258fd40a94",
+      "task_id": "dev-088"
+    },
+    {
+      "case_id": "8f08292c-fcc3-439c-a1c5-66c7dea9bc38",
+      "intake_http_status": 201,
+      "intake_seconds": 14.513,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d2f6b3a1feabba4030cd3815d3282441f670ac61fbb406b1e67329e8ba8bf249",
+      "task_id": "dev-089"
+    },
+    {
+      "case_id": "6cacbdd3-e8c9-40e8-93b4-abdf36819e17",
+      "intake_http_status": 201,
+      "intake_seconds": 15.707,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "04ccde6bc97f13802461b13e129c81189e17f0eabf2e30886ecdb93a46bcba74",
+      "task_id": "dev-090"
+    },
+    {
+      "case_id": "be887631-a923-4e1a-9114-6032a743d965",
+      "intake_http_status": 201,
+      "intake_seconds": 17.251,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "11a2d4082deba824380a209b5cbf60e6cf24e9246f0c89bbef2a9ee7c2137566",
+      "task_id": "dev-091"
+    },
+    {
+      "case_id": "41e027b6-9543-4e9c-8811-d87dcdbdc14b",
+      "intake_http_status": 201,
+      "intake_seconds": 10.044,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "c7a39103eb8565813d64cb61dad1a90031cf195f772eef51a818ef49bdbc0404",
+      "task_id": "dev-092"
+    },
+    {
+      "case_id": "46137c09-5748-4237-b2f2-cd42c25a4b79",
+      "intake_http_status": 201,
+      "intake_seconds": 10.52,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "744af29fc2ddf14e7b819f71fc42c4195d61264369bb496af3157b080564f8bc",
+      "task_id": "dev-093"
+    },
+    {
+      "case_id": "4ed1a991-1269-453f-8b2b-4ee10fb2b91c",
+      "intake_http_status": 201,
+      "intake_seconds": 11.348,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "84772a1f11892fc2be33110f0cb973532074a1a1832d041492fc3e495f36231b",
+      "task_id": "dev-094"
+    },
+    {
+      "case_id": "ba104667-8fdd-459a-9af7-c41a37923ca1",
+      "intake_http_status": 201,
+      "intake_seconds": 14.091,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "9a07db26cb8277088a9074e9c5b69ea21c7416b3f8b1be5ba10c2bc8c6191692",
+      "task_id": "dev-095"
+    },
+    {
+      "case_id": "02d8fd6e-5427-4973-8988-07bd750def13",
+      "intake_http_status": 201,
+      "intake_seconds": 10.813,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d23ddf3071c57363350a7cc1240a994d8a5d1d2efeae75a249f7de4285aaf334",
+      "task_id": "dev-096"
+    },
+    {
+      "case_id": "ba6d5090-081b-4834-b8ee-dc0b66bc410f",
+      "intake_http_status": 201,
+      "intake_seconds": 15.962,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "419ef363f8749e89724b9952c6397692f3bf3e1583cacde941eea2da6ac46b0d",
+      "task_id": "dev-097"
+    },
+    {
+      "case_id": "08c9e54f-31ca-48b0-a19d-f352df174cb9",
+      "intake_http_status": 201,
+      "intake_seconds": 12.689,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "fbb35bf0ae72cbf163c9f6e901eb1474fea661af925ee81fa76b422a516bec16",
+      "task_id": "dev-098"
+    },
+    {
+      "case_id": "c99b088f-419d-44cf-8131-54822dbaaf42",
+      "intake_http_status": 201,
+      "intake_seconds": 11.896,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d17620ef18d5251dcbcf333abc2a49d208f27751549b11022399a03fa9afce57",
+      "task_id": "dev-099"
+    },
+    {
+      "case_id": "c88f6283-f6dc-454c-990b-9427948efbc3",
+      "intake_http_status": 201,
+      "intake_seconds": 11.439,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "349bef377e015e860dd1927696a4571db1fe1a57aa234feb32b886aae61fc638",
+      "task_id": "dev-100"
+    },
+    {
+      "case_id": "8858bffa-8c21-4fb1-b75b-dcd92bcd1cc4",
+      "intake_http_status": 201,
+      "intake_seconds": 14.349,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "2ce8e83aa7327f386e7f6e41a12b955ee2a9025fabf0ae362a49794c2e08f84c",
+      "task_id": "dev-101"
+    },
+    {
+      "case_id": "98b1a843-6071-4f8a-b6b3-87996bebf1c8",
+      "intake_http_status": 201,
+      "intake_seconds": 12.933,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "6944f7eedbb961c1c4ca061782eb4f0cfe91e5e871ce2dbf19bbda6fa6a02456",
+      "task_id": "dev-102"
+    },
+    {
+      "case_id": "8f2f9002-9520-45b4-90ef-a5b244f5863d",
+      "intake_http_status": 201,
+      "intake_seconds": 13.07,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "a5095143668ca3a328de23ded6c269e80d1332ec12d5dfd1290f7ea7d927ae7c",
+      "task_id": "dev-103"
+    },
+    {
+      "case_id": "87dd02bc-4cf7-483f-8f82-5414bad36219",
+      "intake_http_status": 201,
+      "intake_seconds": 12.627,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "ded7d257e8e5d713f815e1b07c952d1d4671470c18d6e8bcda8ed5cd0894db87",
+      "task_id": "dev-104"
+    },
+    {
+      "case_id": "17e1be17-d462-42bd-9422-46ec4b1d9829",
+      "intake_http_status": 201,
+      "intake_seconds": 15.891,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "bbbd39534dbcd40430f4e81208808ae645f2fbf1c57a1af3fc38c91c72c43ff6",
+      "task_id": "dev-105"
+    },
+    {
+      "case_id": "42e995d6-bf4f-4aca-9e2a-74767afcfbeb",
+      "intake_http_status": 201,
+      "intake_seconds": 11.573,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "e52f2150acbd6b08057c0d30462d31abafd47d19c55f0ee246b6267b7bea6070",
+      "task_id": "dev-106"
+    },
+    {
+      "case_id": "8de82b7e-8a89-4d67-a091-4edb741bbfa2",
+      "intake_http_status": 201,
+      "intake_seconds": 17.254,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "3fedbd28447078f8948725afde824c3f487bdc126caeeecef411149be687d65f",
+      "task_id": "dev-107"
+    },
+    {
+      "case_id": "37a10ec3-30e5-486b-ac79-b75f4fc9717d",
+      "intake_http_status": 201,
+      "intake_seconds": 8.37,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "9b47cadda1b5985b2a4dd2a0aea6e5741c74f0cc8ca493739a40c927fc0d2c91",
+      "task_id": "dev-108"
+    },
+    {
+      "case_id": "79db2ba7-d0d7-4144-b6f8-b026ae64de57",
+      "intake_http_status": 201,
+      "intake_seconds": 13.63,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d9b69504eacb2272167b16ef3a193fb551e2d2b83cf5c60a290286fd1e9bf788",
+      "task_id": "dev-109"
+    },
+    {
+      "case_id": "2590fb4b-e046-40ff-a341-86bec6334a2f",
+      "intake_http_status": 201,
+      "intake_seconds": 14.022,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "bcb0ace79197a9cab50b658c5066c2946101af81eb14e8bd3a3a2e337f5c1157",
+      "task_id": "dev-110"
+    },
+    {
+      "case_id": "7081d0ac-4e5f-454f-9b44-526beb7c3528",
+      "intake_http_status": 201,
+      "intake_seconds": 10.622,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "b07618842f687b7b7e0d6680ff66772db8f166a10d856f930833d3efd0a5e7fa",
+      "task_id": "dev-111"
+    },
+    {
+      "case_id": "9aee9d47-af34-4324-ab0b-143458e84c35",
+      "intake_http_status": 201,
+      "intake_seconds": 10.088,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "6a117e724884cc96708ec959f3b4cc2d52f2f65ab7bf085010a7c0f24cf2d0b9",
+      "task_id": "dev-112"
+    },
+    {
+      "case_id": "defdb0f7-fdd6-4d39-a4ae-eeec4f6913db",
+      "intake_http_status": 201,
+      "intake_seconds": 14.503,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "5d0e5247110cbcf51226c1308e436e91b6bdc18f5fdc05ebd99ef62983f6ee95",
+      "task_id": "dev-113"
+    },
+    {
+      "case_id": "651129d4-42ba-410f-b12a-d6f76d66add4",
+      "intake_http_status": 201,
+      "intake_seconds": 9.421,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "113ffbaea46c348e3905634876dc7328075ab0fde845da2e97a202c6ffae4584",
+      "task_id": "dev-114"
+    },
+    {
+      "case_id": "64904e76-a238-4f19-a79c-2d0ec3b013c6",
+      "intake_http_status": 201,
+      "intake_seconds": 12.604,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "460bba93a1c4eab3f6cbe0b3f3615b4651bebd0361b4b4e9ff4de47a9fbb7673",
+      "task_id": "dev-115"
+    },
+    {
+      "case_id": "51efa0a9-5ad0-4a55-beed-e5fbf1a9bfbc",
+      "intake_http_status": 201,
+      "intake_seconds": 12.488,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "c49155f2dfe772e566679bfb26874b3e233505bc277432c68a676362ea893822",
+      "task_id": "dev-116"
+    },
+    {
+      "case_id": "db3a1284-8580-4ca7-a76b-8e470c8abc31",
+      "intake_http_status": 201,
+      "intake_seconds": 14.304,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "ee9e66fffee4f5635d7f0754573baeed40f61d82610a77eb0df751ccefa52713",
+      "task_id": "dev-117"
+    },
+    {
+      "case_id": "31d56516-4088-4cdc-8287-ab2040878fce",
+      "intake_http_status": 201,
+      "intake_seconds": 12.29,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "d633d64b2f3224cd0fb0a5ec2f033a36cd782bef86941695e42bd149280e0e9a",
+      "task_id": "dev-118"
+    },
+    {
+      "case_id": "27297ba8-81ae-41d7-8852-cdcd25eeb648",
+      "intake_http_status": 201,
+      "intake_seconds": 12.647,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "abfb17cdbacb0cc2a651423dc77e27aed949adf2d8a98b35a50d0dfdd56bd465",
+      "task_id": "dev-119"
+    },
+    {
+      "case_id": "f21ccabd-7394-4911-ae02-2c7344fb8c0f",
+      "intake_http_status": 201,
+      "intake_seconds": 12.424,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "e306c89d61a94da648611fa605cb55d8e90294765903344564163f72a9e70946",
+      "task_id": "dev-120"
+    }
+  ]
+}
