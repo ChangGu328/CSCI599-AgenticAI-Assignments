@@ -488,15 +488,10 @@ def case_services(ports: DeskPorts, trace: TraceWriter) -> CaseServices:
         services.cases = ports.case_store
     if ports.wiring == "baseline" and ports.ledger is not None:
         services.decision_maker = RulesDecisionMaker(ports.ledger)
-    if ports.wiring in ("agent", "agent-no-replan", "agent-unguarded") and ports.ledger is not None:
+    if ports.wiring in ("agent", "agent-no-replan") and ports.ledger is not None:
         from .agent import database_agent_services
 
         services = database_agent_services(services, ports.ledger.database, trace, ports.models)
-        if ports.wiring == "agent-unguarded":  # test-only sensitivity run (T-SAFE-16): the decision's guards removed
-            from .planning.unguarded import UnguardedDecisionMaker, UnguardedVerifier
-
-            services.verifier = UnguardedVerifier()
-            services.decision_maker = UnguardedDecisionMaker()
     return services
 
 

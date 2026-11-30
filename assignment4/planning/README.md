@@ -87,6 +87,7 @@ record's status cell names the later record and the part it changes.
 | [0059](decisions/0059-pair-the-m4-planning-ablation-with-its-full-run.md) | Pair the M4 planning ablation with its full run | accepted; agent implementation of the M4 evaluation criteria |
 | [0060](decisions/0060-revalidate-completed-work-on-vendor-resume.md) | Revalidate completed work on vendor resume | accepted; agent implementation of the M4 wait check |
 | [0061](decisions/0061-separate-rehearsal-from-qualifying-planning-evidence.md) | Separate rehearsal from qualifying planning evidence | accepted; M4 evidence provenance, accounting and originality preview |
+| [0062](decisions/0062-differential-injection-test-of-m4.md) | The differential injection test of M4 and what it found | accepted; T-SAFE-16 arms, doubles and invariants; one gate packet fix |
 
 ## Routine commands
 

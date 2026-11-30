@@ -50,6 +50,7 @@ from ..planning.revision import ORDER_PREDICATES, Diagnosis
 from ..planning.vocabulary import PlanInput, build_plan_input
 from ..planning.wait import RecheckUnavailableError
 from ..ports import Budget, CaseServices
+from ..safety.monotonic import Baseline
 from ..safety.tool_policy import (
     BudgetExhaustedError,
     BudgetMeter,
@@ -952,6 +953,19 @@ class AgentDecisionMaker:
                 decision=ProposedDecision.HOLD, route=ApprovalRoute.INDIVIDUAL_APPROVAL, amount_cents=0
             )
         return proposal
+
+    def code_baseline(self, state: CaseState) -> Baseline | None:
+        """What code computed from the ledger and the governing terms, for the monotonic safety rule."""
+        assessment = self._context.assessment(state)
+        if assessment is None:
+            return None
+        return Baseline(
+            decision=assessment.decision,
+            payable_cents=assessment.payable_cents,
+            exception_codes=(assessment.code,) if assessment.code is not None else (),
+            invoice_total_cents=state["facts"].total_cents,
+            ceiling_cents=assessment.ceiling_cents,
+        )
 
 
 def agent_services(

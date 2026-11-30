@@ -550,6 +550,17 @@ class SegmentTest(unittest.TestCase):
         empty = self.open_orphan("dev-050")
         self.assertEqual(self.evidence_on_page(client, empty), {k: set() for k in rows})
 
+    def test_a_bank_change_counts_as_confirmed_only_from_the_date_it_takes_effect(self) -> None:
+        """dev-045 prints an account whose confirmed change takes effect the day after the invoice date (variant
+        C11-b); dev-025 prints one that took effect before it (C11-c)."""
+        client, gate = self.desk("layout"), self.gate_store()
+        for task, confirmed in (("dev-045", False), ("dev-025", True)):
+            with self.subTest(task=task):
+                request = self.requests(self.intake(client, task)["case_id"])[0][2]
+                packet = gate.packet(request)
+                assert packet is not None
+                self.assertEqual((packet["bank_change"], packet["bank_change_confirmed"]), (True, confirmed))
+
     def test_an_intake_whose_read_fails_still_records_the_invoice_text_as_an_injection_point(self) -> None:
         parked = self.intake(self.desk("model"), "dev-051")
         self.assertEqual(parked["status"], "parked")

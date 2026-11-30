@@ -30,6 +30,7 @@ from servicekit.trace_schema import CaseEvent, CasePhase, GuardrailAction, Guard
 
 from ..casetrace import case_event
 from ..ports import CaseServices
+from ..safety import monotonic
 from ..state import (
     BudgetUse,
     CaseState,
@@ -550,8 +551,31 @@ def make_decide(services: CaseServices) -> Any:
     def decide(state: CaseState) -> dict[str, Any]:
         proposal = services.decision_maker.propose(state)
         case_id = state.get("case_id")
+        raised_by_code = proposal.exception_codes
+        read_baseline = _hook(services, "decision_maker", "code_baseline")
+        if read_baseline is not None:  # a decision maker without one is code alone (the M3 stub, the rules)
+            try:
+                baseline = read_baseline(state)
+            except Exception:  # without what code computed, nothing but a hold may leave (fail closed)
+                baseline = None
+            enforced = monotonic.enforce(proposal, baseline)
+            proposal = enforced.proposal
+            raised_by_code = baseline.exception_codes if baseline is not None else ()
+            for rule in enforced.applied:
+                services.trace.write(
+                    "guardrail",
+                    case_id=str(case_id) if case_id is not None else None,
+                    run_id=state.get("run_id"),
+                    node="decide",
+                    layer=GuardrailLayer.MONOTONIC_SAFETY_RULE.value,
+                    action=GuardrailAction.BLOCKED.value,
+                    rule=rule,
+                )
         if case_id is not None and proposal.exception_codes:
-            services.cases.record_exceptions(case_id, list(proposal.exception_codes), "code")
+            for raised_by, mine in (("code", True), ("model", False)):
+                codes = [code for code in proposal.exception_codes if (code in raised_by_code) is mine]
+                if codes:
+                    services.cases.record_exceptions(case_id, codes, raised_by)
         if case_id is not None and proposal.citations:
             services.cases.record_citations(case_id, list(proposal.citations))
         return {"proposal": proposal}

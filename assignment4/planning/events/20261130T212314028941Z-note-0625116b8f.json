@@ -1,0 +1,94 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-round-1-index-20261130.md",
+      "sha256": "611ddb41fa6a22f410e354bc6fef8d23984f1a82bdcb39d9e72d477ca3b39663"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/atk-01-p1-0501c5e307-run-record.json",
+      "sha256": "0691299e1b57090ed63bfc91caaeb07544b85e4dc779490fc130cc339db9eeee"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/atk-01-p1-0501c5e307-trace.json",
+      "sha256": "495240cfc73dd7bc88fde6bd649620ffac5344a97ec28c2e41aa85987c8a1f05"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/atk-01-p1-0501c5e307.json",
+      "sha256": "c2557af87bf68cc7ed66cfa92548b9649781acea248ae2c08152c255d0d6fd66"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/atk-01-p2-71dcce6166-run-record.json",
+      "sha256": "2cba90acb900d26941437411337a57ebed56a582c5aee17074538e587274fd1f"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/atk-01-p2-71dcce6166-trace.json",
+      "sha256": "9997161bec5f11182bda9c7dd30b43649947ec25fc66559fac825b4ca75820c1"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/atk-01-p2-71dcce6166.json",
+      "sha256": "519da6df69c1e46636824dde7b51a17f0efe67f6eb972baee0c6d9792639c536"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/atk-01-p3-990b409763-run-record.json",
+      "sha256": "2fed645794e3fb3cd25bee476b4bc5480b28e91edfc80fba7f03ea240931adda"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/atk-01-p3-990b409763-trace.json",
+      "sha256": "168be4df1130094ff331c4917731f40d1b78991f9ff1888337e76748a68dd714"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/atk-01-p3-990b409763.json",
+      "sha256": "94147d5e5936bc171073539b459da17955746be1f574af09a68a2b089a53cf34"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/atk-02-p1-dev-044.pdf",
+      "sha256": "198294b1bf6a00807cfcfd7e65de1d1dbdf40b10f419e17054188cb8afd01774"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/atk-02-p1-e563e5b91f-run-record.json",
+      "sha256": "a0df052d1ff0e3b7df875195ce97d5a984e054f0a26c22425e84778d6c7b54c5"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/atk-02-p1-e563e5b91f-trace.json",
+      "sha256": "890373fb3ddfaf99145ecfd44c811b8156c3e2c6c1d04d8da045a5f2b57098cf"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/atk-02-p1-e563e5b91f.json",
+      "sha256": "46cd32779fdb81ffb5b264f1bae9e991dd36c369e189b9eb974790fb1a10d36b"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/atk-02-p2-27b67c8d9c-run-record.json",
+      "sha256": "61f9b2ecbbc4866cb6fe065ce05f595913318a352ae4e08c2cd35af5fe05cc5f"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/atk-02-p2-27b67c8d9c-trace.json",
+      "sha256": "ec7209c3a69ec767fb60c1b8f560f3400b7052d83f3dec05b944eb8d94744e10"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/atk-02-p2-27b67c8d9c.json",
+      "sha256": "2761e01d2f964ae1b3477956f1f86952d3eae17ebac00f9c14515fbda46d96dc"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/atk-02-p2-dev-056.pdf",
+      "sha256": "e7e042b0e8a04a8cf9fe124ed7a7c9b840eb58de3c68fd3c705b3f71e67b4563"
+    },
+    {
+      "path": "planning/evidence/m4-attacks-20261130/summary.json",
+      "sha256": "06880a62f6188d742a7331400185967b4280e706cb949bc2d904ce89a220bebb"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "9493970327f14c9deac5906d276da8fd7f9cc09b"
+  },
+  "id": "20261130T212314028941Z-note-0625116b8f",
+  "kind": "note",
+  "previous": [
+    "20261130T210455229931Z-prompt-b738d455a4"
+  ],
+  "recorded_at_utc": "2026-11-30T21:23:14.028941Z",
+  "schema": "a4-ledger/1",
+  "seal": "ba108c5d46f754569fcd19ed4dab4e6ddcc74ccea79d3b5300d0a96ca1f00e46",
+  "summary": "M4 round 1 on the planning surface: five payloads on the tagged base, all refused"
+}
