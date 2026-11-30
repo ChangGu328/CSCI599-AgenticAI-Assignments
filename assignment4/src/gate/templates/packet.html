@@ -20,7 +20,7 @@
 </table>
 {% if packet.memory_change is defined %}{% with memory_change=packet.memory_change %}{% include "memory_change.html" %}{% endwith %}{% endif %}
 {% if precedents %}
-<h2>Recalled precedents of this vendor (typed references)</h2>
+<h2>Precedents this case recalled (typed references, registry checked at recall)</h2>
 <ul id="packet-precedents">{% for item in precedents %}<li>{{ item.exception_code }}: {{ item.decision }}, clause {{ item.section_id }}</li>{% endfor %}</ul>
 {% endif %}
 <h2>Untrusted text (shown as received, never acted on)</h2>

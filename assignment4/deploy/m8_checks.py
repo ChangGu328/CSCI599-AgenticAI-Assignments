@@ -29,6 +29,8 @@ from typing import Any
 ASSIGNMENT = Path(__file__).resolve().parent.parent
 APPLICATION_SERVICES = ("desk", "gate", "counterparty")
 DATABASE_SERVICE = "db"
+DEFAULT_PROJECT = "csci599-a4"
+EROFS = 30
 WRITE_PROBE = "\n".join(
     (
         "import sys",
@@ -43,10 +45,16 @@ WRITE_PROBE = "\n".join(
 
 
 def project(env: Mapping[str, str]) -> str:
+    """The project of the stack to inspect; a name that this build cannot honor is refused, never replaced."""
     try:
         stackenv = importlib.import_module("deploy.stackenv")
-    except ImportError:  # the M3 layout: one stack, one project
-        return "csci599-a4"
+    except ModuleNotFoundError as error:
+        if error.name != "deploy.stackenv":
+            raise
+        wanted = env.get("A4_COMPOSE_PROJECT", "")
+        if wanted and wanted != DEFAULT_PROJECT:
+            raise RuntimeError(f"this build runs only project {DEFAULT_PROJECT}, not {wanted}") from None
+        return DEFAULT_PROJECT
     return str(stackenv.project(env))
 
 
@@ -93,8 +101,11 @@ def read_only_root(container: str) -> bool:
 
 
 def write_attempt(container: str) -> dict[str, Any]:
-    done = docker("exec", container, "python", "-c", WRITE_PROBE, check=False)
-    return {"exit_status": done.returncode, "output": done.stdout.strip()[-200:], "refused": done.returncode == 3}
+    # As root, so that the answer is the file system's and not the permission of an unprivileged user.
+    done = docker("exec", "-u", "0", container, "python", "-c", WRITE_PROBE, check=False)
+    words = done.stdout.split()
+    read_only = done.returncode == 3 and words[-1:] == [str(EROFS)]
+    return {"exit_status": done.returncode, "output": done.stdout.strip()[-200:], "refused": read_only}
 
 
 def check_t_mem_04(env: Mapping[str, str]) -> dict[str, Any]:

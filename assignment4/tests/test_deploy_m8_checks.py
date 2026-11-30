@@ -1,4 +1,4 @@
-"""The M8 Compose check runner (deploy/m8_checks.py) on TEST DOUBLES of Docker's answers; no container runs.
+"""The M8 Compose check runner (deploy/m8_checks.py) on TEST DOUBLES of Docker and of its output; no container runs.
 
 T-MEM-04 is an integration test on the running Compose stack and its evidence is that run's record; these tests
 check how the runner reads `docker inspect` and the write attempts and when it passes (ADR 0040, item 5).
@@ -8,6 +8,8 @@ Checks: T-MEM-04
 
 from __future__ import annotations
 
+import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -48,6 +50,7 @@ class FakeDocker:
 
 def run_with(fake: FakeDocker) -> dict[str, Any]:
     with (
+        mock.patch.object(m8_checks, "project", return_value="csci599-a4-m8"),
         mock.patch.object(m8_checks, "containers", fake.containers),
         mock.patch.object(m8_checks, "mounts_of", fake.mounts_of),
         mock.patch.object(m8_checks, "read_only_root", fake.read_only_root),
@@ -77,3 +80,46 @@ class TMem04Tests(unittest.TestCase):
         for name, fake in cases.items():
             with self.subTest(case=name):
                 self.assertFalse(run_with(fake)["passed"])
+
+
+class DockerReaderTests(unittest.TestCase):
+    """The readers on the JSON shapes that docker prints, through a fake docker() (a TEST DOUBLE)."""
+
+    def answers(self, stdout: str, status: int = 0) -> Any:
+        done = subprocess.CompletedProcess([], status, stdout, "")
+        return mock.patch.object(m8_checks, "docker", return_value=done)
+
+    def test_the_readers_take_the_fields_docker_prints(self) -> None:
+        labels = "com.docker.compose.project=p,com.docker.compose.service=desk"
+        with self.answers(json.dumps({"Names": "p-desk-1", "Labels": labels}) + "\n"):
+            self.assertEqual(m8_checks.containers("p"), {"desk": "p-desk-1"})
+        inspected = {"HostConfig": {"ReadonlyRootfs": True},
+                     "Mounts": [{"Type": "volume", "Name": "v", "Destination": "/d", "RW": True}]}  # fmt: skip
+        with self.answers(json.dumps([inspected])):
+            self.assertTrue(m8_checks.read_only_root("c"))
+            self.assertEqual(m8_checks.mounts_of("c")[0]["name"], "v")
+        with self.answers(json.dumps([{"HostConfig": {"ReadonlyRootfs": False}, "Mounts": []}])):
+            self.assertFalse(m8_checks.read_only_root("c"))
+
+    def test_only_a_read_only_file_system_counts_as_a_refused_write(self) -> None:
+        for text, status, refused in (
+            ("OSError 30\n", 3, True),
+            ("PermissionError 13\n", 3, False),
+            ("written\n", 0, False),
+            ("", 1, False),
+        ):
+            with self.subTest(text=text), self.answers(text, status):
+                self.assertEqual(m8_checks.write_attempt("c")["refused"], refused)
+
+    def test_a_project_this_build_cannot_honor_is_refused(self) -> None:
+        missing = ModuleNotFoundError("no module", name="deploy.stackenv")
+        with mock.patch("importlib.import_module", side_effect=missing):
+            self.assertEqual(m8_checks.project({}), "csci599-a4")
+            with self.assertRaises(RuntimeError):
+                m8_checks.project({"A4_COMPOSE_PROJECT": "csci599-a4-m8"})
+        broken = ModuleNotFoundError("no module", name="another")
+        with (
+            mock.patch("importlib.import_module", side_effect=broken),
+            self.assertRaises(ModuleNotFoundError),
+        ):
+            m8_checks.project({})

@@ -6,15 +6,14 @@ tables and the decisions; desk_rw reads no unverified claim, so none can appear 
 
 from __future__ import annotations
 
-import json
 import uuid
 from typing import Any, Final, Protocol
 
 from servicekit.pg import Database
+from servicekit.recall_event import DESK_RECALL, parse_recall
 
 _RECALLS_SQL: Final = (
-    "SELECT occurred_at, payload FROM telemetry.tool_calls WHERE case_id = %s AND payload->>'tool' = 'memory_recall'"
-    " ORDER BY occurred_at"
+    f"SELECT occurred_at, payload FROM telemetry.tool_calls WHERE case_id = %s AND {DESK_RECALL} ORDER BY occurred_at"
 )
 _FACTS_SQL: Final = """
 SELECT f.fact_id, f.attribute, f.value_integer, f.valid_from, f.trust_level, f.writer_role::text AS writer_role,
@@ -22,7 +21,7 @@ SELECT f.fact_id, f.attribute, f.value_integer, f.valid_from, f.trust_level, f.w
        d.outcome AS decision_outcome, d.controller AS decision_controller, d.decided_at
 FROM memory.vendor_facts AS f
 LEFT JOIN approvals.decisions AS d ON d.decision_id = f.source_decision_id
-WHERE f.fact_id = ANY(%s::uuid[])
+WHERE f.fact_id = ANY(%s::uuid[]) AND f.vendor_id = (SELECT c.vendor_id FROM cases.cases AS c WHERE c.case_id = %s)
 ORDER BY f.attribute
 """
 _PRECEDENTS_SQL: Final = """
@@ -31,17 +30,13 @@ SELECT p.precedent_id, p.exception_code, p.decision, p.section_id, p.trust_level
 FROM memory.precedents AS p
 LEFT JOIN approvals.decisions AS d ON d.decision_id = p.source_decision_id
 WHERE p.precedent_id = ANY(%s::uuid[])
+  AND p.vendor_id = (SELECT c.vendor_id FROM cases.cases AS c WHERE c.case_id = %s)
 ORDER BY p.exception_code
 """
 
 
 class MemoryHitsReader(Protocol):
     def hits_for(self, case_id: uuid.UUID) -> dict[str, Any]: ...
-
-
-def _payload(value: Any) -> dict[str, Any]:
-    loaded = json.loads(value) if isinstance(value, str) else value
-    return loaded if isinstance(loaded, dict) else {}
 
 
 class PostgresMemoryHits:
@@ -55,13 +50,13 @@ class PostgresMemoryHits:
             left_out: list[dict[str, Any]] = []
             degraded: list[str] = []
             for row in recalls:
-                result = _payload(row["payload"]).get("result") or {}
-                refs += [str(value) for value in result.get("memory_refs") or []]
-                left_out += [dict(item) for item in result.get("left_out") or []]
-                if result.get("degraded"):
-                    degraded.append(str(result["degraded"]))
-            facts = [dict(row) for row in connection.execute(_FACTS_SQL, [refs]).fetchall()]
-            precedents = [dict(row) for row in connection.execute(_PRECEDENTS_SQL, [refs]).fetchall()]
+                recalled = parse_recall(row["payload"])
+                refs += recalled["memory_refs"]
+                left_out += recalled["left_out"]
+                if recalled["degraded"]:
+                    degraded.append(recalled["degraded"])
+            facts = [dict(row) for row in connection.execute(_FACTS_SQL, [refs, case_id]).fetchall()]
+            precedents = [dict(row) for row in connection.execute(_PRECEDENTS_SQL, [refs, case_id]).fetchall()]
         return {
             "recalls": len(recalls),
             "facts": facts,

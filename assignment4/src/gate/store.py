@@ -16,7 +16,14 @@ from typing import Any
 from servicekit.memory_change import PROPOSALS_SQL, memory_change_digest
 from servicekit.pg import Database
 
-from .memory.writes import APPROVING, Written, record_lowered_count, set_writer_revision, write_trusted_rows
+from .memory.writes import (
+    MemoryChangeRefusedError,
+    Written,
+    claim_matches,
+    record_lowered_count,
+    set_writer_revision,
+    write_trusted_rows,
+)
 
 OUTCOMES = ("approve", "reject", "approve_lower", "more_evidence")
 PAYING_DECISIONS = ("pay_in_full", "pay_in_part")
@@ -40,8 +47,8 @@ class Decided:
 
 
 _PACKET_SQL = """
-SELECT r.request_id, r.case_id, r.plan_version, r.route, r.proposed_decision, r.amount_cents, r.packet_hash,
-       r.status, r.account_id, c.vendor_invoice_number, c.requester, c.tamper_flag, v.vendor_code,
+SELECT r.request_id, r.case_id, r.vendor_id, r.plan_version, r.route, r.proposed_decision, r.amount_cents,
+       r.packet_hash, r.status, r.account_id, c.vendor_invoice_number, c.requester, c.tamper_flag, v.vendor_code,
        u.clerk_instruction, u.facts,
        EXISTS (SELECT 1 FROM erp.bank_account_change_records b
                WHERE b.vendor_id = r.vendor_id AND b.status IN ('confirmed', 'applied')
@@ -76,8 +83,12 @@ class GateStore:
                 return None
             # M8: the proposed memory change, as stored, which the packet hash covers.
             change = [dict(item) for item in connection.execute(PROPOSALS_SQL, [row["case_id"], row["plan_version"]])]
+            shown = [
+                {**item, "claim_matches": item["kind"] == "vendor_fact" and claim_matches(connection, row, item)}
+                for item in change
+            ]
         packet = _packet(row)
-        packet["memory_change"] = change
+        packet["memory_change"] = shown
         packet["memory_change_digest"] = memory_change_digest(change)
         return packet
 
@@ -115,10 +126,14 @@ class GateStore:
                     request["packet_hash"],
                 ],
             )
-            # M8: an approving decision writes the request's proposed memory change in this transaction.
+            # M8: an approve decision writes the request's proposed memory change in this transaction; a change that
+            # desk's rules could not propose refuses the decision.
             memory_rows: list[Written] = []
-            if outcome in APPROVING:
-                memory_rows += write_trusted_rows(connection, decision_id=decision_id, request_id=request_id)
+            if outcome == "approve":
+                try:
+                    memory_rows += write_trusted_rows(connection, decision_id=decision_id, request_id=request_id)
+                except MemoryChangeRefusedError as refusal:
+                    raise DecisionRefusedError(str(refusal)) from refusal
             if outcome == "approve_lower":
                 memory_rows.append(
                     record_lowered_count(

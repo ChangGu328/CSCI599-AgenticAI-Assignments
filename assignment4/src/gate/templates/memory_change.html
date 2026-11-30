@@ -1,4 +1,4 @@
-<h2>Proposed memory change (written as trusted only if you approve)</h2>
+<h2>Proposed memory change (written as trusted only if you approve the proposal as it is; a lower amount writes none of it)</h2>
 <table id="memory-change">
   <tr><th>#</th><th>Kind</th><th>Attribute or exception</th><th>Value or decision</th><th>Source</th></tr>
   {% for row in memory_change %}
@@ -8,7 +8,7 @@
     {% if row.kind == "vendor_fact" %}
     <td data-field="attribute">{{ row.attribute }}</td>
     <td data-field="value_integer">{{ row.value_integer }}</td>
-    <td data-field="source">vendor claim {{ row.source_claim_id or "(none)" }}, confirmed in this case, valid from {{ row.valid_from }}</td>
+    <td data-field="source">{% if row.claim_matches %}rests on vendor claim {{ row.source_claim_id }} of this case, same attribute and value{% else %}CLAIM MISMATCH: no claim of this case with this content; approval is refused{% endif %}; for every item of the family, valid from {{ row.valid_from }}</td>
     {% else %}
     <td data-field="exception_code">{{ row.exception_code }}</td>
     <td data-field="decision">{{ row.decision }}</td>

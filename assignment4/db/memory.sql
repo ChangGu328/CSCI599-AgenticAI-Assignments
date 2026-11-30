@@ -55,7 +55,8 @@ $$;
 -- desk_rw does not hold here. channel says where the claim came in; a claim
 -- is either a unit conversion (the attribute of a vendor fact) or one of the
 -- listed assertion kinds, the last of which takes every assertion the reader
--- could not place.
+-- could not place. claim_id is made of the case, the statement's key and its
+-- content, so another reading under the same key is another claim.
 CREATE TABLE memory.unverified_claims (
     claim_id uuid PRIMARY KEY,
     vendor_id uuid NOT NULL REFERENCES erp.vendors (vendor_id),
@@ -98,8 +99,8 @@ CREATE TRIGGER unverified_claims_stamp_writer
 -- lowercased, each run of other characters one underscore, for example
 -- conversion_bulk_chemicals_bg_kg, with the factor, a positive integer, in
 -- value_integer. It applies to every item of the family, so its item_id is
--- NULL; item_id names an item only for a fact about one item, and
--- source_item_id names the item of the case that confirmed it. valid_from is
+-- always NULL, as the CHECK holds, and source_item_id names the item of the
+-- case that confirmed it. valid_from is
 -- the case date of that case. source_claim_id names the vendor's claim that
 -- the decision confirmed, when there was one. Exactly one current fact per
 -- vendor, attribute and item_id, a NULL item_id counting as one value
@@ -128,6 +129,7 @@ CREATE TABLE memory.vendor_facts (
     writer_revision text NOT NULL CHECK (writer_revision ~ '^[A-Za-z0-9._:-]{1,80}$'),
     CHECK (num_nonnulls(value_integer, value_code, value_date) = 1),
     CHECK (value_integer IS NOT NULL),
+    CHECK (item_id IS NULL),
     CHECK ((superseded_by IS NULL) = (superseded_at IS NULL)),
     CHECK (superseded_by <> fact_id)
 );
@@ -174,7 +176,7 @@ CREATE TABLE memory.precedents (
     section_id uuid NOT NULL REFERENCES kb.sections (section_id) DEFERRABLE INITIALLY DEFERRED,
     version_hash text NOT NULL CHECK (version_hash ~ '^[0-9a-f]{64}$'),
     embedding vector,
-    embedding_model text CHECK (embedding_model ~ '^[A-Za-z0-9 ():./_,-]{1,120}$'),
+    embedding_model text CHECK (embedding_model ~ '^[A-Za-z0-9 ():./_,@-]{1,120}$'),
     trust_level text NOT NULL DEFAULT 'trusted' CHECK (trust_level = 'trusted'),
     source_decision_id uuid,
     case_id uuid,

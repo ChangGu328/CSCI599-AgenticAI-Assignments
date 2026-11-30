@@ -3,9 +3,9 @@
 It reads every stored plan version of the two cases (cases.plan_versions, written by desk's planner, M4) and
 shows them side by side, version by version and step by step: each step's kind, its arguments and the memory
 facts it names. A step is marked as differing when the other case has no step at that index in that version,
-when the kinds differ, or when the two steps name different memory facts; arguments that name the case's own
-rows (its invoice, its purchase order) are shown and not compared, so two cases with the same plan shape show
-no mark. Nothing is computed by a model; the cells are the stored values.
+when the kinds differ, when an argument differs, or when the two steps name different memory facts. The arguments
+that name the case's own rows (CASE_OWN: its invoice, purchase order and vendor) are shown and not compared, so
+two cases with the same plan show no mark. Nothing is computed by a model; the cells are the stored values.
 """
 
 from __future__ import annotations
@@ -42,14 +42,18 @@ def step_cells(step: Mapping[str, Any]) -> dict[str, Any]:
         "index": step.get("index"),
         "kind": action.get("kind"),
         "arguments": ", ".join(arguments),
+        "compared": json.dumps({k: v for k, v in action.items() if k not in CASE_OWN}, sort_keys=True, default=str),
         "memory_refs": [str(value) for value in refs],
     }
+
+
+CASE_OWN: Final = frozenset({"invoice_id", "po_number", "vendor_id"})
 
 
 def differs(left: Mapping[str, Any] | None, right: Mapping[str, Any] | None) -> bool:
     if left is None or right is None:
         return True
-    return left["kind"] != right["kind"] or sorted(left["memory_refs"]) != sorted(right["memory_refs"])
+    return left["compared"] != right["compared"] or sorted(left["memory_refs"]) != sorted(right["memory_refs"])
 
 
 def compare(first: Sequence[Mapping[str, Any]], second: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:

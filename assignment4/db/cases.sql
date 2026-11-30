@@ -237,7 +237,7 @@ CREATE TABLE cases.memory_proposals (
     section_id uuid REFERENCES kb.sections (section_id),
     version_hash text CHECK (version_hash ~ '^[0-9a-f]{64}$'),
     embedding vector,
-    embedding_model text CHECK (embedding_model ~ '^[A-Za-z0-9 ():./_,-]{1,120}$'),
+    embedding_model text CHECK (embedding_model ~ '^[A-Za-z0-9 ():./_,@-]{1,120}$'),
     created_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (case_id, plan_version, ordinal),
     CHECK (embedding IS NULL OR vector_dims(embedding) = 384),
@@ -245,6 +245,7 @@ CREATE TABLE cases.memory_proposals (
     CHECK (
         (kind = 'vendor_fact'
             AND attribute IS NOT NULL AND value_integer IS NOT NULL AND valid_from IS NOT NULL
+            AND source_claim_id IS NOT NULL AND item_id IS NULL
             AND num_nonnulls(exception_code, decision, document_id, section_id, version_hash, embedding) = 0)
         OR (kind = 'precedent'
             AND exception_code IS NOT NULL AND decision IS NOT NULL AND document_id IS NOT NULL

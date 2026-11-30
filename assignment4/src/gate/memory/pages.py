@@ -17,6 +17,7 @@ from starlette.routing import Route
 
 from servicekit.identity import form_token_matches
 from servicekit.pg import Database
+from servicekit.recall_event import DESK_RECALL, parse_recall
 from servicekit.web import ServiceRuntime, read_form, render, require_user, signed_in_user
 
 from .plans import plan_comparison
@@ -27,9 +28,13 @@ _SETTINGS_SQL: Final = (
     "SELECT setting_code, value_code, value_boolean FROM memory.preferences"
     " WHERE controller = %s AND superseded_at IS NULL"
 )
-_VENDOR_PRECEDENTS_SQL: Final = (
-    "SELECT p.precedent_id, p.exception_code, p.decision, p.section_id FROM memory.precedents AS p"
-    " JOIN erp.vendors AS v ON v.vendor_id = p.vendor_id WHERE v.vendor_code = %s ORDER BY p.created_at DESC LIMIT 10"
+_CASE_RECALL_SQL: Final = (
+    f"SELECT payload FROM telemetry.tool_calls WHERE case_id = %s AND {DESK_RECALL} ORDER BY occurred_at DESC LIMIT 1"
+)
+_RECALLED_PRECEDENTS_SQL: Final = (
+    "SELECT precedent_id, exception_code, decision, section_id FROM memory.precedents"
+    " WHERE precedent_id = ANY(%s::uuid[]) AND vendor_id = (SELECT vendor_id FROM cases.cases WHERE case_id = %s)"
+    " ORDER BY exception_code, precedent_id"
 )
 
 
@@ -80,11 +85,15 @@ class MemoryPages:
         return list(requests)
 
     def packet_precedents(self, controller: str, packet: dict[str, Any]) -> list[dict[str, Any]]:
+        """The precedents this case's latest recall returned, after its registry re-check; never any other."""
         try:
             if not self.settings(controller)["show_precedents_in_packet"]:
                 return []
             with self._database.connect(autocommit=True) as connection:
-                return [dict(row) for row in connection.execute(_VENDOR_PRECEDENTS_SQL, [packet.get("vendor_code")])]
+                event = connection.execute(_CASE_RECALL_SQL, [packet.get("case_id")]).fetchone()
+                refs = parse_recall(event["payload"])["memory_refs"] if event is not None else []
+                rows = connection.execute(_RECALLED_PRECEDENTS_SQL, [refs, packet.get("case_id")])
+                return [dict(row) for row in rows]
         except Exception:
             return []
 

@@ -10,15 +10,16 @@ cannot be written.
 
 from __future__ import annotations
 
+import copy
+import datetime
 import uuid
 from collections.abc import Mapping, Sequence
-from typing import Any
 
-from servicekit.memory_change import memory_change_digest
 from servicekit.pg import Database
 from servicekit.trace import TraceWriter
 
 from ..state import CaseState
+from ..store import Lease
 from .proposals import ConversionSource, MemoryProposer
 from .recall import NODE, TOOL, Embedder, MemoryReader, RecalledFact, RecallResult, recall_for
 from .vocabulary import parse_conversion
@@ -61,6 +62,7 @@ class PostgresMemory:
         self._database = database
         self._trace = trace
         self._embedder = embedder
+        self._lease: Lease | None = None
         self.proposer = MemoryProposer(conversions, embedder)
 
     def recall(self, state: CaseState) -> list[uuid.UUID]:
@@ -77,42 +79,26 @@ class PostgresMemory:
         write_recall_event(self._trace, state, result)
         return result.ids
 
+    def bound(self, lease: Lease) -> PostgresMemory:
+        """The same service writing on the segment's lease, so only the run that holds the case proposes."""
+        bound = copy.copy(self)
+        bound._lease = lease
+        return bound
+
     def propose(self, state: CaseState) -> str:
-        with self._database.transaction() as connection:
+        writing = self._lease.transaction() if self._lease is not None else self._database.transaction()
+        with writing as connection:
             return self.proposer.write(connection, state)
 
-    def remembered_conversions(self, ids: list[uuid.UUID]) -> dict[tuple[str, str, str], tuple[int, uuid.UUID]]:
-        """The current trusted unit conversions among the given recalled ids, keyed by family and unit pair."""
+    def remembered_conversions(
+        self, ids: list[uuid.UUID], on: datetime.date | None = None
+    ) -> dict[tuple[str, str, str], tuple[int, uuid.UUID]]:
+        """The current trusted unit conversions of the recalled facts' keys that hold on the case date."""
         with self._database.connect(autocommit=True) as connection:
-            return conversions_by_key(MemoryReader(connection).facts_by_id(ids))
+            facts = MemoryReader(connection).facts_by_id(ids)
+        return conversions_by_key([fact for fact in facts if on is None or fact.valid_from <= on])
 
 
-class MemoryOnConnection:
-    """The same service on one open connection; for tests and tools that already hold a transaction."""
-
-    def __init__(
-        self,
-        connection: Any,
-        trace: TraceWriter,
-        *,
-        embedder: Embedder | None = None,
-        conversions: ConversionSource | None = None,
-    ) -> None:
-        self._connection = connection
-        self._trace = trace
-        self._embedder = embedder
-        self.proposer = MemoryProposer(conversions, embedder)
-
-    def recall(self, state: CaseState) -> list[uuid.UUID]:
-        result = recall_for(MemoryReader(self._connection), state, self._embedder)
-        write_recall_event(self._trace, state, result)
-        return result.ids
-
-    def propose(self, state: CaseState) -> str:
-        return self.proposer.write(self._connection, state)
-
-
-EMPTY_CHANGE_DIGEST = memory_change_digest([])
 ABLATION_VARIABLE = "A4_MEMORY_ABLATION"
 
 

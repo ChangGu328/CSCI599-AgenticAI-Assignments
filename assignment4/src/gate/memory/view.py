@@ -10,9 +10,10 @@ Values are shown as stored; nothing here is free text from a model.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping, Sequence
 from typing import Any, Final
+
+from servicekit.recall_event import DESK_RECALL, parse_recall
 
 _FACTS_SQL: Final = """
 SELECT f.fact_id, v.vendor_code, f.vendor_id, f.attribute, f.item_id, f.source_item_id, f.value_integer, f.valid_from,
@@ -50,58 +51,60 @@ SELECT preference_id, controller, setting_code, value_integer, value_boolean, va
 FROM memory.preferences
 ORDER BY controller, setting_code, created_at
 """
-_RECALLS_SQL: Final = """
+_RECALLS_OF_ROWS_SQL: Final = f"""
 SELECT call_id, occurred_at, case_id, build_id, payload
 FROM telemetry.tool_calls
-WHERE payload->>'tool' = 'memory_recall'
+WHERE {DESK_RECALL} AND jsonb_typeof(payload->'result'->'memory_refs') = 'array'
+  AND payload->'result'->'memory_refs' ?| %(refs)s::text[]
+ORDER BY occurred_at
+"""
+_LATEST_RECALLS_SQL: Final = f"""
+SELECT call_id, occurred_at, case_id, build_id, payload
+FROM telemetry.tool_calls
+WHERE {DESK_RECALL} AND (%(vendor_id)s::text IS NULL OR payload->'arguments'->>'vendor_id' = %(vendor_id)s)
 ORDER BY occurred_at DESC
 LIMIT %(limit)s
 """
 RECALL_LIMIT: Final = 200
 
 
-def _payload(value: Any) -> Mapping[str, Any]:
-    loaded = json.loads(value) if isinstance(value, str) else value
-    return loaded if isinstance(loaded, Mapping) else {}
-
-
 def recall_events(rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
     """Each recall event with the ids it returned (facts and precedents) and the precedents it left out."""
-    events = []
-    for row in rows:
-        payload = _payload(row["payload"])
-        result = payload.get("result") if isinstance(payload.get("result"), Mapping) else {}
-        assert isinstance(result, Mapping)
-        events.append(
-            {
-                "call_id": str(row["call_id"]),
-                "occurred_at": row["occurred_at"],
-                "case_id": None if row["case_id"] is None else str(row["case_id"]),
-                "build_id": row["build_id"],
-                "memory_refs": [str(value) for value in result.get("memory_refs") or []],
-                "left_out": [dict(item) for item in result.get("left_out") or [] if isinstance(item, Mapping)],
-                "ranking": result.get("ranking"),
-                "degraded": result.get("degraded"),
-            }
-        )
-    return events
+    return [
+        {
+            "call_id": str(row["call_id"]),
+            "occurred_at": row["occurred_at"],
+            "case_id": None if row["case_id"] is None else str(row["case_id"]),
+            "build_id": row["build_id"],
+            **parse_recall(row["payload"]),
+        }
+        for row in rows
+    ]
 
 
 def memory_view(connection: Any, vendor_code: str | None = None) -> dict[str, Any]:
     """Every row the memory view shows, with the recall events attached to the facts and precedents they read."""
-    params = {"vendor": vendor_code or None, "limit": RECALL_LIMIT}
+    params = {"vendor": vendor_code or None}
     facts = [dict(row) for row in connection.execute(_FACTS_SQL, params).fetchall()]
     claims = [dict(row) for row in connection.execute(_CLAIMS_SQL, params).fetchall()]
     precedents = [dict(row) for row in connection.execute(_PRECEDENTS_SQL, params).fetchall()]
     preferences = [dict(row) for row in connection.execute(_PREFERENCES_SQL).fetchall()]
-    events = recall_events(connection.execute(_RECALLS_SQL, params).fetchall())
+    # Every recall event of every row shown, without a limit; the event list below them shows the newest only.
+    refs = [str(row.get("fact_id") or row.get("precedent_id")) for row in (*facts, *precedents)]
     by_ref: dict[str, list[dict[str, Any]]] = {}
-    for event in events:
+    for event in recall_events(connection.execute(_RECALLS_OF_ROWS_SQL, {"refs": refs}).fetchall()):
         for ref in event["memory_refs"]:
             by_ref.setdefault(ref, []).append(event)
     for row in (*facts, *precedents):
         key = str(row.get("fact_id") or row.get("precedent_id"))
         row["recalls"] = by_ref.get(key, [])
+    vendor = connection.execute(
+        "SELECT vendor_id::text AS vendor_id FROM erp.vendors WHERE vendor_code = %s", [vendor_code]
+    ).fetchone()
+    vendor_id = None if vendor_code is None else (vendor["vendor_id"] if vendor is not None else "none")
+    events = recall_events(
+        connection.execute(_LATEST_RECALLS_SQL, {"vendor_id": vendor_id, "limit": RECALL_LIMIT}).fetchall()
+    )
     return {
         "vendor_code": vendor_code,
         "facts": facts,

@@ -86,6 +86,7 @@ record's status cell names the later record and the part it changes.
 | [0058](decisions/0058-the-a9-kill-criterion-on-cloud-run.md) | The A-9 kill criterion on Cloud Run | accepted; the owner's decision |
 | [0101](decisions/0101-design-of-the-m8-memory-write-path-and-recall.md) | Design of the M8 memory write path and recall | accepted; agent decisions under the owner's instruction to advance M4 to M8; item 9 is a question to the owner |
 | [0102](decisions/0102-planstep-gains-memory-refs.md) | PlanStep gains the optional field memory_refs | accepted; the owner's decision (option A); item 4 an agent decision |
+| [0103](decisions/0103-memory-write-rules-after-the-independent-review.md) | Memory write and recall rules after the independent review | accepted; agent decisions under the owner's instruction to advance M4 to M8 |
 
 ## Routine commands
 

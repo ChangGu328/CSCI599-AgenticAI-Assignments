@@ -31,6 +31,7 @@ model-token and tool-call budgets count the case's telemetry rows, so they hold 
 
 from __future__ import annotations
 
+import datetime
 import uuid
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
@@ -222,7 +223,9 @@ class AgentContext:
         self.planner = ThinPlanner(models, trace)
         self._work: dict[uuid.UUID, CaseWork] = {}
         # M8: reads the trusted conversions among recalled fact ids (desk.memory.service); None without memory.
-        self.remembered: Callable[[list[uuid.UUID]], dict[tuple[str, str, str], tuple[int, uuid.UUID]]] | None = None
+        self.remembered: (
+            Callable[[list[uuid.UUID], datetime.date], dict[tuple[str, str, str], tuple[int, uuid.UUID]]] | None
+        ) = None
 
     # Case work, stops and budgets.
     def work(self, state: CaseState) -> CaseWork:
@@ -339,7 +342,8 @@ class AgentContext:
         if work.remembered is None:
             refs = list(state.get("memory_refs") or [])
             try:
-                work.remembered = self.remembered(refs) if self.remembered is not None and refs else {}
+                on = state.get("case_date") or state["facts"].invoice_date
+                work.remembered = self.remembered(refs, on) if self.remembered is not None and refs else {}
             except Exception as error:
                 # The facts recall named cannot be read now: the case parks with the reason instead of computing a
                 # payable without them (owner priority 4: degrade and report).

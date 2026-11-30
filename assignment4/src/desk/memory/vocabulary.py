@@ -67,6 +67,7 @@ def parse_conversion(attribute: str) -> ConversionKey:
     return ConversionKey(family="_".join(parts[:-2]), from_uom=parts[-2], to_uom=parts[-1])
 
 
-def conversion_prefix(family: str, from_uom: str) -> str:
-    """The attribute prefix of every conversion of a family from one unit, whatever the target unit."""
-    return f"conversion_{token(family)}_{token(from_uom)}_"
+def conversion_patterns(family: str, unit: str) -> tuple[str, str]:
+    """Exact patterns of the family's conversions from the unit and to the unit, whatever the other unit is."""
+    base = f"^conversion_{token(family)}"
+    return f"{base}_{token(unit)}_[a-z0-9]+$", f"{base}_[a-z0-9]+_{token(unit)}$"

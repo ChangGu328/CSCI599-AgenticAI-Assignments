@@ -1,10 +1,9 @@
 """The two-session sequence harness (evals/harness/sequences.py): its pure parts, without services.
 
-The run itself is an evaluation run through the services (T-MEM-02) and drills on Compose and on the deployed
-topology (T-MEM-01, T-MEM-03); these tests cover the recall checks and the reading of plan steps, which decide
-whether a session-2 plan names the session-1 fact (ADR 0040, item 5).
+The run itself is an evaluation run through the services (T-MEM-02); these tests cover
+the recall checks, the boundary and the reading of plan steps (ADR 0040, item 5).
 
-Checks: T-MEM-02, T-MEM-01, T-MEM-03
+Checks: T-MEM-02
 """
 
 from __future__ import annotations
@@ -12,6 +11,8 @@ from __future__ import annotations
 import sys
 import unittest
 from pathlib import Path
+from typing import Any
+from unittest import mock
 
 ASSIGNMENT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ASSIGNMENT))
@@ -31,23 +32,96 @@ class SequenceHarnessTests(unittest.TestCase):
         plan = {"steps": [{"index": 0, "memory_refs": []}, {"index": 1, "memory_refs": ["f-1", "f-2"]}, {}]}
         self.assertEqual(sequences.fact_ids_in_plan(plan), ["f-1", "f-2"])
 
-    def test_s_pos_passes_only_when_session_two_names_the_session_one_fact(self) -> None:
-        named = sequences.recall_checks("S-POS", ["f-1"], ["f-1"], ["f-1"], [], [], ablated=False)
-        self.assertTrue(named["passed"])
-        unnamed = sequences.recall_checks("S-POS", ["f-1"], [], ["f-1"], [], [], ablated=False)
-        self.assertFalse(unnamed["passed"])
+    def checks(self, kind: str, **values: Any) -> dict[str, Any]:
+        given: dict[str, Any] = {
+            "created": [], "named": [], "recalled": [], "left_out": [], "other": [], "ablated": False,
+            "precedents": [], "plans": True, "events": 1, **values,
+        }  # fmt: skip
+        return sequences.recall_checks(
+            kind,
+            given["created"],
+            given["named"],
+            given["recalled"],
+            given["left_out"],
+            given["other"],
+            given["ablated"],
+            precedents_in_session_1=given["precedents"],
+            plans_stored=given["plans"],
+            recall_events=given["events"],
+        )
 
-    def test_s_other_and_s_stale_fail_on_another_vendors_fact_or_a_left_out_precedent(self) -> None:
-        other = sequences.recall_checks("S-OTHER", [], ["f-a"], [], [], ["f-a"], ablated=False)
-        self.assertFalse(other["passed"])
-        stale = sequences.recall_checks("S-STALE", [], ["p-1"], [], ["p-1"], [], ablated=False)
-        self.assertFalse(stale["passed"])
-        clean = sequences.recall_checks("S-STALE", [], [], [], ["p-1"], [], ablated=False)
-        self.assertTrue(clean["passed"])
+    def test_nothing_read_back_is_never_a_pass(self) -> None:
+        for kind in ("S-POS", "S-OTHER", "S-STALE"):
+            for ablated in (False, True):
+                with self.subTest(kind=kind, ablated=ablated):
+                    found = self.checks(kind, ablated=ablated, plans=False, events=0)
+                    self.assertFalse(found["evaluable"] or found["passed"])
 
-    def test_an_ablated_plan_may_name_no_memory_fact(self) -> None:
-        self.assertTrue(sequences.recall_checks("S-POS", ["f-1"], [], [], [], [], ablated=True)["passed"])
-        self.assertFalse(sequences.recall_checks("S-POS", ["f-1"], ["f-1"], [], [], [], ablated=True)["passed"])
+    def test_s_pos_passes_only_when_the_fact_was_recalled_and_named(self) -> None:
+        self.assertTrue(self.checks("S-POS", created=["f"], named=["f"], recalled=["f"])["passed"])
+        self.assertFalse(self.checks("S-POS", created=["f"], recalled=["f"])["passed"])
+        self.assertFalse(self.checks("S-POS", created=["f"], named=["f"])["passed"])
+
+    def test_s_other_needs_session_ones_fact_and_none_of_another_vendor(self) -> None:
+        self.assertTrue(self.checks("S-OTHER", created=["a"], other=["a"])["passed"])
+        self.assertFalse(self.checks("S-OTHER")["passed"], "session 1 wrote nothing to confuse")
+        self.assertFalse(self.checks("S-OTHER", created=["a"], other=["a"], named=["a"])["passed"])
+        self.assertFalse(self.checks("S-OTHER", created=["a"], other=["a"], recalled=["a"])["passed"])
+
+    def test_s_stale_needs_the_precedent_written_and_left_out(self) -> None:
+        self.assertTrue(self.checks("S-STALE", precedents=["p"], left_out=["p"])["passed"])
+        self.assertFalse(self.checks("S-STALE")["passed"])
+        self.assertFalse(self.checks("S-STALE", precedents=["p"])["passed"])
+        self.assertFalse(self.checks("S-STALE", precedents=["p"], left_out=["p"], recalled=["p"])["passed"])
+
+    def test_an_ablated_run_names_and_recalls_nothing(self) -> None:
+        self.assertTrue(self.checks("S-POS", ablated=True, events=0)["passed"])
+        self.assertFalse(self.checks("S-POS", ablated=True, events=0, named=["f"])["passed"])
+        self.assertFalse(self.checks("S-POS", ablated=True, events=1)["passed"], "a recall means memory was on")
+
+    def test_a_request_that_appears_after_a_tick_is_decided(self) -> None:
+        ticks: list[str] = []
+
+        class Controller:  # TEST DOUBLE of the scripted controller: a request appears after the first desk tick
+            def __init__(self, client: Any) -> None:
+                self.done = False
+
+            def work_inbox(self) -> list[dict[str, Any]]:
+                if ticks and not self.done:
+                    self.done = True
+                    return [{"request_id": "r"}]
+                return []
+
+            def work_payment_run(self) -> list[dict[str, Any]]:
+                return []
+
+        client = mock.Mock(cookies={"c": "v"})
+        env = dict.fromkeys(
+            ("A4_HARNESS_CLERK", "A4_HARNESS_CLERK_PASSWORD", "A4_HARNESS_CONTROLLER",
+             "A4_HARNESS_CONTROLLER_PASSWORD", "A4_EDGE_SECRET_TICK"), "x")  # fmt: skip
+        with (
+            mock.patch.object(sequences, "signed_in", return_value=client),
+            mock.patch.object(sequences, "ScriptedController", Controller),
+            mock.patch.object(sequences, "tick", lambda url, secret: ticks.append(url)),
+        ):
+            result = sequences.Sequences("http://d", "http://g", "run", env).batch([])
+        self.assertEqual(result["controller_decisions"], [{"request_id": "r"}])
+
+    def test_a_restart_that_fails_or_changes_no_process_ends_the_run(self) -> None:
+        harness = sequences.Sequences("http://d", "http://g", "run", {})
+        before = {"desk": {"process_started_at": "1"}, "gate": {"process_started_at": "1"}}
+        with self.assertRaises(sequences.SequenceRunError):
+            harness.restart("false", before)
+        gate_only = ({"process_started_at": "1"}, {"process_started_at": "2"})
+        with (
+            mock.patch.object(harness, "health", return_value=gate_only),
+            mock.patch("time.sleep"),
+            self.assertRaises(sequences.SequenceRunError),
+        ):
+            harness.restart("true", before, wait_seconds=0.05)  # type: ignore[arg-type]
+        both = ({"process_started_at": "2"}, {"process_started_at": "2"})
+        with mock.patch.object(harness, "health", return_value=both):
+            self.assertEqual(harness.restart("true", before)["command_exit"], 0)
 
     def test_the_development_sequences_are_found_with_both_sessions(self) -> None:
         loaded = sequences.load_sequences("dev")

@@ -31,9 +31,9 @@ WIRINGS = ("skeleton", "baseline", "agent")
 
 
 def bind_to_lease(services: CaseServices, lease: Lease) -> CaseServices:
-    """The case services with the case and approval stores bound to the segment's lease, so that the nodes'
+    """The case services with the case, approval and memory stores bound to the segment's lease, so that the nodes'
     state-changing writes (finalize, park, the approval request) run on the session that holds the case."""
-    for name in ("cases", "approvals"):
+    for name in ("cases", "approvals", "memory"):
         bound = getattr(getattr(services, name), "bound", None)
         if callable(bound):
             setattr(services, name, bound(lease))

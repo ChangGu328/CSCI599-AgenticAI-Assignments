@@ -23,14 +23,15 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Final, Protocol
 
-from servicekit.memory_change import PROPOSALS_SQL, memory_change_digest, vector_literal
+from servicekit.memory_change import PROPOSALS_SQL, canonical, memory_change_digest, vector_literal
 
-from ..state import CaseState, Citation, ProposedDecision
+from ..state import ApprovalRoute, CaseState, Citation, ProposedDecision
 from .claims import UnitConversionStatement
 from .recall import Embedder, feature_text
 
-# The words of a cited section's heading that tie it to an exception code; a code without a matching verified
-# citation gets no precedent.
+# The words of a cited section's heading that tie it to an exception code, hyphens read as spaces; a code without a
+# matching verified citation gets no precedent. A replaced schedule carries only its replacement's heading, so the
+# codes whose terms stand in a schedule fall back to it.
 CODE_HEADINGS: Final[Mapping[str, tuple[str, ...]]] = {
     "freight_or_tax_not_billable": ("freight", "tax"),
     "early_payment_discount": ("payment", "discount"),
@@ -44,6 +45,13 @@ CODE_HEADINGS: Final[Mapping[str, tuple[str, ...]]] = {
     "po_reference": ("purchase order", "order reference"),
     "bank_details_changed": ("bank",),
 }
+REPLACEMENT_HEADING: Final = "replacement"
+REPLACEABLE: Final = frozenset({"freight_or_tax_not_billable", "early_payment_discount", "unit_of_measure"})
+
+
+class StaleProposalError(RuntimeError):
+    """Rows of an earlier run of this plan version differ from the change computed now, and no request binds them."""
+
 
 INSERT_PROPOSAL: Final = (
     "INSERT INTO cases.memory_proposals (case_id, plan_version, ordinal, kind, vendor_id, attribute, item_id,"
@@ -52,9 +60,8 @@ INSERT_PROPOSAL: Final = (
     " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::vector, %s)"
     " ON CONFLICT (case_id, plan_version, ordinal) DO NOTHING"
 )
-_SEALED_SQL: Final = (
-    "SELECT EXISTS (SELECT 1 FROM cases.approval_requests WHERE case_id = %s AND plan_version = %s)"
-    " OR EXISTS (SELECT 1 FROM cases.memory_proposals WHERE case_id = %s AND plan_version = %s) AS sealed"
+_BOUND_SQL: Final = (
+    "SELECT EXISTS (SELECT 1 FROM cases.approval_requests WHERE case_id = %s AND plan_version = %s) AS bound"
 )
 _HEADINGS_SQL: Final = "SELECT section_id, heading FROM kb.sections WHERE section_id = ANY(%s::uuid[])"
 _CONTEXT_SQL: Final = """
@@ -72,7 +79,7 @@ class ConfirmedConversion:
     """A unit conversion a vendor confirmed in this case and the case used, with the claim that recorded it."""
 
     statement: UnitConversionStatement
-    claim_id: uuid.UUID | None
+    claim_id: uuid.UUID
     source_item_id: uuid.UUID | None
 
 
@@ -122,7 +129,7 @@ def fact_rows(
             kind="vendor_fact",
             vendor_id=vendor_id,
             attribute=attribute,
-            item_id=statement.item_id,
+            item_id=None,
             source_item_id=conversion.source_item_id,
             value_integer=statement.factor,
             valid_from=case_date,
@@ -133,14 +140,16 @@ def fact_rows(
 
 def section_for(code: str, citations: Sequence[Citation], headings: Mapping[uuid.UUID, str]) -> Citation | None:
     """The first verified citation whose section heading holds one of the code's words."""
-    words = CODE_HEADINGS.get(code, ())
-    for citation in citations:
-        if not citation.verified:
-            continue
-        heading = headings.get(citation.section_id, "").lower()
-        if any(word in heading for word in words):
-            return citation
-    return None
+
+    def first(words: Sequence[str]) -> Citation | None:
+        for citation in citations:
+            heading = headings.get(citation.section_id, "").lower().replace("-", " ")
+            if citation.verified and any(word in heading for word in words):
+                return citation
+        return None
+
+    found = first(CODE_HEADINGS.get(code, ()))
+    return first((REPLACEMENT_HEADING,)) if found is None and code in REPLACEABLE else found
 
 
 def precedent_rows(
@@ -173,6 +182,15 @@ def precedent_rows(
     return rows
 
 
+def as_stored(rows: Sequence[ProposalRow]) -> list[dict[str, Any]]:
+    return [{"ordinal": ordinal, **vars(row)} for ordinal, row in enumerate(rows)]
+
+
+def _content(row: Mapping[str, Any]) -> dict[str, Any]:
+    """A canonical row without its embedding, which ranks precedents and may be missing when the embedder is down."""
+    return {key: value for key, value in row.items() if not key.startswith("embedding")}
+
+
 class MemoryProposer:
     """Computes, writes and digests the proposed memory change of a case's approval request."""
 
@@ -188,6 +206,9 @@ class MemoryProposer:
             return []
         if proposal.decision not in (ProposedDecision.PAY_IN_FULL, ProposedDecision.PAY_IN_PART):
             # Only a resolution that pays is a resolution to remember; a hold or a reject proposes nothing.
+            return []
+        if proposal.route is not ApprovalRoute.INDIVIDUAL_APPROVAL:
+            # The controller must see the fact itself; a payment run shows no packet (ADR 0103).
             return []
         case_date = state.get("case_date") or facts.invoice_date
         rows = fact_rows(vendor_id, case_date, self.conversions.confirmed_conversions(state))
@@ -221,11 +242,19 @@ class MemoryProposer:
         """Writes the rows of the case's current plan version if absent and returns the digest of what is stored."""
         case_id = state["case_id"]
         version = state["plans"][-1].version if state.get("plans") else 1
-        sealed = connection.execute(_SEALED_SQL, [case_id, version, case_id, version]).fetchone()
-        # Once a request or a proposal of this plan version exists, the change is fixed: running the node again
-        # adds nothing, so the digest stays the one the request was written with.
-        pending = [] if sealed is not None and sealed["sealed"] else self.rows(connection, state)
-        for ordinal, row in enumerate(pending):
+        bound = connection.execute(_BOUND_SQL, [case_id, version]).fetchone()
+        stored = connection.execute(PROPOSALS_SQL, [case_id, version]).fetchall()
+        if bound is not None and bound["bound"]:
+            # The request of this plan version exists: its change is fixed, and running the node again adds nothing.
+            return memory_change_digest(stored)
+        rows = self.rows(connection, state)
+        if stored:
+            # Written by an earlier run of the node that ended before its request. The same change is taken over;
+            # another one cannot be corrected (desk_rw updates and deletes nothing here), so the node stops.
+            if [_content(row) for row in canonical(stored)] != [_content(row) for row in canonical(as_stored(rows))]:
+                raise StaleProposalError(f"the stored memory change of plan version {version} is not this run's")
+            return memory_change_digest(stored)
+        for ordinal, row in enumerate(rows):
             connection.execute(
                 INSERT_PROPOSAL,
                 [

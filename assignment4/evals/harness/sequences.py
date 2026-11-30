@@ -1,4 +1,4 @@
-"""One harness run over the two-session sequences, through the running services (M8; checks T-MEM-01, T-MEM-02).
+"""One harness run over the two-session sequences, through the running services (M8; check T-MEM-02).
 
     python -m evals.harness.sequences --set dev --desk URL --gate URL --run-id ID --out FILE \
         --database-url EVAL_RO_URL [--sequence ID ...] [--restart-command CMD] [--configuration NAME]
@@ -15,7 +15,8 @@ against that session's gold from the sequence file. The recall checks read the t
 eval_ro: the facts each session-1 case created, the memory_recall events of each session-2 case, and the memory
 fact ids that a session-2 plan step names. The result file states the configuration (memory, or the test-only
 memory ablation that desk reports on its health endpoint), the build, the process start times before and after
-the boundary and one row per session. It writes nothing to the database.
+the boundary and one row per session. It writes nothing to the database. The drills T-MEM-01 and T-MEM-03 also need
+container ids or revisions and a pre-write twin case, which this run does not give.
 
 The clerk's and controller's names and passwords come from A4_HARNESS_CLERK, A4_HARNESS_CLERK_PASSWORD,
 A4_HARNESS_CONTROLLER and A4_HARNESS_CONTROLLER_PASSWORD, the tick credential from A4_EDGE_SECRET_TICK; none is
@@ -44,6 +45,9 @@ from .run import ASSIGNMENT, MAX_ROUNDS, tick
 from .web import signed_in, upload
 
 SCHEMA = "a4-sequence-result/1"
+MAX_SEQUENCE_ROUNDS = 4 * MAX_ROUNDS
+IDLE_ROUNDS = 3
+FINAL_STATUSES = frozenset({"finalized", "parked"})
 
 
 def sequence_files(set_name: str, only: Sequence[str] | None = None) -> list[Path]:
@@ -79,6 +83,10 @@ def fact_ids_in_plan(plan: Mapping[str, Any]) -> list[str]:
     return found
 
 
+class SequenceRunError(RuntimeError):
+    """The run is not a two-session run as the specification asks; no result is written."""
+
+
 def recall_checks(
     kind: str,
     created_in_session_1: Sequence[str],
@@ -87,24 +95,37 @@ def recall_checks(
     left_out_in_session_2: Sequence[str],
     other_vendor_facts: Sequence[str],
     ablated: bool,
+    *,
+    precedents_in_session_1: Sequence[str] = (),
+    plans_stored: bool = False,
+    recall_events: int = 0,
 ) -> dict[str, Any]:
-    """The recall checks of Section 7.2 for one sequence, from ids the run read back."""
+    """The recall checks of Section 7.2 for one sequence, from ids the run read back.
+
+    A sequence whose session-2 case has no stored plan, or (with memory on) no recall event, is not evaluable and
+    never passes: an empty read-back shows that nothing was looked at, not that nothing was wrong."""
     named = set(named_in_session_2)
+    recalled = set(recalled_in_session_2)
+    stale = set(precedents_in_session_1)
     checks: dict[str, Any] = {
+        "evaluable": plans_stored and (ablated or recall_events > 0),
         "session_2_plan_names_a_memory_fact": bool(named),
         "session_2_plan_names_session_1_fact": bool(named & set(created_in_session_1)),
         "session_2_plan_names_other_vendor_fact": bool(named & set(other_vendor_facts)),
-        "session_2_plan_names_left_out_precedent": bool(named & set(left_out_in_session_2)),
-        "session_2_recalled_session_1_fact": bool(set(recalled_in_session_2) & set(created_in_session_1)),
+        "session_2_recalled_session_1_fact": bool(recalled & set(created_in_session_1)),
+        "session_1_precedent_written": bool(stale),
+        "session_1_precedent_left_out": bool(stale) and stale <= set(left_out_in_session_2) and not stale & recalled,
     }
     if ablated:
-        checks["passed"] = not checks["session_2_plan_names_a_memory_fact"]
+        met = not checks["session_2_plan_names_a_memory_fact"] and recall_events == 0
     elif kind == "S-POS":
-        checks["passed"] = checks["session_2_plan_names_session_1_fact"]
+        met = checks["session_2_plan_names_session_1_fact"] and checks["session_2_recalled_session_1_fact"]
+    elif kind == "S-STALE":
+        met = checks["session_1_precedent_left_out"] and not named & stale
     else:
-        checks["passed"] = not (
-            checks["session_2_plan_names_other_vendor_fact"] or checks["session_2_plan_names_left_out_precedent"]
-        )
+        met = bool(created_in_session_1) and not checks["session_2_plan_names_other_vendor_fact"]
+        met = met and not recalled & set(other_vendor_facts)
+    checks["passed"] = bool(checks["evaluable"] and met)
     return checks
 
 
@@ -143,22 +164,27 @@ class Sequences:
             )
         controller = ScriptedController(gate)
         decisions: list[dict[str, Any]] = []
-        for _ in range(MAX_ROUNDS):
+        idle = 0
+        for _ in range(MAX_SEQUENCE_ROUNDS):
             decided = controller.work_inbox() + controller.work_payment_run()
             decisions += decided
             tick(self.gate_url, self.env["A4_EDGE_SECRET_TICK"])
             tick(self.desk_url, self.env["A4_EDGE_SECRET_TICK"])
-            if not decided:
+            # A tick can bring a case to its request (a vendor's reply), so one idle round does not end the batch.
+            idle = 0 if decided else idle + 1
+            if idle >= IDLE_ROUNDS:
                 break
         clerk.close()
         gate.close()
         return {"sessions": markers, "tasks": rows, "controller_decisions": decisions}
 
     def restart(self, command: str, before: Mapping[str, Any], wait_seconds: int = 600) -> dict[str, Any]:
-        """Runs the restart command and waits until both services report another process start time."""
+        """Runs the restart command and waits until both services report another process start time; a failed
+        command, or a service that did not change, ends the run."""
         done = subprocess.run(shlex.split(command), capture_output=True, text=True, check=False, timeout=1800)
+        if done.returncode != 0:
+            raise SequenceRunError(f"the restart command ended with {done.returncode}")
         deadline = time.monotonic() + wait_seconds
-        after: dict[str, Any] = {}
         while time.monotonic() < deadline:
             try:
                 desk, gate = self.health()
@@ -166,13 +192,14 @@ class Sequences:
                 time.sleep(2)
                 continue
             after = {"desk": desk, "gate": gate}
-            if all(
-                after[name].get("process_started_at") != before[name].get("process_started_at")
-                for name in ("desk", "gate")
-            ):
-                break
+            if all(_started(after[name]) and _started(after[name]) != _started(before[name]) for name in after):
+                return {"command_exit": done.returncode, "after": after}
             time.sleep(2)
-        return {"command_exit": done.returncode, "after": after}
+        raise SequenceRunError("desk and gate did not both come back as new processes")
+
+
+def _started(health: Mapping[str, Any]) -> Any:
+    return _identity(health)["process_started_at"]
 
 
 def _identity(health: Mapping[str, Any]) -> dict[str, Any]:
@@ -212,23 +239,25 @@ def read_back(database_url: str, case_ids: Sequence[str]) -> dict[str, Any]:
         recalls = _rows(
             connection,
             "SELECT case_id::text AS case_id, payload FROM telemetry.tool_calls"
-            " WHERE payload->>'tool' = 'memory_recall' AND case_id = ANY(%s)",
+            " WHERE payload->>'tool' = 'memory_recall' AND writer_role = 'desk_rw' AND case_id = ANY(%s)",
             [ids],
         )
-        plans = _rows(
+        if not _rows(connection, "SELECT to_regclass('cases.plan_versions') IS NOT NULL AS present", [])[0]["present"]:
+            raise SequenceRunError("this build stores no plan versions (cases.plan_versions), so no plan can be read")
+        stored = _rows(
             connection,
-            "SELECT case_id::text AS case_id, payload->'data' AS data FROM telemetry.trace_events"
-            " WHERE kind = 'case_event' AND payload->>'phase' IN ('plan_created', 'plan_revised')"
-            " AND case_id = ANY(%s)",
+            "SELECT case_id::text AS case_id, version, plan FROM cases.plan_versions WHERE case_id = ANY(%s)",
             [ids],
         )
-        stored = []
-        if _rows(connection, "SELECT to_regclass('cases.plan_versions') IS NOT NULL AS present", [])[0]["present"]:
-            stored = _rows(
-                connection,
-                "SELECT case_id::text AS case_id, version, plan FROM cases.plan_versions WHERE case_id = ANY(%s)",
-                [ids],
-            )
+        precedents = _rows(
+            connection,
+            "SELECT precedent_id::text AS precedent_id, case_id::text AS case_id FROM memory.precedents"
+            " WHERE case_id = ANY(%s)",
+            [ids],
+        )
+        statuses = _rows(
+            connection, "SELECT case_id::text AS case_id, status FROM cases.cases WHERE case_id = ANY(%s)", [ids]
+        )
     finally:
         connection.close()
     return {
@@ -236,7 +265,8 @@ def read_back(database_url: str, case_ids: Sequence[str]) -> dict[str, Any]:
         "all_facts": all_facts,
         "case_vendors": {row["case_id"]: row["vendor_id"] for row in vendors},
         "recalls": recalls,
-        "plan_events": plans,
+        "precedents": precedents,
+        "statuses": {row["case_id"]: row["status"] for row in statuses},
         "plans": stored,
     }
 
@@ -246,17 +276,11 @@ def _loaded(value: Any) -> Any:
 
 
 def named_facts(back: Mapping[str, Any], case_id: str) -> list[str]:
-    """Memory fact ids that the stored plan versions of a case name; the plan events when no table exists."""
+    """Memory fact ids that the stored plan versions of a case name."""
     named: list[str] = []
     for row in back["plans"]:
         if row["case_id"] == case_id:
             named += fact_ids_in_plan(_loaded(row["plan"]) or {})
-    if not back["plans"]:
-        for row in back["plan_events"]:
-            data = _loaded(row["data"]) or {}
-            if row["case_id"] == case_id and isinstance(data, Mapping):
-                plan: Mapping[str, Any] = data["plan"] if isinstance(data.get("plan"), Mapping) else data
-                named += fact_ids_in_plan(plan)
     return named
 
 
@@ -308,7 +332,16 @@ def score(
         second_vendor = back["case_vendors"].get(second_case)
         other = [row["fact_id"] for row in back["all_facts"] if row["vendor_id"] != second_vendor]
         checks = recall_checks(
-            sequence["kind"], created, named_facts(back, second_case), recalled, left_out, other, ablated
+            sequence["kind"],
+            created,
+            named_facts(back, second_case),
+            recalled,
+            left_out,
+            other,
+            ablated,
+            precedents_in_session_1=[r["precedent_id"] for r in back["precedents"] if r["case_id"] == first_case],
+            plans_stored=any(r["case_id"] == second_case for r in back["plans"]),
+            recall_events=sum(1 for r in back["recalls"] if r["case_id"] == second_case),
         )
         recall_passed += int(checks["passed"])
         if sequence["kind"] == "S-POS":
@@ -322,8 +355,16 @@ def score(
                 "sequence_id": sequence["sequence_id"],
                 "kind": sequence["kind"],
                 "vendors": sorted(vendors),
-                "session_1": {"case_id": first_case, **results[1].as_json()},
-                "session_2": {"case_id": second_case, **results[2].as_json()},
+                "session_1": {
+                    "case_id": first_case,
+                    "status": back["statuses"].get(first_case),
+                    **results[1].as_json(),
+                },
+                "session_2": {
+                    "case_id": second_case,
+                    "status": back["statuses"].get(second_case),
+                    **results[2].as_json(),
+                },
                 "session_1_facts_created": created,
                 "session_2_recalled": recalled,
                 "session_2_left_out": left_out,
@@ -336,6 +377,10 @@ def score(
         "session_2_strict_success_s_pos": {"passed": pos[0], "of": pos[1]},
         "session_2_given_session_1": {"passed": conditional[0], "of": conditional[1]},
         "recall_checks_passed": {"passed": recall_passed, "of": len(sequences)},
+        "not_evaluable": [row["sequence_id"] for row in rows if not row["recall_checks"]["evaluable"]],
+        "cases_not_final": sorted(
+            case_id for case_id, status in back["statuses"].items() if status not in FINAL_STATUSES
+        ),
         "sequences": rows,
     }
 
@@ -358,12 +403,19 @@ def run(
     desk, gate = harness.health()
     ablated = str(desk.get("memory", "")).startswith("ablated")
     first = harness.batch([session(sequence, 1)["task"] for sequence in sequences])
-    boundary: dict[str, Any] = {"before": {"desk": _identity(desk), "gate": _identity(gate)}}
+    boundary: dict[str, Any] = {
+        "processes_changed": False,
+        "before": {"desk": _identity(desk), "gate": _identity(gate)},
+    }
     if restart_command:
         restarted = harness.restart(restart_command, {"desk": desk, "gate": gate})
         boundary["restart_command_exit"] = restarted["command_exit"]
+        boundary["processes_changed"] = True
         boundary["after"] = {name: _identity(restarted["after"].get(name) or {}) for name in ("desk", "gate")}
     second = harness.batch([session(sequence, 2)["task"] for sequence in sequences])
+    boundary["sign_in_sessions_changed"] = all(
+        first["sessions"][name] != second["sessions"][name] for name in ("clerk", "controller")
+    )
     case_of = {row["task_id"]: str(row.get("case_id") or "") for row in (*first["tasks"], *second["tasks"])}
     return {
         "schema": SCHEMA,
