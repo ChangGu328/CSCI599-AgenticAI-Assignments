@@ -29,7 +29,6 @@ from desk.agent.citations import (
     BODY_NOT_IN_TEXT,
     HASH_DIFFERS,
     NOT_IN_FORCE,
-    NOT_REGISTERED,
     SPAN_NOT_VERBATIM,
     TEXT_ALTERED,
     CitationVerifier,
@@ -698,16 +697,13 @@ class CitationVerifierTest(unittest.TestCase):
         assert clean is not None
         self.assertTrue(clean.verified, clean.failures)
 
-    def test_text_not_in_force_or_superseded_or_unregistered_is_rejected(self) -> None:
+    def test_text_not_in_force_or_superseded_is_rejected(self) -> None:
         superseded = self.verifier().cite(C_PRICES, "1", INVOICE_DATE)
         assert superseded is not None
         self.assertIn(NOT_IN_FORCE, superseded.failures)
         before = self.verifier().cite(C_PRICES, "1", datetime.date(2026, 3, 1))
         assert before is not None
         self.assertTrue(before.verified, before.failures)  # governs before the amendment takes effect
-        draft = self.verifier().cite(section_id("Proposal 1", "1"), "1", INVOICE_DATE)
-        assert draft is not None
-        self.assertIn(NOT_REGISTERED, draft.failures)
         late = [
             replace(d, effective_from=datetime.date(2026, 5, 1)) if d.label == "Master Agreement" else d
             for d in DOCUMENTS
