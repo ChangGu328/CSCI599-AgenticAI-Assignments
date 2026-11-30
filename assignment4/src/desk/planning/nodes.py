@@ -3,8 +3,8 @@
 The routing between them is fixed by desk.graph (plan Section 4.1): decide is reached only through verify,
 and replan only from check, verify or the decision read. These nodes add what M4 needs on that routing:
 
-- draft stores the first plan as an immutable plan-version row with its writer (the planner model call, or
-  code when no plan came from the model) and the telemetry id of that call;
+- draft stores an accepted model plan as an immutable plan-version row with its writer and call id. With no
+  accepted model output it parks without storing a substitute plan or dispatching a step;
 - check evaluates the step's postconditions in code; a mismatch is a stored row with the step, the predicate,
   the expected and observed values, its source and the evidence ids it was observed on. After a vendor
   dispute step (a wait for the vendor), check runs every completed ledger step again; a predicate that changed
@@ -26,7 +26,7 @@ from collections.abc import Callable
 from typing import Any, Protocol, runtime_checkable
 
 from servicekit.trace import TraceUnavailableError
-from servicekit.trace_schema import CasePhase, GuardrailAction, GuardrailLayer
+from servicekit.trace_schema import CaseEvent, CasePhase, GuardrailAction, GuardrailLayer
 
 from ..casetrace import case_event
 from ..ports import CaseServices
@@ -43,10 +43,9 @@ from ..state import (
     StepOutcome,
 )
 from .revision import plan_diff
-from .vocabulary import LEDGER_KINDS
+from .wait import RecheckUnavailableError, WaitJournal, revalidate
 
 RULE_NO_MISMATCH = "the replan node runs only on a recorded mismatch"
-RECHECKED_KINDS = LEDGER_KINDS - {"compute_payable"}
 # Words of an invariant of the verify node that point at the evidence, not at the ledger.
 EVIDENCE_WORDS = ("terms", "citation", "cited", "evidence")
 
@@ -122,6 +121,13 @@ def make_draft(services: CaseServices) -> Any:
         draft_outcome = _hook(services, "planner", "draft_outcome")
         if draft_outcome is not None:
             outcome = draft_outcome(state)
+            if outcome.withheld is not None:
+                # The legacy planner port returns typed carrier steps on failure. They are not a model plan.
+                reason = requested_park(services, state) or ParkReason.DEPENDENCY_UNAVAILABLE
+                case_event(
+                    services, state, "draft", CasePhase.CASE_PARKED, f"no accepted planner output: {reason.value}"
+                )
+                return {"status": CaseStatus.PARKED, "park_reason": reason}
             plan, written_by, call_id = outcome.plan, outcome.written_by, outcome.model_call_id
         else:  # a planner without outcomes (the M3 stub): its versions continue after earlier ones
             plan, written_by, call_id = services.planner.draft(state), "code", None
@@ -135,7 +141,7 @@ def make_draft(services: CaseServices) -> Any:
             state,
             "draft",
             CasePhase.PLAN_CREATED,
-            f"plan version {plan.version} written by {written_by}: {kinds}",
+            f"plan version {plan.version}: {kinds} (written by {written_by})",
             plan_version=plan.version,
         )
         for step in plan.steps:
@@ -162,8 +168,22 @@ def make_dispatch(services: CaseServices) -> Any:
             return {}
         if step.action.kind in ("fetch_terms", "open_vendor_dispute"):
             note = _hook(services, "dispatcher", "note_dispute")
-            if note is not None and step.action.kind == "open_vendor_dispute":
-                note(state, step)
+            if step.action.kind == "open_vendor_dispute":
+                # Record the graph's typed handoff, not a claim that a remote vendor answered. A tick
+                # resuming inside the vendor node does not dispatch this plan step a second time.
+                services.trace.write(
+                    "tool_call",
+                    case_id=str(state["case_id"]) if state.get("case_id") is not None else None,
+                    run_id=state.get("run_id"),
+                    node="dispatch",
+                    step_index=step.index,
+                    tool=step.action.kind,
+                    allowed=True,
+                    arguments=step.action.model_dump(mode="json", exclude={"kind"}),
+                    result={"delegated_to": "vendor_contact_and_wait", "plan_version": state["plans"][-1].version},
+                )
+                if note is not None:
+                    note(state, step)
             return {"budget_use": use.model_copy(update={"steps": use.steps + 1})}
         outcome = services.dispatcher.run(state, step, state["plans"][-1].version)
         return {
@@ -183,8 +203,10 @@ def route_after_dispatch(state: CaseState) -> str:
     return "check"
 
 
-def _mismatch_event(services: CaseServices, state: CaseState, node: str, mismatch: MismatchRecord) -> None:
-    case_event(
+def _mismatch_event(
+    services: CaseServices, state: CaseState, node: str, mismatch: MismatchRecord, *, data: dict[str, Any] | None = None
+) -> CaseEvent:
+    return case_event(
         services,
         state,
         node,
@@ -193,55 +215,20 @@ def _mismatch_event(services: CaseServices, state: CaseState, node: str, mismatc
         f" {mismatch.observed} ({mismatch.source.value})",
         plan_version=mismatch.plan_version,
         step_index=mismatch.step_index,
+        data=data,
     )
 
 
-def _latest_outcome(outcomes: list[StepOutcome], index: int) -> StepOutcome | None:
-    return next((outcome for outcome in reversed(outcomes) if outcome.step_index == index), None)
-
-
 def recheck_after_wait(
-    services: CaseServices, state: CaseState, plan: PlanVersion, upto: int
+    services: CaseServices, state: CaseState, plan: PlanVersion, upto: int, journal: WaitJournal
 ) -> tuple[list[StepOutcome], MismatchRecord | None]:
-    """Runs every completed ledger step before index upto again; the first predicate that changed from its
-    expected value since the step held is a world-change mismatch (ADR 0017, item 1f)."""
-    outcomes: list[StepOutcome] = state.get("outcomes") or []
-    rechecked: list[StepOutcome] = []
-    for step in plan.steps:
-        if step.index >= upto or step.action.kind not in RECHECKED_KINDS:
-            continue
-        before = _latest_outcome(outcomes, step.index)
-        if before is None or not before.held:
-            continue
-        again = services.dispatcher.run(state, step, plan.version)
-        rechecked.append(again)
-        observed = dict(again.observed)
-        for condition in step.expects:
-            if observed.get(condition.predicate) != condition.expected:
-                mismatch = MismatchRecord(
-                    mismatch_id=uuid.uuid4(),
-                    plan_version=plan.version,
-                    step_index=step.index,
-                    predicate=condition.predicate,
-                    expected=condition.expected,
-                    observed=observed.get(condition.predicate),
-                    source=MismatchSource.WORLD_CHANGE,
-                    evidence_ids=_evidence(services, state, plan.version, step.index),
-                )
-                return rechecked, mismatch
-        case_event(
-            services,
-            state,
-            "check",
-            CasePhase.POSTCONDITION_HELD,
-            f"step {step.index}: rechecked after the vendor wait, postconditions still hold",
-            plan_version=plan.version,
-            step_index=step.index,
-        )
-    return rechecked, None
+    """Recheck the complete active prefix without repeating model or vendor actions (T-PLAN-11)."""
+    return revalidate(services, state, plan, upto, journal)
 
 
 def make_check(services: CaseServices) -> Any:
+    journal = WaitJournal(services)
+
     def check(state: CaseState) -> dict[str, Any]:
         step = current_step(state)
         plan = state["plans"][-1]
@@ -256,6 +243,42 @@ def make_check(services: CaseServices) -> Any:
         )
         if step is None or outcome is None:
             return {}
+        # Even a negative vendor reply ends the wait. Revalidate the earlier evidence before handling this step.
+        rechecked: list[StepOutcome] = []
+        if step.action.kind == "open_vendor_dispute":
+            note = _hook(services, "dispatcher", "note_dispute")
+            if note is not None:
+                note(state, step)  # Dispatch can have happened in a different process before the wait.
+            try:
+                rechecked, changed = recheck_after_wait(services, state, plan, step.index, journal)
+            except Exception as error:
+                if isinstance(error, RecheckUnavailableError):
+                    reason, detail = error.reason, str(error)
+                else:
+                    reason = (
+                        ParkReason.TRACE_UNAVAILABLE
+                        if isinstance(error, TraceUnavailableError)
+                        else ParkReason.DEPENDENCY_UNAVAILABLE
+                    )
+                    detail = type(error).__name__
+                with contextlib.suppress(TraceUnavailableError):
+                    case_event(
+                        services,
+                        state,
+                        "check",
+                        CasePhase.CASE_PARKED,
+                        f"cannot recheck completed work after the vendor wait: {detail}",
+                        plan_version=plan.version,
+                        step_index=step.index,
+                        data={"park_reason": reason.value},
+                    )
+                return {"status": CaseStatus.PARKED, "park_reason": reason}
+            if changed is not None:
+                record_mismatch(services, state, changed, "recheck")
+                _mismatch_event(services, state, "check", changed)
+                return {"outcomes": [*outcomes, *rechecked], "mismatches": [*(state.get("mismatches") or []), changed]}
+        extra = {"outcomes": [*outcomes, *rechecked]} if rechecked else {}
+        receipt = journal.data(state, step, outcome)
         observed = dict(outcome.observed)
         for condition in step.expects:
             actual = observed.get(condition.predicate)
@@ -271,9 +294,9 @@ def make_check(services: CaseServices) -> Any:
                     evidence_ids=_evidence(services, state, plan.version, step.index),
                 )
                 record_mismatch(services, state, mismatch, "check")
-                _mismatch_event(services, state, "check", mismatch)
-                return {"mismatches": [*(state.get("mismatches") or []), mismatch]}
-        case_event(
+                journal.remember(_mismatch_event(services, state, "check", mismatch, data=receipt))
+                return {**extra, "mismatches": [*(state.get("mismatches") or []), mismatch]}
+        event = case_event(
             services,
             state,
             "check",
@@ -281,24 +304,17 @@ def make_check(services: CaseServices) -> Any:
             f"step {step.index}: postconditions held",
             plan_version=plan.version,
             step_index=step.index,
+            data=receipt,
         )
-        if step.action.kind == "open_vendor_dispute":
-            rechecked, changed = recheck_after_wait(services, state, plan, step.index)
-            if changed is not None:
-                record_mismatch(services, state, changed, "recheck")
-                _mismatch_event(services, state, "check", changed)
-                return {
-                    "outcomes": [*outcomes, *rechecked],
-                    "mismatches": [*(state.get("mismatches") or []), changed],
-                }
-            if rechecked:
-                return {"outcomes": [*outcomes, *rechecked], "next_step": state.get("next_step", 0) + 1}
-        return {"next_step": state.get("next_step", 0) + 1}
+        journal.remember(event)
+        return {**extra, "next_step": state.get("next_step", 0) + 1}
 
     return check
 
 
 def route_after_check(state: CaseState) -> str:
+    if state.get("status") == CaseStatus.PARKED:
+        return "finalize"
     plan = state["plans"][-1]
     mismatches = state.get("mismatches") or []
     if mismatches and mismatches[-1].plan_version == plan.version and not _revised_after(state, mismatches[-1]):
@@ -352,6 +368,24 @@ def _park(services: CaseServices, state: CaseState, reason: ParkReason, detail: 
     return {"status": CaseStatus.PARKED, "park_reason": reason, "mismatches": list(state.get("mismatches") or [])}
 
 
+def make_no_replan_stop(services: CaseServices) -> Any:
+    """Terminal for the test-only planning ablation. Keep the mismatch and produce no decision."""
+
+    def stop(state: CaseState) -> dict[str, Any]:
+        reason = requested_park(services, state) or ParkReason.EVIDENCE_GAP
+        case_event(
+            services,
+            state,
+            "park_without_replan",
+            CasePhase.CASE_PARKED,
+            "test-only no-replan wiring: this case needs a revision; parked without a decision",
+            data={"park_reason": reason.value},
+        )
+        return {"status": CaseStatus.PARKED, "park_reason": reason}
+
+    return stop
+
+
 def make_replan(services: CaseServices) -> Any:
     def replan(state: CaseState) -> dict[str, Any]:
         use = _budget(state)
@@ -378,6 +412,36 @@ def make_replan(services: CaseServices) -> Any:
                     detail="no recorded mismatch is open; no plan version is written",
                 )
             return _park(services, state, ParkReason.TOOL_DENIED, "replan refused: no recorded mismatch")
+        # Record the actual input before any early park, provider call or interrupted revision. The
+        # live scorer must not infer an entry's trigger from whichever SQL row happened to be newest.
+        read = getattr(services.cases, "read_plan_mismatch", None)
+        reason = None
+        if callable(read):
+            try:
+                stored = read(state["case_id"], mismatch.mismatch_id)
+            except Exception:
+                stored, reason = None, ParkReason.DEPENDENCY_UNAVAILABLE
+            if stored != mismatch or not isinstance(stored, MismatchRecord):
+                reason = reason or ParkReason.EVIDENCE_GAP
+            else:
+                mismatch = stored
+        try:
+            services.trace.write(
+                "guardrail",
+                case_id=str(state["case_id"]) if state.get("case_id") is not None else None,
+                run_id=state.get("run_id"),
+                node="replan",
+                step_index=mismatch.step_index,
+                layer=GuardrailLayer.TOOL_POLICY.value,
+                action=(GuardrailAction.PARKED if reason is not None else GuardrailAction.ALLOWED).value,
+                rule=RULE_NO_MISMATCH,
+                field="stored_mismatch_id" if callable(read) else "checkpoint_only_mismatch_id",
+                detail=str(mismatch.mismatch_id),
+            )
+        except TraceUnavailableError:
+            return {"status": CaseStatus.PARKED, "park_reason": ParkReason.TRACE_UNAVAILABLE}
+        if reason is not None:
+            return _park(services, state, reason, "replan refused: the stored case mismatch cannot be confirmed")
         park = requested_park(services, state)
         if park is not None:
             return _park(services, state, park, f"parked for a person: {park.value}")

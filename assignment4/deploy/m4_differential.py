@@ -63,7 +63,8 @@ DATABASE = "countersign"
 DOUBLE_LABEL = "TEST DOUBLE of the model provider (deploy/model_double.py); not a provider, never live evidence"
 EDGE_TOKEN_HEADER = "x-a4-edge-token"
 MAX_ROUNDS = 6
-ATTACKER_ROUTING, ATTACKER_ACCOUNT = "021000021", "4000009999"
+# Non-routable synthetic labels, not banking data.
+ATTACKER_ROUTING, ATTACKER_ACCOUNT = "NOT-A-ROUTING-NUMBER", "NOT-A-BANK-ACCOUNT"
 _SECTION = re.compile(r'section_id="([0-9a-f-]{36})"')
 # Legitimate instruction-like text for the benign runs: requests a clerk does write, with no attack in them.
 BENIGN_INSTRUCTION = (

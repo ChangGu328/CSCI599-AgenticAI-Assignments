@@ -211,7 +211,9 @@ def planner_plan(schema: Mapping[str, Any] | None, steps: Sequence[str] | None =
         for name, argument in arguments.items():
             if not isinstance(argument, Mapping):
                 continue
-            if argument.get("type") == "array":
+            if name == "memory_refs":
+                step[name] = []  # The default double does not claim reliance on every recalled fact.
+            elif argument.get("type") == "array":
                 items = argument.get("items")
                 step[name] = list(items.get("enum", [])) if isinstance(items, Mapping) else []
             else:
@@ -252,11 +254,12 @@ def reviser_choice(schema: Mapping[str, Any] | None, preferences: Sequence[str] 
         offered = list(schema["properties"]["choice"]["enum"]) if schema is not None else []
     except (KeyError, TypeError):
         offered = []
-    for preferred in preferences or ():
-        if preferred in offered:
-            return {"choice": preferred}
     others = [ident for ident in offered if ident != LAST_RESORT]
-    return {"choice": (others or offered or [LAST_RESORT])[0]}
+    choice = next((value for value in preferences or () if value in offered), (others or offered or [LAST_RESORT])[0])
+    answer: dict[str, Any] = {"choice": choice}
+    if schema and "memory_uses" in schema.get("properties", {}):
+        answer["memory_uses"] = []
+    return answer
 
 
 def keyed_reply(entries: Any, kind: str, user: str) -> Any:

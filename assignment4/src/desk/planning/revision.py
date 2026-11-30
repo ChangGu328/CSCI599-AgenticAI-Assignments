@@ -47,7 +47,6 @@ from ..state import (
     Postcondition,
     Predicate,
     RevisionKind,
-    StepAction,
 )
 from .vocabulary import make_step, step_record
 
@@ -213,35 +212,36 @@ def build_revision(
     if failed is None:
         raise RevisionRefusedError("the mismatch names no step of the plan in force")
     prefix = [step for step in plan.steps if step.index < failed_at]
-    remaining = [step.action for step in plan.steps if step.index > failed_at]
-    new: list[StepAction]
+    remaining = [step for step in plan.steps if step.index > failed_at]
+    # Move actual parent steps, not just their actions: their expectations and fact citations travel with them.
+    new: list[PlanStep]
     frozen = failed_at
     if choice.kind == AlternativeKind.ANOTHER_ORDER:
         if choice.order is None:
             raise RevisionRefusedError("another purchase order names no order")
-        new = [LoadPurchaseOrder(po_number=choice.order.code)]
+        new = [make_step(0, LoadPurchaseOrder(po_number=choice.order.code))]
         if has_goods:
-            new.append(LoadReceipts(po_number=choice.order.code))
-        new += [action for action in remaining if action.kind not in ORDER_STEPS]
+            new.append(make_step(0, LoadReceipts(po_number=choice.order.code)))
+        new += [step for step in remaining if step.action.kind not in ORDER_STEPS]
     elif choice.kind == AlternativeKind.AMENDED_TERMS:
         if choice.need is None:
             raise RevisionRefusedError("amended terms names no need")
-        new = [FetchTerms(vendor_id=vendor.ledger_id, needs=(choice.need,))]
+        new = [make_step(0, FetchTerms(vendor_id=vendor.ledger_id, needs=(choice.need,)))]
         if failed.action.kind != "fetch_terms":
-            new.append(failed.action)
+            new.append(failed)
         new += remaining
     elif choice.kind == AlternativeKind.VENDOR_DISPUTE:
         if choice.topic is None:
             raise RevisionRefusedError("a vendor dispute names no topic")
-        new = [OpenVendorDispute(vendor_id=vendor.ledger_id, topic=choice.topic)]
+        new = [make_step(0, OpenVendorDispute(vendor_id=vendor.ledger_id, topic=choice.topic))]
         if mismatch.predicate in ORDER_PREDICATES:
-            new.append(FindPurchaseOrder(vendor_id=vendor.ledger_id))
-            new += [action for action in remaining if action.kind not in ORDER_STEPS]
+            new.append(make_step(0, FindPurchaseOrder(vendor_id=vendor.ledger_id)))
+            new += [step for step in remaining if step.action.kind not in ORDER_STEPS]
         else:
-            new.append(failed.action)
+            new.append(failed)
             new += remaining
     elif choice.kind == AlternativeKind.RECHECK:
-        new = [failed.action, *remaining]
+        new = [failed, *remaining]
     else:  # accept the observed state: the failed step stands with the observed value as its expectation
         expects = tuple(
             Postcondition(predicate=condition.predicate, expected=mismatch.observed)
@@ -249,13 +249,13 @@ def build_revision(
             else condition
             for condition in failed.expects
         )
-        kept = PlanStep(index=failed.index, action=failed.action, expects=expects)
+        kept = failed.model_copy(update={"expects": expects})
         rest = remaining
         if mismatch.predicate in ORDER_PREDICATES:
-            rest = [action for action in remaining if action.kind != "load_receipts"]
-        steps = [*prefix, kept, *(make_step(failed_at + 1 + offset, action) for offset, action in enumerate(rest))]
-        return _version(plan, steps, failed_at + 1, choice, mismatch)
-    steps = [*prefix, *(make_step(failed_at + offset, action) for offset, action in enumerate(new))]
+            rest = [step for step in remaining if step.action.kind != "load_receipts"]
+        new = [kept, *rest]
+        frozen = failed_at + 1
+    steps = [*prefix, *(step.model_copy(update={"index": i}) for i, step in enumerate(new, start=failed_at))]
     return _version(plan, steps, frozen, choice, mismatch)
 
 
@@ -287,12 +287,24 @@ def plan_diff(parent: PlanVersion | None, child: PlanVersion) -> dict[str, Any]:
     before = {step.index: step for step in parent.steps}
     after = {step.index: step for step in child.steps}
     kept, removed, added, expectations = [], [], [], []
+    changed_refs, retained_refs = [], []
     for index in sorted(before.keys() | after.keys()):
         old, new = before.get(index), after.get(index)
         if old is not None and new is not None and old.action == new.action:
-            if old.expects == new.expects:
+            if old == new:
                 kept.append(index)
-            else:
+            if old.memory_refs != new.memory_refs:
+                changed_refs.append(
+                    {
+                        "index": index,
+                        "kind": new.action.kind,
+                        "from": list(map(str, old.memory_refs)),
+                        "to": list(map(str, new.memory_refs)),
+                    }
+                )
+            elif new.memory_refs:
+                retained_refs.append(step_record(new))
+            if old.expects != new.expects:
                 expectations.append(
                     {
                         "index": index,
@@ -306,4 +318,11 @@ def plan_diff(parent: PlanVersion | None, child: PlanVersion) -> dict[str, Any]:
             removed.append(step_record(old))
         if new is not None:
             added.append(step_record(new))
-    return {"kept": kept, "removed": removed, "added": added, "expectations": expectations}
+    return {
+        "kept": kept,
+        "removed": removed,
+        "added": added,
+        "expectations": expectations,
+        **({"memory_refs": changed_refs} if changed_refs else {}),
+        **({"retained_memory_refs": retained_refs} if retained_refs else {}),
+    }

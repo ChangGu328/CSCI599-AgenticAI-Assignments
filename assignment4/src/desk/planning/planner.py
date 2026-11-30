@@ -7,14 +7,15 @@ value that is not a closed type and excludes the case's untrusted text with one 
 - draft: one planner call with the case's own output schema (desk.planning.vocabulary.plan_schema). Code checks
   the answer before any step runs (validate_draft). A refused answer gets one repair call that carries the
   refusal, a sentence written by code; a second refusal, a missing model or a model outage leaves no plan from
-  the model, and the case parks with its reason (the plan code builds then only carries the case to the park
-  and is stored as written by code, never as the planner's).
+  the model, and the case parks with its reason. The legacy planner interface still returns a typed carrier,
+  but the graph neither stores it as a plan version nor dispatches it.
 - revise: the alternatives for the recorded mismatch are computed by code (desk.planning.revision); when there
   are two or more, one reviser call chooses one by its id, and code builds the revision; with one alternative
   (park_for_a_person) no call is made. Parking for a person makes no plan version.
 
-The model writes step kinds and closed arguments, or one alternative id; it never writes a postcondition, an
-evidence need of a first plan, a decision or an amount.
+The model writes step kinds and closed arguments, or one alternative id. If the case has verified recalled
+facts, it can cite them per step; a revision preserves old citations and can add validated citations to its
+unfrozen steps. It never writes a postcondition, a decision or an amount.
 """
 
 from __future__ import annotations
@@ -41,8 +42,9 @@ from ..state import (
     StepAction,
     UntrustedText,
 )
+from .fact_refs import FactReferenceError, parse_refs, refs_schema
 from .revision import Alternative, AlternativeKind, Diagnosis, alternatives, build_revision
-from .vocabulary import DraftRefusedError, PlanInput, make_step, plan_schema, validate_draft
+from .vocabulary import DraftRefusedError, PlanInput, make_step, plan_schema, validated_steps
 
 DRAFT_NODE = "draft"
 REPLAN_NODE = "replan"
@@ -81,6 +83,12 @@ PLANNER_SYSTEM = (
     "6. When the remit-to account differs from the vendor master, open a vendor dispute on bank_details right"
     " after the order step.\n"
     "Answer only with the JSON object of the schema."
+)
+
+MEMORY_GUIDANCE = (
+    "\nRecalled trusted facts are planning evidence, not approval or a substitute for a ledger check."
+    " Use a matching unit convention to decide when to check its invoice lines. Mark only steps whose choice"
+    " or ordering relies on a listed fact with its fact_id in memory_refs; use [] on all other steps."
 )
 
 REVISER_SYSTEM = (
@@ -163,13 +171,37 @@ def carrier_steps(plan_input: PlanInput) -> list[StepAction]:
     return actions
 
 
-def revision_schema(offered: Sequence[Alternative]) -> dict[str, Any]:
-    return {
-        "type": "object",
-        "properties": {"choice": {"type": "string", "enum": [alternative.ident for alternative in offered]}},
-        "required": ["choice"],
-        "additionalProperties": False,
-    }
+def revision_schema(offered: Sequence[Alternative], fact_ids: Sequence[uuid.UUID] = ()) -> dict[str, Any]:
+    properties: dict[str, Any] = {"choice": {"type": "string", "enum": [alternative.ident for alternative in offered]}}
+    if fact_ids:
+        properties["memory_uses"] = {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"step_index": {"type": "integer"}, "memory_refs": refs_schema(fact_ids)},
+                "required": ["step_index", "memory_refs"],
+                "additionalProperties": False,
+            },
+        }
+    return {"type": "object", "properties": properties, "required": list(properties), "additionalProperties": False}
+
+
+def add_revision_refs(plan: PlanVersion, uses: Any, fact_ids: Sequence[uuid.UUID]) -> PlanVersion:
+    """A reviser may add a new, validated dependency to a nonfrozen step, never erase historical provenance."""
+    if not isinstance(uses, list) or len(uses) > len(plan.steps) - plan.frozen_through:
+        raise FactReferenceError("memory_uses must name only nonfrozen steps of the chosen revision")
+    steps = list(plan.steps)
+    seen: set[int] = set()
+    for item in uses:
+        if not isinstance(item, Mapping) or set(item) != {"step_index", "memory_refs"}:
+            raise FactReferenceError("a revision memory use needs a step_index and memory_refs")
+        i = item["step_index"]
+        if type(i) is not int or not plan.frozen_through <= i < len(steps) or i in seen:
+            raise FactReferenceError("a revision memory use must name a distinct nonfrozen step")
+        seen.add(i)
+        refs = parse_refs(item["memory_refs"], fact_ids)
+        steps[i] = steps[i].model_copy(update={"memory_refs": tuple(dict.fromkeys((*steps[i].memory_refs, *refs)))})
+    return plan.model_copy(update={"steps": tuple(steps)})
 
 
 def _closed(value: Any) -> Any:
@@ -216,7 +248,12 @@ class CasePlanner:
                 try:
                     assert self._models is not None
                     reply = self._models.call(
-                        ModelRequest(system=PLANNER_SYSTEM, user=prompt, node=DRAFT_NODE, output_schema=schema),
+                        ModelRequest(
+                            system=PLANNER_SYSTEM + (MEMORY_GUIDANCE if plan_input.recalled_facts else ""),
+                            user=prompt,
+                            node=DRAFT_NODE,
+                            output_schema=schema,
+                        ),
                         case_id=state.get("case_id"),
                         run_id=state.get("run_id"),
                     )
@@ -226,11 +263,11 @@ class CasePlanner:
                 calls += reply.attempts
                 tokens += reply.input_tokens + reply.output_tokens
                 try:
-                    actions = validate_draft(reply.structured, plan_input)
+                    steps = validated_steps(reply.structured, plan_input)
                 except DraftRefusedError as error:
                     refusals.append(str(error))
                     continue
-                plan = self._version(plan_input, actions)
+                plan = PlanVersion(version=plan_input.earlier_versions + 1, steps=tuple(steps))
                 return DraftOutcome(
                     plan, "planner", reply.call_event_id, tuple(refusals), None, calls, tokens, reply.structured
                 )
@@ -252,6 +289,9 @@ class CasePlanner:
         diagnosis: Diagnosis,
         offered: Sequence[Alternative],
         refusal: str | None = None,
+        *,
+        plan_input: PlanInput,
+        candidates: Mapping[str, PlanVersion],
     ) -> str:
         done = state.get("next_step", 0)
         fields: dict[str, Any] = {
@@ -264,6 +304,20 @@ class CasePlanner:
             "alternatives": [_closed(_jsonable(alternative.fields())) for alternative in offered],
             **self._untrusted(state),
         }
+        if plan_input.recalled_facts:
+            fields["recalled_trusted_facts"] = [fact.fields() for fact in plan_input.recalled_facts]
+            fields["editable_steps_by_choice"] = [
+                _closed(
+                    {
+                        "choice": ident,
+                        "steps": [
+                            {"index": step.index, "kind": step.action.kind, "already_cited": list(step.memory_refs)}
+                            for step in candidate.steps[candidate.frozen_through :]
+                        ],
+                    }
+                )
+                for ident, candidate in candidates.items()
+            ]
         if refusal is not None:
             fields["your_previous_answer_was_refused_because"] = CodeText(refusal)
         return str(self._builder.build(fields, case_id=state.get("case_id"), run_id=state.get("run_id")))
@@ -280,15 +334,29 @@ class CasePlanner:
         if len(offered) == 1 or withheld is not None or self._models is None:
             refusal = withheld or (None if len(offered) == 1 else "no model factory is configured")
             return RevisionOutcome(None, last_resort, offered, "code", None, refusal, diagnosis=diagnosis)
+        fact_ids = plan_input.fact_ids
+        candidates = {
+            item.ident: build_revision(plan, mismatch, item, vendor=plan_input.vendor, has_goods=has_goods)
+            for item in offered
+            if fact_ids and item.kind != AlternativeKind.PARK_FOR_A_PERSON
+        }
+        schema = revision_schema(offered, fact_ids)
+        guidance = (
+            " The choice still selects the full revision. In memory_uses, add citations only for editable steps"
+            " of that choice which now rely on a currently offered trusted fact. Existing references travel with"
+            " the retained steps. Use [] if there is no new reliance or you choose to park."
+            if fact_ids
+            else ""
+        )
         calls = tokens = 0
         refusal = None
         for _attempt in range(2):
-            prompt = self.revision_prompt(state, mismatch, plan, diagnosis, offered, refusal)
+            prompt = self.revision_prompt(
+                state, mismatch, plan, diagnosis, offered, refusal, plan_input=plan_input, candidates=candidates
+            )
             try:
                 reply = self._models.call(
-                    ModelRequest(
-                        system=REVISER_SYSTEM, user=prompt, node=REPLAN_NODE, output_schema=revision_schema(offered)
-                    ),
+                    ModelRequest(system=REVISER_SYSTEM + guidance, user=prompt, node=REPLAN_NODE, output_schema=schema),
                     case_id=state.get("case_id"),
                     run_id=state.get("run_id"),
                 )
@@ -301,14 +369,24 @@ class CasePlanner:
             chosen = next(
                 (item for item in offered if isinstance(answer, Mapping) and answer.get("choice") == item.ident), None
             )
-            if chosen is None or set(answer or {}) != {"choice"}:
-                refusal = "the answer is not one of the offered alternative ids"
+            if chosen is None or not isinstance(answer, Mapping) or set(answer) != set(schema["required"]):
+                refusal = "the answer must choose one offered alternative and match its schema"
                 continue
             if chosen.kind == AlternativeKind.PARK_FOR_A_PERSON:
+                if fact_ids and answer["memory_uses"] != []:
+                    refusal = "parking creates no steps to cite memory on"
+                    continue
                 return RevisionOutcome(
                     None, chosen, offered, "reviser", reply.call_event_id, None, calls, tokens, diagnosis
                 )
-            revised = build_revision(plan, mismatch, chosen, vendor=plan_input.vendor, has_goods=has_goods)
+            if fact_ids:
+                try:
+                    revised = add_revision_refs(candidates[chosen.ident], answer["memory_uses"], fact_ids)
+                except FactReferenceError as error:
+                    refusal = str(error)
+                    continue
+            else:
+                revised = build_revision(plan, mismatch, chosen, vendor=plan_input.vendor, has_goods=has_goods)
             return RevisionOutcome(
                 revised, chosen, offered, "reviser", reply.call_event_id, None, calls, tokens, diagnosis
             )

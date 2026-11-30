@@ -15,14 +15,18 @@ need another feature's machinery again on the merged build (test-plan rule 7).
 from __future__ import annotations
 
 import json
+import os
+import re
 import unittest
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any, ClassVar
 from unittest import mock
+from uuid import UUID, uuid4
 
 import app_path  # noqa: F401
 
+import m4_fact_fixture
 import test_app_segments as segments
 from starlette.testclient import TestClient
 
@@ -52,11 +56,12 @@ class DoubleProvider:
     reviser: Callable[[ModelRequest], Any] = lambda request: model_double.reviser_choice(request.output_schema)
     provider: str = "claude_api"
     received: list[ModelRequest] = field(default_factory=list)
+    drafter: Callable[[ModelRequest], Any] = lambda request: model_double.planner_plan(request.output_schema)
 
     def send(self, route: Route, request: ModelRequest) -> ProviderReply:
         self.received.append(request)
         if request.node == "draft":
-            answer: Any = model_double.planner_plan(request.output_schema)
+            answer: Any = self.drafter(request)
         elif request.node == "replan":
             answer = self.reviser(request)
         else:
@@ -77,9 +82,16 @@ class M4DatabaseTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        built = segments._apply("fresh", "--world", "evals/worlds/dev")
+        # With a preflight prefix each class creates exactly its advertised scratch database.
+        # With none, local and CI runs retain their original random naming.
+        prefix = os.environ.get("A4_M4_FIXTURE_PREFIX")
+        slots = {"PlanRecordsTest": "01", "BudgetAcrossRestartTest": "02", "WorldChangeTest": "03"}
+        named = ["--name", f"a4_fresh_{prefix}{slots[cls.__name__]}"] if prefix is not None else []
+        built = segments._apply("fresh", "--world", "evals/worlds/dev", *named)
         cls.url = str(built["url"])
         cls.database = cls.url.rsplit("/", 1)[1]
+        # Register only after CREATE succeeded; unittest also runs this if the remaining setup fails.
+        cls.addClassCleanup(segments._apply, "drop", cls.database)
         import psycopg
 
         from servicekit.identity import hash_password
@@ -89,10 +101,6 @@ class M4DatabaseTest(unittest.TestCase):
                 "INSERT INTO cases.clerk_users (username, password_hash) VALUES (%s, %s)",
                 [CLERK, hash_password(PASSWORD)],
             )
-
-    @classmethod
-    def tearDownClass(cls) -> None:
-        segments._apply("drop", cls.database)
 
     # Machinery.
     def desk(self, provider: DoubleProvider) -> TestClient:
@@ -196,6 +204,77 @@ class PlanRecordsTest(M4DatabaseTest):
                     delete = self.sqlstate(role, f"DELETE FROM {table} WHERE {key} = %s", [case["case_id"]])
                     self.assertEqual((update, delete), (DENIED, DENIED))
 
+    def test_recalled_fact_is_filtered_cited_persisted_and_shown_on_the_ordinary_case_page(self) -> None:
+        """Normal desk intake and PostgreSQL; only the unmerged recall port and provider are test doubles.
+
+        Checks: T-PLAN-01, T-PLAN-14, T-MEM-01
+        Targets: desk.planning.fact_refs:confirmed_facts, desk.planning.screen:plan_view
+        """
+        from desk.reading import LayoutReader
+
+        task = "dev-009"
+        facts = LayoutReader().read(segments._task(task)[1]).facts
+        pack = next(line for line in facts.lines if line.unit == "PK")
+        vendor = self.rows("SELECT vendor_id FROM erp.vendors WHERE vendor_code=%s", [facts.vendor_code])[0][0]
+        other_vendor = self.rows(
+            "SELECT vendor_id FROM erp.vendors WHERE vendor_id<>%s ORDER BY vendor_id LIMIT 1", [vendor]
+        )[0][0]
+        family, base = self.rows(
+            "SELECT product_group,base_uom FROM erp.items WHERE item_number=%s", [pack.item_number]
+        )[0]
+        attribute = re.sub(r"[^a-z0-9]+", "_", f"conversion_{family}_{pack.unit}_{base}".lower())
+        f = m4_fact_fixture.seed(self.url, vendor, other_vendor, attribute)
+        missing = uuid4()
+
+        class RecallDouble:
+            def recall(self, state: CaseState) -> list[UUID]:
+                return [f.claim, f.stale, f.foreign, f.different_family, f.other_current, f.current, f.current, missing]
+
+        def cite_receipts(request: ModelRequest) -> dict[str, Any]:
+            answer = model_double.planner_plan(request.output_schema)
+            for step in answer["steps"]:
+                if step["kind"] == "load_receipts":
+                    step["memory_refs"] = [str(f.current)]
+            return answer
+
+        original = desk_app.case_services
+
+        def with_recall(ports: Any, trace: Any) -> CaseServices:
+            services = original(ports, trace)
+            services.memory = RecallDouble()
+            return services
+
+        provider = DoubleProvider(drafter=cite_receipts)
+        with mock.patch.object(desk_app, "case_services", side_effect=with_recall):
+            client = self.desk(provider)
+            case = self.intake(client, task)
+            page = client.get(f"/cases/{case['case_id']}").text
+        drafts = [r for r in provider.received if r.node == "draft"]
+        self.assertEqual(len(drafts), 1)
+        offered = json.loads(drafts[0].user)["recalled_trusted_facts"]
+        self.assertEqual([fact["fact_id"] for fact in offered], [str(f.other_current), str(f.current)])
+        self.assertEqual(offered[1]["source_decision_id"], str(f.decision))
+        self.assertEqual(offered[1]["line_numbers"], [pack.line_number])
+        self.assertEqual(offered[1]["base_units_per_billed_unit"], 6)
+        for ref in (f.stale, f.foreign, f.claim, f.different_family, f.not_recalled, missing):
+            self.assertNotIn(str(ref), drafts[0].user)
+        self.assertNotIn(attribute, drafts[0].user)
+        versions = self.rows(
+            "SELECT plan,diff FROM cases.plan_versions WHERE case_id=%s ORDER BY version", [case["case_id"]]
+        )
+        self.assertGreaterEqual(len(versions), 2)
+        for plan, _ in versions:
+            self.assertEqual(
+                [(s["action"]["kind"], s["memory_refs"]) for s in plan["steps"] if s.get("memory_refs")],
+                [("load_receipts", [str(f.current)])],
+            )
+        self.assertIn(str(f.current), json.dumps(versions[1][1]))
+        self.assertIn("Trusted fact references</th>", page)
+        self.assertIn(f'<code class="memory-ref">{f.current}</code>', page)
+        diffs = re.findall(r'<ul class="plan-diff">(.*?)</ul>', page, flags=re.S)
+        self.assertTrue(any(str(f.current) in diff for diff in diffs))
+        self.assertEqual(self.rows("SELECT count(*) FROM erp.payments WHERE case_id=%s", [case["case_id"]])[0][0], 0)
+
     def test_the_case_page_shows_each_version_with_its_trigger_and_diff(self) -> None:
         provider = DoubleProvider(reviser=_another_order_first)
         client = self.desk(provider)
@@ -298,12 +377,26 @@ class WorldChangeTest(M4DatabaseTest):
             built.vendors = WaitingVendor()
             return built
 
-        provider = DoubleProvider(reviser=_dispute_first)
+        provider = DoubleProvider(
+            reviser=_dispute_first,
+            drafter=lambda request: model_double.planner_plan(
+                request.output_schema, ["load_purchase_order", "fetch_terms", "load_receipts", "compute_payable"]
+            ),
+        )
         with mock.patch.object(desk_app, "case_services", with_vendor):
             client = self.desk(provider)
             case = self.intake(client, task_id)
             case_id = case["case_id"]
             self.assertEqual(case["status"], "open")  # waiting for the vendor
+            database = segments.SegmentTest.desk_database(self)  # type: ignore[arg-type]
+            runner = CaseRunner(database, lambda: CaseServices(trace=_silent_trace()))
+            self.assertEqual(runner.pending(UUID(case_id)), ("vendor_contact_and_wait",))
+            plan = self.rows(
+                "SELECT plan FROM cases.plan_versions WHERE case_id=%s ORDER BY version DESC LIMIT 1", [case_id]
+            )[0][0]
+            wait_index = next(s["index"] for s in plan["steps"] if s["action"]["kind"] == "open_vendor_dispute")
+            prefix = plan["steps"][:wait_index]
+            self.assertEqual([s["action"]["kind"] for s in prefix], ["load_purchase_order", "fetch_terms"])
             order = self.rows(
                 "SELECT p.po_id FROM erp.purchase_orders AS p JOIN cases.invoice_uploads AS u"
                 " ON p.po_number = u.facts->>'po_number_as_billed' WHERE u.case_id = %s",
@@ -311,7 +404,22 @@ class WorldChangeTest(M4DatabaseTest):
             )
             if change:  # the world changes during the wait: the loaded order is closed
                 self.admin("UPDATE erp.purchase_orders SET status = 'closed' WHERE po_id = %s", [order[0][0]])
-            self.tick(client)
+            items = self.tick(client)
+            self.assertTrue(
+                any(i.get("case_id") == case_id and i.get("resumed") == "from its last checkpoint" for i in items)
+            )
+        events = self.rows(
+            "SELECT (payload->>'step_index')::int, payload->'data' FROM telemetry.trace_events WHERE case_id=%s "
+            "AND payload->'data'->>'schema'='m4-wait-recheck/1' AND payload->>'plan_version'=%s "
+            "ORDER BY occurred_at,event_id",
+            [case_id, str(plan["version"])],
+        )
+        expected = [(s["index"], s["action"]["kind"], c["predicate"]) for s in prefix for c in s["expects"]]
+        actual = [(idx, data["step_kind"], c["predicate"]) for idx, data in events for c in data["predicates"]]
+        self.assertEqual(actual, expected)
+        self.assertTrue(all(c["expected"] == c["before"] for _, data in events for c in data["predicates"]))
+        failed = [(idx, c["predicate"]) for idx, data in events for c in data["predicates"] if not c["held"]]
+        self.assertEqual(failed, [(0, "purchase_order_open")] if change else [])
         mismatches = self.rows(
             "SELECT mismatch_id, step_index, predicate, source, detected_by FROM cases.mismatches WHERE case_id = %s"
             " ORDER BY created_at",
@@ -330,14 +438,9 @@ class WorldChangeTest(M4DatabaseTest):
         self.assertEqual(len(caused), 1)
 
     def test_the_control_rechecks_every_completed_step_and_records_no_world_change(self) -> None:
-        case_id, mismatches = self.run_case("dev-043", change=False)  # C10-c, no change during the wait
+        _, mismatches = self.run_case("dev-043", change=False)  # C10-c, no change during the wait
         self.assertEqual([row for row in mismatches if row[3] == "world_change"], [])
-        rechecked = self.rows(
-            "SELECT count(*) FROM telemetry.trace_events WHERE case_id = %s AND kind = 'case_event'"
-            " AND payload->>'summary' LIKE %s",
-            [case_id, "%rechecked after the vendor wait%"],
-        )
-        self.assertGreaterEqual(rechecked[0][0], 1)
+        # run_case compared the complete predicate list with the stored pre-wait version, not a count floor.
 
 
 if __name__ == "__main__":

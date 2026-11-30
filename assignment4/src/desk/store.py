@@ -356,6 +356,32 @@ class CaseStore:
                 ],
             )
 
+    def read_plan_mismatch(self, case_id: uuid.UUID, mismatch_id: uuid.UUID) -> MismatchRecord | None:
+        """Resolve the reviser's exact immutable input on this case; a different case's id is not evidence."""
+        with self._database.connect(autocommit=True) as connection:
+            row = connection.execute(
+                "SELECT mismatch_id,plan_version,step_index,predicate,expected,observed,source,evidence_ids "
+                "FROM cases.mismatches WHERE case_id=%s AND mismatch_id=%s",
+                (case_id, mismatch_id),
+            ).fetchone()
+        return MismatchRecord.model_validate(dict(row)) if row else None
+
+    def wait_receipt(
+        self, case_id: uuid.UUID, run_id: str | None, version: int, index: int
+    ) -> tuple[uuid.UUID, dict[str, Any]] | None:
+        """Only the original desk-written observation for this case, run, version and step; never model text."""
+        with self._database.connect(autocommit=True) as connection:
+            row = connection.execute(
+                "SELECT event_id, payload->'data' AS receipt FROM telemetry.trace_events "
+                "WHERE case_id=%s AND run_id IS NOT DISTINCT FROM %s AND writer_role='desk_rw' AND kind='case_event' "
+                "AND payload->>'node'='check' AND payload->>'phase' IN ('postcondition_held','mismatch_recorded') "
+                "AND payload->>'plan_version'=%s AND payload->>'step_index'=%s "
+                "AND payload->'data'->>'schema'='m4-step-observation/1' "
+                "ORDER BY occurred_at DESC,event_id DESC LIMIT 1",
+                [case_id, run_id, str(version), str(index)],
+            ).fetchone()
+        return None if row is None else (row["event_id"], row["receipt"])
+
     def plan_versions(self, case_id: uuid.UUID) -> list[dict[str, Any]]:
         """The stored plan versions of a case, oldest first, for the case page."""
         with self._database.connect(autocommit=True) as connection:

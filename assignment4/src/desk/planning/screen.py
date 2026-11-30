@@ -55,6 +55,7 @@ def step_rows(plan: Mapping[str, Any], frozen_through: int) -> list[dict[str, An
                 "kind": action.get("kind", ""),
                 "arguments": _argument_text(action),
                 "expects": _expects_text(step.get("expects", [])),
+                "memory_refs": step.get("memory_refs", []),
                 "frozen": index < frozen_through,
             }
         )
@@ -65,12 +66,25 @@ def diff_lines(diff: Mapping[str, Any] | None) -> list[str]:
     """The diff of a version from its parent as lines of text."""
     if not diff:
         return []
-    lines = [f"removed step {item.get('index')}: {item.get('kind')}" for item in diff.get("removed", [])]
+
+    def provenance(item: Mapping[str, Any]) -> str:
+        return "; trusted facts: " + ", ".join(item["memory_refs"]) if item.get("memory_refs") else ""
+
+    lines = [
+        f"removed step {item.get('index')}: {item.get('kind')}" + provenance(item) for item in diff.get("removed", [])
+    ]
     lines += [
         f"added step {item.get('index')}: {item.get('kind')}"
         + (f" ({_argument_text(item)})" if _argument_text(item) else "")
+        + provenance(item)
         for item in diff.get("added", [])
     ]
+    for item in diff.get("retained_memory_refs", []):
+        lines.append(f"kept references of step {item['index']} ({item['kind']})" + provenance(item))
+    for change in diff.get("memory_refs", []):
+        before = ", ".join(change["from"]) or "none"
+        after = ", ".join(change["to"]) or "none"
+        lines.append(f"trusted facts of step {change['index']} ({change['kind']}): {before} -> {after}")
     lines += [
         f"changed expectation of step {item.get('index')} ({item.get('kind')}): {_expects_text(item.get('from', []))}"
         f" -> {_expects_text(item.get('to', []))}"

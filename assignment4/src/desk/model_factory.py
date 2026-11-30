@@ -27,6 +27,7 @@ from __future__ import annotations
 import copy
 import dataclasses
 import json
+import os
 import time
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
@@ -541,6 +542,28 @@ class ModelFactory:
             else:
                 adapters[route.provider] = ADAPTER_CLASSES[route.provider](key)
         return cls(routes, adapters, trace, faults)
+
+    def evidence_origin(self, env: Mapping[str, str], *, custom_services: bool = False) -> dict[str, Any]:
+        """Configuration evidence for the harness, not a provider receipt. Never return URLs or auth values."""
+        routes = {r.role: {"provider": r.provider, "model": r.model} for r in self.routes.routes()}
+        stock = {"claude_api": ClaudeAdapter, "gemini_api": GeminiAdapter}
+        overrides = ("ANTHROPIC_BASE_URL", "ANTHROPIC_PROFILE", "GOOGLE_GEMINI_BASE_URL", "GOOGLE_VERTEX_BASE_URL")
+        vertex = (env.get("GOOGLE_GENAI_USE_VERTEXAI") or os.environ.get("GOOGLE_GENAI_USE_VERTEXAI", "")).lower()
+        if not self.has_key(self.routes.primary.provider):
+            mode = "primary_unconfigured"
+        elif (
+            custom_services
+            or type(self) is not ModelFactory
+            or any(type(adapter) is not stock.get(name) for name, adapter in self._adapters.items())
+        ):
+            mode = "injected_services_or_adapter"
+        elif self._faults.as_dict():
+            mode = "fault_injection"
+        elif vertex in ("1", "true") or any(env.get(name) or os.environ.get(name) for name in overrides):
+            mode = "nondefault_provider_endpoint"
+        else:
+            mode = "default_provider_sdk"
+        return {"mode": mode, "routes": routes}
 
     def has_key(self, provider: str) -> bool:
         return provider in self._adapters

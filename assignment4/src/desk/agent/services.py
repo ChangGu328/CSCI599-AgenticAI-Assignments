@@ -48,6 +48,7 @@ from ..model_factory import ModelFactory
 from ..planning.planner import CasePlanner, DraftOutcome, RevisionOutcome
 from ..planning.revision import ORDER_PREDICATES, Diagnosis
 from ..planning.vocabulary import PlanInput, build_plan_input
+from ..planning.wait import RecheckUnavailableError
 from ..ports import Budget, CaseServices
 from ..safety.tool_policy import (
     BudgetExhaustedError,
@@ -78,15 +79,16 @@ from ..state import (
 )
 from .assess import Assessment, CaseDates, CaseInputs, ContractRules, NeedSection, NeedTopic, default_payment_run
 from .citations import CitationCheck, CitationVerifier
-from .clause_reader import ClauseReader, ClauseReadError, ClauseReading
+from .clause_reader import ClauseReader, ClauseReadError, ClauseReading, answer_context
 from .dispatcher import (
     RULE_BUDGET,
     AgentDispatcher,
     stop_reason,
 )
+from .read_proof import closed_answer, context_digest, select_terms
 from .retrieval import RetrievalRound, needs_for_codes, one_shot
 from .source import AgentSource, CaseUsage, HistoryLine, PostgresAgentSource
-from .terms import GoverningTerms, NeedKind, governing_terms
+from .terms import GoverningTerms, NeedKind, validate_answer
 
 AGENT_LABEL = (
     "agent (M4): planner and reviser calls, typed ledger steps, postconditions in code, one-shot retrieval,"
@@ -125,6 +127,7 @@ class CaseWork:
     read_attempted: bool = False
     # M4: what the plan's own steps established in this segment.
     reads: dict[tuple[ExceptionCode, ...], bool] = field(default_factory=dict)
+    read_proofs: dict[tuple[ExceptionCode, ...], dict[str, Any]] = field(default_factory=dict)
     unit_terms_read: bool = False
     amendment_terms_read: bool = False
     order_step_ran: bool = False
@@ -348,7 +351,16 @@ class AgentContext:
                 payment_run_date=dates.payment_run_date,
                 earlier_versions=max((plan.version for plan in state.get("plans") or []), default=0),
             )
-        return work.plan_input
+        # Re-resolve candidates for each planning segment. Trust can change while a case is waiting;
+        # the cached invoice inputs must never cache the authority to cite a superseded fact.
+        candidates = state.get("memory_refs") or []
+        if not candidates:
+            return work.plan_input
+        read = getattr(self.source, "confirmed_plan_facts", None)
+        if not callable(read):  # A labelled M3 source without trusted memory offers no references.
+            return work.plan_input
+        facts_for_planning = read(state["vendor_id"], candidates, state["facts"])
+        return replace(work.plan_input, recalled_facts=tuple(facts_for_planning))
 
     def plan_input_without_ledger(self, state: CaseState) -> PlanInput:
         """The planner input that needs no ledger read, for a case whose ledger cannot be read."""
@@ -503,12 +515,7 @@ class AgentContext:
             self.guard(
                 state, "retrieval", GuardrailLayer.RETRIEVAL_AUTHORITY, GuardrailAction.BLOCKED, RULE_DROPPED, detail
             )
-        ranks = {candidate.section.section_id: candidate.rank() for candidate in found.candidates}
-        numbers = {item.item_id: item.item_number for item in book.items}
-        item_groups = {numbers[item_id]: group for item_id, group in groups.items() if item_id in numbers}
-        terms = governing_terms(statements, ranks, item_groups)
-        if needs is not None and ExceptionCode.UNIT_OF_MEASURE not in needs:
-            terms = replace(terms, packs={})
+        terms = select_terms(statements, found, book, groups, needs)
         try:
             unverified = self.unverified_sections(state, terms)
         except Exception as error:
@@ -558,6 +565,11 @@ class AgentContext:
             )
         work.terms = merge_terms(work.terms, terms)
         work.reads[key] = True
+        work.read_proofs[key] = {
+            "context_sha256": context_digest(facts, found, groups),
+            "accepted": closed_answer(statements),
+            "dropped": statements.dropped,
+        }
         work.unit_terms_read |= needs is not None and ExceptionCode.UNIT_OF_MEASURE in needs
         work.amendment_terms_read |= needs is not None and ExceptionCode.SUPERSEDING_AMENDMENT in needs
         work.assessment = work.proposal = None
@@ -777,6 +789,50 @@ class AgentRetriever:
     def __init__(self, context: AgentContext) -> None:
         self._context = context
 
+    def wait_proof(self, state: CaseState, step: PlanStep) -> dict[str, Any] | None:
+        if not isinstance(step.action, FetchTerms):
+            return None
+        return self._context.work(state).read_proofs.get(tuple(step.action.needs))
+
+    def recheck(self, state: CaseState, step: PlanStep, plan_version: int, proof: Any) -> StepOutcome:
+        """Read current sources and revalidate the previously accepted subset. Never call retrieve or the reader."""
+        if (
+            not isinstance(step.action, FetchTerms)
+            or not isinstance(proof, dict)
+            or set(proof) != {"context_sha256", "accepted", "dropped"}
+        ):
+            raise RecheckUnavailableError("incomplete terms receipt")
+        if type(proof["dropped"]) is not int or proof["dropped"] < 0:
+            raise RecheckUnavailableError("invalid prior validation count")
+        ctx, facts, needs = self._context, state["facts"], step.action.needs
+        book, groups, work = ctx.book(state), ctx.groups(state), ctx.work(state)
+        found = one_shot(ctx.source, book, state["vendor_id"], facts, needs_for_codes(facts, needs) if needs else None)
+        verified = context_digest(facts, found, groups) == proof["context_sha256"]
+        if verified:
+            accepted = validate_answer(proof["accepted"], answer_context(facts, found, groups))
+            if accepted.dropped or closed_answer(accepted) != proof["accepted"]:
+                raise RecheckUnavailableError("stored terms do not pass the closed value-in-section checks")
+            terms = select_terms(accepted, found, book, groups, needs)
+            verified = not ctx.unverified_sections(state, terms)
+            if verified:
+                work.found = found
+                work.terms = merge_terms(work.terms, terms)
+                work.reads[tuple(needs)] = True
+                work.read_proofs[tuple(needs)] = proof
+                work.unit_terms_read |= ExceptionCode.UNIT_OF_MEASURE in needs
+                work.amendment_terms_read |= ExceptionCode.SUPERSEDING_AMENDMENT in needs
+                gaps = [f"no governing statement for {need.value}" for need in coverage_gaps(found, terms)]
+                if proof["dropped"]:
+                    gaps.append(f"{proof['dropped']} statement(s) dropped by validation")
+                work.gaps = list(dict.fromkeys([*work.gaps, *gaps]))
+                work.assessment = work.proposal = None
+        return StepOutcome(
+            plan_version=plan_version,
+            step_index=step.index,
+            held=all(c.expected == verified for c in step.expects),
+            observed=((Predicate.TERMS_CITED_AND_VERIFIED, verified),),
+        )
+
     def retrieve(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
         context = self._context
         needs = step.action.needs if isinstance(step.action, FetchTerms) else None
@@ -791,7 +847,12 @@ class AgentRetriever:
                 node="retrieval",
                 tool="fetch_terms",
                 allowed=True,
-                arguments={"needs": [code.value for code in needs or ()], "step_index": step.index},
+                arguments={
+                    "vendor_id": str(state["vendor_id"]),
+                    "needs": [code.value for code in needs or ()],
+                    "step_index": step.index,
+                },
+                step_index=step.index,
                 result={
                     "read": verified,
                     "candidate_sections": len(work.found.candidates) if work.found is not None else 0,

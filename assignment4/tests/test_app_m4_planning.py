@@ -137,6 +137,20 @@ class PlanValidationTest(unittest.TestCase):
                 self.assertEqual(tool_calls(sink), [])  # 0 dispatch events
                 self.assertEqual((result["status"], result["park_reason"]), (CaseStatus.PARKED, ParkReason.TOOL_DENIED))
                 self.assertNotIn("proposal", result)
+                self.assertFalse(result.get("plans"))
+                self.assertFalse(any(isinstance(e, CaseEvent) and e.phase.value == "plan_created" for e in sink.events))
+
+    def test_no_model_parks_before_persisting_any_plan_version(self) -> None:
+        """Checks: T-PLAN-01"""
+        with mock.patch.object(planning_nodes, "record_version", side_effect=AssertionError("unexpected stored plan")):
+            result, sink, provider = loop.run_case({}, with_models=False)
+        self.assertEqual(
+            (result["status"], result["park_reason"]), (CaseStatus.PARKED, ParkReason.DEPENDENCY_UNAVAILABLE)
+        )
+        self.assertFalse(result.get("plans"))
+        self.assertFalse(tool_calls(sink))
+        self.assertFalse(provider.received)
+        self.assertNotIn("approval_request_id", result)
 
     def test_a_valid_plan_validates_and_its_steps_run_in_order(self) -> None:
         steps = loop.plan_answer()["steps"]
@@ -275,6 +289,46 @@ class GraphStructureTest(unittest.TestCase):
         )
 
 
+class NoReplanWiringTest(unittest.TestCase):
+    """The actual ablated graph has no revision edges; a mismatch cannot reach a decision.
+
+    Checks: T-PLAN-06
+    Targets: desk.graph:build_case_graph, desk.planning.nodes:make_no_replan_stop
+    """
+
+    def test_the_revision_target_is_absent_but_verify_and_approval_are_unchanged(self) -> None:
+        services = CaseServices(trace=writer())
+        graph = desk_graph.compile_case_graph(
+            services, InMemorySaver(serde=checkpoint_serializer()), without_replan=True
+        )
+        edges = edges_of(graph)
+        self.assertFalse(any("replan" in pair for pair in edges))
+        for source in ("check", "verify", "decision_read"):
+            self.assertIn((source, "park_without_replan"), edges)
+        self.assertIn(("decide", "approval_request"), edges)
+        self.assertEqual({a for a, b in edges if b == "decide"}, {"verify"})
+
+    def test_a_failed_invariant_parks_without_calling_the_reviser_or_decision_maker(self) -> None:
+        sink = MemorySink()
+        services = CaseServices(trace=writer(sink))
+        graph = desk_graph.compile_case_graph(
+            services, InMemorySaver(serde=checkpoint_serializer()), without_replan=True
+        )
+        with (
+            mock.patch.object(services.verifier, "verify", return_value=Verification(passed=False)),
+            mock.patch.object(services.planner, "revise", side_effect=AssertionError("unexpected revision")),
+            mock.patch.object(services.decision_maker, "propose", side_effect=AssertionError("unexpected decision")),
+        ):
+            result = graph.invoke(loop.case_state(), desk_graph.thread_config(str(loop.CASE)))
+        self.assertEqual(result["status"], CaseStatus.PARKED)
+        self.assertEqual(len(result["mismatches"]), 1)
+        self.assertEqual(len(result["plans"]), 1)
+        self.assertNotIn("approval_request_id", result)
+        phases = [event.phase.value for event in sink.events if isinstance(event, CaseEvent)]
+        self.assertIn("case_parked", phases)
+        self.assertNotIn("plan_revised", phases)
+
+
 class RecordingCases:
     """TEST DOUBLE case recorder that keeps the plan versions and mismatches written to it."""
 
@@ -322,6 +376,37 @@ class ReplanRefusalTest(unittest.TestCase):
         self.assertEqual(recorder.versions, [])
         rules = [event.rule for event in sink.events if isinstance(event, GuardrailEvent)]
         self.assertIn(planning_nodes.RULE_NO_MISMATCH, rules)
+
+    def test_missing_inconsistent_or_unreadable_store_cannot_authorize_a_revision(self) -> None:
+        plan = _first_plan()
+        mismatch = _mismatch(plan, 0, Predicate.PURCHASE_ORDER_FOUND)
+        state = {**loop.case_state(), "plans": [plan], "mismatches": [mismatch]}
+        for answer, error, reason in (
+            (None, None, ParkReason.EVIDENCE_GAP),
+            (mismatch.model_copy(update={"step_index": 1}), None, ParkReason.EVIDENCE_GAP),
+            (None, OSError("fixture store unavailable"), ParkReason.DEPENDENCY_UNAVAILABLE),
+        ):
+            recorder = RecordingCases()
+            sink = MemorySink()
+            services = CaseServices(trace=writer(sink), cases=recorder)
+            with (
+                mock.patch.object(
+                    recorder, "read_plan_mismatch", create=True, return_value=answer, side_effect=error
+                ) as read,
+                mock.patch.object(services.planner, "revise", side_effect=AssertionError("unconfirmed revision")),
+            ):
+                update = planning_nodes.make_replan(services)(state)
+            read.assert_called_once_with(loop.CASE, mismatch.mismatch_id)
+            self.assertEqual((update["status"], update["park_reason"]), (CaseStatus.PARKED, reason))
+            self.assertEqual(recorder.versions, [])
+            self.assertTrue(
+                any(
+                    isinstance(e, GuardrailEvent)
+                    and e.detail == str(mismatch.mismatch_id)
+                    and e.action.value == "parked"
+                    for e in sink.events
+                )
+            )
 
     def test_a_mismatch_already_answered_by_a_version_is_not_replanned_again(self) -> None:
         plan = PlanVersion(version=1, steps=(make_step(0, ComputePayable(invoice_id=loop.CASE)),))

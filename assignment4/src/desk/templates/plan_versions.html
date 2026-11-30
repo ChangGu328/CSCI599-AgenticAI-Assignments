@@ -9,11 +9,17 @@
   <article class="plan-version" data-version="{{ plan.version }}" data-written-by="{{ plan.written_by }}">
     <p class="plan-caption"><strong>Plan version {{ plan.version }}</strong>, written by {{ plan.written_by }}{% if plan.parent_version is not none %}, revision of version {{ plan.parent_version }} ({{ plan.revision_kind or "unnamed" }}){% endif %}</p>
     {% if plan.trigger %}<p class="plan-trigger" data-trigger="mismatch">Expectation not met: {{ plan.trigger }}</p>{% endif %}
-    <ol class="plan-steps">
-      {% for step in plan.steps %}
-      <li data-step="{{ step.index }}" data-kind="{{ step.kind }}"{% if step.frozen %} data-frozen="true"{% endif %}>{{ step.kind }}{% if step.arguments %} ({{ step.arguments }}){% endif %}; expects {{ step.expects }}{% if step.frozen %}; kept from the parent{% endif %}</li>
-      {% endfor %}
-    </ol>
+    <table class="plan-steps" aria-label="Steps of plan version {{ plan.version }}">
+      <thead><tr><th scope="col">Step</th><th scope="col">Operation</th><th scope="col">Expectation</th><th scope="col">Trusted fact references</th></tr></thead>
+      <tbody>{% for step in plan.steps %}
+        <tr data-step="{{ step.index }}" data-kind="{{ step.kind }}"{% if step.frozen %} data-frozen="true"{% endif %}>
+          <th scope="row">{{ step.index }}</th>
+          <td>{{ step.kind }}{% if step.arguments %} ({{ step.arguments }}){% endif %}{% if step.frozen %}; kept from the parent{% endif %}</td>
+          <td>{{ step.expects }}</td>
+          <td>{% for ref in step.memory_refs %}<code class="memory-ref">{{ ref }}</code>{% if not loop.last %}, {% endif %}{% else %}None{% endfor %}</td>
+        </tr>
+      {% endfor %}</tbody>
+    </table>
     {% if plan.diff %}
     <p class="plan-caption">Diff from version {{ plan.parent_version }}</p>
     <ul class="plan-diff">{% for line in plan.diff %}<li>{{ line }}</li>{% endfor %}</ul>

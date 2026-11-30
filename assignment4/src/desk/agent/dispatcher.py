@@ -201,6 +201,22 @@ class AgentDispatcher:
         return registry
 
     def run(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
+        return self._observe(state, step, plan_version, node="dispatch")
+
+    def begin_recheck(self, state: CaseState) -> None:
+        """Discard stale read-through caches, not budgets, evidence or recorded holds. Rebuild the prefix in order."""
+        work = self._context.work(state)
+        work.book = work.groups = work.history = work.dates = work.plan_input = None
+        work.assessment = work.proposal = work.order = work.terms = None
+        work.order_step_ran = work.order_reference_failed = False
+        work.unit_terms_read = work.amendment_terms_read = False
+        work.reads.clear()
+
+    def recheck(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
+        """Only the registered, policy-checked ledger reads/computation; never the retrieval or vendor executor."""
+        return self._observe(state, step, plan_version, node="check")
+
+    def _observe(self, state: CaseState, step: PlanStep, plan_version: int, *, node: str) -> StepOutcome:
         context = self._context
         work = context.work(state)
         if work.park is not None:
@@ -217,7 +233,7 @@ class AgentDispatcher:
                 meter,
                 case_id=state.get("case_id"),
                 run_id=state.get("run_id"),
-                node="dispatch",
+                node=node,
             )
         except Exception as error:  # classified: trace, budget, tool policy, or a dependency such as the database
             context.note_evidence(state, plan_version, step.index, policy.last_event_id)
@@ -226,7 +242,7 @@ class AgentDispatcher:
             if reason in (ParkReason.BUDGET_EXHAUSTED, ParkReason.TOOL_DENIED):
                 context.guard(
                     state,
-                    "dispatch",
+                    node,
                     GuardrailLayer.TOOL_POLICY,
                     GuardrailAction.PARKED,
                     RULE_BUDGET if reason is ParkReason.BUDGET_EXHAUSTED else RULE_DENIED,

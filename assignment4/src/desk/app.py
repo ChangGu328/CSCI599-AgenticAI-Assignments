@@ -11,13 +11,12 @@ the tick's pickups of parked and orphaned cases) are in desk.segments.
 from __future__ import annotations
 
 import asyncio
-import dataclasses
 import datetime
 import functools
 import os
 import time
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -149,7 +148,12 @@ def _model_dependency(factory: ModelFactory | None) -> Dependency:
     return Dependency(name="model_provider", probe=probe)
 
 
-def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = None) -> Starlette:
+def create_app(
+    env: Mapping[str, str] | None = None,
+    ports: DeskPorts | None = None,
+    *,
+    services_factory: Callable[[DeskPorts, TraceWriter], CaseServices] | None = None,
+) -> Starlette:
     env = dict(os.environ if env is None else env)
     config: ServiceConfig = load_config(
         "desk",
@@ -170,7 +174,11 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
     if ports.models is None:
         ports.models = factory
     runner = (
-        CaseRunner(database, lambda: case_services(ports, trace))
+        CaseRunner(
+            database,
+            lambda: (services_factory or case_services)(ports, trace),
+            without_replan=ports.wiring == "agent-no-replan",
+        )
         if database is not None and ports.wiring is not None
         else None
     )
@@ -196,6 +204,9 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
         extra_health=lambda: {
             "case_wiring": ports.wiring,
             "reader": ports.reader.label if ports.reader is not None else None,
+            "planning_provider": ports.models.evidence_origin(env, custom_services=services_factory is not None)
+            if ports.models is not None
+            else None,
         },
         status_template="desk_status.html",
     )
@@ -481,8 +492,6 @@ def case_services(ports: DeskPorts, trace: TraceWriter) -> CaseServices:
         from .agent import database_agent_services
 
         services = database_agent_services(services, ports.ledger.database, trace, ports.models)
-        if ports.wiring == "agent-no-replan":  # test-only ablation (T-PLAN-06): no revision is ever made
-            services.budget = dataclasses.replace(services.budget, max_revisions=0)
         if ports.wiring == "agent-unguarded":  # test-only sensitivity run (T-SAFE-16): the decision's guards removed
             from .planning.unguarded import UnguardedDecisionMaker, UnguardedVerifier
 

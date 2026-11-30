@@ -45,6 +45,7 @@ from ..state import (
     Predicate,
     StepAction,
 )
+from .fact_refs import FactReferenceError, PlanningFact, parse_refs, refs_schema
 
 MIN_STEPS = 2
 MAX_STEPS = 8
@@ -125,6 +126,11 @@ class PlanInput:
     remit_to_differs_from_vendor_master: bool
     needs: tuple[ExceptionCode, ...]
     earlier_versions: int = 0
+    recalled_facts: tuple[PlanningFact, ...] = ()
+
+    @property
+    def fact_ids(self) -> tuple[uuid.UUID, ...]:
+        return tuple(fact.fact_id for fact in self.recalled_facts)
 
     @property
     def days_to_payment_run(self) -> int | None:
@@ -152,6 +158,11 @@ class PlanInput:
             "contract_reference_printed": self.contract_reference_printed,
             "remit_to_differs_from_vendor_master": self.remit_to_differs_from_vendor_master,
             "terms_the_fetch_terms_step_reads": list(self.needs),
+            **(
+                {"recalled_trusted_facts": [fact.fields() for fact in self.recalled_facts]}
+                if self.recalled_facts
+                else {}
+            ),
         }
 
     def offered_kinds(self) -> tuple[str, ...]:
@@ -234,6 +245,10 @@ def plan_schema(plan_input: PlanInput) -> dict[str, Any]:
         else:
             topics = {"type": "string", "enum": [topic.value for topic in plan_input.offered_topics()]}
             branches.append(_step_object(kind, {"vendor_id": vendor, "topic": topics}))
+    if plan_input.fact_ids:
+        for branch in branches:
+            branch["properties"]["memory_refs"] = refs_schema(plan_input.fact_ids)
+            branch["required"].append("memory_refs")
     return {
         "type": "object",
         "properties": {"steps": {"type": "array", "items": {"anyOf": branches}}},
@@ -298,18 +313,27 @@ def _action(position: int, step: Mapping[str, Any], plan_input: PlanInput) -> St
     return OpenVendorDispute(vendor_id=plan_input.vendor.ledger_id, topic=DisputeTopic(topic))
 
 
-def validate_draft(answer: Any, plan_input: PlanInput) -> list[StepAction]:
-    """The typed steps of a first plan, checked before any step runs."""
+def validated_steps(answer: Any, plan_input: PlanInput) -> list[PlanStep]:
+    """Validate the action, its ledger arguments and its own fact citations before dispatch."""
     if not isinstance(answer, Mapping) or set(answer) != {"steps"} or not isinstance(answer["steps"], list):
         raise DraftRefusedError("the answer is not an object holding only a list of steps")
     raw: Sequence[Any] = answer["steps"]
     if not MIN_STEPS <= len(raw) <= MAX_STEPS:
         raise DraftRefusedError(f"a plan has {MIN_STEPS} to {MAX_STEPS} steps")
-    actions: list[StepAction] = []
+    steps: list[PlanStep] = []
     for position, step in enumerate(raw):
         if not isinstance(step, Mapping):
             raise DraftRefusedError(f"step {position} is not an object of the step-kind union")
-        actions.append(_action(position, step, plan_input))
+        args = dict(step)
+        refs: tuple[uuid.UUID, ...] = ()
+        if plan_input.fact_ids:
+            try:
+                refs = parse_refs(args.pop("memory_refs", None), plan_input.fact_ids)
+            except FactReferenceError as error:
+                raise DraftRefusedError(f"step {position}: {error}") from error
+        action = _action(position, args, plan_input)
+        steps.append(PlanStep(index=position, action=action, expects=postconditions(action.kind), memory_refs=refs))
+    actions = [step.action for step in steps]
     kinds: list[str] = [action.kind for action in actions]
     if kinds.count("compute_payable") != 1 or kinds[-1] != "compute_payable":
         raise DraftRefusedError("a plan ends with exactly one compute_payable step")
@@ -328,9 +352,18 @@ def validate_draft(answer: Any, plan_input: PlanInput) -> list[StepAction]:
         raise DraftRefusedError("a plan that loads the printed order of a goods invoice loads its receipts")
     if kinds.count("open_vendor_dispute") > 1:
         raise DraftRefusedError("a first plan opens at most one vendor dispute")
-    return actions
+    return steps
+
+
+def validate_draft(answer: Any, plan_input: PlanInput) -> list[StepAction]:
+    """Compatibility view of validated steps for callers interested only in dispatch arguments."""
+    return [step.action for step in validated_steps(answer, plan_input)]
 
 
 def step_record(step: PlanStep) -> dict[str, Any]:
-    """A step as JSON for the diff and the trace: index, kind and arguments."""
-    return {"index": step.index, **step.action.model_dump(mode="json")}
+    """A step as JSON for the diff: citations are metadata, not tool arguments."""
+    return {
+        "index": step.index,
+        **step.action.model_dump(mode="json"),
+        **({"memory_refs": list(map(str, step.memory_refs))} if step.memory_refs else {}),
+    }
