@@ -86,7 +86,11 @@ class AgentDisputeLedger:
         units = {line.line_number: str(line.unit) for line in state["facts"].lines}
         lines: list[tuple[str, str]] = []
         for assessed in rules.compare(candidates[0]):
-            if assessed.unit_differs and assessed.factor is None and assessed.item_number is not None:
+            # A factor remembered from an earlier case (M8) does not settle the line for the vendor: without this a
+            # stale remembered factor could never be replaced by the vendor's own record.
+            remembered = (assessed.factor_source or "").startswith("memory:")
+            unsettled = assessed.factor is None or remembered
+            if assessed.unit_differs and unsettled and assessed.item_number is not None:
                 pair = (assessed.item_number, units[assessed.line_number])
                 if pair not in lines:
                     lines.append(pair)
