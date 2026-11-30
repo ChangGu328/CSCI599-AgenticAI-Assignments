@@ -466,6 +466,38 @@ class SegmentTest(unittest.TestCase):
         self.assertEqual(self.status(case_id)[0], "finalized")
         self.assertEqual(self.resume(database, runner, ports, request)["note"], "already applied")
 
+    def test_a_segment_that_died_between_a_nodes_writes_and_its_checkpoint_is_continued(self) -> None:
+        """The segment dies after the request node's writes are stored and before the step's checkpoint is. The thread
+        still has that step to take, so the tick and a resume continue it; neither starts the case again (ADR 0086).
+
+        Checks: T-HITL-07
+        Targets: desk.casework:open_nodes
+        """
+        from langgraph.checkpoint.postgres import PostgresSaver
+
+        database, ports, runner, runtime = self.machinery()
+        original = PostgresSaver.put
+
+        def dying(saver: Any, config: Any, checkpoint: Any, *rest: Any) -> Any:
+            if checkpoint["channel_values"].get("approval_request_id"):
+                raise RuntimeError("the instance went away")
+            return original(saver, config, checkpoint, *rest)
+
+        for decided_first in (False, True):
+            with self.subTest(decided_first=decided_first):
+                with mock.patch.object(PostgresSaver, "put", dying):
+                    case_id = self.intake(self.desk("layout"), "dev-052")["case_id"]
+                request = self.requests(case_id)[0][2]
+                self.assertEqual(runner.waiting_on(uuid.UUID(case_id)), (None, ("approval_request",)))
+                if not decided_first:
+                    item = pick_up(uuid.UUID(case_id), ports, runner, runtime.trace, database)
+                    self.assertEqual(
+                        (item["resumed"], item["outcome"]), ("from its last checkpoint", "waiting_approval")
+                    )
+                decide_on_packet(self.gate_store(), request, "reject")
+                self.assertEqual(self.resume(database, runner, ports, request)["status"], "finalized")
+                self.assertEqual([r for _, _, r in self.requests(case_id)], [request])
+
     def test_a_decided_request_without_a_thread_is_not_answered_as_applied(self) -> None:
         """A resume for an open case whose thread holds no checkpoint is refused as busy, so gate keeps the outbox row
         and sends it again after desk's tick took the case up (ADR 0084).

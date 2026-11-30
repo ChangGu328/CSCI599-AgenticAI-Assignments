@@ -89,6 +89,7 @@ record's status cell names the later record and the part it changes.
 | [0083](decisions/0083-a-resume-after-a-crash-before-the-interrupt-is-applied.md) | A resume after a crash before the interrupt is applied | accepted; agent decision on a failure of the M6 crash drill |
 | [0084](decisions/0084-the-case-graph-stores-each-step-before-the-next.md) | The case graph stores each step before the next one starts | accepted; agent decision on the second failure of the M6 crash drill; adds to ADR 0083 |
 | [0085](decisions/0085-the-crash-drill-checks-the-side-of-the-request-row.md) | The crash drill checks on which side of the request row it killed | accepted; agent correction of the drill |
+| [0086](decisions/0086-a-thread-with-stored-writes-and-no-checkpoint-is-open.md) | A thread whose step holds writes but no checkpoint is still open | accepted; agent decision on the third failure of the M6 crash drill; adds to ADR 0084 |
 
 ## Routine commands
 

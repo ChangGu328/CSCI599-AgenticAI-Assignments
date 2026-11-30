@@ -63,6 +63,13 @@ def leased_saver(connection: Any, lease: Lease) -> Any:
 DURABILITY: Literal["sync"] = "sync"
 
 
+def open_nodes(snapshot: Any) -> tuple[str, ...]:
+    """The nodes of the step a thread stands at, also when every one of them stored its writes and the step's own
+    checkpoint is missing (a segment died between the two). The library's snapshot.next leaves those nodes out, so a
+    thread that still has a step to take would look like one that ended (ADR 0086)."""
+    return tuple(task.name for task in snapshot.tasks)
+
+
 class CaseRunner:
     def __init__(self, database: Database, services: Callable[[], CaseServices]) -> None:
         self._database = database
@@ -101,14 +108,14 @@ class CaseRunner:
         return result
 
     def pending(self, case_id: uuid.UUID) -> tuple[str, ...]:
-        """The nodes the case's thread would run next from its last checkpoint; empty when it has none or ended."""
+        """The nodes of the step the case's thread stands at; empty when it has no checkpoint or ended."""
         with self._graph() as graph:
             snapshot = graph.get_state(thread_config(str(case_id)))
-        return tuple(snapshot.next)
+        return open_nodes(snapshot)
 
     def waiting_on(self, case_id: uuid.UUID) -> tuple[uuid.UUID | None, tuple[str, ...]]:
         """The approval request the case's thread waits on at its interrupt (None when it waits on none), and the
-        nodes it would run next from its last checkpoint."""
+        nodes of the step it stands at."""
         with self._graph() as graph:
             snapshot = graph.get_state(thread_config(str(case_id)))
         request: uuid.UUID | None = None
@@ -116,7 +123,7 @@ class CaseRunner:
             value = getattr(pending, "value", None)
             if isinstance(value, dict) and value.get("request_id"):
                 request = uuid.UUID(str(value["request_id"]))
-        return request, tuple(snapshot.next)
+        return request, open_nodes(snapshot)
 
     def proceed(self, case_id: uuid.UUID, lease: Lease | None = None) -> dict[str, Any]:
         """Continues a case's thread from its last checkpoint (a segment that died with its instance)."""
