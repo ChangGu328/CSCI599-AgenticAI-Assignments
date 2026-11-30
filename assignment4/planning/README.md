@@ -84,6 +84,7 @@ record's status cell names the later record and the part it changes.
 | [0056](decisions/0056-spike-a6-questions-gate-reading-and-hybrid-retrieval.md) | Spike A-6: questions, gate reading and hybrid retrieval | accepted; item 3 the owner's decision, items 1, 2 and 4 to 8 agent decisions |
 | [0057](decisions/0057-the-thin-agent-the-a5-case-set-and-m3-check-readings.md) | The thin agent, the A-5 case set and readings of four M3 checks | accepted; item 2 the owner's decision, item 7 on the owner's approval, the rest agent decisions |
 | [0058](decisions/0058-the-a9-kill-criterion-on-cloud-run.md) | The A-9 kill criterion on Cloud Run | accepted; the owner's decision |
+| [0093](decisions/0093-a2a-sdk-joins-the-runtime-dependencies.md) | a2a-sdk joins the runtime dependencies | accepted; the owner's decision |
 
 ## Routine commands
 
