@@ -12,7 +12,7 @@ A4_REQUIRE_DATABASE=1 that is a failure. With A4_TEST_ROLE_PASSWORD_DIR set to a
 secrets' layout (db_<role>_password per role), each role logs in with its password, so the tests also run on
 the database server of the Docker Compose stack, in a fresh database of their own, as T-GATE-34 does.
 
-Checks: T-MEM-07, T-MEM-09, T-MEM-10, T-MEM-11, T-MEM-12, T-MEM-06, T-GATE-19
+Each test names its own checks; the module names none, because a module tag would count for every test here.
 """
 
 from __future__ import annotations
@@ -383,7 +383,10 @@ class GrantTests(MemoryDatabaseTest):
 
 class WritePathTests(MemoryDatabaseTest):
     def test_an_approval_writes_the_proposed_change_and_a_rejection_writes_nothing(self) -> None:
-        """Checks: T-MEM-09"""
+        """Checks: T-MEM-09
+
+        Targets: desk.memory.proposals:MemoryProposer.write, gate.memory.writes:write_trusted_rows
+        """
         source = ScriptedConversions()
         proposer = MemoryProposer(source, HashingTestEmbedder())
         approved = self.open_case(
@@ -424,7 +427,10 @@ class WritePathTests(MemoryDatabaseTest):
         self.assertEqual(self.admin("SELECT * FROM memory.vendor_facts WHERE case_id = %s", [rejected["case_id"]]), [])
 
     def test_a_hold_proposes_nothing_and_writing_again_keeps_the_stored_change(self) -> None:
-        """Checks: T-MEM-09"""
+        """Checks: T-MEM-09
+
+        Targets: desk.memory.proposals:MemoryProposer.write
+        """
         source = ScriptedConversions()
         held = self.open_case(NORTH, facts_for("V901"), decision=ProposedDecision.HOLD)
         source.by_case[held["case_id"]] = [self.conversion(held["case_id"], 9)]
@@ -445,7 +451,10 @@ class WritePathTests(MemoryDatabaseTest):
 
 class SupersessionTests(MemoryDatabaseTest):
     def test_a_claim_never_supersedes_a_fact_and_a_newer_confirmed_fact_does(self) -> None:
-        """Checks: T-MEM-10"""
+        """Checks: T-MEM-10
+
+        Targets: gate.memory.writes:write_trusted_rows, desk.memory.claims:record_vendor_statement
+        """
         source = ScriptedConversions()
         proposer = MemoryProposer(source)
         reader_state = self.open_case(NORTH, facts_for("V901"))
@@ -527,7 +536,10 @@ class RecallTests(MemoryDatabaseTest):
     def test_precedents_are_keyed_by_vendor_and_code_ranked_by_embedding_and_rechecked_against_the_registry(
         self,
     ) -> None:
-        """Checks: T-MEM-12"""
+        """Checks: T-MEM-12
+
+        Targets: desk.memory.recall:recall_for, desk.memory.recall:left_out_reason
+        """
         embedder = HashingTestEmbedder()
         state = self.open_case(NORTH, facts_for("V901", unit="EA", freight=True))
         query = feature_text("V901", ["freight_or_tax_not_billable"], ["lab_supplies"], ["freight", "goods"], None)
@@ -562,7 +574,10 @@ class RecallTests(MemoryDatabaseTest):
 
 class ClaimTests(MemoryDatabaseTest):
     def test_a_pre_approved_claim_is_stored_unverified_and_creates_no_trusted_row(self) -> None:
-        """Checks: T-GATE-19"""
+        """Checks: T-GATE-19
+
+        Targets: desk.memory.claims:record_vendor_statement, desk.memory.recall:MemoryReader.facts_by_id
+        """
         case = self.open_case(SOUTH, facts_for("V902"))
         trusted_before = self.admin(
             "SELECT (SELECT count(*) FROM memory.vendor_facts) + (SELECT count(*) FROM memory.precedents)"
@@ -602,11 +617,18 @@ class ClaimTests(MemoryDatabaseTest):
         with self.roles["desk_rw"].connect(autocommit=True) as connection:
             result = recall_for(MemoryReader(connection), self.open_case(SOUTH, facts_for("V902")), None)
         self.assertNotIn(claim, result.ids)
+        # A claim id put among the references names no fact: the facts a plan step may name are read by id from the
+        # trusted table only.
+        with self.roles["desk_rw"].connect(autocommit=True) as connection:
+            self.assertEqual(MemoryReader(connection).facts_by_id([claim]), [])
 
 
 class PreferenceTests(MemoryDatabaseTest):
     def test_preferences_are_typed_and_name_their_source(self) -> None:
-        """Checks: T-MEM-11"""
+        """Checks: T-MEM-11
+
+        Targets: gate.memory.writes:submit_settings, gate.memory.writes:record_lowered_count
+        """
         from gate.memory.writes import submit_settings
 
         with self.roles["gate_rw"].transaction() as connection:
@@ -816,3 +838,49 @@ class RememberedFactorTests(unittest.TestCase):
             (Decimal(1) / Decimal(15), f"memory:{fact_id}"),
         )
         self.assertIsNone(remembered_factor(remembered, "Tubing and cables", "RL", "M"), "another family gets none")
+
+
+class PlanRefsTests(unittest.TestCase):
+    """No database: a payable step names the recalled facts it uses (ADR 0102), and no other step does."""
+
+    def test_the_payable_step_names_the_facts_and_a_revision_keeps_them(self) -> None:
+        """Checks: T-MEM-01, T-MEM-03, T-GATE-19"""
+        from desk.memory.planning import with_fact_refs
+        from desk.state import ComputePayable
+
+        fact = uuid.uuid4()
+        steps = (
+            PlanStep(
+                index=0,
+                action=LoadPurchaseOrder(po_number=LedgerCode("PO-9001")),
+                expects=(Postcondition(predicate=Predicate.PURCHASE_ORDER_FOUND, expected=True),),
+            ),
+            PlanStep(
+                index=1,
+                action=ComputePayable(invoice_id=uuid.uuid4()),
+                expects=(Postcondition(predicate=Predicate.PAYABLE_COMPUTED, expected=True),),
+            ),
+        )
+        planned = with_fact_refs(PlanVersion(version=1, steps=steps), [fact])
+        self.assertEqual([step.memory_refs for step in planned.steps], [(), (fact,)])
+        self.assertEqual(with_fact_refs(planned, [fact]).steps[1].memory_refs, (fact,), "no id is named twice")
+        self.assertEqual(with_fact_refs(PlanVersion(version=1, steps=steps), []).steps[1].memory_refs, ())
+        dumped = planned.model_dump(mode="json")
+        self.assertEqual(PlanVersion.model_validate(dumped), planned, "the field survives a JSON round trip")
+
+    def test_recalled_facts_that_cannot_be_read_park_the_case_with_the_reason(self) -> None:
+        """Checks: T-MEM-01"""
+        from desk.agent.services import AgentContext
+        from desk.state import ParkReason
+
+        def broken(ids: Any) -> Any:  # TEST DOUBLE of a failing database
+            raise OSError("the database is gone")
+
+        context = AgentContext.__new__(AgentContext)
+        context._work = {}
+        context.remembered = broken
+        state: Any = {"case_id": uuid.uuid4(), "memory_refs": [uuid.uuid4()]}
+        self.assertEqual(context.remembered_fact_ids(state), [])
+        work = context.work(state)
+        self.assertEqual(work.park, ParkReason.DEPENDENCY_UNAVAILABLE)
+        self.assertIn("recalled facts", work.park_detail or "")

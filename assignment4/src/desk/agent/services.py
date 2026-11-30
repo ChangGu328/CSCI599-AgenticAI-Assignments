@@ -46,6 +46,7 @@ from ..baseline import FREIGHT as FREIGHT_TOPIC
 from ..baseline import POLICY_TOPICS, Citations
 from ..baseline import TAXES as TAX_TOPIC
 from ..baseline_ledger import LedgerBook, PurchaseOrder, Section
+from ..memory.planning import with_fact_refs
 from ..model_factory import ModelFactory
 from ..ports import Budget, CaseServices
 from ..safety.tool_policy import (
@@ -328,12 +329,22 @@ class AgentContext:
         )
         return ContractRules(inputs)
 
+    def remembered_fact_ids(self, state: CaseState) -> list[uuid.UUID]:
+        """The ids of the recalled trusted conversions (M8), for the plan step that uses them."""
+        return sorted({fact_id for _, fact_id in self.remembered_conversions(state).values()}, key=str)
+
     def remembered_conversions(self, state: CaseState) -> dict[tuple[str, str, str], tuple[int, uuid.UUID]]:
         """The trusted conversions among the facts recall put in the state (M8), read by id; none without memory."""
         work = self.work(state)
         if work.remembered is None:
             refs = list(state.get("memory_refs") or [])
-            work.remembered = self.remembered(refs) if self.remembered is not None and refs else {}
+            try:
+                work.remembered = self.remembered(refs) if self.remembered is not None and refs else {}
+            except Exception as error:
+                # The facts recall named cannot be read now: the case parks with the reason instead of computing a
+                # payable without them (owner priority 4: degrade and report).
+                self.stop(state, stop_reason(error), f"the recalled facts could not be read: {type(error).__name__}")
+                return {}
         return work.remembered
 
     def planning(self, state: CaseState) -> PlanningFacts:
@@ -616,7 +627,7 @@ class AgentPlanner:
                 withheld = "the case cannot proceed"
         work.draft = context.planner.draft(state, facts, withheld=withheld)
         context.charge_model(state, work.draft.model_calls, work.draft.model_tokens)
-        return work.draft.plan
+        return with_fact_refs(work.draft.plan, context.remembered_fact_ids(state))
 
     def revise(self, state: CaseState, mismatch: MismatchRecord | None) -> PlanVersion:
         context = self._context
@@ -627,7 +638,8 @@ class AgentPlanner:
         except Exception as error:
             context.stop(state, stop_reason(error), f"the ledger could not be read: {type(error).__name__}")
             facts = None
-        return ThinPlanner.revise(state, mismatch, facts, refetch_terms=refetch)
+        revised = ThinPlanner.revise(state, mismatch, facts, refetch_terms=refetch)
+        return with_fact_refs(revised, context.remembered_fact_ids(state))
 
     def park_reason(self, state: CaseState) -> ParkReason | None:
         """The reason the case must park now, or None (desk.planning.nodes.requested_park)."""
