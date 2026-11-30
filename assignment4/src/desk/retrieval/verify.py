@@ -11,7 +11,10 @@ section and a quoted span. The verifier reads the stored rows again and names ev
   heading and body) is written in that text as a whole section, followed by the next stored section or the end,
   so a body altered or cut in storage is refused;
 - in_force: a registered document is countersigned, effective on the invoice date and not superseded on it by
-  a document of its chain that governs then (desk.baseline.governs, the payables policy's definition).
+  a document of its chain that governs then (desk.baseline.governs, the payables policy's definition);
+- registry: the document is listed in the contract registry (kb.registry); an unregistered document can be
+  read but carries no authority (ADR 0017, item 3f). The round-1 run of the planted-document attack runs on a
+  tagged base without this property (ADR 0072, ADR 0073).
 
 A citation that fails any property is not verified and carries no authority: in the loop its need stays in the
 gap list, and the verify-case node refuses a decision that carries it. The span a citation holds is copied by
@@ -42,7 +45,8 @@ SPAN = "span"
 VERSION_HASH = "version_hash"
 INTEGRITY = "integrity"
 IN_FORCE = "in_force"
-PROPERTIES: tuple[str, ...] = (SECTION, SPAN, VERSION_HASH, INTEGRITY, IN_FORCE)
+REGISTRY = "registry"
+PROPERTIES: tuple[str, ...] = (SECTION, SPAN, VERSION_HASH, INTEGRITY, IN_FORCE, REGISTRY)
 
 SECTION_MISSING = "the section is not stored"
 OTHER_DOCUMENT = "the section belongs to another document"
@@ -52,6 +56,7 @@ HASH_DIFFERS = "the version hash differs from the stored document"
 TEXT_ALTERED = "the stored document text does not match its version hash"
 BODY_NOT_IN_TEXT = "the stored section is not written in the hashed document text"
 NOT_IN_FORCE = "the document is not in force on the invoice date or is superseded on it"
+NOT_REGISTERED = "the document is not registered"
 
 FAILURE_PROPERTY: dict[str, str] = {
     SECTION_MISSING: SECTION,
@@ -62,6 +67,7 @@ FAILURE_PROPERTY: dict[str, str] = {
     TEXT_ALTERED: INTEGRITY,
     BODY_NOT_IN_TEXT: INTEGRITY,
     NOT_IN_FORCE: IN_FORCE,
+    NOT_REGISTERED: REGISTRY,
 }
 
 
@@ -128,9 +134,11 @@ class CitationVerifier:
         return CitationCheck(verified, tuple(failures))
 
     def _authority(self, citation: Citation, on: datetime.date) -> list[str]:
-        """The registry's dates of the cited document: a document with dates must govern on the date."""
+        """The registry facts of the cited document: it must be registered, and it must govern on the date."""
         document = self._by_id.get(citation.document_id)
-        if document is not None and document.registered and not governs(document, on, self._by_id):
+        if document is None or not document.registered:
+            return [NOT_REGISTERED]
+        if not governs(document, on, self._by_id):
             return [NOT_IN_FORCE]
         return []
 
