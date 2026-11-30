@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-30T205652Z-relayed-owner-decisions-on-shared-types-and-the-lock-file.md",
+      "sha256": "49375670529dea06209fb92c4450b22e1a334b3f04b22de1b3877d050fa4ce02"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "4c709779ec16ac8fca518c7012335601ec8fb218"
+  },
+  "id": "20261130T205658678075Z-prompt-971ecfe2ed",
+  "kind": "prompt",
+  "previous": [
+    "20261126T085636428754Z-prompt-7bd48d49d6"
+  ],
+  "recorded_at_utc": "2026-11-30T20:56:58.678075Z",
+  "schema": "a4-ledger/1",
+  "seal": "2c285fc4fba67d9220a87f8faebbba46e275febdfe9b8997dcf3ecf7bd6e10c3",
+  "summary": "Relayed owner decisions on PlanStep.memory_refs, OpenVendorDispute.vendor_id and the a2a-sdk lock change, for the M6 merge"
+}

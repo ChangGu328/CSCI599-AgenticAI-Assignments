@@ -59,6 +59,8 @@ class Services:
         self.sign_in_ok = sign_in_ok
         self.state = "none"
         self.signed: set[bool] = set()
+        self.proposed = "pay_in_full"
+        self.stuck = False
 
     def send(self, method: str, url: str, headers: Mapping[str, str], body: bytes | None, timeout: float) -> Response:
         path = url.split(".example.test", 1)[1]
@@ -85,13 +87,14 @@ class Services:
             status = "pending" if self.state == "waiting" else "decided"
             cells = (
                 f'<td data-field="status">{status}</td><td data-field="amount_cents">500</td>'
+                f'<td data-field="proposed_decision">{self.proposed}</td>'
                 '<td data-field="packet_hash">abc</td>'
             )
             if self.state == "paid":
                 cells += '<td data-field="decision_outcome">approve</td><td data-field="paid_cents">500</td>'
             return Response(200, {}, (page + cells).encode(), 0.0)
         if not desk and path == f"/requests/{REQUEST}/decision":
-            self.state = "paid"
+            self.state = "waiting" if self.stuck else "paid"
             return Response(303, {"location": "/"}, b"", 0.0)
         return Response(200, {}, page.encode(), 0.0)
 
@@ -126,9 +129,23 @@ class RedeployTest(unittest.TestCase):
         self.assertTrue(trial["pending_after_deploy"])
         self.assertEqual((trial["approve_status"], trial["final_status"]), (303, "finalized"))
         self.assertTrue(trial["pass_shown"])
-        self.assertTrue(found["passed"])
+        self.assertIs(found["criteria"][0]["passed"], True)
+        self.assertIsNone(found["criteria"][1]["passed"], "the row counts are measured by the rows report")
+        self.assertFalse(found["complete"])
         removes = [call for call in gcloud.calls if any(item.startswith("--remove-env-vars") for item in call)]
         self.assertEqual(len(removes), 2, "the marker is removed from desk and gate at the end")
+
+    def test_a_trial_whose_case_never_finalizes_fails_and_is_not_left_unmeasured(self) -> None:
+        services = Services()
+        services.stuck = True
+        self.assertIs(run(services, Gcloud())["criteria"][0]["passed"], False)
+
+    def test_a_proposal_that_pays_nothing_is_skipped(self) -> None:
+        services = Services()
+        services.proposed = "reject"
+        found = run(services, Gcloud())
+        self.assertIsNone(found["criteria"][0]["passed"])
+        self.assertEqual(len(found["criteria"][0]["measured"]["skipped"]), 1)
 
     def test_without_a_session_nothing_is_uploaded_and_the_marker_is_still_removed(self) -> None:
         gcloud = Gcloud()

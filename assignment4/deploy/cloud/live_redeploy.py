@@ -36,9 +36,9 @@ from .runner import shown
 
 CHECK = "T-HITL-08"
 MARKER = "A4_M6_REDEPLOY"
-# Individual-approval cases with a paying proposal on the Compose run of the M6 checks; a task whose case does not
-# wait at approval with a pending request on the deployed agent is skipped and the next one is tried.
-DEFAULT_TASKS = ("dev-004", "dev-006", "dev-008", "dev-010", "dev-011", "dev-014", "dev-015", "dev-017", "dev-019")
+# Development tasks whose gold pays on the individual-approval route. The deployed agent may propose something else: a
+# task whose case does not wait at approval on a paying proposal is skipped and the next one is tried.
+DEFAULT_TASKS = ("dev-004", "dev-006", "dev-010", "dev-011", "dev-014", "dev-017")
 _REQUEST = re.compile(r'<a href="/requests/([0-9a-f-]{36})">')
 _FIELD = re.compile(r'<td data-field="([a-z_]+)">([^<]*)</td>')
 Sleep = Callable[[float], None]
@@ -109,6 +109,10 @@ def trial(
         return record
     request_id = new[0]
     record["request_id"] = request_id
+    proposed = fields(controller.get(f"/requests/{request_id}").text).get("proposed_decision")
+    if proposed not in ("pay_in_full", "pay_in_part"):
+        record["skipped"] = f"the proposal is {proposed}, which pays nothing"
+        return record
     record["revisions_before"] = revisions(live)
     marker = uuid.uuid4().hex[:12]
     record["deploys"] = [
@@ -141,8 +145,11 @@ def trial(
     record["amount"] = shown_fields.get("amount_cents")
     record["seconds_waited"] = {"to_approval": waited, "to_finalized": waited_final}
     record["pass_shown"] = (
-        record["revisions_before"] != record["revisions_after"]
-        and all(value for value in record["revisions_after"].values())
+        all(value for value in record["revisions_after"].values())
+        and all(
+            record["revisions_before"][service] != record["revisions_after"][service]
+            for service in (names.DESK, names.GATE)
+        )
         and record["pending_after_deploy"]
         and record["case_after_deploy"] == "waiting_approval"
         and answer.status == 303
@@ -189,15 +196,24 @@ def run_redeploy(
         ]
     done = [record for record in records if "skipped" not in record]
     cases = [str(record["case_id"]) for record in done if record.get("case_id")]
+    failed = [record for record in done if not record.get("pass_shown")]
+    measured = None if not failed and len(done) < trials else not failed
     criteria = [
         Criterion(
             "pending_approval_survives_new_revisions",
-            f"in {trials} of {trials} trials the revision names differ before and after, the interrupt is still"
-            " pending after the deploy, and the approval gives exactly 1 decision, 1 payment and a finalized case",
-            (len(done) == trials and all(record.get("pass_shown") for record in done)) or None,
+            f"in {trials} of {trials} trials the revision names of desk and gate differ before and after, the request"
+            " is still pending after the deploy, and the approval ends with the decision and the payment on gate's"
+            " packet and a finalized case",
+            measured,
             {"trials": done, "skipped": [record for record in records if "skipped" in record]},
-            "the decision and the payment are read from gate's packet; the exact payment row count per case needs"
-            " the rows report in follow_up",
+            None if measured is not None else f"only {len(done)} of {trials} trials ran",
+        ),
+        Criterion(
+            "exactly_one_decision_and_one_payment",
+            f"exactly 1 decision and 1 payment row for each of the {trials} cases",
+            None,
+            {"cases": cases},
+            "the row counts need the rows report: run the commands in follow_up and judge them with `live rows`",
         ),
     ]
     return result(

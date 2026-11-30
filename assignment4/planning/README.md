@@ -85,6 +85,7 @@ record's status cell names the later record and the part it changes.
 | [0057](decisions/0057-the-thin-agent-the-a5-case-set-and-m3-check-readings.md) | The thin agent, the A-5 case set and readings of four M3 checks | accepted; item 2 the owner's decision, item 7 on the owner's approval, the rest agent decisions |
 | [0058](decisions/0058-the-a9-kill-criterion-on-cloud-run.md) | The A-9 kill criterion on Cloud Run | accepted; the owner's decision |
 | [0081](decisions/0081-design-of-the-m6-approval-seam.md) | Design of the M6 approval seam | accepted; agent decisions under the owner's instruction to start M4 to M8; items 4, 9 and 12 agreed with the M4 and M8 sessions |
+| [0082](decisions/0082-readings-and-corrections-of-the-m6-exit-checks.md) | Readings and corrections of the M6 exit checks | accepted; agent decisions; corrects item 4 of ADR 0081 and four checks that the first Compose run overstated |
 
 ## Routine commands
 

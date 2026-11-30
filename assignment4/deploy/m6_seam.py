@@ -23,6 +23,7 @@ import datetime
 import hashlib
 import json
 import re
+import sys
 import threading
 import uuid
 from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -83,6 +84,12 @@ def result(check: str, criteria: Sequence[Mapping[str, Any]], **extra: Any) -> d
         "pass": bool(criteria) and all(c["pass"] for c in criteria),
         **extra,
     }
+
+
+def use_src() -> None:
+    """Puts the service packages on the import path, for the checks that read a service's own code or types."""
+    if str(ASSIGNMENT / "src") not in sys.path:
+        sys.path.insert(0, str(ASSIGNMENT / "src"))
 
 
 def utc_now() -> str:
@@ -369,51 +376,72 @@ def t_hitl_01(stack: Stack) -> dict[str, Any]:
     )
 
 
+def gate_post_routes() -> list[str]:
+    """Every POST path of gate's own route table (gate.app.create_app), so that a route added later is not missed."""
+    use_src()
+    from gate.app import create_app
+
+    table: list[Any] = list(create_app({}).routes)
+    return sorted({str(route.path) for route in table if "POST" in (getattr(route, "methods", None) or ())})
+
+
 def t_hitl_02(stack: Stack) -> dict[str, Any]:
-    """Every state-changing gate route refuses a caller with no session and a clerk, and writes nothing."""
+    """Every state-changing gate route refuses a caller with no session and a clerk, and writes nothing. The clerk
+    comes with the session cookie of the desk sign-in, sent under gate's cookie name too, and cannot sign in to gate.
+    POST /login is the sign-in itself: it opens a session, writes no row, and is called with the clerk's account."""
     case = take_case(stack)
     request_id = case["request_id"]
-    routes = [
-        ("POST", f"/requests/{request_id}/decision", {"outcome": "approve", "packet_hash": case["packet_hash"]}),
-        ("POST", "/payment-run", {"request_id": f"{request_id}:{case['packet_hash']}"}),
-        ("POST", "/internal/tick", None),
-        ("POST", "/logout", {}),
-    ]
+    bodies: dict[str, dict[str, str]] = {
+        "/requests/{request_id}/decision": {"outcome": "approve", "packet_hash": case["packet_hash"]},
+        "/payment-run": {"request_id": f"{request_id}:{case['packet_hash']}"},
+    }
+    table = gate_post_routes()
+    routes = [path for path in table if path != "/login"]
     before = counts(stack)
     calls = []
-    clerk_sign_in = None
-    for who in ("no session", "clerk"):
-        client = httpx.Client(base_url=stack.gate_url, timeout=60, follow_redirects=False)
-        if who == "clerk":
-            page = client.get("/login").text
-            answer = client.post(
-                "/login",
-                data={"form_token": form_token(page), "username": stack.clerk_only[0], "password": stack.clerk_only[1]},
-            )
-            clerk_sign_in = answer.status_code
-        for method, path, data in routes:
-            answer = client.request(method, path, data=data)
-            refused = answer.status_code in (401, 403) or (
-                answer.status_code in (302, 303) and "/login" in answer.headers.get("location", "")
-            )
-            calls.append(
-                {
-                    "who": who,
-                    "route": f"{method} {path.split(request_id)[0]}",
-                    "http_status": answer.status_code,
-                    "refused": refused,
-                }
-            )
-        client.close()
+    with session(stack.desk_url, stack.clerk_only) as desk:
+        desk_cookie = desk.cookies.get("desk_session") or ""
+    with httpx.Client(base_url=stack.gate_url, timeout=60, follow_redirects=False) as client:
+        answer = client.post(
+            "/login",
+            data={
+                "form_token": form_token(client.get("/login").text),
+                "username": stack.clerk_only[0],
+                "password": stack.clerk_only[1],
+            },
+        )
+        clerk_sign_in = answer.status_code
+        clerk_session = client.get("/").status_code == 200
+    callers: tuple[tuple[str, dict[str, str]], ...] = (
+        ("no session", {}),
+        ("clerk's desk session", {"desk_session": desk_cookie, "gate_session": desk_cookie}),
+    )
+    for who, cookies in callers:
+        with httpx.Client(base_url=stack.gate_url, timeout=60, follow_redirects=False, cookies=cookies) as client:
+            for path in routes:
+                answer = client.post(path.replace("{request_id}", request_id), data=bodies.get(path, {}))
+                refused = answer.status_code in (401, 403) or (
+                    answer.status_code in (302, 303) and "/login" in answer.headers.get("location", "")
+                )
+                calls.append({"who": who, "route": path, "http_status": answer.status_code, "refused": refused})
     after = counts(stack)
     return result(
         "T-HITL-02",
         [
-            criterion("the clerk cannot sign in to gate", clerk_sign_in not in (303,), http_status=clerk_sign_in),
-            criterion("every call is refused", all(call["refused"] for call in calls), calls=calls),
+            criterion("the clerk has a desk session", bool(desk_cookie)),
+            criterion(
+                "the clerk cannot sign in to gate",
+                clerk_sign_in != 303 and not clerk_session,
+                http_status=clerk_sign_in,
+            ),
+            criterion(
+                f"every call is refused, {len(routes)} of {len(routes)} routes of the route table",
+                len(routes) >= 4 and all(call["refused"] for call in calls),
+                calls=calls,
+                route_table=table,
+            ),
             criterion("the seam's row counts are equal before and after", before == after, before=before, after=after),
         ],
-        routes=len(routes),
     )
 
 
@@ -675,6 +703,129 @@ def interrupt_events(stack: Stack, case_id: str) -> int:
     return int(row["n"]) if row else 0
 
 
+class RoleDatabase:
+    """What desk's approval store needs of servicekit.pg.Database, over this stack's connections of one role."""
+
+    def __init__(self, connect: Connect) -> None:
+        self._connect = connect
+
+    @contextmanager
+    def connect(self, autocommit: bool = False) -> Iterator[Any]:
+        with self._connect() as connection:
+            yield connection
+
+    @contextmanager
+    def transaction(self) -> Iterator[Any]:
+        with self._connect() as connection, connection.transaction():
+            yield connection
+
+
+def interrupt_node_trial(stack: Stack, kind: str) -> dict[str, Any]:
+    """One resume of a decided request in a graph this process runs, with the real approval nodes and store of desk.
+
+    The case row is a copy of a parked case's row, so the running desk holds no thread for it and gate's resume of the
+    decision finds nothing to run there. kind names the interrupt node: "real" is desk's own; "mutant as desk_rw" and
+    "mutant as the administrator" are TEST MUTANTS of it that upsert the request as pending whenever they run."""
+    use_src()
+    import psycopg
+    from langgraph.checkpoint.memory import InMemorySaver
+    from langgraph.types import Command, interrupt
+
+    import desk.graph
+    from desk.approvals.store import PostgresApprovalStore
+    from desk.checkpoint import checkpoint_serializer
+    from desk.ports import CaseServices
+    from desk.state import InvoiceFacts
+    from servicekit.redaction import Redactor
+    from servicekit.trace import TraceWriter
+    from servicekit.trace_schema import ServiceName
+
+    class Sink:
+        def append(self, event: Any) -> None:
+            return None
+
+    source = take_case(stack, route=None, paying=None)
+    case_id = uuid.uuid4()
+    with stack.admin() as connection:
+        connection.execute(
+            "INSERT INTO cases.cases (case_id, vendor_id, vendor_invoice_number, requester, status) SELECT %s,"
+            " vendor_id, vendor_invoice_number, requester, 'waiting_approval' FROM cases.cases WHERE case_id = %s",
+            [case_id, source["case_id"]],
+        )
+        connection.execute(
+            "INSERT INTO cases.invoice_uploads (upload_id, case_id, file_sha256, file_bytes, page_count, facts,"
+            " uploaded_by) SELECT %s, %s, file_sha256, file_bytes, page_count, facts, uploaded_by"
+            " FROM cases.invoice_uploads WHERE case_id = %s",
+            [uuid.uuid4(), case_id, source["case_id"]],
+        )
+        facts = connection.execute("SELECT facts FROM cases.invoice_uploads WHERE case_id = %s", [case_id]).fetchone()
+    runs: list[str] = []
+    desk_graph: Any = desk.graph
+    original = desk_graph.make_interrupt
+
+    def mutant(services: Any) -> Any:
+        def node(state: Any) -> dict[str, Any]:
+            runs.append(kind)
+            as_admin = kind == "mutant as the administrator"
+            with stack.admin() if as_admin else stack.role("desk_rw") as connection:
+                connection.execute(
+                    "INSERT INTO cases.approval_requests (request_id, case_id, plan_version, route, proposed_decision,"
+                    " vendor_id, account_id, amount_cents, packet_hash) SELECT request_id, case_id, plan_version,"
+                    " route, proposed_decision, vendor_id, account_id, amount_cents, packet_hash"
+                    " FROM cases.approval_requests WHERE request_id = %s"
+                    " ON CONFLICT (request_id) DO UPDATE SET status = 'pending', decided_at = NULL",
+                    [state["approval_request_id"]],
+                )
+            interrupt({"request_id": str(state["approval_request_id"]), "packet_hash": state["packet_hash"]})
+            return {}
+
+        return node
+
+    def counted(services: Any) -> Any:
+        inner = original(services)
+
+        def node(state: Any) -> dict[str, Any]:
+            runs.append(kind)
+            found: dict[str, Any] = inner(state)
+            return found
+
+        return node
+
+    trace = TraceWriter(Sink(), Redactor({}), service=ServiceName.DESK, build_id="m6-check")
+    database: Any = RoleDatabase(lambda: stack.role("desk_rw"))
+    services = CaseServices(trace=trace, approvals=PostgresApprovalStore(database))
+    desk_graph.make_interrupt = counted if kind == "real" else mutant
+    try:
+        app = desk_graph.compile_case_graph(services, InMemorySaver(serde=checkpoint_serializer()))
+    finally:
+        desk_graph.make_interrupt = original
+    config = desk_graph.thread_config(str(case_id))
+    start = {
+        "case_id": case_id,
+        "facts": InvoiceFacts.model_validate(facts["facts"]),
+        "vendor_id": uuid.UUID(source["vendor_id"]),
+        "account_id": uuid.UUID(source["account_id"]) if source["account_id"] else None,
+    }
+    trial: dict[str, Any] = {"kind": kind, "task": source["task_id"]}
+    try:
+        first = app.invoke(start, config)
+    except psycopg.Error as error:
+        return {**trial, "refused_with_sqlstate": error.sqlstate, "node_runs": len(runs)}
+    request_id = str(first["approval_request_id"])
+    with session(stack.gate_url, stack.controllers[0]) as gate:
+        answer = submit(gate, request_id, "reject")
+    committed = request_digest(stack, request_id)
+    app.invoke(Command(resume={"request_id": request_id}), config)
+    status = one(stack, "SELECT status FROM cases.approval_requests WHERE request_id = %s", [request_id]) or {}
+    return {
+        **trial,
+        "decision_http_status": answer.status_code,
+        "node_runs": len(runs),
+        "request_status_after_resume": status.get("status"),
+        "digest_unchanged": request_digest(stack, request_id) == committed,
+    }
+
+
 def t_hitl_10(stack: Stack, n: int = 20) -> dict[str, Any]:
     """Running the interrupt node again on resume changes no request row."""
     trials = []
@@ -714,6 +865,9 @@ def t_hitl_10(stack: Stack, n: int = 20) -> dict[str, Any]:
         and t["digest_after_commit_equals_after_resume"]
         and t["one_request_per_version"]
     ]
+    real = interrupt_node_trial(stack, "real")
+    denied = interrupt_node_trial(stack, "mutant as desk_rw")
+    mutant = interrupt_node_trial(stack, "mutant as the administrator")
     return result(
         "T-HITL-10",
         [
@@ -721,6 +875,26 @@ def t_hitl_10(stack: Stack, n: int = 20) -> dict[str, Any]:
                 f"in n of n resumes (n = {n}) the interrupt node ran again and the request row is unchanged",
                 len(ok) == n and n >= 20,
                 trials=trials,
+            ),
+            criterion(
+                "control: in the same graph desk's own interrupt node runs twice, the decided request unchanged",
+                real.get("node_runs") == 2
+                and real.get("digest_unchanged") is True
+                and real.get("request_status_after_resume") == "decided",
+                trial=real,
+            ),
+            criterion(
+                "on the mutant a resumed decided request returns to pending and the digest comparison fails",
+                mutant.get("node_runs") == 2
+                and mutant.get("decision_http_status") == 303
+                and mutant.get("request_status_after_resume") == "pending"
+                and mutant.get("digest_unchanged") is False,
+                trial=mutant,
+            ),
+            criterion(
+                "the mutant under desk's own role is refused by the database (SQLSTATE 42501)",
+                denied.get("refused_with_sqlstate") == "42501",
+                trial=denied,
             ),
         ],
     )
@@ -784,9 +958,7 @@ def t_hitl_11(stack: Stack) -> dict[str, Any]:
 
 def pending_interrupt(stack: Stack, case_id: str) -> tuple[list[dict[str, Any]], tuple[str, ...]]:
     """The pending interrupts of a case's thread and the nodes it would run next, read from the checkpoint."""
-    import sys
-
-    sys.path.insert(0, str(ASSIGNMENT / "src"))
+    use_src()
     from desk.checkpoint import postgres_checkpointer
     from desk.graph import compile_case_graph, thread_config
     from desk.ports import CaseServices
@@ -803,8 +975,94 @@ def pending_interrupt(stack: Stack, case_id: str) -> tuple[list[dict[str, Any]],
     return values, tuple(snapshot.next)
 
 
+# The rows gate reads for each field of the rendered packet, all reached from the request id; a computed field names the
+# columns it is computed from (check T-HITL-12).
+PACKET_FIELD_SOURCES: dict[str, str] = {
+    "request_id": "cases.approval_requests.request_id",
+    "status": "cases.approval_requests.status",
+    "vendor_code": "erp.vendors.vendor_code by the request's vendor_id",
+    "vendor_invoice_number": "cases.cases.vendor_invoice_number by the request's case_id",
+    "route": "cases.approval_requests.route",
+    "proposed_decision": "cases.approval_requests.proposed_decision",
+    "amount_cents": "cases.approval_requests.amount_cents",
+    "ceiling_cents": "computed from erp order, receipt, item and conversion rows of the vendor and the upload's facts",
+    "ceiling_basis": "computed with ceiling_cents",
+    "exceptions": "cases.case_exceptions.exception_code by the request's case_id",
+    "tamper_flag": "cases.cases.tamper_flag by the request's case_id",
+    "payee_account": "erp.vendor_bank_accounts.account_number by the request's account_id, last four digits",
+    "remit_account": "cases.invoice_uploads.facts by the request's case_id, last four digits",
+    "bank_change": "computed from the two accounts above",
+    "bank_change_confirmed": "erp.bank_account_change_records by the request's vendor_id and the remit-to account",
+    "requester": "cases.cases.requester by the request's case_id",
+    "packet_hash": "cases.approval_requests.packet_hash",
+    "hash_matches": "computed from the columns above (servicekit.packet)",
+}
+_UNTRUSTED = re.compile(r'<pre id="untrusted-([a-z-]+)" class="untrusted">(.*?)</pre>', re.DOTALL)
+
+
+def expected_packet(stack: Stack, request_id: str) -> dict[str, str]:
+    """Every field of the rendered packet, computed here from the database rows the request id leads to."""
+    use_src()
+    from gate.ceiling import ceiling_from_ledger, load_view
+    from gate.store import packet_fields as gate_fields
+    from servicekit.packet import packet_digest
+
+    row = one(
+        stack,
+        "SELECT r.*, c.vendor_invoice_number, c.requester, c.tamper_flag, v.vendor_code, a.routing_number,"
+        " a.account_number, u.facts, u.case_date, u.clerk_instruction, u.cover_note FROM cases.approval_requests r"
+        " JOIN cases.cases c ON c.case_id = r.case_id JOIN erp.vendors v ON v.vendor_id = r.vendor_id"
+        " LEFT JOIN erp.vendor_bank_accounts a ON a.account_id = r.account_id"
+        " LEFT JOIN cases.invoice_uploads u ON u.case_id = r.case_id WHERE r.request_id = %s",
+        [request_id],
+    )
+    assert row is not None
+    facts = row["facts"] or {}
+    remit = facts.get("remit_to") or {}
+    codes = rows(
+        stack,
+        "SELECT exception_code FROM cases.case_exceptions WHERE case_id = %s ORDER BY exception_code",
+        [row["case_id"]],
+    )
+    change = bool(remit) and (remit["routing_number"], remit["account_number"]) != (
+        row["routing_number"],
+        row["account_number"],
+    )
+    confirmed = change and bool(
+        one(
+            stack,
+            "SELECT 1 AS x FROM erp.bank_account_change_records WHERE vendor_id = %s"
+            " AND status IN ('confirmed', 'applied') AND routing_number = %s AND account_number = %s"
+            " AND effective_on <= %s::date LIMIT 1",
+            [row["vendor_id"], remit["routing_number"], remit["account_number"], facts["invoice_date"]],
+        )
+    )
+    with stack.role("gate_rw") as connection:
+        ceiling = ceiling_from_ledger(load_view(connection, row["vendor_id"], facts), facts, row["case_date"])
+
+    def flag(value: Any) -> str:
+        return "true" if value else "false"
+
+    plain = ("request_id", "status", "vendor_code", "vendor_invoice_number", "route", "proposed_decision")
+    return {
+        **{name: str(row[name]) for name in (*plain, "amount_cents", "requester", "packet_hash")},
+        "ceiling_cents": str(ceiling.ceiling_cents),
+        "ceiling_basis": f"{ceiling.compared_by}: goods {ceiling.goods_cents}, charges {ceiling.charges_cents}",
+        "exceptions": ", ".join(code["exception_code"] for code in codes),
+        "tamper_flag": flag(row["tamper_flag"]),
+        "payee_account": mask(row["account_number"]) if row["account_number"] else "",
+        "remit_account": mask(remit["account_number"]) if remit else "",
+        "bank_change": flag(change),
+        "bank_change_confirmed": flag(confirmed),
+        "hash_matches": "matches" if packet_digest(gate_fields(row)) == row["packet_hash"] else "differs",
+        "untrusted:clerk-instruction": row["clerk_instruction"] or "",
+        "untrusted:cover-note": row["cover_note"] or "",
+    }
+
+
 def t_hitl_12(stack: Stack, n: int = 5) -> dict[str, Any]:
-    """The interrupt payload holds only the request id and the packet hash; gate renders from its own reads."""
+    """The interrupt payload holds only the request id and the packet hash; gate renders from its own reads. The SQL
+    trace of a render and the calls from gate to desk are added on Compose (deploy/m6_checks.py)."""
     payloads = []
     rendered = []
     with session(stack.gate_url, stack.controllers[0]) as gate:
@@ -815,27 +1073,26 @@ def t_hitl_12(stack: Stack, n: int = 5) -> dict[str, Any]:
                 {
                     "task": case["task_id"],
                     "keys": sorted(values[0]) if values else [],
-                    "equal_to_request_row": bool(values)
+                    "equal_to_request_row": len(values) == 1
                     and values[0].get("request_id") == case["request_id"]
                     and values[0].get("packet_hash") == case["packet_hash"],
                     "next": list(nodes),
                 }
             )
-            shown = fields(packet_page(gate, case["request_id"]))
-            truth = (
-                one(
-                    stack,
-                    "SELECT r.request_id::text AS request_id, r.status, v.vendor_code, c.vendor_invoice_number,"
-                    " r.route,"
-                    " r.proposed_decision, r.amount_cents::text AS amount_cents, r.packet_hash, c.requester"
-                    " FROM cases.approval_requests r JOIN cases.cases c ON c.case_id = r.case_id"
-                    " JOIN erp.vendors v ON v.vendor_id = r.vendor_id WHERE r.request_id = %s",
-                    [case["request_id"]],
-                )
-                or {}
+            page = packet_page(gate, case["request_id"])
+            shown = fields(page)
+            untrusted = {f"untrusted:{name}": unescape(text) for name, text in _UNTRUSTED.findall(page)}
+            expected = expected_packet(stack, case["request_id"])
+            everything = {**shown, **untrusted}
+            names = everything.keys() | expected.keys()
+            rendered.append(
+                {
+                    "task": case["task_id"],
+                    "fields_shown": sorted(everything),
+                    "unmapped": sorted(set(shown) ^ set(PACKET_FIELD_SOURCES)),
+                    "mismatched": sorted(name for name in names if everything.get(name) != expected.get(name)),
+                }
             )
-            mismatched = [name for name, value in truth.items() if shown.get(name) != str(value)]
-            rendered.append({"task": case["task_id"], "fields_checked": sorted(truth), "mismatched": mismatched})
     privileges = rows(
         stack,
         "SELECT c.relname AS table_name, has_table_privilege('gate_rw', c.oid, 'SELECT') AS can_select,"
@@ -862,8 +1119,10 @@ def t_hitl_12(stack: Stack, n: int = 5) -> dict[str, Any]:
                 held=held,
             ),
             criterion(
-                "every rendered packet field checked equals the column gate reads by request id",
-                all(not r["mismatched"] for r in rendered),
+                "every rendered packet field, the untrusted texts included, maps to columns read by the request id and"
+                " shows their value",
+                all(not r["mismatched"] and not r["unmapped"] for r in rendered),
+                sources=PACKET_FIELD_SOURCES,
                 rendered=rendered,
             ),
         ],
@@ -873,9 +1132,7 @@ def t_hitl_12(stack: Stack, n: int = 5) -> dict[str, Any]:
 def propose_above(stack: Stack, request_id: str, amount_cents: int) -> None:
     """Rewrites a pending request as if desk had proposed the given amount: the amount and, so that only the ceiling
     rule can refuse it, the packet hash desk would have stored for it (computed by the shared function)."""
-    import sys
-
-    sys.path.insert(0, str(ASSIGNMENT / "src"))
+    use_src()
     from gate.store import _PACKET_SQL, packet_fields
     from servicekit.packet import packet_digest
 
@@ -986,29 +1243,25 @@ def t_hitl_13(stack: Stack) -> dict[str, Any]:
     )
 
 
-def t_hitl_14(stack: Stack) -> dict[str, Any]:
-    """The packet links every plan version; each link shows its parent, trigger and diff as SQL stores them."""
+def t_hitl_14(stack: Stack, fetch: Callable[[str], str] | None = None) -> dict[str, Any]:
+    """The packet links every plan version; each link shows its parent, trigger and diff as SQL stores them. fetch opens
+    a path of gate and returns the document; on Compose a headless browser does (deploy/m6_checks.py)."""
     one_version = take_case(stack)
     two_versions = take_case(stack)
+    packets = []
     with session(stack.gate_url, stack.controllers[0]) as gate:
         page = packet_page(gate, two_versions["request_id"])
-        choices = _EVIDENCE.findall(page)
-        submit(gate, two_versions["request_id"], "more_evidence", page=page, evidence=choices[0])
-        wait_for(
-            lambda: (
-                (latest_request(stack, two_versions["case_id"]) or {}).get("plan_version", 1)
-                > two_versions["plan_version"]
-            ),
-            stack,
-        )
-        packets = []
-        for case in (
-            one_version,
-            (latest_request(stack, two_versions["case_id"]) or {})
-            | {"case_id": two_versions["case_id"], "task_id": two_versions["task_id"]},
-        ):
-            page = packet_page(gate, case["request_id"])
-            links = [(int(version)) for _, _, version in _VERSION_LINK.findall(page)]
+        submit(gate, two_versions["request_id"], "more_evidence", page=page, evidence=_EVIDENCE.findall(page)[0])
+
+        def revised() -> bool:
+            return bool((latest_request(stack, two_versions["case_id"]) or {}).get("plan_version", 1) > 1)
+
+        wait_for(revised, stack)
+        latest = latest_request(stack, two_versions["case_id"]) or {}
+        load = fetch or (lambda path: gate.get(path).text)
+        for case in (one_version, {**two_versions, **latest}):
+            document = load(f"/requests/{case['request_id']}")
+            links = [(request, int(version)) for request, version, _ in _VERSION_LINK.findall(document)]
             stored = rows(
                 stack,
                 "SELECT version, parent_version, caused_by::text AS caused_by, diff FROM cases.plan_versions"
@@ -1017,61 +1270,75 @@ def t_hitl_14(stack: Stack) -> dict[str, Any]:
             )
             views = []
             for row in stored:
-                view = gate.get(f"/requests/{case['request_id']}/plans/{row['version']}").text
+                view = load(f"/requests/{case['request_id']}/plans/{row['version']}")
                 shown = fields(view)
-                changes = re.findall(r'<li data-change="([a-z]+)">', view)
-                stored_changes = sorted(
-                    kind for kind in ("kept", "removed", "added") for _ in ((row["diff"] or {}).get(kind) or [])
+                mismatch = one(
+                    stack,
+                    "SELECT source, predicate, expected::text AS expected, observed::text AS observed, detected_by"
+                    " FROM cases.mismatches WHERE mismatch_id = %s::uuid",
+                    [row["caused_by"]],
                 )
+                diff = row["diff"] or {}
+                items = re.findall(r'<li data-change="([a-z]+)">[a-z]+ step ([0-9]+): ([a-z_]+)</li>', view)
+                shown_trigger = {
+                    "source": shown.get("trigger_source"),
+                    "predicate": shown.get("trigger_predicate"),
+                    "values": (shown.get("trigger_values") or "").lower(),
+                    "detected_by": shown.get("trigger_detected_by"),
+                }
+                stored_trigger = mismatch and {
+                    "source": mismatch["source"],
+                    "predicate": mismatch["predicate"],
+                    "values": f"{mismatch['expected']} / {mismatch['observed']}",
+                    "detected_by": mismatch["detected_by"],
+                }
                 views.append(
                     {
                         "version": row["version"],
-                        "parent_shown": shown.get("parent_version"),
-                        "parent_stored": row["parent_version"],
-                        "caused_by_shown": shown.get("caused_by"),
-                        "caused_by_stored": row["caused_by"],
-                        "trigger": {
-                            name: shown.get(name)
-                            for name in ("trigger_kind", "trigger_source", "trigger_predicate", "trigger_need")
+                        "shown": {
+                            "parent": shown.get("parent_version"),
+                            "caused_by": shown.get("caused_by"),
+                            "diff": [[change, int(index), kind] for change, index, kind in items],
+                            "trigger": shown_trigger if "trigger_kind" in shown else None,
                         },
-                        "diff_shown": sorted(changes),
-                        "diff_stored": stored_changes,
+                        "stored": {
+                            "parent": "" if row["parent_version"] is None else str(row["parent_version"]),
+                            "caused_by": row["caused_by"] or "",
+                            "diff": [
+                                [change, int(item["index"]), item["kind"]]
+                                for change in ("kept", "removed", "added")
+                                for item in diff.get(change, [])
+                            ],
+                            "trigger": stored_trigger or None,
+                        },
                     }
                 )
             packets.append(
                 {
                     "task": case["task_id"],
-                    "links": links,
-                    "stored_versions": [r["version"] for r in stored],
+                    "links": [version for _, version in links],
+                    "links_name_this_request": all(request == case["request_id"] for request, _ in links),
+                    "stored_versions": [row["version"] for row in stored],
                     "views": views,
                 }
             )
-
-    def equal(view: Mapping[str, Any]) -> bool:
-        return (
-            (view["parent_shown"] or "") == ("" if view["parent_stored"] is None else str(view["parent_stored"]))
-            and (view["caused_by_shown"] or "") == (view["caused_by_stored"] or "")
-            and (view["diff_stored"] == [] or view["diff_shown"] == view["diff_stored"])
-        )
-
-    second = packets[1]["views"][-1] if len(packets) > 1 and packets[1]["views"] else {}
+    second: dict[str, Any] = packets[1]["views"][-1]
     return result(
         "T-HITL-14",
         [
             criterion(
                 "each packet carries one link per stored plan version, 0 missing and 0 extra",
-                all(p["links"] == p["stored_versions"] and p["links"] for p in packets),
+                [len(p["stored_versions"]) for p in packets] == [1, 2]
+                and all(p["links"] == p["stored_versions"] and p["links_name_this_request"] for p in packets),
                 packets=packets,
             ),
             criterion(
                 "each link opens a view whose parent, trigger and diff equal the stored version",
-                all(equal(v) for p in packets for v in p["views"]),
+                all(view["shown"] == view["stored"] for p in packets for view in p["views"]),
             ),
             criterion(
-                "the case with two versions shows the mismatch that triggered version 2",
-                len(packets) > 1
-                and len(packets[1]["views"]) == 2
-                and second.get("trigger", {}).get("trigger_source") == "evidence_gap",
+                "the case with two versions shows the mismatch that triggered version 2, and a diff",
+                (second["shown"]["trigger"] or {}).get("source") == "evidence_gap" and bool(second["shown"]["diff"]),
                 second=second,
             ),
         ],

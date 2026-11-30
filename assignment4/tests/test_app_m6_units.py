@@ -116,6 +116,46 @@ class PacketHashTest(unittest.TestCase):
         self.assertNotEqual(packet.packet_digest(replace(fields, memory_change="0" * 64)), packet.packet_digest(fields))
 
 
+class GuardOutcomeTest(unittest.TestCase):
+    """A packet whose ledger rows changed cannot be approved, and stays decidable without a payment (ADR 0082 item 1).
+
+    Checks: T-HITL-05
+    Targets: gate.store:GateStore._guard
+    """
+
+    def guard(self, outcome: str, *, hash_matches: bool, form_hash: str = "h", evidence: str | None = None) -> Any:
+        row = {
+            "requester": "clerk",
+            "packet_hash": "h",
+            "hash_matches": hash_matches,
+            "proposed_decision": "pay_in_full",
+            "amount_cents": 100,
+            "ceiling_cents": 100,
+            "account_id": ACCOUNT,
+            "facts": {"lines": [{"line_number": 1, "line_kind": "goods"}]},
+        }
+        store = gate_store.GateStore.__new__(gate_store.GateStore)
+        amount = 50 if outcome == "approve_lower" else None
+        return store._guard(row, outcome, "controller", amount, form_hash, evidence)
+
+    def test_an_approval_needs_the_recomputed_hash(self) -> None:
+        for outcome in ("approve", "approve_lower"):
+            with self.subTest(outcome=outcome), self.assertRaises(gate_store.DecisionRefusedError) as raised:
+                self.guard(outcome, hash_matches=False)
+            self.assertEqual(raised.exception.rule, gate_store.HASH_RULE)
+
+    def test_a_reject_or_more_evidence_is_open_for_a_changed_packet(self) -> None:
+        self.assertIsNone(self.guard("reject", hash_matches=False))
+        self.assertEqual(
+            self.guard("more_evidence", hash_matches=False, evidence="goods_receipt:1").need, "goods_receipt"
+        )
+
+    def test_every_decision_is_bound_to_the_hash_on_the_form(self) -> None:
+        for outcome in ("approve", "approve_lower", "reject", "more_evidence"):
+            with self.subTest(outcome=outcome), self.assertRaises(gate_store.DecisionRefusedError):
+                self.guard(outcome, hash_matches=True, form_hash="other", evidence="goods_receipt:1")
+
+
 def view(*, receipts: tuple[ReceiptLine, ...], orders: tuple[Order, ...] | None = None) -> LedgerView:
     item = uuid.UUID("33333333-3333-4333-8333-333333333333")
     line = OrderLine(uuid.UUID("44444444-4444-4444-8444-444444444444"), item, "CASE", 20, 4_000)

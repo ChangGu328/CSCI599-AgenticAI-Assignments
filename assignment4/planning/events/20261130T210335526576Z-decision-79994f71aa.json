@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0082-readings-and-corrections-of-the-m6-exit-checks.md",
+      "sha256": "20c93e8c36b912e6c3e0e9ec389ca586ffcf69b34451758cb4f9403ac7510eea"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "4c709779ec16ac8fca518c7012335601ec8fb218"
+  },
+  "id": "20261130T210335526576Z-decision-79994f71aa",
+  "kind": "decision",
+  "previous": [
+    "20261130T205658678075Z-prompt-971ecfe2ed"
+  ],
+  "recorded_at_utc": "2026-11-30T21:03:35.526576Z",
+  "schema": "a4-ledger/1",
+  "seal": "4ef67d7da9c416154e6eb9908a4a26804b93ece624a781e91c7633853f128dc7",
+  "summary": "ADR 0082: readings and corrections of the M6 exit checks; corrects ADR 0081 item 4 and four checks the first Compose run overstated"
+}

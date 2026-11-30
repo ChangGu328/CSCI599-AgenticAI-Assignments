@@ -6,11 +6,12 @@ A decision is one transaction, with no savepoint:
    and holds the request's row lock until the end, so a second submission of the same request waits and then finds
    it decided;
 2. gate's own reads of the packet's rows by the request id, with the payee account locked for share;
-3. the guards: the requester of a case cannot decide it; the packet hash recomputed from these reads must equal the
-   stored hash and the hash on the controller's form; an approval or a lower amount may not pay above the ceiling
-   recomputed from the ledger (gate.ceiling); a lower amount must be below the packet's amount; an evidence request
-   must be a need of the closed list tied to a line the invoice has (servicekit.packet). A refusal raises before any
-   insert, and the rollback leaves the request pending and writes nothing;
+3. the guards: the requester of a case cannot decide it; the hash on the controller's form must equal the stored
+   packet hash, and for an approval the hash recomputed from these reads must equal it too; an approval or a lower
+   amount may not pay above the ceiling recomputed from the ledger (gate.ceiling); a lower amount must be below the
+   packet's amount; an evidence request must be a need of the closed list tied to a line the invoice has
+   (servicekit.packet). A refusal raises before any insert, and the rollback leaves the request pending and writes
+   nothing;
 4. the insert of the decision; for more evidence, the evidence request; for an approval of a packet whose bank
    change the ledger confirms, the new vendor-master account, the retirement of the old one and the change record
    marked applied; the memory hook of M8; the payment under its unique key per vendor invoice; and the outbox row
@@ -259,14 +260,14 @@ class GateStore:
             " FROM cases.mismatches WHERE mismatch_id = %s AND case_id = %s",
             [caused_by, case_id],
         ).fetchone()
-        if mismatch is not None:
-            return {"kind": "mismatch", **dict(mismatch)}
         evidence = connection.execute(
             "SELECT e.evidence_request_id, e.need, e.line_number, r.plan_version FROM approvals.evidence_requests e"
             " JOIN cases.approval_requests r ON r.request_id = e.request_id"
             " WHERE e.evidence_request_id = %s AND e.case_id = %s",
             [caused_by, case_id],
         ).fetchone()
+        if mismatch is not None:
+            return {"kind": "mismatch", **dict(evidence or {}), **dict(mismatch)}
         if evidence is not None:
             return {"kind": "evidence_request", "source": "evidence_gap", **dict(evidence)}
         return {"kind": "unknown", "caused_by": caused_by}
@@ -315,7 +316,10 @@ class GateStore:
     ) -> Any:
         if controller.strip().casefold() == str(packet.get("requester") or "").strip().casefold():
             raise DecisionRefusedError(REQUESTER_RULE, "the requester of a case cannot decide its approval")
-        if not packet["hash_matches"] or packet_hash != packet["packet_hash"]:
+        # Every decision is bound to the stored hash the form showed. An approval also needs the hash recomputed from
+        # the ledger to match; reject and more evidence pay nothing, so they stay open for a packet whose rows changed,
+        # which could otherwise never be decided (ADR 0082 item 1).
+        if packet_hash != packet["packet_hash"] or (outcome in APPROVING and not packet["hash_matches"]):
             raise DecisionRefusedError(
                 HASH_RULE, "the packet changed since it was rendered: open it again and decide on what it shows now"
             )

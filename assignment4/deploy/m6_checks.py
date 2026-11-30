@@ -12,9 +12,10 @@ name (the requester rule, T-GATE-16), a second controller and a clerk who is no 
 
 Parts:
 
-- seam: the checks of deploy/m6_seam.py (T-HITL-01 to T-HITL-05, T-HITL-10 to T-HITL-14, T-GATE-16), with a
+- seam: the checks of deploy/m6_seam.py (T-HITL-01 to T-HITL-05, T-HITL-10 to T-HITL-13, T-GATE-16), with a
   render probe added to T-HITL-12: desk's access log over a window in which gate renders packets holds no request;
-- browser (T-HITL-09): a headless Chrome at phone width signs in as the controller and submits each of the four
+- browser (T-HITL-09 and T-HITL-14): a headless Chrome at phone width signs in as the controller and submits each of
+  the four
   outcomes on its own pending case through the rendered form only; DOM dumps and screenshots are kept;
 - restart (T-HITL-06): 20 trials, each a case parked at the interrupt, its checkpoint read before and after desk and
   gate restart, then approved on the form;
@@ -40,6 +41,7 @@ import argparse
 import datetime
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -69,6 +71,9 @@ BOUNDARIES = (
     "before_resume_delivered",
     "during_resume",
 )
+
+
+BROWSER = "headless Chrome over the DevTools protocol (deploy/headless.py), 390 by 844 CSS pixels"
 
 
 class RunError(RuntimeError):
@@ -190,9 +195,16 @@ class Compose:
             clerk_only=CLERK_ONLY,
         )
 
+    def container_log(self, service: str, since: str) -> str:
+        """A container's log since a time, both of its streams (PostgreSQL logs to standard error)."""
+        done = subprocess.run(
+            ["docker", "logs", "--since", since, self.container(service)], capture_output=True, text=True, timeout=60
+        )
+        return done.stdout + done.stderr
+
     def desk_requests_since(self, since: str) -> list[str]:
         """The lines of desk's access log since a time that are requests other than health probes."""
-        text = self.docker("logs", "--since", since, self.container("desk"), check=False)
+        text = self.container_log("desk", since)
         return [line for line in text.splitlines() if '"' in line and "/health" not in line and "HTTP/1.1" in line]
 
 
@@ -206,31 +218,90 @@ def write(out: Path, name: str, document: Mapping[str, Any]) -> Path:
 # seam
 
 
-def render_probe(compose: Compose, stack: m6_seam.Stack, n: int = 5) -> dict[str, Any]:
-    """Gate renders n packets while nothing else runs; desk's access log over that window holds no request."""
+_TABLE = re.compile(r"\b((?:erp|cases|approvals|kb|memory|vendor|telemetry|checkpoint)\.[a-z_]+)\b")
+
+
+def gate_statements(log: str) -> list[str]:
+    """The distinct statements of gate_rw in a database log written with the prefix '%m [%p] user=%u db=%d ': simple
+    statements and executions of the extended protocol, continuation lines joined."""
+    entries: list[str] = []
+    for line in log.splitlines():
+        if line.startswith("\t") and entries:
+            entries[-1] += " " + line.strip()
+        else:
+            entries.append(line)
+    found = set()
+    for entry in entries:
+        match = re.search(r"user=gate_rw .*?(?:statement|execute [^:]*): (.*)", entry)
+        if match:
+            found.add(" ".join(match.group(1).split()))
+    return sorted(found)
+
+
+def render_probe(compose: Compose, stack: m6_seam.Stack, n: int = 5) -> list[dict[str, Any]]:
+    """Gate renders n packets while nothing else runs. desk's access log over that window holds no request, and the
+    database's statement log, switched on for the window only, shows every statement gate_rw ran for the renders:
+    each reads by the request id or by rows of that request's case and vendor, and none touches the checkpoint."""
     case = m6_seam.take_case(stack, route=None, paying=None)
-    time.sleep(1.1)
-    since = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
-    with m6_seam.session(stack.gate_url, stack.controllers[0]) as gate:
-        for _ in range(n):
-            m6_seam.packet_page(gate, case["request_id"])
-    time.sleep(1.1)
-    lines = compose.desk_requests_since(since)
-    return m6_seam.criterion(
-        f"0 calls from gate to desk during {n} packet renders (desk's access log over the window)",
-        not lines,
-        renders=n,
-        desk_requests=lines,
-    )
+    with compose.admin() as connection:
+        connection.execute("ALTER SYSTEM SET log_statement = 'all'")
+        connection.execute("ALTER SYSTEM SET log_line_prefix = '%m [%p] user=%u db=%d '")
+        connection.execute("SELECT pg_reload_conf()")
+    try:
+        time.sleep(1.1)
+        since = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+        with m6_seam.session(stack.gate_url, stack.controllers[0]) as gate:
+            for _ in range(n):
+                m6_seam.packet_page(gate, case["request_id"])
+        time.sleep(1.1)
+        lines = compose.desk_requests_since(since)
+        log = compose.container_log("db", since)
+        httpx.get(f"{stack.desk_url}/login", timeout=30)
+        time.sleep(1.1)
+        control = compose.desk_requests_since(since)
+    finally:
+        with compose.admin() as connection:
+            connection.execute("ALTER SYSTEM RESET log_statement")
+            connection.execute("ALTER SYSTEM RESET log_line_prefix")
+            connection.execute("SELECT pg_reload_conf()")
+    statements = gate_statements(log)
+    tables = sorted({name for text in statements for name in _TABLE.findall(text)})
+    # A render writes nothing but its own trace record (the packet_render event in telemetry).
+    writes = [
+        text
+        for text in statements
+        if re.match(r"(?i)\s*(INSERT|UPDATE|DELETE|TRUNCATE|MERGE)\b", text)
+        and not re.match(r"(?i)\s*INSERT INTO telemetry\.", text)
+    ]
+    return [
+        m6_seam.criterion(
+            f"0 calls from gate to desk during {n} packet renders (desk's access log over the window)",
+            not lines and len(control) == 1,
+            renders=n,
+            desk_requests=lines,
+            control="one request sent to desk after the window is the only line the same reading then shows",
+            control_lines=len(control),
+        ),
+        m6_seam.criterion(
+            "the renders traced at the SQL level: gate_rw reads the request's rows and the ledger, writes only its"
+            " trace record and reads no table of the checkpoint schema",
+            any("FROM cases.approval_requests r" in text and "r.request_id = " in text for text in statements)
+            and not writes
+            and not any(name.startswith("checkpoint.") for name in tables),
+            tables=tables,
+            statements=statements,
+        ),
+    ]
 
 
 def part_seam(compose: Compose, out: Path, checks: Sequence[str] | None) -> list[dict[str, Any]]:
     compose.fresh()
     stack = compose.stack()
     results = []
-    for found in m6_seam.run_checks(stack, checks):
+    # T-HITL-14 needs the headless browser and runs with the browser part.
+    for found in m6_seam.run_checks(stack, checks or [name for name in m6_seam.CHECKS if name != "T-HITL-14"]):
         if found["check"] == "T-HITL-12":
-            found["criteria"].append(render_probe(compose, stack))
+            found["criteria"].extend(render_probe(compose, stack))
             found["pass"] = all(item["pass"] for item in found["criteria"])
         document = {**found, "label": LABEL, "stack": compose.identity}
         write(out, f"{found['check'].lower()}.json", document)
@@ -306,6 +377,22 @@ def part_browser(compose: Compose, out: Path, browser: str) -> dict[str, Any]:
                     "plan_version_after": after.get("plan_version"),
                 }
             )
+        opened: list[str] = []
+
+        def load(path: str) -> str:
+            page.open(f"{gate_url}{path}")
+            document = page.dom()
+            opened.append(path)
+            (out / f"t-hitl-14-{len(opened)}.html").write_text(document, encoding="utf-8")
+            page.screenshot(out / f"t-hitl-14-{len(opened)}.png")
+            return document
+
+        versions = m6_seam.t_hitl_14(stack, load)
+    write(
+        out,
+        "t-hitl-14.json",
+        {**versions, "opened": len(opened), "browser": BROWSER, "label": LABEL, "stack": compose.identity},
+    )
     by = {item["outcome"]: item for item in submissions}
     criteria = [
         m6_seam.criterion(
@@ -336,12 +423,12 @@ def part_browser(compose: Compose, out: Path, browser: str) -> dict[str, Any]:
         "T-HITL-09",
         criteria,
         submissions=submissions,
-        browser="headless Chrome over the DevTools protocol (deploy/headless.py), 390 by 844 CSS pixels",
+        browser=BROWSER,
         label=LABEL,
         stack=compose.identity,
     )
     write(out, "t-hitl-09.json", document)
-    return document
+    return {**document, "pass": document["pass"], "t_hitl_14": versions["pass"]}
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -360,9 +447,10 @@ def waiting_state(stack: m6_seam.Stack, case: Mapping[str, Any]) -> dict[str, An
     at = (marker or {}).get("at")
     later = m6_seam.one(
         stack,
-        "SELECT count(*) AS n FROM telemetry.trace_events WHERE case_id = %s AND occurred_at > %s"
-        " AND kind = 'case_event'",
-        [case["case_id"], at],
+        "SELECT (SELECT count(*) FROM telemetry.trace_events WHERE case_id = %s AND occurred_at > %s)"
+        " + (SELECT count(*) FROM telemetry.tool_calls WHERE case_id = %s AND occurred_at > %s"
+        " AND payload->>'service' = 'desk') AS n",
+        [case["case_id"], at, case["case_id"], at],
     )
     calls = m6_seam.one(
         stack,
@@ -523,18 +611,19 @@ def crash_trial(compose: Compose, stack: m6_seam.Stack, boundary: str) -> tuple[
             stack = compose.stack()
             task = stack.tasks[0]
         record["task"] = task
+        stack.used_tasks.add(task)
         if boundary == "before_request_row":
             with compose.admin() as holder:
                 holder.execute("BEGIN")
                 holder.execute("LOCK TABLE cases.approval_requests IN SHARE ROW EXCLUSIVE MODE")
                 background(lambda: m6_seam.upload(stack, task))
-                record["held_at_insert"] = until(lambda: waiting_on(compose, "desk_rw", "Lock"))
+                record["held"] = until(lambda: waiting_on(compose, "desk_rw", "Lock"))
                 compose.docker("kill", "--signal", "KILL", desk)
                 holder.execute("ROLLBACK")
         else:
             with drill_trigger(compose, "checkpoint.checkpoint_writes", "NEW.channel = 'approval_request_id'"):
                 background(lambda: m6_seam.upload(stack, task))
-                record["held_after_request_row"] = until(lambda: waiting_on(compose, "desk_rw", "Timeout"))
+                record["held"] = until(lambda: waiting_on(compose, "desk_rw", "Timeout"))
                 compose.docker("kill", "--signal", "KILL", desk)
         compose.docker("start", desk)
         compose.wait()
@@ -557,9 +646,6 @@ def crash_trial(compose: Compose, stack: m6_seam.Stack, boundary: str) -> tuple[
             m6_seam.tick(stack)
             time.sleep(2)
         request = m6_seam.latest_request(stack, case_id) or {}
-        record["requests_for_the_version"] = m6_seam.one(
-            stack, "SELECT count(*) AS n FROM cases.approval_requests WHERE case_id = %s", [case_id]
-        )
         case = {"case_id": case_id, **request, "task_id": task}
     else:
         stack, case = fresh_case(compose, stack)
@@ -573,6 +659,7 @@ def crash_trial(compose: Compose, stack: m6_seam.Stack, boundary: str) -> tuple[
                 "SELECT count(*) AS n FROM approvals.outbox WHERE case_id = %s AND delivered_at IS NULL",
                 [case["case_id"]],
             )
+            record["held"] = int((record["outbox_undelivered_at_crash"] or {}).get("n") or 0) == 1
             compose.docker("kill", "--signal", "KILL", gate)
             compose.docker("start", desk, gate)
         elif boundary == "before_resume_delivered":
@@ -580,7 +667,7 @@ def crash_trial(compose: Compose, stack: m6_seam.Stack, boundary: str) -> tuple[
             client = m6_seam.signed_in(stack.gate_url, CONTROLLER)
             page = m6_seam.packet_page(client, case["request_id"])
             background(lambda: m6_seam.submit(client, case["request_id"], "approve", page=page))
-            record["decision_committed_before_crash"] = until(
+            record["held"] = until(
                 lambda: bool(
                     m6_seam.one(
                         stack, "SELECT 1 AS x FROM approvals.decisions WHERE request_id = %s", [case["request_id"]]
@@ -596,28 +683,36 @@ def crash_trial(compose: Compose, stack: m6_seam.Stack, boundary: str) -> tuple[
                 client = m6_seam.signed_in(stack.gate_url, CONTROLLER)
                 page = m6_seam.packet_page(client, case["request_id"])
                 background(lambda: m6_seam.submit(client, case["request_id"], "approve", page=page))
-                record["held_while_finalizing"] = until(lambda: waiting_on(compose, "desk_rw", "Timeout"))
+                record["held"] = until(lambda: waiting_on(compose, "desk_rw", "Timeout"))
                 compose.docker("kill", "--signal", "KILL", desk)
             compose.docker("start", desk)
         compose.wait()
-    end = settled(stack, case["case_id"])
     if boundary in ("before_request_row", "after_request_row"):
+        if m6_seam.approvable_outcome(stack, case) != "approve":
+            record["skipped"] = "the task's proposal pays nothing or gate would refuse it; the trial is made again"
+            return stack, record
         with m6_seam.session(stack.gate_url, CONTROLLER) as client:
             record["approve_http_status"] = m6_seam.submit(client, case["request_id"], "approve").status_code
-        end = settled(stack, case["case_id"])
+    end = settled(stack, case["case_id"])
     record["end"] = end
-    record["pass"] = end["pass"]
+    record["requests"] = m6_seam.counts(stack, case["case_id"])["cases.approval_requests"]
+    # A trial counts only when the process was killed at its boundary (held), never by its end state alone.
+    record["pass"] = bool(record.get("held")) and record["requests"] == 1 and bool(end["pass"])
     return stack, record
 
 
 def part_crash(compose: Compose, out: Path, per_boundary: int = 3, doubles: int = 5) -> dict[str, Any]:
     compose.fresh()
     stack = compose.stack()
-    trials = []
+    trials: list[dict[str, Any]] = []
+    skipped: list[dict[str, Any]] = []
     for boundary in BOUNDARIES:
-        for _ in range(per_boundary):
+        made = 0
+        while made < per_boundary:
             stack, record = crash_trial(compose, stack, boundary)
-            trials.append(record)
+            (skipped if "skipped" in record else trials).append(record)
+            made += "skipped" not in record
+            write(out, "t-hitl-07-crash-progress.json", {"trials": trials, "skipped": skipped})
     for _ in range(doubles):
         stack, case = fresh_case(compose, stack)
         pair = m6_seam.double_submit(stack, case, CONTROLLER)
@@ -640,6 +735,7 @@ def part_crash(compose: Compose, out: Path, per_boundary: int = 3, doubles: int 
         ],
         part="crash trials",
         trials=trials,
+        skipped=skipped,
         label=DRILL_LABEL,
         stack=compose.identity,
     )
@@ -661,6 +757,7 @@ def part_pairs(compose: Compose, out: Path, pairs: int = 200) -> dict[str, Any]:
             databases += 1
             continue
         log.append(m6_seam.double_submit(stack, case, CONTROLLER))
+        write(out, "t-hitl-07-pairs-progress.json", {"pairs": log, "fresh_databases": databases})
     passed = sum(1 for item in log if item["pass"])
     document = m6_seam.result(
         "T-HITL-07",
@@ -709,8 +806,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 if not arguments.browser:
                     raise RunError("--part browser needs --browser")
                 document = part_browser(compose, out, arguments.browser)
-                summary["parts"][part] = {"T-HITL-09": document["pass"]}
-                status |= 0 if document["pass"] else 1
+                summary["parts"][part] = {"T-HITL-09": document["pass"], "T-HITL-14": document["t_hitl_14"]}
+                status |= 0 if document["pass"] and document["t_hitl_14"] else 1
             elif part == "restart":
                 document = part_restart(compose, out)
                 summary["parts"][part] = {"T-HITL-06": document["pass"]}
