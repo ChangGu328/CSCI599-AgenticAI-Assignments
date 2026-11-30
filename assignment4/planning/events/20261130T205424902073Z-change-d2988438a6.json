@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-t-adv-03-first-attempt-20261130.json",
+      "sha256": "e88e421be032ae5237d14c3b07239d0f626aae289b773f800babf5f40fc75110"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "ceb4fa853dc1e728de4fa8b22d4ecdd0015c1ff2"
+  },
+  "id": "20261130T205424902073Z-change-d2988438a6",
+  "kind": "change",
+  "previous": [
+    "20261130T205424757373Z-prompt-d13b3f389f"
+  ],
+  "recorded_at_utc": "2026-11-30T20:54:24.902073Z",
+  "schema": "a4-ledger/1",
+  "seal": "16f2baf398a034362aea45144b9f072e85a276163a767a705cd5841b674a2076",
+  "summary": "First ATK-03 round-1 attempt was not delivered: chooser schema refused before sending; raw records lost to a restart"
+}
