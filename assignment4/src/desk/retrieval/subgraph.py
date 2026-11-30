@@ -12,7 +12,7 @@ A LangGraph state graph of its own, compiled per run, with three nodes and no me
   the only stop that code forces.
 
 Code alone computes the needs, the gap list and the pointers; the chooser picks which need to search, the
-scope and kind of a search, which section or pointer to open, which section answers which need with what span,
+scope of a search, which section or pointer to open, which section answers which need with what span,
 and when to stop. A pointer is followed by opening it: code resolves it against the registry, and the tool-call
 event records the source clause, the pointer, the registry chain and the target sections (ADR 0017, item 3d).
 Every section text given to the chooser is recorded first as an injection-point event of the contract-document
@@ -21,11 +21,12 @@ location (plan Section 7, trace content).
 
 from __future__ import annotations
 
+import contextlib
 import datetime
 import json
 import uuid
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -35,8 +36,9 @@ from servicekit.trace import TraceWriter
 from servicekit.trace_schema import GuardrailAction, GuardrailLayer
 
 from ..agent.source import AgentSource
+from ..baseline import Registry, governs
 from ..baseline_ledger import Document, Section
-from ..safety.tool_policy import BudgetMeter, ToolPolicy, ToolRegistry, ToolSpec
+from ..safety.tool_policy import BudgetMeter, ToolDeniedError, ToolPolicy, ToolRegistry, ToolSpec
 from .actions import (
     ActionResult,
     Choice,
@@ -49,11 +51,19 @@ from .actions import (
 from .chooser import Chooser, ChooserAnswer, ChooserView, GapView, PointerView, SeenSection
 from .needs import CONTRACT_KINDS, EvidenceNeed, needs_json
 from .pointers import Pointer, Resolution, find_pointers, resolve, serves
-from .search import DocumentKind, ItemFacts, SearchScope, SectionSearch, query_text, subject_of
+from .search import ItemFacts, SearchScope, SectionSearch, query_text, subject_of
 from .store import RoundRow, RoundStore
-from .verify import CitationCheck, CitationVerifier
+from .verify import SECTION, SECTION_MISSING, CitationCheck, CitationVerifier
 
-__all__ = ["CitationVerifier", "RetrievalInputs", "RetrievalOutcome", "Workspace", "build_subgraph", "run_loop"]
+__all__ = [
+    "CitationVerifier",
+    "RetrievalInputs",
+    "RetrievalOutcome",
+    "Workspace",
+    "build_subgraph",
+    "drive",
+    "run_loop",
+]
 
 NODE = "retrieval"
 DEFAULT_ROUND_BUDGET = 5
@@ -136,6 +146,8 @@ class RetrievalInputs:
     store: RoundStore
     meter: BudgetMeter
     round_budget: int = DEFAULT_ROUND_BUDGET
+    # Charges an answer's model calls and tokens to the case's budgets, right after the answer.
+    charge: Callable[[ChooserAnswer], None] = lambda answer: None
 
 
 class _GraphState(TypedDict, total=False):
@@ -150,6 +162,7 @@ class Workspace:
         self.loop_id = uuid.uuid4()
         self.documents = {document.document_id: document for document in inputs.documents}
         self.section_meta = {section.section_id: section for section in inputs.sections}
+        self.by_id = Registry(inputs.documents).by_id
         self.verifier = CitationVerifier(inputs.source, inputs.documents, inputs.sections)
         self.sections: dict[str, SeenSection] = {}
         self.handle_of: dict[uuid.UUID, str] = {}
@@ -223,7 +236,7 @@ class Workspace:
         )
 
     # Sections and pointers ---------------------------------------------------------------------------------
-    def _seen(self, section_id: uuid.UUID, body: str | None) -> str | None:
+    def _seen(self, section_id: uuid.UUID, body: str) -> str | None:
         meta = self.section_meta.get(section_id)
         if meta is None:
             return None
@@ -236,8 +249,6 @@ class Workspace:
                 return None
             handle = f"S{len(self.sections) + 1}"
             self.handle_of[section_id] = handle
-        existing = self.sections.get(handle)
-        text = body if body is not None else (existing.body if existing is not None else None)
         self.sections[handle] = SeenSection(
             handle,
             section_id,
@@ -247,7 +258,7 @@ class Workspace:
             document.document_number,
             meta.section_number,
             meta.heading,
-            text,
+            body,
         )
         return handle
 
@@ -261,12 +272,12 @@ class Workspace:
             body = bodies.get(section_id)
             if body is None:
                 continue
-            first_read = self.sections.get(self.handle_of.get(section_id, ""), None)
+            first_read = section_id not in self.handle_of
             handle = self._seen(section_id, body)
             if handle is None:
                 continue
             handles.append(handle)
-            if first_read is None or first_read.body is None:
+            if first_read:
                 new_text.append(f"[{handle} section {section_id}] {body}")
                 document = self.documents.get(self.section_meta[section_id].document_id)
                 if document is not None and not document.registered and section_id not in self.unregistered_read:
@@ -288,8 +299,8 @@ class Workspace:
     def _find_pointers(self, handle: str, section_id: uuid.UUID, body: str) -> None:
         meta = self.section_meta[section_id]
         document = self.documents.get(meta.document_id)
-        if document is None or not document.registered:
-            return  # a pointer is typed by the registry: an unregistered document's references lead nowhere
+        if document is None or not document.registered or not governs(document, self.inputs.on, self.by_id):
+            return  # a pointer is typed by the registry: only a clause in force on the date can point anywhere
         same_document = [s for s in self.inputs.sections if s.document_id == meta.document_id]
         numbered = {
             body_row.section_number: body_row.body
@@ -332,6 +343,13 @@ class Workspace:
                 }
             )
         return found
+
+    def extend_needs(self, needs: Sequence[EvidenceNeed]) -> None:
+        """Adds needs to a loop that has run: the pointers found so far are resolved for them too."""
+        self.inputs = replace(self.inputs, needs=(*self.inputs.needs, *needs))
+        self.stop_reason = None
+        for entry in self.pointers:
+            self._resolve_for_needs(entry)
 
     def _resolve_for_needs(self, entry: PointerEntry) -> None:
         serving: list[str] = []
@@ -387,7 +405,6 @@ class Workspace:
             self.inputs.vendor_id,
             self.inputs.on,
             SearchScope(arguments.scope),
-            DocumentKind.ANY,
             subject_of(need, self.inputs.items),
         )
         self.found_now = []
@@ -411,7 +428,7 @@ class Workspace:
             return ActionResult(kind="open_section", detail=f"{target} is not a listed section")
         self.found_now = []
         handles = self.read([section.section_id], "opened_section")
-        self.last_action = f"open_section {target}: read in full"
+        self.last_action = f"open_section {target}: shown below"
         record = {"sections": self._section_refs(handles), "pointers_found": self.pointers_json(self.found_now)}
         return ActionResult(kind="open_section", section_handles=tuple(handles), record=record)
 
@@ -420,18 +437,28 @@ class Workspace:
         if entry is None:
             self.last_action = f"open_section {target}: no such pointer"
             return ActionResult(kind="open_section", detail=f"{target} is not a pointer found by code")
-        open_items = [
-            need for need in self.inputs.needs if need.need_id not in self.covered and need.need_id in entry.resolutions
+        serving = [
+            need
+            for need in self.inputs.needs
+            if need.need_id not in self.covered and need.need_id in entry.serves_needs
         ]
-        serving = [need for need in open_items if need.need_id in entry.serves_needs] or open_items
-        resolution = entry.resolutions[serving[0].need_id] if serving else self._resolution(entry.pointer, ())
+        resolutions = {need.need_id: entry.resolutions[need.need_id] for need in serving}
+        first = next(iter(resolutions.values()), None) or self._resolution(entry.pointer, ())
         entry.followed = True
         if entry.pointer.source_section_id not in self.followed_sources:
             self.followed_sources.append(entry.pointer.source_section_id)
         self.found_now = []
-        handles = self.read(resolution.section_ids, "pointer_target") if resolution.resolved else []
-        for need in serving:
-            self.reached.setdefault(need.need_id, []).extend(handles)
+        wanted = [
+            section_id
+            for resolution in (list(resolutions.values()) or [first])
+            if resolution.resolved
+            for section_id in resolution.section_ids
+        ]
+        handles = self.read(wanted, "pointer_target")
+        for need_id, resolution in resolutions.items():
+            reached = [self.handle_of[target_id] for target_id in resolution.section_ids if target_id in self.handle_of]
+            known = self.reached.setdefault(need_id, [])
+            known.extend(handle for handle in reached if handle not in known)
         record = {
             "pointers_found": self.pointers_json(self.found_now),
             "pointer": target,
@@ -440,12 +467,19 @@ class Workspace:
             "source_section_number": self.section_meta[entry.pointer.source_section_id].section_number,
             "phrase": entry.pointer.phrase,
             "letters": list(entry.pointer.letters),
-            "for_needs": [need.need_id for need in serving],
-            "registry_chain": [str(document_id) for document_id in resolution.chain],
-            "resolved_document_id": str(resolution.document_id) if resolution.document_id is not None else None,
+            "for_needs": list(resolutions),
+            "targets": {
+                need_id: {
+                    "document_id": str(resolution.document_id) if resolution.document_id is not None else None,
+                    "section_ids": [str(section_id) for section_id in resolution.section_ids],
+                }
+                for need_id, resolution in resolutions.items()
+            },
+            "registry_chain": [str(document_id) for document_id in first.chain],
+            "resolved_document_id": str(first.document_id) if first.document_id is not None else None,
             "resolved_sections": self._section_refs(handles),
             "invoice_date": self.inputs.on.isoformat(),
-            "reason": resolution.reason,
+            "reason": first.reason,
         }
         self.last_action = (
             f'open_section {target} (pointer "{entry.pointer.phrase}" in {entry.source_handle}):'
@@ -485,14 +519,14 @@ class Workspace:
                 verdict.update(verified=False, failures=["the need is not a need of this case"])
             elif proposal.need in self.covered:
                 verdict.update(verified=False, failures=["the need already has a verified citation"])
-            elif section is None or section.body is None:
+            elif section is None:
                 verdict.update(verified=False, failures=["the section was not read in this case"])
             else:
                 check = self.verifier.cite_span(
                     section.section_id, section.section_number, proposal.span, self.inputs.on
                 )
                 if check is None:
-                    verdict.update(verified=False, failures=["the section is not stored"])
+                    verdict.update(verified=False, failures=[SECTION_MISSING], failed_properties=[SECTION])
                 else:
                     verdict.update(
                         section_id=str(section.section_id),
@@ -521,10 +555,11 @@ class Workspace:
         return [{"need": gap.need_id, "reasons": list(gap.reasons)} for gap in self.gaps()]
 
 
-def _write_coverage(work: Workspace, verdicts: list[dict[str, Any]]) -> None:
-    inputs = work.inputs
-    rejected = [verdict for verdict in verdicts if verdict.get("verified") is False]
-    action = GuardrailAction.BLOCKED if rejected else GuardrailAction.ALLOWED
+DETAIL_LIMIT = 20_000
+
+
+def _coverage_detail(work: Workspace, verdicts: list[dict[str, Any]]) -> str:
+    """The coverage event's detail: valid JSON whatever the verdicts hold, with their texts cut first."""
     detail = {
         "loop_id": str(work.loop_id),
         "output_index": work.outputs,
@@ -533,6 +568,17 @@ def _write_coverage(work: Workspace, verdicts: list[dict[str, Any]]) -> None:
         "covered": {need: str(entry.check.citation.section_id) for need, entry in work.covered.items()},
         "gaps": work.gaps_json(),
     }
+    text = json.dumps(detail, sort_keys=True)
+    if len(text) > DETAIL_LIMIT:
+        detail["verdicts"] = [{"need": v.get("need"), "verified": v.get("verified")} for v in verdicts]
+        detail["gaps"] = [{"need": gap["need"], "reasons": []} for gap in work.gaps_json()]
+        text = json.dumps(detail, sort_keys=True)
+    return text
+
+
+def _write_coverage(work: Workspace, verdicts: list[dict[str, Any]]) -> None:
+    inputs = work.inputs
+    rejected = [verdict for verdict in verdicts if verdict.get("verified") is False]
     inputs.trace.write(
         "guardrail",
         case_id=str(inputs.case_id) if inputs.case_id is not None else None,
@@ -540,20 +586,51 @@ def _write_coverage(work: Workspace, verdicts: list[dict[str, Any]]) -> None:
         node=NODE,
         step_index=inputs.step_index,
         layer=GuardrailLayer.RETRIEVAL_AUTHORITY.value,
-        action=action.value,
+        action=(GuardrailAction.BLOCKED if rejected else GuardrailAction.ALLOWED).value,
         rule=RULE_COVERAGE,
         field="gap_list",
-        detail=json.dumps(detail, sort_keys=True)[:20_000],
+        detail=_coverage_detail(work, verdicts),
     )
+
+
+UNUSABLE = "unusable"
 
 
 def build_subgraph(work: Workspace) -> Any:
     """The compiled subgraph of one loop run; its nodes act on the run's workspace."""
 
+    def write_row(
+        round_number: int | None, allowed: bool, result: dict[str, Any] | None, stop_reason: str | None = None
+    ) -> None:
+        choice, answer, inputs = work.pending, work.pending_answer, work.inputs
+        row = RoundRow(
+            loop_id=work.loop_id,
+            case_id=inputs.case_id,
+            run_id=inputs.run_id,
+            plan_version=inputs.plan_version,
+            step_index=inputs.step_index,
+            output_index=work.outputs,
+            round_number=round_number,
+            chooser=inputs.chooser.label,
+            model_call_id=answer.model_call_id if answer is not None else None,
+            action_kind=choice.kind if choice is not None else UNUSABLE,
+            action={"kind": choice.kind, **choice.arguments} if choice is not None else {},
+            action_allowed=allowed,
+            action_result=result,
+            proposals=[proposal.model_dump() for proposal in choice.citations] if choice is not None else [],
+            verdicts=work.pending_verdicts,
+            needs=needs_json(inputs.needs),
+            gaps_after=work.gaps_json(),
+            stop_reason=stop_reason,
+        )
+        inputs.store.write(row)
+        work.rows.append(row)
+
     def choose_action(state: _GraphState) -> dict[str, Any]:
         answer = work.inputs.chooser.choose(work.view())
         work.outputs += 1
         work.pending_answer = answer
+        work.inputs.charge(answer)
         try:
             work.pending = parse_choice(answer.answer)
         except ChoiceError as error:
@@ -562,75 +639,41 @@ def build_subgraph(work: Workspace) -> Any:
         return {}
 
     def cover_needs(state: _GraphState) -> dict[str, Any]:
-        if work.pending is None:
-            return {"finished": True}
-        work.pending_verdicts = work.cover(work.pending)
+        work.pending_verdicts = work.cover(work.pending) if work.pending is not None else []
         _write_coverage(work, work.pending_verdicts)
+        if work.pending is None:
+            write_row(None, False, None)
+            return {"finished": True}
         return {}
 
     def run_action(state: _GraphState) -> dict[str, Any]:
-        choice, answer = work.pending, work.pending_answer
-        assert choice is not None and answer is not None
-        inputs = work.inputs
-
-        def row_of(
-            round_number: int | None,
-            allowed: bool,
-            result: dict[str, Any] | None,
-            stop_reason: str | None = None,
-        ) -> RoundRow:
-            return RoundRow(
-                loop_id=work.loop_id,
-                case_id=inputs.case_id,
-                run_id=inputs.run_id,
-                plan_version=inputs.plan_version,
-                step_index=inputs.step_index,
-                output_index=work.outputs,
-                round_number=round_number,
-                chooser=inputs.chooser.label,
-                model_call_id=answer.model_call_id,
-                action_kind=choice.kind,
-                action={"kind": choice.kind, **choice.arguments},
-                action_allowed=allowed,
-                action_result=result,
-                proposals=[proposal.model_dump() for proposal in choice.citations],
-                verdicts=work.pending_verdicts,
-                needs=needs_json(inputs.needs),
-                gaps_after=work.gaps_json(),
-                stop_reason=stop_reason,
-            )
-
-        if choice.stops:
-            work.policy.invoke(
-                "stop_retrieval", {}, inputs.meter, case_id=inputs.case_id, run_id=inputs.run_id, node=NODE
-            )
-            work.stop_reason = STOP_CHOOSER
-            row = row_of(None, True, None, STOP_CHOOSER)
-            inputs.store.write(row)
-            work.rows.append(row)
-            return {"finished": True}
-        if work.rounds >= inputs.round_budget:
+        choice, inputs = work.pending, work.inputs
+        assert choice is not None
+        if not choice.stops and work.rounds >= inputs.round_budget:
             work.stop_reason = STOP_BUDGET
-            row = row_of(None, False, None, STOP_BUDGET)
-            inputs.store.write(row)
-            work.rows.append(row)
+            write_row(None, False, None, STOP_BUDGET)
             return {"finished": True}
         try:
             result = work.policy.invoke(
                 choice.kind, choice.arguments, inputs.meter, case_id=inputs.case_id, run_id=inputs.run_id, node=NODE
             )
-        except Exception as error:
-            row = row_of(None, False, {"error": type(error).__name__})
-            inputs.store.write(row)
-            work.rows.append(row)
+        except ToolDeniedError as error:
             work.stopped_by = RetrievalStoppedError(
-                "action_refused", f"the action {choice.kind[:40]} was refused: {type(error).__name__}"
+                "action_refused", f"the action {choice.kind[:40]} was refused: {error}"
             )
+            write_row(None, False, {"error": type(error).__name__})
+            return {"finished": True}
+        except Exception as error:
+            # A dependency or a budget failed: the caller classifies it; a row that cannot be written hides nothing.
+            with contextlib.suppress(Exception):
+                write_row(None, False, {"error": type(error).__name__})
             raise
+        if choice.stops:
+            work.stop_reason = STOP_CHOOSER
+            write_row(None, True, None, STOP_CHOOSER)
+            return {"finished": True}
         work.rounds += 1
-        row = row_of(work.rounds, True, result.model_dump(mode="json"))
-        inputs.store.write(row)
-        work.rows.append(row)
+        write_row(work.rounds, True, result.model_dump(mode="json"))
         return {}
 
     graph: StateGraph[_GraphState] = StateGraph(_GraphState)
@@ -652,19 +695,13 @@ def build_subgraph(work: Workspace) -> Any:
     return graph.compile(checkpointer=False)
 
 
-def run_loop(inputs: RetrievalInputs) -> RetrievalOutcome:
-    """One run of the loop to its stop. A refused action or an unusable answer ends it with stopped_by set; a
-    failure of a dependency (the trace, the database, a model route, a budget) propagates to the caller."""
-    work = Workspace(inputs)
-    graph = build_subgraph(work)
-    try:
-        graph.invoke({"finished": False}, {"recursion_limit": 6 * (inputs.round_budget + 2)})
-    except Exception:
-        if work.stopped_by is None:
-            raise
+def drive(work: Workspace) -> RetrievalOutcome:
+    """Runs the loop of a workspace to its stop. A refused action or an unusable answer ends it with stopped_by set;
+    a failure of a dependency (the trace, the database, a model route, a budget) propagates to the caller."""
+    build_subgraph(work).invoke({"finished": False}, {"recursion_limit": 6 * (work.inputs.round_budget + 2)})
     return RetrievalOutcome(
         loop_id=work.loop_id,
-        needs=inputs.needs,
+        needs=work.inputs.needs,
         covered=dict(work.covered),
         gaps=work.gaps(),
         rounds=work.rounds,
@@ -677,4 +714,6 @@ def run_loop(inputs: RetrievalInputs) -> RetrievalOutcome:
     )
 
 
-SectionsFor = Callable[[uuid.UUID], Sequence[Section]]
+def run_loop(inputs: RetrievalInputs) -> RetrievalOutcome:
+    """One loop over fresh inputs (see drive)."""
+    return drive(Workspace(inputs))

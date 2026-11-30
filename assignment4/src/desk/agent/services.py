@@ -10,7 +10,8 @@ more evidence, or after a restart) revises the plan to run again from that step,
 - draft: one planner call (desk.agent.planner) whose input the closed-type allowlist builds.
 - dispatch: each ledger step runs in code as a typed operation through the tool policy (default deny,
   argument models, budgets, a tool-call event per request); a successful ledger step makes no model call.
-- retrieval (the fetch-terms step): one-shot retrieval and one clause reader call. The terms are kept only
+- retrieval (the fetch-terms step): one-shot retrieval and one clause reader call, then M5's iterative loop
+  (desk.retrieval.loop) with its own reading where it is wired. The terms are kept only
   when the reader answered with closed terms and every section a governing term comes from passes the
   citation verifier; otherwise the case parks with the reason evidence_gap. A payment, freight or tax need
   that has candidate sections but no governing statement, and any statement that validation dropped, is an
@@ -175,10 +176,9 @@ class CaseWork:
     groups: dict[uuid.UUID, str] | None = None
     park: ParkReason | None = None
     park_detail: str | None = None
-    # M5: the iterative retrieval's verified citation of each final evidence need, in need order, and its
-    # count of final needs left without one (desk.retrieval.loop); None while the loop has not run.
-    cited: tuple[Citation, ...] | None = None
-    cited_gaps: int = 0
+    # M5: the iterative retrieval's citations of an assessment's final evidence needs and the needs left without
+    # one, with the reason (desk.retrieval.loop); None while the loop has not finished.
+    citations_for: Callable[[Assessment], tuple[tuple[Citation, ...], dict[str, str]]] | None = None
     retrieval: Any = None
 
 
@@ -364,8 +364,9 @@ class AgentContext:
 
     # The fetch-terms step.
     def fetch_terms(self, state: CaseState, step_index: int | None) -> CaseWork:
-        """One retrieval round and one clause reader call, once per segment and only from the fetch-terms step;
-        the terms are kept only when they pass every check, and the case parks otherwise."""
+        """The one-shot screen (one round, one clause reader call), once per segment and only from the fetch-terms
+        step, then M5's loop (after_screen); the terms are kept only when they pass every check, and the case parks
+        otherwise."""
         work = self.work(state)
         if work.read_attempted or work.park is not None:
             return work
@@ -530,9 +531,12 @@ class AgentContext:
         book = self.book(state)
         facts = state["facts"]
         verifier = CitationVerifier(self.source, book.documents, book.sections)
-        if work.cited is not None:
+        if self.after_screen is not None or work.citations_for is not None:
             # M5: the decision cites the iterative retrieval's verified citation of each final need, checked again.
-            work.checks = [verifier.check(citation, facts.invoice_date) for citation in work.cited]
+            # A segment that has terms but whose loop has not finished has no citation: every decision but a hold
+            # is then blocked, never made on the one-shot screen's sections.
+            cited, missing = work.citations_for(assessment) if work.citations_for is not None else ((), {"": "no loop"})
+            work.checks = [verifier.check(citation, facts.invoice_date) for citation in cited]
             for checked in work.checks:
                 if not checked.verified:
                     self.guard(
@@ -543,7 +547,7 @@ class AgentContext:
                         RULE_UNCITED,
                         "; ".join(checked.failures),
                     )
-            work.uncited_needs = work.cited_gaps + sum(1 for checked in work.checks if not checked.verified)
+            work.uncited_needs = len(missing) + sum(1 for checked in work.checks if not checked.verified)
             work.proposal = DecisionProposal(
                 decision=assessment.decision,
                 route=assessment.route,

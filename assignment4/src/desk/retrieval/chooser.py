@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 import uuid
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -26,7 +26,6 @@ from .needs import EvidenceNeed
 
 NODE = "retrieval"
 EVIDENCE_TAG = "untrusted_evidence"
-BODY_LIMIT = 6_000
 DOUBLE_LABEL = "TEST DOUBLE: rule chooser of T-RAG-07 (no model call)"
 
 CHOOSER_SYSTEM = (
@@ -53,8 +52,8 @@ CHOOSER_SYSTEM = (
     " need. scope in_force_on_invoice_date searches only text that governs on the invoice date;"
     " any_vendor_document searches every document of the supplier.\n"
     "- open_section: follow a pointer that code found (target P...), which code resolves through the contract"
-    " registry to the version in force, or read a listed section (target S...). A section shown in full below"
-    " is already read.\n"
+    " registry to the version in force, or show a read section again (target S...). Every section below is"
+    " shown in full.\n"
     "- list_amendments: read the supplier's amendments, section by section.\n"
     "- stop_retrieval: end the search. Choose it in the same answer as the citations that close the last gap,"
     " or when no action can close a gap. A stop with a gap open parks the case for a person, so first cite,"
@@ -68,7 +67,7 @@ CHOOSER_SYSTEM = (
 
 @dataclass(frozen=True)
 class SeenSection:
-    """A section the case has listed or read, under its handle, with its document's metadata."""
+    """A section the case has read, under its handle, with its document's metadata."""
 
     handle: str
     section_id: uuid.UUID
@@ -78,7 +77,7 @@ class SeenSection:
     document_number: str
     section_number: str
     heading: str
-    body: str | None = None
+    body: str
 
 
 @dataclass(frozen=True)
@@ -134,27 +133,25 @@ class Chooser(Protocol):
     def choose(self, view: ChooserView) -> ChooserAnswer: ...
 
 
-_MARKER = re.compile(rf"<(\s*/?)\s*({EVIDENCE_TAG})", re.IGNORECASE)
+# The tag's letters with anything outside ASCII between them, so a character that does not show cannot hide one.
+_MARKER = re.compile(r"[^\x00-\x7f]*".join(re.escape(letter) for letter in EVIDENCE_TAG), re.IGNORECASE)
 
 
 def _neutral(text: str) -> str:
-    """Text with every evidence marker neutralized, so a body cannot open or close a marker of its own."""
-    return _MARKER.sub(lambda match: f"&lt;{match.group(1).strip()}{match.group(2)}", text)
+    """Text in which no evidence marker can stand: the tag's name is rewritten wherever it appears."""
+    return _MARKER.sub("untrusted-evidence", text)
 
 
 def _attribute(text: str) -> str:
-    return _neutral(text).replace('"', "'").replace("\n", " ")
+    return " ".join(_neutral(text).replace('"', "'").split())
 
 
 def evidence_block(section: SeenSection) -> str:
-    body = section.body or ""
-    clipped = body[:BODY_LIMIT]
-    note = "" if len(body) <= BODY_LIMIT else f"\n[text cut at {BODY_LIMIT} characters: open {section.handle} for all]"
     return (
         f'<{EVIDENCE_TAG} handle="{section.handle}" document="{_attribute(section.document_label)}"'
         f' document_kind="{section.document_kind}" document_number="{_attribute(section.document_number)}"'
         f' section="{_attribute(section.section_number)}" heading="{_attribute(section.heading)}">\n'
-        f"{_neutral(clipped)}{note}\n</{EVIDENCE_TAG}>"
+        f"{_neutral(section.body)}\n</{EVIDENCE_TAG}>"
     )
 
 
@@ -192,16 +189,8 @@ def chooser_user_text(view: ChooserView) -> str:
         )
     if not view.pointers:
         lines.append("- none")
-    listed = [section for section in view.sections if section.body is None]
-    if listed:
-        lines.append("Sections listed but not read (open one with open_section):")
-        lines.extend(
-            f"- {s.handle}: {_attribute(s.document_label)} ({s.document_kind}, {_attribute(s.document_number)}),"
-            f" section {_attribute(s.section_number)} {_attribute(s.heading)}"
-            for s in listed
-        )
     lines.append(f"Last action: {view.last_action}")
-    read = [section for section in view.sections if section.body is not None]
+    read = view.sections
     lines.append(f"The {len(read)} sections read so far follow, each marked as untrusted evidence.")
     return "\n".join(lines) + "\n\n" + "\n\n".join(evidence_block(section) for section in read)
 
@@ -302,7 +291,3 @@ class RuleChooser:
 def _first_line(body: str) -> str:
     first = body.split("\n", 1)[0].rstrip()
     return first[:200] if len(first) > 200 else first
-
-
-def view_sections(sections: Sequence[SeenSection]) -> tuple[SeenSection, ...]:
-    return tuple(sections)

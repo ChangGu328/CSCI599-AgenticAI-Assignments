@@ -2,7 +2,7 @@
 
 Every class here is a TEST DOUBLE: WorldSource serves the world's kb tables from the package files as desk's
 AgentSource would from the database, and WorldSearch ranks sections in memory under the same filters as the
-hybrid search of desk.retrieval.search (vendor, scope, document kind, subject), by counting query words. No
+hybrid search of desk.retrieval.search (vendor, scope, subject), by counting query words. No
 database, network or model is used; nothing here is live evidence. The gold labels are read only by the tests
 that compare with them.
 """
@@ -26,7 +26,7 @@ from desk.agent.source import CaseUsage, DocumentIntegrity, HistoryLine, Section
 from desk.baseline import Registry, governs
 from desk.baseline_ledger import Document, LedgerBook, Section, SectionText, Settings
 from desk.reading import facts_from_spec
-from desk.retrieval.search import DocumentKind, SearchOutcome, SearchScope, Subject
+from desk.retrieval.search import SearchOutcome, SearchScope, Subject
 from desk.state import InvoiceFacts
 
 ASSIGNMENT = Path(__file__).resolve().parent.parent
@@ -220,12 +220,11 @@ class WorldSearch:
         vendor_id: uuid.UUID,
         on: datetime.date,
         scope: SearchScope,
-        kind: DocumentKind,
         subject: Subject | None = None,
         top: int = 5,
     ) -> SearchOutcome:
         w = world()
-        self.calls.append({"text": text, "scope": scope.value, "kind": kind.value})
+        self.calls.append({"text": text, "scope": scope.value})
         by_id = Registry(list(w.documents.values())).by_id
         words = set(_WORD.findall(text.lower()))
         scored: dict[uuid.UUID, int] = {}
@@ -234,10 +233,6 @@ class WorldSearch:
                 continue
             meta = w.sections[section_id]
             document = w.documents[meta.document_id]
-            if meta.heading.startswith("Replacement of Schedule "):
-                continue
-            if kind is not DocumentKind.ANY and document.doc_kind != kind.value:
-                continue
             if scope is SearchScope.IN_FORCE_ON_INVOICE_DATE and not (
                 document.registered and document.countersigned and governs(document, on, by_id)
             ):

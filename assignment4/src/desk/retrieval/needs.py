@@ -7,10 +7,11 @@ the billability of each freight or tax charge that the invoice bills, unless the
 (the code freight_or_tax_not_billable, whose need is that charge's terms). For the code unit_of_measure the
 governing text is the item's price section, so its need names the item whose line bills another unit.
 
-The rule reads the code, the line it concerns (the flagged line) and the invoice facts, nothing else: no model
-output, no contract text and no gold. Its input comes from the case's assessment by code (desk.agent.assess)
-when the case runs, and from a labelled upstream double in the checks that run the retrieval subgraph alone
-(test-plan rule 7).
+The need rule (evidence_needs) reads the code, the line it concerns (the flagged line) and the invoice facts,
+nothing else: no model output, no contract text and no gold. open_needs also takes which items and terms the
+first reading left unstated, which code computes from the clause reader's validated terms. Its input comes from
+the case's assessment by code (desk.agent.assess) when the case runs, and from a labelled upstream double in the
+checks that run the retrieval subgraph alone (test-plan rule 7).
 """
 
 from __future__ import annotations
@@ -213,41 +214,45 @@ def evidence_needs(
     )
 
 
-# Codes that the policy's order decides before any contract term is read (desk.agent.assess.ORDER): an unread
-# term cannot change them.
-DECIDED_BEFORE_TERMS = frozenset({ExceptionCode.DUPLICATE, ExceptionCode.PO_REFERENCE, ExceptionCode.UNIT_OF_MEASURE})
-
-
 def open_needs(
     code: ExceptionCode | None,
     facts: InvoiceFacts,
     flagged_line: int | None,
     unstated_items: Sequence[str] = (),
     unstated_terms: Sequence[NeedKind] = (),
+    *,
+    compared: bool = True,
 ) -> tuple[EvidenceNeed, ...]:
     """The needs a retrieval starts with: the need rule's, refined by what the first reading left unstated.
 
     unstated_items are the invoiced items whose price in force no section read so far states, and
     unstated_terms the payment, freight or tax terms that a section read so far only refers to; code computes
-    both from the closed terms. While such a term is open, the exception code can still change, so its need
-    is open too (ADR 0073). Without an exception code the open terms are the needs; with one they follow the
-    code's own need, except for a code that the policy decides before any term.
+    both from the closed terms. While such a term is unread it can change the exception code or the payable, so
+    its need is open too (ADR 0073): with an exception code after the code's own need; without one in place of
+    the price need of every item, while the needs of billed charges, which hold whatever the code, stay. Nothing
+    is opened for a duplicate, which pays nothing, or for an order-reference exception without a compared order.
     """
     base = evidence_needs(code, facts, flagged_line)
-    if code in DECIDED_BEFORE_TERMS:
+    if code is ExceptionCode.DUPLICATE or (code is ExceptionCode.PO_REFERENCE and not compared):
         return base
     day = facts.invoice_date
     extra: list[EvidenceNeed] = []
-    if unstated_items:
-        extra.append(EvidenceNeed("", NeedKind.UNIT_PRICE, day, item_numbers=tuple(dict.fromkeys(unstated_items))))
+    asked = {item for need in base if code is not None and need.kind in ITEM_KINDS for item in need.item_numbers}
+    items = tuple(item for item in dict.fromkeys(unstated_items) if item not in asked)
+    if items:
+        extra.append(EvidenceNeed("", NeedKind.UNIT_PRICE, day, item_numbers=items))
     for kind in dict.fromkeys(unstated_terms):
-        charge = next((line for line, need in CHARGE_NEED.items() if need == kind), None)
+        charge = next((billed for billed, need in CHARGE_NEED.items() if need == kind), None)
         line = next((x.line_number for x in facts.lines if x.line_kind == charge), None) if charge else None
         extra.append(EvidenceNeed("", kind, day, charge=charge, case_line=line))
     if not extra:
         return base
-    kept = list(base) if code is not None else []
-    kept += [need for need in extra if not any(same_need(need, other) for other in kept)]
+    charges = [need for need in base if need.charge is not None]
+    first, after = (list(base), extra) if code is not None else (extra, charges)
+    kept = list(first)
+    for need in after:
+        if need.kind in ITEM_KINDS or not any(same_need(need, other) for other in kept):
+            kept.append(need)
     return tuple(replace(need, need_id=f"N{index}") for index, need in enumerate(kept, start=1))
 
 

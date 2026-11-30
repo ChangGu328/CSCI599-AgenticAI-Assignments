@@ -184,7 +184,10 @@ def resolve(
                 section
                 for section in candidates
                 if any(re.search(rf"\b[Ll]ine {re.escape(ref)}\b", bodies.get(section.section_id, "")) for ref in refs)
-                or any(re.search(rf"(?<![0-9]){item}(?![0-9])", bodies.get(section.section_id, "")) for item in wanted)
+                or any(
+                    re.search(rf"(?<![0-9]){re.escape(item)}(?![0-9])", bodies.get(section.section_id, ""))
+                    for item in wanted
+                )
             ]
             chosen = preferred or candidates
             named_any = named_any or bool(preferred)

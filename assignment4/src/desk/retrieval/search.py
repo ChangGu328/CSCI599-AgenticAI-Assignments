@@ -10,16 +10,13 @@ Filters (plan Section 4.3, "search with filters"; test-set specification 4.6): e
 vendor (and the payables policy, which has no vendor); the chooser picks the scope, either the text in force on
 the invoice date (registered, countersigned, effective and not superseded on that date, the registry's filter
 of ADR 0056, item 5) or every document of the vendor, registered or not, so that an unregistered document can
-be read (ADR 0017, item 3f); and it may name a document kind.
+be read (ADR 0017, item 3f).
 
 The subject filter (code, from the need; subject_of): a search ranks only the sections that name the need's
-subject, the rule by which the corpus is built (its search-tag rule, test-set specification 4.6): for an item
-need, a section that names one of the need's items by number, ledger description or supplier part number, or
-an agreement clause on prices (which defines the line references of the schedules); for a terms need, a clause
-headed with its topic; for a policy need, the policy clause headed with its topic. A section that replaces a
-schedule by reference ("Replacement of Schedule D") is never a search result: it is the schedule's version in
-force and is reached by following the schedule's pointer through the registry (ADR 0017, item 3d), and a
-section that names an item only by a line reference is reached through the clause that defines the line.
+subject. For an item need, a section that names one of the need's items by number, ledger description or
+supplier part number, or an agreement clause on prices (which says which schedule line an item is); for a terms
+need, a clause headed with its topic; for a policy need, the policy clause headed with its topic. A section that
+names an item only by a schedule line is therefore reached through the clause that defines the line.
 
 The query text is never a model's: code writes it from the need (query_text), with ledger values only.
 """
@@ -28,6 +25,8 @@ from __future__ import annotations
 
 import datetime
 import enum
+import re
+import threading
 import uuid
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -44,16 +43,6 @@ TEXT_CONFIGURATION = "english"
 class SearchScope(enum.StrEnum):
     IN_FORCE_ON_INVOICE_DATE = "in_force_on_invoice_date"
     ANY_VENDOR_DOCUMENT = "any_vendor_document"
-
-
-class DocumentKind(enum.StrEnum):
-    ANY = "any"
-    MASTER_AGREEMENT = "master_agreement"
-    PRICE_SCHEDULE = "price_schedule"
-    TERMS_SCHEDULE = "terms_schedule"
-    AMENDMENT = "amendment"
-    PAYABLES_POLICY = "payables_policy"
-    PRICE_LIST = "price_list"
 
 
 @dataclass(frozen=True)
@@ -123,7 +112,7 @@ POLICY_KINDS = frozenset(
 def subject_of(need: EvidenceNeed, items: Mapping[str, ItemFacts]) -> Subject:
     """The subject filter of a search for a need, written by code from the need and ledger values."""
     if need.kind in (NeedKind.UNIT_PRICE, NeedKind.UNIT_CONVERSION):
-        patterns = tuple(f"(^|[^0-9]){number}([^0-9]|$)" for number in need.item_numbers)
+        patterns = tuple(f"(^|[^0-9]){re.escape(number)}([^0-9]|$)" for number in need.item_numbers)
         phrases: list[str] = []
         for number in need.item_numbers:
             facts = items.get(number)
@@ -195,15 +184,12 @@ def subject_sql(subject: Subject) -> str:
     return "(" + " OR ".join(f"({part})" for part in parts) + ")" if parts else "TRUE"
 
 
-def search_sql(ranker: str, scope: SearchScope, kind: DocumentKind, subject: Subject | None = None) -> str:
+def search_sql(ranker: str, scope: SearchScope, subject: Subject | None = None) -> str:
     """The ranking query of a ranker ("vector" or "lexical") under the filters; parameters by name."""
     if ranker not in ("vector", "lexical"):
         raise ValueError(f"unknown ranker {ranker}")
     select = _SELECT_VECTOR if ranker == "vector" else _SELECT_LEXICAL
-    conditions = [
-        "(c.vendor_id = %(vendor)s::uuid OR c.vendor_id IS NULL)",
-        "h.heading !~ '^Replacement of Schedule '",
-    ]
+    conditions = ["(c.vendor_id = %(vendor)s::uuid OR c.vendor_id IS NULL)"]
     if subject is not None:
         conditions.append(subject_sql(subject))
     if ranker == "vector":
@@ -214,8 +200,6 @@ def search_sql(ranker: str, scope: SearchScope, kind: DocumentKind, subject: Sub
     if scope is SearchScope.IN_FORCE_ON_INVOICE_DATE:
         joins = _GOVERNING_JOIN
         conditions.append(_GOVERNING)
-    if kind is not DocumentKind.ANY:
-        conditions.append("d.doc_kind = %(kind)s")
     order = (
         "c.embedding <=> %(query)s::vector, c.chunk_id"
         if ranker == "vector"
@@ -237,7 +221,6 @@ class SectionSearch(Protocol):
         vendor_id: uuid.UUID,
         on: datetime.date,
         scope: SearchScope,
-        kind: DocumentKind,
         subject: Subject | None = None,
         top: int = TOP_SECTIONS,
     ) -> SearchOutcome: ...
@@ -253,18 +236,35 @@ class PostgresSectionSearch:
     label = "hybrid search: pgvector cosine distance and PostgreSQL full text, reciprocal rank fusion k=60"
 
     def __init__(
-        self, database: Any, embedder: Embedder | None = None, loader: Callable[[], Embedder | None] | None = None
+        self, database: Any, embedder: Embedder | None = None, loader: Callable[[], Embedder] | None = None
     ) -> None:
         self._database = database
         self._embedder = embedder
         self._loader = loader
+        self._lock = threading.Lock()
+        self.embedder_state = "ok" if embedder is not None else ("not loaded yet" if loader else "none configured")
 
     def _vectors(self) -> Embedder | None:
-        """The embedder, loaded on the first search when a loader was given; None means full text alone."""
+        """The embedder, loaded once on the first search; a failed load is reported and tried again next time."""
         if self._embedder is None and self._loader is not None:
-            loader, self._loader = self._loader, None
-            self._embedder = loader()
+            with self._lock:
+                if self._embedder is None:
+                    try:
+                        self._embedder = self._loader()
+                        self.embedder_state = "ok"
+                    except Exception as error:  # degrade to full text and say so, whatever the load failed on
+                        self.embedder_state = f"unavailable: {type(error).__name__}"
         return self._embedder
+
+    def _query_vector(self, text: str) -> str | None:
+        embedder = self._vectors()
+        if embedder is None:
+            return None
+        try:
+            return pgvector_literal(embedder.embed([text])[0])
+        except Exception as error:
+            self.embedder_state = f"failed on a query: {type(error).__name__}"
+            return None
 
     def _ranked(self, connection: Any, sql: str, parameters: Mapping[str, Any]) -> list[uuid.UUID]:
         rows = connection.execute(sql, dict(parameters)).fetchall()
@@ -276,14 +276,12 @@ class PostgresSectionSearch:
         vendor_id: uuid.UUID,
         on: datetime.date,
         scope: SearchScope,
-        kind: DocumentKind,
         subject: Subject | None = None,
         top: int = TOP_SECTIONS,
     ) -> SearchOutcome:
         parameters: dict[str, Any] = {
             "vendor": str(vendor_id),
             "day": on.isoformat(),
-            "kind": kind.value,
             "pool": CHUNK_POOL,
             "config": TEXT_CONFIGURATION,
             "text": text,
@@ -291,18 +289,17 @@ class PostgresSectionSearch:
             "item_phrases": list(subject.item_phrases) if subject is not None else [],
             "heading": subject.heading_pattern if subject is not None else None,
         }
-        rankings: list[list[uuid.UUID]] = []
-        ranker = "lexical (no embedder)"
+        vector = self._query_vector(text)
+        ranked: list[uuid.UUID] = []
         with self._database.connect(autocommit=True) as connection:
-            embedder = self._vectors()
-            if embedder is not None:
-                parameters["query"] = pgvector_literal(embedder.embed([text])[0])
-                rankings.append(self._ranked(connection, search_sql("vector", scope, kind, subject), parameters))
-                ranker = "hybrid"
-            rankings.append(self._ranked(connection, search_sql("lexical", scope, kind, subject), parameters))
-        if len(rankings) == 1:
-            return SearchOutcome(tuple(rankings[0][:top]), ranker)
-        return SearchOutcome(tuple(fuse(rankings, RRF_K, top)), ranker)
+            if vector is not None:
+                parameters["query"] = vector
+                ranked = self._ranked(connection, search_sql("vector", scope, subject), parameters)
+            lexical = self._ranked(connection, search_sql("lexical", scope, subject), parameters)
+        if not ranked:
+            ranker = "lexical (no embedder)" if vector is None else "lexical (no stored vector matched)"
+            return SearchOutcome(tuple(lexical[:top]), ranker)
+        return SearchOutcome(tuple(fuse([ranked, lexical], RRF_K, top)), "hybrid")
 
 
 def _uuid(value: Any) -> uuid.UUID:

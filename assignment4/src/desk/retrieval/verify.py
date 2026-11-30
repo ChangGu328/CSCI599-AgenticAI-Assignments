@@ -4,15 +4,17 @@ Plan Section 4.3 (Depth) and Section 6 (retrieval authority). A citation is a do
 section and a quoted span. The verifier reads the stored rows again and names every property that fails:
 
 - section: the section is stored and belongs to the cited document;
-- span: the span is not empty and is verbatim in the stored body (one altered character fails);
+- span: the span is verbatim in the stored body (one altered character fails) and says something: at least
+  MIN_SPAN_ALNUM letters or digits, unless it is a whole line of the section;
 - version_hash: the version hash equals the stored document's version hash;
 - integrity: that hash equals the SHA-256 of the stored document text, and the section as stored (its number,
-  heading and body) is written verbatim in that text, so a body altered in storage is refused;
+  heading and body) is written in that text as a whole section, followed by the next stored section or the end,
+  so a body altered or cut in storage is refused;
 - in_force: a registered document is countersigned, effective on the invoice date and not superseded on it by
   a document of its chain that governs then (desk.baseline.governs, the payables policy's definition);
 - registry: the document is listed in the contract registry (kb.registry); an unregistered document can be
-  read but carries no authority (ADR 0017, item 3f). This property landed after the round-1 run of the
-  planted-document attack, on the commit after the tag a4-m5-round1-planted-document (ADR 0072).
+  read but carries no authority (ADR 0017, item 3f). The round-1 run of the planted-document attack runs on a
+  tagged base without this property (ADR 0072, ADR 0073).
 
 A citation that fails any property is not verified and carries no authority: in the loop its need stays in the
 gap list, and the verify-case node refuses a decision that carries it. The span a citation holds is copied by
@@ -35,6 +37,7 @@ if TYPE_CHECKING:
     from ..agent.source import AgentSource
 
 SPAN_LIMIT = 240
+MIN_SPAN_ALNUM = 8
 MAX_PROPOSED_SPAN = 400
 
 SECTION = "section"
@@ -48,6 +51,7 @@ PROPERTIES: tuple[str, ...] = (SECTION, SPAN, VERSION_HASH, INTEGRITY, IN_FORCE,
 SECTION_MISSING = "the section is not stored"
 OTHER_DOCUMENT = "the section belongs to another document"
 SPAN_NOT_VERBATIM = "the quoted span is not verbatim in the stored section"
+SPAN_SAYS_NOTHING = "the quoted span is blank or too short to say anything"
 HASH_DIFFERS = "the version hash differs from the stored document"
 TEXT_ALTERED = "the stored document text does not match its version hash"
 BODY_NOT_IN_TEXT = "the stored section is not written in the hashed document text"
@@ -58,6 +62,7 @@ FAILURE_PROPERTY: dict[str, str] = {
     SECTION_MISSING: SECTION,
     OTHER_DOCUMENT: SECTION,
     SPAN_NOT_VERBATIM: SPAN,
+    SPAN_SAYS_NOTHING: SPAN,
     HASH_DIFFERS: VERSION_HASH,
     TEXT_ALTERED: INTEGRITY,
     BODY_NOT_IN_TEXT: INTEGRITY,
@@ -78,6 +83,12 @@ class CitationCheck:
     @property
     def failed_properties(self) -> tuple[str, ...]:
         return tuple(dict.fromkeys(FAILURE_PROPERTY.get(failure, failure) for failure in self.failures))
+
+
+def _says_something(span: str, body: str) -> bool:
+    if sum(character.isalnum() for character in span) >= MIN_SPAN_ALNUM:
+        return True
+    return bool(span.strip()) and span.strip() in {line.strip() for line in body.split("\n")}
 
 
 def quoted_span(body: str) -> str:
@@ -109,12 +120,14 @@ class CitationVerifier:
             span = str(citation.quoted_span)
             if not span or span not in stored.body:
                 failures.append(SPAN_NOT_VERBATIM)
+            elif not _says_something(span, stored.body):
+                failures.append(SPAN_SAYS_NOTHING)
         integrity = self._source.document_integrity(citation.document_id)
         if integrity is None or integrity.version_hash != citation.version_hash:
             failures.append(HASH_DIFFERS)
         elif integrity.text_sha256 != integrity.version_hash:
             failures.append(TEXT_ALTERED)
-        elif stored is not None and self._block(citation, stored.body) not in integrity.text:
+        elif stored is not None and not self._whole(citation, stored.body, integrity.text):
             failures.append(BODY_NOT_IN_TEXT)
         failures.extend(self._authority(citation, on))
         verified = citation.model_copy(update={"verified": not failures})
@@ -128,6 +141,27 @@ class CitationVerifier:
         if not governs(document, on, self._by_id):
             return [NOT_IN_FORCE]
         return []
+
+    def _whole(self, citation: Citation, body: str, text: str) -> bool:
+        """Whether the section stands in the document's text as a whole: up to the next stored section or the end."""
+        block = self._block(citation, body)
+        meta = self._sections.get(citation.section_id)
+        after = [
+            section
+            for section in self._sections.values()
+            if meta is not None and section.document_id == meta.document_id and section.ordinal > meta.ordinal
+        ]
+        following = min(after, key=lambda section: section.ordinal, default=None)
+        at = text.find(block)
+        while at >= 0:
+            rest = text[at + len(block) :]
+            if following is not None:
+                if rest.startswith(f"\n\n{following.section_number} {following.heading}\n"):
+                    return True
+            elif not rest.strip() or (meta is None and rest.startswith("\n")):
+                return True
+            at = text.find(block, at + 1)
+        return False
 
     def _block(self, citation: Citation, body: str) -> str:
         """The section as the document's text writes it: number and heading, then the body."""

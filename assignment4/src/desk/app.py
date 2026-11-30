@@ -67,7 +67,7 @@ from .model_factory import ModelFactory, load_keys
 from .ports import CaseServices
 from .probe import run_boundary_probe
 from .reading import InvoiceReader, LayoutReader, ModelReader
-from .retrieval.loop import database_iterative_retrieval
+from .retrieval.loop import IterativeRetrieval, database_iterative_retrieval
 from .retrieval.viewer import CitationViewReader, PostgresCitationViewReader, page_context
 from .segments import (
     LOCK_SEED,
@@ -107,7 +107,7 @@ class DeskPorts:
     models: ModelFactory | None = None
     evidence: CaseEvidenceReader | None = None
     # M5: the iterative retrieval of the fetch-terms step (desk.retrieval.loop); None keeps the one-shot path.
-    retrieval: Any = None
+    retrieval: IterativeRetrieval | None = None
     # M5: the citation viewer's reads (desk.retrieval.viewer).
     citations: CitationViewReader | None = None
 
@@ -200,6 +200,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
         extra_health=lambda: {
             "case_wiring": ports.wiring,
             "reader": ports.reader.label if ports.reader is not None else None,
+            **(ports.retrieval.health() if ports.retrieval is not None else {}),
         },
         status_template="desk_status.html",
     )

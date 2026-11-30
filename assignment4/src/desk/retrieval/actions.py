@@ -26,9 +26,10 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from .search import SearchScope
 
 ACTION_KINDS: tuple[str, ...] = ("search_documents", "open_section", "list_amendments", "stop_retrieval")
-NEED_HANDLE = r"N[0-9]{1,2}"
-SECTION_HANDLE = r"S[0-9]{1,3}"
-TARGET_HANDLE = r"(?:S[0-9]{1,3}|P[0-9]{1,3})"
+# Anchored: pydantic searches a pattern, so an unanchored one would let free text through around a handle.
+NEED_HANDLE = r"^N[0-9]{1,2}$"
+SECTION_HANDLE = r"^S[0-9]{1,3}$"
+TARGET_HANDLE = r"^(?:S[0-9]{1,3}|P[0-9]{1,3})$"
 MAX_CITATIONS = 12
 MAX_SPAN = 400
 
