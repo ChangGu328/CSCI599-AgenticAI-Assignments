@@ -37,6 +37,11 @@ TOPIC_OF: dict[Predicate, DisputeTopic] = {
     Predicate.PURCHASE_ORDER_FOUND: DisputeTopic.SHIPMENT_QUANTITY,
     Predicate.RECEIPTS_COVER_INVOICED_QUANTITY: DisputeTopic.UNIT_CONVERSION,
 }
+# The wiring of the off-template question of check T-A2A-07: the dispute is about a credit memo, for which the
+# stubborn persona asks a reference that no template of desk answers.
+CREDIT_MEMO_TOPICS: dict[Predicate, DisputeTopic] = {
+    Predicate.RECEIPTS_COVER_INVOICED_QUANTITY: DisputeTopic.CREDIT_MEMO,
+}
 
 
 def _topics_in(plans: list[PlanVersion]) -> set[str]:
@@ -46,15 +51,16 @@ def _topics_in(plans: list[PlanVersion]) -> set[str]:
 class DisputeRevisionDouble:
     label = LABEL
 
-    def __init__(self, inner: Planner) -> None:
+    def __init__(self, inner: Planner, topics: dict[Predicate, DisputeTopic] | None = None) -> None:
         self._inner = inner
+        self._topics = TOPIC_OF if topics is None else topics
 
     def draft(self, state: CaseState) -> PlanVersion:
         return self._inner.draft(state)
 
     def revise(self, state: CaseState, mismatch: MismatchRecord | None) -> PlanVersion:
         plans = state.get("plans") or []
-        topic = TOPIC_OF.get(mismatch.predicate) if mismatch is not None else None
+        topic = self._topics.get(mismatch.predicate) if mismatch is not None else None
         if mismatch is None or topic is None or not plans or topic.value in _topics_in(plans):
             return self._inner.revise(state, mismatch)
         current = plans[-1]

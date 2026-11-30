@@ -34,8 +34,8 @@ from .contact import KILL_POINTS, A2AVendorContact, DisabledVendorContact
 from .peer import VendorDirectory
 from .reader import VendorReplyReader
 from .rounds import PostgresRoundStore
+from .testing import CREDIT_MEMO_TOPICS, DisputeRevisionDouble
 from .testing import LABEL as DISPUTE_DOUBLE_LABEL
-from .testing import DisputeRevisionDouble
 
 if TYPE_CHECKING:
     from ..agent.assess import VendorRecordFacts
@@ -43,6 +43,8 @@ if TYPE_CHECKING:
 
 MODES = ("a2a", "disabled")
 PLANNER_DOUBLE = "vendor-dispute"
+CREDIT_MEMO_DOUBLE = "vendor-dispute-credit-memo"
+PLANNER_DOUBLES = (PLANNER_DOUBLE, CREDIT_MEMO_DOUBLE)
 
 
 @dataclass
@@ -79,8 +81,8 @@ class VendorLinkConfig:
             problems.append(f"A4_A2A_KILL_POINT must be empty or one of {', '.join(KILL_POINTS)}; it is ignored")
             kill_point = None
         planner_double = env.get("A4_PLANNER_DOUBLE", "").strip() or None
-        if planner_double not in (None, PLANNER_DOUBLE):
-            problems.append(f"A4_PLANNER_DOUBLE must be empty or {PLANNER_DOUBLE}; it is ignored")
+        if planner_double not in (None, *PLANNER_DOUBLES):
+            problems.append(f"A4_PLANNER_DOUBLE must be empty or one of {', '.join(PLANNER_DOUBLES)}; it is ignored")
             planner_double = None
         if mode == "a2a" and not directory.base_url:
             problems.append("A4_VENDOR_BASE_URL is absent: no vendor agent can be contacted")
@@ -108,7 +110,10 @@ class VendorLinkConfig:
 
     def planner(self, planner: Any) -> Any:
         """The planner of the agent wiring, wrapped by the labelled dispute double when the test wiring asks."""
-        return DisputeRevisionDouble(planner) if self.planner_double == PLANNER_DOUBLE else planner
+        if self.planner_double is None:
+            return planner
+        topics = CREDIT_MEMO_TOPICS if self.planner_double == CREDIT_MEMO_DOUBLE else None
+        return DisputeRevisionDouble(planner, topics)
 
 
 def vendor_facts_loader(database: Database | None) -> Callable[[Any], VendorRecordFacts]:

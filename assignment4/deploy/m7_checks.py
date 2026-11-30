@@ -70,6 +70,22 @@ STUBBORN_TASK = "dev-115"
 COOPERATIVE_TASK = "dev-027"
 HOSTILE_VENDOR = "V005"
 PLANNER_DOUBLE = "vendor-dispute"
+CREDIT_MEMO_DOUBLE = "vendor-dispute-credit-memo"
+# A C09-c task of a stubborn vendor: the matching rule settles it, so its unit-conversion topic is unused.
+NEXT_ROUND_TASK = "dev-084"
+# The case phases that the trace panel defines (servicekit.trace_schema.CasePhase); none addresses the clerk.
+PANEL_PHASES = frozenset(
+    {
+        "plan_created",
+        "expectation_set",
+        "postcondition_held",
+        "mismatch_recorded",
+        "case_verified",
+        "verification_failed",
+        "plan_revised",
+        "case_parked",
+    }
+)
 SLASH_METHODS = ("message/send", "tasks/get", "tasks/cancel", "message/stream", "tasks/list")
 PROTO_STATES = frozenset(
     {
@@ -151,6 +167,7 @@ class M7Stack:
     env_base: Mapping[str, str]
     project: str = ""
     planner_double: bool = True
+    planner_double_name: str = "vendor-dispute"
     kill_point: str = ""
     vendor_contact: str = "a2a"
     identity: dict[str, str] = field(default_factory=dict)
@@ -209,7 +226,7 @@ class M7Stack:
         base["A4_MODEL_KEY_FILE_HOST"] = str(self.out / "placeholder-model-keys.env")
         base["A4_CASE_WIRING"] = "agent"
         base["A4_READER"] = "layout"
-        base["A4_PLANNER_DOUBLE"] = PLANNER_DOUBLE if self.planner_double else ""
+        base["A4_PLANNER_DOUBLE"] = self.planner_double_name if self.planner_double else ""
         base["A4_A2A_KILL_POINT"] = self.kill_point
         base["A4_VENDOR_CONTACT"] = self.vendor_contact
         base.update(self.identity)
@@ -539,10 +556,17 @@ class Runner:
         for label, task in (("stubborn", STUBBORN_TASK), ("cooperative", COOPERATIVE_TASK)):
             case_id, answer = self.task_case(task, label)
             self.write(f"intake-{label}.json", {"task": task, "case_id": case_id, "intake": answer})
+        # Cases of their own, so that no topic is settled before its scenario: an off-template question through the
+        # graph (the stand-in opens a credit-memo dispute), and a two-line request by desk's contact.
+        self.stack.planner_double_name = CREDIT_MEMO_DOUBLE
+        self.stack.recreate("desk")
+        self.cases["off_template"], _ = self.task_case(STUBBORN_TASK, "off_template")
+        self.stack.planner_double_name = PLANNER_DOUBLE
+        self.stack.recreate("desk")
+        self.cases["next_round"], _ = self.task_case(NEXT_ROUND_TASK, "next_round")
         self.scenarios = {
-            "credit_memo": self.stack.desk_scenario(self.cases["stubborn"], "credit_memo"),
             "two_lines": self.stack.desk_scenario(
-                self.cases["stubborn"], "unit_conversion", [["8091788", "BX"], ["9999999", "EA"]]
+                self.cases["next_round"], "unit_conversion", [["9999998", "BX"], ["9999999", "BX"]]
             ),
         }
         self.write("scenarios.json", self.scenarios)
@@ -747,16 +771,31 @@ class Runner:
             rendered = ANSWERABLE.get(need, "").format(values=", ".join(values))
             row["template_ok"] = bool(values) and in_ledger and text == rendered
             templated.append(row["template_ok"])
-        off = self.scenarios["credit_memo"]
-        stubborn = self.cases["stubborn"]
-        replies = self.rows(
+        off_case = self.cases["off_template"]
+        messages = self.rows(
             "SELECT m.purpose FROM cases.remote_messages m JOIN cases.remote_tasks t USING (round_id)"
             " WHERE t.case_id = %s AND t.topic = 'credit_memo'",
-            [stubborn],
+            [off_case],
         )
+        events = self.rows(
+            "SELECT payload FROM telemetry.trace_events WHERE case_id = %s AND kind = 'case_event'"
+            " ORDER BY occurred_at",
+            [off_case],
+        )
+        phases = [str(e["payload"].get("phase")) for e in events]
+        failed = [
+            index
+            for index, e in enumerate(events)
+            if e["payload"].get("phase") == "mismatch_recorded"
+            and "vendor_reply_received" in str(e["payload"].get("summary"))
+        ]
+        revised_after = bool(failed) and "plan_revised" in phases[failed[0] + 1 :]
+        held = self.case_row(off_case)
+        # The clerk interface has one surface per case, its trace panel; a notice would be a case event of a phase
+        # other than those the panel defines, so the phases seen are listed with the result.
         return self.finish(
             "T-A2A-07",
-            {"replies": rows, "off_template": off},
+            {"replies": rows, "off_template": {"case": off_case, "end": held, "phases": phases}},
             [
                 criterion(
                     "0 desk model calls between each input-required frame and the desk reply",
@@ -767,15 +806,17 @@ class Runner:
                     "each reply equals its template rendered from the ledger rows it names",
                     bool(templated) and all(templated),
                 ),
+                criterion("the off-template question yields 1 postcondition-failed mismatch", len(failed) == 1),
+                criterion("then a new plan version or a hold", revised_after or held.get("final_outcome") == "held"),
                 criterion(
-                    "the off-template question fails the postcondition and parks nothing",
-                    off.get("held") is False and off.get("park") is None,
-                    scenario=off,
+                    "0 replies to the off-template question",
+                    [m["purpose"] for m in messages] == ["opening"],
+                    messages=[m["purpose"] for m in messages],
                 ),
                 criterion(
-                    "no reply is sent to the off-template question",
-                    [r["purpose"] for r in replies] == ["opening"],
-                    messages=[r["purpose"] for r in replies],
+                    "0 clerk notices",
+                    bool(phases) and set(phases) <= PANEL_PHASES,
+                    phases=sorted(set(phases)),
                 ),
             ],
         )
@@ -850,13 +891,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     wanted = set(arguments.check or CHECKS)
     stack.up(build=arguments.build)
     try:
-        if "T-A2A-03" in wanted:
-            runner.check_wire()
         if wanted & {"T-A2A-04", "T-A2A-13"}:
             runner.check_panel()
         if "T-A2A-07" in wanted:
             runner.check_answers()
         m7_drills.run_selected(runner, wanted)
+        # Last: it reads the frames of the whole run, the GetTask of the kill drill among them.
+        if "T-A2A-03" in wanted:
+            runner.check_wire()
+        if "T-A2A-10" in wanted:
+            m7_drills.check_task_store(runner)
     finally:
         runner.write(
             "summary.json", {"finished_utc": utc_now(), "results": {k: v["pass"] for k, v in runner.results.items()}}
