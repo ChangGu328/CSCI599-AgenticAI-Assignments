@@ -110,7 +110,7 @@ READING_SCHEMA: dict[str, Any] = {
                 "additionalProperties": False,
                 "required": ["item_number", "units_per_pack"],
                 "properties": {
-                    "item_number": {"type": ["string", "null"]},
+                    "item_number": {"anyOf": [{"type": "string"}, {"type": "null"}]},
                     "units_per_pack": {"type": "integer"},
                 },
             },

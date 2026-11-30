@@ -493,8 +493,8 @@ def check_task_store(runner: Runner) -> None:
     stack.recreate("counterparty", extra=["compose.t-gate-91.yaml"])
     for vendor in ("V002",):
         _vendor_task(runner, vendor)
-    log = stack.docker("logs", stack.container("db"), check=False)
-    vendor_lines = [line for line in log.splitlines() if "user=vendor_rw" in line and "statement:" in line]
+    log = stack.docker_all("logs", stack.container("db"))
+    vendor_lines = [line for line in log.splitlines() if "user=vendor_rw" in line and "LOG:" in line]
     ddl = [line for line in vendor_lines if any(word in line.upper() for word in (" CREATE ", " ALTER ", " DROP "))]
     runner.write(
         "T-A2A-10-output.json",
@@ -537,6 +537,7 @@ def check_kills(runner: Runner) -> None:
     trials: list[dict[str, Any]] = []
     control_case, _ = runner.task_case(STUBBORN_TASK, "kill-control")
     control_end = runner.case_row(control_case)
+    runner.require_accepted(control_case, "unkilled control")
     for point in KILL_POINTS:
         stack.kill_point = point
         stack.recreate("desk")

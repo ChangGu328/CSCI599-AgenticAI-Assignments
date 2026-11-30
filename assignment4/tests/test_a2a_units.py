@@ -282,6 +282,26 @@ class CardCheckTests(unittest.TestCase):
                 self.assertNotIn(marker, text, f"{prompt_module} names {marker}")
 
 
+class ReaderSchemaTests(unittest.TestCase):
+    """The reader's output schema against the real SDK: the doubles of the other tests never send it."""
+
+    def test_the_sdk_accepts_the_reading_schema_and_a_reading_fits_it(self) -> None:
+        from desk.model_factory import claude_strict_schema
+        from desk.vendors.facts import READING_SCHEMA, reading_from_json
+
+        strict = claude_strict_schema(READING_SCHEMA)
+        self.assertEqual(set(strict["properties"]), {"stance", "purchase_orders", "pack_factors", "assertions"})
+        reading = reading_from_json(
+            {
+                "stance": "confirms",
+                "purchase_orders": [],
+                "pack_factors": [{"item_number": None, "units_per_pack": 5}],
+                "assertions": [],
+            }
+        )
+        self.assertEqual(reading.pack_factors[0].units_per_pack, 5)
+
+
 class RedactionTests(unittest.TestCase):
     def test_bank_numbers_and_credentials_are_masked_and_ledger_codes_are_kept(self) -> None:
         value = {"note": "pay 880002425437 routing 990288751 on PO-23756782", "authorization": "Bearer x"}

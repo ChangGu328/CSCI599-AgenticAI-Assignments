@@ -570,6 +570,16 @@ class Runner:
             ),
         }
         self.write("scenarios.json", self.scenarios)
+        # Nothing below means anything unless the replies were read and accepted: a run in which every dispute parks
+        # the same way would let a comparison of end states pass.
+        for label in ("stubborn", "cooperative"):
+            self.require_accepted(self.cases[label], label)
+
+    def require_accepted(self, case_id: str, label: str) -> None:
+        evidence = self.rows("SELECT accepted, reason FROM cases.vendor_evidence WHERE case_id = %s", [case_id])
+        end = self.case_row(case_id)
+        if not any(row["accepted"] for row in evidence) or end.get("park_reason") == "dependency_unavailable":
+            raise CheckError(f"the {label} case did not settle its dispute: {end}, evidence {evidence}")
 
     def check_wire(self) -> dict[str, Any]:
         self.run_round_trips()
