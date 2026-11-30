@@ -86,6 +86,7 @@ record's status cell names the later record and the part it changes.
 | [0058](decisions/0058-the-a9-kill-criterion-on-cloud-run.md) | The A-9 kill criterion on Cloud Run | accepted; the owner's decision |
 | [0071](decisions/0071-design-of-the-m5-iterative-retrieval.md) | Design of the M5 iterative retrieval and readings of its checks | accepted; agent decisions under the owner's instruction |
 | [0072](decisions/0072-the-registry-property-lands-after-the-round-1-run.md) | The registry property lands after the round-1 planted-document run | accepted; the owner's decision (option A), items 4 and 5 the agent's reading |
+| [0073](decisions/0073-m5-changes-after-the-tuning-runs-and-the-review.md) | M5 changes after the tuning runs and the review | accepted; agent decisions, item 9 on the owner's option A, item 11 open for the owner |
 
 ## Routine commands
 
