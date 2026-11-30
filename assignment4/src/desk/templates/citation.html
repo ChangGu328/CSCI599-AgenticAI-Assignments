@@ -18,7 +18,7 @@
   <p class="trail-caption"><strong>Quoted span</strong></p>
   <blockquote id="quoted-text">{{ citation.quoted_span }}</blockquote>
   <p class="trail-caption"><strong>Section text</strong></p>
-  <pre id="section-body">{{ marked.before }}{% if marked.found %}<mark id="quoted-span">{{ marked.span }}</mark>{% endif %}{{ marked.after }}</pre>
+  <pre id="section-body" style="white-space: pre-wrap; overflow-wrap: anywhere">{{ marked.before }}{% if marked.found %}<mark id="quoted-span">{{ marked.span }}</mark>{% endif %}{{ marked.after }}</pre>
 </section>
 <section id="retrieval-rounds" data-case="{{ citation.case_id }}">
   <h2>Retrieval rounds</h2>
