@@ -87,6 +87,7 @@ record's status cell names the later record and the part it changes.
 | [0081](decisions/0081-design-of-the-m6-approval-seam.md) | Design of the M6 approval seam | accepted; agent decisions under the owner's instruction to start M4 to M8; items 4, 9 and 12 agreed with the M4 and M8 sessions |
 | [0082](decisions/0082-readings-and-corrections-of-the-m6-exit-checks.md) | Readings and corrections of the M6 exit checks | accepted; agent decisions; corrects item 4 of ADR 0081 and four checks that the first Compose run overstated |
 | [0083](decisions/0083-a-resume-after-a-crash-before-the-interrupt-is-applied.md) | A resume after a crash before the interrupt is applied | accepted; agent decision on a failure of the M6 crash drill |
+| [0084](decisions/0084-the-case-graph-stores-each-step-before-the-next.md) | The case graph stores each step before the next one starts | accepted; agent decision on the second failure of the M6 crash drill; adds to ADR 0083 |
 
 ## Routine commands
 

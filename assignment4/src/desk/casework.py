@@ -15,7 +15,7 @@ from __future__ import annotations
 import uuid
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from typing import Any
+from typing import Any, Literal
 
 from langgraph.types import Command
 
@@ -57,6 +57,12 @@ def leased_saver(connection: Any, lease: Lease) -> Any:
     return LeasedSaver(connection, serde=checkpoint_serializer())
 
 
+# Each step's checkpoint is stored before the next step starts, as in spike A-2. With the library's default the
+# checkpoints are written behind the running graph, so the approval request row could be committed, and decided, while
+# the thread held no checkpoint yet (ADR 0084).
+DURABILITY: Literal["sync"] = "sync"
+
+
 class CaseRunner:
     def __init__(self, database: Database, services: Callable[[], CaseServices]) -> None:
         self._database = database
@@ -91,7 +97,7 @@ class CaseRunner:
     def start(self, state: CaseState, lease: Lease | None = None) -> dict[str, Any]:
         """Runs a new case until its approval request, a park or finalize; returns the state after the segment."""
         with self._graph(lease) as graph:
-            result: dict[str, Any] = graph.invoke(state, thread_config(str(state["case_id"])))
+            result: dict[str, Any] = graph.invoke(state, thread_config(str(state["case_id"])), durability=DURABILITY)
         return result
 
     def pending(self, case_id: uuid.UUID) -> tuple[str, ...]:
@@ -115,14 +121,14 @@ class CaseRunner:
     def proceed(self, case_id: uuid.UUID, lease: Lease | None = None) -> dict[str, Any]:
         """Continues a case's thread from its last checkpoint (a segment that died with its instance)."""
         with self._graph(lease) as graph:
-            result: dict[str, Any] = graph.invoke(None, thread_config(str(case_id)))
+            result: dict[str, Any] = graph.invoke(None, thread_config(str(case_id)), durability=DURABILITY)
         return result
 
     def resume(self, case_id: uuid.UUID, request_id: uuid.UUID, lease: Lease | None = None) -> dict[str, Any]:
         """Resumes a case after gate's decision; the resume value carries the request id only."""
         with self._graph(lease) as graph:
             result: dict[str, Any] = graph.invoke(
-                Command(resume={"request_id": str(request_id)}), thread_config(str(case_id))
+                Command(resume={"request_id": str(request_id)}), thread_config(str(case_id)), durability=DURABILITY
             )
         return result
 

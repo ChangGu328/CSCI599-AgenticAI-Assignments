@@ -327,6 +327,10 @@ def run_resume(
                 result = runner.resume(case_id, request_id, lease)
             return {**finish_segment(case_id, result, store), "note": "continued from its last checkpoint"}
         now = case_store.case_row(case_id) or {}
+        if waiting is None and now.get("status") == CaseStatus.OPEN.value:
+            # No checkpoint and no end: the segment died before its first step was stored. The tick takes the case up;
+            # an answer of applied here would be the last this request's decision is heard of.
+            raise CaseBusyError("the case has no thread yet; desk's tick takes it up first")
         return {"case_id": str(case_id), "status": now.get("status"), "note": "already applied"}
 
 

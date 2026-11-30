@@ -34,7 +34,7 @@ from desk import ports as desk_ports
 from desk.approvals.store import PostgresApprovalStore
 from desk.casework import CaseRunner
 from desk.reading import LayoutReader
-from desk.segments import LOCK_SEED, MAX_PICKUP_FAILURES, IntakePorts, case_lock, pick_up, run_resume
+from desk.segments import LOCK_SEED, MAX_PICKUP_FAILURES, CaseBusyError, IntakePorts, case_lock, pick_up, run_resume
 from desk.state import CaseStatus, ParkReason
 from desk.store import CaseStore, Ledger, NewUpload, SegmentSupersededError, UploadDates
 from gate.store import GateStore
@@ -465,6 +465,49 @@ class SegmentTest(unittest.TestCase):
         self.assertEqual(done["status"], "finalized")
         self.assertEqual(self.status(case_id)[0], "finalized")
         self.assertEqual(self.resume(database, runner, ports, request)["note"], "already applied")
+
+    def test_a_decided_request_without_a_thread_is_not_answered_as_applied(self) -> None:
+        """A resume for an open case whose thread holds no checkpoint is refused as busy, so gate keeps the outbox row
+        and sends it again after desk's tick took the case up (ADR 0084).
+
+        Checks: T-HITL-07
+        Targets: desk.segments:run_resume
+        """
+        database, ports, runner, _ = self.machinery()
+        case_id = self.open_orphan("dev-052")
+        request = uuid.uuid4()
+        self.admin(
+            "INSERT INTO cases.approval_requests (request_id, case_id, plan_version, route, proposed_decision,"
+            " vendor_id, amount_cents, packet_hash, status, decided_at) SELECT %s, case_id, 1, 'individual_approval',"
+            " 'reject', (SELECT vendor_id FROM erp.vendors LIMIT 1), 0, 'h', 'decided', now() FROM cases.cases"
+            " WHERE case_id = %s",
+            [request, case_id],
+        )
+        with self.assertRaises(CaseBusyError):
+            run_resume(database, runner, ports.case_store, request)
+        self.admin("UPDATE cases.cases SET status = 'finalized' WHERE case_id = %s", [case_id])
+
+    def test_every_graph_run_stores_each_step_before_the_next_one_starts(self) -> None:
+        """desk runs its graph with durability sync, so that the approval request row never exists before the checkpoint
+        that leads to it (ADR 0084).
+
+        Checks: T-HITL-07
+        Targets: desk.casework:CaseRunner.start, desk.casework:CaseRunner.proceed, desk.casework:CaseRunner.resume
+        """
+        _, _, runner, _ = self.machinery()
+        seen: list[Any] = []
+
+        class Graph:
+            def invoke(self, value: Any, config: Any, **options: Any) -> dict[str, Any]:
+                seen.append(options.get("durability"))
+                return {}
+
+        case = uuid.uuid4()
+        with mock.patch("desk.casework.compile_case_graph", return_value=Graph()):
+            runner.start({"case_id": case})
+            runner.proceed(case)
+            runner.resume(case, uuid.uuid4())
+        self.assertEqual(seen, ["sync", "sync", "sync"])
 
     def test_desk_rw_fills_a_null_vendor_invoice_number_but_cannot_change_a_set_one(self) -> None:
         """Review finding 3: the duplicate-payment key that gate copies into erp.payments is fixed once set."""

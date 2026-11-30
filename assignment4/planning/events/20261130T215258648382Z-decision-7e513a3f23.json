@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0084-the-case-graph-stores-each-step-before-the-next.md",
+      "sha256": "ae3ef1aab41c260e67c39ed1d0005b51ed7d6e12ca8b58ac78ae09ef25096077"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "122abf07875bbd5033376c735765f65965df6129"
+  },
+  "id": "20261130T215258648382Z-decision-7e513a3f23",
+  "kind": "decision",
+  "previous": [
+    "20261130T213709477746Z-decision-5d004a364e"
+  ],
+  "recorded_at_utc": "2026-11-30T21:52:58.648382Z",
+  "schema": "a4-ledger/1",
+  "seal": "edff8681b838f76cb27239aaca1e4ba686629fafe65b2177b0500eecf846612a",
+  "summary": "ADR 0084: the case graph runs with durability sync and a resume without a thread is not answered as applied; second fix of the T-HITL-07 drill failure"
+}
