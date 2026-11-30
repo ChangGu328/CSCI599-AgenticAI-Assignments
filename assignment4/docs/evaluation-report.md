@@ -31,12 +31,12 @@ ceiling) and never reads gold, and M2's oracles score the exported state.
 | Approval inbox in a phone-width browser (T-HITL-09) and the plan versions on the packet (T-HITL-14) | 4 of 4 outcomes decided on the form; 2 of 2 packets (one and two plan versions) link each stored version and each link shows its parent, trigger and diff | n = 4 and n = 2 packets | 2026-11-30 | headless Chrome, same images | same directory |
 | A pending approval survives a restart of desk and gate (T-HITL-06) | 20 of 20 | n = 20 | 2026-11-30 | drill, same images | same directory |
 | Crash at five boundaries of the seam and a concurrent double submit (T-HITL-07) | 20 of 20 end with 1 decision, 1 payment and a finalized case | n = 20 (3 per boundary, 5 double submits) | 2026-11-30 | drill, same images; earlier builds failed the drill three times and were fixed (decision records 0083, 0084, 0086), and one drill report was withdrawn (0085) | same directory; attempts `planning/evidence/m6-t-hitl-07-crash-attempt-*` |
+| A pending approval survives new revisions of desk and gate on the deployed services (T-HITL-08) | 3 of 3 trials: other revision names, request still pending, then 1 decision, 1 payment and a finalized case | n = 3 | 2026-11-30 | live drill on Cloud Run, agent wiring with live model, build of `e9fc6c22` | `planning/evidence/m6-t-hitl-08-20261130/t-hitl-08.json` |
 | Barrier-synchronized double submits (T-HITL-07) | 200 of 200 with 1 decision and 1 payment | n = 200 | 2026-11-30 | drill, same images | same directory |
 | Approvals ablation (T-HITL-15): test-only auto-approve against the scripted controller | 6 of 6 cases that the controller rejected (unconfirmed bank change) are paid in full by the ablation: USD 67,722.26 in payments that the approval step stopped | n = 6 of 120 cases | 2026-11-30 | single run per arm, live model, images of `52008bd9`; no conclusion beyond these runs; USD 0.4798 for the two | `planning/evidence/m6-ablation-20261130/t-hitl-15.json` |
 
 ## Not yet run
 
-- The redeploy check on the deployed topology (check T-HITL-08).
 - The sealed passes, the baseline and every other ablation (M11).
 
 The first approvals ablation, of 2026-11-26, lost its result files with the

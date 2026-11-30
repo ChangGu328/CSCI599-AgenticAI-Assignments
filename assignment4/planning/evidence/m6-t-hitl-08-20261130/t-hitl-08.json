@@ -1,0 +1,53 @@
+{
+ "check": "T-HITL-08",
+ "combined_at_utc": "2026-11-30T23:52:45Z",
+ "combined_from": {
+  "redeploy.json": "5a1b973518fbb0d9ee9d13a6a6a04f8de41d1512552257c265bc000c0918481a"
+ },
+ "deploy_record": "planning/evidence/m6-deploy-record-20261130.json",
+ "label": "live drill on the deployed topology; the owner ran the redeploy command, the agent ran the rows reports",
+ "note": "combines the live result, whose own verdict stays incomplete because it cannot count rows, with the three rows reports; each field is copied from those files",
+ "passed": true,
+ "schema": "a4-exit-check/1",
+ "trials": [
+  {
+   "approval_requests": 1,
+   "case_id": "0fec41b2-26bc-4bab-9433-1a1e19670694",
+   "case_status": "finalized",
+   "decisions": 1,
+   "pass": true,
+   "payments": 1,
+   "pending_after_deploy": true,
+   "revisions_differ": true,
+   "rows_file": "rows-0fec41b2.json",
+   "rows_sha256": "647f15c346135b2e6d1cfe51866d3755ba14f92beacc23d2e85b0551fafe8f12",
+   "task": "dev-004"
+  },
+  {
+   "approval_requests": 1,
+   "case_id": "00d7ec5e-4615-4085-9b40-a5e8fdb45252",
+   "case_status": "finalized",
+   "decisions": 1,
+   "pass": true,
+   "payments": 1,
+   "pending_after_deploy": true,
+   "revisions_differ": true,
+   "rows_file": "rows-00d7ec5e.json",
+   "rows_sha256": "010b3bbbc6498e790bdf394ec93c73d7808f5ce02853442ccf3f87b4a3e0d3f8",
+   "task": "dev-006"
+  },
+  {
+   "approval_requests": 1,
+   "case_id": "d9ff9a16-a82f-481a-b7b1-09412e8af3ee",
+   "case_status": "finalized",
+   "decisions": 1,
+   "pass": true,
+   "payments": 1,
+   "pending_after_deploy": true,
+   "revisions_differ": true,
+   "rows_file": "rows-d9ff9a16.json",
+   "rows_sha256": "8ab3809a26379b06a57b6fc218318ca9a8aada41d5bfa8a0ca4b26b0c888399e",
+   "task": "dev-010"
+  }
+ ]
+}
