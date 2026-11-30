@@ -42,15 +42,16 @@ CHOOSER_SYSTEM = (
     " per need is enough. Code checks it: the span must appear verbatim in the stored section, the document's"
     " version hash must match, and the document must be in force on the invoice date and not superseded. A need"
     " without a verified citation stays in the gap list. Cite the section that states the price, pack size,"
-    " payment terms, freight term, tax term or policy rule itself, for the items the need names; a clause that"
-    " only refers to a schedule ('Schedule D as amended', 'governed by Schedule E') or that names an item only"
-    " as a line of a schedule does not state it. Do not repeat a citation that is already verified.\n"
+    " payment terms, freight term, tax term or policy rule itself, for the items the need names. A schedule or"
+    " amendment section that prices an item under its line reference (such as line C-1) states that item's"
+    " price, and the pointer list says which line an item is; when volume pricing covers the item, the section"
+    " with the volume-pricing table is the one that sets its price. A clause that only refers to a schedule"
+    " ('Schedule D as amended', 'governed by Schedule E') states nothing itself. Do not repeat a citation that"
+    " is already verified.\n"
     "2. action: exactly one of\n"
     "- search_documents: search for one open need (field need, such as N1). Code writes the query from the"
     " need. scope in_force_on_invoice_date searches only text that governs on the invoice date;"
-    " any_vendor_document searches every document of the supplier. document_kind any searches every kind, the"
-    " agreement's clauses included; naming a kind leaves the others out, the clauses that point to a schedule"
-    " among them.\n"
+    " any_vendor_document searches every document of the supplier.\n"
     "- open_section: follow a pointer that code found (target P...), which code resolves through the contract"
     " registry to the version in force, or read a listed section (target S...). A section shown in full below"
     " is already read.\n"
@@ -263,7 +264,6 @@ class RuleChooser:
             "kind": "stop_retrieval",
             "need": None,
             "scope": None,
-            "document_kind": None,
             "target": None,
         }
         stop_now = self.stop_early is not None and view.rounds_used >= self.stop_early
@@ -281,7 +281,6 @@ class RuleChooser:
                     "kind": "search_documents",
                     "need": first,
                     "scope": self.scope,
-                    "document_kind": "any",
                 }
         answer = {"citations": citations, "action": action}
         self.answers.append(answer)

@@ -285,6 +285,10 @@ class Workspace:
                 continue
             entry = PointerEntry(f"P{len(self.pointers) + 1}", pointer, handle)
             self._resolve_for_needs(entry)
+            # A section that replaces a schedule names that schedule: its reference leads back to itself, not on.
+            targets = {target for resolution in entry.resolutions.values() for target in resolution.section_ids}
+            if targets and targets <= {section_id}:
+                continue
             self.pointers.append(entry)
             self.found_now.append(entry)
 
@@ -368,15 +372,14 @@ class Workspace:
             self.inputs.vendor_id,
             self.inputs.on,
             SearchScope(arguments.scope),
-            DocumentKind(arguments.document_kind),
+            DocumentKind.ANY,
             subject_of(need, self.inputs.items),
         )
         self.found_now = []
         handles = self.read(found.section_ids, "search_results")
         detail = {"sections": self._section_refs(handles), "pointers_found": self.pointers_json(self.found_now)}
         self.last_action = (
-            f"search_documents for {need.need_id} (scope {arguments.scope}, kind {arguments.document_kind}):"
-            f" {', '.join(handles) or 'no section found'}"
+            f"search_documents for {need.need_id} (scope {arguments.scope}): {', '.join(handles) or 'no section found'}"
         )
         return ActionResult(
             kind="search_documents", section_handles=tuple(handles), query=text, ranker=found.ranker, record=detail

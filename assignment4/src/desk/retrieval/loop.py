@@ -56,7 +56,7 @@ RULE_GAP_STOP = "a retrieval stop that leaves a need without a verified citation
 RULE_REFUSED = "a retrieval answer or action outside the closed type parks the case"
 RULE_UNCITED_FINAL = "a final evidence need without a verified citation blocks every decision but a hold"
 RULE_NOT_GOVERNING = "a citation must be the section the decision's governing term comes from"
-NOT_GOVERNING_REASON = "the decision's governing term for this need is stated in a section that was not cited"
+NOT_GOVERNING_REASON = "the cited section does not set the term that decides this need; cite the one that does"
 
 
 def open_exception(assessment: Assessment) -> tuple[ExceptionCode | None, int | None]:

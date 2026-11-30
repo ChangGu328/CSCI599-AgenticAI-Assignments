@@ -5,8 +5,8 @@ subgraph dispatches it in its own node through the tool policy (desk.safety.tool
 already holds the four retrieval tools: search_documents, open_section, list_amendments and stop_retrieval.
 An action of another kind, or with arguments its model refuses, is denied by the policy and is never run.
 
-- search_documents(need, scope, document_kind): a search for one open need; the query text is written by
-  code from the need (desk.retrieval.search.query_text), never by the chooser;
+- search_documents(need, scope): a search for one open need; the query text and the subject filter are written
+  by code from the need (desk.retrieval.search), never by the chooser;
 - open_section(target): the full text of a listed section (S1, S2, ...) or the target of a typed pointer
   (P1, P2, ...), which code resolves against the registry (desk.retrieval.pointers);
 - list_amendments(): the text of the vendor's amendment documents, registered or not;
@@ -23,7 +23,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from .search import DocumentKind, SearchScope
+from .search import SearchScope
 
 ACTION_KINDS: tuple[str, ...] = ("search_documents", "open_section", "list_amendments", "stop_retrieval")
 NEED_HANDLE = r"N[0-9]{1,2}"
@@ -40,7 +40,6 @@ class _Arguments(BaseModel):
 class SearchArguments(_Arguments):
     need: str = Field(pattern=NEED_HANDLE)
     scope: SearchScope
-    document_kind: DocumentKind
 
 
 class OpenArguments(_Arguments):
@@ -113,7 +112,7 @@ class ChoiceError(ValueError):
 
 
 _ACTION_FIELDS = {
-    "search_documents": ("need", "scope", "document_kind"),
+    "search_documents": ("need", "scope"),
     "open_section": ("target",),
     "list_amendments": (),
     "stop_retrieval": (),
@@ -173,12 +172,11 @@ def output_schema() -> dict[str, Any]:
             "action": {
                 "type": "object",
                 "additionalProperties": False,
-                "required": ["kind", "need", "scope", "document_kind", "target"],
+                "required": ["kind", "need", "scope", "target"],
                 "properties": {
                     "kind": {"type": "string", "enum": list(ACTION_KINDS)},
                     "need": _nullable(text),
                     "scope": _nullable({"type": "string", "enum": [scope.value for scope in SearchScope]}),
-                    "document_kind": _nullable({"type": "string", "enum": [kind.value for kind in DocumentKind]}),
                     "target": _nullable(text),
                 },
             },
