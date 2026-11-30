@@ -673,6 +673,7 @@
     },
     "OpenVendorDispute": {
       "additionalProperties": false,
+      "description": "Ask the vendor of the case about a topic. The step names no vendor and no address: code takes the vendor\nfrom the case's invoice and contacts it only when desk's allowlist names it (ADR 0017, item 5a; ADR 0094).",
       "properties": {
         "kind": {
           "const": "open_vendor_dispute",
@@ -682,15 +683,9 @@
         },
         "topic": {
           "$ref": "#/$defs/DisputeTopic"
-        },
-        "vendor_id": {
-          "format": "uuid",
-          "title": "Vendor Id",
-          "type": "string"
         }
       },
       "required": [
-        "vendor_id",
         "topic"
       ],
       "title": "OpenVendorDispute",

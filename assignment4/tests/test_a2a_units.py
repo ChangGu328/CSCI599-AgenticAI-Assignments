@@ -23,6 +23,7 @@ import app_path
 from counterparty import rules
 from counterparty.redaction import redact
 from counterparty.tokens import VendorTokens, check_request
+from desk.state import OpenVendorDispute
 from desk.vendors import answers
 from desk.vendors.facts import (
     FactsError,
@@ -243,6 +244,10 @@ class CardCheckTests(unittest.TestCase):
             with self.subTest(card=card), self.assertRaises(PeerRefusedError):
                 check_card(card, expected)
         self.assertFalse(directory.allows("V002"), "a vendor without a token is not on the allowlist")
+
+    def test_the_contact_step_has_no_vendor_or_address_field(self) -> None:
+        """Targets: desk.state:OpenVendorDispute"""
+        self.assertEqual(set(OpenVendorDispute.model_fields), {"kind", "topic"})
 
     def test_no_tool_offered_to_a_model_reaches_the_a2a_client(self) -> None:
         """Every model request offers no tool, no tool registry names an A2A call, and no prompt names a vendor

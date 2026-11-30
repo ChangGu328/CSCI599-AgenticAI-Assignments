@@ -27,7 +27,7 @@
   "schemas": [
     {
       "path": "desk/schemas/case_state.schema.json",
-      "sha256": "de1edfe65546bf5120ba0828f0567505e9d93413b008cff65614bbb4de83929a"
+      "sha256": "6f5f3c055146937b9215b55070354f13ddd0d2b9a82c89bc0ed4ae28cbc13cf5"
     },
     {
       "path": "servicekit/schemas/trace_event.schema.json",

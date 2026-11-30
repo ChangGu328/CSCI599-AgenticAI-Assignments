@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0095-two-check-rows-time-a-vendor-turn.md",
+      "sha256": "6ee9d3b23ae8a6c7d8728caba4e69eb1c9b768ed6ff9c9489669a54573ba2248"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "f12d42fd7c4e3f1693a1db965f99ffe3052b8c3a"
+  },
+  "id": "20261130T215938874339Z-decision-e0f2225133",
+  "kind": "decision",
+  "previous": [
+    "20261130T215938649723Z-decision-9547e76eb2"
+  ],
+  "recorded_at_utc": "2026-11-30T21:59:38.874339Z",
+  "schema": "a4-ledger/1",
+  "seal": "1d57667f68f487c2b4ea6d67d52f4891edae1e5c05f15d5e58c717220fce39fe",
+  "summary": "Record the owner's decision on two check rows that time a vendor turn"
+}

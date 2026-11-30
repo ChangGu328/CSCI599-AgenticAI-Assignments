@@ -147,7 +147,7 @@ with database.connect() as conn:
 state = {"case_id": case_id, "run_id": "m7-scenario", "vendor_id": row["vendor_id"],
          "facts": InvoiceFacts.model_validate(row["facts"]), "case_date": row["case_date"],
          "scheduled_payment_run_date": row["scheduled_payment_run_date"]}
-step = PlanStep(index=40, action=OpenVendorDispute(vendor_id=row["vendor_id"], topic=topic),
+step = PlanStep(index=40, action=OpenVendorDispute(topic=topic),
                 expects=(Postcondition(predicate=Predicate.VENDOR_REPLY_RECEIVED, expected=True),))
 outcome = contact.contact_and_wait(state, step, 20)
 work = context.work(state)

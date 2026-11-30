@@ -68,7 +68,7 @@ class DisputeRevisionDouble:
         kept = list(current.steps[:failed])
         dispute = PlanStep(
             index=failed,
-            action=OpenVendorDispute(vendor_id=state["vendor_id"], topic=topic),
+            action=OpenVendorDispute(topic=topic),
             expects=(Postcondition(predicate=Predicate.VENDOR_REPLY_RECEIVED, expected=True),),
         )
         rest = [

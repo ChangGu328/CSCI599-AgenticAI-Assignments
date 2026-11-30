@@ -87,6 +87,8 @@ record's status cell names the later record and the part it changes.
 | [0091](decisions/0091-design-of-the-m7-a2a-link-personas-and-frame-capture.md) | Design of the M7 A2A link, the vendor personas and the frame capture | accepted; agent decisions, item 12 waits for the owner |
 | [0092](decisions/0092-m7-implementation-choices-and-corrections-to-adr-0091.md) | M7 implementation choices and corrections to ADR 0091 | accepted; agent decisions, item 9 waits for the owner |
 | [0093](decisions/0093-a2a-sdk-joins-the-runtime-dependencies.md) | a2a-sdk joins the runtime dependencies | accepted; the owner's decision |
+| [0094](decisions/0094-the-dispute-step-loses-its-vendor-field.md) | The dispute step loses its vendor field | accepted; the owner's decision |
+| [0095](decisions/0095-two-check-rows-time-a-vendor-turn.md) | Two check rows time a vendor turn | accepted; the owner's decision, the second row's number the agent's |
 
 ## Routine commands
 
