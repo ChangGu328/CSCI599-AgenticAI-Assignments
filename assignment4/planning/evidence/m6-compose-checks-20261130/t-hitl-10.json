@@ -1,0 +1,263 @@
+{
+  "check": "T-HITL-10",
+  "criteria": [
+    {
+      "name": "in n of n resumes (n = 20) the interrupt node ran again and the request row is unchanged",
+      "pass": true,
+      "trials": [
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "second_resume_http_status": 200,
+          "task": "dev-036"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "second_resume_http_status": null,
+          "task": "dev-037"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "second_resume_http_status": 200,
+          "task": "dev-038"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "second_resume_http_status": null,
+          "task": "dev-039"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "second_resume_http_status": 200,
+          "task": "dev-040"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "second_resume_http_status": null,
+          "task": "dev-041"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "second_resume_http_status": 200,
+          "task": "dev-042"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "second_resume_http_status": null,
+          "task": "dev-043"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "second_resume_http_status": 200,
+          "task": "dev-044"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "second_resume_http_status": null,
+          "task": "dev-045"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "second_resume_http_status": 200,
+          "task": "dev-046"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "second_resume_http_status": null,
+          "task": "dev-047"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "second_resume_http_status": 200,
+          "task": "dev-048"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "second_resume_http_status": null,
+          "task": "dev-049"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "second_resume_http_status": 200,
+          "task": "dev-050"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "second_resume_http_status": null,
+          "task": "dev-051"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "second_resume_http_status": 200,
+          "task": "dev-052"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "second_resume_http_status": null,
+          "task": "dev-053"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "second_resume_http_status": 200,
+          "task": "dev-054"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "second_resume_http_status": null,
+          "task": "dev-055"
+        }
+      ]
+    },
+    {
+      "name": "control: in the same graph desk's own interrupt node runs twice, the decided request unchanged",
+      "pass": true,
+      "trial": {
+        "decision_http_status": 303,
+        "digest_unchanged": true,
+        "kind": "real",
+        "node_runs": 2,
+        "request_status_after_resume": "decided",
+        "task": "dev-056"
+      }
+    },
+    {
+      "name": "on the mutant a resumed decided request returns to pending and the digest comparison fails",
+      "pass": true,
+      "trial": {
+        "decision_http_status": 303,
+        "digest_unchanged": false,
+        "kind": "mutant as the administrator",
+        "node_runs": 2,
+        "request_status_after_resume": "pending",
+        "task": "dev-058"
+      }
+    },
+    {
+      "name": "the mutant under desk's own role is refused by the database (SQLSTATE 42501)",
+      "pass": true,
+      "trial": {
+        "kind": "mutant as desk_rw",
+        "node_runs": 1,
+        "refused_with_sqlstate": "42501",
+        "task": "dev-057"
+      }
+    }
+  ],
+  "finished_utc": "2026-11-30T21:14:53Z",
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pass": true,
+  "stack": {
+    "build_id": "build-94becd647dd9",
+    "commit": "52008bd9b2af7eda022496fa770053bc425f259f",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:70baf928894fbec1061f68a045c2728d886d52bdfd692e0dd0e84a7033b5a13c",
+      "desk": "sha256:957e0f08ccef6412d99828a209b2aac3de3ff4901f2ab3d54e3ae15de62a2e3b",
+      "gate": "sha256:e88f7047af40acdbcab5883f8da819c18c855e78f290dcaff508d22fddd46266"
+    },
+    "project": "csci599-a4-m6"
+  },
+  "started_utc": "2026-11-30T21:14:29Z"
+}

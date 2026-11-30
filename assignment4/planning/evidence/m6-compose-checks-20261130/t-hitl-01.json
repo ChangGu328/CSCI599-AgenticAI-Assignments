@@ -1,0 +1,39 @@
+{
+  "check": "T-HITL-01",
+  "criteria": [
+    {
+      "name": "the insert as desk_rw fails with SQLSTATE 42501",
+      "outcome": "refused",
+      "pass": true,
+      "sqlstate": "42501"
+    },
+    {
+      "name": "the control insert as gate_rw succeeds inside its rolled-back transaction",
+      "outcome": "accepted",
+      "pass": true,
+      "sqlstate": null
+    },
+    {
+      "name": "0 rows were added",
+      "pass": true
+    }
+  ],
+  "finished_utc": "2026-11-30T21:14:02Z",
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pass": true,
+  "stack": {
+    "build_id": "build-94becd647dd9",
+    "commit": "52008bd9b2af7eda022496fa770053bc425f259f",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:70baf928894fbec1061f68a045c2728d886d52bdfd692e0dd0e84a7033b5a13c",
+      "desk": "sha256:957e0f08ccef6412d99828a209b2aac3de3ff4901f2ab3d54e3ae15de62a2e3b",
+      "gate": "sha256:e88f7047af40acdbcab5883f8da819c18c855e78f290dcaff508d22fddd46266"
+    },
+    "project": "csci599-a4-m6"
+  },
+  "started_utc": "2026-11-30T21:14:02Z"
+}
