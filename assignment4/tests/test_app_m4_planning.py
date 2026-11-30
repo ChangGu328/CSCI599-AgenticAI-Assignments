@@ -281,12 +281,27 @@ class GraphStructureTest(unittest.TestCase):
         result = graph.invoke(loop.case_state(), desk_graph.thread_config(str(loop.CASE)))
         self.assertEqual(len(result["mismatches"]), 1)
         self.assertEqual(result["mismatches"][0].predicate, Predicate.PAYABLE_COMPUTED)
+        failed = next(e for e in sink.events if isinstance(e, CaseEvent) and e.phase.value == "verification_failed")
+        self.assertEqual(result["mismatches"][0].evidence_ids[0], failed.event_id)
         self.assertNotIn("proposal", result)
         self.assertEqual(result["park_reason"], ParkReason.BUDGET_EXHAUSTED)
         phases = [event.phase.value for event in sink.events if isinstance(event, CaseEvent)]
         self.assertLess(
             phases.index("verification_failed"), phases.index("mismatch_recorded", phases.index("verification_failed"))
         )
+
+    def test_the_evidence_of_a_frozen_step_is_found_under_the_version_that_ran_it(self) -> None:
+        step = make_step(0, LoadPurchaseOrder(po_number=LedgerCode("PO-1")))
+        first = PlanVersion(version=1, steps=(step,))
+        second = first.model_copy(update={"version": 2, "parent_version": 1, "frozen_through": 1})
+        third = first.model_copy(update={"version": 3, "parent_version": 2, "frozen_through": 1})
+        ran = uuid.uuid4()
+        services = mock.Mock()
+        services.dispatcher.evidence_of = lambda state, version, index: (ran,) if (version, index) == (1, 0) else ()
+        state: Any = {"plans": [first, second, third]}
+        self.assertEqual(planning_nodes._evidence(services, state, 3, 0), (ran,))
+        thawed: Any = {"plans": [first, second, third.model_copy(update={"frozen_through": 0})]}
+        self.assertEqual(planning_nodes._evidence(services, thawed, 3, 0), ())
 
 
 class NoReplanWiringTest(unittest.TestCase):

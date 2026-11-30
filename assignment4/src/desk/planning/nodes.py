@@ -112,9 +112,20 @@ def record_mismatch(services: CaseServices, state: CaseState, mismatch: Mismatch
 
 
 def _evidence(services: CaseServices, state: CaseState, plan_version: int, step_index: int) -> tuple[uuid.UUID, ...]:
+    """The records a step's observation came from. A frozen step ran under an earlier version, so its records are
+    looked up along the frozen prefix."""
     evidence_of = _hook(services, "dispatcher", "evidence_of")
-    found = evidence_of(state, plan_version, step_index) if evidence_of is not None else ()
-    return tuple(found)
+    if evidence_of is None:
+        return ()
+    versions = {plan.version: plan for plan in state.get("plans") or []}
+    seen: int | None = plan_version
+    while seen is not None:
+        found = tuple(evidence_of(state, seen, step_index))
+        if found:
+            return found
+        plan = versions.get(seen)
+        seen = plan.parent_version if plan is not None and step_index < plan.frozen_through else None
+    return ()
 
 
 def make_draft(services: CaseServices) -> Any:
@@ -495,9 +506,12 @@ def route_after_replan(state: CaseState) -> str:
     return "finalize" if state.get("status") == CaseStatus.PARKED else "dispatch"
 
 
-def invariant_mismatch(services: CaseServices, state: CaseState, failed: tuple[str, ...]) -> MismatchRecord:
+def invariant_mismatch(
+    services: CaseServices, state: CaseState, failed: tuple[str, ...], seen: uuid.UUID
+) -> MismatchRecord:
     """A failed invariant as a mismatch: an evidence gap at the last fetch-terms step, or a ledger-state
-    mismatch of the payable at the payable step."""
+    mismatch of the payable at the payable step. Its evidence is the trace record of the failed verification
+    (seen) and the records of that step."""
     plan = state["plans"][-1]
     evidence = any(word in text.lower() for text in failed for word in EVIDENCE_WORDS)
     kind = "fetch_terms" if evidence else "compute_payable"
@@ -511,7 +525,7 @@ def invariant_mismatch(services: CaseServices, state: CaseState, failed: tuple[s
         expected=True,
         observed=False,
         source=MismatchSource.EVIDENCE_GAP if evidence else MismatchSource.LEDGER_STATE,
-        evidence_ids=_evidence(services, state, plan.version, step.index),
+        evidence_ids=(seen, *_evidence(services, state, plan.version, step.index)),
     )
 
 
@@ -523,7 +537,7 @@ def make_verify(services: CaseServices) -> Any:
             case_event(services, state, "verify", CasePhase.CASE_VERIFIED, "case verified", plan_version=version)
             return {"verification": result}
         failed = tuple(str(text) for text in result.failed_invariants)
-        case_event(
+        event = case_event(
             services,
             state,
             "verify",
@@ -531,7 +545,7 @@ def make_verify(services: CaseServices) -> Any:
             "verification failed: " + ("; ".join(failed) or "an invariant failed"),
             plan_version=version,
         )
-        mismatch = invariant_mismatch(services, state, failed)
+        mismatch = invariant_mismatch(services, state, failed, event.event_id)
         note = _hook(services, "dispatcher", "note_verification")
         if note is not None:
             note(state, mismatch)
