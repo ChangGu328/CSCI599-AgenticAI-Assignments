@@ -440,7 +440,7 @@ class Runner:
             },
             **payload,
             "criteria": criteria,
-            "pass": bool(criteria) and all(item["passed"] for item in criteria),
+            "pass": bool(criteria) and all(item["pass"] for item in criteria),
         }
         self.write(f"{check}.json", result)
         self.write(f"{check}.junit.xml", junit_xml(check, criteria))

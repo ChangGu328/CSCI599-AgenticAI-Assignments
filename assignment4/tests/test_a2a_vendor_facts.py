@@ -211,3 +211,34 @@ class DisputeDoubleTests(unittest.TestCase):
         again = double.revise(cast(CaseState, {"plans": [plan, revised], "vendor_id": uuid.uuid4()}), mismatch)
         self.assertEqual(again.version, revised.version + 1)
         self.assertEqual([s.action.kind for s in again.steps], ["open_vendor_dispute", "load_receipts"])
+
+    def test_the_planner_revises_a_plan_that_holds_a_failed_dispute(self) -> None:
+        """A revision after a failed dispute goes on past it; without the step in the catalogue it raised."""
+        from desk.agent.planner import ThinPlanner
+        from desk.state import DisputeTopic, OpenVendorDispute
+
+        steps = (
+            PlanStep(
+                index=0,
+                action=OpenVendorDispute(topic=DisputeTopic.CREDIT_MEMO),
+                expects=(Postcondition(predicate=Predicate.VENDOR_REPLY_RECEIVED),),
+            ),
+            PlanStep(
+                index=1,
+                action=LoadReceipts(po_number=LedgerCode("PO-1")),
+                expects=(Postcondition(predicate=Predicate.RECEIPTS_COVER_INVOICED_QUANTITY),),
+            ),
+        )
+        mismatch = MismatchRecord(
+            mismatch_id=uuid.uuid4(),
+            plan_version=1,
+            step_index=0,
+            predicate=Predicate.VENDOR_REPLY_RECEIVED,
+            expected=True,
+            observed=False,
+            source=MismatchSource.LEDGER_STATE,
+        )
+        state = cast(CaseState, {"plans": [PlanVersion(version=1, steps=steps)], "next_step": 0})
+        revised = ThinPlanner.revise(state, mismatch, None)
+        self.assertEqual((revised.version, revised.frozen_through), (2, 1))
+        self.assertEqual(revised.steps[0].expects[0].predicate, Predicate.VENDOR_REPLY_RECEIVED)
