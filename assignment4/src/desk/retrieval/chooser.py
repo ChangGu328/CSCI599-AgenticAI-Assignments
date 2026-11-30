@@ -57,7 +57,8 @@ CHOOSER_SYSTEM = (
     " is already read.\n"
     "- list_amendments: read the supplier's amendments, section by section.\n"
     "- stop_retrieval: end the search. Choose it in the same answer as the citations that close the last gap,"
-    " or when no action can close a gap. A stop with a gap open parks the case for a person.\n"
+    " or when no action can close a gap. A stop with a gap open parks the case for a person, so first cite,"
+    " for every open need, the section you have read that states its term.\n"
     "When a section you read only refers to a schedule for an open need and code lists a pointer that leads to"
     " text for that need, follow the pointer next. Set the fields an action does not use to null. Each action"
     " except stop_retrieval uses one round of the budget; when the budget is spent, give your citations and"
@@ -92,8 +93,13 @@ class PointerView:
 
 @dataclass(frozen=True)
 class GapView:
+    """An open need: why its last proposal failed, and what code knows about it: the sections a pointer followed
+    for it resolved to, and the schedule line each of its items is."""
+
     need_id: str
     reasons: tuple[str, ...] = ()
+    reached: tuple[str, ...] = ()
+    lines: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -166,7 +172,13 @@ def chooser_user_text(view: ChooserView) -> str:
     ]
     for gap in view.gaps:
         reason = "; ".join(gap.reasons) if gap.reasons else "no citation proposed yet"
-        lines.append(f"- {gap.need_id}: {reason}")
+        named = "".join(f"; item {item} is line {ref}" for item, ref in gap.lines)
+        reached = (
+            f"; a pointer followed for it resolved to {', '.join(gap.reached)}, the version in force"
+            if gap.reached
+            else ""
+        )
+        lines.append(f"- {gap.need_id}: {reason}{reached}{named}")
     if not view.gaps:
         lines.append("- empty")
     lines.append("Pointers found by code in the sections read:")

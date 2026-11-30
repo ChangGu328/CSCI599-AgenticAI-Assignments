@@ -169,12 +169,27 @@ class Workspace:
         self.unregistered_read: list[uuid.UUID] = []
         self._bodies: dict[uuid.UUID, str] | None = None
         self.found_now: list[PointerEntry] = []
+        # The sections that a pointer followed for a need resolved to, by need (code facts for the gap list).
+        self.reached: dict[str, list[str]] = {}
         self.policy = ToolPolicy(self._registry(), inputs.trace)
 
     # Views -----------------------------------------------------------------------------------------------
     def gaps(self) -> tuple[GapView, ...]:
         return tuple(
-            GapView(need.need_id, self.failures.get(need.need_id, ()))
+            GapView(
+                need.need_id,
+                self.failures.get(need.need_id, ()),
+                tuple(self.reached.get(need.need_id, ())),
+                tuple(
+                    dict.fromkeys(
+                        pair
+                        for entry in self.pointers
+                        if need.need_id in entry.serves_needs
+                        for pair in entry.pointer.lines
+                        if pair[0] in need.item_numbers
+                    )
+                ),
+            )
             for need in self.inputs.needs
             if need.need_id not in self.covered
         )
@@ -415,6 +430,8 @@ class Workspace:
             self.followed_sources.append(entry.pointer.source_section_id)
         self.found_now = []
         handles = self.read(resolution.section_ids, "pointer_target") if resolution.resolved else []
+        for need in serving:
+            self.reached.setdefault(need.need_id, []).extend(handles)
         record = {
             "pointers_found": self.pointers_json(self.found_now),
             "pointer": target,
