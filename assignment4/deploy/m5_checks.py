@@ -287,7 +287,7 @@ def dev_run(conninfo: str, result: Mapping[str, Any]) -> dict[str, Any]:
     from desk.retrieval.actions import parse_choice
 
     database = Connection(conninfo)
-    tasks = {row["case_id"]: row["task_id"] for row in result["tasks"] if row.get("case_id")}
+    tasks = {uuid.UUID(row["case_id"]): row["task_id"] for row in result["tasks"] if row.get("case_id")}
     cases = list(tasks)
     rounds = database.rows(_ROUNDS, [cases])
     call_ids = [row["model_call_id"] for row in rounds if row["model_call_id"]]
@@ -582,7 +582,7 @@ def count_verified_unregistered(database: Connection, per_task: Mapping[str, Any
 
 def ablation(full: Mapping[str, Any], ablated: Mapping[str, Any], conninfo: str) -> dict[str, Any]:
     database = Connection(conninfo)
-    cases = [row["case_id"] for row in ablated["tasks"] if row.get("case_id")]
+    cases = [uuid.UUID(row["case_id"]) for row in ablated["tasks"] if row.get("case_id")]
     counts = {
         str(row["case_id"]): int(row["n"])
         for row in database.rows(
@@ -595,7 +595,7 @@ def ablation(full: Mapping[str, Any], ablated: Mapping[str, Any], conninfo: str)
     multi = [task_id for task_id in gold_ids() if gold_of(task_id)["hop_class"] == "multi"]
 
     def passed(result: Mapping[str, Any], task_id: str) -> bool:
-        return bool(((result.get("scores") or {}).get("tasks") or {}).get(task_id, {}).get("passed"))
+        return bool(((result.get("scores") or {}).get("tasks") or {}).get(task_id, {}).get("strict_success"))
 
     full_multi = sum(passed(full, t) for t in multi)
     ablated_multi = sum(passed(ablated, t) for t in multi)

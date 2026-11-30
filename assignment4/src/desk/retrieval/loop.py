@@ -34,9 +34,9 @@ from ..agent.retrieval import Candidate, RetrievalRound
 from ..agent.source import SectionBody
 from ..agent.terms import NeedKind as ReaderNeed
 from ..model_factory import ModelFactory
-from ..state import CaseState, ExceptionCode, ParkReason
+from ..state import CaseState, ExceptionCode, LineKind, ParkReason
 from .chooser import Chooser, ModelChooser
-from .needs import EvidenceNeed, NeedKind, evidence_needs, needs_json, same_need
+from .needs import EvidenceNeed, NeedKind, evidence_needs, needs_json, open_needs, same_need
 from .search import ItemFacts, PostgresSectionSearch, SectionSearch
 from .store import MemoryRoundStore, PostgresRoundStore, RoundStore
 from .subgraph import DEFAULT_ROUND_BUDGET, RetrievalInputs, RetrievalOutcome, Workspace, build_subgraph
@@ -92,6 +92,29 @@ def required_sections(assessment: Assessment, needs: Sequence[EvidenceNeed]) -> 
     return found
 
 
+TERM_NEED: dict[ReaderNeed, NeedKind] = {
+    ReaderNeed.PAYMENT_TERMS: NeedKind.DISCOUNT_TERMS,
+    ReaderNeed.FREIGHT_TERMS: NeedKind.FREIGHT_TERMS,
+    ReaderNeed.TAX_TERMS: NeedKind.TAX_TERMS,
+}
+
+
+def _unstated(context: AgentContext, state: CaseState) -> tuple[list[str], list[NeedKind]]:
+    """What the first reading left unstated, computed by code from its closed terms: the invoiced items without a
+    price in force, and the terms that a section only refers to."""
+    from ..agent.services import coverage_gaps, price_stand_ins
+
+    work = context.work(state)
+    assert work.terms is not None
+    items = [
+        str(line.item_number)
+        for line in state["facts"].lines
+        if line.item_number is not None and line.line_kind == LineKind.GOODS
+    ]
+    terms = [TERM_NEED[need] for need in coverage_gaps(work.found, work.terms)] if work.found is not None else []
+    return price_stand_ins(list(dict.fromkeys(items)), work.terms), terms
+
+
 @dataclass
 class IterativeRetrieval:
     """The M5 loop, as the hook AgentContext.after_screen. Its parts are given, so tests pass doubles."""
@@ -136,7 +159,7 @@ class IterativeRetrieval:
         try:
             provisional = context.rules(state, work.terms).assess()
             code, line = open_exception(provisional)
-            needs = evidence_needs(code, facts, line)
+            needs = open_needs(code, facts, line, *_unstated(context, state))
             book = context.book(state)
             numbers = sorted({str(x.item_number) for x in facts.lines if x.item_number is not None})
             inputs = RetrievalInputs(

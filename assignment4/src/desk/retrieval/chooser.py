@@ -26,7 +26,7 @@ from .needs import EvidenceNeed
 
 NODE = "retrieval"
 EVIDENCE_TAG = "untrusted_evidence"
-BODY_LIMIT = 1_800
+BODY_LIMIT = 6_000
 DOUBLE_LABEL = "TEST DOUBLE: rule chooser of T-RAG-07 (no model call)"
 
 CHOOSER_SYSTEM = (
@@ -38,24 +38,29 @@ CHOOSER_SYSTEM = (
     "Each answer is one JSON object with two parts.\n"
     "1. citations: for each need you can now answer, the handle of the section (S1, S2, ...) whose own text"
     " states the term, and a span copied character for character from that section's text: one line or part"
-    " of one line, at most 200 characters, with no change of spelling, spacing or punctuation. Code checks each"
-    " citation: the span must appear verbatim in the stored section, the document's version hash must match,"
-    " and the document must be in force on the invoice date and not superseded. A need without a verified"
-    " citation stays in the gap list. Cite the section that states the price, pack size, payment terms,"
-    " freight term, tax term or policy rule itself; a clause that only refers to a schedule ('Schedule D as"
-    " amended', 'governed by Schedule E') or names an item only by a line reference does not state it: open"
-    " the pointer instead. Do not repeat a citation that is already verified.\n"
+    " of one line, at most 200 characters, with no change of spelling, spacing or punctuation. One citation"
+    " per need is enough. Code checks it: the span must appear verbatim in the stored section, the document's"
+    " version hash must match, and the document must be in force on the invoice date and not superseded. A need"
+    " without a verified citation stays in the gap list. Cite the section that states the price, pack size,"
+    " payment terms, freight term, tax term or policy rule itself, for the items the need names; a clause that"
+    " only refers to a schedule ('Schedule D as amended', 'governed by Schedule E') or that names an item only"
+    " as a line of a schedule does not state it. Do not repeat a citation that is already verified.\n"
     "2. action: exactly one of\n"
     "- search_documents: search for one open need (field need, such as N1). Code writes the query from the"
-    " need. Pick scope in_force_on_invoice_date to search only text that governs on the invoice date, or"
-    " any_vendor_document to search every document of the supplier; pick document_kind, or any.\n"
-    "- open_section: read the full text of a listed section (target S...) or follow a pointer that code found"
-    " (target P...), which code resolves through the contract registry to the version in force.\n"
+    " need. scope in_force_on_invoice_date searches only text that governs on the invoice date;"
+    " any_vendor_document searches every document of the supplier. document_kind any searches every kind, the"
+    " agreement's clauses included; naming a kind leaves the others out, the clauses that point to a schedule"
+    " among them.\n"
+    "- open_section: follow a pointer that code found (target P...), which code resolves through the contract"
+    " registry to the version in force, or read a listed section (target S...). A section shown in full below"
+    " is already read.\n"
     "- list_amendments: read the supplier's amendments, section by section.\n"
-    "- stop_retrieval: end the search. Stop when every need will have a verified citation after the citations"
-    " of this answer, or when no action can close a gap. A stop with a gap open parks the case for a person.\n"
-    "Set the fields an action does not use to null. Each action except stop_retrieval uses one round of the"
-    " budget; when the budget is spent, give your citations and stop_retrieval."
+    "- stop_retrieval: end the search. Choose it in the same answer as the citations that close the last gap,"
+    " or when no action can close a gap. A stop with a gap open parks the case for a person.\n"
+    "When a section you read only refers to a schedule for an open need and code lists a pointer that leads to"
+    " text for that need, follow the pointer next. Set the fields an action does not use to null. Each action"
+    " except stop_retrieval uses one round of the budget; when the budget is spent, give your citations and"
+    " stop_retrieval."
 )
 
 

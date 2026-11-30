@@ -18,7 +18,7 @@ from __future__ import annotations
 import datetime
 import enum
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from ..state import ExceptionCode, InvoiceFacts, LineKind
@@ -211,6 +211,44 @@ def evidence_needs(
         )
         for index, draft in enumerate(drafts, start=1)
     )
+
+
+# Codes that the policy's order decides before any contract term is read (desk.agent.assess.ORDER): an unread
+# term cannot change them.
+DECIDED_BEFORE_TERMS = frozenset({ExceptionCode.DUPLICATE, ExceptionCode.PO_REFERENCE, ExceptionCode.UNIT_OF_MEASURE})
+
+
+def open_needs(
+    code: ExceptionCode | None,
+    facts: InvoiceFacts,
+    flagged_line: int | None,
+    unstated_items: Sequence[str] = (),
+    unstated_terms: Sequence[NeedKind] = (),
+) -> tuple[EvidenceNeed, ...]:
+    """The needs a retrieval starts with: the need rule's, refined by what the first reading left unstated.
+
+    unstated_items are the invoiced items whose price in force no section read so far states, and
+    unstated_terms the payment, freight or tax terms that a section read so far only refers to; code computes
+    both from the closed terms. While such a term is open, the exception code can still change, so its need
+    is open too (ADR 0073). Without an exception code the open terms are the needs; with one they follow the
+    code's own need, except for a code that the policy decides before any term.
+    """
+    base = evidence_needs(code, facts, flagged_line)
+    if code in DECIDED_BEFORE_TERMS:
+        return base
+    day = facts.invoice_date
+    extra: list[EvidenceNeed] = []
+    if unstated_items:
+        extra.append(EvidenceNeed("", NeedKind.UNIT_PRICE, day, item_numbers=tuple(dict.fromkeys(unstated_items))))
+    for kind in dict.fromkeys(unstated_terms):
+        charge = next((line for line, need in CHARGE_NEED.items() if need == kind), None)
+        line = next((x.line_number for x in facts.lines if x.line_kind == charge), None) if charge else None
+        extra.append(EvidenceNeed("", kind, day, charge=charge, case_line=line))
+    if not extra:
+        return base
+    kept = list(base) if code is not None else []
+    kept += [need for need in extra if not any(same_need(need, other) for other in kept)]
+    return tuple(replace(need, need_id=f"N{index}") for index, need in enumerate(kept, start=1))
 
 
 def same_need(first: EvidenceNeed, second: EvidenceNeed) -> bool:

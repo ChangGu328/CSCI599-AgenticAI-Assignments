@@ -28,7 +28,7 @@ from desk.baseline import Registry, governs
 from desk.retrieval import verify as verify_module
 from desk.retrieval.actions import output_schema, parse_choice
 from desk.retrieval.chooser import RuleChooser, SeenSection
-from desk.retrieval.needs import EvidenceNeed, NeedKind, evidence_needs
+from desk.retrieval.needs import EvidenceNeed, NeedKind, evidence_needs, open_needs
 from desk.retrieval.pointers import find_pointers, resolve
 from desk.retrieval.search import ItemFacts
 from desk.retrieval.store import MemoryRoundStore
@@ -119,6 +119,25 @@ class NeedRuleTests(unittest.TestCase):
         needs = evidence_needs(None, facts_of("dev-004"), None)
         self.assertEqual([n.kind for n in needs], [NeedKind.UNIT_PRICE, NeedKind.FREIGHT_TERMS])
         self.assertEqual([n.need_id for n in needs], ["N1", "N2"])
+
+
+class OpenNeedTests(unittest.TestCase):
+    """Checks: T-RAG-07"""
+
+    def test_terms_the_first_reading_left_unstated_are_the_open_needs(self) -> None:
+        """Targets: desk.retrieval.needs:open_needs"""
+        facts = facts_of("dev-002")
+        self.assertEqual(open_needs(None, facts, None), evidence_needs(None, facts, None))
+        one = open_needs(None, facts, None, ["2298207"])
+        self.assertEqual(
+            [(n.need_id, n.kind, n.item_numbers) for n in one], [("N1", NeedKind.UNIT_PRICE, ("2298207",))]
+        )
+        both = open_needs(ExceptionCode.PARTIAL_RECEIPT, facts, 1, ["2298207"], [NeedKind.DISCOUNT_TERMS])
+        self.assertEqual(
+            [n.kind for n in both], [NeedKind.RECEIPT_POLICY, NeedKind.UNIT_PRICE, NeedKind.DISCOUNT_TERMS]
+        )
+        decided = open_needs(ExceptionCode.DUPLICATE, facts, None, ["2298207"], [NeedKind.DISCOUNT_TERMS])
+        self.assertEqual([n.kind for n in decided], [NeedKind.DUPLICATE_POLICY])
 
 
 class PointerTests(unittest.TestCase):
