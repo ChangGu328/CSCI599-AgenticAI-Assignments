@@ -31,6 +31,7 @@ from starlette.testclient import TestClient
 from app_doubles import EDGE_SECRET_RESUME, EDGE_SECRET_TICK, SESSION_SECRET
 from desk import app as desk_app
 from desk import ports as desk_ports
+from desk.approvals.store import PostgresApprovalStore
 from desk.casework import CaseRunner
 from desk.reading import LayoutReader
 from desk.segments import LOCK_SEED, MAX_PICKUP_FAILURES, IntakePorts, case_lock, pick_up, run_resume
@@ -439,6 +440,31 @@ class SegmentTest(unittest.TestCase):
         again = self.resume(database, runner, ports, v1)
         self.assertEqual((again["status"], again["note"]), ("waiting_approval", "continued from its last checkpoint"))
         self.assertEqual([(v, s) for v, s, _ in self.requests(case["case_id"])], [(1, "decided"), (2, "pending")])
+
+    def test_a_decision_on_a_request_whose_segment_died_before_its_interrupt_is_applied_by_one_resume(self) -> None:
+        """The segment dies after the request row is committed and before the thread stands at the interrupt; gate
+        decides the request, and its one resume takes the thread to the interrupt and past it (ADR 0083).
+
+        Checks: T-HITL-07
+        Targets: desk.segments:run_resume
+        """
+        database, ports, runner, _ = self.machinery()
+        original = PostgresApprovalStore.insert_if_absent
+
+        def dying(store: Any, state: Any, proposal: Any, packet_hash: str) -> Any:
+            original(store, state, proposal, packet_hash)
+            raise RuntimeError("the instance went away")
+
+        with mock.patch.object(PostgresApprovalStore, "insert_if_absent", dying):
+            answer = self.intake(self.desk("layout"), "dev-052")
+        case_id = answer["case_id"]
+        self.assertIsNone(runner.waiting_on(uuid.UUID(case_id))[0], "the thread never reached its interrupt")
+        request = self.requests(case_id)[0][2]
+        decide_on_packet(self.gate_store(), request, "reject")
+        done = self.resume(database, runner, ports, request)
+        self.assertEqual(done["status"], "finalized")
+        self.assertEqual(self.status(case_id)[0], "finalized")
+        self.assertEqual(self.resume(database, runner, ports, request)["note"], "already applied")
 
     def test_desk_rw_fills_a_null_vendor_invoice_number_but_cannot_change_a_set_one(self) -> None:
         """Review finding 3: the duplicate-payment key that gate copies into erp.payments is fixed once set."""

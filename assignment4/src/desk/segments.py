@@ -298,7 +298,8 @@ def run_resume(
     request. A resume sent again (gate's outbox delivers at least once) for a request the thread no longer waits
     on, after the case ended or after a more_evidence replan opened a newer request, is answered as already
     applied without running anything; a thread that died between the decision and its end, waiting on no
-    request, is continued from its last checkpoint. A resume that finds the case's lock taken raises
+    request, is continued from its last checkpoint, and resumed too when that takes it to the interrupt of this
+    request (it had died before it stood there). A resume that finds the case's lock taken raises
     CaseBusyError."""
     with database.connect(autocommit=True) as connection:
         row = connection.execute(
@@ -319,8 +320,12 @@ def run_resume(
         if waiting == request_id:
             return finish_segment(case_id, runner.resume(case_id, request_id, lease), store)
         if waiting is None and next_nodes:
-            outcome = finish_segment(case_id, runner.proceed(case_id, lease), store)
-            return {**outcome, "note": "continued from its last checkpoint"}
+            result = runner.proceed(case_id, lease)
+            if runner.waiting_on(case_id)[0] == request_id:
+                # The segment had died before the thread stood at the interrupt of this very request, which is decided
+                # by now: gate counts this resume as delivered, so it is applied here and not left for another one.
+                result = runner.resume(case_id, request_id, lease)
+            return {**finish_segment(case_id, result, store), "note": "continued from its last checkpoint"}
         now = case_store.case_row(case_id) or {}
         return {"case_id": str(case_id), "status": now.get("status"), "note": "already applied"}
 
