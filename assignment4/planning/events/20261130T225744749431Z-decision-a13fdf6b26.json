@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0104-a-remembered-factor-counts-only-while-the-line-reconciles.md",
+      "sha256": "8a31d113e6199a6d1296e77d65eed71eaf1da641e43cb931c2f1238061cb75bb"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-memory",
+    "dirty": true,
+    "revision": "dde459ba8be9e54ab20dd43a5ec75cf9fb2a15e1"
+  },
+  "id": "20261130T225744749431Z-decision-a13fdf6b26",
+  "kind": "decision",
+  "previous": [
+    "20261130T220019715807Z-note-2fa895a9c5"
+  ],
+  "recorded_at_utc": "2026-11-30T22:57:44.749431Z",
+  "schema": "a4-ledger/1",
+  "seal": "28a0bf13e847922fd871449c0ca295cafcb59f7659d7490e241b57801df77495",
+  "summary": "ADR 0104: a remembered factor counts only while the line reconciles; what memory keeps of a vendor reply"
+}

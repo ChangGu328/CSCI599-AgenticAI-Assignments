@@ -11,7 +11,7 @@ each from a closed term that code picked as governing (desk.agent.terms.governin
   order line's price stands in only when no candidate section states one;
 - a conversion factor stated in the item's contract text (a pack size), besides the ledger's rows, and last a
   unit conversion of the item's family that long-term memory recalled as a trusted vendor fact (M8; the factor
-  source names the fact, memory:<fact id>);
+  source names the fact, memory:<fact id>), and only while the line then reconciles with receipts and price;
 - whether a billed freight or tax charge is billable (billable when no governing text says otherwise);
 - the early-payment discount, its window counted from the stated basis date to the scheduled payment-run
   date, on the stated base, rounded half up.
@@ -408,7 +408,12 @@ class ContractRules:
             reached = tier_index(table, self.counted_before(table, order_line) + int(quantity))
             if unit_price == unit_price.to_integral_value() and int(unit_price) in prices:
                 stale_tier = prices.index(int(unit_price)) < reached
-        return replace(assessed, entitled_cents=entitled, stale_tier=stale_tier, price_above=excess > tolerance)
+        judged = replace(assessed, entitled_cents=entitled, stale_tier=stale_tier, price_above=excess > tolerance)
+        if (source or "").startswith("memory:") and (judged.over_receipt or judged.price_above):
+            # A remembered factor counts only while the line reconciles with it (ADR 0104): one that leaves the line
+            # above its receipts or its price may be stale, so the line is what it is without memory, unresolved.
+            return replace(base, factor=None, factor_source=None)
+        return judged
 
     # Charges.
     def charges(self, order: PurchaseOrder | None) -> list[ChargeAssessment]:

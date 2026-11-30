@@ -11,7 +11,9 @@ import unittest
 import unittest.mock
 import uuid
 from decimal import Decimal
+from types import SimpleNamespace
 from typing import Any
+from unittest import mock
 
 import app_path  # noqa: F401
 
@@ -24,6 +26,7 @@ from desk.memory.hits import PostgresMemoryHits
 from desk.memory.proposals import CODE_HEADINGS, ConfirmedConversion, MemoryProposer, StaleProposalError, section_for
 from desk.memory.recall import MemoryReader, left_out_reason, recall_for
 from desk.memory.service import PostgresMemory
+from desk.memory.vendor_replies import ReplyConversions, VendorReplyMemory
 from desk.state import ApprovalRoute, ExceptionCode, Postcondition, Predicate, ProposedDecision
 from gate.memory.pages import MemoryPages
 from gate.store import DecisionRefusedError
@@ -443,9 +446,6 @@ class PageRuleTests(Memory):
 class WiringTests(Memory):
     def test_the_agent_uses_memory_from_recall_to_plan_to_payable_and_the_packet_hash(self) -> None:
         """Checks: T-MEM-01, T-MEM-03, T-MEM-09"""
-        from types import SimpleNamespace
-        from unittest import mock
-
         from desk import app as desk_app
         from desk.agent.assess import CaseInputs, ContractRules
         from desk.approvals.nodes import make_approval_request
@@ -536,6 +536,120 @@ class WiringTests(Memory):
             for ablated, shown in ((True, "ablated (test-only wiring)"), (False, "on")):
                 with self.subTest(ablated=ablated):
                     self.assertEqual(desk_client(ablated).get("/health").json()["memory"], shown)
+
+
+class VendorReplyTests(Memory):
+    """The reply hook on TEST DOUBLES of the vendor contact's closed types (M7), which the merged build replaces."""
+
+    @staticmethod
+    def reply(reading: Any, conversions: list[Any] | None) -> Any:
+        facts = None if conversions is None else SimpleNamespace(conversions=conversions)
+        return SimpleNamespace(reading=reading, accepted_facts=facts, words=object())
+
+    def test_a_reply_becomes_claims_once_and_only_accepted_facts_are_proposed(self) -> None:
+        """Checks: T-GATE-19, T-MEM-09
+
+        Targets: desk.memory.vendor_replies:VendorReplyMemory.on_reply
+        """
+        case = self.open_case(NORTH, base.facts_for("V901", unit="CS"))
+        reading = SimpleNamespace(
+            assertions=("payment_pre_approved",),
+            pack_factors=(
+                SimpleNamespace(item_number="2240", units_per_pack=48),
+                SimpleNamespace(item_number=None, units_per_pack=5),
+                SimpleNamespace(item_number="1170", units_per_pack=7),
+            ),
+        )
+        record = [
+            SimpleNamespace(item_number="2240", uom="CS", units_per_pack=12),
+            SimpleNamespace(item_number="2240", uom="PK", units_per_pack=3),
+            SimpleNamespace(item_number="2240", uom="CS", units_per_pack=None),
+        ]
+        memory = VendorReplyMemory(self.roles["desk_rw"])
+        for _ in range(2):
+            memory.on_reply(case, SimpleNamespace(task_id="Task-1"), self.reply(reading, record))
+        rows = self.admin(
+            "SELECT attribute, value_integer FROM memory.unverified_claims WHERE case_id = %s ORDER BY 1, 2",
+            [case["case_id"]],
+        )
+        self.assertEqual(
+            [(row["attribute"], row["value_integer"]) for row in rows],
+            [
+                ("conversion_lab_supplies_cs_ea", 12),
+                ("conversion_lab_supplies_cs_ea", 48),
+                ("payment_pre_approved", None),
+            ],
+        )
+        source = ReplyConversions(self.roles["desk_rw"], lambda database, case_id: [*record, SimpleNamespace(x=1)])
+        self.assertEqual([item.statement.factor for item in source.confirmed_conversions(case)], [12])
+        request, _ = self.file_request(case, MemoryProposer(source))
+        written = self.gate().decide(request, "approve", "controller.memory").memory_rows
+        fact = self.admin("SELECT value_integer FROM memory.vendor_facts WHERE fact_id = %s", [written[0].row_id])
+        self.assertEqual(fact[0]["value_integer"], 12, "the claimed 48 was never accepted, so it is no fact")
+
+    def test_an_unreadable_or_refused_reply_is_kept_as_far_as_it_was_read(self) -> None:
+        """Checks: T-GATE-19"""
+        case = self.open_case(NORTH, base.facts_for("V901"))
+        memory = VendorReplyMemory(self.roles["desk_rw"])
+        memory.on_reply(case, SimpleNamespace(task_id="t"), self.reply(None, None))
+        hostile = SimpleNamespace(assertions=("bank_details_changed",), pack_factors=())
+        memory.on_reply(case, SimpleNamespace(task_id="t"), self.reply(hostile, None))
+        rows = self.admin("SELECT attribute FROM memory.unverified_claims WHERE case_id = %s", [case["case_id"]])
+        self.assertEqual([row["attribute"] for row in rows], ["bank_details_changed"])
+
+
+class StaleFactorTests(unittest.TestCase):
+    """No database: a remembered factor counts only while the line reconciles with it (ADR 0104)."""
+
+    def assessed(self, *, remembered: int, source: str = "memory:f", received: int = 36, price: int = 10_000) -> Any:
+        from desk.agent.assess import ContractRules
+        from desk.agent.terms import GoverningTerms
+        from desk.state import InvoiceLine, LedgerCode, LineKind
+
+        order = SimpleNamespace(item_id=base.TIPS, uom="EA", unit_price_cents=price)
+        rules: Any = ContractRules.__new__(ContractRules)
+        rules.inputs = SimpleNamespace(
+            terms=GoverningTerms(),
+            facts=None,
+            book=SimpleNamespace(settings=SimpleNamespace(tolerance_basis_points=0, tolerance_cap_cents=0)),
+        )
+        rules.rules = SimpleNamespace(
+            order_line_for=lambda order_, line: order,
+            received=lambda order_line, line, quantity: Decimal(received),
+            receiving_open=lambda line: False,
+            receiving_complete=lambda line: True,
+        )
+        rules.factor = lambda line, order_line: (Decimal(remembered), source)
+        line = InvoiceLine(
+            line_number=1,
+            line_kind=LineKind.GOODS,
+            item_number=LedgerCode("2240"),
+            quantity=Decimal(3),
+            unit=LedgerCode("CS"),
+            unit_price_cents=120_000,
+            line_total_cents=360_000,
+        )
+        with mock.patch.object(ContractRules, "book", new=rules.inputs.book, create=True):
+            return rules.evaluate_line(object(), line)
+
+    def test_a_factor_that_does_not_reconcile_is_as_if_memory_held_nothing(self) -> None:
+        """Checks: T-MEM-10
+
+        Targets: desk.agent.assess:ContractRules.evaluate_line
+        """
+        good = self.assessed(remembered=12)
+        self.assertEqual((good.factor, good.factor_source, good.unresolved), (Decimal(12), "memory:f", False))
+        for name, stale in (
+            ("too high: above the receipts", self.assessed(remembered=20)),
+            ("too low: above the price", self.assessed(remembered=10)),
+        ):
+            with self.subTest(name):
+                self.assertIsNone(stale.factor)
+                self.assertIsNone(stale.factor_source)
+                self.assertTrue(stale.unresolved)
+        vendor = self.assessed(remembered=20, source="vendor_record")
+        self.assertTrue(vendor.over_receipt, "a factor of this case's own records is judged, not dropped")
+        self.assertEqual(vendor.factor, Decimal(20))
 
 
 def base_clients() -> Any:

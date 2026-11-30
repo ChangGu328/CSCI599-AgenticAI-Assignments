@@ -98,10 +98,9 @@ CREATE TRIGGER unverified_claims_stamp_writer
 -- (coordinator decision D40, contract 11.6): conversion_<family>_<from>_<to>,
 -- lowercased, each run of other characters one underscore, for example
 -- conversion_bulk_chemicals_bg_kg, with the factor, a positive integer, in
--- value_integer. It applies to every item of the family, so its item_id is
--- always NULL, as the CHECK holds, and source_item_id names the item of the
--- case that confirmed it. valid_from is
--- the case date of that case. source_claim_id names the vendor's claim that
+-- value_integer. It applies to every item of the family, so its item_id is NULL, as
+-- a CHECK holds, and source_item_id names the item of the case that
+-- confirmed it. valid_from is the case date of that case. source_claim_id names the vendor's claim that
 -- the decision confirmed, when there was one. Exactly one current fact per
 -- vendor, attribute and item_id, a NULL item_id counting as one value
 -- (vendor_facts_one_current, NULLS NOT DISTINCT; T-MEM-10). To replace a
