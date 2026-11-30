@@ -488,6 +488,53 @@ class StubbornRoundTests(LinkTestCase):
         self.assertIsNotNone(factor)
 
 
+class ReplyHookTests(LinkTestCase):
+    """The hook that M8 takes every completed round through, accepted or not."""
+
+    def _run(self, orders: list[str]) -> tuple[Any, list[Any], CaseState]:
+        with self.admin() as admin:
+            invoice, _, order, _, _, _ = _shipment(admin, "V002")
+        ledger = LedgerDouble("V002", [], {"purchase_order": [order]}, orders or [order])
+        contact, _ = self.contact(ledger)
+        seen: list[Any] = []
+        contact.on_reply = lambda state, round_, reply: seen.append((round_, reply))
+        state = self.open_case("V002", invoice, [])
+        outcome = contact.contact_and_wait(state, self.step(state, DisputeTopic.SHIPMENT_QUANTITY), 1)
+        return outcome, seen, state
+
+    def test_an_accepted_and_an_unaccepted_reply_both_reach_the_hook_with_their_task(self) -> None:
+        for orders, accepted in (([], True), (["PO-00000000"], False)):
+            with self.subTest(accepted=accepted):
+                outcome, seen, state = self._run(orders)
+                self.assertEqual(outcome.held, accepted)
+                self.assertEqual(len(seen), 1)
+                round_, reply = seen[0]
+                self.assertEqual(round_.task_id, self.rounds(state["case_id"])[0][2])
+                self.assertEqual(reply.accepted_facts is not None, accepted)
+                self.assertTrue(reply.reading.purchase_orders)
+                self.assertEqual(reply.words.source, "vendor_reply")
+                self.assertIn("order", reply.words.text)
+
+    def test_a_failing_hook_stores_no_evidence_so_the_next_run_calls_it_again(self) -> None:
+        with self.admin() as admin:
+            invoice, _, order, _, _, _ = _shipment(admin, "V002")
+        contact, _ = self.contact(LedgerDouble("V002", [], {"purchase_order": [order]}, [order]))
+        calls: list[str] = []
+
+        def hook(state: Any, round_: Any, reply: Any) -> None:
+            calls.append(str(round_.task_id))
+            if len(calls) == 1:
+                raise RuntimeError("the claim store is down")
+
+        contact.on_reply = hook
+        state = self.open_case("V002", invoice, [])
+        step = self.step(state, DisputeTopic.SHIPMENT_QUANTITY)
+        self.assertFalse(contact.contact_and_wait(state, step, 1).held)
+        self.assertTrue(contact.contact_and_wait(state, step, 2).held)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[0], calls[1], "the same round is read again, not asked again")
+
+
 class OffTemplateQuestionTests(LinkTestCase):
     """Checks: T-A2A-07"""
 

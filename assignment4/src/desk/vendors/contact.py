@@ -28,6 +28,7 @@ later run recovers them by their stored identifiers.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import os
 import uuid
 from collections.abc import Callable, Mapping, Sequence
@@ -36,11 +37,11 @@ from typing import Any, Protocol
 
 from servicekit.trace import TraceUnavailableError, TraceWriter
 
-from ..state import CaseState, DisputeTopic, ParkReason, PlanStep, Predicate, StepOutcome
+from ..state import CaseState, DisputeTopic, ParkReason, PlanStep, Predicate, StepOutcome, UntrustedText
 from ..store import Lease
 from .answers import QUESTION_KIND, answer_for, opening
 from .capture import FrameRecorder
-from .facts import FactsError, VendorFacts, accept_facts, facts_from_data
+from .facts import FactsError, VendorFacts, VendorReplyReading, accept_facts, facts_from_data
 from .peer import PeerRefusedError, PeerUnavailableError, VendorDirectory, VendorPeer
 from .reader import ReplyUnreadableError, VendorReplyReader
 from .rounds import Round, RoundStore, SentMessage, unanswered_messages
@@ -79,6 +80,16 @@ class DisputeLedger(Protocol):
     def charge_model(self, state: CaseState, calls: int, tokens: int) -> None: ...
 
     def evidence_changed(self, state: CaseState) -> None: ...
+
+
+@dataclass(frozen=True)
+class VendorReply:
+    """One completed round as desk read it: the closed reading (None when unreadable), the facts when code accepted
+    them, and the vendor's words as untrusted text, which the planner's prompt builder refuses."""
+
+    reading: VendorReplyReading | None
+    accepted_facts: VendorFacts | None
+    words: UntrustedText
 
 
 class StepStoppedError(Exception):
@@ -146,6 +157,10 @@ class A2AVendorContact:
     # Called with the case, the round and the facts after desk accepted a round's facts; the long-term memory
     # of M8 records the vendor's statements here on the merged build (none before it).
     on_accepted: Callable[[CaseState, Round, VendorFacts], None] | None = None
+    # Called on every completed round, accepted or not, before its evidence is stored: the long-term memory of M8
+    # keeps each assertion and factor of the reading as an unverified claim. A hook that fails stops the step, and
+    # the next run reads the round again and calls it again, so the hook must be idempotent by the round's task id.
+    on_reply: Callable[[CaseState, Round, VendorReply], None] | None = None
     # Test-only wiring of the T-A2A-08 drill: the process exits at this point of a send (KILL_POINTS).
     kill_point: str | None = None
 
@@ -299,17 +314,35 @@ class A2AVendorContact:
         return task, None
 
     def _read_artifact(self, state: CaseState, step: PlanStep, task: Any) -> tuple[VendorFacts | None, str]:
-        """The vendor's facts from the artifact and the vendor's words, or None and a reason."""
+        """The vendor's facts from the task's artifacts, or None, and the vendor's words of every artifact."""
+        facts: VendorFacts | None = None
+        words: list[str] = []
         for artifact in task.artifacts:
             data_parts, texts = _parts(artifact.parts)
             for text in texts:
                 self._point(state, step, "vendor_reply", "reply_text", text)
+                words.append(text)
             for data in data_parts:
-                try:
-                    return facts_from_data(data), "\n".join(texts)
-                except FactsError:
-                    continue
-        return None, ""
+                if facts is None:
+                    with contextlib.suppress(FactsError):
+                        facts = facts_from_data(data)
+        return facts, "\n".join(words)
+
+    def _read_words(self, state: CaseState, step: PlanStep, words: str) -> tuple[VendorReplyReading | None, str]:
+        """The reader's closed reading of the vendor's words, or None and the reason."""
+        if self.reader is None:
+            return None, "no reader is configured"
+        if not words.strip():
+            return None, "the reply holds no words"
+        self.ledger.admit_model_call(state)
+        try:
+            reading, attempts = self.reader.read(
+                words, case_id=state.get("case_id"), run_id=state.get("run_id"), step_index=step.index
+            )
+        except ReplyUnreadableError as error:
+            return None, str(error)
+        self.ledger.charge_model(state, attempts, 0)
+        return reading, ""
 
     def _settle(
         self,
@@ -322,47 +355,38 @@ class A2AVendorContact:
     ) -> tuple[bool, list[tuple[str, str]]]:
         """Reads the completed round; stores what desk took from it. (facts accepted, lines still unanswered)."""
         facts, words = self._read_artifact(state, step, task)
-        if facts is None:
-            self.rounds.store_evidence(
-                state["case_id"], round_.round_id, topic.value, {}, None, False, "the artifact holds no vendor evidence"
-            )
-            return False, list(lines)
-        reading = None
-        reason = "no reader is configured"
+        reading, reason = self._read_words(state, step, words)
         accepted = False
-        if self.reader is not None:
-            self.ledger.admit_model_call(state)
-            try:
-                reading, attempts = self.reader.read(
-                    words, case_id=state.get("case_id"), run_id=state.get("run_id"), step_index=step.index
-                )
-            except ReplyUnreadableError as error:
-                reason = str(error)
-            else:
-                self.ledger.charge_model(state, attempts, 0)
-                verdict = accept_facts(
-                    facts,
-                    reading,
-                    invoice_number=str(state["facts"].vendor_invoice_number),
-                    candidate_orders=list(self.ledger.candidate_orders(state)),
-                    asked_lines=list(lines),
-                )
-                accepted, reason = verdict.accepted, str(verdict.reason)
+        if facts is None:
+            reason = "the artifact holds no vendor evidence"
+        elif reading is not None:
+            verdict = accept_facts(
+                facts,
+                reading,
+                invoice_number=str(state["facts"].vendor_invoice_number),
+                candidate_orders=list(self.ledger.candidate_orders(state)),
+                asked_lines=list(lines),
+            )
+            accepted, reason = verdict.accepted, str(verdict.reason)
+        if self.on_reply is not None:
+            text = UntrustedText(source="vendor_reply", field="reply_text", text=words[:20_000])
+            self.on_reply(state, round_, VendorReply(reading, facts if accepted else None, text))
         self.rounds.store_evidence(
             state["case_id"],
             round_.round_id,
             topic.value,
-            facts.model_dump(mode="json"),
+            facts.model_dump(mode="json") if facts is not None else {},
             reading.model_dump(mode="json") if reading is not None else None,
             accepted,
             reason,
         )
+        if facts is None:
+            return False, []
         if accepted:
             self.ledger.evidence_changed(state)
             if self.on_accepted is not None:
                 self.on_accepted(state, round_, facts)
-        remaining = [(str(line.item_number), str(line.uom)) for line in facts.unanswered]
-        return accepted, remaining
+        return accepted, [(str(line.item_number), str(line.uom)) for line in facts.unanswered]
 
     def contact_and_wait(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
         action = step.action
@@ -396,6 +420,18 @@ class A2AVendorContact:
         lines = list(self.ledger.dispute_lines(state, topic))
         references: list[str] = []
         current = rounds[-1] if rounds else None
+        if current is not None and current.state == COMPLETED and current.task_id is not None:
+            stored = self.rounds.round_facts(current.round_id)
+            if stored is None:
+                # desk stopped after the task completed and before its evidence was stored: the finished task is
+                # read again by GetTask, and no second task is opened.
+                task = self._get(state, step, vendor, current)
+                accepted, remaining = self._settle(state, step, topic, current, task, lines)
+                if not remaining:
+                    return accepted
+                lines = remaining
+            elif stored.get("unanswered"):
+                lines = [(str(line["item_number"]), str(line["uom"])) for line in stored["unanswered"]]
         while True:
             if current is None or (not current.open and current.task_id is not None):
                 number = 1 if current is None else current.round + 1
@@ -419,10 +455,8 @@ class A2AVendorContact:
                 return False
             if _state_name(task) == COMPLETED:
                 accepted, remaining = self._settle(state, step, topic, current, task, lines)
-                if accepted and not remaining:
-                    return True
                 if not remaining:
-                    return False
+                    return accepted
                 lines = remaining
             if current.open:
                 return False

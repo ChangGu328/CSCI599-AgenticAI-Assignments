@@ -92,6 +92,8 @@ class RoundStore(Protocol):
 
     def accepted_evidence(self, case_id: uuid.UUID) -> list[dict[str, Any]]: ...
 
+    def round_facts(self, round_id: uuid.UUID) -> dict[str, Any] | None: ...
+
     def open_rounds(self, limit: int) -> list[Round]: ...
 
 
@@ -237,6 +239,12 @@ class PostgresRoundStore:
                 (case_id,),
             ).fetchall()
         return [{"topic": str(row["topic"]), "facts": dict(row["facts"])} for row in rows]
+
+    def round_facts(self, round_id: uuid.UUID) -> dict[str, Any] | None:
+        """The facts desk stored from a round, or None while nothing was stored from it."""
+        with self._database.connect() as conn:
+            row = conn.execute("SELECT facts FROM cases.vendor_evidence WHERE round_id = %s", (round_id,)).fetchone()
+        return dict(row["facts"]) if row else None
 
     def open_rounds(self, limit: int) -> list[Round]:
         """Rounds whose task identifier is stored and whose state is not terminal: the tick advances them."""
