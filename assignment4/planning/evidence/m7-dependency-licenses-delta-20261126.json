@@ -1,0 +1,127 @@
+{
+  "schema": "a4-license-review-delta/1",
+  "recorded_at_utc": "2026-11-26T08:53:43Z",
+  "milestone": "M7",
+  "branch": "a4/m7-lock",
+  "base_revision": "200205ffb7925d0831e0dcf89e76536a86f47003",
+  "reviewer": "the agent of the M7 session (not the owner; not legal advice)",
+  "change": "a2a-sdk[http-server,postgresql]==1.3.1 moves from the spike group alone into [project].dependencies, so that the service images can serve the A2A link (ADR 0093; owner's approval, prompt record 2026-11-26T08:52:09Z). uv lock added no package, removed none and changed no version: uv.lock gains only the project's own two dependency lines. Twelve locked packages enter the runtime closure that the images install (uv export --no-dev); each was in the spike group's closure that the M1 license review covered.",
+  "basis_files": [
+    {
+      "path": "pyproject.toml",
+      "sha256": "c77edf89c02ffa682df0cd2884bb47ba5358f679273d8e0c9c9606d01ed0c1a6"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "d1a211c12c9cd0a32b15c3cfcff37934c0f72cc155e05aaacba9bb0d796329d2"
+    }
+  ],
+  "basis_review": {
+    "path": "planning/evidence/m1-dependency-licenses-20261121.json",
+    "sha256": "4cd6784febb863b45ec663b833c1a9914aa48f1d0a49f31ddf0c2cbbfcde276f"
+  },
+  "cooling_window": "No new artifact entered the lock; every version below is the one M1 locked under the windows of ADR 0032 (a2a-sdk by its own date, 2026-11-18).",
+  "method": "The runtime closure was compared before and after with uv export --frozen --no-dev --no-hashes on the base revision's pyproject.toml and uv.lock and on this branch's; each package that entered it was looked up in the M1 review, whose license fields are restated here unchanged.",
+  "packages_added_to_the_lock": [],
+  "packages_removed_from_the_lock": [],
+  "packages_entering_the_runtime_closure": [
+    {
+      "name": "a2a-sdk",
+      "version": "1.3.1",
+      "m1_section": "direct_dependencies",
+      "license_recorded_in_m1": "Apache-2.0",
+      "license_classifiers_in_m1": [
+        "License :: OSI Approved :: Apache Software License"
+      ]
+    },
+    {
+      "name": "aiologic",
+      "version": "0.17.1",
+      "m1_section": "transitive",
+      "license_recorded_in_m1": null,
+      "license_classifiers_in_m1": [
+        "License :: OSI Approved :: ISC License (ISCL)"
+      ]
+    },
+    {
+      "name": "asyncpg",
+      "version": "0.32.0",
+      "m1_section": "added_by_requested_extras",
+      "license_recorded_in_m1": "Apache-2.0",
+      "license_classifiers_in_m1": []
+    },
+    {
+      "name": "culsans",
+      "version": "0.11.0",
+      "m1_section": "transitive",
+      "license_recorded_in_m1": null,
+      "license_classifiers_in_m1": [
+        "License :: OSI Approved :: ISC License (ISCL)"
+      ]
+    },
+    {
+      "name": "google-api-core",
+      "version": "2.44.0",
+      "m1_section": "transitive",
+      "license_recorded_in_m1": "Apache 2.0",
+      "license_classifiers_in_m1": [
+        "License :: OSI Approved :: Apache Software License"
+      ]
+    },
+    {
+      "name": "googleapis-common-protos",
+      "version": "1.76.0",
+      "m1_section": "transitive",
+      "license_recorded_in_m1": "Apache-2.0",
+      "license_classifiers_in_m1": []
+    },
+    {
+      "name": "greenlet",
+      "version": "3.5.6",
+      "m1_section": "added_by_requested_extras",
+      "license_recorded_in_m1": "MIT AND PSF-2.0",
+      "license_classifiers_in_m1": []
+    },
+    {
+      "name": "json-rpc",
+      "version": "1.15.0",
+      "m1_section": "transitive",
+      "license_recorded_in_m1": "MIT",
+      "license_classifiers_in_m1": [
+        "License :: OSI Approved :: MIT License"
+      ]
+    },
+    {
+      "name": "proto-plus",
+      "version": "1.29.0",
+      "m1_section": "transitive",
+      "license_recorded_in_m1": "Apache 2.0",
+      "license_classifiers_in_m1": [
+        "License :: OSI Approved :: Apache Software License"
+      ]
+    },
+    {
+      "name": "sqlalchemy",
+      "version": "2.1.8",
+      "m1_section": "added_by_requested_extras",
+      "license_recorded_in_m1": "MIT",
+      "license_classifiers_in_m1": []
+    },
+    {
+      "name": "sse-starlette",
+      "version": "3.7.0",
+      "m1_section": "added_by_requested_extras",
+      "license_recorded_in_m1": "BSD-3-Clause",
+      "license_classifiers_in_m1": []
+    },
+    {
+      "name": "wrapt",
+      "version": "2.5.2",
+      "m1_section": "transitive",
+      "license_recorded_in_m1": "BSD-2-Clause",
+      "license_classifiers_in_m1": []
+    }
+  ],
+  "verdict": "No license of the twelve packages forbids this project's use; all are permissive as M1 recorded them: Apache-2.0 (a2a-sdk, asyncpg, google-api-core, googleapis-common-protos, proto-plus), MIT (json-rpc, sqlalchemy), MIT AND PSF-2.0 (greenlet), BSD-3-Clause (sse-starlette), BSD-2-Clause (wrapt) and the ISC classifier (aiologic, culsans). They now ship in the service images, which are not redistributed outside the owner's project (ADR 0032, item 5, on bundled notices).",
+  "open": []
+}
