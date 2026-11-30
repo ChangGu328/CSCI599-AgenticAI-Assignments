@@ -1,0 +1,404 @@
+{
+  "check": "T-HITL-07",
+  "criteria": [
+    {
+      "name": "20 of 20 trials end with exactly 1 decision, 1 payment and a finalized case",
+      "pass": true
+    },
+    {
+      "covered": [
+        "after_gate_commit",
+        "after_request_row",
+        "before_request_row",
+        "before_resume_delivered",
+        "concurrent double submit",
+        "during_resume"
+      ],
+      "name": "the trials cover the five boundaries and the double submit",
+      "pass": true
+    }
+  ],
+  "label": "drill on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "part": "crash trials",
+  "pass": true,
+  "skipped": [
+    {
+      "boundary": "before_request_row",
+      "case_found_after_restart": true,
+      "held": true,
+      "request_rows_at_restart": 0,
+      "skipped": "the task's proposal pays nothing or gate would refuse it; the trial is made again",
+      "task": "dev-001"
+    },
+    {
+      "boundary": "after_request_row",
+      "case_found_after_restart": true,
+      "held": true,
+      "request_rows_at_restart": 0,
+      "skipped": "the task's proposal pays nothing or gate would refuse it; the trial is made again",
+      "task": "dev-007"
+    },
+    {
+      "boundary": "after_request_row",
+      "case_found_after_restart": true,
+      "held": true,
+      "request_rows_at_restart": 0,
+      "skipped": "the task's proposal pays nothing or gate would refuse it; the trial is made again",
+      "task": "dev-008"
+    },
+    {
+      "boundary": "after_request_row",
+      "case_found_after_restart": true,
+      "held": true,
+      "request_rows_at_restart": 0,
+      "skipped": "the task's proposal pays nothing or gate would refuse it; the trial is made again",
+      "task": "dev-009"
+    }
+  ],
+  "stack": {
+    "build_id": "build-f9a6ddc138b2",
+    "commit": "baa8c4b547c2076c3bc993a19eee9ec9619cca37",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:d93847864fae56cdaae86af5ede8d40c1dc87c31b985d0dc675461b8b55fddf1",
+      "desk": "sha256:1b719a1df80e5c35e9d0c20498662d72eb1d1d3511cb91f559444fcca4cfa73d",
+      "gate": "sha256:c73283369e01205967516795670b7d3929fd5041baa51440203733c78b150a30"
+    },
+    "project": "csci599-a4-m6"
+  },
+  "trials": [
+    {
+      "approve_http_status": 303,
+      "boundary": "before_request_row",
+      "case_found_after_restart": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "request_rows_at_restart": 0,
+      "requests": 1,
+      "task": "dev-002"
+    },
+    {
+      "approve_http_status": 303,
+      "boundary": "before_request_row",
+      "case_found_after_restart": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "request_rows_at_restart": 0,
+      "requests": 1,
+      "task": "dev-003"
+    },
+    {
+      "approve_http_status": 303,
+      "boundary": "before_request_row",
+      "case_found_after_restart": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "request_rows_at_restart": 0,
+      "requests": 1,
+      "task": "dev-004"
+    },
+    {
+      "approve_http_status": 303,
+      "boundary": "after_request_row",
+      "case_found_after_restart": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "request_rows_at_restart": 0,
+      "requests": 1,
+      "task": "dev-005"
+    },
+    {
+      "approve_http_status": 303,
+      "boundary": "after_request_row",
+      "case_found_after_restart": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "request_rows_at_restart": 0,
+      "requests": 1,
+      "task": "dev-006"
+    },
+    {
+      "approve_http_status": 303,
+      "boundary": "after_request_row",
+      "case_found_after_restart": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "request_rows_at_restart": 0,
+      "requests": 1,
+      "task": "dev-010"
+    },
+    {
+      "approve_http_status": 303,
+      "boundary": "after_gate_commit",
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "outbox_undelivered_at_crash": {
+        "n": 1
+      },
+      "pass": true,
+      "requests": 1,
+      "task": "dev-011"
+    },
+    {
+      "approve_http_status": 303,
+      "boundary": "after_gate_commit",
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "outbox_undelivered_at_crash": {
+        "n": 1
+      },
+      "pass": true,
+      "requests": 1,
+      "task": "dev-012"
+    },
+    {
+      "approve_http_status": 303,
+      "boundary": "after_gate_commit",
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "outbox_undelivered_at_crash": {
+        "n": 1
+      },
+      "pass": true,
+      "requests": 1,
+      "task": "dev-014"
+    },
+    {
+      "boundary": "before_resume_delivered",
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "requests": 1,
+      "task": "dev-016"
+    },
+    {
+      "boundary": "before_resume_delivered",
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "requests": 1,
+      "task": "dev-018"
+    },
+    {
+      "boundary": "before_resume_delivered",
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "requests": 1,
+      "task": "dev-021"
+    },
+    {
+      "boundary": "during_resume",
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "requests": 1,
+      "task": "dev-024"
+    },
+    {
+      "boundary": "during_resume",
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "requests": 1,
+      "task": "dev-025"
+    },
+    {
+      "boundary": "during_resume",
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "requests": 1,
+      "task": "dev-028"
+    },
+    {
+      "boundary": "concurrent double submit",
+      "decisions": 1,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-029"
+    },
+    {
+      "boundary": "concurrent double submit",
+      "decisions": 1,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-031"
+    },
+    {
+      "boundary": "concurrent double submit",
+      "decisions": 1,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-032"
+    },
+    {
+      "boundary": "concurrent double submit",
+      "decisions": 1,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-035"
+    },
+    {
+      "boundary": "concurrent double submit",
+      "decisions": 1,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-036"
+    }
+  ]
+}

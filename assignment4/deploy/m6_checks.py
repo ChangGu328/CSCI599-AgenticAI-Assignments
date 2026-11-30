@@ -621,7 +621,13 @@ def crash_trial(compose: Compose, stack: m6_seam.Stack, boundary: str) -> tuple[
                 compose.docker("kill", "--signal", "KILL", desk)
                 holder.execute("ROLLBACK")
         else:
-            with drill_trigger(compose, "checkpoint.checkpoint_writes", "NEW.channel = 'approval_request_id'"):
+            # The graph's start step writes this channel too (as null), before any node ran, so the trigger also asks
+            # that the case's request row is committed: the write it then holds is the request node's own.
+            condition = (
+                "NEW.channel = 'approval_request_id' AND EXISTS (SELECT 1 FROM cases.approval_requests r"
+                " WHERE 'case:' || r.case_id::text = NEW.thread_id)"
+            )
+            with drill_trigger(compose, "checkpoint.checkpoint_writes", condition):
                 background(lambda: m6_seam.upload(stack, task))
                 record["held"] = until(lambda: waiting_on(compose, "desk_rw", "Timeout"))
                 compose.docker("kill", "--signal", "KILL", desk)
@@ -647,6 +653,13 @@ def crash_trial(compose: Compose, stack: m6_seam.Stack, boundary: str) -> tuple[
             time.sleep(2)
         request = m6_seam.latest_request(stack, case_id) or {}
         case = {"case_id": case_id, **request, "task_id": task}
+        # The database shows which side of the request row the kill fell on; a case that never reaches a pending
+        # request afterwards is a failed trial, never a skipped one.
+        record["at_boundary"] = record["request_rows_at_restart"] == (boundary == "after_request_row")
+        record["request_status"] = request.get("status")
+        if not record["at_boundary"] or record["request_status"] != "pending":
+            record["pass"] = False
+            return stack, record
     else:
         stack, case = fresh_case(compose, stack)
         record["task"] = case["task_id"]
@@ -689,6 +702,7 @@ def crash_trial(compose: Compose, stack: m6_seam.Stack, boundary: str) -> tuple[
         compose.wait()
     if boundary in ("before_request_row", "after_request_row"):
         if m6_seam.approvable_outcome(stack, case) != "approve":
+            record["proposed_decision"] = case["proposed_decision"]
             record["skipped"] = "the task's proposal pays nothing or gate would refuse it; the trial is made again"
             return stack, record
         with m6_seam.session(stack.gate_url, CONTROLLER) as client:
