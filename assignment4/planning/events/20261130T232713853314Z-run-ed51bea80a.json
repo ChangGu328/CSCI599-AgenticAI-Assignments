@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "62e93a85ae06a26b43a490377906131074836c8c"
+  },
+  "id": "20261130T232713853314Z-run-ed51bea80a",
+  "kind": "run",
+  "previous": [
+    "20261130T232659377535Z-run-69560ad149"
+  ],
+  "recorded_at_utc": "2026-11-30T23:27:13.853314Z",
+  "run": {
+    "duration_seconds": 0.487,
+    "exit_code": 0,
+    "label": "m4-exit-scenario-score"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "032f65d535711d2e16d0cdd819c74551644a4d2e9f9fdceb42a38dc70c5fe8e2",
+  "summary": "Run 'm4-exit-scenario-score' exited with status 0"
+}

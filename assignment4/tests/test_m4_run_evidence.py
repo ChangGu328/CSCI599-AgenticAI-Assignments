@@ -131,6 +131,23 @@ class ScenarioEvidenceTest(unittest.TestCase):
             with mock.patch.object(checks, "connect", side_effect=AssertionError), self.assertRaises(checks.CheckError):
                 checks.evaluate_scenario(samples)
 
+    def test_each_run_is_read_from_its_own_database(self) -> None:
+        invoices = checks.dev_inputs("dev")
+        task = next(iter(invoices))
+        runs = [result("agent", {task: invoices[task]}, f"run-{i}") for i in range(3)]
+        for i, run in enumerate(runs):
+            run["tasks"][0]["case_id"] = f"case-{i}"
+        with mock.patch.object(checks, "connect", side_effect=AssertionError), self.assertRaises(checks.CheckError):
+            checks.evaluate_scenario(runs, "dev", ["one", "two"])
+        with (
+            mock.patch.object(checks, "connect") as connect,
+            mock.patch.object(checks, "case_events", return_value=[]),
+            mock.patch.object(checks, "case_rows", return_value={"versions": [], "mismatches": []}),
+        ):
+            report = checks.evaluate_scenario(runs, "dev", ["one", "two", "three"])
+        self.assertEqual([call.kwargs["database"] for call in connect.call_args_list], ["one", "two", "three"])
+        self.assertFalse(report["checks"]["T-PLAN-02"]["passed"])
+
 
 class FirstPlanEvidenceTest(unittest.TestCase):
     """Checks: T-PLAN-01"""

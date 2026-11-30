@@ -2,7 +2,7 @@
 
     python -m deploy.m4_checks pass --result HARNESS.json --out REPORT.json [--set dev]
     python -m deploy.m4_checks ablation --result ABLATION.json --paired-full FULL.json --out REPORT.json
-    python -m deploy.m4_checks scenario --result HARNESS.json [--result ...] --out REPORT.json
+    python -m deploy.m4_checks scenario --result HARNESS.json [--result ...] [--database NAME ...] --out REPORT.json
 
 The stack is the M4 one that deploy/stackenv.py names (A4_COMPOSE_PROJECT and the port variables). Each command
 reads, as the read-only role eval_ro (its password from deploy/compose/local-secrets/db_eval_ro_password, given
@@ -98,7 +98,7 @@ class CheckError(RuntimeError):
 
 
 # Reads.
-def connect(role: str = "eval_ro") -> Any:
+def connect(role: str = "eval_ro", database: str = DATABASE) -> Any:
     import psycopg
     from psycopg.rows import dict_row
 
@@ -108,7 +108,7 @@ def connect(role: str = "eval_ro") -> Any:
         port=stackenv.eval_db_port(os.environ),
         user=role,
         password=password,
-        dbname=DATABASE,
+        dbname=database,
         autocommit=True,
         row_factory=dict_row,
         connect_timeout=10,
@@ -856,7 +856,14 @@ def evaluate_ablation(result: Mapping[str, Any], set_name: str, full: Mapping[st
 ORDER = ("plan_created", "mismatch_recorded", "plan_revised", "case_verified")
 
 
-def evaluate_scenario(results: Sequence[Mapping[str, Any]], set_name: str = "dev") -> dict[str, Any]:
+def evaluate_scenario(
+    results: Sequence[Mapping[str, Any]], set_name: str = "dev", databases: Sequence[str] | None = None
+) -> dict[str, Any]:
+    """Each run has a fresh world, so each result is read from its own database: databases names them in the order of
+    the results (the kept databases of the runs, restored on the stack's server); without it all are read from the
+    stack's one database."""
+    if databases and len(databases) != len(results):
+        raise CheckError("one database per scenario result, in the same order")
     if len(results) != 3:
         raise CheckError("the scenario requires three separate runs of one seeded task")
     inputs = dev_inputs(set_name)
@@ -876,8 +883,8 @@ def evaluate_scenario(results: Sequence[Mapping[str, Any]], set_name: str = "dev
     if (len(task_ids), len(case_ids), len(run_ids), len(builds)) != (1, 3, 3, 1):
         raise CheckError("the scenario needs one task and build but three distinct run ids and cases")
     runs = []
-    with connect() as connection:
-        for result in results:
+    for result, database in zip(results, databases or [DATABASE] * len(results), strict=True):
+        with connect(database=database) as connection:
             for row in result["tasks"]:
                 case_id = row.get("case_id")
                 events = [
@@ -955,6 +962,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         command.add_argument("--result", required=True, action="append", type=Path)
         command.add_argument("--out", required=True, type=Path)
         command.add_argument("--set", choices=("dev",), default="dev")
+        if name == "scenario":
+            command.add_argument("--database", action="append", help="the kept database of each result, in order")
         if name == "ablation":
             command.add_argument(
                 "--paired-full", type=Path, required=True, help="the full development run paired with this ablation"
@@ -969,7 +978,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif arguments.command == "ablation":
             body = evaluate_ablation(results[0], arguments.set, load_result(arguments.paired_full))
         else:
-            body = evaluate_scenario(results, arguments.set)
+            body = evaluate_scenario(results, arguments.set, arguments.database)
         report = {
             "schema": SCHEMA,
             "command": arguments.command,
