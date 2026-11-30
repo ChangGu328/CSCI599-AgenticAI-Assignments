@@ -1,0 +1,20 @@
+{
+  "schema": "a4-ai-tool-inventory/1",
+  "recorded_at_utc": "2026-11-26T11:13:39Z",
+  "purpose": "Continuation work unit for M4, not a replacement for the earlier inventory or a retroactive attribution of previous commits. ADR 0017 item 12 and T-LOG-09.",
+  "entries": [
+    {
+      "tool": "Claude Code, Code tab of the desktop application",
+      "version": "2.1.287",
+      "version_basis": "The local claude --version command reported 2.1.287 (Claude Code).",
+      "model": "Claude Opus 5",
+      "model_id": "claude-opus-5",
+      "model_basis": "The current session metadata reports claude-opus-5[1m]; the context-window suffix is not part of the base model name.",
+      "first_used_utc": "2026-11-26T11:12:17Z",
+      "first_use_basis": "First UTC clock reading taken by this continuation agent, an upper bound on first use in this work unit, not a claim about the first use of Claude Code in the project.",
+      "first_record": "planning/prompts/2026-11-26T111339Z-owner-hands-off-m4-planning.md",
+      "starting_revision": "35eaad88ec58",
+      "used_for": "Taking over the existing M4 worktree, inspecting the local rules, commit history and evidence, and recording the handoff. This entry is about the coding tool, not a paid invocation of an application model."
+    }
+  ]
+}

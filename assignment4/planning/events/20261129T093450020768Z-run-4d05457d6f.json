@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T093450020768Z-run-4d05457d6f",
+  "kind": "run",
+  "previous": [
+    "20261129T093153313002Z-run-80c1909511"
+  ],
+  "recorded_at_utc": "2026-11-29T09:34:50.020768Z",
+  "run": {
+    "duration_seconds": 0.905,
+    "exit_code": 0,
+    "label": "m4-full-module-sample-matrix-preview"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "339c79a70e190979ab1bae43e9245041da73f954988f48840b74c9a72c24b883",
+  "summary": "Run 'm4-full-module-sample-matrix-preview' exited with status 0"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T202201868717Z-run-d507772ae2",
+  "kind": "run",
+  "previous": [
+    "20261126T201106942346Z-run-ebd70f06fc"
+  ],
+  "recorded_at_utc": "2026-11-26T20:22:01.868717Z",
+  "run": {
+    "duration_seconds": 5.755,
+    "exit_code": 0,
+    "label": "m4-abc-database-and-case-view"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "2dca5ddc3cd42d116671957f89542fa526fe81d4d7715df650d7cb97ab314e68",
+  "summary": "Run 'm4-abc-database-and-case-view' exited with status 0"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-29T084229Z-owner-resumes-zero-cost-local-verification.md",
+      "sha256": "971a80828b62ee9a6d39d07e0c52dc69aa9a5afb98cf6cbf59fd817eb3e13b25"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T084331055486Z-prompt-f8b352447d",
+  "kind": "prompt",
+  "previous": [
+    "20261129T084330932261Z-prompt-8f188b4b90"
+  ],
+  "recorded_at_utc": "2026-11-29T08:43:31.055486Z",
+  "schema": "a4-ledger/1",
+  "seal": "de231d5353f1652d7c2a2151c3cd2e0607a4e3c281ad7f84540f5058b74482b5",
+  "summary": "Owner switches local review and asks to continue only the zero-cost verifications"
+}

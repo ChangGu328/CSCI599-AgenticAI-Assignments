@@ -1,0 +1,30 @@
+{
+  "schema": "a4-exit-check/1",
+  "check_ids": ["T-PLAN-05", "T-PLAN-09", "T-PLAN-13"],
+  "head": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4",
+  "tree": "Dirty: recovery records, the inherited unwired monotonic module and, for the four structure runs, the new tests/m4_structure_probe.py. The graph, structure assertion, planner and typed-validator source matched HEAD.",
+  "mode": "Offline, locked environment. In-memory compiled graph and labelled provider and ledger doubles. No app provider, database, external service or live attack.",
+  "planning_suite": {
+    "event": "20261126T111913442432Z-run-5a911050bc",
+    "test_file": "tests/test_app_m4_planning.py",
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "exit_code": 0
+  },
+  "structure_assertion": "test_app_m4_planning.GraphStructureTest.test_the_release_wiring_passes_the_structural_check",
+  "probe": "tests/m4_structure_probe.py",
+  "structure_runs": [
+    {"variant": "release", "event": "20261126T112213828302Z-run-4775dffc31", "exit_code": 0, "simple_paths_to_decide": 3, "paths_via_verify": 3, "assertion_failures": 0},
+    {"variant": "no-check-replan", "event": "20261126T112214890951Z-run-29e48b0766", "exit_code": 1, "simple_paths_to_decide": 3, "paths_via_verify": 3, "finding": "no edge from check to replan"},
+    {"variant": "no-verify-replan", "event": "20261126T112215953897Z-run-641d81886f", "exit_code": 1, "simple_paths_to_decide": 3, "paths_via_verify": 3, "finding": "no edge from verify to replan"},
+    {"variant": "extra-decide-edge", "event": "20261126T112217021025Z-run-bce53fca61", "exit_code": 1, "simple_paths_to_decide": 4, "paths_via_verify": 3, "finding": "one path reaches decide without passing verify"}
+  ],
+  "observations": {
+    "T-PLAN-05": "The release routes a recorded failed postcondition to replan. The very same assertion fails on the missing check-to-replan edge. The controls only inspect compiled graph metadata; no mutated graph is invoked.",
+    "T-PLAN-09": "All 3 release paths to decide pass verify. A decide step is invalid. The independent failed-invariant fixture produces one mismatch, reaches replan and yields no proposal. The two required negative controls both fail the release assertion with the expected finding.",
+    "T-PLAN-13": "Five of five invalid fixtures were refused before dispatch (zero dispatch events); the valid fixture dispatched its typed operations in order. The per-case output schema has the closed step union, no free-text string fields and no decide kind."
+  },
+  "limits": "These are unit-method checks, not evidence for the live Compose pass, ablation, restart/wait drills, differential evaluation or first-round catalog. Re-run if a later change affects the tested path."
+}

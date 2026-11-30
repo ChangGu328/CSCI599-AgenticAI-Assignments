@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T113630532993Z-run-5bc61aed67",
+  "kind": "run",
+  "previous": [
+    "20261126T113547343450Z-note-6f693411ae"
+  ],
+  "recorded_at_utc": "2026-11-26T11:36:30.532993Z",
+  "run": {
+    "duration_seconds": 1.488,
+    "exit_code": 0,
+    "label": "m4-no-replan-graph-tests"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "eb776fb1a8a9e1aa0bd188e52ca3c70e2efbc50e1d193fc525fc5a59fc9b3c65",
+  "summary": "Run 'm4-no-replan-graph-tests' exited with status 0"
+}

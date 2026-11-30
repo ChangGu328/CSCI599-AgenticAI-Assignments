@@ -1,0 +1,24 @@
+{
+  "schema": "a4-m4-regression-checkpoint/1",
+  "recorded_at_utc": "2026-11-26T19:51:41Z",
+  "branch": "a4/m4-planning",
+  "head": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4",
+  "scope": "Bare interpreter discovery in the local M4 worktree, with the database URL and database-required flag unset. Started during recovery before later edits; not a final-head locked full-suite run.",
+  "tests_run": 2725,
+  "skipped": 117,
+  "failures": 1,
+  "exit_code": 1,
+  "duration_seconds": 1775.395,
+  "failed_test": "test_deploy_cloud_plans.ProjectIdTests.test_no_file_under_deploy_holds_a_project_id_or_number",
+  "matched_path": "deploy/m4_differential.py",
+  "reason": "An inherited account-number fixture matches the deployment-directory rule against a long digit string. The literal is intentionally not reproduced. A shape match alone does not establish that it is a real cloud project identifier.",
+  "current_tree_recheck": {
+    "event": "20261126T195140912063Z-run-89a092f406",
+    "tests_run": 1,
+    "failures": 1,
+    "exit_code": 1,
+    "sanitization": "The original unittest process was run unchanged. Only its test name and counts were displayed; the wrapper returned the subprocess exit status."
+  },
+  "unchanged_from_inherited_head": ["deploy/m4_differential.py", "tests/test_deploy_cloud_plans.py"],
+  "status": "Open. No scanner exemption, disguised literal, weakened assertion, acceptance event, commit or push. The successful unit and static checks in the earlier checkpoint do not supersede this failure."
+}

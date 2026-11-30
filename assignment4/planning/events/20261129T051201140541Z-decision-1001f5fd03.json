@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0060-revalidate-completed-work-on-vendor-resume.md",
+      "sha256": "ddeac33e0604fa6d1632b4d3110a2027f8a4a55edfa0aac733d7449a0398bc6c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T051201140541Z-decision-1001f5fd03",
+  "kind": "decision",
+  "previous": [
+    "20261129T051201023538Z-prompt-dcb41f662b"
+  ],
+  "recorded_at_utc": "2026-11-29T05:12:01.140541Z",
+  "schema": "a4-ledger/1",
+  "seal": "53c605b1b0be7cb1e4bc36c8f499777aba4baa057f9f4b5e3cb4afa5638c0ba9",
+  "summary": "Record ADR 0060: revalidate each completed predicate on a vendor resume, never repeat the original effects"
+}

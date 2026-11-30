@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-29T051348Z-owner-allows-local-docker-wait-drill-start.md",
+      "sha256": "44e4aa23f1bcfdeaa3fc39ab4dd3ec8daf33caf5dceac14cb26781ce32fd5749"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T051433237910Z-prompt-9148a4a456",
+  "kind": "prompt",
+  "previous": [
+    "20261129T051245301958Z-run-8d2244624f"
+  ],
+  "recorded_at_utc": "2026-11-29T05:14:33.237910Z",
+  "schema": "a4-ledger/1",
+  "seal": "0b72e4456fb2cf5ba5f4e0d80a8f76bfb7f77c5e9e43a9c76695d4525f5da066",
+  "summary": "Owner permits starting local Docker Desktop and, if needed, only the dedicated M4 test database container"
+}

@@ -84,6 +84,9 @@ record's status cell names the later record and the part it changes.
 | [0056](decisions/0056-spike-a6-questions-gate-reading-and-hybrid-retrieval.md) | Spike A-6: questions, gate reading and hybrid retrieval | accepted; item 3 the owner's decision, items 1, 2 and 4 to 8 agent decisions |
 | [0057](decisions/0057-the-thin-agent-the-a5-case-set-and-m3-check-readings.md) | The thin agent, the A-5 case set and readings of four M3 checks | accepted; item 2 the owner's decision, item 7 on the owner's approval, the rest agent decisions |
 | [0058](decisions/0058-the-a9-kill-criterion-on-cloud-run.md) | The A-9 kill criterion on Cloud Run | accepted; the owner's decision |
+| [0059](decisions/0059-pair-the-m4-planning-ablation-with-its-full-run.md) | Pair the M4 planning ablation with its full run | accepted; agent implementation of the M4 evaluation criteria |
+| [0060](decisions/0060-revalidate-completed-work-on-vendor-resume.md) | Revalidate completed work on vendor resume | accepted; agent implementation of the M4 wait check |
+| [0061](decisions/0061-separate-rehearsal-from-qualifying-planning-evidence.md) | Separate rehearsal from qualifying planning evidence | accepted; M4 evidence provenance, accounting and originality preview |
 
 ## Routine commands
 
