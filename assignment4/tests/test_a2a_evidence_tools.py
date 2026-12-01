@@ -17,6 +17,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
+import a2a_gate  # noqa: E402
 import a2a_origin_scan  # noqa: E402
 import a2a_static_checks  # noqa: E402
 
@@ -243,6 +244,30 @@ class OriginScanTests(unittest.TestCase):
                 sorted(a2a_origin_scan.server_modules(files, "HEAD")),
                 ["src/counterparty/a.py", "src/counterparty/b.py"],
             )
+
+
+class GateTests(unittest.TestCase):
+    """Checks: T-GATE-18"""
+
+    def test_a_go_needs_passing_evidence_for_every_other_row_and_a_place_before_the_seal(self) -> None:
+        plan = (ROOT / "planning" / "TEST_PLAN.md").read_text(encoding="utf-8")
+        rows = a2a_gate.m7_rows(plan)
+        self.assertEqual((len(rows), len(set(rows)), "T-GATE-18" in rows), (22, 22, True))
+        record = (
+            "| T-A2A-01 | `planning/evidence/a.json` |\n| T-A2A-01 | planning/evidence/b.json |\n| T-A2A-02 | none |\n"
+        )
+        self.assertEqual(
+            a2a_gate.cited_files(record), {"T-A2A-01": ["planning/evidence/a.json", "planning/evidence/b.json"]}
+        )
+        self.assertIs(a2a_gate.states_failure("T-A2A-01", {"checks": {"T-A2A-01": {"pass": True}}}), False)
+        self.assertIs(a2a_gate.states_failure("T-A2A-01", {"check": "T-A2A-01", "pass": False}), True)
+        self.assertIs(a2a_gate.states_failure("T-A2A-01", {"check": "T-A2A-01"}), True)
+        self.assertIsNone(a2a_gate.states_failure("T-A2A-01", {"check": "T-A2A-02", "pass": True}))
+        events = [
+            {"id": "1", "summary": "the sealed evaluation"},
+            {"id": "2", "summary": "Sealed the test-set specification"},
+        ]
+        self.assertEqual(a2a_gate.seal_events(events), ["2"])
 
 
 class TestKitTests(unittest.TestCase):
