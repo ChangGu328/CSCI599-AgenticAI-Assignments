@@ -650,9 +650,12 @@ def strings_of(value: Any) -> list[str]:
     return []
 
 
-def precedent_text(inputs: Sequence[Mapping[str, Any]], texts: Sequence[str], window: int = 24) -> list[str]:
+def precedent_text(
+    inputs: Sequence[Mapping[str, Any]], texts: Sequence[str], codes: Sequence[str] = (), window: int = 24
+) -> list[str]:
     """Windows of a precedent's text (its feature text or the clause it cites) that a planner input holds, with white
-    space made one blank: part of a text counts as much as the whole of it."""
+    space made one blank: part of a text counts as much as the whole of it. The closed codes that a typed reference
+    carries (its exception code and decision) are no text and are cut out of the texts first."""
 
     def plain(text: str) -> str:
         return " ".join(text.split()).lower()
@@ -661,6 +664,8 @@ def precedent_text(inputs: Sequence[Mapping[str, Any]], texts: Sequence[str], wi
     found = []
     for text in texts:
         clean = plain(text)
+        for code in codes:
+            clean = clean.replace(code, " | ")
         pieces = {clean[start : start + window] for start in range(0, max(1, len(clean) - window + 1), 8)}
         found += sorted(piece for piece in pieces if len(piece) >= min(window, 12) and any(piece in h for h in held))
     return found
@@ -731,7 +736,7 @@ def t_mem_12(stack: Stack, pages: Pages, embedder: Any) -> dict[str, Any]:
     texts_in = [json.dumps(item["input"], sort_keys=True) for item in inputs]
     joined = "\n".join(texts_in)
     bodies = [str(row["body"]) for row in (*governing[:2], superseded[0])]
-    leaked = precedent_text(inputs, [*texts.values(), *bodies])
+    leaked = precedent_text(inputs, [*texts.values(), *bodies], [code, "pay_in_part"])
     expected = [seeded["near"], seeded["far"]]
     return result(
         "T-MEM-12",

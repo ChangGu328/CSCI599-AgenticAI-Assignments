@@ -70,6 +70,11 @@ class PrecedentTextTests(unittest.TestCase):
     def test_part_of_a_clause_in_the_planner_input_is_found_and_ids_are_not(self) -> None:
         clean = {"input": {"user": json.dumps({"recalled_precedents": [{"section_id": "abc"}]}), "system": "plan"}}
         self.assertEqual(m8_seam.precedent_text([clean], [self.BODY]), [])
+        typed = {"input": {"user": json.dumps({"exception_code": "freight_or_tax_not_billable"})}}
+        feature = "vendor V001; exceptions freight_or_tax_not_billable; families tubing and cable; lines goods"
+        self.assertEqual(m8_seam.precedent_text([typed], [feature], ["freight_or_tax_not_billable"]), [])
+        example = {"input": {"user": "families tubing and cable; lines goods"}}
+        self.assertTrue(m8_seam.precedent_text([example], [feature], ["freight_or_tax_not_billable"]))
         for leaked in (self.BODY, self.BODY[10:60], "the   supplier prepays carriage on every order"):
             for shape in (leaked, json.dumps({"example": leaked})):
                 with self.subTest(leaked=leaked[:20]):
