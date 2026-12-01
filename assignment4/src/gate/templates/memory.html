@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Memory{% endblock %}
 {% block extra_head %}<style>
+main { max-width: 120rem; }
 .scroll { overflow-x: auto; }
-.scroll td { font-size: 0.85rem; }
+.scroll td, .scroll th { font-size: 0.8rem; overflow-wrap: anywhere; min-width: 3.5rem; }
+#facts tr[data-fact] td[data-field="trust_level"], #claims td[data-field="trust_level"] { font-weight: 600; }
 </style>{% endblock %}
 {% block content %}
 <h1>Long-term memory</h1>
