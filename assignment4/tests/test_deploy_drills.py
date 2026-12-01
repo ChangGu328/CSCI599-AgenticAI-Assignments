@@ -322,7 +322,13 @@ class CaseListTests(unittest.TestCase):
         self.assertIn("- source: drill_malformed\n        target: A4_EDGE_SECRET_TICK", gate)
         self.assertIn('file: "/scratch/overrides/malformed-value"', gate)
         only = drills.secret_override_text([("counterparty", "database_password", drills.ABSENT)], malformed)
-        self.assertEqual(only, "services:\n  counterparty:\n    secrets: !override []\n")
+        # From M7 counterparty also mounts the vendor tokens and the model key file, which stay.
+        self.assertEqual(
+            only,
+            "services:\n  counterparty:\n    secrets: !override\n"
+            "      - source: vendor_tokens\n        target: vendor-tokens.env\n"
+            "      - source: model_keys\n        target: model-keys.env\n",
+        )
         with self.assertRaises(ValueError):
             drills.secret_override_text([("desk", "session", drills.HANG)], malformed)
         self.assertLess(

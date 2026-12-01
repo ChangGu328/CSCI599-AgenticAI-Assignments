@@ -89,6 +89,7 @@ record's status cell names the later record and the part it changes.
 | [0061](decisions/0061-separate-rehearsal-from-qualifying-planning-evidence.md) | Separate rehearsal from qualifying planning evidence | accepted; M4 evidence provenance, accounting and originality preview |
 | [0062](decisions/0062-differential-injection-test-of-m4.md) | The differential injection test of M4 and what it found | accepted; T-SAFE-16 arms, doubles and invariants; one gate packet fix |
 | [0063](decisions/0063-m3-follow-ups-and-the-evidence-of-a-failed-verification.md) | The follow-ups of M3 and the evidence of a failed verification | accepted; M10 and M12 carry two items; T-PLAN-08 fix and a second paid pass |
+| [0066](decisions/0066-the-merge-of-m6-into-m7.md) | The merge of M6 into M7 | accepted; agent decision on the seam of two milestones; no rule or schema changes |
 | [0081](decisions/0081-design-of-the-m6-approval-seam.md) | Design of the M6 approval seam | accepted; agent decisions under the owner's instruction to start M4 to M8; items 4, 9 and 12 agreed with the M4 and M8 sessions |
 | [0082](decisions/0082-readings-and-corrections-of-the-m6-exit-checks.md) | Readings and corrections of the M6 exit checks | accepted; agent decisions; corrects item 4 of ADR 0081 and four checks that the first Compose run overstated |
 | [0083](decisions/0083-a-resume-after-a-crash-before-the-interrupt-is-applied.md) | A resume after a crash before the interrupt is applied | accepted; agent decision on a failure of the M6 crash drill |
@@ -99,7 +100,16 @@ record's status cell names the later record and the part it changes.
 | [0088](decisions/0088-corrections-from-the-second-audit-of-m6.md) | Corrections from the second audit of M6 | accepted; agent decisions; completes ADR 0087 |
 | [0089](decisions/0089-the-limits-that-the-third-audit-of-m6-left.md) | The limits that the third audit of M6 left | accepted; agent decision; two known limits |
 | [0090](decisions/0090-what-the-merge-of-m4-changed-in-m6.md) | What the merge of M4 changed in M6 | accepted; agent decision; corrects item 9 of ADR 0081 on the stored diff |
+| [0091](decisions/0091-design-of-the-m7-a2a-link-personas-and-frame-capture.md) | Design of the M7 A2A link, the vendor personas and the frame capture | accepted; agent decisions, item 12 waits for the owner |
+| [0092](decisions/0092-m7-implementation-choices-and-corrections-to-adr-0091.md) | M7 implementation choices and corrections to ADR 0091 | accepted; agent decisions, item 9 waits for the owner |
 | [0093](decisions/0093-a2a-sdk-joins-the-runtime-dependencies.md) | a2a-sdk joins the runtime dependencies | accepted; the owner's decision |
+| [0094](decisions/0094-the-dispute-step-loses-its-vendor-field.md) | The dispute step loses its vendor field | accepted; the owner's decision |
+| [0095](decisions/0095-two-check-rows-time-a-vendor-turn.md) | Two check rows time a vendor turn | accepted; the owner's decision, the second row's number the agent's |
+| [0096](decisions/0096-m7-on-the-planner-of-m4.md) | M7 on the planner of M4 | accepted; the owner's instruction, the items the agent's |
+| [0097](decisions/0097-how-the-live-evaluation-of-m7-runs.md) | How the live evaluation of M7 runs | accepted by the agent within the owner's approvals |
+| [0098](decisions/0098-the-second-a2a-go-or-no-go.md) | The second A2A go or no-go | superseded by 0100 |
+| [0099](decisions/0099-corrections-after-the-two-audits-of-m7.md) | Corrections after the two audits of M7 | accepted; the agent's, after two audits |
+| [0100](decisions/0100-the-second-a2a-go-or-no-go-after-the-audits.md) | The second A2A go or no-go, after the audits | accepted by the agent on the rule of ADR 0004: go; supersedes 0098 |
 
 ## Routine commands
 

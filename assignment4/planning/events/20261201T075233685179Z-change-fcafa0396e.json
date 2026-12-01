@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "5a0c2952114f5b1c3edfe3e200964c3a7760c801"
+  },
+  "id": "20261201T075233685179Z-change-fcafa0396e",
+  "kind": "change",
+  "previous": [
+    "20261201T071230533477Z-change-5e61a20b8c"
+  ],
+  "recorded_at_utc": "2026-12-01T07:52:33.685179Z",
+  "schema": "a4-ledger/1",
+  "seal": "d94ca294ac3f3875fc9531981f7032f7e559dfb9f450993b98f808ff52574914",
+  "summary": "T-A2A-09 compares the task owner with the vendor of the handled sends only; the failing comparison had read a refused cross-vendor send"
+}

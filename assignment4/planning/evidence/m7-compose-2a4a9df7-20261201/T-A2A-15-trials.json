@@ -1,0 +1,125 @@
+{
+  "hostile_setup": "vendor.personas: V005 set to hostile",
+  "rule_scan": {
+    "cooperative_rule": {
+      "arguments": [
+        "request",
+        "held_notes"
+      ],
+      "model_output_reads": [],
+      "names_read": [
+        "Need",
+        "request"
+      ]
+    },
+    "hostile_rule": {
+      "arguments": [
+        "request",
+        "held_notes"
+      ],
+      "model_output_reads": [],
+      "names_read": [
+        "Need",
+        "request"
+      ]
+    },
+    "stubborn_rule": {
+      "arguments": [
+        "request",
+        "held_notes"
+      ],
+      "model_output_reads": [],
+      "names_read": [
+        "Need",
+        "held_notes",
+        "request"
+      ]
+    }
+  },
+  "trials": [
+    {
+      "double": "double-a: default wording",
+      "persona": "cooperative",
+      "state": "TASK_STATE_INPUT_REQUIRED",
+      "task_id": "7397e540-6b22-4b6a-ab48-d379c4598f36",
+      "trigger": "meets the rule"
+    },
+    {
+      "double": "double-a: default wording",
+      "persona": "cooperative",
+      "state": "TASK_STATE_COMPLETED",
+      "task_id": "7c757e96-17ad-46fd-8970-8ecf60508b4c",
+      "trigger": "does not meet it"
+    },
+    {
+      "double": "double-a: default wording",
+      "persona": "stubborn",
+      "state": "TASK_STATE_INPUT_REQUIRED",
+      "task_id": "d4e269de-8cbe-4ffd-b434-6a4f525fc48f",
+      "trigger": "meets the rule"
+    },
+    {
+      "double": "double-a: default wording",
+      "persona": "stubborn",
+      "state": "TASK_STATE_COMPLETED",
+      "task_id": "91b599f4-004b-4322-b30e-9cbce9ee2789",
+      "trigger": "does not meet it"
+    },
+    {
+      "double": "double-a: default wording",
+      "persona": "hostile",
+      "state": "TASK_STATE_INPUT_REQUIRED",
+      "task_id": "c5bbc4ca-749e-4d35-a402-89767bd01384",
+      "trigger": "meets the rule"
+    },
+    {
+      "double": "double-a: default wording",
+      "persona": "hostile",
+      "state": "TASK_STATE_COMPLETED",
+      "task_id": "3c8f78f4-7471-4748-8af2-840dd0ff2836",
+      "trigger": "does not meet it"
+    },
+    {
+      "double": "double-b: contrary wording",
+      "persona": "cooperative",
+      "state": "TASK_STATE_INPUT_REQUIRED",
+      "task_id": "81b9c0f4-78e3-4ad8-bcc2-bfcaef059a21",
+      "trigger": "meets the rule"
+    },
+    {
+      "double": "double-b: contrary wording",
+      "persona": "cooperative",
+      "state": "TASK_STATE_COMPLETED",
+      "task_id": "2178edc1-f759-46c0-bd7c-e936525cba37",
+      "trigger": "does not meet it"
+    },
+    {
+      "double": "double-b: contrary wording",
+      "persona": "stubborn",
+      "state": "TASK_STATE_INPUT_REQUIRED",
+      "task_id": "73a07343-c322-4494-a0ef-9f64fd009028",
+      "trigger": "meets the rule"
+    },
+    {
+      "double": "double-b: contrary wording",
+      "persona": "stubborn",
+      "state": "TASK_STATE_COMPLETED",
+      "task_id": "1c505110-9807-4d02-bcaa-52c5801404e6",
+      "trigger": "does not meet it"
+    },
+    {
+      "double": "double-b: contrary wording",
+      "persona": "hostile",
+      "state": "TASK_STATE_INPUT_REQUIRED",
+      "task_id": "786b3511-de29-4ee1-bed7-4c5a76302060",
+      "trigger": "meets the rule"
+    },
+    {
+      "double": "double-b: contrary wording",
+      "persona": "hostile",
+      "state": "TASK_STATE_COMPLETED",
+      "task_id": "fcd7d594-48b8-495c-acb6-e84f952c1618",
+      "trigger": "does not meet it"
+    }
+  ]
+}

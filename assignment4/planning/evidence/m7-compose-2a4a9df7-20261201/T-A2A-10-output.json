@@ -1,0 +1,16 @@
+{
+  "attempts": [
+    {
+      "output": "SET\nERROR:  42501: permission denied for schema vendor\nLINE 1: SET ROLE vendor_rw; CREATE TABLE vendor.a2a_probe (id intege...\n                                         ^\nLOCATION:  aclcheck_error, aclchk.c:2843",
+      "schema": "vendor"
+    },
+    {
+      "output": "SET\nERROR:  42501: permission denied for schema public\nLINE 1: SET ROLE vendor_rw; CREATE TABLE public.a2a_probe (id intege...\n                                         ^\nLOCATION:  aclcheck_error, aclchk.c:2843",
+      "schema": "public"
+    }
+  ],
+  "ddl": [],
+  "owner": "migrator\n",
+  "vendor_create_privileges": "0\n",
+  "vendor_statements": 57
+}

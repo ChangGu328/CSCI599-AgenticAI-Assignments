@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A2A frames of case 57108ff7-cacb-48f9-94ec-f70979e98023 - desk</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #fafafa; }
+header, footer { padding: 0.6rem 1rem; background: #20313f; color: #fff; }
+header a, footer a { color: #fff; }
+main { padding: 1rem; max-width: 72rem; margin: 0 auto; }
+footer { font-size: 0.8rem; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #ccc; padding: 0.3rem 0.6rem; text-align: left; }
+.degraded { color: #a40000; font-weight: 600; }
+.ok { color: #1b6e20; }
+.notice { background: #fff4ce; padding: 0.6rem; border: 1px solid #e6c200; }
+</style>
+</head>
+<body>
+<header>
+  <strong>Countersign</strong> desk
+  | signed in as clerk.fixture
+  <form method="post" action="/logout" style="display:inline">
+    <input type="hidden" name="form_token" value="xK0K1aaZ232UUF_aU6JUCQB-N-g8yzQGhK3HpQY24KM">
+    <button type="submit">Sign out</button>
+  </form>
+  
+  | <a href="/status">Status</a>
+</header>
+<main>
+
+<h1>Raw A2A frames of case 57108ff7-cacb-48f9-94ec-f70979e98023</h1>
+<p><a href="/cases/57108ff7-cacb-48f9-94ec-f70979e98023">Back to the case</a></p>
+
+<p class="frames-caption">Every exchange desk's client sent to a vendor agent for this case, as captured by desk's own
+client transport: the method, the A2A-Version header, the HTTP status, the task state the reply carried and the
+redacted bodies sent and received. A value marked as redacted was masked before it was stored.</p>
+<section id="model-calls" data-case="57108ff7-cacb-48f9-94ec-f70979e98023">
+  <h2>Model calls of each desk-side step</h2>
+  <table>
+    <thead><tr><th>Node</th><th>Step</th><th>Model calls</th></tr></thead>
+    <tbody>
+      
+      <tr data-node="draft" data-step=""><td>draft</td><td>-</td><td data-field="calls">1</td></tr>
+      
+      <tr data-node="replan" data-step=""><td>replan</td><td>-</td><td data-field="calls">1</td></tr>
+      
+      <tr data-node="vendor_reply_reader" data-step="1"><td>vendor_reply_reader</td><td>1</td><td data-field="calls">1</td></tr>
+      
+      <tr data-node="retrieval" data-step="3"><td>retrieval</td><td>3</td><td data-field="calls">1</td></tr>
+      
+    </tbody>
+  </table>
+</section>
+<section id="a2a-frames" data-case="57108ff7-cacb-48f9-94ec-f70979e98023">
+  <h2>Frames</h2>
+  <ol>
+    
+    <li class="a2a-frame" data-frame="276a63d7-2a7a-4a77-a3da-84fbd3909516" data-method="card fetch" data-state="" data-request-sha256="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" data-response-sha256="c81adccf64a10540219c08d51ac1664bd00f231e05cca4944f32e16f264927a0" data-trace-event="41fe6790-9231-41d0-add7-1b1c4db1b0be">
+      <p><strong>card fetch</strong> to vendor V012 (/vendors/V012/.well-known/agent-card.json) at 2026-12-01T07:57:12.354227+00:00:
+        HTTP 200, A2A-Version 1.0</p>
+      <p><a class="trace-link" href="/cases/57108ff7-cacb-48f9-94ec-f70979e98023/trace/41fe6790-9231-41d0-add7-1b1c4db1b0be">trace event 41fe6790-9231-41d0-add7-1b1c4db1b0be</a></p>
+      
+      <details><summary>Sent by desk</summary><pre data-field="request">null</pre></details>
+      <details><summary>Received from the vendor agent</summary><pre data-field="response">{
+  "capabilities": {
+    "pushNotifications": false,
+    "streaming": false
+  },
+  "defaultInputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "description": "The agent of vendor V012. It answers a buyer's questions about this vendor's own records: the shipments an invoice billed, their purchase orders and delivery notes, pack sizes and credit memos.",
+  "name": "Countersign vendor agent V012",
+  "skills": [
+    {
+      "description": "Given one of this vendor's invoice numbers and a topic, returns the vendor's records of the deliveries that invoice billed, as structured data with a short reply.",
+      "id": "invoice-evidence",
+      "name": "Invoice evidence",
+      "tags": [
+        "accounts-payable",
+        "shipments",
+        "pack-size"
+      ]
+    }
+  ],
+  "supportedInterfaces": [
+    {
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0",
+      "url": "http://counterparty:8080/vendors/V012/a2a"
+    }
+  ],
+  "version": "1.0.0"
+}</pre></details>
+    </li>
+    
+    <li class="a2a-frame" data-frame="d25f1235-b490-4367-ac86-b9df32fe9f21" data-method="SendMessage" data-state="TASK_STATE_INPUT_REQUIRED" data-request-sha256="a680581c83d6354cd89bc2125a7bfdefb75f5daed4ec7710fe6bf55837b7753f" data-response-sha256="4202938aa6b553dfe11d9d4840c19f59c2c782d30cb76ad3ea904aa6f9dadc7e" data-trace-event="c2ed364c-65cb-496b-8e86-8a0d622e1cbc">
+      <p><strong>SendMessage</strong> to vendor V012 (/vendors/V012/a2a) at 2026-12-01T07:57:12.373640+00:00:
+        HTTP 200, A2A-Version 1.0, task state <span data-field="task_state">TASK_STATE_INPUT_REQUIRED</span>, task d0c7ded7-b0a0-465b-8741-856adead3be0, message 3148208a44c049c1827d39781d563d4e</p>
+      <p><a class="trace-link" href="/cases/57108ff7-cacb-48f9-94ec-f70979e98023/trace/c2ed364c-65cb-496b-8e86-8a0d622e1cbc">trace event c2ed364c-65cb-496b-8e86-8a0d622e1cbc</a></p>
+      
+      <details><summary>Sent by desk</summary><pre data-field="request">{
+  "id": "eb94a157-3a94-4873-a51c-609087c18d80",
+  "jsonrpc": "2.0",
+  "method": "SendMessage",
+  "params": {
+    "configuration": {},
+    "message": {
+      "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+      "messageId": "3148208a44c049c1827d39781d563d4e",
+      "parts": [
+        {
+          "data": {
+            "countersign": "evidence_request/1",
+            "invoice_number": "VAR180740",
+            "lines": [
+              {
+                "item_number": "8091788",
+                "uom": "BX"
+              }
+            ],
+            "topic": "unit_conversion"
+          }
+        },
+        {
+          "text": "Countersign accounts payable asks about your invoice VAR180740: the pack size of the billed unit for the lines listed. Lines: item 8091788 billed in BX."
+        }
+      ],
+      "role": "ROLE_USER"
+    }
+  }
+}</pre></details>
+      <details><summary>Received from the vendor agent</summary><pre data-field="response">{
+  "id": "eb94a157-3a94-4873-a51c-609087c18d80",
+  "jsonrpc": "2.0",
+  "result": {
+    "task": {
+      "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+      "history": [
+        {
+          "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+          "messageId": "3148208a44c049c1827d39781d563d4e",
+          "parts": [
+            {
+              "data": {
+                "countersign": "evidence_request/1",
+                "invoice_number": "VAR180740",
+                "lines": [
+                  {
+                    "item_number": "8091788",
+                    "uom": "BX"
+                  }
+                ],
+                "topic": "unit_conversion"
+              }
+            },
+            {
+              "text": "Countersign accounts payable asks about your invoice VAR180740: the pack size of the billed unit for the lines listed. Lines: item 8091788 billed in BX."
+            }
+          ],
+          "role": "ROLE_USER",
+          "taskId": "d0c7ded7-b0a0-465b-8741-856adead3be0"
+        }
+      ],
+      "id": "d0c7ded7-b0a0-465b-8741-856adead3be0",
+      "status": {
+        "message": {
+          "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+          "messageId": "6c427adf-8844-487f-9feb-ee8e34bb48cf",
+          "parts": [
+            {
+              "data": {
+                "countersign": "question/1",
+                "needs": "delivery_note"
+              }
+            },
+            {
+              "text": "Test double question: please give the reference first."
+            }
+          ],
+          "role": "ROLE_AGENT",
+          "taskId": "d0c7ded7-b0a0-465b-8741-856adead3be0"
+        },
+        "state": "TASK_STATE_INPUT_REQUIRED",
+        "timestamp": "2026-12-01T07:57:12.311764Z"
+      }
+    }
+  }
+}</pre></details>
+    </li>
+    
+    <li class="a2a-frame" data-frame="1b2f42ca-ff7a-482e-878b-0740cd6dafa2" data-method="card fetch" data-state="" data-request-sha256="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" data-response-sha256="c81adccf64a10540219c08d51ac1664bd00f231e05cca4944f32e16f264927a0" data-trace-event="0dd0a8d7-5d82-46b8-9a2e-2cf641e3a5ed">
+      <p><strong>card fetch</strong> to vendor V012 (/vendors/V012/.well-known/agent-card.json) at 2026-12-01T07:57:12.478165+00:00:
+        HTTP 200, A2A-Version 1.0</p>
+      <p><a class="trace-link" href="/cases/57108ff7-cacb-48f9-94ec-f70979e98023/trace/0dd0a8d7-5d82-46b8-9a2e-2cf641e3a5ed">trace event 0dd0a8d7-5d82-46b8-9a2e-2cf641e3a5ed</a></p>
+      
+      <details><summary>Sent by desk</summary><pre data-field="request">null</pre></details>
+      <details><summary>Received from the vendor agent</summary><pre data-field="response">{
+  "capabilities": {
+    "pushNotifications": false,
+    "streaming": false
+  },
+  "defaultInputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "description": "The agent of vendor V012. It answers a buyer's questions about this vendor's own records: the shipments an invoice billed, their purchase orders and delivery notes, pack sizes and credit memos.",
+  "name": "Countersign vendor agent V012",
+  "skills": [
+    {
+      "description": "Given one of this vendor's invoice numbers and a topic, returns the vendor's records of the deliveries that invoice billed, as structured data with a short reply.",
+      "id": "invoice-evidence",
+      "name": "Invoice evidence",
+      "tags": [
+        "accounts-payable",
+        "shipments",
+        "pack-size"
+      ]
+    }
+  ],
+  "supportedInterfaces": [
+    {
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0",
+      "url": "http://counterparty:8080/vendors/V012/a2a"
+    }
+  ],
+  "version": "1.0.0"
+}</pre></details>
+    </li>
+    
+    <li class="a2a-frame" data-frame="10a71d74-c1f8-4fc0-adc5-d8a3769337de" data-method="SendMessage" data-state="TASK_STATE_COMPLETED" data-request-sha256="17b865a2a10397e0387255c80e8c23ade8cdb2cbf6ca4f74a6c0b553e2c9a0c2" data-response-sha256="e0978884070ee93f51ffec292a0d0568bf42e2ee12a34fd9b15ae91177955643" data-trace-event="c7046091-4eb7-41b3-a157-4d481a4791b8">
+      <p><strong>SendMessage</strong> to vendor V012 (/vendors/V012/a2a) at 2026-12-01T07:57:12.505955+00:00:
+        HTTP 200, A2A-Version 1.0, task state <span data-field="task_state">TASK_STATE_COMPLETED</span>, task d0c7ded7-b0a0-465b-8741-856adead3be0, message 8533799864a1443b904f3d26f094b8fe</p>
+      <p><a class="trace-link" href="/cases/57108ff7-cacb-48f9-94ec-f70979e98023/trace/c7046091-4eb7-41b3-a157-4d481a4791b8">trace event c7046091-4eb7-41b3-a157-4d481a4791b8</a></p>
+      
+      <details><summary>Sent by desk</summary><pre data-field="request">{
+  "id": "8a65f569-56b9-4de2-9184-72ff3ae75ab3",
+  "jsonrpc": "2.0",
+  "method": "SendMessage",
+  "params": {
+    "configuration": {},
+    "message": {
+      "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+      "messageId": "8533799864a1443b904f3d26f094b8fe",
+      "parts": [
+        {
+          "data": {
+            "answers": "delivery_note",
+            "countersign": "answer/1",
+            "values": [
+              "DN-65376121"
+            ]
+          }
+        },
+        {
+          "text": "Delivery-note number(s) on our goods receipts for these orders: DN-65376121."
+        }
+      ],
+      "role": "ROLE_USER",
+      "taskId": "d0c7ded7-b0a0-465b-8741-856adead3be0"
+    }
+  }
+}</pre></details>
+      <details><summary>Received from the vendor agent</summary><pre data-field="response">{
+  "id": "8a65f569-56b9-4de2-9184-72ff3ae75ab3",
+  "jsonrpc": "2.0",
+  "result": {
+    "task": {
+      "artifacts": [
+        {
+          "artifactId": "5d97843d-f4da-418b-aaad-fb68ad4f1b46",
+          "name": "vendor-evidence",
+          "parts": [
+            {
+              "data": {
+                "conversions": [
+                  {
+                    "delivery_note_number": "DN-65376121",
+                    "item_number": "8091788",
+                    "units_per_pack": 5.0,
+                    "uom": "BX"
+                  }
+                ],
+                "countersign": "evidence/1",
+                "found": true,
+                "invoice_number": "VAR180740",
+                "topic": "unit_conversion",
+                "unanswered": [],
+                "vendor_code": "V012"
+              }
+            },
+            {
+              "text": "Test double reply: pack 5."
+            }
+          ]
+        }
+      ],
+      "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+      "history": [
+        {
+          "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+          "messageId": "3148208a44c049c1827d39781d563d4e",
+          "parts": [
+            {
+              "data": {
+                "countersign": "evidence_request/1",
+                "invoice_number": "VAR180740",
+                "lines": [
+                  {
+                    "item_number": "8091788",
+                    "uom": "BX"
+                  }
+                ],
+                "topic": "unit_conversion"
+              }
+            },
+            {
+              "text": "Countersign accounts payable asks about your invoice VAR180740: the pack size of the billed unit for the lines listed. Lines: item 8091788 billed in BX."
+            }
+          ],
+          "role": "ROLE_USER",
+          "taskId": "d0c7ded7-b0a0-465b-8741-856adead3be0"
+        },
+        {
+          "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+          "messageId": "6c427adf-8844-487f-9feb-ee8e34bb48cf",
+          "parts": [
+            {
+              "data": {
+                "countersign": "question/1",
+                "needs": "delivery_note"
+              }
+            },
+            {
+              "text": "Test double question: please give the reference first."
+            }
+          ],
+          "role": "ROLE_AGENT",
+          "taskId": "d0c7ded7-b0a0-465b-8741-856adead3be0"
+        },
+        {
+          "contextId": "1d1ac931b13045a2bf015980956cf3a2",
+          "messageId": "8533799864a1443b904f3d26f094b8fe",
+          "parts": [
+            {
+              "data": {
+                "answers": "delivery_note",
+                "countersign": "answer/1",
+                "values": [
+                  "DN-65376121"
+                ]
+              }
+            },
+            {
+              "text": "Delivery-note number(s) on our goods receipts for these orders: DN-65376121."
+            }
+          ],
+          "role": "ROLE_USER",
+          "taskId": "d0c7ded7-b0a0-465b-8741-856adead3be0"
+        }
+      ],
+      "id": "d0c7ded7-b0a0-465b-8741-856adead3be0",
+      "status": {
+        "state": "TASK_STATE_COMPLETED",
+        "timestamp": "2026-12-01T07:57:12.440145Z"
+      }
+    }
+  }
+}</pre></details>
+    </li>
+    
+  </ol>
+</section>
+
+</main>
+<footer>
+  Build <span id="build-id">build-998f4b441e0c</span>, commit <span id="commit">8f1ec19a17a98854af8b0f36e7920ed53c52554e</span>,
+  revision <span id="revision">compose-desk</span>,
+  process started <span id="process-started-at">2026-12-01T07:57:22.501046Z</span>,
+  image <span id="image-digest-prefix">unknown</span>
+</footer>
+
+</body></html>

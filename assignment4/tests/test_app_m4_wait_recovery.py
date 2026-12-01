@@ -55,9 +55,9 @@ def at_wait() -> tuple[CaseState, PlanVersion]:
         FindPurchaseOrder(vendor_id=VENDOR),
         LoadReceipts(po_number=order),
         FetchTerms(vendor_id=VENDOR),
-        OpenVendorDispute(vendor_id=VENDOR, topic=DisputeTopic.SHIPMENT_QUANTITY),
+        OpenVendorDispute(topic=DisputeTopic.SHIPMENT_QUANTITY),
         ComputePayable(invoice_id=CASE),
-        OpenVendorDispute(vendor_id=VENDOR, topic=DisputeTopic.UNIT_CONVERSION),
+        OpenVendorDispute(topic=DisputeTopic.UNIT_CONVERSION),
     )
     plan = PlanVersion(version=1, steps=tuple(make_step(i, a) for i, a in enumerate(actions)))
     state: CaseState = {

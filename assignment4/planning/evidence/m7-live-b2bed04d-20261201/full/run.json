@@ -1,0 +1,37 @@
+{
+  "ceiling_usd": "1.20",
+  "cost_usd": {
+    "desk": "0.0286665",
+    "total": "0.0294940",
+    "vendor_agents": "0.0008275"
+  },
+  "finished_utc": "2026-12-01T06:28:08Z",
+  "harness_exit": 0,
+  "hostile_setup": "the vendor of dev-040 set to the hostile persona in the stack's own database",
+  "label": "full system with live models",
+  "mode": "full",
+  "run_id": "m7-live-full-20261201T062445Z",
+  "schema": "a4-m7-live-run/1",
+  "stack": {
+    "build_id": "build-1ef19649c98f",
+    "commit": "unknown",
+    "image_ids": {
+      "counterparty": "sha256:a6622527fff85502b9d2e90236fd84b63f38edf76595769f2ce208eec18424ed",
+      "desk": "sha256:8f0980104e620e8a2d5ba872a0f87e1956983fcd33a7e7b001bf02a423d96bb9",
+      "gate": "sha256:118e5f8eab36549780408c0df40f93fbbb55a989ad156833dc9cad9527ec66f2"
+    },
+    "project": "csci599-a4-m7",
+    "vendor_agents_listed": 41,
+    "vendor_contact": "A2A vendor contact (M7)"
+  },
+  "started_utc": "2026-12-01T06:24:45Z",
+  "tasks": [
+    "dev-027",
+    "dev-039",
+    "dev-043",
+    "dev-062",
+    "dev-069",
+    "dev-084",
+    "dev-115"
+  ]
+}

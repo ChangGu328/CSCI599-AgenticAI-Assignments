@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "tests"
 TEST_PLAN = ROOT / "planning" / "TEST_PLAN.md"
 FLAGS = ("A4_REQUIRE_APP_PACKAGES", "A4_REQUIRE_DATABASE")
-ROW = re.compile(r"^\| (T-[A-Z]+-\d+|GV-\d+) \|.*\| (M\d+) \|", re.ASCII)
+ROW = re.compile(r"^\| (T-[A-Z0-9]+-\d+|GV-\d+) \|.*\| (M\d+) \|", re.ASCII)
 
 
 class Recorder(unittest.TextTestResult):

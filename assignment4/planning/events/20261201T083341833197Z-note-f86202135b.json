@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": false,
+    "revision": "8abe0eba002570057334151de0f2040eb3e20db0"
+  },
+  "id": "20261201T083341833197Z-note-f86202135b",
+  "kind": "note",
+  "previous": [
+    "20261201T083326355348Z-change-57b1b5decb"
+  ],
+  "recorded_at_utc": "2026-12-01T08:33:41.833197Z",
+  "schema": "a4-ledger/1",
+  "seal": "3ec41657b1e6e831cf66515aedbde96a26ae8dd655257cfe706262cc0da38c39",
+  "summary": "Pull request 79 (a4/m7-lock, the one lock-file change of M7) merged into main as 8732b263 by a merge commit locked to d1e60ad2, after the offline verification passed on that head; main is merged into a4/m7-a2a"
+}

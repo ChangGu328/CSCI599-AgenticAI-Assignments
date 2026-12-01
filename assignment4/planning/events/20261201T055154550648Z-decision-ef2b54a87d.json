@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0097-how-the-live-evaluation-of-m7-runs.md",
+      "sha256": "964c78ec4ddc0f512a79a10e23924381c01842dfdf054bc2d65004c54b14d9d3"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "b4c7d2e97147a03ba1c2be1c2d0cf14bd61f40f8"
+  },
+  "id": "20261201T055154550648Z-decision-ef2b54a87d",
+  "kind": "decision",
+  "previous": [
+    "20261201T055100270903Z-change-c8b2fba93e"
+  ],
+  "recorded_at_utc": "2026-12-01T05:51:54.550648Z",
+  "schema": "a4-ledger/1",
+  "seal": "6b5002c10e178d3dcdb4d3f8d6d2df8435ce0132abf6d0422ee401f95d8dfe84",
+  "summary": "ADR 0097: how the live evaluation of M7 runs (tasks, hostile persona setup, attack tasks, corpora)"
+}

@@ -26,10 +26,12 @@ import test_app_m4_database as m4_database
 import test_app_segments as segments
 
 from app_doubles import EDGE_SECRET_RESUME
+from desk import app as desk_app
 from desk.casetrace import case_event
 from desk.model_factory import ModelRequest, ProviderReply, Route
 from desk.planning import nodes as planning_nodes
 from desk.planning.vocabulary import make_step
+from desk.ports import StubVendorContact
 from desk.state import ComputePayable, PlanVersion
 from desk.store import CaseStore
 from gate.store import GateStore
@@ -100,6 +102,13 @@ class MergedReplanTest(m4_database.M4DatabaseTest):
     Checks: T-HITL-13, T-HITL-14, T-PLAN-08
     Targets: desk.approvals.nodes:make_decision_read, desk.planning.nodes:make_replan
     """
+
+    def setUp(self) -> None:
+        # TEST DOUBLE of the vendor: it answers every question and states no fact, so that a dispute holds. The seam
+        # with the A2A link of M7 is tests/test_a2a_approval_seam.py.
+        answered = mock.patch.object(desk_app, "vendor_contact_builder", lambda *_: lambda context: StubVendorContact())
+        answered.start()
+        self.addCleanup(answered.stop)
 
     def gate_store(self) -> GateStore:
         return segments.SegmentTest.gate_store(self)  # type: ignore[arg-type]

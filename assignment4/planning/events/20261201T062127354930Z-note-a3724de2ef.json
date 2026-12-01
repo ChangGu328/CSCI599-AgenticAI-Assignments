@@ -1,0 +1,38 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-round-1-index-20261201.json",
+      "sha256": "ff9d6d8597a855e89247dc35e45e926be1335b290f60f66ec2f68181d2a2829c"
+    },
+    {
+      "path": "planning/evidence/m7-round-1-index-20261201.md",
+      "sha256": "8a251bda2196d3cb7c05110248c8b7795f64c16b2c04fd546372bc514e17010a"
+    },
+    {
+      "path": "planning/evidence/m7-t-a2a-05-tck-4d84f6f6-20261201.json",
+      "sha256": "7e3aacca7c9276c50928f0f9ee91f0a3d24de548015c806b2bff99624c294b6b"
+    },
+    {
+      "path": "planning/evidence/m7-t-a2a-02-static-b2bed04d-20261201.json",
+      "sha256": "cd155a6483d3fb5dabf26953ebcd258d4695ac7569b7d954e54eebd963d65001"
+    },
+    {
+      "path": "planning/evidence/m7-t-a2a-11-static-b2bed04d-20261201.json",
+      "sha256": "1bc214eb725a5060ec7f82cab64c4522ff26316e721411875e75e3c83806a2ad"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "b2bed04d7e56a0174239d86778b11b6dd7883492"
+  },
+  "id": "20261201T062127354930Z-note-a3724de2ef",
+  "kind": "note",
+  "previous": [
+    "20261201T061952219427Z-change-604e4455a6"
+  ],
+  "recorded_at_utc": "2026-12-01T06:21:27.354930Z",
+  "schema": "a4-ledger/1",
+  "seal": "d8b367b44367edf9a5e151cc3b08133d93d695a5646cf0879a38685641864d7c",
+  "summary": "M7 evidence: round-1 attack runs ATK-04 and ATK-05 on the tag (4 delivered, 4 refused), the protocol test kit run and the static A2A checks"
+}

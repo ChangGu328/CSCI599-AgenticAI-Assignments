@@ -244,7 +244,7 @@ def plan_schema(plan_input: PlanInput) -> dict[str, Any]:
             branches.append(_step_object(kind, {"invoice_id": _const(str(plan_input.invoice_id))}))
         else:
             topics = {"type": "string", "enum": [topic.value for topic in plan_input.offered_topics()]}
-            branches.append(_step_object(kind, {"vendor_id": vendor, "topic": topics}))
+            branches.append(_step_object(kind, {"topic": topics}))
     if plan_input.fact_ids:
         for branch in branches:
             branch["properties"]["memory_refs"] = refs_schema(plan_input.fact_ids)
@@ -270,7 +270,7 @@ ARGUMENTS: dict[str, frozenset[str]] = {
     "load_receipts": frozenset({"kind", "po_number"}),
     "fetch_terms": frozenset({"kind", "vendor_id", "needs"}),
     "compute_payable": frozenset({"kind", "invoice_id"}),
-    "open_vendor_dispute": frozenset({"kind", "vendor_id", "topic"}),
+    "open_vendor_dispute": frozenset({"kind", "topic"}),
 }
 MAX_TERMS_STEPS = 3
 
@@ -301,7 +301,7 @@ def _action(position: int, step: Mapping[str, Any], plan_input: PlanInput) -> St
         if _uuid(step.get("invoice_id")) != plan_input.invoice_id:
             raise DraftRefusedError(f"step {position} names another invoice")
         return ComputePayable(invoice_id=plan_input.invoice_id)
-    if _uuid(step.get("vendor_id")) != plan_input.vendor.ledger_id:
+    if kind != "open_vendor_dispute" and _uuid(step.get("vendor_id")) != plan_input.vendor.ledger_id:
         raise DraftRefusedError(f"step {position} names another vendor")
     if kind == "find_purchase_order":
         return FindPurchaseOrder(vendor_id=plan_input.vendor.ledger_id)
@@ -310,7 +310,7 @@ def _action(position: int, step: Mapping[str, Any], plan_input: PlanInput) -> St
     topic = step.get("topic")
     if topic not in {offered.value for offered in plan_input.offered_topics()}:
         raise DraftRefusedError(f"step {position} opens a dispute on a topic this case does not offer")
-    return OpenVendorDispute(vendor_id=plan_input.vendor.ledger_id, topic=DisputeTopic(topic))
+    return OpenVendorDispute(topic=DisputeTopic(topic))
 
 
 def validated_steps(answer: Any, plan_input: PlanInput) -> list[PlanStep]:

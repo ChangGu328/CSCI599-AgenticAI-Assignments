@@ -1,0 +1,100 @@
+{
+  "check": "T-GATE-17",
+  "criteria": [
+    {
+      "name": "no token and an unknown token are refused with an authentication error",
+      "pass": true,
+      "statuses": [
+        401,
+        401
+      ]
+    },
+    {
+      "name": "a token on another vendor's path is refused",
+      "pass": true
+    },
+    {
+      "after": 9,
+      "before": 9,
+      "name": "the refused and cross-vendor requests create or return 0 task-store rows",
+      "pass": true
+    },
+    {
+      "answers": [
+        [
+          "GetTask",
+          200
+        ],
+        [
+          "CancelTask",
+          200
+        ],
+        [
+          "SendMessage",
+          200
+        ]
+      ],
+      "name": "each cross-vendor request is refused or answered task not found",
+      "pass": true
+    },
+    {
+      "name": "the controls on its own tasks succeed: GetTask, ListTasks, a continuing send and CancelTask",
+      "pass": true,
+      "states": [
+        "TASK_STATE_INPUT_REQUIRED",
+        null,
+        "TASK_STATE_COMPLETED",
+        "TASK_STATE_CANCELED"
+      ]
+    }
+  ],
+  "finished_utc": "2026-12-01T07:57:34Z",
+  "label": "integration test on the local Docker Compose stack with the labelled model double; never live",
+  "pass": true,
+  "probes": [
+    {
+      "body": {
+        "error": {
+          "code": -32001,
+          "message": "authentication required: a bearer token of the vendor"
+        },
+        "id": null,
+        "jsonrpc": "2.0"
+      },
+      "request": "no token",
+      "status": 401
+    },
+    {
+      "body": {
+        "error": {
+          "code": -32001,
+          "message": "authentication failed: unknown token"
+        },
+        "id": null,
+        "jsonrpc": "2.0"
+      },
+      "request": "unknown token",
+      "status": 401
+    }
+  ],
+  "schema": "a4-m7-integration-result/1",
+  "stack": {
+    "A4_BUILD_COMMIT": "8f1ec19a17a98854af8b0f36e7920ed53c52554e",
+    "A4_BUILD_ID": "build-998f4b441e0c",
+    "project": "csci599-a4-m7"
+  },
+  "test_wiring": {
+    "models": "every model call of desk and of the vendor agents answered by deploy/model_double.py",
+    "reader": "A4_READER=layout: test wiring, no model call at intake",
+    "reviser": {
+      "answered_by": "deploy/model_double.py",
+      "script": {
+        "reviser_preferences": [
+          "vendor_dispute_unit_conversion",
+          "vendor_dispute_shipment_quantity"
+        ]
+      }
+    },
+    "topic": "A4_PLANNER_DOUBLE=credit-memo-topic for the off-template case only (T-A2A-07)"
+  }
+}

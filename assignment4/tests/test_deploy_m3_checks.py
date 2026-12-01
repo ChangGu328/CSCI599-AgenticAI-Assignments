@@ -327,10 +327,12 @@ class ResultTest(unittest.TestCase):
             parse(text),
             {
                 "services": {
-                    "desk": {
+                    # desk and, from M7, the vendor agents of counterparty.
+                    name: {
                         "environment": {"ANTHROPIC_BASE_URL": "http://model-double:8080"},
                         "extra_hosts": ["api.anthropic.com:127.0.0.1", "generativelanguage.googleapis.com:127.0.0.1"],
                     }
+                    for name in ("desk", "counterparty")
                 }
             },
         )

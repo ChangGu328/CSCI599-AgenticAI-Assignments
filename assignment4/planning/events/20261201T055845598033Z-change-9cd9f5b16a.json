@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "4d84f6f69ce23b5ea5ad45a370565716acaa843d"
+  },
+  "id": "20261201T055845598033Z-change-9cd9f5b16a",
+  "kind": "change",
+  "previous": [
+    "20261201T055738482740Z-change-f2e05f6e57"
+  ],
+  "recorded_at_utc": "2026-12-01T05:58:45.598033Z",
+  "schema": "a4-ledger/1",
+  "seal": "d5c00f494b84172a56570c42663a92d0f7de61d35a5ee5aeff0b3ae83b31a583",
+  "summary": "M7: the script of the second A2A go or no-go (T-GATE-18)"
+}

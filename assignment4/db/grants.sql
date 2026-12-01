@@ -115,6 +115,15 @@ GRANT SELECT ON TABLE cases.mismatches TO gate_rw;
 GRANT SELECT, INSERT ON TABLE cases.plan_versions TO desk_rw;
 GRANT SELECT ON TABLE cases.plan_versions TO eval_ro;
 GRANT SELECT ON TABLE cases.plan_versions TO gate_rw;
+GRANT SELECT, INSERT, UPDATE (replied_at, reply_state) ON TABLE cases.remote_messages TO desk_rw;
+GRANT SELECT ON TABLE cases.remote_messages TO eval_ro;
+GRANT SELECT ON TABLE cases.remote_messages TO gate_rw;
+GRANT SELECT, INSERT, UPDATE (state, task_id, updated_at) ON TABLE cases.remote_tasks TO desk_rw;
+GRANT SELECT ON TABLE cases.remote_tasks TO eval_ro;
+GRANT SELECT ON TABLE cases.remote_tasks TO gate_rw;
+GRANT SELECT, INSERT ON TABLE cases.vendor_evidence TO desk_rw;
+GRANT SELECT ON TABLE cases.vendor_evidence TO eval_ro;
+GRANT SELECT ON TABLE cases.vendor_evidence TO gate_rw;
 
 -- Schema approvals
 REVOKE ALL ON ALL TABLES IN SCHEMA approvals FROM desk_rw, eval_ro, gate_rw, vendor_rw, PUBLIC;
@@ -156,6 +165,10 @@ REVOKE ALL ON ALL TABLES IN SCHEMA vendor FROM desk_rw, eval_ro, gate_rw, vendor
 REVOKE ALL ON SCHEMA vendor FROM desk_rw, eval_ro, gate_rw, vendor_rw, PUBLIC;
 GRANT USAGE ON SCHEMA vendor TO eval_ro;
 GRANT USAGE ON SCHEMA vendor TO vendor_rw;
+GRANT SELECT ON TABLE vendor.a2a_message_ids TO eval_ro;
+GRANT SELECT, INSERT, UPDATE (task_id) ON TABLE vendor.a2a_message_ids TO vendor_rw;
+GRANT SELECT ON TABLE vendor.a2a_tasks TO eval_ro;
+GRANT SELECT, INSERT, UPDATE ON TABLE vendor.a2a_tasks TO vendor_rw;
 GRANT SELECT ON TABLE vendor.credit_memos TO eval_ro;
 GRANT SELECT ON TABLE vendor.credit_memos TO vendor_rw;
 GRANT SELECT ON TABLE vendor.personas TO eval_ro;
@@ -172,6 +185,9 @@ GRANT USAGE ON SCHEMA telemetry TO desk_rw;
 GRANT USAGE ON SCHEMA telemetry TO eval_ro;
 GRANT USAGE ON SCHEMA telemetry TO gate_rw;
 GRANT USAGE ON SCHEMA telemetry TO vendor_rw;
+GRANT SELECT, INSERT ON TABLE telemetry.a2a_frames TO desk_rw;
+GRANT SELECT ON TABLE telemetry.a2a_frames TO eval_ro;
+GRANT INSERT ON TABLE telemetry.a2a_frames TO vendor_rw;
 GRANT SELECT, INSERT ON TABLE telemetry.evaluation_runs TO desk_rw;
 GRANT SELECT ON TABLE telemetry.evaluation_runs TO eval_ro;
 GRANT SELECT, INSERT ON TABLE telemetry.evaluation_runs TO gate_rw;
@@ -192,6 +208,8 @@ GRANT SELECT, INSERT ON TABLE telemetry.trace_events TO desk_rw;
 GRANT SELECT ON TABLE telemetry.trace_events TO eval_ro;
 GRANT SELECT, INSERT ON TABLE telemetry.trace_events TO gate_rw;
 GRANT INSERT ON TABLE telemetry.trace_events TO vendor_rw;
+GRANT SELECT ON TABLE telemetry.vendor_agent_events TO eval_ro;
+GRANT INSERT ON TABLE telemetry.vendor_agent_events TO vendor_rw;
 
 -- Schema checkpoint
 REVOKE ALL ON ALL TABLES IN SCHEMA checkpoint FROM desk_rw, eval_ro, gate_rw, vendor_rw, PUBLIC;

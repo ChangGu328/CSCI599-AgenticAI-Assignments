@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0092-m7-implementation-choices-and-corrections-to-adr-0091.md",
+      "sha256": "de09016ae270d43d2db0cf89f47d23465f22917d9a0ab2dda984a3b3919b2e53"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "d5ee4c7bc54e862c7080449207617564f205d91d"
+  },
+  "id": "20261126T084636060077Z-decision-3c76d49fbe",
+  "kind": "decision",
+  "previous": [
+    "20261126T074634053772Z-decision-c5db1c7ebc"
+  ],
+  "recorded_at_utc": "2026-11-26T08:46:36.060077Z",
+  "schema": "a4-ledger/1",
+  "seal": "f42f34e82264a6a11e0fa1909cf5200bd5a27a2930955cfec3bb163ba9df1c4a",
+  "summary": "Record the M7 implementation choices and the corrections to ADR 0091"
+}

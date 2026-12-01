@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T210401Z-owner-approves-the-m7-push-and-merge.md",
+      "sha256": "c0bec05a47fba445d96e98e757396d5d4cc04e414ed551553cefe48687bac81d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "067fdfc89837c0ca3a04fec12feec49c54bad7be"
+  },
+  "id": "20261201T210401835556Z-prompt-c88710e7a7",
+  "kind": "prompt",
+  "previous": [
+    "20261201T210051584019Z-prompt-cb1c798d89"
+  ],
+  "recorded_at_utc": "2026-12-01T21:04:01.835556Z",
+  "schema": "a4-ledger/1",
+  "seal": "6bed1f1383eaf1e3be8a6b3d94ce156da6598cbf599f19d83661fe057ea2a478",
+  "summary": "The owner approves one push of a4/m7-a2a after M5's stack check passes and the merge of pull request 82 when CI is green"
+}

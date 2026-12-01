@@ -83,6 +83,9 @@ from .segments import (
 from .state import ParkReason
 from .store import CaseStore, Ledger, UploadDates
 from .tracepanel import CaseTraceReader, panel_columns
+from .vendors.capture import FrameRecorder
+from .vendors.panel import advance_open_rounds, vendor_routes
+from .vendors.wiring import VendorLinkConfig, vendor_contact_builder, vendor_facts_loader
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 DEPENDENCIES = frozenset(
@@ -106,6 +109,10 @@ class DeskPorts:
     wiring: str | None = None
     models: ModelFactory | None = None
     evidence: CaseEvidenceReader | None = None
+    # M7: the vendor directory and contact mode (desk.vendors.wiring); read from the environment when absent.
+    vendor_link: VendorLinkConfig | None = None
+    # M7: the service's redactor, for the captured A2A frames; a bare one when absent.
+    redactor: Redactor | None = None
     plans: PlanDetailReader | None = None
 
 
@@ -168,6 +175,14 @@ def create_app(
     if ports is None:
         ports = database_ports(database, env, config.problems) if database is not None else DeskPorts()
     redactor = Redactor(config.secrets)
+    if ports.vendor_link is None:
+        ports.vendor_link = VendorLinkConfig.from_env(env)
+    ports.vendor_link.register_secrets(redactor)
+    ports.redactor = redactor
+    if ports.wiring in ("agent", "agent-no-replan"):
+        # Only the agent wiring contacts vendors; there a missing directory degrades the report.
+        for problem in ports.vendor_link.problems:
+            config.problems.add(problem)
     trace = TraceWriter(ports.trace_sink, redactor, service=ServiceName.DESK, build_id=config.build.build_id)
     factory = ModelFactory.from_env(env, trace, config.faults, config.problems)
     if ports.reader is None and factory is not None:
@@ -205,6 +220,7 @@ def create_app(
         extra_health=lambda: {
             "case_wiring": ports.wiring,
             "reader": ports.reader.label if ports.reader is not None else None,
+            **(ports.vendor_link.health() if ports.vendor_link is not None else {}),
             "planning_provider": ports.models.evidence_origin(env, custom_services=services_factory is not None)
             if ports.models is not None
             else None,
@@ -414,6 +430,18 @@ def create_app(
                 items.append({"item": "boundary_probe", **result})
             except Exception as error:
                 items.append({"item": "boundary_probe", "outcome": "pending", "reason": type(error).__name__})
+            link = ports.vendor_link
+            if link is not None and link.mode == "a2a" and link.directory.configured:
+                # M7: open vendor rounds advance by GetTask on their stored task identifiers; nothing is sent.
+                try:
+                    recorder = FrameRecorder(database, trace, redactor)
+                    items.extend(
+                        await asyncio.to_thread(
+                            advance_open_rounds, database, link.directory, recorder, trace, transport=link.transport
+                        )
+                    )
+                except Exception as error:
+                    items.append({"item": "vendor_rounds", "outcome": "pending", "reason": type(error).__name__})
         if database is None or runner is None or ports.case_store is None or ports.ledger is None:
             return JSONResponse({"service": "desk", "items": items})
         if ports.reader is None:
@@ -455,6 +483,11 @@ def create_app(
         Route("/boundary-probe", require_user(runtime, boundary_probe), methods=["POST"]),
         Route("/internal/resume", internal_edge(runtime, "resume", resume), methods=["POST"]),
         Route("/internal/tick", internal_edge(runtime, "tick", tick), methods=["POST"]),
+        *vendor_routes(
+            database,
+            lambda request, template, status=200, **context: render(runtime, request, template, status, **context),
+            lambda handler: require_user(runtime, handler),
+        ),
     ]
     middleware = []
     if config.session_secret is not None:
@@ -489,7 +522,10 @@ def _run_id(value: str | None) -> str:
 
 
 def case_services(ports: DeskPorts, trace: TraceWriter) -> CaseServices:
-    """The case services of the configured wiring; the skeleton keeps the M3 stubs but writes its rows."""
+    """The case services of the configured wiring; the skeleton keeps the M3 stubs but writes its rows.
+
+    In the agent wiring the vendor contact is the A2A contact of M7, or the ablation's test-only wiring when
+    A4_VENDOR_CONTACT is disabled (desk.vendors.wiring)."""
     services = CaseServices(trace=trace)
     if ports.approvals is not None:
         services.approvals = ports.approvals
@@ -500,7 +536,22 @@ def case_services(ports: DeskPorts, trace: TraceWriter) -> CaseServices:
     if ports.wiring in ("agent", "agent-no-replan") and ports.ledger is not None:
         from .agent import database_agent_services
 
-        services = database_agent_services(services, ports.ledger.database, trace, ports.models)
+        database = ports.ledger.database
+        link = ports.vendor_link
+        services = database_agent_services(
+            services,
+            database,
+            trace,
+            ports.models,
+            vendor_facts=vendor_facts_loader(database),
+            vendor_contact=(
+                vendor_contact_builder(link, database, trace, ports.redactor or Redactor(), ports.models)
+                if link is not None
+                else None
+            ),
+        )
+        if link is not None:
+            services.planner = link.planner(services.planner)
     return services
 
 

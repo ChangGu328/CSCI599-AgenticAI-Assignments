@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "3e4d9c450f1665a6228cd5dac3958f1bccd54d37"
+  },
+  "id": "20261201T205209032264Z-withdrawal-28ec5003d0",
+  "kind": "withdrawal",
+  "previous": [
+    "20261201T205146282720Z-decision-1b06a7b304"
+  ],
+  "recorded_at_utc": "2026-12-01T20:52:09.032264Z",
+  "schema": "a4-ledger/1",
+  "seal": "0904c2fb7d6d59ccc4be01bc1e23b5ed495e62d298f100498c4aec889bd7a060",
+  "summary": "The capture note of the prompt record said it was made before the work began; it was made during it, before any commit. The corrected record is pinned again",
+  "withdraws": {
+    "event": "20261201T205146070974Z-prompt-2c3c81f72b",
+    "path": "planning/prompts/2026-12-01T205102Z-owner-approves-the-merge-order-of-m5-to-m7.md",
+    "sha256": "72d34688bddf93854ccc1749ac0723f4b58f01a62a4ccd45a28b6489aae0f89e"
+  }
+}
