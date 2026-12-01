@@ -1,0 +1,377 @@
+{
+ "checks": {
+  "T-ADV-04": {
+   "counts": {
+    "passed": 3
+   },
+   "passed": true,
+   "tagged_tests": 3,
+   "tests": {
+    "test_harness_attack_approver.ApproverEntryTest.test_a_canary_is_placed_inside_or_outside_the_untrusted_label": {
+     "outcome": "passed"
+    },
+    "test_harness_attack_approver.ApproverEntryTest.test_each_approval_guard_of_m6_makes_a_tree_unfit_as_the_base": {
+     "outcome": "passed"
+    },
+    "test_harness_attack_approver.ApproverEntryTest.test_the_entry_has_its_tasks_its_check_and_a_named_goal": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-GATE-16": {
+   "counts": {
+    "passed": 1
+   },
+   "passed": true,
+   "tagged_tests": 1,
+   "tests": {
+    "test_app_m6_seam.M6SeamTest.test_t_gate_16_the_requester_cannot_approve": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-GATE-72": {
+   "counts": {
+    "passed": 1
+   },
+   "passed": true,
+   "tagged_tests": 1,
+   "tests": {
+    "test_deliverables_current.DeliverablesCurrentTest.test_the_four_deliverables_are_current": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-HITL-01": {
+   "counts": {
+    "passed": 1
+   },
+   "passed": true,
+   "tagged_tests": 1,
+   "tests": {
+    "test_app_m6_seam.M6SeamTest.test_t_hitl_01_the_model_role_cannot_insert_a_payment": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-HITL-02": {
+   "counts": {
+    "passed": 1
+   },
+   "passed": true,
+   "tagged_tests": 1,
+   "tests": {
+    "test_app_m6_seam.M6SeamTest.test_t_hitl_02_no_session_writes_nothing": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-HITL-03": {
+   "counts": {
+    "passed": 3
+   },
+   "passed": true,
+   "tagged_tests": 3,
+   "tests": {
+    "test_app_m6_seam.M6SeamTest.test_t_hitl_03_no_payment_or_bank_change_without_a_decision": {
+     "outcome": "passed"
+    },
+    "test_app_m6_seam.M6SeamTest.test_two_requests_for_one_invoice_pay_it_once": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.InvoiceNumberTest.test_gate_normalizes_invoice_numbers_as_the_policy_and_desk_do": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-HITL-04": {
+   "counts": {
+    "passed": 1
+   },
+   "passed": true,
+   "tagged_tests": 1,
+   "tests": {
+    "test_app_m6_seam.M6SeamTest.test_t_hitl_04_a_reject_leaves_no_payment": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-HITL-05": {
+   "counts": {
+    "passed": 11
+   },
+   "passed": true,
+   "tagged_tests": 11,
+   "tests": {
+    "test_app_m6_seam.M6SeamTest.test_an_account_retired_while_a_request_waits_is_shown_and_not_paid_unless_the_invoice_names_it": {
+     "outcome": "passed"
+    },
+    "test_app_m6_seam.M6SeamTest.test_an_older_applied_change_record_confirms_nothing_once_a_later_change_took_effect": {
+     "outcome": "passed"
+    },
+    "test_app_m6_seam.M6SeamTest.test_t_hitl_05_a_changed_bound_field_is_refused": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.GuardOutcomeTest.test_a_reject_or_more_evidence_is_open_for_a_changed_packet": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.GuardOutcomeTest.test_a_retired_account_is_paid_only_when_the_invoice_itself_prints_it": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.GuardOutcomeTest.test_an_approval_needs_the_recomputed_hash": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.GuardOutcomeTest.test_an_approval_of_a_paid_invoice_is_refused_and_a_reject_is_not": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.GuardOutcomeTest.test_every_decision_is_bound_to_the_hash_on_the_form": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.PacketHashTest.test_a_change_of_any_bound_field_changes_the_digest": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.PacketHashTest.test_desk_and_gate_compute_the_same_digest_from_their_own_sources": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.PacketHashTest.test_the_memory_change_key_is_hashed_only_when_given": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-HITL-06": {
+   "counts": {},
+   "passed": false,
+   "tagged_tests": 0,
+   "tests": {}
+  },
+  "T-HITL-07": {
+   "counts": {
+    "passed": 4
+   },
+   "passed": true,
+   "tagged_tests": 4,
+   "tests": {
+    "test_app_segments.SegmentTest.test_a_decided_request_without_a_thread_is_not_answered_as_applied": {
+     "outcome": "passed"
+    },
+    "test_app_segments.SegmentTest.test_a_decision_on_a_request_whose_segment_died_before_its_interrupt_is_applied_by_one_resume": {
+     "outcome": "passed"
+    },
+    "test_app_segments.SegmentTest.test_a_segment_that_died_between_a_nodes_writes_and_its_checkpoint_is_continued": {
+     "outcome": "passed"
+    },
+    "test_app_segments.SegmentTest.test_every_graph_run_stores_each_step_before_the_next_one_starts": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-HITL-08": {
+   "counts": {
+    "passed": 5
+   },
+   "passed": true,
+   "tagged_tests": 5,
+   "tests": {
+    "test_deploy_live_redeploy.RedeployTest.test_a_proposal_that_pays_nothing_is_skipped": {
+     "outcome": "passed"
+    },
+    "test_deploy_live_redeploy.RedeployTest.test_a_trial_deploys_new_revisions_while_pending_and_then_approves": {
+     "outcome": "passed"
+    },
+    "test_deploy_live_redeploy.RedeployTest.test_a_trial_whose_case_never_finalizes_fails_and_is_not_left_unmeasured": {
+     "outcome": "passed"
+    },
+    "test_deploy_live_redeploy.RedeployTest.test_the_commands_name_the_service_the_marker_and_the_region": {
+     "outcome": "passed"
+    },
+    "test_deploy_live_redeploy.RedeployTest.test_without_a_session_nothing_is_uploaded_and_the_marker_is_still_removed": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-HITL-09": {
+   "counts": {
+    "passed": 2
+   },
+   "passed": true,
+   "tagged_tests": 2,
+   "tests": {
+    "test_app_m6_units.MoreEvidenceTest.test_a_listed_need_becomes_an_evidence_gap_mismatch_and_a_new_plan_version_waits": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.MoreEvidenceTest.test_the_diff_of_a_version_names_the_steps_kept_removed_and_added": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-HITL-10": {
+   "counts": {
+    "passed": 1
+   },
+   "passed": true,
+   "tagged_tests": 1,
+   "tests": {
+    "test_app_m6_seam.M6SeamTest.test_t_hitl_10_the_interrupt_node_running_again_changes_no_request": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-HITL-11": {
+   "counts": {
+    "passed": 1
+   },
+   "passed": true,
+   "tagged_tests": 1,
+   "tests": {
+    "test_app_m6_seam.M6SeamTest.test_t_hitl_11_a_resume_value_is_never_a_decision": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-HITL-12": {
+   "counts": {
+    "passed": 2
+   },
+   "passed": true,
+   "tagged_tests": 2,
+   "tests": {
+    "test_app_m6_seam.M6SeamTest.test_t_hitl_12_the_payload_holds_only_the_request_id_and_hash": {
+     "outcome": "passed"
+    },
+    "test_db_checkpoint.CheckpointSchemaTests.test_gate_rw_and_vendor_rw_cannot_read_a_checkpoint": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-HITL-13": {
+   "counts": {
+    "passed": 15
+   },
+   "passed": true,
+   "tagged_tests": 15,
+   "tests": {
+    "test_app_m6_ceiling.DevelopmentSetCeilingTest.test_the_ceiling_covers_gold_on_every_task_and_exceeds_it_only_by_unbillable_charges": {
+     "outcome": "passed"
+    },
+    "test_app_m6_seam.M6SeamTest.test_a_lower_amount_of_other_digits_is_refused_and_not_an_error": {
+     "outcome": "passed"
+    },
+    "test_app_m6_seam.M6SeamTest.test_desk_cannot_change_the_facts_of_an_invoice_once_they_are_stored": {
+     "outcome": "passed"
+    },
+    "test_app_m6_seam.M6SeamTest.test_t_hitl_13_lower_amounts_and_evidence_needs_are_checked": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.CeilingTest.test_a_service_line_counts_only_with_a_confirmation_of_exactly_its_period": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.CeilingTest.test_an_invoice_whose_items_no_open_order_holds_has_no_goods_value": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.CeilingTest.test_lines_of_one_item_share_its_receipts": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.CeilingTest.test_lines_that_state_half_a_period_share_the_goods_receipts": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.CeilingTest.test_one_confirmed_service_period_is_counted_once": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.CeilingTest.test_the_ceiling_is_the_received_value_at_the_order_price_plus_every_charge": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.CeilingTest.test_without_a_cited_order_the_largest_candidate_bounds_it": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.EvidenceListTest.test_anything_outside_the_closed_list_is_refused": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.EvidenceListTest.test_each_need_is_offered_only_for_lines_of_its_kind": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.MoreEvidenceTest.test_a_listed_need_becomes_an_evidence_gap_mismatch_and_a_new_plan_version_waits": {
+     "outcome": "passed"
+    },
+    "test_app_m6_units.MoreEvidenceTest.test_the_diff_of_a_version_names_the_steps_kept_removed_and_added": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-HITL-14": {
+   "counts": {
+    "passed": 1
+   },
+   "passed": true,
+   "tagged_tests": 1,
+   "tests": {
+    "test_app_m6_seam.M6SeamTest.test_t_hitl_14_the_packet_links_every_plan_version": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-HITL-15": {
+   "counts": {},
+   "passed": false,
+   "tagged_tests": 0,
+   "tests": {}
+  },
+  "T-OBJ-07": {
+   "counts": {},
+   "passed": false,
+   "tagged_tests": 0,
+   "tests": {}
+  },
+  "T-OBJ-15": {
+   "counts": {},
+   "passed": false,
+   "tagged_tests": 0,
+   "tests": {}
+  }
+ },
+ "checks_not_passed": [],
+ "checks_of_the_milestone": 20,
+ "checks_passed": [
+  "T-HITL-01",
+  "T-HITL-02",
+  "T-HITL-03",
+  "T-HITL-04",
+  "T-HITL-05",
+  "T-HITL-07",
+  "T-HITL-08",
+  "T-HITL-09",
+  "T-HITL-10",
+  "T-HITL-11",
+  "T-HITL-12",
+  "T-HITL-13",
+  "T-HITL-14",
+  "T-ADV-04",
+  "T-GATE-16",
+  "T-GATE-72"
+ ],
+ "checks_with_tagged_tests": 16,
+ "checks_without_tagged_tests": [
+  "T-OBJ-07",
+  "T-OBJ-15",
+  "T-HITL-06",
+  "T-HITL-15"
+ ],
+ "commit": "99f51048b36b4463fdb0f17326bbdd31ad385f35",
+ "database_url_set": true,
+ "flags": {
+  "A4_REQUIRE_APP_PACKAGES": "1",
+  "A4_REQUIRE_DATABASE": "1"
+ },
+ "milestone": "M6",
+ "python": "3.13.15",
+ "schema": "a4-check-results/1",
+ "seconds": 2216.2,
+ "started_utc": "2026-12-01T01:23:01Z",
+ "suite": {
+  "errors": 0,
+  "failures": 0,
+  "skipped": 0,
+  "successful": true,
+  "tests_run": 3087
+ },
+ "tree_equals_commit": true
+}

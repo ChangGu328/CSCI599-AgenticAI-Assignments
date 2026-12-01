@@ -25,13 +25,14 @@ reaches 26 of 34 strict successes on the five language classes against the
 rules-only baseline's 3 of 34; failure drills, live checks and attack round 1
 are recorded (decision records 0054 to 0058). The feature milestones M4 to M8
 run in parallel from 2026-11-26, each in its own branch (plan Section 11.3).
-On the M6 branch the human-in-the-loop approval seam is built and its exit
-checks on Docker Compose and the deployed services pass (decision records 0081
-to 0089); the milestone is complete when `planning/STATUS.md` says so. Setup,
-run and deployment instructions come with the release candidate (M10). The
+Human-in-the-loop approval workflows (M6) are complete as of 2026-11-30: a case
+waits at a LangGraph interrupt, a controller decides it on gate's form with
+four outcomes, and the approval's one transaction pays and resumes the case;
+the 20 exit checks pass, among them crash drills at five boundaries and a
+redeploy on the deployed services (decision records 0081 to 0089). Setup, run
+and deployment instructions come with the release candidate (M10). The
 Capability-to-Code Map below lists what is implemented and verified; an
-advanced feature gets its row only after its milestone's exit checks pass, so
-the map holds no feature row until a feature milestone is complete.
+advanced feature gets its row only after its milestone's exit checks pass.
 
 The owner accepted the application design on 2026-11-19 (decision record
 0015). Due: 2026-12-10 23:59 PT (decision record 0019). The plan is in
@@ -54,12 +55,13 @@ complete (`planning/STATUS.md`).
 
 | Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
 |---|---|---|---|---|
+| Advanced Feature 1 | Human-in-the-loop approval workflows | src/desk/approvals/nodes.py (L67-L169), src/gate/store.py (L284-L431), src/gate/app.py (L304-L344) | GateStore.decide | A LangGraph interrupt carries the request id and the packet hash only; a controller decides on gate's form (approve, reject, a lower amount, more evidence); one transaction records the decision, the payment and the outbox row; `deploy/m6_checks.py`, records under planning/evidence/m6-compose-checks-exit-20261201/ |
 | Guardrail 1 | Payment boundary (permission scoping): only gate's role inserts a payment | db/grants.sql, src/desk/probe.py (L50-L63) | run_boundary_probe() | The grant refuses desk_rw (SQLSTATE 42501); the probe shows the refusal inside a rolled-back transaction |
 | Guardrail 2 | Closed-type allowlist for untrusted text | src/desk/safety/allowlist.py (L81-L113) | PlannerPromptBuilder | The planner prompt builder accepts closed types only; free text goes only to the approval packet |
 | Guardrail 3 | Tool policy: typed ledger operations, default deny, budgets | src/desk/safety/tool_policy.py (L165-L220) | ToolPolicy | No tool pays or changes bank details; step, token and call budgets per case |
 | Guardrail 4 | Trace redaction | src/servicekit/redaction.py (L100-L144) | Redactor | Bank numbers masked and secrets never written, tested with a sentinel value |
 | Adversarial Evals | Round-1 prompt-injection runs through the real interfaces | evals/attacks/catalog.json, evals/harness/attacks.py (L313-L656) | Attacks | Records with prompt, injection point, trace and outcome under planning/evidence/m3-attacks-20261125/ and planning/evidence/m6-attacks-20261126/ |
-| Evaluation Harness | Task harness with the scripted controller and the M2 oracles | evals/harness/run.py (L60-L137), evals/harness/controller.py (L102-L162) | run() | Strict success, per-field scores, tokens and cost per session; the controller never reads gold |
+| Evaluation Harness | Task harness with the scripted controller and the M2 oracles | evals/harness/run.py (L60-L137), evals/harness/controller.py (L102-L170) | run() | Strict success, per-field scores, tokens and cost per session; the controller never reads gold |
 | Deployment / Persistence | Cloud Run services, Cloud SQL, PostgreSQL checkpointer | deploy/Dockerfile, deploy/cloud/deploy.py (L278-L354), src/desk/checkpoint.py (L28-L32) | postgres_checkpointer() | Case state and pending approvals live in PostgreSQL, never in a container |
 
 ## What is here

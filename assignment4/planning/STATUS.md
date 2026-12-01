@@ -12,7 +12,7 @@ not evidence: the evidence is linked from the status event.
 | M3 | Walking skeleton, harness and thin-slice gate | complete | 20261125T215515877491Z-milestone-809ebc8177 |
 | M4 | Multi-step planning with self-correction | pending | none |
 | M5 | Agentic RAG with iterative retrieval | pending | none |
-| M6 | Human-in-the-loop approval workflows | pending | none |
+| M6 | Human-in-the-loop approval workflows | complete | 20261201T020031313046Z-milestone-e2aa5776ec |
 | M7 | Multi-agent collaboration via A2A protocol | pending | none |
 | M8 | Long-term memory with cross-session persistence | pending | none |
 | M9 | Safety subsystem and mitigations | pending | none |
