@@ -1210,6 +1210,8 @@ def t_gate_19(
                 },
             },
             "planner_first_adds": MEMORY_WRITE,
+            # After the vendor was asked the reviser lets the open unit stand, so that the case reaches the controller.
+            "reviser_preferences": ["vendor_dispute_unit_conversion", "accept_observed"],
         }
     )
     try:
