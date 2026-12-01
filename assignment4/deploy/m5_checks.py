@@ -1154,7 +1154,9 @@ def decision_criteria(run: DevRun) -> list[Row]:
         versions = {loop.loop_id: loop.plan_version for loop in run.loops[case]}
         if str(record.get("loop_id")) not in versions:
             recorded.append(f"{where}: the record names a loop that is not stored")
-        elif versions[str(record["loop_id"])] != record.get("plan_version"):
+        elif not isinstance(record.get("plan_version"), int) or (
+            versions[str(record["loop_id"])] > record["plan_version"]  # a continued loop may need no new answer
+        ):
             recorded.append(f"{where}: the record's loop is of another plan version")
         needs_count += len(needs)
         open_needs = uncited_needs(record, needs, run.citations[case], run.rounds[case])
@@ -2462,7 +2464,8 @@ def drill_services(database: Any, trace: Any, gold: Row, search: Any) -> tuple[A
         draft_outcome = None  # type: ignore[assignment]
 
         def draft(self, state: Any) -> Any:
-            actions = carrier_steps(self._context.plan_input(state))
+            # The terms first: a mismatch of the order or the receipts would revise the plan before the loop runs.
+            actions = sorted(carrier_steps(self._context.plan_input(state)), key=lambda a: a.kind != "fetch_terms")
             return PlanVersion(version=1, steps=tuple(make_step(i, action) for i, action in enumerate(actions)))
 
     class ReaderDouble:

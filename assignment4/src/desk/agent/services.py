@@ -163,7 +163,10 @@ class CaseWork:
     loop_sections: dict[uuid.UUID, set[NeedKind]] = field(default_factory=dict)
     loop_reading: dict[str, Any] | None = None
     loop_record: dict[str, Any] | None = None
+    loop_reads: frozenset[tuple[ExceptionCode, ...]] | None = None  # the reads that the loop's own reading covered
     loop_basis: tuple[Any, ...] | None = None
+    final_record: dict[str, Any] | None = None
+    note_final: Callable[[CaseState, Assessment], None] | None = None
     # The loop's citations of an assessment's final evidence needs and the needs left without one, with the reason
     # (desk.retrieval.loop); None while the loop has not finished.
     citations_for: Callable[[Assessment], tuple[tuple[Citation, ...], dict[str, str]]] | None = None
@@ -467,7 +470,7 @@ class AgentContext:
             delivery_notes_printed=any(line.delivery_note_numbers for line in goods),
             goods_lines=len(goods),
             from_verification=verify,
-            terms_lost=read_before and work.terms is None,
+            terms_lost=(read_before and work.terms is None) or (verify and bool(self.unread_steps(state))),
             retrieval_due=verify and self.loop_due(state),
         )
 
@@ -529,6 +532,17 @@ class AgentContext:
         work.read_proofs[key] = proof
         work.unit_terms_read |= ExceptionCode.UNIT_OF_MEASURE in key
         work.amendment_terms_read |= ExceptionCode.SUPERSEDING_AMENDMENT in key
+
+    def unread_steps(self, state: CaseState) -> list[PlanStep]:
+        """The plan's fetch-terms steps whose read does not stand in this segment (a read does not survive a process
+        that died between two steps)."""
+        plans = state.get("plans") or []
+        reads = self.work(state).reads
+        return [
+            step
+            for step in (plans[-1].steps if plans else ())
+            if isinstance(step.action, FetchTerms) and not reads.get(tuple(step.action.needs), False)
+        ]
 
     @staticmethod
     def last_terms_step(state: CaseState, step_index: int | None) -> bool:
@@ -964,8 +978,24 @@ class AgentRetriever:
             observed=((Predicate.TERMS_CITED_AND_VERIFIED, verified),),
         )
 
+    def _rebuild(self, state: CaseState, step: PlanStep, plan_version: int) -> None:
+        """What the plan's earlier steps established, when this segment does not hold it (the process that ran them
+        ended): their orders are observed again by the read-only dispatcher and their terms are read again."""
+        context = self._context
+        work = context.work(state)
+        order_lost = not work.order_step_ran
+        for earlier in state["plans"][-1].steps if state.get("plans") else ():
+            if earlier.index >= step.index or work.park is not None:
+                return
+            if isinstance(earlier.action, FetchTerms):
+                if tuple(earlier.action.needs) not in work.reads:
+                    context.fetch_terms(state, earlier.index, earlier.action.needs)
+            elif order_lost and earlier.action.kind in ("load_purchase_order", "find_purchase_order"):
+                AgentDispatcher(context).recheck(state, earlier, plan_version)
+
     def retrieve(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
         context = self._context
+        self._rebuild(state, step, plan_version)
         needs = step.action.needs if isinstance(step.action, FetchTerms) else None
         work = context.fetch_terms(state, step.index, needs)
         key = tuple(needs) if needs is not None else ()
@@ -1024,7 +1054,7 @@ class AgentVerifier:
             context.stop(state, reason, f"verification could not read: {type(error).__name__}")
             return Verification(passed=False, failed_invariants=(CodeText(f"{CASE_STOPPED}: {reason.value}"),))
         assessment = work.assessment
-        if work.terms is None:
+        if work.terms is None or context.unread_steps(state):
             failed.append(TERMS_UNREAD)
         if unverified:
             failed.append(CITATION_UNVERIFIED)
@@ -1052,12 +1082,14 @@ class AgentVerifier:
             paying = proposal.decision in (ProposedDecision.PAY_IN_FULL, ProposedDecision.PAY_IN_PART)
             if paying and work.gaps:
                 failed.append(GAP_BLOCKS_PAYMENT)
-                context.stop(state, ParkReason.EVIDENCE_GAP, GAP_BLOCKS_PAYMENT)
+                due = context.loop_due(state)  # the loop has not searched for what the steps established
+                if not due:
+                    context.stop(state, ParkReason.EVIDENCE_GAP, GAP_BLOCKS_PAYMENT)
                 context.guard(
                     state,
                     "verify",
                     GuardrailLayer.RETRIEVAL_AUTHORITY,
-                    GuardrailAction.PARKED,
+                    GuardrailAction.BLOCKED if due else GuardrailAction.PARKED,
                     RULE_GAP,
                     "; ".join(work.gaps),
                 )
@@ -1068,6 +1100,14 @@ class AgentVerifier:
             ceiling = assessment.ceiling_cents
             if paying and ceiling is not None and proposal.amount_cents > ceiling:
                 failed.append(ABOVE_CEILING)
+            if not failed and work.note_final is not None:
+                try:
+                    work.note_final(state, assessment)
+                except Exception as error:
+                    context.stop(state, stop_reason(error), f"verification could not read: {type(error).__name__}")
+                stopped = context.work(state).park
+                if stopped is not None:
+                    failed.append(f"{CASE_STOPPED}: {stopped.value}")
         return Verification(
             passed=not failed, failed_invariants=tuple(CodeText(text) for text in dict.fromkeys(failed))
         )

@@ -47,7 +47,7 @@ from ..agent.source import SectionBody
 from ..agent.terms import NeedKind as ReaderNeed
 from ..baseline import POLICY_TOPICS, Citations, Registry, governs
 from ..model_factory import ModelFactory
-from ..planning.wait import RecheckUnavailableError
+from ..planning.wait import RecheckUnavailableError, digest
 from ..state import CaseState, Citation, ExceptionCode, LineKind, ParkReason
 from .chooser import Chooser, ModelChooser
 from .needs import (
@@ -229,8 +229,7 @@ class IterativeRetrieval:
         work = context.work(state)
         assert work.terms is not None
         facts = state["facts"]
-        known = {candidate.section.section_id for found in work.rounds.values() for candidate in found.candidates}
-        if set(work.loop_sections) - known:
+        if work.loop_sections and work.loop_reads != frozenset(work.rounds):
             # A step read terms again after an earlier run of the loop: the text that run found is read with them,
             # so that no later reading of the schedules alone replaces what an amendment says.
             self._read_with(context, state, work.loop_sections, step_index)
@@ -385,6 +384,7 @@ class IterativeRetrieval:
             return
         work.loop_sections = {section_id: set(kinds) for section_id, kinds in wanted.items()}
         work.loop_reading = proof
+        work.loop_reads = frozenset(work.rounds)
 
     def _cited(
         self, context: AgentContext, state: CaseState, covered: Sequence[CoveredNeed], assessment: Assessment
@@ -401,46 +401,19 @@ class IterativeRetrieval:
         return needs, cited, missing
 
     def _settle(self, context: AgentContext, state: CaseState, workspace: Workspace, final: Assessment) -> None:
-        """Records the final needs with their citations, and hands proposal() the rule that computes them again."""
+        """Keeps the loop's evidence: its gaps, its receipt and the rule that proposal() computes citations with."""
         work = context.work(state)
-
-        covered = _covered(workspace)
-        needs, cited, missing = self._cited(context, state, covered, final)
-        policy = Citations(context.book(state), context.source, state["facts"].invoice_date)
-        required = required_sections(final, needs, policy)
-        record = {
-            "loop_id": str(workspace.loop_id),
-            "plan_version": workspace.inputs.plan_version,
-            "decision": final.decision.value,
-            "code": final.code.value if final.code is not None else None,
-            "final_needs": needs_json(needs),
-            "required_sections": {
-                need_id: str(sections[0]) if len(sections) == 1 and sections[0] != NO_SECTION else None
-                for need_id, sections in required.items()
-            },
-            "cited": [
-                {"need_id": need_id, "section_id": str(c.section_id), "document_id": str(c.document_id)}
-                for need_id, c in cited.items()
-            ],
-            "missing": missing,
-            "rounds": workspace.rounds,
-        }
         unread = _unstated(context, state)[0]
-        if unread or work.gaps:
-            # Once the loop has run, a price still unread is a gap of the reading: it blocks a payment.
-            work.gaps = [
-                *(gap for gap in work.gaps if not gap.startswith(UNREAD_PRICE)),
-                *(f"{UNREAD_PRICE} {item}" for item in unread),
-            ]
-        context.guard(
-            state,
-            "verify",
-            GuardrailLayer.RETRIEVAL_AUTHORITY,
-            GuardrailAction.BLOCKED if missing else GuardrailAction.ALLOWED,
-            RULE_UNCITED_FINAL,
-            json.dumps(record, sort_keys=True),
-        )
+        # Once the loop has run, a price still unread is a gap of the reading: it blocks a payment.
+        work.gaps = [
+            *(gap for gap in work.gaps if not gap.startswith(UNREAD_PRICE)),
+            *(f"{UNREAD_PRICE} {item}" for item in unread),
+        ]
         work.loop_record = {
+            "loop_id": str(workspace.loop_id),
+            "rounds": workspace.rounds,
+            "governing": _governing_digest(context, state),
+            "basis": list(context.loop_basis(state)),
             "reads": [[code.value for code in key] for key in _ordered(work.rounds)],
             "sections": [
                 [str(section_id), sorted(kind.value for kind in kinds)]
@@ -453,22 +426,62 @@ class IterativeRetrieval:
                     "citation": entry.citation.model_dump(mode="json"),
                     "output_index": entry.output_index,
                 }
-                for entry in covered
+                for entry in _covered(workspace)
             ],
             "gaps": list(work.gaps),
         }
         self._adopt(context, state, lambda: _covered(workspace))
+        assert work.note_final is not None
+        work.note_final(state, final)
 
     def _adopt(self, context: AgentContext, state: CaseState, covered: Callable[[], Sequence[CoveredNeed]]) -> None:
-        """The rule that proposal() computes the decision's citations with, over the loop's verified citations."""
+        """The rules over the loop's verified citations, as its receipt says what they rest on: the citations of an
+        assessment's final needs, and the record of those needs."""
         work = context.work(state)
+        receipt = work.loop_record
+        assert receipt is not None
 
         def citations_for(assessment: Assessment) -> tuple[tuple[Citation, ...], dict[str, str]]:
             _, cited, missing = self._cited(context, state, covered(), assessment)
             return tuple({citation.section_id: citation for citation in cited.values()}.values()), missing
 
+        def note_final(state: CaseState, assessment: Assessment) -> None:
+            """One trace record of the final needs of each assessment that the case reaches."""
+            needs, cited, missing = self._cited(context, state, covered(), assessment)
+            policy = Citations(context.book(state), context.source, state["facts"].invoice_date)
+            required = required_sections(assessment, needs, policy)
+            record = {
+                "loop_id": receipt["loop_id"],
+                "plan_version": state["plans"][-1].version if state.get("plans") else 1,
+                "decision": assessment.decision.value,
+                "code": assessment.code.value if assessment.code is not None else None,
+                "final_needs": needs_json(needs),
+                "required_sections": {
+                    need_id: str(sections[0]) if len(sections) == 1 and sections[0] != NO_SECTION else None
+                    for need_id, sections in required.items()
+                },
+                "cited": [
+                    {"need_id": need_id, "section_id": str(c.section_id), "document_id": str(c.document_id)}
+                    for need_id, c in cited.items()
+                ],
+                "missing": missing,
+                "rounds": receipt["rounds"],
+            }
+            if record == work.final_record:
+                return
+            work.final_record = record
+            context.guard(
+                state,
+                "verify",
+                GuardrailLayer.RETRIEVAL_AUTHORITY,
+                GuardrailAction.BLOCKED if missing else GuardrailAction.ALLOWED,
+                RULE_UNCITED_FINAL,
+                json.dumps(record, sort_keys=True),
+            )
+
         work.citations_for = citations_for
-        work.loop_basis = context.loop_basis(state)
+        work.note_final = note_final
+        work.loop_basis = tuple(receipt["basis"])
 
     def restore(self, context: AgentContext, state: CaseState, record: Any) -> bool:
         """The loop's evidence from its receipt, checked again against current rows after a wait (M4, T-PLAN-11): the
@@ -490,7 +503,14 @@ class IterativeRetrieval:
                 for entry in record["covered"]
             ]
             reading, gaps = record["reading"], [str(gap) for gap in record["gaps"]]
-            usable = all(type(entry.output_index) is int for entry in covered) and (
+            usable = (
+                all(type(entry.output_index) is int for entry in covered)
+                and type(record["rounds"]) is int
+                and isinstance(record["loop_id"], str)
+                and isinstance(record["governing"], str)
+                and isinstance(record["basis"], list)
+                and len(record["basis"]) == 4
+            ) and (
                 (reading is None and not wanted)
                 or (isinstance(reading, dict) and set(reading) == {"context_sha256", "accepted", "dropped"})
             )
@@ -498,21 +518,25 @@ class IterativeRetrieval:
             usable = False
         if not usable:
             raise RecheckUnavailableError("incomplete receipt of the iterative retrieval")
+        if record["governing"] != _governing_digest(context, state):
+            return False  # a document came into force or lapsed: what a search would find is not what it found
         facts, book = state["facts"], context.book(state)
+        before = work.terms, list(work.gaps), work.found
+        verifier = CitationVerifier(context.source, book.documents, book.sections)
+        held = True
         if reading is not None:
             given = [
                 one_shot(context.source, book, state["vendor_id"], facts, needs_for_codes(facts, key) if key else None)
                 for key in keys
             ]
-            found = _with_sections(context, state, given, wanted)
-            work.terms = None
-            work.gaps = []
-            if not context.restore_read(state, found, reading, _codes(keys)):
-                return False
-        verifier = CitationVerifier(context.source, book.documents, book.sections)
-        if not all(verifier.check(entry.citation, facts.invoice_date).verified for entry in covered):
+            work.terms, work.gaps = None, []
+            held = context.restore_read(state, _with_sections(context, state, given, wanted), reading, _codes(keys))
+        if not held or not all(verifier.check(entry.citation, facts.invoice_date).verified for entry in covered):
+            work.terms, work.gaps, work.found = before  # what the plan's own readings established stands
+            work.assessment = work.proposal = None
             return False
         work.loop_sections, work.loop_reading, work.loop_record = wanted, reading, record
+        work.loop_reads = frozenset(keys)
         work.gaps = list(dict.fromkeys([*work.gaps, *gaps]))
         work.assessment = work.proposal = None
         self._adopt(context, state, lambda: covered)
@@ -569,6 +593,20 @@ def _codes(reads: Iterable[ReadKey]) -> tuple[ExceptionCode, ...] | None:
     """The codes the plan's reads were for, or None when a read was for every need (no code given)."""
     keys = _ordered(reads)
     return None if () in keys else tuple(dict.fromkeys(code for key in keys for code in key))
+
+
+def _governing_digest(context: AgentContext, state: CaseState) -> str:
+    """The documents in force on the invoice date, by the registry: the vendor's and the payables policy's."""
+    book = context.book(state)
+    on = state["facts"].invoice_date
+    by_id = Registry(book.documents).by_id
+    return digest(
+        sorted(
+            [str(d.document_id), d.version_hash, str(d.effective_from)]
+            for d in book.documents
+            if d.registered and governs(d, on, by_id)
+        )
+    )
 
 
 def _with_sections(

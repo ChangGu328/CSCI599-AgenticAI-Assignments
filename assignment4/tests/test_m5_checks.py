@@ -949,6 +949,18 @@ class DecisionTests(DevRunCase):
         for change in changes:
             self.assert_fails(change, m5.R4_RECORD)
 
+    def test_a_record_of_a_later_plan_version_than_its_loops_answers(self) -> None:
+        """A loop that a revision continued and that needed no new answer: its rows are of the earlier version."""
+
+        def continued(data: Row) -> None:
+            rows = Rows(data, PAYING[0])
+            rows.record(lambda detail: detail.update(plan_version=2))
+            for name in ("requests", "decisions"):
+                data[name][rows.case_id][0]["plan_version"] = 2
+
+        report = self.run_with(continued)
+        self.assertEqual(self.failing(report), [], self.problems(report))
+
     def test_a_case_that_ended_without_a_stored_decision(self) -> None:
         def no_request(data: Row) -> None:
             for name in ("requests", "decisions"):
@@ -1554,6 +1566,47 @@ class ParkDrillTests(ReportCase):
         self.assert_fails(lambda cases, identity: identity["doubles"].update(planner="planner"), m5.PD_IDENTITY)
         self.assert_fails(lambda cases, identity: identity.update(port=None), m5.PD_IDENTITY)
         self.assert_fails(lambda cases, identity: identity.update(commit=None), m5.PD_IDENTITY)
+
+    def test_the_drills_plan_reads_the_terms_first_and_runs_no_model(self) -> None:
+        """A mismatch of the order or the receipts must not park the case before the loop runs.
+
+        Targets: deploy.m5_checks:drill_services"""
+        import test_app_m5_planning as planning
+        import test_desk_agent as fixtures
+        import test_desk_agent_loop as loop_fixtures
+        from langgraph.checkpoint.memory import InMemorySaver
+
+        from desk.checkpoint import checkpoint_serializer
+        from desk.graph import compile_case_graph, thread_config
+        from desk.ports import CaseServices
+
+        gold = {**GOLD[m5.drill_tasks(GOLD)[0]], "round_count": 1}
+        lines = {
+            "clean": fixtures.BASE_LINES,
+            "over receipt": (fixtures.goods(1, "1000001", 200, 1_000),),
+            "price above the order": (fixtures.goods(1, "1000001", 100, 1_200),),
+            "unit without a factor": (fixtures.goods(1, "1000001", 10, 6_000, "PK"),),
+        }
+        for name, billed in lines.items():
+            with self.subTest(name):
+                sink, store, source = MemorySink(), MemoryRoundStore(), fixtures.FakeAgentSource()
+                with (
+                    mock.patch("desk.agent.source.PostgresAgentSource", mock.Mock(return_value=source)),
+                    mock.patch("desk.retrieval.store.PostgresRoundStore", mock.Mock(return_value=store)),
+                    mock.patch("desk.retrieval.loop.database_items", lambda database: lambda vendor, numbers: {}),
+                    mock.patch("desk.store.PostgresApprovalStore"),
+                    mock.patch("desk.store.CaseStore"),
+                ):
+                    services, _ = m5.drill_services(None, writer(sink), gold, planning.BookSearch())
+                base = CaseServices(trace=writer(sink))
+                services.approvals, services.cases = base.approvals, base.cases
+                graph = compile_case_graph(services, InMemorySaver(serde=checkpoint_serializer()))
+                state = loop_fixtures.case_state(facts=fixtures.invoice(billed))
+                result = graph.invoke(state, thread_config(str(loop_fixtures.CASE)))
+                self.assertEqual((result["status"], result["park_reason"]), ("parked", "evidence_gap"))
+                self.assertEqual(len(store.rows), 1)
+                rules = [event.rule for event in sink.events if event.kind == "guardrail"]
+                self.assertIn(m5.rules_of()["gap_stop"], rules)
 
     def test_too_few_tasks_of_a_hop_class(self) -> None:
         self.assert_fails(lambda cases, identity: cases.remove(cases[0]), m5.PD_TASKS)
