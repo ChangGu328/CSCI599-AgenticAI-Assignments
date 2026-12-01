@@ -1,0 +1,47 @@
+{
+  "schema": "a4-m4-local-scopes/1",
+  "recorded_at_utc": "2026-11-26T20:29:15Z",
+  "milestone_status": "in_progress",
+  "branch": "a4/m4-planning",
+  "head": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4",
+  "tree": "Uncommitted working tree. This is evidence for three authorized local scopes, not a milestone acceptance report.",
+  "authorization_event": "20261126T200228003499Z-prompt-2fd143580d",
+  "A": {
+    "shared_change": "Only the last field of PlanStep: memory_refs: tuple[UUID, ...] = (). A previously stored step without it decodes to an empty tuple.",
+    "schema_observations": "Removing just this new optional UUID-array property from the generated state schema makes its JSON equal to the inherited schema. The existing generator produced the state schema and its new hash in fixed.json. The trace schema is byte-identical to HEAD. No lock change.",
+    "schema_files": [
+      {"path": "src/desk/schemas/case_state.schema.json", "sha256": "eba9973eca01584c8d75eb145779711c58e41d260e54210eeac34c32a6af2bcb"},
+      {"path": "src/desk/schemas/fixed.json", "sha256": "a4e4bfaa80a6f09102f03cc22d66f48ba378b876fc09fafd165aa5a8cec3db26"},
+      {"path": "src/servicekit/schemas/trace_event.schema.json", "sha256": "c2419ef4db150ae4ab908371bf18b804e347cb6b293a199689b60982c8d0f638"}
+    ],
+    "source": "Normal draft/revision code intersects recalled ids with current same-vendor trusted facts and their gate-written, same-transaction decision in the M3 schema. The source request and decision match case, vendor and packet. A unit convention additionally matches the billed line's item family and unit pair. The read does not select claim text or expose an arbitrary attribute to the model.",
+    "provenance": "The model explicitly selects fact ids per step from the closed offer. Invalid or repeated ids are refused. Kept and moved steps keep their citations; replacements do not inherit unrelated references. A reviser can add validated citations to nonfrozen steps only. The references are not dispatched tool arguments or payment authority.",
+    "views_and_storage": "The normal case route shows per-step ids in the plan-version table and retained, changed, added or removed references in the diff. Old rows render without citations. A normal intake with a labelled recall double and labelled provider double used a real PostgreSQL source, plan-version rows and the server-rendered case page.",
+    "negative_controls": ["stale/superseded fact", "fact belonging to another vendor", "wrong item family", "unverified claim id", "candidate missing from the store", "valid but not recalled", "recalled but not selected", "duplicate or invented output id", "attempt to annotate a frozen or nonexistent step"],
+    "limit": "This is the M4 side of the interface against the currently represented decision-backed facts. It does not qualify the unmerged M8 recall/writes, a real-model plan change across sessions, or M8's later ledger-event provenance."
+  },
+  "B": {
+    "endpoint": "127.0.0.1:55434",
+    "container": "csci599-a4-m4-pg",
+    "preannounced_targets": ["a4_fresh_29abf6c48001", "a4_fresh_29abf6c48002", "a4_fresh_29abf6c48003"],
+    "scope": "Read-only preflight found all three names absent. The fresh command validates a planned name, creates it before entering any failure cleanup, and never adopts a collision. Cleanup is registered immediately after successful creation. Only new fixture databases were bootstrapped, migrated, loaded and dropped. The five standard cluster roles already existed; bootstrap may re-grant migrator membership to the administrator. The separate global seal command was not run.",
+    "baseline_run": {"tests": 5, "exit_code": 0, "event": "20261126T201106942346Z-run-ebd70f06fc"},
+    "final_run": {"tests": 6, "skipped": 0, "failures": 0, "exit_code": 0, "event": "20261126T202703100663Z-run-7fc13846d8"},
+    "postflight": "The three named targets were absent after the run; the set of five pre-existing database names matched the preflight exactly. The subject case's test asserted zero payments.",
+    "limit": "Real PostgreSQL, in-process desk, labelled provider and recall/vendor/reviser fixtures as applicable. Not a real-model run or a physical Compose restart/wait drill."
+  },
+  "C": {
+    "endpoint": "127.0.0.1:55444",
+    "role": "eval_ro",
+    "transaction": "repeatable read, read only; endpoint, role and transaction mode verified",
+    "all_retained": {"started_attempts": 0, "metered_calls": 0, "distinct_run_ids": 0, "unpriced_calls": 0, "list_price_usd": "0"},
+    "since_m4_cap": {"started_attempts": 0, "metered_calls": 0, "distinct_run_ids": 0, "unpriced_calls": 0, "list_price_usd": "0"},
+    "evidence_event": "20261126T201008755479Z-note-a0475ddac6",
+    "limit": "Only aggregate counts and cost from this retained local volume. No prompt/response content was selected or credentials exposed. This neither proves lifetime spend was zero nor verifies the remaining balance of the USD 6 cap."
+  },
+  "locked_offline_regression": {"tests": 94, "skipped": 0, "failures": 0, "exit_code": 0, "event": "20261126T202755794810Z-run-45b1ee14a9"},
+  "static_checks": {"locked_sync": "offline", "ruff_check": "pass", "ruff_format_check": "pass", "format_files": 551, "mypy_sources": 310, "check_map_problems": 0, "mapped_checks": 314, "workflow_base_rules": "11/11"},
+  "working_originality": {"modules": 51, "pinned_samples": 38, "comparisons": 1938, "longest_normalized_run": 2, "findings": 0, "identifier_findings": 0, "event": "20261126T202923507094Z-note-006872c732", "report_sha256": "99d8078e55f67bdd27c1221f48dc76537a8bca403975340f7ca5dad9f354968f"},
+  "not_claimed": ["a green full suite; see m4-bare-regression-blocker-20261126.json", "a final-commit originality report", "live development pass, seeded repetitions, paired ablation or end-to-end differential run", "tagged planning-surface round 1", "milestone acceptance"],
+  "external_actions": "No new application-model calls, cloud changes, commits, pushes, pull requests or merges."
+}

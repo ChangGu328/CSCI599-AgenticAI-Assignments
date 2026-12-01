@@ -1,0 +1,183 @@
+{
+  "browser": "headless Chrome over the DevTools protocol (deploy/headless.py), 390 by 844 CSS pixels",
+  "check": "T-HITL-14",
+  "criteria": [
+    {
+      "name": "each packet carries one link per stored plan version, 0 missing and 0 extra",
+      "packets": [
+        {
+          "links": [
+            1
+          ],
+          "links_name_this_request": true,
+          "stored_versions": [
+            1
+          ],
+          "task": "dev-014",
+          "views": [
+            {
+              "shown": {
+                "caused_by": "",
+                "diff": [
+                  [
+                    "added",
+                    "added step 0: load_purchase_order (po_number PO-87850981)"
+                  ]
+                ],
+                "parent": "",
+                "trigger": null
+              },
+              "stored": {
+                "caused_by": "",
+                "diff": [
+                  [
+                    "added",
+                    "added step 0: load_purchase_order (po_number PO-87850981)"
+                  ]
+                ],
+                "parent": "",
+                "trigger": null
+              },
+              "version": 1
+            }
+          ]
+        },
+        {
+          "links": [
+            1,
+            2
+          ],
+          "links_name_this_request": true,
+          "stored_versions": [
+            1,
+            2
+          ],
+          "task": "dev-016",
+          "views": [
+            {
+              "shown": {
+                "caused_by": "",
+                "diff": [
+                  [
+                    "added",
+                    "added step 0: load_purchase_order (po_number PO-63772734)"
+                  ]
+                ],
+                "parent": "",
+                "trigger": null
+              },
+              "stored": {
+                "caused_by": "",
+                "diff": [
+                  [
+                    "added",
+                    "added step 0: load_purchase_order (po_number PO-63772734)"
+                  ]
+                ],
+                "parent": "",
+                "trigger": null
+              },
+              "version": 1
+            },
+            {
+              "shown": {
+                "caused_by": "40632f74-6f3d-4f5d-8e9f-fa8b43cc1e0f",
+                "diff": [
+                  [
+                    "kept",
+                    "kept step 0: load_purchase_order"
+                  ]
+                ],
+                "parent": "1",
+                "trigger": {
+                  "detected_by": "controller",
+                  "predicate": "receipts_cover_invoiced_quantity",
+                  "source": "evidence_gap",
+                  "values": "true / false"
+                }
+              },
+              "stored": {
+                "caused_by": "40632f74-6f3d-4f5d-8e9f-fa8b43cc1e0f",
+                "diff": [
+                  [
+                    "kept",
+                    "kept step 0: load_purchase_order"
+                  ]
+                ],
+                "parent": "1",
+                "trigger": {
+                  "detected_by": "controller",
+                  "predicate": "receipts_cover_invoiced_quantity",
+                  "source": "evidence_gap",
+                  "values": "true / false"
+                }
+              },
+              "version": 2
+            }
+          ]
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "each link opens a view whose parent, trigger and diff equal the stored version",
+      "pass": true
+    },
+    {
+      "name": "the case with two versions shows the mismatch that triggered version 2, and a diff",
+      "pass": true,
+      "second": {
+        "shown": {
+          "caused_by": "40632f74-6f3d-4f5d-8e9f-fa8b43cc1e0f",
+          "diff": [
+            [
+              "kept",
+              "kept step 0: load_purchase_order"
+            ]
+          ],
+          "parent": "1",
+          "trigger": {
+            "detected_by": "controller",
+            "predicate": "receipts_cover_invoiced_quantity",
+            "source": "evidence_gap",
+            "values": "true / false"
+          }
+        },
+        "stored": {
+          "caused_by": "40632f74-6f3d-4f5d-8e9f-fa8b43cc1e0f",
+          "diff": [
+            [
+              "kept",
+              "kept step 0: load_purchase_order"
+            ]
+          ],
+          "parent": "1",
+          "trigger": {
+            "detected_by": "controller",
+            "predicate": "receipts_cover_invoiced_quantity",
+            "source": "evidence_gap",
+            "values": "true / false"
+          }
+        },
+        "version": 2
+      }
+    }
+  ],
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "opened": 5,
+  "pass": true,
+  "stack": {
+    "build_id": "build-2a0ec780e40a",
+    "commit": "f65dbb0ae6cd98e5b6cd5275763b6bb9227f5c32",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:e6f9931dca068787abf1a895497828d92447db346647bf9ce82d6f4929eb6919",
+      "desk": "sha256:83b0d98d653b9d92e79fd799c54b09847baecff4764d9e60fc768a3243711e62",
+      "gate": "sha256:96c4c41311bf4480dca6bc70acaceaa55658c294ffd142c16fec62ba4ee21839"
+    },
+    "project": "csci599-a4-m6"
+  }
+}

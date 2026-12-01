@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-check-results-99f51048-20261201.json",
+      "sha256": "9a57df07e3c600b3e08a13eed005536fb94a3810e7359b1aaa59164193ecbcec"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "99f51048b36b4463fdb0f17326bbdd31ad385f35"
+  },
+  "id": "20261201T020025827873Z-change-14ad5e2ea8",
+  "kind": "change",
+  "previous": [
+    "20261201T012254778177Z-change-a2c7fb7d96"
+  ],
+  "recorded_at_utc": "2026-12-01T02:00:25.827873Z",
+  "schema": "a4-ledger/1",
+  "seal": "0206019cd27ebf0579a5410bbd79dccb85fa8dcf0ac6586019242469b6897bbb",
+  "summary": "Whole-suite record of M6 at 99f51048: 3087 tests, 0 failures, 0 skips"
+}

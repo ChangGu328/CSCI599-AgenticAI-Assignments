@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from servicekit.trace_schema import CasePhase
+from servicekit.trace_schema import CaseEvent, CasePhase
 
 from .ports import CaseServices
 from .state import CaseState
@@ -20,9 +20,9 @@ def case_event(
     plan_version: int | None = None,
     step_index: int | None = None,
     data: dict[str, Any] | None = None,
-) -> None:
+) -> CaseEvent:
     case_id = state.get("case_id")
-    services.trace.write(
+    event = services.trace.write(
         "case_event",
         case_id=str(case_id) if case_id is not None else None,
         run_id=state.get("run_id"),
@@ -33,3 +33,5 @@ def case_event(
         summary=summary,
         data=data or {},
     )
+    assert isinstance(event, CaseEvent)  # The writer validates its discriminated event kind.
+    return event

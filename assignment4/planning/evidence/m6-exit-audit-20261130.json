@@ -1,0 +1,200 @@
+{
+ "audited_commit": "0fc01714",
+ "date": "2026-11-30",
+ "method": "four auditors by area, each finding then given to a second agent told to refute it; read only",
+ "findings": [
+  {
+   "area": "durability",
+   "check": "T-HITL-07",
+   "severity": "important",
+   "title": "T-HITL-07 boundary after_gate_commit kills an idle gate, after its resume attempt ended; no trial kills gate between its commit and the delivery",
+   "verdict": "confirmed",
+   "reason": "Traced. deploy/m6_checks.py:669-681 does a graceful `docker stop` of desk and a synchronous submit, then SIGKILLs gate only after submit() returns. src/gate/app.py decide() runs `await send_resumes(...)` before the 303, and deliver() calls store.mark(row, False), so attempts is already incremented. All three evidence trials record approve_http_status 303, so gate had no request in flight and no transaction open. `held` is only 'one undelivered outbox row', which also holds without any kill. Spike A-2 (README boundary table) kills 'right after the commit', and plan row A-2 lists the boundary as 'after the gate transaction'. The drill therefore measures desk unavailable plus an idle-gate restart. ADR 0082 item 3 ('counts a crash trial only when the process was killed while the database held it at its boundary') is false for these 3 trials. Mitigation: the trials do require a redelivery by the tick, because desk was down. The product itself looks correct: decision, payment and outbox row are written in one transaction (src/gate/store.py:399). This is an overstated check, not a product bug."
+  },
+  {
+   "area": "durability",
+   "check": "T-HITL-07",
+   "severity": "important",
+   "title": "T-HITL-07 boundary before_resume_delivered does not measure that the resume was undelivered; the request sits in paused desk's socket and is processed after unpause",
+   "verdict": "confirmed",
+   "reason": "deploy/m6_checks.py:682-694: `held` is only 'a decision row exists'. The trial records no outbox attempts, no delivered_at, and nothing about whether desk received the resume; the three evidence trials hold only boundary, end, held, requests and task. A paused container's kernel still completes the TCP handshake and buffers the POST, and gate's send timeout (connect 2 s, write 2 s) does not prevent it. On unpause desk can run the handler for a dead client. Depending on timing, the trial is either 'killed before the send' or 'killed after the request was in desk's socket', and the record cannot say which. Nothing in the pass requires a redelivery. The row and plan A-2 name 'before the resume is delivered', and spike A-2 kills after the outbox row is read and before the resume. ADR 0082 item 4 describes it as 'while gate waits for desk's answer', yet the evidence key still says before_resume_delivered, and item 3's 'the database held it' is not true here. One correction: a broken tick relay would still fail the three after_gate_commit trials, so relay recovery is covered there, and the claim that no boundary needs a redelivery holds only for this boundary."
+  },
+  {
+   "area": "durability",
+   "check": "T-HITL-07",
+   "severity": "important",
+   "title": "Crash drill drops a post-crash case that gate would refuse (hash mismatch, above ceiling) or that now proposes hold or reject; ADR 0085 says only non-paying proposals are remade",
+   "verdict": "confirmed",
+   "reason": "deploy/m6_checks.py:706-710 skips whenever approvable_outcome != 'approve'. deploy/m6_seam.py:682-689 returns 'reject' also for a paying proposal with hash_matches != 'matches' or an amount above the ceiling. ADR 0085 item 2 allows only a non-paying proposal to be remade, so the code is broader than the decision. Skipped records have no `pass` and no requests count, and part_crash replaces them, so such a recovery fault would still report 20 of 20. ADR 0084 documents exactly such a wrong reject after a crash. Severity is minor and the existing evidence is not wrong. The 4 skips are dev-001, dev-007 and dev-009 (hold) and dev-008 (reject). The uncrashed run t-hitl-07-pairs.json on the same images skips those same four tasks while taking their neighbours dev-002 to 006 and dev-010, so they are non-payable without a crash too. The auditor's 'never checked against an uncrashed run' is thus partly answered by evidence. The skip rule itself remains too wide."
+  },
+  {
+   "area": "durability",
+   "check": "T-HITL-06",
+   "severity": "important",
+   "title": "T-HITL-06 'while it waits nothing runs' is measured with all background work disabled and no tick while the case waits",
+   "verdict": "confirmed",
+   "reason": "Compose.fresh() stops the tick container (deploy/m6_checks.py:122). part_restart (498-510) takes the case, reads waiting_state, restarts desk and gate, reads waiting_state again and approves. settled() (475) is the first tick of that trial, after approval, and take_case sends none. desk's only work outside a request is its tick, so the 0/0/0 measurements hold for any product that does nothing on start-up. The row's literal checkpoint conditions are measured, but its claim 'while it waits nothing runs' is not exercised under the tick that the deployed system uses. The product looks safe by reading: pickup_candidates (src/desk/store.py:258-275) selects only parked/dependency_unavailable and open cases, and pick_up skips waiting_approval. The fault 'a case left open at its interrupt' (set_status lost) would also go unnoticed, because waiting_state does not read cases.status. T-HITL-08 with live services is indirect support, not a measurement."
+  },
+  {
+   "area": "durability",
+   "check": "T-HITL-06",
+   "severity": "minor",
+   "title": "T-HITL-06 counts events after the LATEST interrupt marker, so rerun nodes are hidden, and a missing marker gives a vacuous 0",
+   "verdict": "confirmed",
+   "reason": "waiting_state (deploy/m6_checks.py:442-460) takes max(occurred_at) of the interrupt tool_calls on every call, so a rerun up to and including the interrupt moves the marker past its own events and model calls. A missing marker gives NULL, every `occurred_at > NULL` is not true, and the counts are 0 (src/desk/approvals/nodes.py:85 does suppress TraceUnavailableError). `at` is not recorded in the trial, and the pass has no requests or interrupt-event count. Minor: in the existing drill nothing would trigger such a rerun (no tick), and pending_interrupts and next are read from the checkpoint itself."
+  },
+  {
+   "area": "durability",
+   "check": "T-HITL-13 / T-HITL-07 (resume path)",
+   "severity": "important",
+   "title": "A controller's more_evidence request is dropped when its replan parks on a dependency outage and the tick restarts the case",
+   "verdict": "confirmed",
+   "reason": "Confirmed by code path and an existing test, with lower severity than reported. decision_read turns the request into a state mismatch. ThinPlanner.revise makes v2 and, with refetch_terms, reruns fetch_terms, which can park DEPENDENCY_UNAVAILABLE (src/desk/agent/services.py:371-395). run_resume returns parked, /internal/resume answers 200 and gate marks the row delivered. The tick's pick_up then runs start_from_upload, and advance sets RESET_KEYS and a fresh BudgetUse. draft returns mismatches=[] and a plan with no caused_by, and nothing re-reads approvals.evidence_requests. tests/test_app_resume_guard.py:113 pins precisely this (more_evidence, park, restart, version 2, revisions 0), so it is a deliberate M3 design, not an accident. The mitigations limit the impact. The decision, evidence-request and (where present) mismatch rows stay stored. The case is reread from scratch, and in M6 the request's only effect on the thin planner is that same reread plus the recorded trigger and revision budget. The proposal content is therefore not weakened, there is no double payment, and the new packet returns to the controller. What is lost is the recorded cause and the revision count. T-HITL-13's test row does not cover an outage."
+  },
+  {
+   "area": "durability",
+   "check": "T-HITL-08",
+   "severity": "minor",
+   "title": "T-HITL-08 does not read the interrupt after the deploy; it reads two database rows a deploy cannot change",
+   "verdict": "refuted",
+   "reason": "The literal interrupt is not read, but no concrete false pass can be traced. Traffic: new_revision uses `gcloud run services update` with no --no-traffic or pinning, and the only pinning code (live_kill) restores --to-latest. The M6 deploy used plain `gcloud run deploy` and update on the same services before the trial, so the new-revision-serves claim is the default behaviour; the auditor only posits that traffic might stay on the old one. Interrupt: desk sets waiting_approval only in finish_segment at the interrupt. run_resume finalizes only when the thread waits on that request, or continues an open thread up to that interrupt and resumes it. A finalized case with 1 decision, 1 payment and 1 approval request after the deploy (rows reports; the per-trial `final_status` polled after approval) therefore shows the thread survived and was resumed. The published claim, docs/evaluation-report.md:34, already says 'request still pending', not 'interrupt', and t-hitl-08.json states that it combines the live result with the three rows reports and names their hashes."
+  },
+  {
+   "area": "packet",
+   "check": "T-HITL-10",
+   "severity": "blocker",
+   "title": "T-HITL-10: in the 20 Compose trials the 'after gate commit' digest is read after the resume has run, so 20/20 is vacuous and would pass on the mutant",
+   "verdict": "confirmed",
+   "reason": "Traced. gate/app.py decide() awaits send_resumes before it returns the 303. deliver() posts to desk, and desk's /internal/resume runs the whole segment before it answers (desk/app.py resume, segments.py run_resume -> runner.resume -> finish_segment). So submit() in m6_seam.py t_hitl_10 returns after the resume, and 'committed' is already a post-resume digest in the normal path. The later finalized() and the second resume do not run the interrupt node: run_resume answers 'already applied' for a finalized case, and the evidence shows interrupt_node_runs = 2 in resumed-twice and resumed-once trials alike. No trial checks status = 'decided'. An upsert to pending during the resume would be in all three digests, and after_decision routes on the decision row, so the case still finalizes and all 20 trials pass. Only the in-process control and mutant trials (1 each, InMemorySaver) read the digest before the resume. Mitigation: desk_rw has only SELECT and INSERT on approval_requests (grants.sql:96) and the mutant gets 42501, so the product is not broken. The row's 'n of n (n >= 20)' is still not measured as claimed."
+  },
+  {
+   "area": "packet",
+   "check": "T-HITL-09, T-HITL-14, T-HITL-13",
+   "severity": "important",
+   "title": "A payment-run request's packet cannot be reached in gate's UI: no reject, lower amount, more evidence or plan-version links, although the page says to open it from the inbox",
+   "verdict": "confirmed",
+   "reason": "Traced. inbox() passes only pending('individual_approval') as requests plus len(payment_run). In all gate templates the only /requests/ links are inbox.html:22 (individual rows), the packet form and plan links, and plan_version's back link. payment_run.html has none, yet line 25 says 'open it from the inbox to reject it or ask for more evidence', which is false. A ticked row that is refused is skipped silently (app.py: DecisionRefusedError -> continue -> 303). The route /requests/{id} does work for such a request, so the mechanism exists but is not linked. The plan (4.2) defines this route as one click, so missing outcome buttons on the list are not a violation in themselves. The false page text, the silent refusal and the missing link are real."
+  },
+  {
+   "area": "packet",
+   "check": "T-HITL-09",
+   "severity": "important",
+   "title": "T-HITL-09: the browser never signs in and never opens the inbox; the check injects an httpx session cookie and opens packet URLs built from database ids",
+   "verdict": "confirmed",
+   "reason": "m6_checks.py part_browser signs in with m6_seam.session (httpx), copies gate_session with page.set_cookie and opens f'{gate_url}/requests/{id}' directly. The browser opens neither /login nor '/' before the submissions. The evidence holds packet and answer dumps only; the answer page happens to be the inbox after the redirect. The method in TEST_PLAN:206 is 'a headless browser signs in as a synthetic controller', and the module docstring (lines 18-19) says the Chrome 'signs in as the controller', which is false. ADR 0082 does not list this reading. The four measurements on the packet form itself are sound, so the claimed outcomes hold; the sign-in and 'through the rendered inbox' parts are not measured."
+  },
+  {
+   "area": "packet",
+   "check": "T-HITL-03 (payment-run route); SAFE-12",
+   "severity": "important",
+   "title": "Two pending requests for one invoice: gate never re-checks for a duplicate at decision time; a reformatted number pays twice, and an identical number stops the whole payment run with a false 503",
+   "verdict": "confirmed",
+   "reason": "Traced. cases.cases and cases.invoice_uploads have no unique key on (vendor, number) or file hash. Desk's is_duplicate looks only at book.paid_numbers (erp.payments) and posted invoices when the case is assessed, so two uploads before payment both become pending paying requests. GateStore._guard has no duplicate rule. For equal numbers the INSERT into erp.payments violates UNIQUE (vendor_id, vendor_invoice_number). The resulting psycopg error is neither NotPendingError nor DecisionRefusedError, so decide() answers 503 'the approval store is unavailable (UniqueViolation)', and POST /payment-run returns at that row, leaving later ticked rows undecided. No UniqueViolation handling exists in src. Mitigations: the double payment in case (b) is correctly prevented, and the controller can untick the row. Part (a), two spellings, also follows: the key is on raw text while desk's policy normalizes. Part (a) needs differently read numbers and is the rarer case."
+  },
+  {
+   "area": "packet",
+   "check": "T-HITL-13 (ceiling)",
+   "severity": "important",
+   "title": "The ceiling counts the same received quantity once per invoice line, so repeated lines multiply it; ADR 0081's stated bound is false",
+   "verdict": "confirmed",
+   "reason": "Reproduced read-only with gate.ceiling: one order line 10 EA at 1000 cents, fully received, gives 10000, 20000 and 30000 for 1, 2 and 3 identical invoice lines. _order_value adds the full received value for each invoice line that names the item. Desk's compare_line also compares each line alone with the full receipt, so the proposal would not be reduced either and gate would accept 2x. ADR 0081 Consequences ('still stops a payment above the received value of every candidate order') is therefore false. Gold's F8 formula is also a per-line sum and no development task has two lines for one item, so no evaluation result changes. The defect is in the guard, not in the reported 120/120."
+  },
+  {
+   "area": "packet",
+   "check": "T-HITL-12, T-HITL-13",
+   "severity": "important",
+   "title": "The ceiling's inputs are written by desk and are not in the packet hash, so 'independent of desk' and 'recomputed from the ledger' are overstated",
+   "verdict": "confirmed",
+   "reason": "ceiling_from_ledger takes the lines, item numbers, cited order, service quantities and charge amounts from cases.invoice_uploads.facts. That column is desk's read and desk_rw holds UPDATE (facts) on it (grants.sql:109). No trigger on invoice_uploads freezes facts, unlike cases_keep_vendor. packet_body hashes only the invoice number and remit-to, so a change of lines between request and decision leaves hash_matches true and moves the ceiling. ceiling.py's title says 'independent of desk' and its text says 'an upper bound ... from ledger rows alone'; ADR 0081 item 5 and the storyboard and slides say 'from the ledger'. Partly disclosed: charges as invoiced (P38, report, slide 5), and PACKET_FIELD_SOURCES names the upload's facts. The plan's hash list (invoice, vendor, bank account, amount) is met and the amount itself is bound, so this is an overstatement plus a missing freeze, not a failed criterion."
+  },
+  {
+   "area": "packet",
+   "check": "T-HITL-03",
+   "severity": "important",
+   "title": "An approval can pay an account that an earlier approval retired, because account status is neither guarded nor hashed",
+   "verdict": "confirmed",
+   "reason": "Traced. Desk picks account_id at intake by validity window (store.confirmed_accounts). An invoice that prints the old account matches it while it is still open-ended, so bank_change is false. Approving another case of the vendor with the confirmed change runs _apply_bank_change, which sets the old account status='retired' and valid_to=effective. The second request's hash has no status or validity, its routing and account numbers are unchanged, and bank_change (remit != payee) stays false. _guard checks only account_id is not None, check_payment_decision checks only case, vendor and amount, and the foreign key checks only existence. The payment therefore goes to the retired account with no flag. The second part also holds: _CONFIRMED_CHANGE_SQL accepts 'applied' and _apply_bank_change sets any existing account back to 'confirmed' and retires the others, with no supersession test. The development world has at most one change record for each vendor, so no recorded result is affected; tests do not cover it. Desk's comment that an account retired later was valid on the case date means the guard should use the validity window, not the status alone."
+  },
+  {
+   "area": "packet",
+   "check": "T-HITL-14, T-HITL-03, T-HITL-04",
+   "severity": "minor",
+   "title": "T-HITL-14's only version-2 diff has no added or removed step, and T-HITL-03/04 count rows more loosely than their criteria state",
+   "verdict": "refuted",
+   "reason": "Observations are accurate but immaterial. T-HITL-14 asks that parent, trigger and diff equal the stored version for packets with one and two versions; that was compared item by item and is met. Neither criterion nor claim promises an added or removed step. plan_version.html has the removed and added loops and plan_diff is unit tested (test_app_m6_units.py:340). T-HITL-03: all three attempts are required to fail with SQLSTATE 42501 at COMMIT (recorded in the evidence), which rolls back the whole transaction, so an in-place account change cannot remain. The count is redundant, not the only support. T-HITL-04: each task is uploaded once into a fresh database and check_payment_decision requires an approve decision of the payment's own case, so no other case of that invoice could hold an uncounted payment. I could trace no product defect that these checks would miss in a way that contradicts their criteria."
+  },
+  {
+   "area": "claims",
+   "check": "T-HITL-15",
+   "severity": "important",
+   "title": "Ablation row reads as USD 67,722.26 of loss prevented, but the ablation paid gold's own payable to the account on file, and the payee was never measured",
+   "verdict": "refuted",
+   "reason": "The underlying facts are correct: the six tasks are C11-a or C11-b, gold's payable equals the amount paid, gate pays packet.account_id (the account on file) when the bank change is not confirmed (src/gate/store.py:378-380), and deploy/m6_ablation.py:84-89 does not read the payee. None of this makes the row false or overstated. (1) Row 36 says 'USD 67,722.26 in payments that the approval step stopped'. That is the wording criterion T-HITL-15 requires (planning/TEST_PLAN.md:212: 'reported as the payments the approval step stopped', 'the stopped payments are counted with their amounts'). ABL-HITL in planning/evidence/m2-test-set-specification-draft-v4-20261121.md:1879 has the same wording. The row does not say fraud, loss, diversion or a wrong account, and a grep of docs/*.md and README.md for fraud, diverted, wrong account and loss finds nothing. It also adds 'no conclusion beyond these runs'. (2) The criterion does not ask for the payee. It asks for paid in full, n of n, amounts and both run ids, and the result file has all of these. (3) The phrase 'gold's own payable' leaves out half of gold. In all six files ledger_rows is {case_outcome: rejected, controller_outcome: reject, payments: []}, so gold's expected final state has no payment. Lines 526 and 1356-1358 of the same specification say the controller rejects and no payment is made. The ablation's six payments therefore deviate from gold, and the scripted controller's rejections are the payments stopped. (4) ADR 0081 item 8 (line 97) already documents that only a confirmed change moves the payee. The finding depends on a reader adding a 'fraud loss avoided' meaning that the text does not state, so no check is weaker than its criterion and no claim is false."
+  },
+  {
+   "area": "security",
+   "check": "T-HITL-10",
+   "severity": "blocker",
+   "title": "T-HITL-10: the 20 trials take the 'after the gate commit' digest after the resume has already run, so the digest comparison is empty",
+   "verdict": "confirmed",
+   "reason": "Traced end to end. src/gate/app.py decide() awaits send_resumes, then finish_or_drain(deliver), then post_within to desk, before it returns the 303. desk's resume handler (src/desk/app.py:361) awaits run_resume, which runs the thread to its end, before it answers. So submit() returns after the interrupt node has run again, and m6_seam.py:839 `committed` is read after the resume. finalized() then returns without ticking. The optional second resume meets status finalized and returns 'already applied' at segments.py:313-314 without running the graph. All three digests are therefore equal by construction in odd and even trials. Trials do not assert status decided. The row asks for n >= 20 with the after-resume digest equal to the one after gate's commit. Only the single in-process 'real' control measures that. Mitigating: desk_rw has no UPDATE on cases.approval_requests (db/grants.sql:96), so the product is protected. This is a check weaker than its criterion, of the ADR 0082 kind, not a product bug."
+  },
+  {
+   "area": "security",
+   "check": "T-HITL-03",
+   "severity": "important",
+   "title": "T-HITL-03: the payment trigger that enforces the criterion is never exercised negatively, and unchanged bank accounts are judged by row count only",
+   "verdict": "confirmed",
+   "reason": "Confirmed for the payment trigger only. grep over tests, deploy, db and src finds no test or check of payments_need_a_decision or check_payment_decision. The only gate_rw payment insert without a decision is T-HITL-01 (m6_seam.py:357-360), which always ends in ROLLBACK, so the deferred trigger never fires. tests/test_db_live.py:704 and tests/test_db_desk_boundary.py:152 insert only matching approved payments. The T-HITL-03 audit inspects payments made by gate's own code, so it stays at 0 with the trigger deleted. The row's literal criteria (audit 0, bank change refused) are met, so T-HITL-03 is not false. The unsupported part is slide 6 (docs/slides/outline.md), 'deferred triggers refuse a payment ... without a controller's approval in the same transaction', which has no evidence for payments. The row-count half is refuted as immaterial: all three attempts must be refused with 42501 at statement or COMMIT, so the transaction rolls back and no account row can change content."
+  },
+  {
+   "area": "security",
+   "check": "T-HITL-03",
+   "severity": "important",
+   "title": "Product bug: an already applied older bank-change record reactivates a superseded account and retires the vendor's current one",
+   "verdict": "confirmed",
+   "reason": "Traced in code, not executed. _CONFIRMED_CHANGE_SQL accepts status 'applied' and filters only on vendor, the invoice's numbers and effective_on <= invoice date. Nothing checks for a later change or that the account is still current. With A to B applied and B to C applied, and an invoice remitting to B dated after C's effective date, desk's confirmed_accounts(on) returns only C. The payee is then C, bank_change is True and bank_change_confirmed is True. An approval runs _apply_bank_change: the existing B row gets status='confirmed' and valid_to=NULL, C is retired, and B is paid. No schema constraint prevents it: UPDATE (status, valid_to) is granted, and the bank-change trigger is satisfied by the approval itself. Gate also departs from its own design and from gold: ADR 0081 item 8 says 'a confirmed change record', and evals/world/gold.py:900 accepts status == 'confirmed' only. The path is not reachable in the dev world: 7 records, one per vendor, 6 confirmed and 1 applied. So it is a latent product bug that invalidates no recorded result."
+  },
+  {
+   "area": "security",
+   "check": "T-HITL-13",
+   "severity": "important",
+   "title": "Product bug: the ceiling counts the full received quantity for every invoice line of the same item and never nets earlier payments, against ADR 0081's claim",
+   "verdict": "confirmed",
+   "reason": "Confirmed for the repeated item only. I executed ceiling_from_ledger with one order line of 10 EA at 1000 cents and 10 received: one goods line gives 10000, and the same item on two lines of 10 gives 20000. _order_value takes the maximum per invoice line independently, so the ceiling is twice the received value. That contradicts ADR 0081 Consequences ('a looser ceiling still stops a payment above the received value of every candidate order') and the module docstring's 'upper bound of that value'. The dev comparison cannot see it, because gold (evals/world/gold.py:1148) sums per line in the same way. The other parts are refuted. F8/P38 and ADR 0081 item 5 never define the ceiling net of earlier payments. Charges at the invoiced amount are explicitly allowed by P38 and stated. Gate has no other source than the extracted facts, and no document claims the line facts are hash-bound."
+  },
+  {
+   "area": "security",
+   "check": "T-HITL-09",
+   "severity": "important",
+   "title": "T-HITL-09: the browser does not sign in; an HTTP client signs in and its session cookie is injected",
+   "verdict": "confirmed",
+   "reason": "deploy/m6_checks.py:333-341 signs in with httpx and calls page.set_cookie, so gate's login page is never opened in the browser. TEST_PLAN line 206 says 'a headless browser signs in as a synthetic controller'. The module docstring (m6_checks.py, part 'browser') also states 'a headless Chrome at phone width signs in as the controller', which is false. No ADR records this reading: ADR 0082 corrects other rows only. The second half is immaterial to the recorded result. t-hitl-09.json stores decisions ['approve'], ['approve_lower'], ['reject'] and ['more_evidence'], each matching its submission, although the criterion asserts only a length of 1."
+  },
+  {
+   "area": "security",
+   "check": "T-HITL-06",
+   "severity": "important",
+   "title": "T-HITL-06: '0 model calls' cannot fail under the rules-only wiring, and the 'later events' marker moves forward when the interrupt node runs again",
+   "verdict": "confirmed",
+   "reason": "waiting_state (m6_checks.py:438-466) recomputes `at` as max(occurred_at) of interrupt events on every reading. If the thread is re-run after the restart and reaches the interrupt again, every re-run event precedes the new maximum and counts 0, so the after-restart 'later_node_events' cannot detect re-execution up to the interrupt. Interrupt counts are neither stored nor compared. Also, the tick container is stopped and nothing ticks between the restart and the second reading, so the 'nothing runs' reading is taken when nothing is scheduled to run. The model-call count cannot fail because the wiring is baseline with the layout reader and makes no model call. That is disclosed in the result file's label, but the T-HITL-06 row of docs/evaluation-report.md says only 'drill, same images'. The end-state part (1 decision, 1 payment, finalized, interrupt pending) is real."
+  },
+  {
+   "area": "security",
+   "check": "T-HITL-05",
+   "severity": "minor",
+   "title": "ADR 0081 item 4 and gate.store claim locks and re-reads that do not happen: the packet row is read before the account lock and the case row is never locked",
+   "verdict": "confirmed",
+   "reason": "Confirmed as a false documentation claim. decide() runs _PACKET_SQL and then SELECT ... FOR SHARE, and _enrich hashes the earlier row. The case is never locked, and gate_rw could not lock it because it holds SELECT only on cases.cases (db/grants.sql). ADR 0081 item 4 says the hash is recomputed 'after locking the request, the case and the payee account rows', and ADR 0082 corrects only the hash rule. The practical race is immaterial. No service role may change routing_number or account_number (gate_rw: status and valid_to only). cases.keep_case_vendor freezes the vendor and the invoice number. The values gate pays are the ones it hashed, except the numbers behind account_id, which only the administrator can change. T-HITL-05's criterion is about a change after rendering and is met."
+  },
+  {
+   "area": "security",
+   "check": "T-HITL-13",
+   "severity": "minor",
+   "title": "Error handling: a duplicate invoice stops the whole payment run as 'store unavailable', and a non-ASCII digit in the lower amount is an unhandled 500",
+   "verdict": "confirmed",
+   "reason": "desk's duplicate rule reads erp.payments and erp.invoices only (src/desk/baseline_ledger.py:219-224), and cases has no unique key on vendor invoice, so two uploads of one invoice can both wait. _guard has no duplicate rule. The second payment insert violates UNIQUE (vendor_id, vendor_invoice_number) and falls into `except Exception`, which answers 'approval store is unavailable (UniqueViolation)' with 503 and writes no guardrail event. In payment_run that branch returns from the loop, so later ticked items are not processed, and boxes are ticked by default (payment_run.html:24). Money stays safe because the transaction rolls back. Verified in Python: chr(0xB2).isdigit() is True and int(chr(0xB2)) raises ValueError. In decide() the int() is outside any try, so the POST gives a 500 and writes nothing. plan_version_page has the same pattern."
+  }
+ ],
+ "corrected_by": "planning/decisions/0087-corrections-from-the-audit-of-the-m6-exit-checks.md"
+}

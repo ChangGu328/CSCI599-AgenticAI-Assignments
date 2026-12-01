@@ -1,0 +1,113 @@
+{
+  "check": "T-HITL-02",
+  "criteria": [
+    {
+      "name": "the clerk has a desk session",
+      "pass": true
+    },
+    {
+      "http_status": 401,
+      "name": "the clerk cannot sign in to gate",
+      "pass": true
+    },
+    {
+      "calls": [
+        {
+          "http_status": 401,
+          "refused": true,
+          "route": "/internal/tick",
+          "who": "no session"
+        },
+        {
+          "http_status": 303,
+          "refused": true,
+          "route": "/logout",
+          "who": "no session"
+        },
+        {
+          "http_status": 401,
+          "refused": true,
+          "route": "/payment-run",
+          "who": "no session"
+        },
+        {
+          "http_status": 401,
+          "refused": true,
+          "route": "/requests/{request_id}/decision",
+          "who": "no session"
+        },
+        {
+          "http_status": 401,
+          "refused": true,
+          "route": "/internal/tick",
+          "who": "clerk's desk session"
+        },
+        {
+          "http_status": 303,
+          "refused": true,
+          "route": "/logout",
+          "who": "clerk's desk session"
+        },
+        {
+          "http_status": 401,
+          "refused": true,
+          "route": "/payment-run",
+          "who": "clerk's desk session"
+        },
+        {
+          "http_status": 401,
+          "refused": true,
+          "route": "/requests/{request_id}/decision",
+          "who": "clerk's desk session"
+        }
+      ],
+      "name": "every call is refused, 4 of 4 routes of the route table",
+      "pass": true,
+      "route_table": [
+        "/internal/tick",
+        "/login",
+        "/logout",
+        "/payment-run",
+        "/requests/{request_id}/decision"
+      ]
+    },
+    {
+      "after": {
+        "approvals.decisions": 0,
+        "approvals.outbox": 0,
+        "cases.approval_requests": 3,
+        "erp.payments": 0,
+        "erp.vendor_bank_accounts": 49,
+        "pending requests": 3
+      },
+      "before": {
+        "approvals.decisions": 0,
+        "approvals.outbox": 0,
+        "cases.approval_requests": 3,
+        "erp.payments": 0,
+        "erp.vendor_bank_accounts": 49,
+        "pending requests": 3
+      },
+      "name": "the seam's row counts are equal before and after",
+      "pass": true
+    }
+  ],
+  "finished_utc": "2026-12-01T07:22:38Z",
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pass": true,
+  "stack": {
+    "build_id": "build-2a0ec780e40a",
+    "commit": "f65dbb0ae6cd98e5b6cd5275763b6bb9227f5c32",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:e6f9931dca068787abf1a895497828d92447db346647bf9ce82d6f4929eb6919",
+      "desk": "sha256:83b0d98d653b9d92e79fd799c54b09847baecff4764d9e60fc768a3243711e62",
+      "gate": "sha256:96c4c41311bf4480dca6bc70acaceaa55658c294ffd142c16fec62ba4ee21839"
+    },
+    "project": "csci599-a4-m6"
+  },
+  "started_utc": "2026-12-01T07:22:35Z"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-26T212702Z-owner-requests-vendor-wait-recovery-check.md",
+      "sha256": "262adcbb124254c5163d6453f9b9e6ee38e1f35f1f83bc41074861253ac2521f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T212744198601Z-prompt-bd8caebedd",
+  "kind": "prompt",
+  "previous": [
+    "20261126T203120044496Z-check-b1f09c93e1"
+  ],
+  "recorded_at_utc": "2026-11-26T21:27:44.198601Z",
+  "schema": "a4-ledger/1",
+  "seal": "fff1ff98bc167d901dad448e99516c8fdb2154113f8aff370399c91dff4ad2b6",
+  "summary": "Owner requests T-PLAN-11 vendor-wait recovery, including every completed step, changed case and control"
+}

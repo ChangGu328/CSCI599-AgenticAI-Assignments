@@ -12,12 +12,14 @@ from __future__ import annotations
 
 import copy
 import datetime
+import threading
 import uuid
 from collections.abc import Mapping, Sequence
 
 from servicekit.pg import Database
 from servicekit.trace import TraceWriter
 
+from ..planning.fact_refs import PlanningPrecedent
 from ..state import CaseState
 from ..store import Lease
 from .proposals import ConversionSource, MemoryProposer
@@ -85,7 +87,7 @@ class PostgresMemory:
         bound._lease = lease
         return bound
 
-    def propose(self, state: CaseState) -> str:
+    def propose(self, state: CaseState) -> str | None:
         writing = self._lease.transaction() if self._lease is not None else self._database.transaction()
         with writing as connection:
             return self.proposer.write(connection, state)
@@ -98,6 +100,12 @@ class PostgresMemory:
             facts = MemoryReader(connection).facts_by_id(ids)
         return conversions_by_key([fact for fact in facts if on is None or fact.valid_from <= on])
 
+    def planning_precedents(self, ids: list[uuid.UUID], on: datetime.date) -> list[PlanningPrecedent]:
+        """The precedents among the recalled ids whose cited clause still governs on the invoice date, in the order
+        recall ranked them, as the planner's typed references."""
+        with self._database.connect(autocommit=True) as connection:
+            return MemoryReader(connection).planning_precedents(ids, on)
+
 
 ABLATION_VARIABLE = "A4_MEMORY_ABLATION"
 
@@ -109,22 +117,25 @@ class LazyPinnedEmbedder:
     def __init__(self) -> None:
         self._loaded: Embedder | None = None
         self._failure: Exception | None = None
+        # Segments run in threads of one process: one load, not one per thread.
+        self._lock = threading.Lock()
         self.label = "pinned embedder (not loaded yet)"
         self.dimension = 384
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
-        if self._loaded is None:
-            if self._failure is not None:
-                raise self._failure
-            from ..embedding import EmbeddingUnavailableError, load_pinned_embedder
+        with self._lock:
+            if self._loaded is None:
+                if self._failure is not None:
+                    raise self._failure
+                from ..embedding import EmbeddingUnavailableError, load_pinned_embedder
 
-            try:
-                self._loaded = load_pinned_embedder()
-            except EmbeddingUnavailableError as error:
-                self._failure = error
-                raise
-            self.label = self._loaded.label
-            self.dimension = self._loaded.dimension
+                try:
+                    self._loaded = load_pinned_embedder()
+                except EmbeddingUnavailableError as error:
+                    self._failure = error
+                    raise
+                self.label = self._loaded.label
+                self.dimension = self._loaded.dimension
         return self._loaded.embed(texts)
 
 

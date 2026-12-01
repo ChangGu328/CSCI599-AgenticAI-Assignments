@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-acceptance-report-20261201.json",
+      "sha256": "4ab9e33e86f935a4b2a06b441bc2b28d291f39294bc3f3801460c06995578d9e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "99f51048b36b4463fdb0f17326bbdd31ad385f35"
+  },
+  "id": "20261201T020031313046Z-milestone-e2aa5776ec",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M6",
+    "status": "complete"
+  },
+  "previous": [
+    "20261201T020025827873Z-change-14ad5e2ea8"
+  ],
+  "recorded_at_utc": "2026-12-01T02:00:31.313046Z",
+  "schema": "a4-ledger/1",
+  "seal": "da3b0b19910a31613755403539fb4e3d3050c16b65db8f0a3b3a15988b31570d",
+  "summary": "All 20 M6 exit checks pass; the acceptance report cites their evidence"
+}

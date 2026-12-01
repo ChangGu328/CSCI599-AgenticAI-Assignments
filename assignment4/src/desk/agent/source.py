@@ -20,6 +20,8 @@ from typing import Any, Protocol
 from servicekit.pg import Database
 
 from ..baseline_ledger import LedgerBook, PostgresBaselineLedger, SectionText
+from ..planning.fact_refs import PlanningFact, confirmed_facts
+from ..state import InvoiceFacts
 
 
 @dataclass(frozen=True)
@@ -171,6 +173,21 @@ class PostgresAgentSource:
             text_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(),
             text=text,
         )
+
+    def confirmed_plan_facts(
+        self,
+        vendor: uuid.UUID,
+        candidates: Sequence[uuid.UUID],
+        invoice: InvoiceFacts,
+        on: datetime.date | None = None,
+    ) -> tuple[PlanningFact, ...]:
+        return confirmed_facts(self._database, vendor, candidates, invoice, on)
+
+    def order_by_number(self, number: str) -> tuple[uuid.UUID, str] | None:
+        """Any purchase order of the ledger with exactly this number, whatever its vendor (M4: the number an
+        invoice prints is loaded before code knows whether the order is the vendor's)."""
+        rows = self._rows("SELECT po_id, po_number FROM erp.purchase_orders WHERE po_number = %s LIMIT 1", [number])
+        return (_uuid(rows[0]["po_id"]), str(rows[0]["po_number"])) if rows else None
 
     def invoice_history(self, vendor_id: uuid.UUID) -> list[HistoryLine]:
         return [

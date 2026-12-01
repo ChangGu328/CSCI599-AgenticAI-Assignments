@@ -1,0 +1,104 @@
+{
+ "audited_commit": "5c366597",
+ "date": "2026-12-01",
+ "method": "two reviewers by area, each finding then given to a second agent told to refute it; read only",
+ "findings": [
+  {
+   "area": "product",
+   "check": "T-HITL-05 / ADR 0087 item 5",
+   "severity": "important",
+   "title": "An older confirmed but never applied bank change can still make a replaced account current again and retire the newer one",
+   "verdict": "confirmed",
+   "reason": "Traced. In src/gate/ledger_rules.py the account-is-current EXISTS is skipped for status 'confirmed'. The only block is NOT EXISTS l.effective_on <= on, with on = max(invoice_date, case_date) (store.py _confirmed_change). With B confirmed 2026-03-01, C applied 2026-03-31 and current, and an invoice printing B dated 03-05 with case_date 03-10, C is not seen and B counts as confirmed. _apply_bank_change then inserts B with valid_from 03-01 and valid_to NULL. Its UPDATE matches C (status confirmed, valid_to NULL) and sets it retired with valid_to = GREATEST(03-01, 03-31 + 1) = 04-01. The triggers in db/approvals.sql only require an approval of the vendor in the same transaction, and erp.vendor_bank_accounts has no overlap constraint. Afterwards C's applied record fails its EXISTS from 04-01 on, so C invoices become unconfirmed changes. The seam test line 349 asserts that B is confirmed while C is already applied and current. Not reachable in the development world: 7 change records, one per vendor, none with an account of valid_from later than its effective_on. Severity closer to minor, since it needs two changes of one vendor and a late case date."
+  },
+  {
+   "area": "product",
+   "check": "T-HITL-05 / ADR 0087 item 4",
+   "severity": "important",
+   "title": "The retired-payee refusal is skipped whenever the invoice prints any account, not only when it prints the retired one",
+   "verdict": "confirmed",
+   "reason": "store.py _guard refuses only when `not payee_current and remit_masked is None`. The comment, ADR 0087 item 4 and item 14 ('without the invoice naming it') give the exception only to an invoice that itself prints the retired account. With remit X different from payee A, unconfirmed, and A's window ended on or before the case date, payee_current is false, bank_change true, bank_change_confirmed false and remit_masked set. The guard passes, and _record takes account_id = A because the change is not confirmed, so it pays a retired account that the invoice does not print. Account status is not in PacketFields, so the hash still matches. The unit fixture always has remit_masked '****1' and no bank_change, and the seam test covers only remit null, so neither separates the cases. This is not ADR item 4's recorded exception. In the scripted run the rule rejects an unconfirmed change; a human click or the auto-approve wiring would pay it."
+  },
+  {
+   "area": "product",
+   "check": "T-HITL-13 / ADR 0087 item 2",
+   "severity": "important",
+   "title": "The ceiling still counts one order line several times when repeated lines differ in service_period_start or service_period_end",
+   "verdict": "confirmed",
+   "reason": "Executed with PYTHONPATH=src. Order line 10 x 1000 with 10 received: two lines without period 10000; second line with service_period_start only 20000; five lines with distinct starts and null ends 50000. Service line 1 MO x 1000 with one confirmed period: one line 1000; the same plus one without period 2000. The group key (ceiling.py _order_value) uses each raw period value, while _received treats a line as a service only when both dates are set. desk.state.InvoiceLine has independent optional dates and no both-or-neither validator. So 'a repeated line raises nothing' is false for these accepted facts. It needs an odd reading."
+  },
+  {
+   "area": "product",
+   "check": "T-GATE-33, T-GATE-37 (rerun on the M6 build)",
+   "severity": "important",
+   "title": "The M3 drills and the deployed end-to-end check post decisions without the packet hash, so gate now refuses each of them",
+   "verdict": "confirmed",
+   "reason": "deploy/drills.py decide posts only form_token and outcome, and payment_run posts bare request ids. deploy/cloud/live_cases.py:304 posts ('request_id', new[0]). gate app.py partitions the value on ':' giving digest '', and passes form.get('packet_hash') = None on the decision form. store._guard refuses any outcome when packet_hash != packet['packet_hash'] with HASH_RULE, which answers 409. open_case, finish (lines 1278-1280), gate_requests (1683-1684) and gate_tick_case (1875) all use these, so cases stay pending and the outbox stays empty. git log shows no change to either file since the M3 commits, while the binding came in with 3162ad56. Scope limit: T-GATE-33 and T-GATE-37 are M3 rows, recorded in M3 evidence, and no M6 row asks for their rerun. It is a stale harness that predates 5c366597 (which only turns the payment-run 303 into 409), not a false M6 result. Minor for M6, but the rows can no longer be rerun."
+  },
+  {
+   "area": "product",
+   "check": "T-HITL-09 / rendered packet",
+   "severity": "important",
+   "title": "The packet says 'an approval is refused' on every correct duplicate rejection, where the approval is accepted and expected",
+   "verdict": "confirmed",
+   "reason": "packet.html renders paid-warning on packet.already_paid alone. _enrich sets already_paid for every proposal, and _guard refuses a duplicate only when `paying`. Computed from evals/worlds/dev and the gold files: exactly dev-008, 019, 026, 071, 075 and 088 have a normalized number in the vendor's payment history, all with gold decision reject. When such a case is correctly proposed as reject, the page states an approval is refused while POST approve records the decision. Wording fault only: no money effect, and the scripted rule does not read it. Severity minor. The payee warning has the same unconditional form; its text says check before you approve, not refused, so it is only irrelevant."
+  },
+  {
+   "area": "product",
+   "check": "T-HITL-03 and harness runs",
+   "severity": "minor",
+   "title": "One refused row marks every payment-run decision in the batch as 409 in the harness log, and the refused request is never decided",
+   "verdict": "confirmed",
+   "reason": "controller.py work_payment_run copies answer.status_code to every entry with outcome approve. app.py now answers 409 whenever refused is non-empty, although the other rows were paid and resumed; before this commit the answer was 303. deploy/m3_final_checks.py:800 requires every decision's status in (200, 303), so paid rows would fail it. The rule() reads no refusal signal, so the refused request is ticked again each round up to MAX_ROUNDS = 6 and stays pending. Each development task is uploaded once, so the duplicate trigger does not arise in a normal run; the retired-payee refusal on a request whose invoice names no account, after another case of that vendor applied a change, is another possible trigger. Payment results are unaffected; only log accuracy and termination. Minor. The fixed rule itself is ADR 0017's and need not change."
+  },
+  {
+   "area": "product",
+   "check": "T-HITL-03 / ADR 0087 item 1",
+   "severity": "minor",
+   "title": "An invoice number that normalizes to nothing skips the paid-once guard",
+   "verdict": "confirmed",
+   "reason": "Executed: normalized_number gives '' for 'INV-000', 'INV-0', '0' and '00'. ledger_rules.already_paid returns False when the number is empty, and UNIQUE (vendor_id, vendor_invoice_number) in db/erp.sql compares the raw spelling, so two uploads read as 'INV-000' and 'INV-0' are both payable. LedgerCode's pattern [A-Za-z0-9][A-Za-z0-9._/-]{0,63} accepts them. desk's is_duplicate has the same `if number` condition and compares posted invoices only, so it does not stop the second one either. Very unlikely numbers; minor."
+  },
+  {
+   "area": "checks",
+   "check": "T-HITL-06",
+   "severity": "important",
+   "title": "T-HITL-06 does not measure that the approval resumes the interrupt by Command(resume=...)",
+   "verdict": "confirmed",
+   "reason": "In part_restart (deploy/m6_checks.py), waiting_state runs only before the approval. After it, ok depends on answer.status_code == 303 and settled()['pass'], which reads decisions, payments and cases.status. gate writes the decision and payment, so desk contributes only the status. The row (TEST_PLAN.md:203) explicitly asks that the approval resumes the interrupt by Command(resume=...). A run_resume or tick that sets FINALIZED without invoking the graph would leave a pending interrupt and 1 interrupt run, and 20/20 would pass. The other checks that read the interrupt run again (the crash drill's during_resume trials, T-HITL-10) do not cross a clean restart. This is a measurement gap only: the product code does resume (segments.py:320-321), and T-HITL-10 shows interrupt runs going from 1 to 2."
+  },
+  {
+   "area": "checks",
+   "check": "T-HITL-07 (200 pairs and the 5 double-submit trials)",
+   "severity": "important",
+   "title": "The double submits pass without showing that two submissions reached gate; HTTP statuses are recorded but never asserted",
+   "verdict": "confirmed",
+   "reason": "double_submit in deploy/m6_seam.py sets pass only from decisions == 1 and payments == 1, and neither part_pairs nor the 5 crash-part doubles adds a condition on http_statuses. One accepted POST alone gives 1/1. An exception in a thread only shortens answers, and a thread still alive after join is ignored. gate answers 403 for a form-token mismatch and 503 for any database error in decide (gate/app.py decide), for example a deadlock or a timeout on the vendor lock this commit adds. Such a loser would still count as a correctly refused double submit. The stored runs show [303, 409] in all 200 pairs and 5 doubles, so the requirement is consistent with observed behaviour and the earlier evidence stands."
+  },
+  {
+   "area": "checks",
+   "check": "T-HITL-10",
+   "severity": "important",
+   "title": "T-HITL-10's second resume is not asserted and never runs the interrupt node, yet \"resumed twice\" is recorded as covered",
+   "verdict": "confirmed",
+   "reason": "The second resume is sent after finalized(). run_resume answers FINALIZED 'already applied' before it takes the lock or opens the thread (segments.py:313-314). Stored final evidence: all 20 trials have interrupt runs 1 -> 2, the 10 with second_resume_http_status 200 included, so the second resume ran no node and its digest is equal by construction. second_resume_http_status is not in ok, so a 401, 403, 409 or 500 passes. The count after the first resume is not recorded, so a second resume that did run the node would also go unnoticed. n >= 20 is still met by the 20 first resumes. The ignored return of finalized() matters little: ok already asks that the row is delivered and the interrupt ran again, and the row does not ask for finalization. 'desk crash makes gate redeliver forever' is only a hypothetical consequence. The status assertion is cheap, and the wording of the claim needs to match."
+  },
+  {
+   "area": "checks",
+   "check": "T-HITL-06",
+   "severity": "minor",
+   "title": "The new \"ticks both services\" of T-HITL-06 is never checked to have run: tick() ignores the answers",
+   "verdict": "confirmed",
+   "reason": "tick() in m6_seam.py discards both responses (no raise_for_status). internal_edge can answer 401/403, and gate's tick answers 200 with a note when the store is missing or the outbox is unavailable. desk's tick answers 200 with a note (no reader) or an item {'item':'cases','outcome':'pending'}. compose.wait() after the restart checks only /health/live. No T-HITL-06 condition depends on the ticks, because gate delivers the resume inside the decision POST, so refused ticks would pass 20/20. Minor: a wrong edge_tick secret would be caught elsewhere on the same stack (T-HITL-10 and the crash drill need the tick to deliver), so only a refusal or unavailability local to this drill is hidden. But ADR 0087 item 8 makes the ticks part of what T-HITL-06 measures."
+  },
+  {
+   "area": "checks",
+   "check": "T-HITL-07 (before_request_row, after_request_row)",
+   "severity": "minor",
+   "title": "The crash-drill comparison with the uncrashed proposal leaves out the payee account",
+   "verdict": "refuted",
+   "reason": "The stated failure cannot happen on the inputs. Ledger.confirmed_accounts returns only accounts valid on the date (store.py:341-344). In the dev world, 9 vendors have two accounts, and for all of them the two validity periods are consecutive and do not overlap, so on any date the list holds at most one seeded account and matched versus accounts[0] cannot choose different ones. Dropping case_date falls back to the invoice date, which changes the account only if the case date and invoice date straddle a switch. Eight switches are in 2025. The earliest case date among the first 24 tasks (proposals_without_a_crash takes n = 24) is 2025-12-31, and the one switch in 2026 (97ca03ed, 2026-11-20) is matched by dev-013's printed account, dated invoice 2026-11-22 and case 2026-12-08, both after it. So 'pays another account of the vendor' is not reachable for these trials. T-HITL-07's row also asks only for 1 decision, 1 payment and a finalized case, and ADR 0087 item 9's comparison is not a claim about the account. Adding account_id would be harmless hardening, not a fix of a concrete gap."
+  }
+ ],
+ "corrected_by": "planning/decisions/0088-corrections-from-the-second-audit-of-m6.md"
+}

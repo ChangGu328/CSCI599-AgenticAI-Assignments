@@ -186,6 +186,24 @@ class ApplyHelperTests(unittest.TestCase):
         with self.assertRaises(apply.ApplyError):
             apply.load_order(["s.a", "s.b"], [("s.a", "s.b"), ("s.b", "s.a")])
 
+    def test_named_fresh_refuses_non_fixture_names_before_connecting(self) -> None:
+        for name in ("postgres", "", "a4_fresh_old", "a4_fresh_0123456789ab_extra"):
+            with self.subTest(name=name), self.assertRaisesRegex(apply.ApplyError, "planned fixture name"):
+                apply.fresh("not a database URL", name=name)
+
+    def test_named_fresh_never_drops_or_bootstraps_an_existing_database(self) -> None:
+        from unittest import mock
+
+        with (
+            mock.patch.object(apply, "create_database", side_effect=apply.ApplyError("already exists")),
+            mock.patch.object(apply, "drop_database") as drop,
+            mock.patch.object(apply, "bootstrap") as bootstrap,
+            self.assertRaisesRegex(apply.ApplyError, "already exists"),
+        ):
+            apply.fresh("not a database URL", name="a4_fresh_ec0bbbd12345")
+        drop.assert_not_called()
+        bootstrap.assert_not_called()
+
     def test_drop_refuses_a_database_that_fresh_did_not_create(self) -> None:
         for name in ("a4_test", "postgres", "a4_fresh_", "a4_fresh_0123456789ab_x"):
             with self.subTest(name=name), self.assertRaises(apply.ApplyError):

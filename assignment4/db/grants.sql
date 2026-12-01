@@ -112,6 +112,12 @@ GRANT SELECT ON TABLE cases.invoice_uploads TO gate_rw;
 GRANT SELECT, INSERT ON TABLE cases.memory_proposals TO desk_rw;
 GRANT SELECT ON TABLE cases.memory_proposals TO eval_ro;
 GRANT SELECT ON TABLE cases.memory_proposals TO gate_rw;
+GRANT SELECT, INSERT ON TABLE cases.mismatches TO desk_rw;
+GRANT SELECT ON TABLE cases.mismatches TO eval_ro;
+GRANT SELECT ON TABLE cases.mismatches TO gate_rw;
+GRANT SELECT, INSERT ON TABLE cases.plan_versions TO desk_rw;
+GRANT SELECT ON TABLE cases.plan_versions TO eval_ro;
+GRANT SELECT ON TABLE cases.plan_versions TO gate_rw;
 
 -- Schema approvals
 REVOKE ALL ON ALL TABLES IN SCHEMA approvals FROM desk_rw, eval_ro, gate_rw, vendor_rw, PUBLIC;
@@ -123,6 +129,9 @@ GRANT SELECT ON TABLE approvals.controller_users TO gate_rw;
 GRANT SELECT ON TABLE approvals.decisions TO desk_rw;
 GRANT SELECT ON TABLE approvals.decisions TO eval_ro;
 GRANT SELECT, INSERT ON TABLE approvals.decisions TO gate_rw;
+GRANT SELECT ON TABLE approvals.evidence_requests TO desk_rw;
+GRANT SELECT ON TABLE approvals.evidence_requests TO eval_ro;
+GRANT SELECT, INSERT ON TABLE approvals.evidence_requests TO gate_rw;
 GRANT SELECT ON TABLE approvals.outbox TO eval_ro;
 GRANT SELECT, INSERT, UPDATE (attempts, delivered_at) ON TABLE approvals.outbox TO gate_rw;
 

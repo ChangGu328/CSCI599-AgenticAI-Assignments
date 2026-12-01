@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": false,
+    "revision": "21b28de4acdc19459358e0fdf17dfae1aabedabc"
+  },
+  "id": "20261130T215118030638Z-run-cb8aeea927",
+  "kind": "run",
+  "previous": [
+    "20261130T214435841416Z-decision-6963c65297"
+  ],
+  "recorded_at_utc": "2026-11-30T21:51:18.030638Z",
+  "run": {
+    "duration_seconds": 2.527,
+    "exit_code": 0,
+    "label": "m4-exit-planning-suite"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "95723c889ab60b83bdbbba7706ca022a0bc4064515fa88a266af09c566bb5ba1",
+  "summary": "Run 'm4-exit-planning-suite' exited with status 0"
+}

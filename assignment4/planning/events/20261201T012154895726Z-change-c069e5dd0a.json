@@ -1,0 +1,30 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-compose-checks-exit-20261201/summary-seam.json",
+      "sha256": "4925fa2f27f641464ccc34293f0d78d0dc1280dd2c4ea301ec68e219e9ef3373"
+    },
+    {
+      "path": "planning/evidence/m6-compose-checks-exit-20261201/t-hitl-07-crash.json",
+      "sha256": "d23555a052f025e4789f0118962389f7a9010f7e1cc3dfe968ef2bace2a334c8"
+    },
+    {
+      "path": "planning/evidence/m6-ceiling-dev-20261201.json",
+      "sha256": "a7a6ea94fda1a080635266897be26221aa4b36c353ac71ff645acadbb22cf108"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "acd4f6dc3db5177ff350aeb763d5ba86b48d8e9a"
+  },
+  "id": "20261201T012154895726Z-change-c069e5dd0a",
+  "kind": "change",
+  "previous": [
+    "20261201T012154752826Z-decision-8e77416d15"
+  ],
+  "recorded_at_utc": "2026-12-01T01:21:54.895726Z",
+  "schema": "a4-ledger/1",
+  "seal": "a710cdfd513bed75252a26e36ab3a825378324b4fc983ef574a36afd45fba4dc",
+  "summary": "M6 checks on Docker Compose at acd4f6dc, after the audits"
+}

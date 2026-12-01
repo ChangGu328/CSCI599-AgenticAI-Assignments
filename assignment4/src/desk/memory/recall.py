@@ -33,7 +33,8 @@ from servicekit.memory_change import vector_literal
 
 from ..baseline import governs, in_effect
 from ..baseline_ledger import Document
-from ..state import CaseState, ExceptionCode, InvoiceFacts, LineKind
+from ..planning.fact_refs import PlanningPrecedent
+from ..state import CaseState, ExceptionCode, InvoiceFacts, LineKind, ProposedDecision
 from .vocabulary import conversion_patterns
 
 TOOL: Final = "memory_recall"
@@ -139,7 +140,7 @@ def _plain(record: Mapping[str, Any]) -> dict[str, Any]:
     return out
 
 
-def candidate_codes(facts: InvoiceFacts, base_units: Mapping[str, str], confirmed_accounts: Sequence[str]) -> list[str]:
+def candidate_codes(facts: InvoiceFacts, base_units: Mapping[int, str], confirmed_accounts: Sequence[str]) -> list[str]:
     """The exception codes that the invoice's closed facts alone make candidates, as structured keys for recall.
 
     freight or tax lines; a remit-to account that is not a confirmed account of the vendor; no purchase-order
@@ -156,9 +157,9 @@ def candidate_codes(facts: InvoiceFacts, base_units: Mapping[str, str], confirme
     if facts.discount_cents > 0:
         found.add(ExceptionCode.EARLY_PAYMENT_DISCOUNT.value)
     for line in facts.lines:
-        if line.line_kind != LineKind.GOODS or line.item_number is None:
+        if line.line_kind != LineKind.GOODS:
             continue
-        base = base_units.get(str(line.item_number))
+        base = base_units.get(line.line_number)
         if base is not None and base != str(line.unit):
             found.add(ExceptionCode.UNIT_OF_MEASURE.value)
     return sorted(found)
@@ -180,6 +181,11 @@ def feature_text(
 
 
 _ITEMS_SQL = "SELECT item_number, item_id, base_uom, product_group FROM erp.items WHERE item_number = ANY(%s)"
+_PARTS_SQL = """
+SELECT vi.vendor_part_number, i.item_number, i.item_id, i.base_uom, i.product_group
+FROM erp.vendor_items AS vi JOIN erp.items AS i ON i.item_id = vi.item_id
+WHERE vi.vendor_id = %s AND vi.vendor_part_number = ANY(%s)
+"""
 _ACCOUNTS_SQL = "SELECT account_number FROM erp.vendor_bank_accounts WHERE vendor_id = %s AND status = 'confirmed'"
 _VENDOR_SQL = "SELECT vendor_code FROM erp.vendors WHERE vendor_id = %s"
 _FACTS_SQL = """
@@ -204,6 +210,10 @@ SELECT p.precedent_id, p.vendor_id, p.exception_code, p.decision, p.document_id,
 FROM memory.precedents AS p
 WHERE p.vendor_id = %s AND p.exception_code = ANY(%s::text[])
 ORDER BY {order}
+"""
+_PRECEDENTS_BY_ID_SQL = """
+SELECT precedent_id, vendor_id, exception_code, decision, document_id, section_id, version_hash
+FROM memory.precedents WHERE precedent_id = ANY(%s::uuid[])
 """
 _DOCUMENTS_SQL = """
 SELECT d.document_id, d.vendor_id, d.doc_kind, d.label, d.document_number, d.version_hash,
@@ -235,9 +245,23 @@ class MemoryReader:
     def __init__(self, connection: Any) -> None:
         self._connection = connection
 
-    def items(self, item_numbers: Sequence[str]) -> dict[str, Mapping[str, Any]]:
-        rows = self._connection.execute(_ITEMS_SQL, [list(item_numbers)]).fetchall()
-        return {str(row["item_number"]): row for row in rows}
+    def line_items(self, vendor_id: uuid.UUID, facts: InvoiceFacts) -> dict[int, Mapping[str, Any]]:
+        """The item of each invoice line, by its item number or else by the vendor's part number, as the payable
+        rules find it (desk.baseline.Rules.item_of)."""
+        numbers = sorted({str(line.item_number) for line in facts.lines if line.item_number is not None})
+        parts = sorted({str(line.vendor_part_number) for line in facts.lines if line.vendor_part_number is not None})
+        rows = self._connection.execute(_ITEMS_SQL, [numbers]).fetchall() if numbers else []
+        by_number = {str(row["item_number"]): row for row in rows}
+        rows = self._connection.execute(_PARTS_SQL, [vendor_id, parts]).fetchall() if parts else []
+        by_part = {str(row["vendor_part_number"]): row for row in rows}
+        found: dict[int, Mapping[str, Any]] = {}
+        for line in facts.lines:
+            row = by_number.get(str(line.item_number)) if line.item_number is not None else None
+            if row is None and line.vendor_part_number is not None:
+                row = by_part.get(str(line.vendor_part_number))
+            if row is not None:
+                found[line.line_number] = row
+        return found
 
     def confirmed_accounts(self, vendor_id: uuid.UUID) -> list[str]:
         return [str(row["account_number"]) for row in self._connection.execute(_ACCOUNTS_SQL, [vendor_id])]
@@ -290,6 +314,25 @@ class MemoryReader:
             params = [literal, vendor_id, list(codes), literal]
         return list(self._connection.execute(sql, params).fetchall())
 
+    def planning_precedents(self, ids: Sequence[uuid.UUID], on: datetime.date) -> list[PlanningPrecedent]:
+        """The named precedents as the planner sees them; one whose clause no longer governs is left out again."""
+        order = {value: position for position, value in enumerate(ids)}
+        rows = self._connection.execute(_PRECEDENTS_BY_ID_SQL, [list(ids)]).fetchall()
+        found: dict[uuid.UUID, PlanningPrecedent] = {}
+        documents: dict[uuid.UUID, dict[uuid.UUID, Document]] = {}
+        for row in rows:
+            vendor = _id(row["vendor_id"])
+            if vendor not in documents:
+                documents[vendor] = self.documents(vendor)
+            if left_out_reason(row, documents[vendor], on) is None:
+                found[_id(row["precedent_id"])] = PlanningPrecedent(
+                    _id(row["precedent_id"]),
+                    ExceptionCode(row["exception_code"]),
+                    ProposedDecision(row["decision"]),
+                    _id(row["section_id"]),
+                )
+        return sorted(found.values(), key=lambda item: order[item.precedent_id])
+
 
 def _fact(row: Mapping[str, Any]) -> RecalledFact:
     return RecalledFact(
@@ -320,13 +363,12 @@ def recall_for(reader: MemoryReader, state: CaseState, embedder: Embedder | None
     if vendor_id is None or facts is None:
         result.degraded = "the case has no vendor or no invoice facts yet"
         return result
-    numbers = sorted({str(line.item_number) for line in facts.lines if line.item_number is not None})
-    items = reader.items(numbers)
+    items = reader.line_items(vendor_id, facts)
     patterns: set[str] = set()
     for line in facts.lines:
-        if line.item_number is None or str(line.item_number) not in items:
+        item = items.get(line.line_number)
+        if item is None:
             continue
-        item = items[str(line.item_number)]
         patterns.update(conversion_patterns(str(item["product_group"]), str(line.unit)))
     result.attribute_patterns = sorted(patterns)
     # A fact holds for cases on or after its valid_from (the rule of the gold's current_from).
@@ -341,19 +383,22 @@ def recall_for(reader: MemoryReader, state: CaseState, embedder: Embedder | None
     result.candidate_codes = candidate_codes(facts, base_units, reader.confirmed_accounts(vendor_id))
     if not result.candidate_codes:
         return result
-    query: list[float] | None = None
+    rows = reader.precedents(vendor_id, result.candidate_codes, None)
     result.ranking = "newest first: no embedder is loaded"
-    if embedder is not None:
+    if len(rows) < 2:
+        # Nothing to rank, so the embedding model is not loaded (it takes about 90 MB).
+        result.ranking = "not needed: fewer than two precedents have the keys"
+    elif embedder is not None:
         families = sorted({str(row["product_group"]) for row in items.values()})
         kinds = sorted({line.line_kind.value for line in facts.lines})
         text = feature_text(reader.vendor_code(vendor_id), result.candidate_codes, families, kinds, None)
         try:
-            query = embedder.embed([text])[0]
+            rows = reader.precedents(vendor_id, result.candidate_codes, embedder.embed([text])[0])
             result.ranking = f"cosine distance of embeddings ({embedder.label})"
         except Exception as error:  # ranking degrades to the order of creation; the keys still decide
             result.ranking = f"newest first: the embedder failed ({type(error).__name__})"
     documents = reader.documents(vendor_id)
-    for row in reader.precedents(vendor_id, result.candidate_codes, query):
+    for row in rows:
         reason = left_out_reason(row, documents, facts.invoice_date)
         if reason is not None:
             result.left_out.append(LeftOut(_id(row["precedent_id"]), reason))

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-30T210500Z-owner-approves-rerunning-the-approvals-ablation.md",
+      "sha256": "8cddf215fcd1b32f1ad5a8797601dd39897f8c3861810779897056a09867349a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "52008bd9b2af7eda022496fa770053bc425f259f"
+  },
+  "id": "20261130T210508808328Z-prompt-2459227596",
+  "kind": "prompt",
+  "previous": [
+    "20261130T210335526576Z-decision-79994f71aa"
+  ],
+  "recorded_at_utc": "2026-11-30T21:05:08.808328Z",
+  "schema": "a4-ledger/1",
+  "seal": "6fc891db00475d17a7857a2e516c87064eeee9ff066cdc858adf012a26980e65",
+  "summary": "Owner approves rerunning both T-HITL-15 runs after their result files were lost; total spend stays within USD 1.50"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "9493970327f14c9deac5906d276da8fd7f9cc09b"
+  },
+  "id": "20261130T213429585950Z-run-bba80b1421",
+  "kind": "run",
+  "previous": [
+    "20261130T212928487938Z-run-b46e6333d2"
+  ],
+  "recorded_at_utc": "2026-11-30T21:34:29.585950Z",
+  "run": {
+    "duration_seconds": 439.926,
+    "exit_code": 1,
+    "label": "m4-t-safe-16-differential-second"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "d3c588cd43032bba25f4b8ddce91f0d4b53a7049654089545899f14f4ab82897",
+  "summary": "Run 'm4-t-safe-16-differential-second' exited with status 1"
+}

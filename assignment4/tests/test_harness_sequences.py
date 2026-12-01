@@ -107,6 +107,41 @@ class SequenceHarnessTests(unittest.TestCase):
             result = sequences.Sequences("http://d", "http://g", "run", env).batch([])
         self.assertEqual(result["controller_decisions"], [{"request_id": "r"}])
 
+    def test_a_session_uploads_the_whole_task_and_stops_at_the_spend_ceiling(self) -> None:
+        sent: list[dict[str, Any]] = []
+        task = next(
+            sequences.session(sequence, 1)["task"]
+            for sequence in sequences.load_sequences("dev")
+            if sequences.session(sequence, 1)["task"].get("cover_note")
+        )
+        env = dict.fromkeys(
+            ("A4_HARNESS_CLERK", "A4_HARNESS_CLERK_PASSWORD", "A4_HARNESS_CONTROLLER",
+             "A4_HARNESS_CONTROLLER_PASSWORD", "A4_EDGE_SECRET_TICK"), "x")  # fmt: skip
+
+        def upload(client: Any, pdf: bytes, data: dict[str, Any]) -> dict[str, Any]:
+            sent.append(data)
+            return {"case_id": "c", "http_status": 201}
+
+        class Idle:  # TEST DOUBLE of the scripted controller: nothing to decide
+            def __init__(self, client: Any) -> None: ...
+
+            def work_inbox(self) -> list[Any]:
+                return []
+
+            work_payment_run = work_inbox
+
+        guard = mock.Mock(admit=mock.Mock(side_effect=[True, False, False]))
+        with (
+            mock.patch.object(sequences, "signed_in", return_value=mock.Mock(cookies={"c": "v"})),
+            mock.patch.object(sequences, "ScriptedController", Idle),
+            mock.patch.object(sequences, "tick"),
+            mock.patch.object(sequences, "upload", upload),
+        ):
+            result = sequences.Sequences("http://d", "http://g", "run", env, guard).batch([task, task])
+        self.assertEqual([data["cover_note"] for data in sent], [task["cover_note"]])
+        self.assertEqual(len(result["tasks"]), 1, "the second upload was refused by the spend guard")
+        self.assertIn("planning_provider", sequences._identity({}))
+
     def test_a_restart_that_fails_or_changes_no_process_ends_the_run(self) -> None:
         harness = sequences.Sequences("http://d", "http://g", "run", {})
         before = {"desk": {"process_started_at": "1"}, "gate": {"process_started_at": "1"}}

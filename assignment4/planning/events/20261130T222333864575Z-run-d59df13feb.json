@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "21b28de4acdc19459358e0fdf17dfae1aabedabc"
+  },
+  "id": "20261130T222333864575Z-run-d59df13feb",
+  "kind": "run",
+  "previous": [
+    "20261130T215136754158Z-run-53eb3d7643"
+  ],
+  "recorded_at_utc": "2026-11-30T22:23:33.864575Z",
+  "run": {
+    "duration_seconds": 2058.972,
+    "exit_code": 0,
+    "label": "m4-exit-full-dev-pass"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "74119da6da6cb0b8a5fea00dfb66165cd0fee9eabdcb6674e9c6407d520f6ca2",
+  "summary": "Run 'm4-exit-full-dev-pass' exited with status 0"
+}

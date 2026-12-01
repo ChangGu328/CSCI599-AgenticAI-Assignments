@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-t-plan-10-revision-budget-restart-20261129.json",
+      "sha256": "fe4e6e2425845ec7ccd81b412e36118446424b731942fe2ceb6d100295c10a11"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T072959267322Z-change-9df1eb0ed3",
+  "kind": "change",
+  "previous": [
+    "20261129T072611784468Z-note-668f7feee8"
+  ],
+  "recorded_at_utc": "2026-11-29T07:29:59.267322Z",
+  "schema": "a4-ledger/1",
+  "seal": "ba761a0101620449094ab454653b5572111c9e42a0ec10340a8dd8ef75a87a93",
+  "summary": "T-PLAN-10 verified on the M4 working tree: real desk restart retained revision count one and parked at three with four mismatches, no decisions, requests or payments"
+}

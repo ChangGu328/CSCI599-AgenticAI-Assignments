@@ -1,0 +1,25 @@
+{
+  "check_id": "T-PLAN-10",
+  "cleanup": "Owned desk removed, project empty, preflighted scratch database absent.",
+  "failure": "RemoteProtocolError",
+  "mode": "Physical Compose desk restart with a labelled planner double; real PostgreSQL and HTTP",
+  "observations": {
+    "desk_sha256": "3adbc0e54001b5d9258be2d7ca69e0be699ee1bc131cb5cb8949695c4066addf",
+    "image_id": "sha256:e4477301aa5f29d0b3822d0cba9fb2a5c35b6d15f9e3b9e5cf0f54aef55d7bf1",
+    "invoice_sha256": "0c280af3b43d4e9e5160543ba976329fd851442afb61274e3815937512e0255b",
+    "run_id": "budget10-7a8b67d25aba4a49a4ec8d14f09e6b0c",
+    "task": "dev-040"
+  },
+  "observed_at_utc": "2026-11-29T05:55:22.191244+00:00",
+  "passed": false,
+  "preflight": {
+    "already_exists": false,
+    "create_and_drop_only": "a4_fresh_ba2611fa1041",
+    "global_seal": false,
+    "image_id": "sha256:e4477301aa5f29d0b3822d0cba9fb2a5c35b6d15f9e3b9e5cf0f54aef55d7bf1",
+    "port": 55434,
+    "project": "csci599-a4-m4-budget10",
+    "pull": false
+  },
+  "schema": "a4-exit-check/1"
+}

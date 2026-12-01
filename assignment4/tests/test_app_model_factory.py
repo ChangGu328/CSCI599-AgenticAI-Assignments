@@ -382,6 +382,24 @@ class BilledFailureTest(unittest.TestCase):
 
 
 class ConfigurationTest(unittest.TestCase):
+    def test_harness_provenance_uses_actual_adapters_and_never_exposes_credentials(self) -> None:
+        """Checks: T-PLAN-01, T-PLAN-02, T-PLAN-12"""
+        from unittest import mock
+
+        secret = Secret("fixture-only-origin-value")
+        live = ModelFactory(routes(), {"claude_api": ClaudeAdapter(secret)}, writer())
+        with mock.patch.dict("os.environ", {}, clear=True):
+            self.assertEqual(live.evidence_origin({})["mode"], "default_provider_sdk")
+            self.assertEqual(live.evidence_origin({}, custom_services=True)["mode"], "injected_services_or_adapter")
+            self.assertEqual(
+                factory(MemorySink(), StubProvider()).evidence_origin({})["mode"], "injected_services_or_adapter"
+            )
+            self.assertEqual(ModelFactory(routes(), {}, writer()).evidence_origin({})["mode"], "primary_unconfigured")
+            with mock.patch.dict("os.environ", {"ANTHROPIC_BASE_URL": "http://fixture.invalid"}):
+                origin = live.evidence_origin({})
+                self.assertEqual(origin["mode"], "nondefault_provider_endpoint")
+                self.assertNotIn("fixture", json.dumps(origin))
+
     def test_out_of_range_route_values_are_refused(self) -> None:
         data = json.loads(model_factory.ROUTES_FILE.read_text(encoding="utf-8"))
         data["primary"]["max_attempts"] = 50

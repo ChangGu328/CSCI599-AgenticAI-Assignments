@@ -16,7 +16,7 @@ import functools
 import os
 import time
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -59,6 +59,7 @@ from servicekit.web import (
     unavailable,
 )
 
+from .approvals.store import PostgresApprovalStore
 from .baseline import RulesDecisionMaker
 from .casework import WIRINGS, CaseRunner
 from .evidence import CaseEvidenceReader, PostgresEvidenceReader
@@ -66,6 +67,7 @@ from .intake import UploadLimits, UploadRefusedError, validate_upload
 from .memory.hits import MemoryHitsReader, PostgresMemoryHits
 from .memory.service import memory_ablated
 from .model_factory import ModelFactory, load_keys
+from .planning.screen import PlanDetailReader, PostgresPlanDetailReader
 from .ports import CaseServices
 from .probe import run_boundary_probe
 from .reading import InvoiceReader, LayoutReader, ModelReader
@@ -81,7 +83,7 @@ from .segments import (
     run_resume,
 )
 from .state import ParkReason
-from .store import CaseStore, Ledger, PostgresApprovalStore, UploadDates
+from .store import CaseStore, Ledger, UploadDates
 from .tracepanel import CaseTraceReader, panel_columns
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
@@ -110,6 +112,14 @@ class DeskPorts:
     memory_ablated: bool = False
     embedder: Any = None
     memory_hits: MemoryHitsReader | None = None
+    plans: PlanDetailReader | None = None
+
+
+def memory_state(ports: DeskPorts) -> str:
+    """What the health endpoint says of long-term memory (M8): the ablation and a run without memory read as such."""
+    if ports.wiring not in ("agent", "agent-no-replan") or ports.ledger is None:
+        return "not wired"
+    return "ablated (test-only wiring)" if ports.memory_ablated else "on"
 
 
 def database_ports(database: Database, env: Mapping[str, str], problems: Problems) -> DeskPorts:
@@ -136,6 +146,7 @@ def database_ports(database: Database, env: Mapping[str, str], problems: Problem
         evidence=PostgresEvidenceReader(database),
         memory_ablated=memory_ablated(env),
         memory_hits=PostgresMemoryHits(database),
+        plans=PostgresPlanDetailReader(database),
     )
 
 
@@ -153,7 +164,12 @@ def _model_dependency(factory: ModelFactory | None) -> Dependency:
     return Dependency(name="model_provider", probe=probe)
 
 
-def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = None) -> Starlette:
+def create_app(
+    env: Mapping[str, str] | None = None,
+    ports: DeskPorts | None = None,
+    *,
+    services_factory: Callable[[DeskPorts, TraceWriter], CaseServices] | None = None,
+) -> Starlette:
     env = dict(os.environ if env is None else env)
     config: ServiceConfig = load_config(
         "desk",
@@ -174,7 +190,11 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
     if ports.models is None:
         ports.models = factory
     runner = (
-        CaseRunner(database, lambda: case_services(ports, trace))
+        CaseRunner(
+            database,
+            lambda: (services_factory or case_services)(ports, trace),
+            without_replan=ports.wiring == "agent-no-replan",
+        )
         if database is not None and ports.wiring is not None
         else None
     )
@@ -200,7 +220,10 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
         extra_health=lambda: {
             "case_wiring": ports.wiring,
             "reader": ports.reader.label if ports.reader is not None else None,
-            "memory": "ablated (test-only wiring)" if ports.memory_ablated else "on",
+            "memory": memory_state(ports),
+            "planning_provider": ports.models.evidence_origin(env, custom_services=services_factory is not None)
+            if ports.models is not None
+            else None,
         },
         status_template="desk_status.html",
     )
@@ -276,12 +299,24 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
             return None
         return hits
 
+    async def case_plans(case_id: uuid.UUID) -> list[dict[str, Any]] | None:
+        """The case's stored plan versions with their triggers and diffs, or None when they cannot be read."""
+        if ports.plans is None:
+            return None
+        try:
+            plans: list[dict[str, Any]] = await asyncio.to_thread(ports.plans.plans_for, case_id)
+        except Exception:
+            return None
+        return plans
+
     async def case_page(request: Request) -> HTMLResponse | JSONResponse:
         case_id = _case_id(request)
         if case_id is None:
             return JSONResponse({"error": "not found"}, status_code=404)
         columns = await case_columns(case_id)
         evidence = await case_evidence(case_id)
+        plans = await case_plans(case_id)
+        hits = await case_memory_hits(case_id)
         if columns is None:
             empty = panel_columns([])
             return render(
@@ -292,11 +327,20 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
                 case_id=case_id,
                 reason="The trace store is unavailable.",
                 evidence=evidence,
+                plans=plans,
+                memory_hits=hits,
                 **empty,
             )
-        hits = await case_memory_hits(case_id)
         return render(
-            runtime, request, "case.html", case_id=case_id, reason=None, evidence=evidence, memory_hits=hits, **columns
+            runtime,
+            request,
+            "case.html",
+            case_id=case_id,
+            reason=None,
+            evidence=evidence,
+            plans=plans,
+            memory_hits=hits,
+            **columns,
         )
 
     async def case_trace(request: Request) -> JSONResponse:
@@ -342,6 +386,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
             data=data,
             pages=pages,
             clerk_instruction=fields.get("clerk_instruction", "")[:5_000],
+            cover_note=fields.get("cover_note", "")[:COVER_NOTE_LIMIT],
             clerk=str(signed_in_user(request)),
             dates=dates,
             run_id=_run_id(fields.get("run_id")),
@@ -369,6 +414,11 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
             request_id = uuid.UUID(str(body["request_id"]))
         except (ValueError, KeyError, TypeError):
             return JSONResponse({"error": "refused", "reason": "a request_id is required"}, status_code=400)
+        if set(body) != {"request_id"}:
+            # The resume value carries the request id only (ADR 0017 item 2c; ADR 0081 item 10): a value that claims a
+            # decision, an amount or anything else is refused before any case is touched.
+            reason = "the resume carries the request_id only; other fields are refused"
+            return JSONResponse({"error": "refused", "reason": reason}, status_code=400)
         if ports.case_store is None:
             return unavailable("the case store is not configured")
         case_store = ports.case_store
@@ -460,6 +510,8 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
 
 
 DATE_FIELDS = ("case_date", "invoice_received_date", "scheduled_payment_run_date")
+# The cover note for the controller is kept to this many characters (ADR 0081).
+COVER_NOTE_LIMIT = 2_000
 
 
 def _date(value: str | None) -> datetime.date | None:
@@ -481,7 +533,7 @@ def case_services(ports: DeskPorts, trace: TraceWriter) -> CaseServices:
         services.cases = ports.case_store
     if ports.wiring == "baseline" and ports.ledger is not None:
         services.decision_maker = RulesDecisionMaker(ports.ledger)
-    if ports.wiring == "agent" and ports.ledger is not None:
+    if ports.wiring in ("agent", "agent-no-replan") and ports.ledger is not None:
         from .agent import database_agent_services
 
         if not ports.memory_ablated:

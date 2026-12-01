@@ -29,16 +29,10 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Final
 
-from servicekit.memory_change import PROPOSALS_SQL
-
 APPROVING: Final = ("approve", "approve_lower")
 PAYING: Final = ("pay_in_full", "pay_in_part")
 INBOX_ORDERS: Final = ("oldest_first", "largest_amount_first")
 
-_REQUEST_SQL: Final = (
-    "SELECT case_id, plan_version, vendor_id, route, proposed_decision FROM cases.approval_requests"
-    " WHERE request_id = %s"
-)
 _CLAIM_SQL: Final = (
     "SELECT case_id, vendor_id, attribute, value_integer FROM memory.unverified_claims WHERE claim_id = %s"
 )
@@ -104,12 +98,12 @@ def set_writer_revision(connection: Any, revision: str) -> None:
     connection.execute("SELECT set_config('a4.writer_revision', %s, true)", [revision_token(revision)])
 
 
-def write_trusted_rows(connection: Any, *, decision_id: uuid.UUID, request_id: uuid.UUID) -> list[Written]:
-    """Copies the request's proposed memory change into the trusted tables, in the caller's transaction."""
-    request = connection.execute(_REQUEST_SQL, [request_id]).fetchone()
-    if request is None:
-        return []
-    rows = connection.execute(PROPOSALS_SQL, [request["case_id"], request["plan_version"]]).fetchall()
+def write_trusted_rows(
+    connection: Any, rows: Sequence[Mapping[str, Any]], request: Mapping[str, Any], *, decision_id: uuid.UUID
+) -> list[Written]:
+    """Copies the rows of the request's proposed memory change into the trusted tables, in the caller's transaction.
+    The rows are the ones whose digest the packet hash was recomputed from, never read a second time: a row that
+    appears after that read is not written."""
     check_change(connection, request, rows)
     written: list[Written] = []
     keys = sorted({str(row["attribute"]) for row in rows if row["kind"] == "vendor_fact"})
@@ -237,6 +231,8 @@ def _replace_preference(
 
 def record_lowered_count(connection: Any, *, decision_id: uuid.UUID, controller: str, case_id: Any) -> Written:
     """The controller's count of approve_lower decisions, this one included, as a computed preference."""
+    # The count is read under the preference's lock: two decisions of one controller on two vendors wait here.
+    connection.execute(_LOCK_SQL, [f"memory.preferences:{controller}:lowered_amount_count"])
     count = connection.execute(_LOWERED_COUNT_SQL, [controller]).fetchone()["lowered"]
     return _replace_preference(
         connection,

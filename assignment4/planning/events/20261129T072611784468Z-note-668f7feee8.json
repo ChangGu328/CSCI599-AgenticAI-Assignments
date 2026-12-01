@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-plan10-compose-trace-20261129.json",
+      "sha256": "d0aab1812439ffd7129b6232550b87d37bbbe7ea7b0e3285bfda967c81963d7a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T072611784468Z-note-668f7feee8",
+  "kind": "note",
+  "previous": [
+    "20261129T072611666525Z-note-37edb32750"
+  ],
+  "recorded_at_utc": "2026-11-29T07:26:11.784468Z",
+  "schema": "a4-ledger/1",
+  "seal": "4febac62954b4bd9ead1ad8885032ff338198b479e30f4e8a7fa1bd77c5f951d",
+  "summary": "Pin the T-PLAN-10 Compose trace: same checkpoint before and after restart, three revisions, four failures and zero financial effects"
+}

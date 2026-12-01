@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "28dca1532bfa1fc0f50be620bc9bac1c65092f3d"
+  },
+  "id": "20261130T222844766993Z-run-4734631654",
+  "kind": "run",
+  "previous": [
+    "20261130T222842833317Z-run-e230885891"
+  ],
+  "recorded_at_utc": "2026-11-30T22:28:44.766993Z",
+  "run": {
+    "duration_seconds": 1.713,
+    "exit_code": 1,
+    "label": "m4-exit2-structure-no-verify-replan"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "fd1196720ecb5331d59ff157efc8c76f666c6576404ad62ba41d1ca7b2bc4fa3",
+  "summary": "Run 'm4-exit2-structure-no-verify-replan' exited with status 1"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T195140912063Z-run-89a092f406",
+  "kind": "run",
+  "previous": [
+    "20261126T115009101184Z-check-ca0ea74ddb"
+  ],
+  "recorded_at_utc": "2026-11-26T19:51:40.912063Z",
+  "run": {
+    "duration_seconds": 0.266,
+    "exit_code": 1,
+    "label": "m4-inherited-deploy-privacy-check"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "907000de9539a3d702a9cbde575a8e0f867173523d06c60c816ddb4e3d2b0504",
+  "summary": "Run 'm4-inherited-deploy-privacy-check' exited with status 1"
+}

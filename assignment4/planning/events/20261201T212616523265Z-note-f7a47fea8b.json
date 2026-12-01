@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-merge-seam-audit-20261201.json",
+      "sha256": "1ced3761b81b5fb2b65ea97ffc245873c63f3d786026a742163e0c363b2d9593"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-memory",
+    "dirty": true,
+    "revision": "bfb742f8d4f8dbc2ee617913f7fce463a734d869"
+  },
+  "id": "20261201T212616523265Z-note-f7a47fea8b",
+  "kind": "note",
+  "previous": [
+    "20261201T212616374345Z-decision-d5c4936629"
+  ],
+  "recorded_at_utc": "2026-12-01T21:26:16.523265Z",
+  "schema": "a4-ledger/1",
+  "seal": "09e89e5a26c109d143d62855b0fa15dcbfe220c755f7f4b9ec9c6ca67f50aa5c",
+  "summary": "Seam audit of the M8 merge with M4 and M6: 30 findings, 24 stood after refutation"
+}

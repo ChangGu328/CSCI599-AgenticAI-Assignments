@@ -32,6 +32,7 @@ import app_path
 from starlette.testclient import TestClient
 
 from app_doubles import FIXTURE_PASSWORD, FakeUsers, MemorySink, service_env
+from desk.approvals.nodes import packet_hash
 from desk.embedding.testing import HashingTestEmbedder
 from desk.memory.claims import AssertionStatement, UnitConversionStatement, VendorStatement, record_vendor_statement
 from desk.memory.proposals import ConfirmedConversion, MemoryProposer
@@ -56,8 +57,9 @@ from desk.state import (
     ProposedDecision,
 )
 from gate import app as gate_app
+from gate.ceiling import Ceiling
 from gate.memory.pages import MemoryPages
-from gate.store import GateStore
+from gate.store import Decided, GateStore
 from servicekit.config import DatabaseSettings
 from servicekit.memory_change import PROPOSAL_COLUMNS, PROPOSALS_SQL, memory_change_digest, parse_vector
 from servicekit.pg import Database, PostgresTraceSink
@@ -176,6 +178,28 @@ def citation(document: uuid.UUID, section: uuid.UUID, version_hash: str, number:
     )
 
 
+class MemoryGate(GateStore):
+    """The real decision path, with two parts set by the test: a TEST DOUBLE of the recomputed ceiling, which is M6's
+    own check and which these invoices (with no receipts) would meet, and the packet hash that the form carries."""
+
+    def _ceiling(self, connection: Any, packet: dict[str, Any]) -> Ceiling:
+        return Ceiling(10**9, 10**9, 0, (), "TEST DOUBLE")
+
+    def decide(
+        self,
+        request_id: uuid.UUID,
+        outcome: str,
+        controller: str,
+        approved_amount_cents: int | None = None,
+        packet_hash: str | None = None,
+        evidence: str | None = None,
+    ) -> Decided:
+        if packet_hash is None:
+            packet = self.packet(request_id)
+            packet_hash = None if packet is None else packet["packet_hash"]
+        return super().decide(request_id, outcome, controller, approved_amount_cents, packet_hash, evidence)
+
+
 class MemoryDatabaseTest(unittest.TestCase):
     database: ClassVar[apply.FreshDatabase]
     roles: ClassVar[dict[str, Database]]
@@ -249,7 +273,7 @@ class MemoryDatabaseTest(unittest.TestCase):
             "proposal": decision,
         }
 
-    def file_request(self, state: Any, proposer: MemoryProposer) -> tuple[uuid.UUID, str]:
+    def file_request(self, state: Any, proposer: MemoryProposer) -> tuple[uuid.UUID, str | None]:
         """As desk_rw: the proposed change and the approval request, the way the approval_request node writes them."""
         with self.roles["desk_rw"].transaction() as connection:
             digest = proposer.write(connection, state)
@@ -266,13 +290,19 @@ class MemoryDatabaseTest(unittest.TestCase):
                     state["vendor_id"],
                     state["account_id"],
                     proposal.amount_cents,
-                    "0" * 64,
+                    packet_hash(state, proposal, self.payee(state["account_id"]), digest),
                 ],
             )
         return request_id, digest
 
+    def payee(self, account_id: uuid.UUID) -> tuple[str, str]:
+        row = self.admin(
+            "SELECT routing_number, account_number FROM erp.vendor_bank_accounts WHERE account_id = %s", [account_id]
+        )[0]
+        return str(row["routing_number"]), str(row["account_number"])
+
     def gate(self) -> GateStore:
-        return GateStore(self.roles["gate_rw"], REVISION)
+        return MemoryGate(self.roles["gate_rw"], REVISION)
 
     def conversion(
         self, case_id: uuid.UUID, factor: int, *, unit: str = "CS", item: uuid.UUID = TIPS
@@ -453,7 +483,7 @@ class WritePathTests(MemoryDatabaseTest):
         source.by_case[held["case_id"]] = [self.conversion(held["case_id"], 9)]
         proposer = MemoryProposer(source)
         _, digest = self.file_request(held, proposer)
-        self.assertEqual(digest, memory_change_digest([]))
+        self.assertIsNone(digest)
         paying = self.open_case(NORTH, facts_for("V901"))
         source.by_case[paying["case_id"]] = [self.conversion(paying["case_id"], 9)]
         _, first = self.file_request(paying, proposer)
@@ -851,32 +881,24 @@ class RememberedFactorTests(unittest.TestCase):
 
 
 class PlanRefsTests(unittest.TestCase):
-    """No database: a payable step names the recalled facts it uses (ADR 0102), and no other step does."""
+    """No database: a draft names the recalled conversions that fit an invoice line (ADR 0105)."""
 
-    def test_the_payable_step_names_the_facts_and_a_revision_keeps_them(self) -> None:
-        """Checks: T-MEM-01, T-MEM-03"""
-        from desk.memory.planning import with_fact_refs
-        from desk.state import ComputePayable
+    def test_a_conversion_that_fits_a_line_must_be_named_by_a_step_and_nothing_else_must(self) -> None:
+        """Checks: T-MEM-01, T-MEM-03
 
-        fact = uuid.uuid4()
-        steps = (
-            PlanStep(
-                index=0,
-                action=LoadPurchaseOrder(po_number=LedgerCode("PO-9001")),
-                expects=(Postcondition(predicate=Predicate.PURCHASE_ORDER_FOUND, expected=True),),
-            ),
-            PlanStep(
-                index=1,
-                action=ComputePayable(invoice_id=uuid.uuid4()),
-                expects=(Postcondition(predicate=Predicate.PAYABLE_COMPUTED, expected=True),),
-            ),
-        )
-        planned = with_fact_refs(PlanVersion(version=1, steps=steps), [fact])
-        self.assertEqual([step.memory_refs for step in planned.steps], [(), (fact,)])
-        self.assertEqual(with_fact_refs(planned, [fact]).steps[1].memory_refs, (fact,), "no id is named twice")
-        self.assertEqual(with_fact_refs(PlanVersion(version=1, steps=steps), []).steps[1].memory_refs, ())
-        dumped = planned.model_dump(mode="json")
-        self.assertEqual(PlanVersion.model_validate(dumped), planned, "the field survives a JSON round trip")
+        Targets: desk.planning.fact_refs:uncited_conversions
+        """
+        from desk.planning.fact_refs import PlanningFact, uncited_conversions
+
+        fits, no_line, no_factor = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+        facts = [
+            PlanningFact(fits, uuid.uuid4(), (1,), 15),
+            PlanningFact(no_line, uuid.uuid4(), (), 12),
+            PlanningFact(no_factor, uuid.uuid4(), (1,), None),
+        ]
+        step = plan().steps[0]
+        self.assertEqual(uncited_conversions(facts, [step]), (fits,))
+        self.assertEqual(uncited_conversions(facts, [step, step.model_copy(update={"memory_refs": (fits,)})]), ())
 
     def test_recalled_facts_that_cannot_be_read_park_the_case_with_the_reason(self) -> None:
         """Checks: T-MEM-01"""
@@ -890,7 +912,7 @@ class PlanRefsTests(unittest.TestCase):
         context._work = {}
         context.remembered = broken
         state: Any = {"case_id": uuid.uuid4(), "facts": facts_for("V901"), "memory_refs": [uuid.uuid4()]}
-        self.assertEqual(context.remembered_fact_ids(state), [])
+        self.assertEqual(context.remembered_conversions(state), {})
         work = context.work(state)
         self.assertEqual(work.park, ParkReason.DEPENDENCY_UNAVAILABLE)
         self.assertIn("recalled facts", work.park_detail or "")

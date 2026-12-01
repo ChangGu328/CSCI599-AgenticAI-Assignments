@@ -1,0 +1,277 @@
+{
+ "schema": "a4-m8-seam-audit/1",
+ "date_utc": "2026-12-01T21:18:49Z",
+ "method": "4 agents read the uncommitted merge of origin/main 7332be91 into bfb742f8 (decision path, planning, runtime, tests); 4 more tried to refute every finding by reading; no test was run by them; dispositions are the M8 session agent's",
+ "findings": [
+  {
+   "id": "decision-0",
+   "title": "After the merge, the tests of gate's memory-change rules (check_change, claim_matches, MEMORY_RULE) pass on the packet-hash guard and no longer reach those rules",
+   "file": "tests/test_app_memory_rules.py",
+   "line": 89,
+   "stood": true,
+   "severity": "medium",
+   "disposition": "fixed"
+  },
+  {
+   "id": "decision-1",
+   "title": "lowered_amount_count is read before the lock that should serialize it, so concurrent lower-amount approvals by one controller lose a count",
+   "file": "src/gate/memory/writes.py",
+   "line": 234,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "decision-2",
+   "title": "The packet's recalled-precedents list is chosen by a desk-written trace event, is labelled 'registry checked' without a check by gate, and is outside the hash and the T-HITL-12 field map",
+   "file": "src/gate/memory/pages.py",
+   "line": 93,
+   "stood": false,
+   "severity": "low",
+   "disposition": "refuted; the same point stood as tests-8"
+  },
+  {
+   "id": "decision-3",
+   "title": "The merge moved the memory reads into GateStore._enrich, so a memory-table failure now takes down the inbox, the payment run and reject or more-evidence decisions",
+   "file": "src/gate/store.py",
+   "line": 181,
+   "stood": false,
+   "severity": "low",
+   "disposition": "refuted"
+  },
+  {
+   "id": "planning-0",
+   "title": "A sound first draft is thrown away and the case parks when the citation repair call fails or returns a bad plan",
+   "file": "src/desk/planning/planner.py",
+   "line": 289,
+   "stood": true,
+   "severity": "medium",
+   "disposition": "fixed"
+  },
+  {
+   "id": "planning-1",
+   "title": "A remembered factor that fails only after the terms are read ends in a silent hold; the dispute/re-read trigger ADR 0104 relies on never fires",
+   "file": "src/desk/agent/assess.py",
+   "line": 412,
+   "stood": true,
+   "severity": "medium",
+   "disposition": "fixed"
+  },
+  {
+   "id": "planning-2",
+   "title": "A valid plan is traced as 'a plan that fails validation is not executed' / blocked, and the executed plan that still omits the citation leaves no record",
+   "file": "src/desk/agent/services.py",
+   "line": 774,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "planning-3",
+   "title": "After a supersession during a wait, the payable uses the successor fact while plan refs, reviser offer and case record name only the superseded one",
+   "file": "src/desk/planning/fact_refs.py",
+   "line": 98,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "planning-4",
+   "title": "A failing precedent read stops drafting and raises in replan although precedents are advisory and the reviser never sees them",
+   "file": "src/desk/agent/services.py",
+   "line": 392,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "planning-5",
+   "title": "The planner is offered only billed-unit->item-base-unit keys while the payable uses remembered factors in either direction against the order line's unit",
+   "file": "src/desk/planning/fact_refs.py",
+   "line": 89,
+   "stood": false,
+   "severity": "low",
+   "disposition": "refuted"
+  },
+  {
+   "id": "planning-6",
+   "title": "Recall ignores goods lines identified only by vendor part number, which M4's fact query and the payable both resolve",
+   "file": "src/desk/memory/recall.py",
+   "line": 351,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "planning-7",
+   "title": "A revision that replaces or drops the citing step loses the fact citation, and the uncited check is not applied to revisions",
+   "file": "src/desk/planning/revision.py",
+   "line": 294,
+   "stood": false,
+   "severity": "low",
+   "disposition": "refuted"
+  },
+  {
+   "id": "runtime-0",
+   "title": "A remembered factor overrides the contract's own pack size and can overpay: M4 reads pack sizes only after an unresolved line, and memory removes that trigger",
+   "file": "src/desk/agent/services.py",
+   "line": 428,
+   "stood": true,
+   "severity": "medium",
+   "disposition": "fixed"
+  },
+  {
+   "id": "runtime-1",
+   "title": "The citation repair call can park a case that already had a valid plan",
+   "file": "src/desk/planning/planner.py",
+   "line": 288,
+   "stood": true,
+   "severity": "medium",
+   "disposition": "fixed (planning-0)"
+  },
+  {
+   "id": "runtime-2",
+   "title": "A controller who asks for the unit conversion on a memory-priced line gets neither the unit clause read nor the vendor question",
+   "file": "src/desk/planning/revision.py",
+   "line": 210,
+   "stood": true,
+   "severity": "medium",
+   "disposition": "fixed"
+  },
+  {
+   "id": "runtime-3",
+   "title": "desk loads the ONNX embedder inside a 512 MiB Cloud Run service, with no lock on the lazy load",
+   "file": "src/desk/memory/service.py",
+   "line": 122,
+   "stood": true,
+   "severity": "high",
+   "disposition": "partly fixed: one locked load and no load for fewer than two precedents; the deployed memory limit is open"
+  },
+  {
+   "id": "runtime-4",
+   "title": "ADR 0104's reconcile test runs at load_receipts before any price terms are read, so a correct fact is dropped when the price in force is above the order price",
+   "file": "src/desk/agent/assess.py",
+   "line": 412,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "runtime-5",
+   "title": "After a supersession during a wait, the payable rests on a successor fact that no step, recall event or case page names",
+   "file": "src/desk/memory/recall.py",
+   "line": 176,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed for the planner offer; no second recall event is written"
+  },
+  {
+   "id": "runtime-6",
+   "title": "The health endpoint reports memory 'on' when no memory is wired",
+   "file": "src/desk/app.py",
+   "line": 216,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "tests-0",
+   "title": "The merge made the check_change and claim_matches refusal tests vacuous: every forged change is now stopped by the packet-hash guard",
+   "file": "tests/test_app_memory_rules.py",
+   "line": 83,
+   "stood": true,
+   "severity": "medium",
+   "disposition": "fixed"
+  },
+  {
+   "id": "tests-1",
+   "title": "The pass condition of T-MEM-09 (an altered stored change is refused with a hash mismatch, next to an approved control) has no test on the merged build",
+   "file": "tests/test_app_memory.py",
+   "line": 430,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "tests-2",
+   "title": "The citation repair call discards a sound plan, so a failed second call parks the case, and no test covers the repair loop",
+   "file": "src/desk/planning/planner.py",
+   "line": 289,
+   "stood": true,
+   "severity": "medium",
+   "disposition": "fixed"
+  },
+  {
+   "id": "tests-3",
+   "title": "The not_recalled negative check of the M4 fact test became vacuous",
+   "file": "tests/m4_fact_fixture.py",
+   "line": 66,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "tests-4",
+   "title": "T-HITL-12 never runs on a packet that proposes a memory change, so the new memory branch of expected_packet is unexecuted",
+   "file": "deploy/m6_seam.py",
+   "line": 1175,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed offline; the Compose run of T-HITL-12 with a change is owed"
+  },
+  {
+   "id": "tests-5",
+   "title": "No test joins the agent wiring's real approval_request node with a proposed change to gate's real decision and ceiling",
+   "file": "tests/test_app_memory.py",
+   "line": 181,
+   "stood": false,
+   "severity": "low",
+   "disposition": "refuted"
+  },
+  {
+   "id": "tests-6",
+   "title": "The sequence harness for T-MEM-02 was not carried over to the M4 and M6 harness contract: cover notes are dropped and the planning provider is not recorded",
+   "file": "evals/harness/sequences.py",
+   "line": 154,
+   "stood": true,
+   "severity": "medium",
+   "disposition": "fixed"
+  },
+  {
+   "id": "tests-7",
+   "title": "Merge seams with no test: planning_precedents, recalled_precedents in the prompt, the recheck reset, and the approve-only filter in planner facts",
+   "file": "src/desk/agent/dispatcher.py",
+   "line": 215,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed"
+  },
+  {
+   "id": "tests-8",
+   "title": "The recalled precedents on the packet escape T-HITL-12 and the render trace",
+   "file": "src/gate/templates/packet.html",
+   "line": 62,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed: data fields, heading and source list; gate makes no registry check of its own"
+  },
+  {
+   "id": "tests-9",
+   "title": "cases.memory_proposals is not under the immutability policy that main introduced, and no database test checks its grants",
+   "file": "db/grants.py",
+   "line": 100,
+   "stood": false,
+   "severity": "low",
+   "disposition": "refuted"
+  },
+  {
+   "id": "tests-10",
+   "title": "The lowered-amount count is read before its lock, so two concurrent decisions store a count that is too low",
+   "file": "src/gate/memory/writes.py",
+   "line": 234,
+   "stood": true,
+   "severity": "low",
+   "disposition": "fixed (decision-1)"
+  }
+ ]
+}

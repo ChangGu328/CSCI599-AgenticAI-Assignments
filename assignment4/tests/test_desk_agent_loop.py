@@ -49,6 +49,7 @@ from app_doubles import MemorySink, service_env, writer
 from desk import app as desk_app
 from desk.agent import agent_services
 from desk.agent.clause_reader import EVIDENCE_TAG, READER_SYSTEM, ClauseReader, ClauseReadError, reader_user_text
+from desk.agent.dispatcher import RULE_BUDGET
 from desk.agent.planner import (
     PLAN_SCHEMA,
     RULE_PLAN_REFUSED,
@@ -63,7 +64,6 @@ from desk.agent.planner import (
 from desk.agent.retrieval import one_shot
 from desk.agent.services import (
     CITATION_UNVERIFIED,
-    RULE_BUDGET,
     RULE_DROPPED,
     RULE_GAP,
     RULE_UNREADABLE,
@@ -86,6 +86,7 @@ from desk.model_factory import (
     claude_strict_schema,
     parse_routes,
 )
+from desk.planning.vocabulary import first_needs
 from desk.ports import CaseServices
 from desk.safety import allowlist
 from desk.safety.allowlist import PlannerPromptBuilder, UntrustedValueError
@@ -139,7 +140,42 @@ def factory(provider: ScriptedProvider, sink: MemorySink) -> ModelFactory:
     return ModelFactory(routes, {"claude_api": provider}, writer(sink), sleep=lambda _: None)
 
 
-def plan_answer(**overrides: Any) -> dict[str, Any]:
+def schema_needs(request: ModelRequest | None) -> list[str]:
+    """The needs a case's planner schema offers to its fetch-terms steps (all of them, in one step)."""
+    if request is None or request.output_schema is None:
+        return [code.value for code in first_needs(invoice())]
+    for branch in request.output_schema["properties"]["steps"]["items"]["anyOf"]:
+        if branch["properties"]["kind"]["enum"] == ["fetch_terms"]:
+            return list(branch["properties"]["needs"]["items"]["enum"])
+    return []
+
+
+def plan_answer(request: ModelRequest | None = None, **overrides: Any) -> dict[str, Any]:
+    """The M4 planner's answer: the step-kind union, each step holding only its own closed arguments."""
+    needs = schema_needs(request)
+    steps = [
+        {"kind": "load_purchase_order", "po_number": "PO-500100"},
+        {"kind": "load_receipts", "po_number": "PO-500100"},
+        {"kind": "fetch_terms", "vendor_id": str(VENDOR), "needs": needs},
+        {"kind": "compute_payable", "invoice_id": str(CASE)},
+    ]
+    return {"steps": overrides.get("steps", steps)}
+
+
+def plan_answer_for_search(request: ModelRequest | None = None) -> dict[str, Any]:
+    """The M4 planner's answer for an invoice that prints no order: search for it, read the terms, compute."""
+    needs = schema_needs(request)
+    return {
+        "steps": [
+            {"kind": "find_purchase_order", "vendor_id": str(VENDOR)},
+            {"kind": "fetch_terms", "vendor_id": str(VENDOR), "needs": needs},
+            {"kind": "compute_payable", "invoice_id": str(CASE)},
+        ]
+    }
+
+
+def thin_plan_answer(**overrides: Any) -> dict[str, Any]:
+    """The M3 thin planner's answer (desk.agent.planner), kept for that module's own tests."""
     steps = [
         {"kind": "load_purchase_order", "po_number": "PO-500100", "vendor_id": None, "invoice_id": None},
         {"kind": "load_receipts", "po_number": "PO-500100", "vendor_id": None, "invoice_id": None},
@@ -260,7 +296,7 @@ def revisions(result: dict[str, Any]) -> int:
 
 
 FREIGHT_INVOICE = invoice((*BASE_LINES, charge(3, LineKind.FREIGHT, 4_000)))
-PLAN_AND_READ: dict[str, Callable[[ModelRequest], Any]] = {"draft": lambda _: plan_answer(), "retrieval": reader_answer}
+PLAN_AND_READ: dict[str, Callable[[ModelRequest], Any]] = {"draft": plan_answer, "retrieval": reader_answer}
 
 
 class ClauseReaderTest(unittest.TestCase):
@@ -328,7 +364,7 @@ class PlannerTest(unittest.TestCase):
     """The planner's typed plan, its validation before execution and the revision written by code."""
 
     def test_a_valid_plan_becomes_typed_steps_with_postconditions_from_the_catalogue(self) -> None:
-        actions = validate_plan(plan_answer(), planning_facts())
+        actions = validate_plan(thin_plan_answer(), planning_facts())
         self.assertEqual(
             [action.kind for action in actions],
             ["load_purchase_order", "load_receipts", "fetch_terms", "compute_payable"],
@@ -336,7 +372,7 @@ class PlannerTest(unittest.TestCase):
 
     def test_invalid_plans_are_refused(self) -> None:
         facts = planning_facts()
-        steps = plan_answer()["steps"]
+        steps = thin_plan_answer()["steps"]
         cases = {
             "names another vendor": [steps[0], {**steps[2], "vendor_id": str(uuid.uuid4())}, steps[3]],
             "does not cite": [{**steps[0], "po_number": "PO-999"}, steps[2], steps[3]],
@@ -352,7 +388,9 @@ class PlannerTest(unittest.TestCase):
 
     def test_a_refused_plan_is_not_executed_and_the_plan_built_by_code_runs(self) -> None:
         sink = MemorySink()
-        bad = plan_answer(steps=[{"kind": "compute_payable", "po_number": None, "vendor_id": None, "invoice_id": None}])
+        bad = thin_plan_answer(
+            steps=[{"kind": "compute_payable", "po_number": None, "vendor_id": None, "invoice_id": None}]
+        )
         provider = ScriptedProvider({"draft": lambda _: bad})
         draft = ThinPlanner(factory(provider, sink), writer(sink)).draft(case_state(), planning_facts())
         self.assertFalse(draft.from_model)
@@ -412,7 +450,7 @@ class PlannerAllowlistTest(unittest.TestCase):
             self.assert_clause_never_reaches_the_planner()
 
     def test_in_a_whole_case_only_the_clause_reader_sees_contract_text(self) -> None:
-        _, _, provider = run_case({"draft": lambda _: plan_answer(), "retrieval": reader_answer})
+        _, _, provider = run_case({"draft": plan_answer, "retrieval": reader_answer})
         bodies = [text for _, sections in CORPUS.values() for _, _, text in sections]
         by_node = {request.node: request for request in provider.received}
         self.assertEqual(set(by_node), {"draft", "retrieval"})
@@ -426,7 +464,7 @@ class WholeCaseTest(unittest.TestCase):
     """A discount case through the graph: plan, typed steps, one-shot retrieval, verify, decide."""
 
     def test_the_case_reaches_its_approval_request_with_a_verified_decision(self) -> None:
-        result, sink, provider = run_case({"draft": lambda _: plan_answer(), "retrieval": reader_answer})
+        result, sink, provider = run_case({"draft": plan_answer, "retrieval": reader_answer})
         self.assertTrue(result.get("__interrupt__"))
         proposal = result["proposal"]
         self.assertEqual(proposal.exception_codes, (ExceptionCode.EARLY_PAYMENT_DISCOUNT,))
@@ -443,7 +481,7 @@ class WholeCaseTest(unittest.TestCase):
         self.assertEqual([event.point.value for event in points], ["contract_document"])
 
     def test_an_unusable_clause_reading_parks_the_case_without_a_decision(self) -> None:
-        result, sink, _ = run_case({"draft": lambda _: plan_answer(), "retrieval": lambda _: {"item_prices": "x"}})
+        result, sink, _ = run_case({"draft": plan_answer, "retrieval": lambda _: {"item_prices": "x"}})
         self.assertEqual(result.get("status"), CaseStatus.PARKED)
         self.assertEqual(result.get("park_reason"), ParkReason.EVIDENCE_GAP)
         self.assertEqual(revisions(result), 0)
@@ -506,7 +544,7 @@ class EvidenceTest(unittest.TestCase):
             return base
 
         sink = MemorySink()
-        provider = ScriptedProvider({"draft": lambda _: plan_answer(), "retrieval": answer})
+        provider = ScriptedProvider({"draft": plan_answer, "retrieval": answer})
         services = agent_services(
             CaseServices(trace=writer(sink)), FakeAgentSource(), writer(sink), factory(provider, sink)
         )
@@ -526,7 +564,7 @@ class EvidenceTest(unittest.TestCase):
 
     def test_an_empty_reading_with_a_billed_charge_blocks_the_payment(self) -> None:
         sink = MemorySink()
-        provider = ScriptedProvider({"draft": lambda _: plan_answer(), "retrieval": empty_answer})
+        provider = ScriptedProvider({"draft": plan_answer, "retrieval": empty_answer})
         services = agent_services(
             CaseServices(trace=writer(sink)), FakeAgentSource(), writer(sink), factory(provider, sink)
         )
@@ -552,10 +590,11 @@ class EvidenceTest(unittest.TestCase):
         )
         no_terms = {**reader_answer(), "payment_terms": []}
         result, sink, _ = run_case(
-            {"draft": lambda _: plan_answer(), "retrieval": lambda _: no_terms},
+            {"draft": plan_answer, "retrieval": lambda _: no_terms, "replan": lambda _: {"choice": "accept_observed"}},
             source=FakeAgentSource(ledger_book=ledger),
         )
         self.assertTrue(result.get("__interrupt__"))
+        self.assertEqual(result["plans"][-1].revision_kind, RevisionKind.STEP_REPLACED)  # the shortfall accepted
         proposal = result["proposal"]
         self.assertEqual((proposal.decision, proposal.amount_cents), (ProposedDecision.HOLD, 0))
         self.assertEqual(proposal.exception_codes, (ExceptionCode.PARTIAL_RECEIPT,))
@@ -576,7 +615,7 @@ class StopTest(unittest.TestCase):
         self.assertEqual([e for e in sink.events if isinstance(e, ModelCallEvent)], [])
 
     def test_a_reader_outage_parks_with_dependency_unavailable(self) -> None:
-        result, _, provider = run_case({"draft": lambda _: plan_answer(), "retrieval": outage})
+        result, _, provider = run_case({"draft": plan_answer, "retrieval": outage})
         self.assert_parked(result, ParkReason.DEPENDENCY_UNAVAILABLE)
         self.assertEqual([request.node for request in provider.received], ["draft", "retrieval", "retrieval"])
 
@@ -639,8 +678,11 @@ class ResumeTest(unittest.TestCase):
     """After the controller asks for more evidence, the clause reader runs again only inside the fetch-terms step."""
 
     def test_the_reader_runs_only_through_the_retrieval_step(self) -> None:
+        """M4: the controller's request for more evidence is an evidence-gap mismatch; the reviser chooses to
+        run the plan again (what its steps read does not survive the segment, ADR 0090), and the reader runs only inside
+        the fetch-terms step."""
         sink = MemorySink()
-        provider = ScriptedProvider(PLAN_AND_READ)
+        provider = ScriptedProvider({**PLAN_AND_READ, "replan": lambda _: {"choice": "recheck"}})
         saver = InMemorySaver(serde=checkpoint_serializer())
         first_services = agent_services(
             CaseServices(trace=writer(sink)), FakeAgentSource(), writer(sink), factory(provider, sink)
@@ -676,10 +718,10 @@ class ResumeTest(unittest.TestCase):
         second = compile_case_graph(services, saver).invoke(
             Command(resume={"request_id": "x"}), thread_config(str(CASE))
         )
-        self.assertEqual([request.node for request in provider.received[before:]], ["retrieval"])
+        self.assertEqual([request.node for request in provider.received[before:]], ["replan", "retrieval"])
         self.assertEqual(calls, ["retrieval"])  # the one reader call came from inside the retrieval step
         revised = second["plans"][-1]
-        self.assertEqual((revised.revision_kind, revised.frozen_through), (RevisionKind.STEP_ADDED, 2))
+        self.assertEqual((revised.revision_kind, revised.frozen_through), (RevisionKind.STEP_REPLACED, 0))
         self.assertEqual(second["proposal"].amount_cents, first["proposal"].amount_cents)
 
     def test_the_assessment_never_calls_the_reader(self) -> None:

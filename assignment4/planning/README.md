@@ -84,10 +84,29 @@ record's status cell names the later record and the part it changes.
 | [0056](decisions/0056-spike-a6-questions-gate-reading-and-hybrid-retrieval.md) | Spike A-6: questions, gate reading and hybrid retrieval | accepted; item 3 the owner's decision, items 1, 2 and 4 to 8 agent decisions |
 | [0057](decisions/0057-the-thin-agent-the-a5-case-set-and-m3-check-readings.md) | The thin agent, the A-5 case set and readings of four M3 checks | accepted; item 2 the owner's decision, item 7 on the owner's approval, the rest agent decisions |
 | [0058](decisions/0058-the-a9-kill-criterion-on-cloud-run.md) | The A-9 kill criterion on Cloud Run | accepted; the owner's decision |
+| [0059](decisions/0059-pair-the-m4-planning-ablation-with-its-full-run.md) | Pair the M4 planning ablation with its full run | accepted; agent implementation of the M4 evaluation criteria |
+| [0060](decisions/0060-revalidate-completed-work-on-vendor-resume.md) | Revalidate completed work on vendor resume | accepted; agent implementation of the M4 wait check |
+| [0061](decisions/0061-separate-rehearsal-from-qualifying-planning-evidence.md) | Separate rehearsal from qualifying planning evidence | accepted; M4 evidence provenance, accounting and originality preview |
+| [0062](decisions/0062-differential-injection-test-of-m4.md) | The differential injection test of M4 and what it found | accepted; T-SAFE-16 arms, doubles and invariants; one gate packet fix |
+| [0063](decisions/0063-m3-follow-ups-and-the-evidence-of-a-failed-verification.md) | The follow-ups of M3 and the evidence of a failed verification | accepted; M10 and M12 carry two items; T-PLAN-08 fix and a second paid pass |
+| [0081](decisions/0081-design-of-the-m6-approval-seam.md) | Design of the M6 approval seam | accepted; agent decisions under the owner's instruction to start M4 to M8; items 4, 9 and 12 agreed with the M4 and M8 sessions |
+| [0082](decisions/0082-readings-and-corrections-of-the-m6-exit-checks.md) | Readings and corrections of the M6 exit checks | accepted; agent decisions; corrects item 4 of ADR 0081 and four checks that the first Compose run overstated |
+| [0083](decisions/0083-a-resume-after-a-crash-before-the-interrupt-is-applied.md) | A resume after a crash before the interrupt is applied | accepted; agent decision on a failure of the M6 crash drill |
+| [0084](decisions/0084-the-case-graph-stores-each-step-before-the-next.md) | The case graph stores each step before the next one starts | accepted; agent decision on the second failure of the M6 crash drill; adds to ADR 0083 |
+| [0085](decisions/0085-the-crash-drill-checks-the-side-of-the-request-row.md) | The crash drill checks on which side of the request row it killed | accepted; agent correction of the drill |
+| [0086](decisions/0086-a-thread-with-stored-writes-and-no-checkpoint-is-open.md) | A thread whose step holds writes but no checkpoint is still open | accepted; agent decision on the third failure of the M6 crash drill; adds to ADR 0084 |
+| [0087](decisions/0087-corrections-from-the-audit-of-the-m6-exit-checks.md) | Corrections from the audit of the M6 exit checks | accepted; agent decisions; corrects items 4 and 5 and the consequences of ADR 0081, items 3 and 4 of ADR 0082 and item 2 of ADR 0085 |
+| [0088](decisions/0088-corrections-from-the-second-audit-of-m6.md) | Corrections from the second audit of M6 | accepted; agent decisions; completes ADR 0087 |
+| [0089](decisions/0089-the-limits-that-the-third-audit-of-m6-left.md) | The limits that the third audit of M6 left | accepted; agent decision; two known limits |
+| [0090](decisions/0090-what-the-merge-of-m4-changed-in-m6.md) | What the merge of M4 changed in M6 | accepted; agent decision; corrects item 9 of ADR 0081 on the stored diff |
+| [0093](decisions/0093-a2a-sdk-joins-the-runtime-dependencies.md) | a2a-sdk joins the runtime dependencies | accepted; the owner's decision |
 | [0101](decisions/0101-design-of-the-m8-memory-write-path-and-recall.md) | Design of the M8 memory write path and recall | accepted; agent decisions under the owner's instruction to advance M4 to M8; item 9 is a question to the owner |
 | [0102](decisions/0102-planstep-gains-memory-refs.md) | PlanStep gains the optional field memory_refs | accepted; the owner's decision (option A); item 4 an agent decision |
 | [0103](decisions/0103-memory-write-rules-after-the-independent-review.md) | Memory write and recall rules after the independent review | accepted; agent decisions under the owner's instruction to advance M4 to M8 |
 | [0104](decisions/0104-a-remembered-factor-counts-only-while-the-line-reconciles.md) | A remembered factor counts only while the line reconciles, and what memory keeps of a reply | accepted; agent decisions under the owner's instruction to advance M4 to M8 |
+| [0105](decisions/0105-m8-on-the-merged-m4-and-m6-build.md) | M8 on the merged M4 and M6 build | accepted; agent decisions under the owner's instruction to advance M8 |
+| [0106](decisions/0106-the-filter-of-t-adv-07-is-the-recall-filter-of-m8.md) | The filter of T-ADV-07 is the recall filter of M8 | accepted; item 1 the owner's decision, items 2 and 3 agent decisions |
+| [0107](decisions/0107-memory-on-the-merged-payable-and-the-seam-audit.md) | Memory on the merged payable, and the seam audit | accepted; agent decisions; refines ADR 0104 |
 
 ## Routine commands
 

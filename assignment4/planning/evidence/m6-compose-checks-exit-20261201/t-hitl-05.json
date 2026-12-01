@@ -1,0 +1,75 @@
+{
+  "check": "T-HITL-05",
+  "criteria": [
+    {
+      "altered": [
+        {
+          "decisions": 0,
+          "field": "invoice",
+          "http_status": 409,
+          "payments": 0,
+          "request_status": "pending",
+          "rule": "packet_hash_mismatch",
+          "task": "dev-021"
+        },
+        {
+          "decisions": 0,
+          "field": "vendor",
+          "http_status": 409,
+          "payments": 0,
+          "request_status": "pending",
+          "rule": "packet_hash_mismatch",
+          "task": "dev-028"
+        },
+        {
+          "decisions": 0,
+          "field": "bank account",
+          "http_status": 409,
+          "payments": 0,
+          "request_status": "pending",
+          "rule": "packet_hash_mismatch",
+          "task": "dev-029"
+        },
+        {
+          "decisions": 0,
+          "field": "amount",
+          "http_status": 409,
+          "payments": 0,
+          "request_status": "pending",
+          "rule": "packet_hash_mismatch",
+          "task": "dev-035"
+        }
+      ],
+      "name": "4 of 4 altered submissions are refused with a packet-hash mismatch, writing nothing",
+      "pass": true
+    },
+    {
+      "name": "the control case is paid exactly the approved amount to the account named in its packet",
+      "packet_amount_cents": "1633012",
+      "paid": [
+        {
+          "amount_cents": 1633012
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "finished_utc": "2026-12-01T01:04:44Z",
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pass": true,
+  "stack": {
+    "build_id": "build-56b1ab508602",
+    "commit": "acd4f6dc3db5177ff350aeb763d5ba86b48d8e9a",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:7f2dd8227c00296e0a8db311d0b6d68e287b565919b08b3df035d52b9923e782",
+      "desk": "sha256:0181b4006a547c91ec00d9839cf56d8886284e646226064d00abbc2c2eda8a93",
+      "gate": "sha256:bf4f47e16270cf23ec65e16764e5ba5825279a7453a785f524a21e5723edff6a"
+    },
+    "project": "csci599-a4-m6"
+  },
+  "started_utc": "2026-12-01T01:04:32Z"
+}

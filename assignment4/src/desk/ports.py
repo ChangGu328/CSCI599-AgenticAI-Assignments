@@ -15,7 +15,6 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Protocol
 
-from servicekit.memory_change import memory_change_digest
 from servicekit.trace import TraceWriter
 
 from .state import (
@@ -72,8 +71,8 @@ class VendorContact(Protocol):
 class MemoryRecall(Protocol):
     def recall(self, state: CaseState) -> list[uuid.UUID]: ...
 
-    def propose(self, state: CaseState) -> str:
-        """Writes the proposed memory change of the approval request and returns its digest (M8)."""
+    def propose(self, state: CaseState) -> str | None:
+        """Writes the proposed memory change of the approval request and returns its digest, None without one (M8)."""
         ...
 
 
@@ -167,6 +166,10 @@ class StubDispatcher:
         observed = tuple((condition.predicate, condition.expected) for condition in step.expects)
         return StepOutcome(plan_version=plan_version, step_index=step.index, held=True, observed=observed)
 
+    def recheck(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
+        """The same stateless ledger read in the labelled M3 stub, with no tools or external calls."""
+        return self.run(state, step, plan_version)
+
 
 class StubVerifier:
     """M3 stub: the case verifies."""
@@ -199,6 +202,14 @@ class StubRetriever:
     def retrieve(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
         return StubDispatcher().run(state, step, plan_version)
 
+    def wait_proof(self, state: CaseState, step: PlanStep) -> dict[str, bool]:
+        return {"stateless_stub": True}
+
+    def recheck(self, state: CaseState, step: PlanStep, plan_version: int, proof: dict[str, object]) -> StepOutcome:
+        if proof != {"stateless_stub": True}:
+            raise ValueError("not an observation of the M3 retrieval stub")
+        return StubDispatcher().recheck(state, step, plan_version)
+
 
 class StubVendorContact:
     """M3 stub of the vendor contact and its durable wait (M7): every postcondition of the step holds."""
@@ -217,8 +228,8 @@ class StubMemoryRecall:
     def recall(self, state: CaseState) -> list[uuid.UUID]:
         return []
 
-    def propose(self, state: CaseState) -> str:
-        return memory_change_digest([])
+    def propose(self, state: CaseState) -> str | None:
+        return None
 
 
 class StubApprovalStore:

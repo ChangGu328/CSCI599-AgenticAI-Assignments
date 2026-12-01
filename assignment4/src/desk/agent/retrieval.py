@@ -66,6 +66,16 @@ def need_codes(needs: Sequence[NeedKind]) -> tuple[ExceptionCode, ...]:
     return tuple(dict.fromkeys(code for need in needs for code in NEED_CODES[need]))
 
 
+def needs_for_codes(facts: InvoiceFacts, codes: Sequence[ExceptionCode]) -> tuple[NeedKind, ...]:
+    """The needs of the invoice that a fetch-terms step's exception codes call for (M4: a plan may read the terms
+    in several steps, each for some of the codes). A superseding amendment restates prices, so it calls for the
+    item prices."""
+    wanted = set(codes)
+    if ExceptionCode.SUPERSEDING_AMENDMENT in wanted:
+        wanted.add(ExceptionCode.PRICE_ABOVE_CONTRACT)
+    return tuple(need for need in needs_of(facts) if wanted & set(NEED_CODES[need]))
+
+
 def heading_matches(heading: str, need: NeedKind) -> bool:
     lowered = heading.lower()
     return any(all(word in lowered for word in alternative) for alternative in NEED_HEADINGS[need])
@@ -103,10 +113,16 @@ def governing_documents(book: LedgerBook, vendor_id: uuid.UUID, on: datetime.dat
     ]
 
 
-def one_shot(source: AgentSource, book: LedgerBook, vendor_id: uuid.UUID, facts: InvoiceFacts) -> RetrievalRound:
-    """The single retrieval round of the thin agent."""
+def one_shot(
+    source: AgentSource,
+    book: LedgerBook,
+    vendor_id: uuid.UUID,
+    facts: InvoiceFacts,
+    needs: Sequence[NeedKind] | None = None,
+) -> RetrievalRound:
+    """The single retrieval round of the thin agent, for the given needs (by default every need of the invoice)."""
     on = facts.invoice_date
-    needs = needs_of(facts)
+    needs = tuple(needs) if needs is not None else needs_of(facts)
     governing = governing_documents(book, vendor_id, on)
     by_document = {document.document_id: document for document in governing}
     picked: dict[uuid.UUID, tuple[NeedKind, ...]] = {}

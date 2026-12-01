@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-26T200141Z-owner-confirms-three-m4-local-scopes.md",
+      "sha256": "d7832eaba5f7c46ec04d574111232a93daf967a0426fdd8414e62f0838459f1c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T200228003499Z-prompt-2fd143580d",
+  "kind": "prompt",
+  "previous": [
+    "20261126T195301773208Z-note-e10c9f0e17"
+  ],
+  "recorded_at_utc": "2026-11-26T20:02:28.003499Z",
+  "schema": "a4-ledger/1",
+  "seal": "21207e42dcd9adf903687fa88d3c5206d928e496beae02ad8688f2e20fc2fea2",
+  "summary": "Owner directly confirms A: per-step trusted memory refs, B: dedicated local DB fixtures, C: read-only local usage totals"
+}

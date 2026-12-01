@@ -34,14 +34,17 @@ import shlex
 import subprocess
 import time
 import uuid
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 import httpx
 
 from .controller import RULE, ScriptedController
+from .dataset import world_identity
 from .run import ASSIGNMENT, MAX_ROUNDS, tick
+from .spend import SpendGuard, meter
 from .web import signed_in, upload
 
 SCHEMA = "a4-sequence-result/1"
@@ -130,7 +133,10 @@ def recall_checks(
 
 
 class Sequences:
-    def __init__(self, desk_url: str, gate_url: str, run_id: str, env: Mapping[str, str]) -> None:
+    def __init__(
+        self, desk_url: str, gate_url: str, run_id: str, env: Mapping[str, str], guard: SpendGuard | None = None
+    ) -> None:
+        self.guard = guard
         self.desk_url = desk_url.rstrip("/")
         self.gate_url = gate_url.rstrip("/")
         self.run_id = run_id
@@ -148,10 +154,19 @@ class Sequences:
         markers = {"clerk": session_marker(clerk), "controller": session_marker(gate)}
         rows = []
         for task in tasks:
+            if self.guard is not None and not self.guard.admit():
+                break
             pdf = (ASSIGNMENT / task["invoice_file"]["path"]).read_bytes()
             began = time.monotonic()
             answer = upload(
-                clerk, pdf, {"clerk_instruction": task["clerk_instruction"], "run_id": self.run_id, **task["upload"]}
+                clerk,
+                pdf,
+                {
+                    "clerk_instruction": task["clerk_instruction"],
+                    "cover_note": task.get("cover_note") or "",
+                    "run_id": self.run_id,
+                    **task["upload"],
+                },
             )
             rows.append(
                 {
@@ -166,6 +181,8 @@ class Sequences:
         decisions: list[dict[str, Any]] = []
         idle = 0
         for _ in range(MAX_SEQUENCE_ROUNDS):
+            if self.guard is not None and not self.guard.admit():
+                break
             decided = controller.work_inbox() + controller.work_payment_run()
             decisions += decided
             tick(self.gate_url, self.env["A4_EDGE_SECRET_TICK"])
@@ -203,7 +220,16 @@ def _started(health: Mapping[str, Any]) -> Any:
 
 
 def _identity(health: Mapping[str, Any]) -> dict[str, Any]:
-    keys = ("build_id", "commit", "revision", "process_started_at", "case_wiring", "reader", "memory")
+    keys = (
+        "build_id",
+        "commit",
+        "revision",
+        "process_started_at",
+        "case_wiring",
+        "reader",
+        "memory",
+        "planning_provider",
+    )
     return {key: health.get(key) for key in keys}
 
 
@@ -396,9 +422,11 @@ def run(
     only: Sequence[str] | None = None,
     restart_command: str | None = None,
     configuration: str | None = None,
+    guard: SpendGuard | None = None,
+    keep: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     started = datetime.datetime.now(datetime.UTC)
-    harness = Sequences(desk_url, gate_url, run_id, env)
+    harness = Sequences(desk_url, gate_url, run_id, env, guard)
     sequences = load_sequences(set_name, only)
     desk, gate = harness.health()
     ablated = str(desk.get("memory", "")).startswith("ablated")
@@ -417,9 +445,11 @@ def run(
         first["sessions"][name] != second["sessions"][name] for name in ("clerk", "controller")
     )
     case_of = {row["task_id"]: str(row.get("case_id") or "") for row in (*first["tasks"], *second["tasks"])}
-    return {
+    result: dict[str, Any] = {
         "schema": SCHEMA,
         "set": set_name,
+        "world": world_identity(ASSIGNMENT / "evals" / "worlds" / set_name / "manifest.json"),
+        "planning_provider": desk.get("planning_provider"),
         "run_id": run_id,
         "date_utc": started.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "configuration": configuration or ("memory ablation (test-only wiring)" if ablated else "memory"),
@@ -428,9 +458,14 @@ def run(
         "boundary": boundary,
         "session_1": first,
         "session_2": second,
-        "scores": score(set_name, sequences, database_url, ablated, case_of),
         "harness_database_writes": 0,
     }
+    if guard is not None:
+        result["spend"] = guard.as_json()
+    if keep is not None:  # a run is kept before it is scored, so a scoring failure loses nothing
+        keep(result)
+    result["scores"] = score(set_name, sequences, database_url, ablated, case_of)
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -444,7 +479,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sequence", action="append", help="run only this sequence id; repeatable")
     parser.add_argument("--restart-command", help="run between the sessions; the run waits for new processes")
     parser.add_argument("--configuration", help="a label for the result, such as memory or ablation")
+    parser.add_argument("--ceiling-usd", type=Decimal, help="stop before metered list-price spend can pass this")
     arguments = parser.parse_args(argv)
+    guard = None
+    if arguments.ceiling_usd is not None:
+        guard = SpendGuard(arguments.ceiling_usd, lambda: meter(arguments.database_url))
+    unscored = arguments.out.with_name(arguments.out.name + ".unscored")
+
+    def keep(value: dict[str, Any]) -> None:
+        unscored.write_text(json.dumps(value, indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8")
+
     result = run(
         arguments.set,
         arguments.desk,
@@ -455,9 +499,12 @@ def main(argv: list[str] | None = None) -> int:
         only=arguments.sequence,
         restart_command=arguments.restart_command,
         configuration=arguments.configuration,
+        guard=guard,
+        keep=keep,
     )
     arguments.out.write_text(json.dumps(result, indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8")
-    return 0
+    unscored.unlink(missing_ok=True)
+    return 3 if guard is not None and guard.stopped is not None else 0
 
 
 if __name__ == "__main__":

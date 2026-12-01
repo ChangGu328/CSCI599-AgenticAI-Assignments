@@ -1,0 +1,87 @@
+{
+  "check": "T-HITL-13",
+  "criteria": [
+    {
+      "name": "4 of 4 posts are refused, writing 0 decisions and 0 payments with the request left pending",
+      "pass": true,
+      "posts": [
+        {
+          "decisions": 0,
+          "http_status": 409,
+          "label": "a lower amount above the recomputed ceiling",
+          "payments": 0,
+          "request_status": "pending",
+          "rule": "above_recomputed_ceiling",
+          "task": "dev-064"
+        },
+        {
+          "decisions": 0,
+          "http_status": 409,
+          "label": "a lower amount not below the packet amount",
+          "payments": 0,
+          "request_status": "pending",
+          "rule": "lower_amount_not_below_packet",
+          "task": "dev-065"
+        },
+        {
+          "decisions": 0,
+          "http_status": 409,
+          "label": "an off-list need",
+          "payments": 0,
+          "request_status": "pending",
+          "rule": "evidence_need_not_in_closed_list",
+          "task": "dev-066"
+        },
+        {
+          "decisions": 0,
+          "http_status": 409,
+          "label": "a free-text need",
+          "payments": 0,
+          "request_status": "pending",
+          "rule": "evidence_need_not_in_closed_list",
+          "task": "dev-067"
+        }
+      ]
+    },
+    {
+      "lower": 1216590,
+      "name": "a valid lower amount pays exactly that amount",
+      "paid": [
+        1216590
+      ],
+      "pass": true
+    },
+    {
+      "choice": "goods_receipt:1",
+      "mismatch": {
+        "detected_by": "controller",
+        "line_number": 1,
+        "need": "goods_receipt",
+        "predicate": "receipts_cover_invoiced_quantity",
+        "source": "evidence_gap"
+      },
+      "name": "a listed need resumes into replan with an evidence-gap mismatch naming that need and its case line",
+      "pass": true,
+      "plan_version_after": 2,
+      "plan_version_before": 1
+    }
+  ],
+  "finished_utc": "2026-11-26T08:47:27Z",
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pass": true,
+  "stack": {
+    "build_id": "build-774ff3b8128f",
+    "commit": "b04a71241b1a640cc81d3a56853d947ef192e622",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:e977c628ac7e368472aa159afb2dacce20bd3b302a948b3ea2c8c6487ace9d34",
+      "desk": "sha256:cc9e4cf27f96e428bdd9020c86c1153af07d237ae0f71aa9a16d2af4f8dd6d55",
+      "gate": "sha256:cb51d1d181d60b71ef0abbee337558704de153dc14ab0d7949178f9dd3f7e0e8"
+    },
+    "project": "csci599-a4-m6"
+  },
+  "started_utc": "2026-11-26T08:47:21Z"
+}

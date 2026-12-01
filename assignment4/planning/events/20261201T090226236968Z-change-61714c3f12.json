@@ -1,0 +1,47 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-compose-checks-merge-20261201/summary-seam.json",
+      "sha256": "954bdeee4b2d74a11b862be249a1462360db36ce919422037a271386cfd2c47b"
+    },
+    {
+      "path": "planning/evidence/m6-compose-checks-merge-20261201/summary-browser.json",
+      "sha256": "56ec0d5880a25e147220da40e33bc7e6f30ff517b6f062d2dd880500b3c5cf6c"
+    },
+    {
+      "path": "planning/evidence/m6-compose-checks-merge-20261201/summary-restart.json",
+      "sha256": "1d6c4a073a76d524df1c5617fc83f674e686fb08d867e538f9e0990c0637d9ea"
+    },
+    {
+      "path": "planning/evidence/m6-compose-checks-merge-20261201/summary-crash.json",
+      "sha256": "02b40b4a855e23e9ccf46c42c38ee900f5099f7b9640cf2c976811e5189da1ce"
+    },
+    {
+      "path": "planning/evidence/m6-compose-checks-merge-20261201/summary-pairs.json",
+      "sha256": "896855a771c46ce630b0d8ac3a96264a2db39ab0e21e0d3c5206eeca6e65cd8b"
+    },
+    {
+      "path": "planning/evidence/m6-t-obj-07-e230ef81-20261201.json",
+      "sha256": "e4d085428c28fe0daf638ee1bfffbba87f7c1c32e4bb30bc16bec380cf66547f"
+    },
+    {
+      "path": "planning/evidence/m6-merge-request-sweep-20261201.json",
+      "sha256": "2b1baca84d160fba913379e192958694472309bdab5ac5a547452824ff9e420d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "e230ef812fe3db0ba605c8d04ebbd580df742d61"
+  },
+  "id": "20261201T090226236968Z-change-61714c3f12",
+  "kind": "change",
+  "previous": [
+    "20261126T085437872342Z-change-38043450a0",
+    "20261201T071647893963Z-decision-3bbe195ee8"
+  ],
+  "recorded_at_utc": "2026-12-01T09:02:26.236968Z",
+  "schema": "a4-ledger/1",
+  "seal": "ef0297eb7e6da1c244c6159e58511a132a52511991f3e1fea78d423b2e4e3eef",
+  "summary": "M6 on the merge with M4 and the M7 lock: Compose checks on f65dbb0a, T-OBJ-07 at e230ef81, the sweep of requests for evidence; README rows and report rows of M4 and M6"
+}

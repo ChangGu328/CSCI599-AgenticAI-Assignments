@@ -35,10 +35,8 @@ import datetime
 import uuid
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
-
-from pydantic import BaseModel, ConfigDict, Field
 
 from servicekit.trace import TraceUnavailableError, TraceWriter
 from servicekit.trace_schema import GuardrailAction, GuardrailLayer
@@ -47,17 +45,18 @@ from ..baseline import FREIGHT as FREIGHT_TOPIC
 from ..baseline import POLICY_TOPICS, Citations
 from ..baseline import TAXES as TAX_TOPIC
 from ..baseline_ledger import LedgerBook, PurchaseOrder, Section
-from ..memory.planning import with_fact_refs
 from ..model_factory import ModelFactory
+from ..planning.fact_refs import PlanningPrecedent
+from ..planning.planner import CasePlanner, DraftOutcome, RevisionOutcome
+from ..planning.revision import ORDER_PREDICATES, Diagnosis, asked_by_controller
+from ..planning.vocabulary import PlanInput, build_plan_input
+from ..planning.wait import RecheckUnavailableError
 from ..ports import Budget, CaseServices
+from ..safety.monotonic import Baseline
 from ..safety.tool_policy import (
     BudgetExhaustedError,
     BudgetMeter,
     CaseBudget,
-    ToolDeniedError,
-    ToolPolicy,
-    ToolRegistry,
-    ToolSpec,
 )
 from ..state import (
     ApprovalRoute,
@@ -65,10 +64,16 @@ from ..state import (
     CaseState,
     CodeText,
     DecisionProposal,
+    DisputeTopic,
     ExceptionCode,
+    FetchTerms,
     LedgerCode,
+    LedgerKind,
+    LedgerRef,
     LineKind,
+    LoadPurchaseOrder,
     MismatchRecord,
+    OpenVendorDispute,
     ParkReason,
     PlanStep,
     PlanVersion,
@@ -79,13 +84,21 @@ from ..state import (
 )
 from .assess import Assessment, CaseDates, CaseInputs, ContractRules, NeedSection, NeedTopic, default_payment_run
 from .citations import CitationCheck, CitationVerifier
-from .clause_reader import ClauseReader, ClauseReadError, ClauseReading
-from .planner import DraftResult, PlanningFacts, ThinPlanner, order_ref, vendor_ref
-from .retrieval import RetrievalRound, need_codes, needs_of, one_shot
+from .clause_reader import ClauseReader, ClauseReadError, ClauseReading, answer_context
+from .dispatcher import (
+    RULE_BUDGET,
+    AgentDispatcher,
+    stop_reason,
+)
+from .read_proof import closed_answer, context_digest, select_terms
+from .retrieval import RetrievalRound, needs_for_codes, one_shot
 from .source import AgentSource, CaseUsage, HistoryLine, PostgresAgentSource
-from .terms import GoverningTerms, NeedKind, governing_terms
+from .terms import GoverningTerms, NeedKind, validate_answer
 
-AGENT_LABEL = "thin agent (M3): planner call, typed ledger steps, one-shot retrieval, clause reader"
+AGENT_LABEL = (
+    "agent (M4): planner and reviser calls, typed ledger steps, postconditions in code, one-shot retrieval,"
+    " clause reader"
+)
 TERMS_UNREAD = "the contract terms were not read"
 CITATION_UNVERIFIED = "a cited section failed the citation verifier"
 NEED_UNCITED = "an evidence need has no verified citation"
@@ -102,53 +115,10 @@ RULE_DROPPED = "reader statements that fail the closed checks are dropped"
 RULE_GAP = "an evidence gap of the reading blocks a payment; a hold or a rejection may proceed"
 RULE_STAND_IN = "the order line's price stands in for an item price that no candidate section states"
 RULE_UNCITED = "a citation that fails the verifier carries no authority"
-RULE_BUDGET = "a case that reaches a per-case budget is parked"
-
-
-def stop_reason(error: BaseException) -> ParkReason:
-    """The park reason of a failure that stops a case: the trace, a budget, the tool policy, or a dependency
-    (the database, a model route or another service)."""
-    if isinstance(error, TraceUnavailableError):
-        return ParkReason.TRACE_UNAVAILABLE
-    if isinstance(error, BudgetExhaustedError):
-        return ParkReason.BUDGET_EXHAUSTED
-    if isinstance(error, ToolDeniedError):
-        return ParkReason.TOOL_DENIED
-    return ParkReason.DEPENDENCY_UNAVAILABLE
-
-
-class _Arguments(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
-
-
-class OrderNumberArguments(_Arguments):
-    po_number: str = Field(pattern=r"[A-Za-z0-9][A-Za-z0-9._/-]{0,63}")
-
-
-class VendorArguments(_Arguments):
-    vendor_id: uuid.UUID
-
-
-class InvoiceArguments(_Arguments):
-    invoice_id: uuid.UUID
-
-
-class OrderLoaded(_Arguments):
-    found: bool
-    open: bool
-    lines: int = Field(ge=0)
-
-
-class ReceiptsLoaded(_Arguments):
-    lines_compared: int = Field(ge=0)
-    lines_covered: int = Field(ge=0)
-
-
-class PayableComputed(_Arguments):
-    computed: bool
-    decision: ProposedDecision | None = None
-    payable_cents: int | None = Field(default=None, ge=0)
-    exception_codes: tuple[str, ...] = ()
+RULE_PLAN_REFUSED = "a plan that fails validation is not executed"
+RULE_CITATION = "a first plan names each recalled conversion that fits an invoice line"
+RULE_PRECEDENTS = "recalled precedents are advisory: a failed read leaves them out"
+RULE_REVISION_REFUSED = "a revision that is not one of the offered alternatives is not made"
 
 
 @dataclass
@@ -159,18 +129,30 @@ class CaseWork:
     meter: BudgetMeter | None = None
     model_calls: int = 0
     book: LedgerBook | None = None
-    planning: PlanningFacts | None = None
+    plan_input: PlanInput | None = None
     found: RetrievalRound | None = None
     read_attempted: bool = False
+    # M4: what the plan's own steps established in this segment.
+    reads: dict[tuple[ExceptionCode, ...], bool] = field(default_factory=dict)
+    read_proofs: dict[tuple[ExceptionCode, ...], dict[str, Any]] = field(default_factory=dict)
+    unit_terms_read: bool = False
+    amendment_terms_read: bool = False
+    order_step_ran: bool = False
+    order: PurchaseOrder | None = None
+    order_reference_failed: bool = False
+    asked: list[DisputeTopic] = field(default_factory=list)
+    evidence: dict[tuple[int, int], tuple[uuid.UUID, ...]] = field(default_factory=dict)
+    draft_outcome: DraftOutcome | None = None
+    revision_outcome: RevisionOutcome | None = None
     reading: ClauseReading | None = None
     terms: GoverningTerms | None = None
     quarantined: GoverningTerms | None = None
     gaps: list[str] = field(default_factory=list)
+    verify_mismatches: set[uuid.UUID] = field(default_factory=set)
     assessment: Assessment | None = None
     checks: list[CitationCheck] = field(default_factory=list)
     uncited_needs: int = 0
     proposal: DecisionProposal | None = None
-    draft: DraftResult | None = None
     dates: CaseDates | None = None
     history: tuple[HistoryLine, ...] | None = None
     groups: dict[uuid.UUID, str] | None = None
@@ -203,6 +185,20 @@ def coverage_gaps(found: RetrievalRound, terms: GoverningTerms) -> list[NeedKind
     return [need for need in found.needs if need in stated and need in served and not stated[need]]
 
 
+def merge_terms(old: GoverningTerms | None, new: GoverningTerms) -> GoverningTerms:
+    """The case's terms after one more read: the new read's statements over the earlier ones."""
+    if old is None:
+        return new
+    return GoverningTerms(
+        prices={**old.prices, **new.prices},
+        packs={**old.packs, **new.packs},
+        tiers={**old.tiers, **new.tiers},
+        payment=new.payment or old.payment,
+        freight=new.freight or old.freight,
+        tax=new.tax or old.tax,
+    )
+
+
 def price_stand_ins(facts_items: Sequence[str], terms: GoverningTerms) -> list[str]:
     """The invoiced items whose price in force no candidate section states."""
     return [item for item in facts_items if item not in terms.prices and item not in terms.tiers]
@@ -220,12 +216,14 @@ class AgentContext:
         self.budget = budget or Budget()
         self.case_budget = CaseBudget()
         self.reader = ClauseReader(models) if models is not None else None
-        self.planner = ThinPlanner(models, trace)
+        self.planner = CasePlanner(models, trace, self)
         self._work: dict[uuid.UUID, CaseWork] = {}
         # M8: reads the trusted conversions among recalled fact ids (desk.memory.service); None without memory.
         self.remembered: (
             Callable[[list[uuid.UUID], datetime.date], dict[tuple[str, str, str], tuple[int, uuid.UUID]]] | None
         ) = None
+        # M8: the recalled precedents whose cited clause still governs, as typed references for the planner.
+        self.precedents: Callable[[list[uuid.UUID], datetime.date], Sequence[PlanningPrecedent]] | None = None
 
     # Case work, stops and budgets.
     def work(self, state: CaseState) -> CaseWork:
@@ -329,12 +327,9 @@ class AgentContext:
             groups=self.groups(state),
             bank_change=bool(state.get("bank_change")),
             remembered=self.remembered_conversions(state),
+            prices_read=any(ExceptionCode.PRICE_ABOVE_CONTRACT in needs for needs in work.reads),
         )
         return ContractRules(inputs)
-
-    def remembered_fact_ids(self, state: CaseState) -> list[uuid.UUID]:
-        """The ids of the recalled trusted conversions (M8), for the plan step that uses them."""
-        return sorted({fact_id for _, fact_id in self.remembered_conversions(state).values()}, key=str)
 
     def remembered_conversions(self, state: CaseState) -> dict[tuple[str, str, str], tuple[int, uuid.UUID]]:
         """The trusted conversions among the facts recall put in the state (M8), read by id; none without memory."""
@@ -351,47 +346,211 @@ class AgentContext:
                 return {}
         return work.remembered
 
-    def planning(self, state: CaseState) -> PlanningFacts:
-        work = self.work(state)
-        if work.planning is None:
-            facts = state["facts"]
-            rules = self.rules(state)
-            cited = rules.rules.cited_order()
-            compared, _ = rules.compared_order()
-            work.planning = PlanningFacts(
-                vendor=vendor_ref(str(facts.vendor_code), state["vendor_id"]),
-                invoice_id=work.case_id,
-                cited_order=order_ref(cited.po_number, cited.po_id) if cited is not None else None,
-                cited_order_matches=cited is not None and rules.rules.matches(cited),
-                compared_order_code=LedgerCode(compared.po_number) if compared is not None else None,
-                needs=need_codes(needs_of(facts)),
-            )
-        return work.planning
+    # The planner's reads (desk.planning.planner.PlanningLedger).
+    def printed_order(self, state: CaseState) -> PurchaseOrder | None:
+        """The vendor's purchase order whose number the invoice prints, whatever its status or lines."""
+        return self.rules(state).rules.cited_order()
 
-    def planning_without_ledger(self, state: CaseState) -> PlanningFacts:
-        """The planning facts that need no ledger read, for a case whose ledger cannot be read."""
+    def printed_order_ref(self, state: CaseState) -> LedgerRef | None:
+        """The ledger reference of the order number the invoice prints: the vendor's order of that number, else
+        any order of the ledger with exactly that number (another vendor's), else none."""
+        printed = self.printed_order(state)
+        if printed is not None:
+            return LedgerRef(
+                kind=LedgerKind.PURCHASE_ORDER, code=LedgerCode(printed.po_number), ledger_id=printed.po_id
+            )
+        number = state["facts"].po_number_as_billed
+        lookup = getattr(self.source, "order_by_number", None)
+        found = lookup(str(number)) if number is not None and callable(lookup) else None
+        if found is None:
+            return None
+        return LedgerRef(kind=LedgerKind.PURCHASE_ORDER, code=LedgerCode(found[1]), ledger_id=found[0])
+
+    def plan_input(self, state: CaseState) -> PlanInput:
+        work = self.work(state)
+        if work.plan_input is None:
+            facts = state["facts"]
+            printed = self.printed_order_ref(state)
+            dates = self.dates(state)
+            work.plan_input = build_plan_input(
+                facts,
+                vendor=LedgerRef(kind=LedgerKind.VENDOR, code=facts.vendor_code, ledger_id=state["vendor_id"]),
+                invoice_id=work.case_id,
+                printed_order=printed,
+                bank_change=bool(state.get("bank_change")),
+                case_date=state.get("case_date"),
+                payment_run_date=dates.payment_run_date,
+                earlier_versions=max((plan.version for plan in state.get("plans") or []), default=0),
+            )
+        # Re-resolve candidates for each planning segment. Trust can change while a case is waiting;
+        # the cached invoice inputs must never cache the authority to cite a superseded fact.
+        candidates = state.get("memory_refs") or []
+        if not candidates:
+            return work.plan_input
+        read = getattr(self.source, "confirmed_plan_facts", None)
+        if not callable(read):  # A labelled M3 source without trusted memory offers no references.
+            return work.plan_input
+        on = state.get("case_date") or state["facts"].invoice_date
+        facts_for_planning = read(state["vendor_id"], candidates, state["facts"], on)
+        # A remembered conversion never replaces the contract's own pack size: the plan reads the unit terms first.
+        fits = any(fact.base_units_per_billed_unit is not None and fact.line_numbers for fact in facts_for_planning)
+        needs = work.plan_input.needs
+        if fits and ExceptionCode.UNIT_OF_MEASURE not in needs:
+            needs = (*needs, ExceptionCode.UNIT_OF_MEASURE)
+        return replace(work.plan_input, recalled_facts=tuple(facts_for_planning), needs=needs)
+
+    def recalled_precedents(self, state: CaseState) -> tuple[PlanningPrecedent, ...]:
+        """The recalled precedents whose clause still governs; advisory, so a failed read leaves them out."""
+        candidates = state.get("memory_refs") or []
+        if self.precedents is None or not candidates:
+            return ()
+        try:
+            return tuple(self.precedents(candidates, state["facts"].invoice_date))
+        except Exception as error:
+            self.guard(
+                state,
+                "draft",
+                GuardrailLayer.TOOL_POLICY,
+                GuardrailAction.ALLOWED,
+                RULE_PRECEDENTS,
+                f"the recalled precedents could not be read: {type(error).__name__}",
+            )
+            return ()
+
+    def plan_input_without_ledger(self, state: CaseState) -> PlanInput:
+        """The planner input that needs no ledger read, for a case whose ledger cannot be read."""
         facts = state["facts"]
-        return PlanningFacts(
-            vendor=vendor_ref(str(facts.vendor_code), state["vendor_id"]),
+        return build_plan_input(
+            facts,
+            vendor=LedgerRef(kind=LedgerKind.VENDOR, code=facts.vendor_code, ledger_id=state["vendor_id"]),
             invoice_id=self.work(state).case_id,
-            cited_order=None,
-            cited_order_matches=False,
-            compared_order_code=None,
-            needs=need_codes(needs_of(facts)),
+            printed_order=None,
+            bank_change=bool(state.get("bank_change")),
+            case_date=state.get("case_date"),
+            payment_run_date=state.get("scheduled_payment_run_date"),
+            earlier_versions=max((plan.version for plan in state.get("plans") or []), default=0),
         )
 
-    # The fetch-terms step.
-    def fetch_terms(self, state: CaseState, step_index: int | None) -> CaseWork:
-        """One retrieval round and one clause reader call, once per segment and only from the fetch-terms step;
-        the terms are kept only when they pass every check, and the case parks otherwise."""
+    def order_of(self, state: CaseState, number: str) -> PurchaseOrder | None:
+        rules = self.rules(state).rules
+        wanted = rules.normalized(number)
+        return next(
+            (order for order in rules.book.purchase_orders if wanted and rules.normalized(order.po_number) == wanted),
+            None,
+        )
+
+    def covering_orders(self, state: CaseState) -> list[PurchaseOrder]:
+        """The vendor's open orders that order every invoiced item (the matching rule)."""
+        rules = self.rules(state).rules
+        return [order for order in rules.book.purchase_orders if rules.matches(order)]
+
+    def orders_agree(self, state: CaseState, orders: Sequence[PurchaseOrder]) -> bool:
+        contract = self.rules(state, self.plan_terms(state))
+        return len({contract._outcome(order) for order in orders}) == 1
+
+    def plan_terms(self, state: CaseState) -> GoverningTerms:
+        """The terms the plan's fetch-terms steps established; pack sizes only from a unit-of-measure read."""
+        return self.work(state).terms or GoverningTerms()
+
+    def line_counts(
+        self, state: CaseState, order: PurchaseOrder | None, *, doubt_memory: bool = False
+    ) -> tuple[int, int]:
+        """The goods lines without a known unit factor and those short of their receipts, against an order. With
+        doubt_memory a line whose factor comes from memory counts as one without: the controller asked about it."""
+        if order is None:
+            return 0, 0
+        lines = self.rules(state, self.plan_terms(state)).compare(order)
+        unresolved = sum(1 for line in lines if line.unresolved or (doubt_memory and line.from_memory))
+        short = sum(1 for line in lines if not line.unresolved and line.over_receipt)
+        return unresolved, short
+
+    def diagnose(self, state: CaseState, mismatch: MismatchRecord) -> Diagnosis:
         work = self.work(state)
-        if work.read_attempted or work.park is not None:
+        facts = state["facts"]
+        goods = [line for line in facts.lines if line.line_kind == LineKind.GOODS]
+        verify = mismatch.mismatch_id in work.verify_mismatches
+        asked = asked_by_controller(state, mismatch)
+        candidates: list[PurchaseOrder] = []
+        agree = False
+        if mismatch.predicate in ORDER_PREDICATES:
+            printed = self.printed_order(state)
+            failed = work.order if work.order is not None else printed
+            candidates = [
+                order for order in self.covering_orders(state) if failed is None or order.po_id != failed.po_id
+            ]
+            agree = bool(candidates) and self.orders_agree(state, candidates)
+        order = work.order or (self._plan_order(state) if asked else None) or self.printed_order(state)
+        unresolved, short = self.line_counts(state, order, doubt_memory=asked)
+        plans = state.get("plans") or []
+        done = state.get("next_step", 0)
+        read_before = any(
+            step.action.kind == "fetch_terms" and step.index < max(done, mismatch.step_index + 1)
+            for step in (plans[-1].steps if plans else ())
+        )
+        return Diagnosis(
+            candidate_orders=tuple(
+                LedgerRef(kind=LedgerKind.PURCHASE_ORDER, code=LedgerCode(order.po_number), ledger_id=order.po_id)
+                for order in candidates
+            ),
+            candidates_agree=agree,
+            lines_without_unit_factor=unresolved,
+            lines_short_of_receipt=short,
+            unit_terms_read=work.unit_terms_read,
+            amendment_terms_read=work.amendment_terms_read,
+            asked_topics=self._asked_topics(state),
+            delivery_notes_printed=any(line.delivery_note_numbers for line in goods),
+            goods_lines=len(goods),
+            from_verification=verify,
+            terms_lost=read_before and work.terms is None,
+            asked_by_controller=asked,
+        )
+
+    def _plan_order(self, state: CaseState) -> PurchaseOrder | None:
+        """The order that the plan in force loads, for a segment in which no step has run yet."""
+        steps = state["plans"][-1].steps if state.get("plans") else ()
+        loads = [step.action for step in steps if isinstance(step.action, LoadPurchaseOrder)]
+        return self.order_of(state, str(loads[-1].po_number)) if loads else None
+
+    def _asked_topics(self, state: CaseState) -> tuple[DisputeTopic, ...]:
+        """The vendor questions of the case that were put: in this segment, and in an earlier one by the checkpointed
+        outcome of their step (a decision or a restart starts a segment without this one's memory)."""
+        done = {(outcome.plan_version, outcome.step_index) for outcome in state.get("outcomes") or []}
+        earlier = [
+            step.action.topic
+            for plan in state.get("plans") or []
+            for step in plan.steps
+            if isinstance(step.action, OpenVendorDispute) and (plan.version, step.index) in done
+        ]
+        return tuple(dict.fromkeys([*self.work(state).asked, *earlier]))
+
+    def evidence_of(self, plan_version: int, step_index: int, state: CaseState) -> tuple[uuid.UUID, ...]:
+        """The trace records a step's observation came from (its tool_call record)."""
+        return self.work(state).evidence.get((plan_version, step_index), ())
+
+    def note_evidence(self, state: CaseState, plan_version: int, step_index: int, event_id: uuid.UUID | None) -> None:
+        if event_id is not None:
+            self.work(state).evidence[(plan_version, step_index)] = (event_id,)
+
+    # The fetch-terms step.
+    def fetch_terms(
+        self, state: CaseState, step_index: int | None, needs: Sequence[ExceptionCode] | None = None
+    ) -> CaseWork:
+        """One retrieval round and one clause reader call per distinct set of needs in a segment, only from a
+        fetch-terms step; the terms of a read are kept only when they pass every check, and the case parks
+        otherwise. Each read adds its terms to the case's terms; pack sizes are kept only from a read whose
+        needs name unit_of_measure (M4: a step establishes what its arguments ask for)."""
+        work = self.work(state)
+        key = tuple(needs) if needs is not None else ()
+        if key in work.reads or work.park is not None:
             return work
+        work.reads[key] = False
         work.read_attempted = True
         facts = state["facts"]
         try:
             book = self.book(state)
-            found = one_shot(self.source, book, state["vendor_id"], facts)
+            found = one_shot(
+                self.source, book, state["vendor_id"], facts, needs_for_codes(facts, needs) if needs else None
+            )
             groups = self.groups(state)
             self._record_injection(state, found)
         except Exception as error:
@@ -434,10 +593,7 @@ class AgentContext:
             self.guard(
                 state, "retrieval", GuardrailLayer.RETRIEVAL_AUTHORITY, GuardrailAction.BLOCKED, RULE_DROPPED, detail
             )
-        ranks = {candidate.section.section_id: candidate.rank() for candidate in found.candidates}
-        numbers = {item.item_id: item.item_number for item in book.items}
-        item_groups = {numbers[item_id]: group for item_id, group in groups.items() if item_id in numbers}
-        terms = governing_terms(statements, ranks, item_groups)
+        terms = select_terms(statements, found, book, groups, needs)
         try:
             unverified = self.unverified_sections(state, terms)
         except Exception as error:
@@ -459,7 +615,7 @@ class AgentContext:
         if statements.drops:
             gaps.append(f"{statements.dropped} statement(s) dropped by validation")
         if gaps:
-            work.gaps = gaps
+            work.gaps = list(dict.fromkeys([*work.gaps, *gaps]))
             self.guard(
                 state,
                 "retrieval",
@@ -485,7 +641,16 @@ class AgentContext:
                 RULE_STAND_IN,
                 "items " + ", ".join(stand_ins),
             )
-        work.terms = terms
+        work.terms = merge_terms(work.terms, terms)
+        work.reads[key] = True
+        work.read_proofs[key] = {
+            "context_sha256": context_digest(facts, found, groups),
+            "accepted": closed_answer(statements),
+            "dropped": statements.dropped,
+        }
+        work.unit_terms_read |= needs is not None and ExceptionCode.UNIT_OF_MEASURE in needs
+        work.amendment_terms_read |= needs is not None and ExceptionCode.SUPERSEDING_AMENDMENT in needs
+        work.assessment = work.proposal = None
         return work
 
     def unverified_sections(self, state: CaseState, terms: GoverningTerms) -> list[str]:
@@ -521,9 +686,12 @@ class AgentContext:
 
     # The assessment and its citations; neither calls the clause reader.
     def assessment(self, state: CaseState) -> Assessment | None:
+        """The payable rules applied to what the plan established: the order its steps confirmed (none when
+        every order step failed and the plan went on without one) and the terms its reads returned."""
         work = self.work(state)
         if work.assessment is None and work.terms is not None and work.park is None:
-            work.assessment = self.rules(state, work.terms).assess()
+            established = (work.order, work.order_reference_failed) if work.order_step_ran else None
+            work.assessment = self.rules(state, work.terms).assess(established)
         return work.assessment
 
     def proposal(self, state: CaseState) -> DecisionProposal | None:
@@ -597,26 +765,25 @@ class AgentContext:
         return None
 
 
-def _failed_outcome(step: PlanStep, plan_version: int) -> StepOutcome:
-    observed = tuple((condition.predicate, False) for condition in step.expects)
-    return StepOutcome(plan_version=plan_version, step_index=step.index, held=False, observed=observed)
-
-
 class AgentPlanner:
+    """The planner of the agent wiring: desk.planning.planner.CasePlanner over this context's ledger reads."""
+
     label = AGENT_LABEL
 
     def __init__(self, context: AgentContext) -> None:
         self._context = context
 
-    def draft(self, state: CaseState) -> PlanVersion:
+    def draft_outcome(self, state: CaseState) -> DraftOutcome:
+        """The first plan with how it was written; a case that cannot be planned parks with its reason."""
         context = self._context
         work = context.work(state)
         withheld: str | None = None
         try:
-            facts = context.planning(state)
+            plan_input = context.plan_input(state)
+            plan_input = replace(plan_input, recalled_precedents=context.recalled_precedents(state))
         except Exception as error:
             context.stop(state, stop_reason(error), f"the ledger could not be read: {type(error).__name__}")
-            facts = context.planning_without_ledger(state)
+            plan_input = context.plan_input_without_ledger(state)
             withheld = "the ledger could not be read"
         if withheld is None:
             try:
@@ -629,148 +796,164 @@ class AgentPlanner:
                         state, "draft", GuardrailLayer.TOOL_POLICY, GuardrailAction.PARKED, RULE_BUDGET, str(error)
                     )
                 withheld = "the case cannot proceed"
-        work.draft = context.planner.draft(state, facts, withheld=withheld)
-        context.charge_model(state, work.draft.model_calls, work.draft.model_tokens)
-        return with_fact_refs(work.draft.plan, context.remembered_fact_ids(state))
+        outcome = context.planner.draft(state, plan_input, withheld=withheld)
+        context.charge_model(state, outcome.model_calls, outcome.model_tokens)
+        for refusal in outcome.refusals:
+            context.guard(
+                state, "draft", GuardrailLayer.TOOL_POLICY, GuardrailAction.BLOCKED, RULE_PLAN_REFUSED, refusal
+            )
+        if outcome.citation_reminder is not None or outcome.uncited:
+            left = ", ".join(map(str, outcome.uncited))
+            ending = f"the plan runs without naming {left}" if left else "the plan names them after one repair call"
+            cause = outcome.citation_reminder or "the plan followed a refused one"
+            context.guard(
+                state,
+                "draft",
+                GuardrailLayer.TOOL_POLICY,
+                GuardrailAction.ALLOWED,
+                RULE_CITATION,
+                f"{cause}; {ending}",
+            )
+        if outcome.written_by != "planner":
+            refused = bool(outcome.refusals) and withheld is None and "refused" in (outcome.withheld or "")
+            context.stop(
+                state,
+                ParkReason.TOOL_DENIED if refused else ParkReason.DEPENDENCY_UNAVAILABLE,
+                outcome.withheld or "no plan from the planner",
+            )
+        work.draft_outcome = outcome
+        return outcome
 
-    def revise(self, state: CaseState, mismatch: MismatchRecord | None) -> PlanVersion:
+    def draft(self, state: CaseState) -> PlanVersion:
+        return self.draft_outcome(state).plan
+
+    def revision(self, state: CaseState, mismatch: MismatchRecord) -> RevisionOutcome:
+        """The reviser's choice for a recorded mismatch and the revision code built from it."""
         context = self._context
         work = context.work(state)
-        refetch = work.terms is None and not work.read_attempted and work.park is None
+        withheld: str | None = None
         try:
-            facts: PlanningFacts | None = context.planning(state)
+            context.admit_model_call(state)
         except Exception as error:
-            context.stop(state, stop_reason(error), f"the ledger could not be read: {type(error).__name__}")
-            facts = None
-        revised = ThinPlanner.revise(state, mismatch, facts, refetch_terms=refetch)
-        return with_fact_refs(revised, context.remembered_fact_ids(state))
+            withheld = f"the reviser was not called: {error}"
+        try:
+            facts = state["facts"]
+            outcome = context.planner.revise(
+                state,
+                mismatch,
+                has_goods=any(line.line_kind == LineKind.GOODS for line in facts.lines),
+                withheld=withheld,
+            )
+        except Exception as error:  # the ledger read of the diagnosis failed: the case parks with the cause
+            context.stop(state, stop_reason(error), f"the revision could not be prepared: {type(error).__name__}")
+            raise
+        context.charge_model(state, outcome.model_calls, outcome.model_tokens)
+        if outcome.refusal is not None and outcome.written_by == "code" and len(outcome.offered) > 1:
+            context.guard(
+                state,
+                "replan",
+                GuardrailLayer.TOOL_POLICY,
+                GuardrailAction.BLOCKED,
+                RULE_REVISION_REFUSED,
+                outcome.refusal,
+            )
+        work.revision_outcome = outcome
+        return outcome
+
+    def revise(self, state: CaseState, mismatch: MismatchRecord | None) -> PlanVersion:
+        """The Planner protocol's revise: the revision's plan, or the plan in force when the case parks for a person."""
+        if mismatch is None:
+            return state["plans"][-1]
+        outcome = self.revision(state, mismatch)
+        return outcome.plan if outcome.plan is not None else state["plans"][-1]
 
     def park_reason(self, state: CaseState) -> ParkReason | None:
         """The reason the case must park now, or None (desk.planning.nodes.requested_park)."""
         return self._context.work(state).park
 
 
-class AgentDispatcher:
-    """Runs each ledger step in code as a typed operation through the tool policy."""
-
-    label = AGENT_LABEL
-
-    def __init__(self, context: AgentContext) -> None:
-        self._context = context
-
-    def _registry(self, state: CaseState) -> ToolRegistry:
-        context = self._context
-
-        def order_of(number: str) -> PurchaseOrder | None:
-            rules = context.rules(state).rules
-            wanted = rules.normalized(number)
-            orders = rules.book.purchase_orders
-            return next((order for order in orders if wanted and rules.normalized(order.po_number) == wanted), None)
-
-        def load_order(arguments: BaseModel) -> BaseModel:
-            assert isinstance(arguments, OrderNumberArguments)
-            order = order_of(arguments.po_number)
-            rules = context.rules(state).rules
-            matches = order is not None and all(
-                item is not None and item.item_id in {line.item_id for line in order.lines}
-                for item in (rules.item_of(line) for line in rules.goods_lines())
-            )
-            return OrderLoaded(
-                found=matches, open=order is not None and order.status == "open", lines=len(order.lines) if order else 0
-            )
-
-        def find_order(arguments: BaseModel) -> BaseModel:
-            assert isinstance(arguments, VendorArguments)
-            order, _ = context.rules(state).compared_order()
-            return OrderLoaded(found=order is not None, open=order is not None, lines=len(order.lines) if order else 0)
-
-        def load_receipts(arguments: BaseModel) -> BaseModel:
-            assert isinstance(arguments, OrderNumberArguments)
-            order = order_of(arguments.po_number)
-            if order is None:
-                return ReceiptsLoaded(lines_compared=0, lines_covered=0)
-            rules = context.rules(state, context.work(state).terms)
-            lines = rules.compare(order)
-            covered = sum(1 for line in lines if not line.unresolved and not line.over_receipt)
-            return ReceiptsLoaded(lines_compared=len(lines), lines_covered=covered)
-
-        def compute(arguments: BaseModel) -> BaseModel:
-            assert isinstance(arguments, InvoiceArguments)
-            assessment = context.assessment(state)
-            if assessment is None:
-                return PayableComputed(computed=False)
-            return PayableComputed(
-                computed=True,
-                decision=assessment.decision,
-                payable_cents=assessment.payable_cents,
-                exception_codes=(assessment.code.value,) if assessment.code is not None else (),
-            )
-
-        registry = ToolRegistry()
-        registry.register(ToolSpec("load_purchase_order", "ledger_read", OrderNumberArguments, load_order))
-        registry.register(ToolSpec("find_purchase_order", "ledger_read", VendorArguments, find_order))
-        registry.register(ToolSpec("load_receipts", "ledger_read", OrderNumberArguments, load_receipts))
-        registry.register(ToolSpec("compute_payable", "ledger_compute", InvoiceArguments, compute))
-        return registry
-
-    def run(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
-        context = self._context
-        work = context.work(state)
-        if work.park is not None:
-            return _failed_outcome(step, plan_version)
-        arguments = step.action.model_dump(mode="json", exclude={"kind"})
-        if step.action.kind == "compute_payable":
-            arguments = {"invoice_id": arguments["invoice_id"]}
-        try:
-            meter = context.meter(state)
-            result = ToolPolicy(self._registry(state), context.trace).invoke(
-                step.action.kind,
-                arguments,
-                meter,
-                case_id=state.get("case_id"),
-                run_id=state.get("run_id"),
-                node="dispatch",
-            )
-        except Exception as error:  # classified: trace, budget, tool policy, or a dependency such as the database
-            reason = stop_reason(error)
-            context.stop(state, reason, f"step {step.index} ({step.action.kind}) stopped: {type(error).__name__}")
-            if reason in (ParkReason.BUDGET_EXHAUSTED, ParkReason.TOOL_DENIED):
-                context.guard(
-                    state,
-                    "dispatch",
-                    GuardrailLayer.TOOL_POLICY,
-                    GuardrailAction.PARKED,
-                    RULE_BUDGET if reason is ParkReason.BUDGET_EXHAUSTED else "a denied tool request parks the case",
-                    f"{step.action.kind}: {error}",
-                )
-            return _failed_outcome(step, plan_version)
-        meter.steps += 1
-        values: dict[Predicate, bool] = {}
-        if isinstance(result, OrderLoaded):
-            values = {Predicate.PURCHASE_ORDER_FOUND: result.found, Predicate.PURCHASE_ORDER_OPEN: result.open}
-        elif isinstance(result, ReceiptsLoaded):
-            values = {
-                Predicate.RECEIPTS_COVER_INVOICED_QUANTITY: result.lines_compared > 0
-                and result.lines_covered == result.lines_compared
-            }
-        elif isinstance(result, PayableComputed):
-            values = {Predicate.PAYABLE_COMPUTED: result.computed}
-        observed = tuple((condition.predicate, values.get(condition.predicate, False)) for condition in step.expects)
-        held = all(value == condition.expected for (_, value), condition in zip(observed, step.expects, strict=True))
-        return StepOutcome(plan_version=plan_version, step_index=step.index, held=held, observed=observed)
-
-
 class AgentRetriever:
-    """The fetch-terms step: one-shot retrieval and one clause reader call, with every check of the terms."""
+    """A fetch-terms step: one-shot retrieval and one clause reader call for its needs, with every check."""
 
     label = AGENT_LABEL
 
     def __init__(self, context: AgentContext) -> None:
         self._context = context
+
+    def wait_proof(self, state: CaseState, step: PlanStep) -> dict[str, Any] | None:
+        if not isinstance(step.action, FetchTerms):
+            return None
+        return self._context.work(state).read_proofs.get(tuple(step.action.needs))
+
+    def recheck(self, state: CaseState, step: PlanStep, plan_version: int, proof: Any) -> StepOutcome:
+        """Read current sources and revalidate the previously accepted subset. Never call retrieve or the reader."""
+        if (
+            not isinstance(step.action, FetchTerms)
+            or not isinstance(proof, dict)
+            or set(proof) != {"context_sha256", "accepted", "dropped"}
+        ):
+            raise RecheckUnavailableError("incomplete terms receipt")
+        if type(proof["dropped"]) is not int or proof["dropped"] < 0:
+            raise RecheckUnavailableError("invalid prior validation count")
+        ctx, facts, needs = self._context, state["facts"], step.action.needs
+        book, groups, work = ctx.book(state), ctx.groups(state), ctx.work(state)
+        found = one_shot(ctx.source, book, state["vendor_id"], facts, needs_for_codes(facts, needs) if needs else None)
+        verified = context_digest(facts, found, groups) == proof["context_sha256"]
+        if verified:
+            accepted = validate_answer(proof["accepted"], answer_context(facts, found, groups))
+            if accepted.dropped or closed_answer(accepted) != proof["accepted"]:
+                raise RecheckUnavailableError("stored terms do not pass the closed value-in-section checks")
+            terms = select_terms(accepted, found, book, groups, needs)
+            verified = not ctx.unverified_sections(state, terms)
+            if verified:
+                work.found = found
+                work.terms = merge_terms(work.terms, terms)
+                work.reads[tuple(needs)] = True
+                work.read_proofs[tuple(needs)] = proof
+                work.unit_terms_read |= ExceptionCode.UNIT_OF_MEASURE in needs
+                work.amendment_terms_read |= ExceptionCode.SUPERSEDING_AMENDMENT in needs
+                gaps = [f"no governing statement for {need.value}" for need in coverage_gaps(found, terms)]
+                if proof["dropped"]:
+                    gaps.append(f"{proof['dropped']} statement(s) dropped by validation")
+                work.gaps = list(dict.fromkeys([*work.gaps, *gaps]))
+                work.assessment = work.proposal = None
+        return StepOutcome(
+            plan_version=plan_version,
+            step_index=step.index,
+            held=all(c.expected == verified for c in step.expects),
+            observed=((Predicate.TERMS_CITED_AND_VERIFIED, verified),),
+        )
 
     def retrieve(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
-        work = self._context.fetch_terms(state, step.index)
-        verified = work.terms is not None and work.park is None
+        context = self._context
+        needs = step.action.needs if isinstance(step.action, FetchTerms) else None
+        work = context.fetch_terms(state, step.index, needs)
+        key = tuple(needs) if needs is not None else ()
+        verified = work.terms is not None and work.park is None and work.reads.get(key, False)
+        try:
+            event = context.trace.write(
+                "tool_call",
+                case_id=str(state["case_id"]) if state.get("case_id") is not None else None,
+                run_id=state.get("run_id"),
+                node="retrieval",
+                tool="fetch_terms",
+                allowed=True,
+                arguments={
+                    "vendor_id": str(state["vendor_id"]),
+                    "needs": [code.value for code in needs or ()],
+                    "step_index": step.index,
+                },
+                step_index=step.index,
+                result={
+                    "read": verified,
+                    "candidate_sections": len(work.found.candidates) if work.found is not None else 0,
+                    "pack_sizes_known": len(work.terms.packs) if work.terms is not None else 0,
+                },
+            )
+            context.note_evidence(state, plan_version, step.index, event.event_id)
+        except TraceUnavailableError:
+            context.stop(state, ParkReason.TRACE_UNAVAILABLE, "the trace could not be written")
+            verified = False
         observed = tuple(
             (condition.predicate, verified if condition.predicate is Predicate.TERMS_CITED_AND_VERIFIED else False)
             for condition in step.expects
@@ -861,6 +1044,19 @@ class AgentDecisionMaker:
             )
         return proposal
 
+    def code_baseline(self, state: CaseState) -> Baseline | None:
+        """What code computed from the ledger and the governing terms, for the monotonic safety rule."""
+        assessment = self._context.assessment(state)
+        if assessment is None:
+            return None
+        return Baseline(
+            decision=assessment.decision,
+            payable_cents=assessment.payable_cents,
+            exception_codes=(assessment.code,) if assessment.code is not None else (),
+            invoice_total_cents=state["facts"].total_cents,
+            ceiling_cents=assessment.ceiling_cents,
+        )
+
 
 def agent_services(
     services: CaseServices,
@@ -872,6 +1068,7 @@ def agent_services(
     budget = Budget()
     context = AgentContext(source, models, trace, budget)
     context.remembered = getattr(services.memory, "remembered_conversions", None)
+    context.precedents = getattr(services.memory, "planning_precedents", None)
     services.planner = AgentPlanner(context)
     services.dispatcher = AgentDispatcher(context)
     services.retriever = AgentRetriever(context)

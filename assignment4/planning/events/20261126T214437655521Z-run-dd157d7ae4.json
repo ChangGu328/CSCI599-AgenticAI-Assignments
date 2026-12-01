@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T214437655521Z-run-dd157d7ae4",
+  "kind": "run",
+  "previous": [
+    "20261126T212744198601Z-prompt-bd8caebedd"
+  ],
+  "recorded_at_utc": "2026-11-26T21:44:37.655521Z",
+  "run": {
+    "duration_seconds": 3.284,
+    "exit_code": 0,
+    "label": "m4-plan11-pg-full-prefix"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "7299a07880a8b083810411a827744c975fbb50601c96c287497b1509c7a60b1a",
+  "summary": "Run 'm4-plan11-pg-full-prefix' exited with status 0"
+}

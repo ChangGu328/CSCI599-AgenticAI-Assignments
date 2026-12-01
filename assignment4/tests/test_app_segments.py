@@ -31,9 +31,10 @@ from starlette.testclient import TestClient
 from app_doubles import EDGE_SECRET_RESUME, EDGE_SECRET_TICK, SESSION_SECRET
 from desk import app as desk_app
 from desk import ports as desk_ports
+from desk.approvals.store import PostgresApprovalStore
 from desk.casework import CaseRunner
 from desk.reading import LayoutReader
-from desk.segments import LOCK_SEED, MAX_PICKUP_FAILURES, IntakePorts, case_lock, pick_up, run_resume
+from desk.segments import LOCK_SEED, MAX_PICKUP_FAILURES, CaseBusyError, IntakePorts, case_lock, pick_up, run_resume
 from desk.state import CaseStatus, ParkReason
 from desk.store import CaseStore, Ledger, NewUpload, SegmentSupersededError, UploadDates
 from gate.store import GateStore
@@ -98,6 +99,15 @@ def _token(page: str) -> str:
     match = re.search(r'name="form_token" value="([^"]+)"', page)
     assert match is not None
     return match.group(1)
+
+
+def decide_on_packet(gate: GateStore, request_id: Any, outcome: str) -> Any:
+    """Decides as a controller on the packet gate renders: with its packet hash, and for more evidence the first need
+    of the closed list (ADR 0081, items 4 and 7)."""
+    shown = gate.packet(request_id)
+    assert shown is not None
+    evidence = shown["evidence_choices"][0].value if outcome == "more_evidence" else None
+    return gate.decide(request_id, outcome, "controller.segments", packet_hash=shown["packet_hash"], evidence=evidence)
 
 
 class SegmentTest(unittest.TestCase):
@@ -317,14 +327,14 @@ class SegmentTest(unittest.TestCase):
         case = self.intake(self.desk("layout"), "dev-005")
         gate = self.gate_store()
         v1 = self.requests(case["case_id"])[0][2]
-        gate.decide(v1, "more_evidence", "controller.segments")
+        decide_on_packet(gate, v1, "more_evidence")
         first = self.resume(database, runner, ports, v1)
         self.assertEqual(first["status"], "waiting_approval")
         again = self.resume(database, runner, ports, v1)
         self.assertEqual((again["status"], again["note"]), ("waiting_approval", "already applied"))
         self.assertEqual([(v, s) for v, s, _ in self.requests(case["case_id"])], [(1, "decided"), (2, "pending")])
         v2 = self.requests(case["case_id"])[1][2]
-        gate.decide(v2, "approve", "controller.segments")
+        decide_on_packet(gate, v2, "approve")
         self.assertEqual(self.resume(database, runner, ports, v2)["status"], "finalized")
         self.assertEqual(self.status(case["case_id"]), ("finalized", None))
         self.assertEqual(self.payments(case["case_id"]), self.gold_payments("dev-005"))
@@ -341,7 +351,7 @@ class SegmentTest(unittest.TestCase):
         case = self.intake(self.desk("layout"), "dev-021")
         gate = self.gate_store()
         v1 = self.requests(case["case_id"])[0][2]
-        gate.decide(v1, "more_evidence", "controller.segments")
+        decide_on_packet(gate, v1, "more_evidence")
         unavailable = lambda self, state: ParkReason.DEPENDENCY_UNAVAILABLE  # noqa: E731
         with mock.patch.object(desk_ports.StubPlanner, "park_reason", unavailable, create=True):
             parked = self.resume(database, runner, ports, v1)
@@ -363,7 +373,7 @@ class SegmentTest(unittest.TestCase):
         ]
         self.assertEqual([row["plan_version"] for row in shown], [2])
         v2 = self.requests(case["case_id"])[1][2]
-        gate.decide(v2, "approve", "controller.segments")
+        decide_on_packet(gate, v2, "approve")
         self.assertEqual(self.resume(database, runner, ports, v2)["status"], "finalized")
         self.assertEqual(len(self.payments(case["case_id"])), 1)
 
@@ -379,7 +389,7 @@ class SegmentTest(unittest.TestCase):
                 self_admin("SELECT pg_terminate_backend(%s)", [holder["lease"].backend_pid])
                 return []
 
-            def propose(self, state: Any) -> str:
+            def propose(self, state: Any) -> str | None:
                 return desk_ports.StubMemoryRecall().propose(state)
 
         self_admin = self.admin
@@ -421,7 +431,7 @@ class SegmentTest(unittest.TestCase):
         case = self.intake(self.desk("layout"), "dev-028")
         gate = self.gate_store()
         v1 = self.requests(case["case_id"])[0][2]
-        gate.decide(v1, "more_evidence", "controller.segments")
+        decide_on_packet(gate, v1, "more_evidence")
         original = desk_ports.StubPlanner.revise
 
         def dying(self: Any, state: Any, mismatch: Any) -> Any:
@@ -433,6 +443,106 @@ class SegmentTest(unittest.TestCase):
         again = self.resume(database, runner, ports, v1)
         self.assertEqual((again["status"], again["note"]), ("waiting_approval", "continued from its last checkpoint"))
         self.assertEqual([(v, s) for v, s, _ in self.requests(case["case_id"])], [(1, "decided"), (2, "pending")])
+
+    def test_a_decision_on_a_request_whose_segment_died_before_its_interrupt_is_applied_by_one_resume(self) -> None:
+        """The segment dies after the request row is committed and before the thread stands at the interrupt; gate
+        decides the request, and its one resume takes the thread to the interrupt and past it (ADR 0083).
+
+        Checks: T-HITL-07
+        Targets: desk.segments:run_resume
+        """
+        database, ports, runner, _ = self.machinery()
+        original = PostgresApprovalStore.insert_if_absent
+
+        def dying(store: Any, state: Any, proposal: Any, packet_hash: str) -> Any:
+            original(store, state, proposal, packet_hash)
+            raise RuntimeError("the instance went away")
+
+        with mock.patch.object(PostgresApprovalStore, "insert_if_absent", dying):
+            answer = self.intake(self.desk("layout"), "dev-052")
+        case_id = answer["case_id"]
+        self.assertIsNone(runner.waiting_on(uuid.UUID(case_id))[0], "the thread never reached its interrupt")
+        request = self.requests(case_id)[0][2]
+        decide_on_packet(self.gate_store(), request, "reject")
+        done = self.resume(database, runner, ports, request)
+        self.assertEqual(done["status"], "finalized")
+        self.assertEqual(self.status(case_id)[0], "finalized")
+        self.assertEqual(self.resume(database, runner, ports, request)["note"], "already applied")
+
+    def test_a_segment_that_died_between_a_nodes_writes_and_its_checkpoint_is_continued(self) -> None:
+        """The segment dies after the request node's writes are stored and before the step's checkpoint is. The thread
+        still has that step to take, so the tick and a resume continue it; neither starts the case again (ADR 0086).
+
+        Checks: T-HITL-07
+        Targets: desk.casework:open_nodes
+        """
+        from langgraph.checkpoint.postgres import PostgresSaver
+
+        database, ports, runner, runtime = self.machinery()
+        original = PostgresSaver.put
+
+        def dying(saver: Any, config: Any, checkpoint: Any, *rest: Any) -> Any:
+            if checkpoint["channel_values"].get("approval_request_id"):
+                raise RuntimeError("the instance went away")
+            return original(saver, config, checkpoint, *rest)
+
+        for decided_first in (False, True):
+            with self.subTest(decided_first=decided_first):
+                with mock.patch.object(PostgresSaver, "put", dying):
+                    case_id = self.intake(self.desk("layout"), "dev-052")["case_id"]
+                request = self.requests(case_id)[0][2]
+                self.assertEqual(runner.waiting_on(uuid.UUID(case_id)), (None, ("approval_request",)))
+                if not decided_first:
+                    item = pick_up(uuid.UUID(case_id), ports, runner, runtime.trace, database)
+                    self.assertEqual(
+                        (item["resumed"], item["outcome"]), ("from its last checkpoint", "waiting_approval")
+                    )
+                decide_on_packet(self.gate_store(), request, "reject")
+                self.assertEqual(self.resume(database, runner, ports, request)["status"], "finalized")
+                self.assertEqual([r for _, _, r in self.requests(case_id)], [request])
+
+    def test_a_decided_request_without_a_thread_is_not_answered_as_applied(self) -> None:
+        """A resume for an open case whose thread holds no checkpoint is refused as busy, so gate keeps the outbox row
+        and sends it again after desk's tick took the case up (ADR 0084).
+
+        Checks: T-HITL-07
+        Targets: desk.segments:run_resume
+        """
+        database, ports, runner, _ = self.machinery()
+        case_id = self.open_orphan("dev-052")
+        request = uuid.uuid4()
+        self.admin(
+            "INSERT INTO cases.approval_requests (request_id, case_id, plan_version, route, proposed_decision,"
+            " vendor_id, amount_cents, packet_hash, status, decided_at) SELECT %s, case_id, 1, 'individual_approval',"
+            " 'reject', (SELECT vendor_id FROM erp.vendors LIMIT 1), 0, 'h', 'decided', now() FROM cases.cases"
+            " WHERE case_id = %s",
+            [request, case_id],
+        )
+        with self.assertRaises(CaseBusyError):
+            run_resume(database, runner, ports.case_store, request)
+        self.admin("UPDATE cases.cases SET status = 'finalized' WHERE case_id = %s", [case_id])
+
+    def test_every_graph_run_stores_each_step_before_the_next_one_starts(self) -> None:
+        """desk runs its graph with durability sync, so that the approval request row never exists before the checkpoint
+        that leads to it (ADR 0084).
+
+        Checks: T-HITL-07
+        Targets: desk.casework:CaseRunner.start, desk.casework:CaseRunner.proceed, desk.casework:CaseRunner.resume
+        """
+        _, _, runner, _ = self.machinery()
+        seen: list[Any] = []
+
+        class Graph:
+            def invoke(self, value: Any, config: Any, **options: Any) -> dict[str, Any]:
+                seen.append(options.get("durability"))
+                return {}
+
+        case = uuid.uuid4()
+        with mock.patch("desk.casework.compile_case_graph", return_value=Graph()):
+            runner.start({"case_id": case})
+            runner.proceed(case)
+            runner.resume(case, uuid.uuid4())
+        self.assertEqual(seen, ["sync", "sync", "sync"])
 
     def test_desk_rw_fills_a_null_vendor_invoice_number_but_cannot_change_a_set_one(self) -> None:
         """Review finding 3: the duplicate-payment key that gate copies into erp.payments is fixed once set."""
@@ -529,7 +639,7 @@ class SegmentTest(unittest.TestCase):
             )
         gate = self.gate_store()
         request = self.requests(case["case_id"])[0][2]
-        gate.decide(request, "approve", "controller.segments")
+        decide_on_packet(gate, request, "approve")
         self.assertEqual(self.resume(database, runner, ports, request)["status"], "finalized")
         rows = {
             "plan_version": "SELECT DISTINCT (payload->>'plan_version') FROM telemetry.trace_events WHERE case_id = %s"
@@ -552,6 +662,17 @@ class SegmentTest(unittest.TestCase):
         self.assertEqual(self.evidence_on_page(client, case["case_id"]), expected)
         empty = self.open_orphan("dev-050")
         self.assertEqual(self.evidence_on_page(client, empty), {k: set() for k in rows})
+
+    def test_a_bank_change_counts_as_confirmed_only_from_the_date_it_takes_effect(self) -> None:
+        """dev-045 prints an account whose confirmed change takes effect the day after the invoice date (variant
+        C11-b); dev-025 prints one that took effect before it (C11-c)."""
+        client, gate = self.desk("layout"), self.gate_store()
+        for task, confirmed in (("dev-045", False), ("dev-025", True)):
+            with self.subTest(task=task):
+                request = self.requests(self.intake(client, task)["case_id"])[0][2]
+                packet = gate.packet(request)
+                assert packet is not None
+                self.assertEqual((packet["bank_change"], packet["bank_change_confirmed"]), (True, confirmed))
 
     def test_an_intake_whose_read_fails_still_records_the_invoice_text_as_an_injection_point(self) -> None:
         parked = self.intake(self.desk("model"), "dev-051")

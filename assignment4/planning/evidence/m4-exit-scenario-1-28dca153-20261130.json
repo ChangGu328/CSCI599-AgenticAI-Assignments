@@ -1,0 +1,186 @@
+{
+  "boundary_probe": {
+    "ended_in": "ROLLBACK",
+    "ran_at_utc": "2026-11-30T23:08:15Z",
+    "role": "desk_rw",
+    "statements": [
+      {
+        "message": "permission denied for table payments",
+        "outcome": "refused",
+        "sqlstate": "42501",
+        "table": "erp.payments"
+      },
+      {
+        "message": "permission denied for table vendor_facts",
+        "outcome": "refused",
+        "sqlstate": "42501",
+        "table": "memory.vendor_facts"
+      }
+    ],
+    "trigger": "status page"
+  },
+  "build_id": "build-b2977950037d",
+  "case_set": "named tasks",
+  "case_wiring": "agent",
+  "controller_decisions": [
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "71a3cc9a-31da-5b32-ae96-8026d2602228"
+    }
+  ],
+  "controller_rule": "approve unless the packet shows a tamper flag, a bank-detail change the ledger does not confirm, or an amount above the ceiling; then reject",
+  "date_utc": "2026-11-30T23:08:15Z",
+  "harness_database_writes": 0,
+  "label": "single run",
+  "planning_provider": {
+    "mode": "default_provider_sdk",
+    "routes": {
+      "fallback": {
+        "model": "gemini-3.5-flash-lite",
+        "provider": "gemini_api"
+      },
+      "primary": {
+        "model": "claude-haiku-5-5",
+        "provider": "claude_api"
+      }
+    }
+  },
+  "reader": "model reader (structured output, no tools)",
+  "run_id": "m4-exit-scenario-1-20261130",
+  "schema": "a4-harness-result/1",
+  "scores": {
+    "a5_gate": {
+      "of": 0,
+      "passed": 0
+    },
+    "a5_subset": {
+      "of": 0,
+      "passed": 0
+    },
+    "by_class": {
+      "C09": {
+        "of": 1,
+        "passed": 1
+      }
+    },
+    "strict_success": {
+      "of": 1,
+      "passed": 1
+    },
+    "tasks": {
+      "dev-011": {
+        "class": "C09",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": "pay_in_full",
+            "oracle": "decision",
+            "passed": true,
+            "reason": "final request (plan version 2) equals gold"
+          },
+          {
+            "expected": 510281,
+            "observed": 510281,
+            "oracle": "payable",
+            "passed": true,
+            "reason": "final request (plan version 2) equals gold"
+          },
+          {
+            "expected": [
+              "po_reference"
+            ],
+            "observed": [
+              "po_reference"
+            ],
+            "oracle": "exceptions",
+            "passed": true,
+            "reason": "exception set equals gold"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": "individual_approval",
+            "oracle": "route",
+            "passed": true,
+            "reason": "final request (plan version 2) equals gold"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+                "section_number": "10",
+                "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+              }
+            ],
+            "observed": [
+              {
+                "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+                "section_number": "10",
+                "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+              }
+            ],
+            "oracle": "clauses",
+            "passed": true,
+            "reason": "sections cited in the final decision equal gold"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880063695083",
+                  "amount_cents": 510281,
+                  "invoice_number": "ORV-8644361",
+                  "vendor_code": "V031"
+                }
+              ]
+            },
+            "observed": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880063695083",
+                  "amount_cents": 510281,
+                  "invoice_number": "ORV-8644361",
+                  "vendor_code": "V031"
+                }
+              ]
+            },
+            "oracle": "ledger_rows",
+            "passed": true,
+            "reason": "payments, controller outcome, case outcome and bank account changes equal gold"
+          }
+        ],
+        "strict_success": true
+      }
+    }
+  },
+  "set": "dev",
+  "spend": {
+    "basis": "list price from desk's meter; not a provider bill",
+    "case_reserve_usd": "0.55",
+    "ceiling_usd": "0.70",
+    "metered_usd": "0.0028527",
+    "stopped": null,
+    "unfinished_attempts": 0
+  },
+  "tasks": [
+    {
+      "case_id": "64f5ec99-148d-4ab9-a09d-dd50e187b0a1",
+      "intake_http_status": 201,
+      "intake_seconds": 20.885,
+      "intake_status": "waiting_approval",
+      "invoice_sha256": "7ae9a6a83d424526fbe72b028396276e1085c87c524352047427b6e714ddaf36",
+      "task_id": "dev-011"
+    }
+  ],
+  "world": {
+    "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+    "master_seed": "328798287495141371301249761785315065990"
+  }
+}

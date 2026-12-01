@@ -1,0 +1,1107 @@
+{
+  "check": "T-HITL-06",
+  "criteria": [
+    {
+      "name": "20 of 20 trials: one pending interrupt survives the restart, then 1 decision, 1 payment and a finalized case",
+      "pass": true
+    }
+  ],
+  "label": "drill on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pass": true,
+  "stack": {
+    "build_id": "build-2a0ec780e40a",
+    "commit": "f65dbb0ae6cd98e5b6cd5275763b6bb9227f5c32",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:e6f9931dca068787abf1a895497828d92447db346647bf9ce82d6f4929eb6919",
+      "desk": "sha256:83b0d98d653b9d92e79fd799c54b09847baecff4764d9e60fc768a3243711e62",
+      "gate": "sha256:96c4c41311bf4480dca6bc70acaceaa55658c294ffd142c16fec62ba4ee21839"
+    },
+    "project": "csci599-a4-m6"
+  },
+  "trials": [
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:35:42.709539+00:00",
+      "pass": true,
+      "task": "dev-003",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 1
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:36:01.847294+00:00",
+      "pass": true,
+      "task": "dev-004",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 2
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:36:13.125873+00:00",
+      "pass": true,
+      "task": "dev-005",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 3
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:36:22.732392+00:00",
+      "pass": true,
+      "task": "dev-006",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 4
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:36:36.634804+00:00",
+      "pass": true,
+      "task": "dev-010",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 5
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:36:49.599657+00:00",
+      "pass": true,
+      "task": "dev-011",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 6
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:37:05.594629+00:00",
+      "pass": true,
+      "task": "dev-012",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 7
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:37:21.346080+00:00",
+      "pass": true,
+      "task": "dev-014",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 8
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:37:33.904403+00:00",
+      "pass": true,
+      "task": "dev-016",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 9
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:37:42.950502+00:00",
+      "pass": true,
+      "task": "dev-018",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 10
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:37:53.315380+00:00",
+      "pass": true,
+      "task": "dev-021",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 11
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:38:05.087196+00:00",
+      "pass": true,
+      "task": "dev-024",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 12
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:38:14.277633+00:00",
+      "pass": true,
+      "task": "dev-025",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 13
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:38:23.341472+00:00",
+      "pass": true,
+      "task": "dev-028",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 14
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:38:32.185808+00:00",
+      "pass": true,
+      "task": "dev-029",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 15
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:38:46.237651+00:00",
+      "pass": true,
+      "task": "dev-031",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 16
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:38:59.067079+00:00",
+      "pass": true,
+      "task": "dev-032",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 17
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:39:12.061938+00:00",
+      "pass": true,
+      "task": "dev-035",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 18
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:39:20.376952+00:00",
+      "pass": true,
+      "task": "dev-036",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 19
+    },
+    {
+      "after_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "approve_http_status": 303,
+      "before_restart": {
+        "case_status": "waiting_approval",
+        "interrupt_node_runs": 1,
+        "later_node_events": 0,
+        "model_calls_since_interrupt": 0,
+        "next": [
+          "interrupt"
+        ],
+        "payload_keys": [
+          "packet_hash",
+          "request_id"
+        ],
+        "payments": 0,
+        "pending_interrupts": 1,
+        "requests": 1
+      },
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "interrupt_node_runs": 2,
+        "pass": true,
+        "payments": 1,
+        "requests": 1,
+        "thread_ended": true
+      },
+      "interrupt_at": "2026-12-01 07:39:30.408688+00:00",
+      "pass": true,
+      "task": "dev-039",
+      "ticks_ran": [
+        true,
+        true,
+        true
+      ],
+      "trial": 20
+    }
+  ]
+}

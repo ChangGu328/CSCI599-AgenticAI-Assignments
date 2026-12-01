@@ -6,10 +6,12 @@ labelled test doubles of that module.
 from __future__ import annotations
 
 import datetime
+import json
 import threading
 import unittest
 import unittest.mock
 import uuid
+from dataclasses import replace
 from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any
@@ -19,6 +21,7 @@ import app_path  # noqa: F401
 
 import test_app_memory as base
 
+from desk.approvals.nodes import packet_hash
 from desk.embedding import pins
 from desk.embedding.testing import HashingTestEmbedder
 from desk.memory.claims import UnitConversionStatement, VendorStatement, claim_id, record_vendor_statement
@@ -27,9 +30,11 @@ from desk.memory.proposals import CODE_HEADINGS, ConfirmedConversion, MemoryProp
 from desk.memory.recall import MemoryReader, left_out_reason, recall_for
 from desk.memory.service import PostgresMemory
 from desk.memory.vendor_replies import ReplyConversions, VendorReplyMemory
-from desk.state import ApprovalRoute, ExceptionCode, Postcondition, Predicate, ProposedDecision
+from desk.state import ApprovalRoute, ExceptionCode, ProposedDecision
+from gate.memory import writes as writes_module
 from gate.memory.pages import MemoryPages
-from gate.store import DecisionRefusedError
+from gate.store import HASH_RULE, MEMORY_RULE, DecisionRefusedError
+from servicekit.memory_change import PROPOSALS_SQL, bound_memory_change
 
 NORTH, SOUTH = base.NORTH, base.SOUTH
 
@@ -79,12 +84,23 @@ class Memory(base.MemoryDatabaseTest):
 
 
 class WriteRuleTests(Memory):
-    def refused(self, request: uuid.UUID, case: Any) -> None:
-        with self.assertRaises(DecisionRefusedError):
-            self.gate().decide(request, "approve", "controller.memory")
+    def rehash(self, request: uuid.UUID, case: Any) -> None:
+        """Stores the hash that binds the forged rows, as a desk process that was taken over would have stored it."""
+        with self.roles["gate_rw"].connect(autocommit=True) as connection:
+            rows = connection.execute(PROPOSALS_SQL, [case["case_id"], 1]).fetchall()
+        digest = packet_hash(case, case["proposal"], self.payee(case["account_id"]), bound_memory_change(rows))
+        self.admin("UPDATE cases.approval_requests SET packet_hash = %s WHERE request_id = %s", [digest, request])
+
+    def refused(self, request: uuid.UUID, case: Any, rule: str = MEMORY_RULE, packet_hash: str | None = None) -> str:
+        with self.assertRaises(DecisionRefusedError) as raised:
+            self.gate().decide(request, "approve", "controller.memory", packet_hash=packet_hash)
+        self.assertEqual(raised.exception.rule, rule)
+        status = self.admin("SELECT status FROM cases.approval_requests WHERE request_id = %s", [request])
+        self.assertEqual(status[0]["status"], "pending")
         for table in ("approvals.decisions", "erp.payments", "memory.vendor_facts", "memory.precedents"):
             rows = self.admin(f"SELECT count(*) AS n FROM {table} WHERE case_id = %s", [case["case_id"]])
             self.assertEqual(rows[0]["n"], 0, table)
+        return str(raised.exception)
 
     def test_gate_refuses_a_change_that_desk_could_not_propose(self) -> None:
         """Checks: T-MEM-09, T-MEM-08
@@ -97,13 +113,14 @@ class WriteRuleTests(Memory):
         run["proposal"] = run["proposal"].model_copy(update={"route": ApprovalRoute.PAYMENT_RUN})
         other = self.open_case(NORTH, base.facts_for("V901"))
         precedent = self.open_case(NORTH, base.facts_for("V901"))
-        cases: list[tuple[Any, dict[str, Any]]] = [
-            (hold, {}),
-            (paying, {}),
-            (run, {}),
-            (other, {"vendor_id": SOUTH}),
+        cases: list[tuple[Any, str, dict[str, Any]]] = [
+            (hold, "does not pay", {}),
+            (paying, "does not rest on a claim", {}),
+            (run, "individual approval", {}),
+            (other, "another vendor", {"vendor_id": SOUTH}),
             (
                 precedent,
+                "another decision",
                 {
                     "kind": "precedent",
                     "attribute": None,
@@ -118,11 +135,105 @@ class WriteRuleTests(Memory):
                 },
             ),
         ]
-        for index, (case, values) in enumerate(cases):
-            with self.subTest(case=index):
+        for case, message, values in cases:
+            with self.subTest(refused_for=message):
                 request, _ = self.file_request(case, MemoryProposer())
                 self.forge(case, **values)
-                self.refused(request, case)
+                if case is paying:
+                    self.refused(request, case, HASH_RULE)
+                self.rehash(request, case)
+                self.assertIn(message, self.refused(request, case))
+
+    def test_a_stored_change_altered_after_the_packet_was_read_is_refused_with_a_hash_mismatch(self) -> None:
+        """Checks: T-MEM-09
+
+        Targets: gate.store:packet_fields, servicekit.memory_change:bound_memory_change
+        """
+        alterations = {
+            "another value": "UPDATE cases.memory_proposals SET value_integer = value_integer + 1 WHERE case_id = %s",
+            "another date": "UPDATE cases.memory_proposals SET valid_from = '2020-01-01' WHERE case_id = %s",
+            "removed": "DELETE FROM cases.memory_proposals WHERE case_id = %s",
+            "another row": "INSERT INTO cases.memory_proposals (case_id, plan_version, ordinal, kind, vendor_id,"
+            " attribute, value_integer, valid_from, source_claim_id) SELECT case_id, plan_version, 1, kind, vendor_id,"
+            " 'conversion_lab_supplies_bx_ea', 5, valid_from, source_claim_id FROM cases.memory_proposals"
+            " WHERE case_id = %s",
+        }
+        for label, sql in {**alterations, "unaltered control": ""}.items():
+            with self.subTest(alteration=label):
+                source = base.ScriptedConversions()
+                case = self.open_case(NORTH, base.facts_for("V901", unit="CT"))
+                source.by_case[case["case_id"]] = [self.conversion(case["case_id"], 14, unit="CT")]
+                request, digest = self.file_request(case, MemoryProposer(source))
+                self.assertIsNotNone(digest)
+                packet = self.gate().packet(request)
+                assert packet is not None
+                self.assertTrue(packet["hash_matches"])
+                if sql:
+                    self.admin(sql, [case["case_id"]])
+                    self.refused(request, case, HASH_RULE, packet["packet_hash"])
+                else:
+                    decided = self.gate().decide(
+                        request, "approve", "controller.memory", packet_hash=packet["packet_hash"]
+                    )
+                    self.assertIsNotNone(decided.payment_id)
+                    self.assertEqual([row.table for row in decided.memory_rows], ["memory.vendor_facts"])
+
+    def test_an_approval_writes_the_rows_it_hashed_and_not_one_that_appears_meanwhile(self) -> None:
+        """Checks: T-MEM-09
+
+        Targets: gate.memory.writes:write_trusted_rows
+        """
+        case = self.open_case(NORTH, base.facts_for("V901", unit="JR"))
+        request, _ = self.file_request(case, MemoryProposer())
+        gate = self.gate()
+        guard = gate._guard
+
+        def late(*arguments: Any) -> Any:  # desk_rw inserts a row between the hash check and the write
+            allowed = guard(*arguments)
+            self.forge(case)
+            return allowed
+
+        with mock.patch.object(gate, "_guard", side_effect=late):
+            decided = gate.decide(request, "approve", "controller.memory")
+        self.assertEqual(decided.memory_rows, ())
+        self.assertEqual(self.admin("SELECT 1 FROM memory.vendor_facts WHERE case_id = %s", [case["case_id"]]), [])
+
+    def test_two_lower_amounts_of_one_controller_at_once_are_both_counted(self) -> None:
+        """Checks: T-MEM-11
+
+        Targets: gate.memory.writes:record_lowered_count
+        """
+        requests = [
+            self.file_request(self.open_case(vendor, base.facts_for(code)), MemoryProposer())[0]
+            for vendor, code in ((NORTH, "V901"), (SOUTH, "V902"))
+        ]
+        barrier = threading.Barrier(2, timeout=10)
+        counted = writes_module.record_lowered_count
+
+        def both(*arguments: Any, **values: Any) -> Any:
+            barrier.wait()
+            return counted(*arguments, **values)
+
+        errors: list[Exception] = []
+
+        def decide(request: uuid.UUID) -> None:
+            try:
+                self.gate().decide(request, "approve_lower", "controller.both", 100)
+            except Exception as error:
+                errors.append(error)
+
+        with mock.patch("gate.store.record_lowered_count", both):
+            threads = [threading.Thread(target=decide, args=[request]) for request in requests]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+        self.assertEqual(errors, [])
+        current = self.admin(
+            "SELECT value_integer FROM memory.preferences WHERE controller = 'controller.both'"
+            " AND superseded_at IS NULL"
+        )
+        self.assertEqual([row["value_integer"] for row in current], [2])
 
     def test_a_fact_whose_claim_is_of_another_case_vendor_or_value_is_refused_and_shown(self) -> None:
         """Checks: T-MEM-09
@@ -134,6 +245,7 @@ class WriteRuleTests(Memory):
         case = self.open_case(NORTH, base.facts_for("V901"))
         request, _ = self.file_request(case, MemoryProposer())
         self.forge(case, value_integer=12, source_claim_id=claim)
+        self.rehash(request, case)
         packet = self.gate().packet(request)
         assert packet is not None
         self.assertFalse(packet["memory_change"][0]["claim_matches"])
@@ -293,13 +405,94 @@ class RecallRuleTests(Memory):
             found = MemoryReader(connection).facts_by_id([first])
         self.assertEqual([fact.fact_id for fact in found], [second])
 
+    def test_the_planner_sees_the_current_fact_after_a_supersession_and_only_approved_ones_in_force(self) -> None:
+        """Checks: T-MEM-10, T-MEM-01
+
+        Targets: desk.planning.fact_refs:confirmed_facts
+        """
+        from desk.planning.fact_refs import confirmed_facts
+
+        facts = base.facts_for("V901", unit="VL")
+        first, _ = self.approve_fact(NORTH, 10, unit="VL")
+        second, _ = self.approve_fact(NORTH, 11, unit="VL", on="2026-08-12")
+
+        def offered(on: datetime.date, ids: list[uuid.UUID]) -> list[uuid.UUID]:
+            return [fact.fact_id for fact in confirmed_facts(self.roles["desk_rw"], NORTH, ids, facts, on)]
+
+        self.assertEqual(offered(datetime.date(2026, 8, 12), [first]), [second], "followed to its successor")
+        self.assertEqual(offered(datetime.date(2026, 8, 12), [first, second]), [second])
+        self.assertEqual(offered(datetime.date(2026, 8, 11), [first]), [], "the successor is not valid yet")
+        self.assertEqual(offered(datetime.date(2026, 8, 12), []), [], "only a recalled fact is offered")
+        # A fact that a decision with a lower amount had written would not count.
+        self.admin(
+            "SET session_replication_role = replica; UPDATE approvals.decisions SET outcome = 'approve_lower',"
+            " approved_amount_cents = 1 WHERE decision_id = (SELECT source_decision_id FROM memory.vendor_facts"
+            f" WHERE fact_id = '{second}')"
+        )
+        self.assertEqual(offered(datetime.date(2026, 8, 12), [second]), [])
+
+    def test_a_line_named_only_by_the_vendors_part_number_is_recalled(self) -> None:
+        """Checks: T-MEM-01
+
+        Targets: desk.memory.recall:MemoryReader.line_items
+        """
+        part = self.admin(
+            "SELECT vendor_part_number FROM erp.vendor_items WHERE vendor_id = %s AND item_id = %s", [NORTH, base.TIPS]
+        )[0]["vendor_part_number"]
+        mine, _ = self.approve_fact(NORTH, 10, unit="KT")
+        facts = base.facts_for("V901", unit="KT")
+        line = facts.lines[0].model_copy(update={"item_number": None, "vendor_part_number": part})
+        found = self.recall(self.open_case(NORTH, facts.model_copy(update={"lines": (line,)})))
+        self.assertEqual([fact.fact_id for fact in found.facts], [mine])
+        self.assertIn("unit_of_measure", found.candidate_codes)
+
+    def test_the_planner_gets_typed_precedents_and_their_clause_is_checked_again(self) -> None:
+        """Checks: T-MEM-12
+
+        Targets: desk.memory.recall:MemoryReader.planning_precedents
+        """
+        import test_app_m4_planning as planning
+
+        from desk.planning.planner import CasePlanner
+
+        ids = []
+        for document, section in (
+            (base.MASTER_DOC, base.MASTER_PRICES_SECTION),
+            (base.OLD_PRICES_DOC, base.OLD_PRICES_SECTION),
+        ):
+            cited = base.citation(document, section, self.hashes[document])
+            case = self.open_case(
+                NORTH, base.facts_for("V901"), codes=[ExceptionCode.PRICE_ABOVE_CONTRACT], citations=[cited]
+            )
+            request, _ = self.file_request(case, MemoryProposer())
+            ids.append(self.gate().decide(request, "approve", "controller.memory").memory_rows[0].row_id)
+        trace, _ = self.trace()
+        memory = PostgresMemory(self.roles["desk_rw"], trace)
+        found = memory.planning_precedents([uuid.uuid4(), *reversed(ids)], datetime.date(2026, 8, 3))
+        self.assertEqual([item.precedent_id for item in found], ids[:1], "the superseded clause is left out again")
+        early = memory.planning_precedents(list(reversed(ids)), datetime.date(2026, 6, 30))
+        self.assertEqual([item.precedent_id for item in early], list(reversed(ids)), "in the order recall gave")
+        offered = replace(planning.plan_input(), recalled_precedents=tuple(found))
+        planner = CasePlanner(None, trace, mock.Mock())
+        prompt = json.loads(planner.draft_prompt({"case_id": case["case_id"]}, offered))
+        self.assertEqual(
+            prompt["recalled_precedents"],
+            [
+                {
+                    "precedent_id": str(ids[0]),
+                    "exception_code": "price_above_contract",
+                    "decision": "pay_in_full",
+                    "section_id": str(base.MASTER_PRICES_SECTION),
+                }
+            ],
+        )
+        self.assertEqual(offered.fact_ids, (), "a precedent is no fact a step may cite")
+
     def test_every_reason_a_precedent_is_left_out(self) -> None:
         """Checks: T-MEM-12
 
         Targets: desk.memory.recall:left_out_reason
         """
-        from dataclasses import replace
-
         with self.roles["desk_rw"].connect(autocommit=True) as connection:
             documents = MemoryReader(connection).documents(NORTH)
         on = datetime.date(2026, 8, 3)
@@ -450,7 +643,7 @@ class WiringTests(Memory):
         from desk.agent.assess import CaseInputs, ContractRules
         from desk.approvals.nodes import make_approval_request
         from desk.baseline_ledger import OrderLine
-        from desk.state import ComputePayable, InvoiceLine, LedgerCode, LineKind, PlanStep, PlanVersion
+        from desk.state import InvoiceLine, LedgerCode, LineKind
         from desk.store import Ledger
 
         fact, _ = self.approve_fact(NORTH, 12, unit="CN")
@@ -464,18 +657,16 @@ class WiringTests(Memory):
         self.assertEqual(case["memory_refs"], [fact])
         planner: Any = services.planner
         context = planner._context
-        compute = PlanStep(
-            index=0,
-            action=ComputePayable(invoice_id=case["case_id"]),
-            expects=(Postcondition(predicate=Predicate.PAYABLE_COMPUTED, expected=True),),
-        )
-        drafted = SimpleNamespace(plan=PlanVersion(version=1, steps=(compute,)), model_calls=0, model_tokens=0)
+        # TEST DOUBLE reads around the planner input: only the recalled fact comes from the database.
         with (
-            mock.patch.object(context, "planning", return_value=None),
-            mock.patch.object(context, "admit_model_call"),
-            mock.patch.object(context.planner, "draft", return_value=drafted),
+            mock.patch.object(context, "printed_order_ref", return_value=None),
+            mock.patch.object(context, "dates", return_value=SimpleNamespace(payment_run_date=None)),
         ):
-            self.assertEqual(planner.draft(case).steps[0].memory_refs, (fact,))
+            offered = context.plan_input(case)
+            early = context.plan_input({**case, "case_date": datetime.date(2026, 8, 9)})
+        self.assertEqual(offered.fact_ids, (fact,), "the planner is offered the fact the payable uses")
+        self.assertEqual(offered.recalled_facts[0].base_units_per_billed_unit, 12)
+        self.assertEqual(early.fact_ids, (), "not before its valid_from")
         captured: dict[str, Any] = {}
 
         def rules(inputs: CaseInputs) -> Any:
@@ -516,7 +707,9 @@ class WiringTests(Memory):
             changed = self.open_case(NORTH, base.facts_for("V901", unit="CN"))
             fixed = {**changed, "case_id": case["case_id"], "facts": case["facts"]}
             services.memory = mock.Mock(propose=mock.Mock(return_value=str(factor)))
-            services.approvals = mock.Mock(insert_if_absent=mock.Mock(return_value=uuid.uuid4()))
+            services.approvals = mock.Mock(
+                insert_if_absent=mock.Mock(return_value=uuid.uuid4()), payee=mock.Mock(return_value=None)
+            )
             hashes.append(node(fixed)["packet_hash"])
         self.assertNotEqual(hashes[0], hashes[1], "the memory change is part of the packet hash")
 
@@ -601,7 +794,15 @@ class VendorReplyTests(Memory):
 class StaleFactorTests(unittest.TestCase):
     """No database: a remembered factor counts only while the line reconciles with it (ADR 0104)."""
 
-    def assessed(self, *, remembered: int, source: str = "memory:f", received: int = 36, price: int = 10_000) -> Any:
+    def assessed(
+        self,
+        *,
+        remembered: int,
+        source: str = "memory:f",
+        received: int = 36,
+        price: int = 10_000,
+        prices_read: bool = True,
+    ) -> Any:
         from desk.agent.assess import ContractRules
         from desk.agent.terms import GoverningTerms
         from desk.state import InvoiceLine, LedgerCode, LineKind
@@ -610,6 +811,7 @@ class StaleFactorTests(unittest.TestCase):
         rules: Any = ContractRules.__new__(ContractRules)
         rules.inputs = SimpleNamespace(
             terms=GoverningTerms(),
+            prices_read=prices_read,
             facts=None,
             book=SimpleNamespace(settings=SimpleNamespace(tolerance_basis_points=0, tolerance_cap_cents=0)),
         )
@@ -647,9 +849,247 @@ class StaleFactorTests(unittest.TestCase):
                 self.assertIsNone(stale.factor)
                 self.assertIsNone(stale.factor_source)
                 self.assertTrue(stale.unresolved)
+                self.assertTrue(stale.memory_dropped)
+        self.assertFalse(good.memory_dropped)
+        # Before the price terms are read the order's price may not be the one in force: receipts alone decide.
+        early = self.assessed(remembered=10, prices_read=False)
+        self.assertEqual((early.factor, early.unresolved, early.from_memory), (Decimal(10), False, True))
+        self.assertTrue(self.assessed(remembered=20, prices_read=False).unresolved)
         vendor = self.assessed(remembered=20, source="vendor_record")
         self.assertTrue(vendor.over_receipt, "a factor of this case's own records is judged, not dropped")
         self.assertEqual(vendor.factor, Decimal(20))
+
+
+class DraftCitationTests(unittest.TestCase):
+    """No database: the one repair call for a recalled conversion that a sound plan does not name (ADR 0105)."""
+
+    def draft(self, *answers: Any) -> tuple[Any, Any]:
+        """The outcome of a draft whose provider double gives each answer in turn; an exception is raised."""
+        import test_app_m4_fact_refs as refs
+        import test_desk_agent_loop as loop
+
+        from app_doubles import MemorySink, writer
+        from desk.planning.planner import CasePlanner
+
+        queue = iter(answers)
+
+        def answer(_: Any) -> Any:
+            given = next(queue)
+            if isinstance(given, Exception):
+                raise given
+            return given
+
+        provider = loop.ScriptedProvider({"draft": answer})
+        sink = MemorySink()
+        planner = CasePlanner(loop.factory(provider, sink), writer(sink), mock.Mock())
+        return planner.draft(loop.case_state(), refs.inputs()), provider
+
+    @staticmethod
+    def answers() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+        import test_app_m4_fact_refs as refs
+
+        cited = refs.annotated()
+        uncited = refs.annotated()
+        for step in uncited["steps"]:
+            step["memory_refs"] = []
+        return cited, uncited, {"steps": uncited["steps"][:1]}
+
+    def test_a_cited_plan_needs_no_repair_and_an_uncited_one_gets_one(self) -> None:
+        """Checks: T-MEM-01, T-PLAN-01
+
+        Targets: desk.planning.planner:CasePlanner.draft
+        """
+        import test_app_m4_fact_refs as refs
+
+        cited, uncited, _ = self.answers()
+        first, provider = self.draft(cited)
+        self.assertEqual((len(provider.received), first.citation_reminder, first.uncited), (1, None, ()))
+        repaired, provider = self.draft(uncited, cited)
+        self.assertEqual(len(provider.received), 2)
+        self.assertIn(str(refs.FACT), json.loads(provider.received[1].user)["your_previous_answer_was_refused_because"])
+        self.assertEqual((repaired.written_by, repaired.refusals, repaired.uncited), ("planner", (), ()))
+        self.assertEqual(repaired.answer, cited, "the stored plan is the answer of the call it cites")
+        self.assertIn(str(refs.FACT), repaired.citation_reminder)
+
+    def test_a_missing_citation_parks_no_case(self) -> None:
+        """Checks: T-MEM-01, T-PLAN-01
+
+        Targets: desk.planning.planner:CasePlanner.draft
+        """
+        import test_app_m4_fact_refs as refs
+
+        _, uncited, invalid = self.answers()
+        for name, second in (("left out twice", uncited), ("refused", invalid), ("outage", OSError("gone"))):
+            with self.subTest(second_answer=name):
+                outcome, _ = self.draft(uncited, *[second] * 6)
+                self.assertEqual((outcome.written_by, outcome.withheld), ("planner", None))
+                self.assertEqual(outcome.answer, uncited)
+                self.assertEqual(outcome.uncited, (refs.FACT,))
+                self.assertIsNotNone(outcome.model_call_id)
+                self.assertGreater(outcome.model_tokens, 0)
+
+    def test_a_refused_first_answer_is_still_a_refused_plan(self) -> None:
+        """Checks: T-PLAN-01"""
+        _, uncited, invalid = self.answers()
+        outcome, _ = self.draft(invalid, uncited)
+        self.assertEqual((outcome.written_by, len(outcome.refusals)), ("planner", 1))
+        outcome, _ = self.draft(invalid, invalid)
+        self.assertEqual(outcome.written_by, "code")
+
+
+class MergedRuleTests(unittest.TestCase):
+    """No database: the rules of memory on the merged planner and payable (ADR 0107)."""
+
+    def context(self, facts: Any) -> Any:
+        import test_app_m4_fact_refs as refs
+
+        from desk.agent.services import AgentContext
+
+        context = AgentContext.__new__(AgentContext)
+        context._work = {}
+        context.remembered = None
+        context.precedents = None
+        context.source = SimpleNamespace(confirmed_plan_facts=lambda vendor, ids, invoice, on: facts)
+        state: Any = {
+            "case_id": uuid.uuid4(),
+            "vendor_id": NORTH,
+            "facts": base.facts_for("V901"),
+            "memory_refs": [refs.FACT],
+        }
+        context.work(state).plan_input = replace(refs.inputs(), recalled_facts=())
+        return context, state
+
+    def test_a_remembered_conversion_makes_the_plan_read_the_contracts_unit_terms(self) -> None:
+        """Checks: T-MEM-01
+
+        Targets: desk.agent.services:AgentContext.plan_input
+        """
+        import test_app_m4_fact_refs as refs
+
+        from desk.planning.fact_refs import PlanningFact
+
+        context, state = self.context([PlanningFact(refs.FACT, refs.SOURCE, (1,), 6)])
+        self.assertIn(ExceptionCode.UNIT_OF_MEASURE, context.plan_input(state).needs)
+        context, state = self.context([PlanningFact(refs.FACT, refs.SOURCE, (), None)])
+        self.assertNotIn(ExceptionCode.UNIT_OF_MEASURE, context.plan_input(state).needs)
+
+    def test_a_failing_precedent_read_leaves_them_out_and_says_so(self) -> None:
+        """Checks: T-MEM-12
+
+        Targets: desk.agent.services:AgentContext.recalled_precedents
+        """
+        context, state = self.context([])
+        context.guard = mock.Mock()
+
+        def broken(ids: Any, on: Any) -> Any:  # TEST DOUBLE of a failing database
+            raise OSError("gone")
+
+        context.precedents = broken
+        self.assertEqual(context.recalled_precedents(state), ())
+        self.assertIn("OSError", context.guard.call_args.args[-1])
+
+    def test_a_controllers_doubt_counts_a_remembered_factor_as_unknown(self) -> None:
+        """Checks: T-MEM-01
+
+        Targets: desk.agent.services:AgentContext.line_counts
+        """
+        from desk.agent.assess import LineAssessment
+
+        context, state = self.context([])
+        line = LineAssessment(1, "2240", mock.Mock(), True, Decimal(12), "memory:f", Decimal(36), Decimal(36))
+        ledger = replace(line, factor_source="ledger")
+        compared = SimpleNamespace(compare=lambda order: (line, ledger))
+        with mock.patch.object(type(context), "rules", return_value=compared):
+            self.assertEqual(context.line_counts(state, mock.Mock()), (0, 0))
+            self.assertEqual(context.line_counts(state, mock.Mock(), doubt_memory=True), (1, 0))
+
+    def test_the_payable_step_fails_once_for_a_dropped_factor_so_that_the_vendor_can_be_asked(self) -> None:
+        """Checks: T-MEM-10
+
+        Targets: desk.agent.dispatcher:AgentDispatcher._registry
+        """
+        from desk.agent.assess import LineAssessment
+        from desk.agent.dispatcher import AgentDispatcher, InvoiceArguments
+        from desk.state import DisputeTopic
+        from desk.state import ProposedDecision as Decision
+
+        context, state = self.context([])
+        dropped = LineAssessment(1, "2240", mock.Mock(), True, memory_dropped=True)
+        assessment = SimpleNamespace(lines=(dropped,), decision=Decision.HOLD, payable_cents=0, code=None)
+        compute = AgentDispatcher(context)._registry(state).get("compute_payable")
+        for asked, computed in (((), False), ((DisputeTopic.UNIT_CONVERSION,), True)):
+            with (
+                self.subTest(asked=asked),
+                mock.patch.object(type(context), "assessment", return_value=assessment),
+                mock.patch.object(type(context), "_asked_topics", return_value=asked),
+            ):
+                assert compute is not None
+                answer: Any = compute.handler(InvoiceArguments(invoice_id=state["case_id"]))
+                self.assertEqual(answer.computed, computed)
+
+    def test_a_recheck_reads_the_remembered_conversions_again(self) -> None:
+        """Checks: T-MEM-10
+
+        Targets: desk.agent.dispatcher:AgentDispatcher.begin_recheck
+        """
+        from desk.agent.dispatcher import AgentDispatcher
+
+        context, state = self.context([])
+        reads: list[int] = []
+
+        def remembered(ids: Any, on: Any) -> Any:
+            reads.append(1)
+            return {("lab_supplies", "cs", "ea"): (len(reads), uuid.uuid4())}
+
+        context.remembered = remembered
+        context.remembered_conversions(state)
+        context.remembered_conversions(state)
+        self.assertEqual(len(reads), 1)
+        AgentDispatcher(context).begin_recheck(state)
+        self.assertEqual(context.remembered_conversions(state)[("lab_supplies", "cs", "ea")][0], 2)
+
+    def test_the_embedding_model_is_loaded_once_and_not_for_one_precedent(self) -> None:
+        """Checks: T-MEM-12
+
+        Targets: desk.memory.service:LazyPinnedEmbedder.embed
+        """
+        import time
+
+        from desk.memory.service import LazyPinnedEmbedder
+
+        loads: list[int] = []
+
+        def load() -> Any:
+            loads.append(1)
+            time.sleep(0.05)
+            return HashingTestEmbedder()
+
+        embedder = LazyPinnedEmbedder()
+        with mock.patch("desk.embedding.load_pinned_embedder", load):
+            threads = [threading.Thread(target=embedder.embed, args=[["x"]]) for _ in range(4)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+        self.assertEqual(len(loads), 1)
+
+    def test_health_says_when_no_memory_is_wired(self) -> None:
+        """Checks: T-MEM-02
+
+        Targets: desk.app:memory_state
+        """
+        from desk import app as desk_app
+
+        ledger: Any = mock.Mock()
+        for wiring, given, expected in (
+            ("agent", ledger, "on"),
+            ("agent-no-replan", ledger, "on"),
+            ("baseline", ledger, "not wired"),
+            ("agent", None, "not wired"),
+            (None, ledger, "not wired"),
+        ):
+            with self.subTest(wiring=wiring):
+                self.assertEqual(desk_app.memory_state(desk_app.DeskPorts(wiring=wiring, ledger=given)), expected)
 
 
 def base_clients() -> Any:
@@ -665,7 +1105,12 @@ def base_clients() -> Any:
     def clients() -> Any:
         with healthy_network():
             yield lambda ablated: TestClient(
-                desk_app.create_app(service_env(), desk_app.DeskPorts(trace_sink=MemorySink(), memory_ablated=ablated))
+                desk_app.create_app(
+                    service_env(),
+                    desk_app.DeskPorts(
+                        trace_sink=MemorySink(), memory_ablated=ablated, wiring="agent", ledger=mock.Mock()
+                    ),
+                )
             )
 
     return clients()

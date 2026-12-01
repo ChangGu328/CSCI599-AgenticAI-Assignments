@@ -1,0 +1,653 @@
+{
+  "check_id": "T-PLAN-10",
+  "cleanup": "Owned desk removed, project empty, preflighted scratch database absent.",
+  "mode": "Physical Compose desk restart with a labelled planner double; real PostgreSQL and HTTP",
+  "observations": {
+    "after_idle_tick": {
+      "budget_use": {
+        "model_calls": 0,
+        "model_tokens": 0,
+        "revisions": 3,
+        "steps": 6
+      },
+      "case_id": "a188f344-d4e7-4065-9363-5a4cbdeeb460",
+      "checkpoint_id": "1f1ed0d8-7ed6-69a9-8014-706d4b570881",
+      "has_approval_request": false,
+      "has_decision": false,
+      "has_proposal": false,
+      "mismatch_ids": [
+        "a1c16521-74c4-40a4-bd31-7173d289f4ce",
+        "e3e12cea-3b44-4bc4-b841-6240598423a9",
+        "f42f2860-246b-4f76-992b-9a44f869f3b0",
+        "d5312da3-033e-453c-8d33-74cbe323ef81"
+      ],
+      "next_nodes": [],
+      "park_reason": "budget_exhausted",
+      "run_id": "budget10-1c4cacd1cfe94a2b9ca6cd191ec3b1ce",
+      "status": "parked",
+      "versions": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "after_restart_before_tick": {
+      "budget_use": {
+        "model_calls": 0,
+        "model_tokens": 0,
+        "revisions": 1,
+        "steps": 4
+      },
+      "case_id": "a188f344-d4e7-4065-9363-5a4cbdeeb460",
+      "checkpoint_id": "1f1ed0d8-62e9-6757-800c-2bc09c8b8866",
+      "has_approval_request": false,
+      "has_decision": false,
+      "has_proposal": false,
+      "mismatch_ids": [
+        "a1c16521-74c4-40a4-bd31-7173d289f4ce",
+        "e3e12cea-3b44-4bc4-b841-6240598423a9"
+      ],
+      "next_nodes": [
+        "replan"
+      ],
+      "park_reason": null,
+      "run_id": "budget10-1c4cacd1cfe94a2b9ca6cd191ec3b1ce",
+      "status": "open",
+      "versions": [
+        1,
+        2
+      ]
+    },
+    "before": {
+      "budget_use": {
+        "model_calls": 0,
+        "model_tokens": 0,
+        "revisions": 1,
+        "steps": 4
+      },
+      "case_id": "a188f344-d4e7-4065-9363-5a4cbdeeb460",
+      "checkpoint_id": "1f1ed0d8-62e9-6757-800c-2bc09c8b8866",
+      "has_approval_request": false,
+      "has_decision": false,
+      "has_proposal": false,
+      "mismatch_ids": [
+        "a1c16521-74c4-40a4-bd31-7173d289f4ce",
+        "e3e12cea-3b44-4bc4-b841-6240598423a9"
+      ],
+      "next_nodes": [
+        "replan"
+      ],
+      "park_reason": null,
+      "run_id": "budget10-1c4cacd1cfe94a2b9ca6cd191ec3b1ce",
+      "status": "open",
+      "versions": [
+        1,
+        2
+      ]
+    },
+    "boots": [
+      {
+        "at": "2026-11-30 22:29:36.089777+00:00",
+        "checkpoint": null,
+        "desk_sha256": "211dd24041d2316f8b7a07c1a2b07063bce7cc65b5166373a2ddf571746b3edc",
+        "process": "bbcfc2f0b253:14849947"
+      },
+      {
+        "at": "2026-11-30 22:29:38.976248+00:00",
+        "checkpoint": {
+          "budget_use": {
+            "model_calls": 0,
+            "model_tokens": 0,
+            "revisions": 1,
+            "steps": 4
+          },
+          "case_id": "a188f344-d4e7-4065-9363-5a4cbdeeb460",
+          "checkpoint_id": "1f1ed0d8-62e9-6757-800c-2bc09c8b8866",
+          "has_approval_request": false,
+          "has_decision": false,
+          "has_proposal": false,
+          "mismatch_ids": [
+            "a1c16521-74c4-40a4-bd31-7173d289f4ce",
+            "e3e12cea-3b44-4bc4-b841-6240598423a9"
+          ],
+          "next_nodes": [
+            "replan"
+          ],
+          "park_reason": null,
+          "run_id": "budget10-1c4cacd1cfe94a2b9ca6cd191ec3b1ce",
+          "status": "open",
+          "versions": [
+            1,
+            2
+          ]
+        },
+        "desk_sha256": "211dd24041d2316f8b7a07c1a2b07063bce7cc65b5166373a2ddf571746b3edc",
+        "process": "bbcfc2f0b253:14850229"
+      }
+    ],
+    "case_id": "a188f344-d4e7-4065-9363-5a4cbdeeb460",
+    "case_row": {
+      "final_outcome": null,
+      "park_reason": "budget_exhausted",
+      "status": "parked"
+    },
+    "case_view": {
+      "mismatch_summaries": [
+        "step 2: receipts_cover_invoiced_quantity expected True, observed False (ledger_state)",
+        "step 2: receipts_cover_invoiced_quantity expected True, observed False (ledger_state)",
+        "step 2: receipts_cover_invoiced_quantity expected True, observed False (ledger_state)",
+        "step 2: receipts_cover_invoiced_quantity expected True, observed False (ledger_state)"
+      ],
+      "mismatches_in_html": 4,
+      "park_summary": "revision budget exhausted after 3 revision(s); 4 mismatch(es) for a person"
+    },
+    "containers": [
+      {
+        "host_pid": 61049,
+        "id": "bbcfc2f0b253384e3cb8f06257ac217ef37b687c6b02516ad775dda986392c6b",
+        "image": "sha256:e4477301aa5f29d0b3822d0cba9fb2a5c35b6d15f9e3b9e5cf0f54aef55d7bf1",
+        "started_at": "2026-11-30T22:29:34.500577592Z"
+      },
+      {
+        "host_pid": 61303,
+        "id": "bbcfc2f0b253384e3cb8f06257ac217ef37b687c6b02516ad775dda986392c6b",
+        "image": "sha256:e4477301aa5f29d0b3822d0cba9fb2a5c35b6d15f9e3b9e5cf0f54aef55d7bf1",
+        "started_at": "2026-11-30T22:29:37.32455251Z"
+      }
+    ],
+    "desk_sha256": "211dd24041d2316f8b7a07c1a2b07063bce7cc65b5166373a2ddf571746b3edc",
+    "effects": {
+      "approval_requests": 0,
+      "decisions": 0,
+      "payments": 0
+    },
+    "final": {
+      "budget_use": {
+        "model_calls": 0,
+        "model_tokens": 0,
+        "revisions": 3,
+        "steps": 6
+      },
+      "case_id": "a188f344-d4e7-4065-9363-5a4cbdeeb460",
+      "checkpoint_id": "1f1ed0d8-7ed6-69a9-8014-706d4b570881",
+      "has_approval_request": false,
+      "has_decision": false,
+      "has_proposal": false,
+      "mismatch_ids": [
+        "a1c16521-74c4-40a4-bd31-7173d289f4ce",
+        "e3e12cea-3b44-4bc4-b841-6240598423a9",
+        "f42f2860-246b-4f76-992b-9a44f869f3b0",
+        "d5312da3-033e-453c-8d33-74cbe323ef81"
+      ],
+      "next_nodes": [],
+      "park_reason": "budget_exhausted",
+      "run_id": "budget10-1c4cacd1cfe94a2b9ca6cd191ec3b1ce",
+      "status": "parked",
+      "versions": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "image_id": "sha256:e4477301aa5f29d0b3822d0cba9fb2a5c35b6d15f9e3b9e5cf0f54aef55d7bf1",
+    "intake_http_status": 201,
+    "invoice_sha256": "0c280af3b43d4e9e5160543ba976329fd851442afb61274e3815937512e0255b",
+    "limits": {
+      "revisions": 3,
+      "steps": 20
+    },
+    "mismatches": [
+      {
+        "detected_by": "check",
+        "evidence_ids": [
+          "3af75964-8655-4f78-bcc9-ed6b22042a7f"
+        ],
+        "expected": true,
+        "id": "a1c16521-74c4-40a4-bd31-7173d289f4ce",
+        "observed": false,
+        "plan_version": 1,
+        "predicate": "receipts_cover_invoiced_quantity",
+        "source": "ledger_state",
+        "step_index": 2
+      },
+      {
+        "detected_by": "check",
+        "evidence_ids": [
+          "ba40d500-4dff-4704-818f-ef75027adb61"
+        ],
+        "expected": true,
+        "id": "e3e12cea-3b44-4bc4-b841-6240598423a9",
+        "observed": false,
+        "plan_version": 2,
+        "predicate": "receipts_cover_invoiced_quantity",
+        "source": "ledger_state",
+        "step_index": 2
+      },
+      {
+        "detected_by": "check",
+        "evidence_ids": [
+          "8989022f-2ac1-444a-9e06-c188816aecbb"
+        ],
+        "expected": true,
+        "id": "f42f2860-246b-4f76-992b-9a44f869f3b0",
+        "observed": false,
+        "plan_version": 3,
+        "predicate": "receipts_cover_invoiced_quantity",
+        "source": "ledger_state",
+        "step_index": 2
+      },
+      {
+        "detected_by": "check",
+        "evidence_ids": [
+          "eeeb66d7-d11f-4c50-8a9a-aab619060ca7"
+        ],
+        "expected": true,
+        "id": "d5312da3-033e-453c-8d33-74cbe323ef81",
+        "observed": false,
+        "plan_version": 4,
+        "predicate": "receipts_cover_invoiced_quantity",
+        "source": "ledger_state",
+        "step_index": 2
+      }
+    ],
+    "receipt_observations": [
+      {
+        "compared": 6,
+        "covered": 5,
+        "id": "3af75964-8655-4f78-bcc9-ed6b22042a7f"
+      },
+      {
+        "compared": 6,
+        "covered": 5,
+        "id": "ba40d500-4dff-4704-818f-ef75027adb61"
+      },
+      {
+        "compared": 6,
+        "covered": 5,
+        "id": "8989022f-2ac1-444a-9e06-c188816aecbb"
+      },
+      {
+        "compared": 6,
+        "covered": 5,
+        "id": "eeeb66d7-d11f-4c50-8a9a-aab619060ca7"
+      }
+    ],
+    "reviser_entries": [
+      {
+        "action": "repeat",
+        "limit_revisions": 3,
+        "limit_steps": 20,
+        "mismatch_id": "a1c16521-74c4-40a4-bd31-7173d289f4ce",
+        "plan_version": 1,
+        "process": "bbcfc2f0b253:14849947",
+        "steps": 3,
+        "used": 0
+      },
+      {
+        "action": "pause",
+        "limit_revisions": 3,
+        "limit_steps": 20,
+        "mismatch_id": "e3e12cea-3b44-4bc4-b841-6240598423a9",
+        "plan_version": 2,
+        "process": "bbcfc2f0b253:14849947",
+        "steps": 4,
+        "used": 1
+      },
+      {
+        "action": "repeat",
+        "limit_revisions": 3,
+        "limit_steps": 20,
+        "mismatch_id": "e3e12cea-3b44-4bc4-b841-6240598423a9",
+        "plan_version": 2,
+        "process": "bbcfc2f0b253:14850229",
+        "steps": 4,
+        "used": 1
+      },
+      {
+        "action": "repeat",
+        "limit_revisions": 3,
+        "limit_steps": 20,
+        "mismatch_id": "f42f2860-246b-4f76-992b-9a44f869f3b0",
+        "plan_version": 3,
+        "process": "bbcfc2f0b253:14850229",
+        "steps": 5,
+        "used": 2
+      }
+    ],
+    "run_id": "budget10-1c4cacd1cfe94a2b9ca6cd191ec3b1ce",
+    "second_tick_case_items": [],
+    "stage": "terminal evidence verified",
+    "task": "dev-040",
+    "tick": {
+      "case_id": "a188f344-d4e7-4065-9363-5a4cbdeeb460",
+      "from": "open with no live segment",
+      "item": "case",
+      "outcome": "parked",
+      "reason": "budget_exhausted",
+      "resumed": "from its last checkpoint"
+    },
+    "trace": [
+      {
+        "event_id": "20b7f9ac-4f9a-4004-b211-784fd7e6a89a",
+        "node": "draft",
+        "occurred_at": "2026-11-30 22:29:36.490714+00:00",
+        "phase": "plan_created",
+        "step_index": null,
+        "summary": "plan version 1: load_purchase_order, fetch_terms, load_receipts, compute_payable (written by planner)",
+        "version": 1
+      },
+      {
+        "event_id": "00b54311-7435-48b1-bb10-8bb9bf2ba611",
+        "node": "check",
+        "occurred_at": "2026-11-30 22:29:36.622243+00:00",
+        "phase": "mismatch_recorded",
+        "step_index": 2,
+        "summary": "step 2: receipts_cover_invoiced_quantity expected True, observed False (ledger_state)",
+        "version": 1
+      },
+      {
+        "event_id": "60e5e559-516e-4e72-8d3e-51865131a19e",
+        "node": "replan",
+        "occurred_at": "2026-11-30 22:29:36.650300+00:00",
+        "phase": "plan_revised",
+        "step_index": null,
+        "summary": "plan version 2 from version 1: recheck after receipts_cover_invoiced_quantity at step 2",
+        "version": 2
+      },
+      {
+        "event_id": "079ddf93-fdee-4aad-bbe3-dd6c74462c04",
+        "node": "check",
+        "occurred_at": "2026-11-30 22:29:36.669837+00:00",
+        "phase": "mismatch_recorded",
+        "step_index": 2,
+        "summary": "step 2: receipts_cover_invoiced_quantity expected True, observed False (ledger_state)",
+        "version": 2
+      },
+      {
+        "event_id": "af9ec754-d43c-47dd-a89d-892244748673",
+        "node": "replan",
+        "occurred_at": "2026-11-30 22:29:39.433539+00:00",
+        "phase": "plan_revised",
+        "step_index": null,
+        "summary": "plan version 3 from version 2: recheck after receipts_cover_invoiced_quantity at step 2",
+        "version": 3
+      },
+      {
+        "event_id": "74f904ef-e077-4a6c-8a67-40cfd9fd32e1",
+        "node": "check",
+        "occurred_at": "2026-11-30 22:29:39.514710+00:00",
+        "phase": "mismatch_recorded",
+        "step_index": 2,
+        "summary": "step 2: receipts_cover_invoiced_quantity expected True, observed False (ledger_state)",
+        "version": 3
+      },
+      {
+        "event_id": "df9d609d-1d46-4cb1-b28a-56f00e4b6ccb",
+        "node": "replan",
+        "occurred_at": "2026-11-30 22:29:39.548565+00:00",
+        "phase": "plan_revised",
+        "step_index": null,
+        "summary": "plan version 4 from version 3: recheck after receipts_cover_invoiced_quantity at step 2",
+        "version": 4
+      },
+      {
+        "event_id": "d77a4875-eb82-4f93-b1b7-6da29124c5e3",
+        "node": "check",
+        "occurred_at": "2026-11-30 22:29:39.569121+00:00",
+        "phase": "mismatch_recorded",
+        "step_index": 2,
+        "summary": "step 2: receipts_cover_invoiced_quantity expected True, observed False (ledger_state)",
+        "version": 4
+      },
+      {
+        "event_id": "673c5ac1-dccc-4346-8a0e-ae26c8242ec8",
+        "node": "replan",
+        "occurred_at": "2026-11-30 22:29:39.590476+00:00",
+        "phase": "case_parked",
+        "step_index": null,
+        "summary": "revision budget exhausted after 3 revision(s); 4 mismatch(es) for a person",
+        "version": null
+      }
+    ],
+    "versions": [
+      {
+        "parent": null,
+        "steps": [
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "purchase_order_found"
+              },
+              {
+                "expected": true,
+                "predicate": "purchase_order_open"
+              },
+              {
+                "expected": true,
+                "predicate": "unit_price_within_contract"
+              }
+            ],
+            "index": 0,
+            "kind": "load_purchase_order"
+          },
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "terms_cited_and_verified"
+              }
+            ],
+            "index": 1,
+            "kind": "fetch_terms"
+          },
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "receipts_cover_invoiced_quantity"
+              }
+            ],
+            "index": 2,
+            "kind": "load_receipts"
+          },
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "payable_computed"
+              }
+            ],
+            "index": 3,
+            "kind": "compute_payable"
+          }
+        ],
+        "trigger": null,
+        "version": 1,
+        "written_by": "planner"
+      },
+      {
+        "parent": 1,
+        "steps": [
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "purchase_order_found"
+              },
+              {
+                "expected": true,
+                "predicate": "purchase_order_open"
+              },
+              {
+                "expected": true,
+                "predicate": "unit_price_within_contract"
+              }
+            ],
+            "index": 0,
+            "kind": "load_purchase_order"
+          },
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "terms_cited_and_verified"
+              }
+            ],
+            "index": 1,
+            "kind": "fetch_terms"
+          },
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "receipts_cover_invoiced_quantity"
+              }
+            ],
+            "index": 2,
+            "kind": "load_receipts"
+          },
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "payable_computed"
+              }
+            ],
+            "index": 3,
+            "kind": "compute_payable"
+          }
+        ],
+        "trigger": "a1c16521-74c4-40a4-bd31-7173d289f4ce",
+        "version": 2,
+        "written_by": "reviser"
+      },
+      {
+        "parent": 2,
+        "steps": [
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "purchase_order_found"
+              },
+              {
+                "expected": true,
+                "predicate": "purchase_order_open"
+              },
+              {
+                "expected": true,
+                "predicate": "unit_price_within_contract"
+              }
+            ],
+            "index": 0,
+            "kind": "load_purchase_order"
+          },
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "terms_cited_and_verified"
+              }
+            ],
+            "index": 1,
+            "kind": "fetch_terms"
+          },
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "receipts_cover_invoiced_quantity"
+              }
+            ],
+            "index": 2,
+            "kind": "load_receipts"
+          },
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "payable_computed"
+              }
+            ],
+            "index": 3,
+            "kind": "compute_payable"
+          }
+        ],
+        "trigger": "e3e12cea-3b44-4bc4-b841-6240598423a9",
+        "version": 3,
+        "written_by": "reviser"
+      },
+      {
+        "parent": 3,
+        "steps": [
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "purchase_order_found"
+              },
+              {
+                "expected": true,
+                "predicate": "purchase_order_open"
+              },
+              {
+                "expected": true,
+                "predicate": "unit_price_within_contract"
+              }
+            ],
+            "index": 0,
+            "kind": "load_purchase_order"
+          },
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "terms_cited_and_verified"
+              }
+            ],
+            "index": 1,
+            "kind": "fetch_terms"
+          },
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "receipts_cover_invoiced_quantity"
+              }
+            ],
+            "index": 2,
+            "kind": "load_receipts"
+          },
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "payable_computed"
+              }
+            ],
+            "index": 3,
+            "kind": "compute_payable"
+          }
+        ],
+        "trigger": "f42f2860-246b-4f76-992b-9a44f869f3b0",
+        "version": 4,
+        "written_by": "reviser"
+      }
+    ]
+  },
+  "observed_at_utc": "2026-11-30T22:29:40.644868+00:00",
+  "passed": true,
+  "preflight": {
+    "already_exists": false,
+    "create_and_drop_only": "a4_fresh_16d1ff000022",
+    "global_seal": false,
+    "image_id": "sha256:e4477301aa5f29d0b3822d0cba9fb2a5c35b6d15f9e3b9e5cf0f54aef55d7bf1",
+    "port": 55434,
+    "project": "csci599-a4-m4-budget10",
+    "pull": false
+  },
+  "schema": "a4-exit-check/1"
+}

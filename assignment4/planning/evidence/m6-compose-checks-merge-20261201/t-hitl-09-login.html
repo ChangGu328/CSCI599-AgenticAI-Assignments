@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in - gate</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #fafafa; }
+header, footer { padding: 0.6rem 1rem; background: #20313f; color: #fff; }
+header a, footer a { color: #fff; }
+main { padding: 1rem; max-width: 72rem; margin: 0 auto; }
+footer { font-size: 0.8rem; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #ccc; padding: 0.3rem 0.6rem; text-align: left; }
+.degraded { color: #a40000; font-weight: 600; }
+.ok { color: #1b6e20; }
+.notice { background: #fff4ce; padding: 0.6rem; border: 1px solid #e6c200; }
+</style>
+
+</head>
+<body>
+<header>
+  <strong>Countersign</strong> gate
+  | <a href="/login">Sign in</a>
+  | <a href="/status">Status</a>
+</header>
+<main>
+
+<h1>Sign in</h1>
+
+<form method="post" action="/login" id="login-form">
+  <input type="hidden" name="form_token" value="(removed)">
+  <p><label>User <input name="username" autocomplete="username" required=""></label></p>
+  <p><label>Password <input name="password" type="password" autocomplete="current-password" required=""></label></p>
+  <p><button type="submit">Sign in</button></p>
+</form>
+
+</main>
+<footer>
+  Build <span id="build-id">build-2a0ec780e40a</span>, commit <span id="commit">f65dbb0ae6cd98e5b6cd5275763b6bb9227f5c32</span>,
+  revision <span id="revision">compose-gate</span>,
+  process started <span id="process-started-at">2026-12-01T07:28:16.578819Z</span>,
+  image <span id="image-digest-prefix">96c4c41311bf</span>
+</footer>
+
+</body></html>

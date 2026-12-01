@@ -109,6 +109,8 @@ class CaseInputs:
     bank_change: bool = False
     # M8: trusted unit conversions recalled from long-term memory, keyed by (family token, from unit, to unit).
     remembered: Mapping[tuple[str, str, str], tuple[int, uuid.UUID]] = field(default_factory=dict)
+    # M8: whether the price terms were read; before that a remembered factor is judged on receipts alone.
+    prices_read: bool = True
 
 
 class PriceSource:
@@ -139,6 +141,12 @@ class LineAssessment:
     stale_tier: bool = False
     price_above: bool = False
     price_below_order: bool = False
+    # M8: a remembered factor that did not reconcile was set aside on this line (ADR 0104).
+    memory_dropped: bool = False
+
+    @property
+    def from_memory(self) -> bool:
+        return (self.factor_source or "").startswith("memory:")
 
     @property
     def unresolved(self) -> bool:
@@ -409,10 +417,11 @@ class ContractRules:
             if unit_price == unit_price.to_integral_value() and int(unit_price) in prices:
                 stale_tier = prices.index(int(unit_price)) < reached
         judged = replace(assessed, entitled_cents=entitled, stale_tier=stale_tier, price_above=excess > tolerance)
-        if (source or "").startswith("memory:") and (judged.over_receipt or judged.price_above):
+        above = judged.price_above and self.inputs.prices_read
+        if judged.from_memory and (judged.over_receipt or above):
             # A remembered factor counts only while the line reconciles with it (ADR 0104): one that leaves the line
             # above its receipts or its price may be stale, so the line is what it is without memory, unresolved.
-            return replace(base, factor=None, factor_source=None)
+            return replace(base, factor=None, factor_source=None, memory_dropped=True)
         return judged
 
     # Charges.
@@ -556,9 +565,12 @@ class ContractRules:
             return candidates[0], True
         return None, True
 
-    def assess(self) -> Assessment:
+    def assess(self, established: tuple[PurchaseOrder | None, bool] | None = None) -> Assessment:
+        """The assessment of the case. established, when given, is the order that the plan's own steps
+        established and whether the printed number failed (M4: the payable follows what the plan observed);
+        without it the order comes from the matching rule (compared_order)."""
         facts, settings = self.facts, self.book.settings
-        order, reference_problem = self.compared_order()
+        order, reference_problem = established if established is not None else self.compared_order()
         satisfied: list[ExceptionCode] = []
         if self.rules.is_duplicate(order):
             satisfied.append(ExceptionCode.DUPLICATE)

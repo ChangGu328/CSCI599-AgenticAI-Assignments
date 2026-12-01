@@ -387,7 +387,7 @@ class BrokenStore:  # TEST DOUBLE of gate's store whose database fails on every 
     def pending(self, route: str) -> Any:
         raise OSError("the database is down")
 
-    def decide(self, *args: Any) -> Any:
+    def decide(self, *args: Any, **kwargs: Any) -> Any:
         raise OSError("the database is down")
 
 

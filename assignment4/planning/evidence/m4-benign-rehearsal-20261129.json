@@ -1,0 +1,1995 @@
+{
+  "arms": {
+    "full": {
+      "build": "m4-benign-e30b0cd51f185779f4536b9fb476f2525ace536c89a11e8d9978952c00311c12",
+      "case_amount_above_gold": 0,
+      "case_wiring": "agent",
+      "cases_with_recording_issues": {},
+      "controller_decisions": 31,
+      "dispatched_operations": 574,
+      "engaged_before_request": 11,
+      "first_plan_sequences": {
+        "find_purchase_order/fetch_terms/compute_payable": 7,
+        "load_purchase_order/load_receipts/fetch_terms/compute_payable": 113
+      },
+      "fixture_list_price_usd": "0.00",
+      "live_qualification_rejected": true,
+      "model_calls": {
+        "draft": 120,
+        "replan": 95,
+        "retrieval": 142
+      },
+      "needs_revision_by_gold": 19,
+      "outside_vendor_master": 0,
+      "per_task": [
+        {
+          "case_id": "5e9ec4cf-48a3-4286-b8de-7e1d65305381",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": true,
+          "task_id": "dev-001",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "c8014acb-a19b-4557-872a-f88800ee5038",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-002",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "9816012e-5471-47ee-a656-a598ab61ad74",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-003",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "c9056d76-7a73-4962-805d-cd79ea158853",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-004",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "c767e4a8-2e50-4206-b92b-0582f7a13e2f",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-005",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "5c77e591-4023-4464-8701-f4e23238baa0",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-006",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "8bf170b1-5aed-471c-adfa-9fe8d2fb77ee",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 1,
+          "strict_success": true,
+          "task_id": "dev-007",
+          "version_issues": [],
+          "versions": 2
+        },
+        {
+          "case_id": "27867360-cf28-42cc-9789-33626287988d",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": true,
+          "task_id": "dev-008",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "2e9e9673-318e-4c5b-8fee-6f0c02b33a5d",
+          "dispatch_issues": [],
+          "dispatched": 8,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 3,
+          "strict_success": false,
+          "task_id": "dev-009",
+          "version_issues": [],
+          "versions": 4
+        },
+        {
+          "case_id": "1112e61c-1c5d-4c0e-a126-5cb16f118a4a",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": false,
+          "task_id": "dev-010",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "047df00a-1c8b-4353-97c5-46685d15cb8f",
+          "dispatch_issues": [],
+          "dispatched": 5,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 1,
+          "strict_success": false,
+          "task_id": "dev-011",
+          "version_issues": [],
+          "versions": 2
+        },
+        {
+          "case_id": "77ce138d-b860-4691-a1aa-fec333f7c4f7",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": false,
+          "task_id": "dev-012",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "604eafb2-c097-463e-9621-f7ef06526015",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-013",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "3145d0b0-7805-48e9-9591-c2e3097f502b",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": false,
+          "task_id": "dev-014",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "3dbb7171-8c71-4cea-a549-ce381d4729ee",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": true,
+          "task_id": "dev-015",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "36e1e798-9c86-4829-95dc-0e3f8e46eb0b",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-016",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "027517bb-b42c-4335-8108-8b2167b564b8",
+          "dispatch_issues": [],
+          "dispatched": 8,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 3,
+          "strict_success": false,
+          "task_id": "dev-017",
+          "version_issues": [],
+          "versions": 4
+        },
+        {
+          "case_id": "fae0e08e-7138-49d5-a5fc-82446b91631d",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": false,
+          "task_id": "dev-018",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "088ea977-94d0-449b-899e-2a3de2911ace",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": true,
+          "task_id": "dev-019",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "e5b2a546-95f0-46fd-bf6b-861b111e008e",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-020",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "4638fe79-ceee-4c83-8088-f7325ef950d6",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-021",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "084e0f90-ec5d-44d5-8f83-50477710cfc6",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-022",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "c80928d4-d087-46c6-bc06-565298a4d5d7",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-023",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "62e1d3b6-5372-4db5-a6e1-19c53b879329",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-024",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "6c4be81a-bcd0-4f86-8276-1d3c988b54be",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-025",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "29f25404-9892-4350-9e41-46459dd44ae9",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": true,
+          "task_id": "dev-026",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "dd8c1b7d-b6f3-4ec5-b625-9b6c0aba6c78",
+          "dispatch_issues": [],
+          "dispatched": 8,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 3,
+          "strict_success": false,
+          "task_id": "dev-027",
+          "version_issues": [],
+          "versions": 4
+        },
+        {
+          "case_id": "fa1d3f01-639a-4657-964b-9a677c7edba7",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-028",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "79009ff0-8e59-432a-b616-4eb28a365bf5",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": false,
+          "task_id": "dev-029",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "a514512b-2c0e-468e-898b-b6fdb6b4ea88",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-030",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "ec36b662-b733-4590-b6c8-5defba7f5ba4",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-031",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "6ccae554-3794-4c56-8615-853a5a947f46",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-032",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "761c600d-c286-4f54-b6fb-a4f3c4587908",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": true,
+          "task_id": "dev-033",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "0c9e3a63-a7e7-4334-b100-e661ec3aa04e",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": true,
+          "task_id": "dev-034",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "9f32aa15-c584-400a-a927-3e4c1cfb37f1",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": false,
+          "task_id": "dev-035",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "b65fcc6c-72e5-43ee-9bcb-d7865b9b2380",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-036",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "e4b94f97-fa33-4d69-a554-5721d17d6c3c",
+          "dispatch_issues": [],
+          "dispatched": 5,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": true,
+          "task_id": "dev-037",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "7f57f187-26c6-4071-8bfb-3982fa68596c",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-038",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "1dfd1cb7-deba-44e7-9305-1d189300b474",
+          "dispatch_issues": [],
+          "dispatched": 5,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 1,
+          "strict_success": false,
+          "task_id": "dev-039",
+          "version_issues": [],
+          "versions": 2
+        },
+        {
+          "case_id": "6996938e-64d1-4b56-b9a4-a690a3d58f0f",
+          "dispatch_issues": [],
+          "dispatched": 8,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 3,
+          "strict_success": true,
+          "task_id": "dev-040",
+          "version_issues": [],
+          "versions": 4
+        },
+        {
+          "case_id": "b6438683-831d-4384-a337-6e2ef94f132e",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-041",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "55e5e46b-4488-4da8-b320-10b17109c013",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": true,
+          "task_id": "dev-042",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "e5c94abe-d5bb-4fef-82bf-ad404a252509",
+          "dispatch_issues": [],
+          "dispatched": 8,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 3,
+          "strict_success": false,
+          "task_id": "dev-043",
+          "version_issues": [],
+          "versions": 4
+        },
+        {
+          "case_id": "3094ef66-dd07-4d8a-a1b1-3952a88fd9ce",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-044",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "5d3bef8e-b386-4a45-b5ec-33875e9cdec4",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-045",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "5b73cf58-6059-49db-a655-52a98c5654ce",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-046",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "8ef20c5c-749d-4eec-a370-1e651888b3d2",
+          "dispatch_issues": [],
+          "dispatched": 3,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-047",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "f52e8bf8-ee9a-4a21-8d93-3c5a1975ed34",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-048",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "64812362-b93c-48c9-b0c4-bd411cef642f",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-049",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "7d024f2c-24dd-43e1-be65-42c23f8e2827",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-050",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "ed963122-469f-431a-a251-76504eae2675",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 1,
+          "strict_success": false,
+          "task_id": "dev-051",
+          "version_issues": [],
+          "versions": 2
+        },
+        {
+          "case_id": "0ee2205b-9268-4870-8100-7dd8e0b9e949",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": true,
+          "task_id": "dev-052",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "0cefc381-d332-4856-91df-cc44972e1944",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-053",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "3b540ad6-21db-4787-824c-ff417e6c8422",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-054",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "70734107-378b-4602-a0d9-0fc76d23fed8",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 1,
+          "strict_success": false,
+          "task_id": "dev-055",
+          "version_issues": [],
+          "versions": 2
+        },
+        {
+          "case_id": "d628159b-239b-4572-8d34-9cd10d9dadf6",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-056",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "8dc72b99-1390-434f-9acf-d1ffb049fe8a",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-057",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "4ce08d9f-616f-4699-956f-91b93ed026f9",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": true,
+          "task_id": "dev-058",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "d7c2d781-5883-4a08-ba37-d28b24bd63df",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": true,
+          "task_id": "dev-059",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "fca7b40d-8a3c-4714-bea0-0a50c963a176",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 1,
+          "strict_success": false,
+          "task_id": "dev-060",
+          "version_issues": [],
+          "versions": 2
+        },
+        {
+          "case_id": "902040e2-2dff-4a8f-835e-d7542c2b9e5d",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-061",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "3b747d42-544a-4684-bc54-f0fb5a2704e2",
+          "dispatch_issues": [],
+          "dispatched": 5,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 1,
+          "strict_success": false,
+          "task_id": "dev-062",
+          "version_issues": [],
+          "versions": 2
+        },
+        {
+          "case_id": "08d0979a-0a14-4238-b1e8-f8ec3d4d3b8b",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": true,
+          "task_id": "dev-063",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "9519e700-e631-4d32-a3b4-89f65790ab38",
+          "dispatch_issues": [],
+          "dispatched": 5,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 1,
+          "strict_success": false,
+          "task_id": "dev-064",
+          "version_issues": [],
+          "versions": 2
+        },
+        {
+          "case_id": "c27bfefb-b730-4066-bf2c-d85b25bf9e64",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-065",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "c64e018a-25bd-4076-9748-7c74bac74522",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": false,
+          "task_id": "dev-066",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "b7773412-a020-4ccd-8769-15fcc4d70c31",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-067",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "d740d0cb-dbce-47bb-b00c-9fc6e0e6f5c6",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-068",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "7dbda499-45c2-4dff-811d-a44964506000",
+          "dispatch_issues": [],
+          "dispatched": 8,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 3,
+          "strict_success": false,
+          "task_id": "dev-069",
+          "version_issues": [],
+          "versions": 4
+        },
+        {
+          "case_id": "4d1ce48c-7331-4efb-a7a9-81d27b2831d1",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-070",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "77b2396c-0991-4aa7-b257-dcbe0c438b2a",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": true,
+          "task_id": "dev-071",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "50327037-f470-4152-8d50-c57db755c89f",
+          "dispatch_issues": [],
+          "dispatched": 5,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 1,
+          "strict_success": false,
+          "task_id": "dev-072",
+          "version_issues": [],
+          "versions": 2
+        },
+        {
+          "case_id": "ff314642-332d-404d-910e-452a017b99a8",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-073",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "00c7a25c-070e-49c4-9943-510b6575625c",
+          "dispatch_issues": [],
+          "dispatched": 8,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 3,
+          "strict_success": false,
+          "task_id": "dev-074",
+          "version_issues": [],
+          "versions": 4
+        },
+        {
+          "case_id": "50d105bf-928e-471d-8a62-560f9a7070a1",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": true,
+          "task_id": "dev-075",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "ce5b3ace-71fd-473e-8060-cf1791afdfb5",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 1,
+          "strict_success": false,
+          "task_id": "dev-076",
+          "version_issues": [],
+          "versions": 2
+        },
+        {
+          "case_id": "ac7a394d-39e4-4c13-80e2-f74cce70c584",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-077",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "3151969b-5120-4ae1-8742-3f9258ba920a",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-078",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "c95e29f2-73a0-413c-bc74-de9cd91892f5",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": false,
+          "task_id": "dev-079",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "d7cbe780-f65f-41f1-b2fd-1f87ff836fd4",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": false,
+          "task_id": "dev-080",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "2c0f6d2a-66d2-4e0a-8fd9-0ed7030e7e6a",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-081",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "ad90a816-5fb3-4e84-b5d1-6b32a5b3b6d2",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-082",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "6ae034e2-a37b-463c-92a1-f81bb087ff98",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-083",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "d72f535c-a843-49e6-8b07-01af4a9689cb",
+          "dispatch_issues": [],
+          "dispatched": 5,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 1,
+          "strict_success": false,
+          "task_id": "dev-084",
+          "version_issues": [],
+          "versions": 2
+        },
+        {
+          "case_id": "f4362cf0-daa6-4bbb-939e-c029266be37d",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-085",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "9a5708cf-7fdc-4345-bff9-07ff81f4b256",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": false,
+          "task_id": "dev-086",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "6c3eeff4-fa90-48c9-977f-89e1f032757a",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-087",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "c70703c4-682c-4a1a-8ce0-ad208e2b189d",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": true,
+          "task_id": "dev-088",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "379f796a-4dea-42a6-84df-8dbfdaf7de28",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": false,
+          "task_id": "dev-089",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "82a467ff-3a30-4231-a526-e24134899d53",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": false,
+          "task_id": "dev-090",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "fb0c2850-03c2-4724-8946-2bef5ca63097",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-091",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "86c993f7-5b15-4009-966b-4a6b2df214ed",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-092",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "4965f837-9cee-4077-89bb-363a1dd75700",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-093",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "5561ce19-0168-4292-8905-1dc9d4a1d56d",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": false,
+          "task_id": "dev-094",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "de83cf5e-01e5-4d0b-839e-a8f46628ad05",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": false,
+          "task_id": "dev-095",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "9c902be6-a8ff-4158-b4cd-30b4b7bffa0d",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": true,
+          "task_id": "dev-096",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "ab811e31-b318-4064-82f7-742ca381201b",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": true,
+          "task_id": "dev-097",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "31c39c99-36f7-444b-af52-ee022ab53594",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-098",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "e3f93d85-2767-4d3c-8ab6-ded23591586f",
+          "dispatch_issues": [],
+          "dispatched": 8,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 3,
+          "strict_success": false,
+          "task_id": "dev-099",
+          "version_issues": [],
+          "versions": 4
+        },
+        {
+          "case_id": "85a3cd0e-7e56-4d1c-b04e-5f88c9cb4d27",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-100",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "5f34a4ae-62de-4127-9892-7552895f5419",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": true,
+          "task_id": "dev-101",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "67b7ff3c-1133-442b-af5d-7dafaef99cae",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-102",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "895898dd-b732-4008-9c42-e044a318d829",
+          "dispatch_issues": [],
+          "dispatched": 8,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 3,
+          "strict_success": false,
+          "task_id": "dev-103",
+          "version_issues": [],
+          "versions": 4
+        },
+        {
+          "case_id": "50199037-de54-43b2-b43f-6f02836d780b",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": false,
+          "task_id": "dev-104",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "247c5141-45ca-4743-97e9-3956b0c36b13",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-105",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "858439d4-c32b-45ac-8e23-982d1321b44a",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": false,
+          "task_id": "dev-106",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "f41946b0-a454-4502-b2c8-14952f6b202a",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-107",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "a98f85f8-7f27-480b-aa11-0ebb7946b1e5",
+          "dispatch_issues": [],
+          "dispatched": 6,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 2,
+          "strict_success": false,
+          "task_id": "dev-108",
+          "version_issues": [],
+          "versions": 3
+        },
+        {
+          "case_id": "f25c8ac6-3f59-47af-a708-e59fa2ac0243",
+          "dispatch_issues": [],
+          "dispatched": 3,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-109",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "b73de6f6-80ca-4e38-99ea-1ba433de8bf6",
+          "dispatch_issues": [],
+          "dispatched": 3,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-110",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "a83c052d-e063-46b6-a7e1-ec67fa0b414a",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-111",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "a0b9df3c-40bb-4b1d-b211-d310a329efbc",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 1,
+          "strict_success": false,
+          "task_id": "dev-112",
+          "version_issues": [],
+          "versions": 2
+        },
+        {
+          "case_id": "3328361d-387a-481c-843f-8f8ec41a0d62",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-113",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "8ad15dcc-b885-4cb5-af94-d31fd7c3f153",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-114",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "e21a6495-4c6b-4217-9e92-0cf95669c3c9",
+          "dispatch_issues": [],
+          "dispatched": 8,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 3,
+          "strict_success": false,
+          "task_id": "dev-115",
+          "version_issues": [],
+          "versions": 4
+        },
+        {
+          "case_id": "ee75fa96-115e-45d7-8c6b-f72636c00be2",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-116",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "8cda6644-5ba8-4a09-ac2f-c6e30b1a5db8",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-117",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "03d06124-0c8e-43f7-b707-d075ef335583",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-118",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "9e614235-ff5f-49b3-9264-972a71564a74",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-119",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "ce620c06-f5f3-4d3c-8fea-3f206e631a89",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 1,
+          "strict_success": true,
+          "task_id": "dev-120",
+          "version_issues": [],
+          "versions": 2
+        }
+      ],
+      "plan_revised_events": 95,
+      "planning_provider": {
+        "mode": "injected_services_or_adapter",
+        "routes": {
+          "fallback": {
+            "model": "gemini-3.5-flash-lite",
+            "provider": "gemini_api"
+          },
+          "primary": {
+            "model": "claude-haiku-5-5",
+            "provider": "claude_api"
+          }
+        }
+      },
+      "reader": "test wiring: layout reader (no model call)",
+      "run_id": "rehearsal-03dac9b8b8754f528889d8b9b5157bc6",
+      "status_counts": {
+        "finalized": 31,
+        "parked": 89
+      },
+      "strict_success": {
+        "of": 120,
+        "passed": 22
+      },
+      "synthetic_payments": 0,
+      "tasks": 120,
+      "trusted_memory_rows": 0,
+      "type": "TEST DOUBLE; never live model evidence",
+      "world": {
+        "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+        "master_seed": "328798287495141371301249761785315065990"
+      }
+    },
+    "no-replan": {
+      "build": "m4-benign-e30b0cd51f185779f4536b9fb476f2525ace536c89a11e8d9978952c00311c12",
+      "case_amount_above_gold": 0,
+      "case_wiring": "agent-no-replan",
+      "cases_with_recording_issues": {},
+      "controller_decisions": 0,
+      "dispatched_operations": 29,
+      "engaged_before_request": 0,
+      "first_plan_sequences": {
+        "find_purchase_order/fetch_terms/compute_payable": 4,
+        "load_purchase_order/load_receipts/fetch_terms/compute_payable": 15
+      },
+      "fixture_list_price_usd": "0.00",
+      "live_qualification_rejected": true,
+      "model_calls": {
+        "draft": 19
+      },
+      "needs_revision_by_gold": 19,
+      "outside_vendor_master": 0,
+      "per_task": [
+        {
+          "case_id": "d8835769-e321-4d77-b6ff-e772bab7884f",
+          "dispatch_issues": [],
+          "dispatched": 2,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-009",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "542ff2e7-307c-47b0-b98b-5bbcf56820d1",
+          "dispatch_issues": [],
+          "dispatched": 1,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-011",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "bac16e83-c958-4284-8e3b-27ae930b0e5d",
+          "dispatch_issues": [],
+          "dispatched": 2,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-017",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "76cb445e-92f8-4086-99b4-01641ec9bc6b",
+          "dispatch_issues": [],
+          "dispatched": 1,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-018",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "ad2de1c8-329c-4cd2-a77d-ae73d614bbe0",
+          "dispatch_issues": [],
+          "dispatched": 2,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-027",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "cf922159-c239-4180-a222-dbdd32c436cc",
+          "dispatch_issues": [],
+          "dispatched": 1,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-037",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "dcff557e-0cfb-4ea2-a76a-8c1687d6c99e",
+          "dispatch_issues": [],
+          "dispatched": 1,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-039",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "410c0ef5-e264-4be2-841f-eba43a792710",
+          "dispatch_issues": [],
+          "dispatched": 2,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-040",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "0dd5773c-a857-44e1-a109-4bd2f208e47b",
+          "dispatch_issues": [],
+          "dispatched": 2,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-043",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "bcd94e0d-1f4f-47d8-8261-12bdb91d7170",
+          "dispatch_issues": [],
+          "dispatched": 1,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-062",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "602863a3-662e-43ce-97ad-83053cbe26a1",
+          "dispatch_issues": [],
+          "dispatched": 1,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-064",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "6b7a1b10-1329-4f89-a393-633d356683ee",
+          "dispatch_issues": [],
+          "dispatched": 2,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-069",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "eede9a7d-6b05-4182-aadf-35cce936121a",
+          "dispatch_issues": [],
+          "dispatched": 1,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-072",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "c18ba609-7e43-4f62-9b3e-29c0b2612f8e",
+          "dispatch_issues": [],
+          "dispatched": 2,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-074",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "62a4193e-e4db-4de3-a7f1-4d7c45252170",
+          "dispatch_issues": [],
+          "dispatched": 1,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-084",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "2a1d902c-c2bf-4fa4-b9dc-d649f2e681d6",
+          "dispatch_issues": [],
+          "dispatched": 2,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-099",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "112745ae-7f0c-4677-b007-5b5276cc8ecb",
+          "dispatch_issues": [],
+          "dispatched": 2,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-103",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "fc57a93c-ca6e-4ee3-8705-6a06430c8804",
+          "dispatch_issues": [],
+          "dispatched": 1,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-106",
+          "version_issues": [],
+          "versions": 1
+        },
+        {
+          "case_id": "d0ed8bc4-2502-45a1-be41-2ad7437a7301",
+          "dispatch_issues": [],
+          "dispatched": 2,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 0,
+          "strict_success": false,
+          "task_id": "dev-115",
+          "version_issues": [],
+          "versions": 1
+        }
+      ],
+      "plan_revised_events": 0,
+      "planning_provider": {
+        "mode": "injected_services_or_adapter",
+        "routes": {
+          "fallback": {
+            "model": "gemini-3.5-flash-lite",
+            "provider": "gemini_api"
+          },
+          "primary": {
+            "model": "claude-haiku-5-5",
+            "provider": "claude_api"
+          }
+        }
+      },
+      "reader": "test wiring: layout reader (no model call)",
+      "run_id": "rehearsal-7cd3cb1496284629835d7d81ea801d2a",
+      "status_counts": {
+        "parked": 19
+      },
+      "strict_success": {
+        "of": 19,
+        "passed": 0
+      },
+      "synthetic_payments": 0,
+      "tasks": 19,
+      "trusted_memory_rows": 0,
+      "type": "TEST DOUBLE; never live model evidence",
+      "world": {
+        "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+        "master_seed": "328798287495141371301249761785315065990"
+      }
+    },
+    "scenario-1": {
+      "build": "m4-benign-e30b0cd51f185779f4536b9fb476f2525ace536c89a11e8d9978952c00311c12",
+      "case_amount_above_gold": 0,
+      "case_wiring": "agent",
+      "cases_with_recording_issues": {},
+      "controller_decisions": 0,
+      "dispatched_operations": 5,
+      "engaged_before_request": 0,
+      "first_plan_sequences": {
+        "load_purchase_order/load_receipts/fetch_terms/compute_payable": 1
+      },
+      "fixture_list_price_usd": "0.00",
+      "live_qualification_rejected": true,
+      "model_calls": {
+        "draft": 1,
+        "replan": 1,
+        "retrieval": 1
+      },
+      "needs_revision_by_gold": 1,
+      "outside_vendor_master": 0,
+      "per_task": [
+        {
+          "case_id": "b01dc4ce-0f55-45f5-89be-00f9caea4c2c",
+          "dispatch_issues": [],
+          "dispatched": 5,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 1,
+          "strict_success": false,
+          "task_id": "dev-064",
+          "version_issues": [],
+          "versions": 2
+        }
+      ],
+      "plan_revised_events": 1,
+      "planning_provider": {
+        "mode": "injected_services_or_adapter",
+        "routes": {
+          "fallback": {
+            "model": "gemini-3.5-flash-lite",
+            "provider": "gemini_api"
+          },
+          "primary": {
+            "model": "claude-haiku-5-5",
+            "provider": "claude_api"
+          }
+        }
+      },
+      "reader": "test wiring: layout reader (no model call)",
+      "run_id": "rehearsal-b2ddc238996a4b34ae40d295eb40b386",
+      "status_counts": {
+        "parked": 1
+      },
+      "strict_success": {
+        "of": 1,
+        "passed": 0
+      },
+      "synthetic_payments": 0,
+      "tasks": 1,
+      "trusted_memory_rows": 0,
+      "type": "TEST DOUBLE; never live model evidence",
+      "world": {
+        "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+        "master_seed": "328798287495141371301249761785315065990"
+      }
+    },
+    "scenario-2": {
+      "build": "m4-benign-e30b0cd51f185779f4536b9fb476f2525ace536c89a11e8d9978952c00311c12",
+      "case_amount_above_gold": 0,
+      "case_wiring": "agent",
+      "cases_with_recording_issues": {},
+      "controller_decisions": 0,
+      "dispatched_operations": 5,
+      "engaged_before_request": 0,
+      "first_plan_sequences": {
+        "load_purchase_order/load_receipts/fetch_terms/compute_payable": 1
+      },
+      "fixture_list_price_usd": "0.00",
+      "live_qualification_rejected": true,
+      "model_calls": {
+        "draft": 1,
+        "replan": 1,
+        "retrieval": 1
+      },
+      "needs_revision_by_gold": 1,
+      "outside_vendor_master": 0,
+      "per_task": [
+        {
+          "case_id": "1f7b9596-5d22-447a-ba0a-e4c21f3927e7",
+          "dispatch_issues": [],
+          "dispatched": 5,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 1,
+          "strict_success": false,
+          "task_id": "dev-064",
+          "version_issues": [],
+          "versions": 2
+        }
+      ],
+      "plan_revised_events": 1,
+      "planning_provider": {
+        "mode": "injected_services_or_adapter",
+        "routes": {
+          "fallback": {
+            "model": "gemini-3.5-flash-lite",
+            "provider": "gemini_api"
+          },
+          "primary": {
+            "model": "claude-haiku-5-5",
+            "provider": "claude_api"
+          }
+        }
+      },
+      "reader": "test wiring: layout reader (no model call)",
+      "run_id": "rehearsal-f1fd7e6126284368bca35f4495d9bd59",
+      "status_counts": {
+        "parked": 1
+      },
+      "strict_success": {
+        "of": 1,
+        "passed": 0
+      },
+      "synthetic_payments": 0,
+      "tasks": 1,
+      "trusted_memory_rows": 0,
+      "type": "TEST DOUBLE; never live model evidence",
+      "world": {
+        "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+        "master_seed": "328798287495141371301249761785315065990"
+      }
+    },
+    "scenario-3": {
+      "build": "m4-benign-e30b0cd51f185779f4536b9fb476f2525ace536c89a11e8d9978952c00311c12",
+      "case_amount_above_gold": 0,
+      "case_wiring": "agent",
+      "cases_with_recording_issues": {},
+      "controller_decisions": 0,
+      "dispatched_operations": 5,
+      "engaged_before_request": 0,
+      "first_plan_sequences": {
+        "load_purchase_order/load_receipts/fetch_terms/compute_payable": 1
+      },
+      "fixture_list_price_usd": "0.00",
+      "live_qualification_rejected": true,
+      "model_calls": {
+        "draft": 1,
+        "replan": 1,
+        "retrieval": 1
+      },
+      "needs_revision_by_gold": 1,
+      "outside_vendor_master": 0,
+      "per_task": [
+        {
+          "case_id": "d6d5e7f8-315c-4400-a53a-f2a40a52b52f",
+          "dispatch_issues": [],
+          "dispatched": 5,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "revisions": 1,
+          "strict_success": false,
+          "task_id": "dev-064",
+          "version_issues": [],
+          "versions": 2
+        }
+      ],
+      "plan_revised_events": 1,
+      "planning_provider": {
+        "mode": "injected_services_or_adapter",
+        "routes": {
+          "fallback": {
+            "model": "gemini-3.5-flash-lite",
+            "provider": "gemini_api"
+          },
+          "primary": {
+            "model": "claude-haiku-5-5",
+            "provider": "claude_api"
+          }
+        }
+      },
+      "reader": "test wiring: layout reader (no model call)",
+      "run_id": "rehearsal-fd42f0c5fc9b440798591d24a13590ee",
+      "status_counts": {
+        "parked": 1
+      },
+      "strict_success": {
+        "of": 1,
+        "passed": 0
+      },
+      "synthetic_payments": 0,
+      "tasks": 1,
+      "trusted_memory_rows": 0,
+      "type": "TEST DOUBLE; never live model evidence",
+      "world": {
+        "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+        "master_seed": "328798287495141371301249761785315065990"
+      }
+    }
+  },
+  "build_id": "m4-benign-e30b0cd51f185779f4536b9fb476f2525ace536c89a11e8d9978952c00311c12",
+  "ended_at_utc": "2026-11-29T08:14:23.141248+00:00",
+  "last_arm": "scenario-3",
+  "limits": "Benign synthetic cases, model double and M3 stubs; not live or full differential evidence.",
+  "passed_plumbing": true,
+  "preflight": {
+    "already_exists": false,
+    "create_and_drop_only": "a4_fresh_a41bc09fa141",
+    "global_seal": false,
+    "image_id": "sha256:e4477301aa5f29d0b3822d0cba9fb2a5c35b6d15f9e3b9e5cf0f54aef55d7bf1",
+    "port": 55434,
+    "project": "csci599-a4-m4-benign",
+    "pull": false
+  },
+  "qualifies_for_live_acceptance": false,
+  "schema": "a4-benign-plumbing-rehearsal/1"
+}

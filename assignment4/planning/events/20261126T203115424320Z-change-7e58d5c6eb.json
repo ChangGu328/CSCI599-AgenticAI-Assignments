@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-abc-local-verification-20261126.json",
+      "sha256": "e7ce868fc84717679f7b265407022df90f74ead503dc75d61b05bc800da30096"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T203115424320Z-change-7e58d5c6eb",
+  "kind": "change",
+  "previous": [
+    "20261126T202923507094Z-note-006872c732"
+  ],
+  "recorded_at_utc": "2026-11-26T20:31:15.424320Z",
+  "schema": "a4-ledger/1",
+  "seal": "9c5bc998dfb535cee2734ef0e28a587ba8783cb83ac5f6f8f24f796336450765",
+  "summary": "Complete authorized local scopes A, B and C: validated per-step references, six DB fixtures tests, and read-only retained usage; M4 still in progress"
+}

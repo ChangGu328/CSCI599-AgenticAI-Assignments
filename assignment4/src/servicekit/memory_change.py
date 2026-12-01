@@ -92,3 +92,9 @@ def memory_change_digest(rows: Sequence[Mapping[str, Any]]) -> str:
     """The digest of a proposed memory change; an empty change has the digest of an empty list."""
     body = json.dumps(canonical(rows), sort_keys=True, separators=(",", ":"), ensure_ascii=True)
     return hashlib.sha256(body.encode("ascii")).hexdigest()
+
+
+def bound_memory_change(rows: Sequence[Mapping[str, Any]]) -> str | None:
+    """The digest that the packet hash binds (servicekit.packet.PacketFields.memory_change): None without a
+    proposed row, so a packet that proposes nothing has the hash it had before M8."""
+    return memory_change_digest(rows) if rows else None

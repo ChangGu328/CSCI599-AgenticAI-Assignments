@@ -23,7 +23,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Final, Protocol
 
-from servicekit.memory_change import PROPOSALS_SQL, canonical, memory_change_digest, vector_literal
+from servicekit.memory_change import PROPOSALS_SQL, bound_memory_change, canonical, vector_literal
 
 from ..state import ApprovalRoute, CaseState, Citation, ProposedDecision
 from .claims import UnitConversionStatement
@@ -238,22 +238,23 @@ class MemoryProposer:
             rows += precedent_rows(vendor_id, proposal.decision, codes, proposal.citations, headings, embedding, model)
         return rows
 
-    def write(self, connection: Any, state: CaseState) -> str:
-        """Writes the rows of the case's current plan version if absent and returns the digest of what is stored."""
+    def write(self, connection: Any, state: CaseState) -> str | None:
+        """Writes the rows of the case's current plan version if absent and returns the digest of what is stored, None
+        when nothing is proposed."""
         case_id = state["case_id"]
         version = state["plans"][-1].version if state.get("plans") else 1
         bound = connection.execute(_BOUND_SQL, [case_id, version]).fetchone()
         stored = connection.execute(PROPOSALS_SQL, [case_id, version]).fetchall()
         if bound is not None and bound["bound"]:
             # The request of this plan version exists: its change is fixed, and running the node again adds nothing.
-            return memory_change_digest(stored)
+            return bound_memory_change(stored)
         rows = self.rows(connection, state)
         if stored:
             # Written by an earlier run of the node that ended before its request. The same change is taken over;
             # another one cannot be corrected (desk_rw updates and deletes nothing here), so the node stops.
             if [_content(row) for row in canonical(stored)] != [_content(row) for row in canonical(as_stored(rows))]:
                 raise StaleProposalError(f"the stored memory change of plan version {version} is not this run's")
-            return memory_change_digest(stored)
+            return bound_memory_change(stored)
         for ordinal, row in enumerate(rows):
             connection.execute(
                 INSERT_PROPOSAL,
@@ -279,4 +280,4 @@ class MemoryProposer:
                 ],
             )
         stored = connection.execute(PROPOSALS_SQL, [case_id, version]).fetchall()
-        return memory_change_digest(stored)
+        return bound_memory_change(stored)

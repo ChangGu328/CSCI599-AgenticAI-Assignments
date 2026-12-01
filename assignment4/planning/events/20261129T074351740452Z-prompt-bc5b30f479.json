@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-29T073410Z-owner-requests-m4-acceptance-reconciliation.md",
+      "sha256": "59b749832d0429c481813e5de592aab04957d912d1a05b23bc7b630fe9a7cccf"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T074351740452Z-prompt-bc5b30f479",
+  "kind": "prompt",
+  "previous": [
+    "20261129T073004004311Z-check-6398aaea5f"
+  ],
+  "recorded_at_utc": "2026-11-29T07:43:51.740452Z",
+  "schema": "a4-ledger/1",
+  "seal": "57d724bfbb7daf6c844edb6fda78d1356aa84ad68a92e8cad3088b2c81735427",
+  "summary": "Owner requests a row-by-row M4 acceptance reconciliation and continued work toward evidence-backed completion"
+}

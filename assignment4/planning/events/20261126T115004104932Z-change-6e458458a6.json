@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-continuation-offline-checkpoint-20261126.json",
+      "sha256": "a2e8ea0c05a5387f29efe9b9e15503a80f09b3dcd178d5c342406746d6dae8cd"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T115004104932Z-change-6e458458a6",
+  "kind": "change",
+  "previous": [
+    "20261126T114754967817Z-note-c8d8c12116"
+  ],
+  "recorded_at_utc": "2026-11-26T11:50:04.104932Z",
+  "schema": "a4-ledger/1",
+  "seal": "36319af2ec68d92b84e2163fb29f839ed148625cbb0b26a01aee73589e915dfc",
+  "summary": "Resume M4: verified no-replan wiring, evidence validation, draft-stop behavior and initial originality comparisons; live checks remain open"
+}

@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-exit-full-21b28de4-20261130.json",
+      "sha256": "60b384ed9551fa88a3807707d560d6848d812e07c92f1d7eb83684b17a3659b8"
+    },
+    {
+      "path": "planning/evidence/m4-exit-pass-21b28de4-failed-20261130.json",
+      "sha256": "bd41fa611218b61e5d518209f9f923b527c9a34db498329a409eee7f76c7481e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "21b28de4acdc19459358e0fdf17dfae1aabedabc"
+  },
+  "id": "20261130T222502864810Z-note-6856fa6db0",
+  "kind": "note",
+  "previous": [
+    "20261130T222343249894Z-run-76bdce512b"
+  ],
+  "recorded_at_utc": "2026-11-30T22:25:02.864810Z",
+  "schema": "a4-ledger/1",
+  "seal": "3da511ccd68d61aafcd34b4947baa4ed983cdaa97dcca6b6585ad522d8a39fe5",
+  "summary": "The first paid M4 pass at 21b28de4 fails T-PLAN-08 on one of 94 entries: a verify mismatch without evidence ids; fixed in code and rerun"
+}

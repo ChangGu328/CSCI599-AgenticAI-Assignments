@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0085-the-crash-drill-checks-the-side-of-the-request-row.md",
+      "sha256": "0eaf1864eaf12162d2e7468e051a84c55adcda3b822ff4fcc9622cbd18e74ad1"
+    },
+    {
+      "path": "planning/evidence/m6-t-hitl-07-crash-attempt-baa8c4b5-20261130.json",
+      "sha256": "2c3ee03fbc853ff9fc9348881c964ad33bc7bde7a699c87660bd01cf941c8806"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "baa8c4b547c2076c3bc993a19eee9ec9619cca37"
+  },
+  "id": "20261130T222119561928Z-decision-1d2f5a8ad2",
+  "kind": "decision",
+  "previous": [
+    "20261130T215258648382Z-decision-7e513a3f23"
+  ],
+  "recorded_at_utc": "2026-11-30T22:21:19.561928Z",
+  "schema": "a4-ledger/1",
+  "seal": "3af72b18cbff19064692e6fb5ef8565ce7b3c8ecd48b1f8477c92f300d67c854",
+  "summary": "ADR 0085: the crash drill checks on which side of the request row it killed"
+}
