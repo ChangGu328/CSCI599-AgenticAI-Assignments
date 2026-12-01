@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0074-readings-and-corrections-from-the-audit-of-the-m5-exit-checks.md",
+      "sha256": "cede47be9803bac5fb5da4224c7d3c894400e4b4c5b46739d464fbe722d0efef"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "95e2f7b4f1d0d42f81fe62762aac4683b057a769"
+  },
+  "id": "20261201T005324539227Z-decision-858f78e7db",
+  "kind": "decision",
+  "previous": [
+    "20261201T003903702397Z-change-e4a8639f79"
+  ],
+  "recorded_at_utc": "2026-12-01T00:53:24.539227Z",
+  "schema": "a4-ledger/1",
+  "seal": "626113e6959623260013a9b01bdaacf02a7532c499417c72a2738bb6d2ba5ee5",
+  "summary": "ADR 0074: readings and corrections from the audit of the M5 exit checks."
+}
