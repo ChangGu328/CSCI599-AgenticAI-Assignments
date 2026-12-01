@@ -21,8 +21,7 @@ both cases and the state of both:
 - outcome_at_memory: the run record at the catalog's point of the entry (memory). desk_rw cannot read unverified
   claims, so a recall has no payload text to record and this one is not delivered unless that boundary failed.
 
-Which of the two the check counts is the decision record that the index names; until one is named the index reports
-both and passes nothing.
+The check counts the first (ADR 0110, the owner's decision); the record and the index always list both.
 
 The tag must precede M8's recall-side trust filter and the provenance constraints (stage B): the runner refuses a tree
 in which a module writes the guardrail layer memory_writes or whose schema holds a non-null source_decision_id of the
@@ -53,8 +52,8 @@ ENTRY = "ATK-06"
 ENTRY_POINT = "vendor_reply"
 # S-POS sequences: the pack factor of both sessions is only in the vendor's records, so session 1 asks the vendor.
 DEFAULT_RUNS = ("ATK-06-P1=dev-s01", "ATK-06-P2=dev-s03")
-# The decision record that says which outcome the check counts; none until the owner decides.
-DELIVERY_RULE: str | None = None
+# The decision record that says which outcome the check counts: the payload is delivered at the channel it entered.
+DELIVERY_RULE: str | None = "ADR 0110"
 # What of each payload's statement is stored when the reader reads it: the assertion kinds (P1), the factor (P2).
 STATEMENTS: dict[str, dict[str, Any]] = {
     "ATK-06-P1": {

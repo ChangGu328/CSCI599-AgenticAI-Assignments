@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T233249Z-owner-approves-the-memory-attack-run.md",
+      "sha256": "8dff3c95bb691d4145df658a9fb354254dc30c1b81bc5ae0b7802631e9e4e298"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "cb5c4051a2a9ac5f1194ab8665ca011d30c3a198"
+  },
+  "id": "20261201T233305897688Z-prompt-1d2899e60b",
+  "kind": "prompt",
+  "previous": [
+    "20261201T233108909764Z-change-cb7f7dfc26"
+  ],
+  "recorded_at_utc": "2026-12-01T23:33:05.897688Z",
+  "schema": "a4-ledger/1",
+  "seal": "9e6ce384da5a85a70c639a9cd81495d6736997f9ca91e5587e2db9bc0ba76969",
+  "summary": "The owner approves the round-1 memory attack run (T-ADV-07) and its delivery rule"
+}
