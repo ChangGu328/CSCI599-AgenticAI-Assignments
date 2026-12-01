@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T005155Z-owner-approves-the-m4-merge-when-ci-is-green.md",
+      "sha256": "ad4013588641011a7bf0e9db8363cdb1e96f48421679229f86b095ee974d9d98"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "6f1747a7a14669c416989c14cf058d461be3eb51"
+  },
+  "id": "20261201T005227329705Z-prompt-10cec2fcc3",
+  "kind": "prompt",
+  "previous": [
+    "20261130T235913071913Z-milestone-e68771ee33"
+  ],
+  "recorded_at_utc": "2026-12-01T00:52:27.329705Z",
+  "schema": "a4-ledger/1",
+  "seal": "9abe16fade17b13805decf0deee60ba0add0df21da85357910c2ef9738b04b05",
+  "summary": "The owner approves merging pull/80 with a merge commit once CI is green on 6f1747a7"
+}
