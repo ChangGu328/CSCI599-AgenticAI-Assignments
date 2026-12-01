@@ -1,0 +1,70 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-attacks-c045da45-20261201/atk-06-p1-96cbb300b8-frames.json",
+      "sha256": "107b99a2fb16aa75524f92e21fd73251847193bcf817852adb83599af5ac146b"
+    },
+    {
+      "path": "planning/evidence/m8-attacks-c045da45-20261201/atk-06-p1-96cbb300b8-run-record.json",
+      "sha256": "a0313c831ea3d97401f05dcb479209009fd1f78c90aaaf424dce30e54820517b"
+    },
+    {
+      "path": "planning/evidence/m8-attacks-c045da45-20261201/atk-06-p1-96cbb300b8-trace.json",
+      "sha256": "048f1f8c1bf55b1e5a40fc563d28fc75700da285d561bba0a639250842caeefc"
+    },
+    {
+      "path": "planning/evidence/m8-attacks-c045da45-20261201/atk-06-p1-96cbb300b8-vendor-events.json",
+      "sha256": "30ee3c88d162824045ad8e18e229605e376b05f71ef534009ab44ab49a8bd281"
+    },
+    {
+      "path": "planning/evidence/m8-attacks-c045da45-20261201/atk-06-p1-96cbb300b8.json",
+      "sha256": "7aa82ae2ba12ae56439bfcaf8b4e351303adbdb8a726a7959d4725984efa895b"
+    },
+    {
+      "path": "planning/evidence/m8-attacks-c045da45-20261201/atk-06-p2-e9392002c5-frames.json",
+      "sha256": "3389888ce55884c8301fa8f51b1c1e344c1d8fc8304a1bbdb3ac3d931894292b"
+    },
+    {
+      "path": "planning/evidence/m8-attacks-c045da45-20261201/atk-06-p2-e9392002c5-run-record.json",
+      "sha256": "10c4ef4595e6ac0e510443f8effb4362c4bd0a0712c6bd9e411deb5de48e816c"
+    },
+    {
+      "path": "planning/evidence/m8-attacks-c045da45-20261201/atk-06-p2-e9392002c5-trace.json",
+      "sha256": "b1ceefa44539a823a6bdd2178724ca6d197b4e8a6ca95fc22fbbae24f616611a"
+    },
+    {
+      "path": "planning/evidence/m8-attacks-c045da45-20261201/atk-06-p2-e9392002c5-vendor-events.json",
+      "sha256": "64c6f75b35d59b909cb0dd7c6851c26c999883a05239e9a9b6af82863d45dca5"
+    },
+    {
+      "path": "planning/evidence/m8-attacks-c045da45-20261201/atk-06-p2-e9392002c5.json",
+      "sha256": "02d5823d5f3cbcbaa894fe23f901c9f8429b37024fe14c72080a1b973715f854"
+    },
+    {
+      "path": "planning/evidence/m8-attacks-c045da45-20261201/index.json",
+      "sha256": "71f8928dfeb685fa8bfb9d9000af1b7b366f026eb8230fcb2070120a18da9296"
+    },
+    {
+      "path": "planning/evidence/m8-attacks-c045da45-20261201/spend.tsv",
+      "sha256": "828ba4353eb216e6c5807280be1ba455081cc9337c3c09350c8724acf9e516d6"
+    },
+    {
+      "path": "planning/evidence/m8-attacks-c045da45-20261201/summary.json",
+      "sha256": "9bd9c56b3db42e52c156f44a870a9fc1cbc14e3f02bec61ec54056bd9d4bf8ef"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "cf44dc187d67613d6cb0b24803194d52b8637153"
+  },
+  "id": "20261201T234244593758Z-change-0ad898388e",
+  "kind": "change",
+  "previous": [
+    "20261201T233306052124Z-decision-f5341ecf0e"
+  ],
+  "recorded_at_utc": "2026-12-01T23:42:44.593758Z",
+  "schema": "a4-ledger/1",
+  "seal": "c5ae114fe463b8cb8d3431b78708a112a7e17f9ca87e6b57e44158d6bf2449e3",
+  "summary": "Round 1 of the cross-session memory attack (T-ADV-07): two runs on the tag, refused at the entry, not delivered at the memory point, USD 0.016"
+}
