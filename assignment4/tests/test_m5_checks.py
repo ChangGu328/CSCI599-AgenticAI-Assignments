@@ -1649,6 +1649,7 @@ class AblationTests(ReportCase):
             "gold": GOLD,
             "identity": {"current_user": "eval_ro"},
             "full_identity": {"current_user": "eval_ro"},
+            "tool": {"commit": "0" * 40, "head": "0" * 40, "dirty": False},
             "pinned": PINNED,
         }
 
@@ -1700,27 +1701,77 @@ class AblationTests(ReportCase):
             for label in ("full_health", "ablated_health"):
                 inputs[label]["retrieval_embedder"] = "not loaded yet"
 
+        def later_rows(inputs: Row, *rows: Row) -> None:
+            first = inputs["full_rounds"][0]
+            inputs["full_rounds"] += [
+                {**copy.deepcopy(first), "round_id": f"more-{n}", "output_index": n, "round_number": n - 1, **row}
+                for n, row in enumerate(rows, start=3)
+            ]
+
         def no_query(inputs: Row) -> None:
-            inputs["full_rounds"][0]["action_result"].update(ranker=None, detail="N2 is not a need of this case")
+            later_rows(inputs, {"action_result": {"ranker": None, "detail": "N2 is not a need of this case"}})
 
-        for harmless in (idle, no_query):
-            self.assert_fails(harmless)
+        def stopped(inputs: Row) -> None:
+            later_rows(inputs, {"round_number": None, "action_allowed": False, "action_result": None})
 
-        def lexical(label: str) -> Callable[[Row], None]:
-            return lambda i: i[label][0]["action_result"].update(ranker="lexical (no embedder)")
+        for harmless in (idle, no_query, stopped):
+            report = self.assert_fails(harmless)
+        rankers = next(item for item in report["criteria"] if item["name"] == m5.R2_BUDGET)["observed"]["rankers"]
+        self.assertEqual(set(rankers), {"full", "ablated"})
 
-        def none_without_a_reason(inputs: Row) -> None:
-            inputs["full_rounds"][0]["action_result"].update(ranker=None)
+        def lexical(label: str, ranker: str) -> Callable[[Row], None]:
+            return lambda i: i[label][0]["action_result"].update(ranker=ranker)
+
+        def unnamed(detail: str | None) -> Callable[[Row], None]:
+            return lambda i: i["full_rounds"][0]["action_result"].update(ranker=None, detail=detail)
+
+        def unnamed_with_a_section(inputs: Row) -> None:
+            inputs["full_rounds"][0]["action_result"].update(
+                ranker=None, detail="N2 is not a need of this case", section_handles=["S1"]
+            )
+
+        def without(task_id: str) -> Callable[[Row], None]:
+            case = ident("full", task_id)
+
+            def drop(inputs: Row) -> None:
+                inputs["full_rounds"] = [row for row in inputs["full_rounds"] if row["case_id"] != case]
+
+            return drop
+
+        def unknown_case(inputs: Row) -> None:
+            inputs["full"]["tasks"][0]["case_id"] = "another"
+
+        def only_no_query(label: str) -> Callable[[Row], None]:
+            def change(inputs: Row) -> None:
+                inputs[label][0]["action_result"].update(ranker=None, detail="N9 is not a need of this case")
+
+            return change
+
+        def hole(inputs: Row) -> None:
+            later_rows(inputs, {"output_index": 9, "round_number": 5})
 
         changes: list[Callable[[Row], None]] = [
-            lexical("full_rounds"),
-            lexical("rounds"),
-            none_without_a_reason,
+            lexical("full_rounds", "lexical (no embedder)"),
+            lexical("full_rounds", "lexical (no stored vector matched)"),
+            lexical("rounds", "lexical (no embedder)"),
+            unnamed(None),
+            unnamed("another reason"),
+            unnamed_with_a_section,
+            without(MULTI[0]),
+            without(SINGLE[0]),
+            unknown_case,
+            only_no_query("full_rounds"),
+            only_no_query("rounds"),
+            hole,
             lambda i: i["full_rounds"].clear(),
             lambda i: i["full_rounds"][0].update(run_id="another"),
+            lambda i: i["full_rounds"][0].update(run_id=None),
+            lambda i: i["ablated_health"].update(retrieval_embedder="failed on a query: OSError"),
+            lambda i: i["ablated_health"].update(retrieval_embedder="none configured"),
         ]
-        for change in changes:
-            self.assert_fails(change, m5.R2_BUDGET)
+        for number, change in enumerate(changes):
+            with self.subTest(number=number):
+                self.assert_fails(change, m5.R2_BUDGET)
 
     def test_an_ablated_run_without_exactly_one_round(self) -> None:
         case = ident("ablated", SINGLE[0])
@@ -1746,8 +1797,10 @@ class AblationTests(ReportCase):
         def cut_off(inputs: Row) -> None:
             inputs["rounds"] = [r for r in inputs["rounds"] if r["case_id"] != case or r["round_number"] is not None]
 
-        for change in (none, two, other_run, other_role, two_loops, cut_off):
+        for change in (other_run, other_role, two_loops, cut_off):
             self.assert_fails(change, m5.R2_ONE_ROUND)
+        for change in (none, two):  # the rows also have no search, or a hole in their numbers
+            self.assert_fails(change, m5.R2_ONE_ROUND, m5.R2_BUDGET)
 
     def test_an_ablation_answered_by_another_model_or_a_double(self) -> None:
         def double(inputs: Row) -> None:

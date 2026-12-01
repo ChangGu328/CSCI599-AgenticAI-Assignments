@@ -37,11 +37,11 @@ marks a tuning subset: the report says so and never passes.
 
 ablation (check T-RAG-02), as eval_ro on the ablated stack's database (--conninfo) and on the full run's
 (--full-conninfo, which may be restored from its dump): the two result files must be comparable, the configured round
-budgets are those of each stack's health endpoint (a JSON file each), every search of both runs that ran must have
-been hybrid by the ranker its stored row names (the health names the embedder of one moment: a file read before the
-first search says it is not loaded yet, which proves nothing, and only "unavailable" is refused), every ablated run
-must hold exactly one round over all its loops, answered by the pinned model, and the ablation's strict success on
-the multi-hop tasks must be lower than the full system's.
+budgets are those of each stack's health endpoint (a JSON file each), every search of both runs that ran must have been
+hybrid by the ranker its stored row names, in every case (the health names the embedder of one moment: a file read
+before the first search says "not loaded yet", which proves nothing, and any state but that and "ok" is refused), every
+ablated run must hold exactly one round over all its loops, answered by the pinned model, and the ablation's strict
+success on the multi-hop tasks must be lower than the full system's.
 
 A connection takes the role's password from PGPASSWORD or a password file when the server needs one; a password in
 CONNINFO is refused and no secret is written.
@@ -79,7 +79,7 @@ SCHEMA_RULE_DOUBLE = "a4-m5-rule-double/2"
 SCHEMA_TRACE = "a4-m5-rule-double-trace/1"
 SCHEMA_PARK_DRILL = "a4-m5-park-drill/1"
 SCHEMA_DEV_RUN = "a4-m5-dev-run/2"
-SCHEMA_ABLATION = "a4-m5-ablation/2"
+SCHEMA_ABLATION = "a4-m5-ablation/3"
 DEVELOPMENT_TASKS = 120
 MULTI_HOP_MINIMUM = 10
 DRILL_MINIMUM = 3
@@ -1693,30 +1693,42 @@ def scored(result: Row, task_id: str) -> bool | None:
     return value if isinstance(value, bool) else None
 
 
+NO_QUERY = re.compile(r"N\d+ is not a need of this case")
+
+
 def ranker_counts(rounds: Sequence[Row], task_of: Mapping[str, str]) -> tuple[dict[str, int], list[str]]:
-    """The ranker of every search that a run's rows store, and what is not a hybrid search of that run. A search row
-    without a ranker ran no query (its need is none of the case); it must hold no section and say why."""
+    """The ranker of every search round that a run's rows store, and what is not a hybrid search: each case must hold
+    rows numbered 1 to k and at least one hybrid search. A row that the tool policy or the round budget stopped ran no
+    search and is not counted; a search for a need that is none of the case ran no query, names that need, and holds
+    no section."""
     counts: dict[str, int] = {}
     problems: list[str] = []
-    searched: set[str] = set()
-    for row in rounds:
-        case = str(row["case_id"])
-        if row.get("action_kind") != "search_documents" or case not in task_of:
-            continue
-        where = f"{task_of[case]}: answer {row.get('output_index')}"
-        result = row.get("action_result") or {}
-        ranker = result.get("ranker")
-        if ranker is None:
-            counts["no query"] = counts.get("no query", 0) + 1
-            if result.get("section_handles") or not result.get("detail"):
-                problems.append(f"{where}: a search names no ranker and no reason")
-            continue
-        counts[str(ranker)] = counts.get(str(ranker), 0) + 1
-        searched.add(case)
-        if ranker != "hybrid":
-            problems.append(f"{where}: the ranker is {ranker}")
-    if not searched:
-        problems.append("no search of the run is stored")
+    hybrid: set[str] = set()
+    grouped = by_case([row for row in rounds if str(row["case_id"]) in task_of], task_of)
+    for case, task_id in sorted(task_of.items(), key=lambda item: item[1]):
+        rows = grouped.get(case, [])
+        problems += [f"{task_id}: {problem}" for problem in number_problems(loops_of(rows))]
+        for row in rows:
+            if row.get("action_kind") != "search_documents" or row.get("round_number") is None:
+                continue
+            if row.get("action_allowed") is not True:
+                continue
+            where = f"{task_id}: answer {row.get('output_index')}"
+            result = row.get("action_result") or {}
+            ranker = result.get("ranker")
+            if ranker is None and NO_QUERY.fullmatch(str(result.get("detail"))) and not result.get("section_handles"):
+                counts["no query"] = counts.get("no query", 0) + 1
+                continue
+            counts[str(ranker)] = counts.get(str(ranker), 0) + 1
+            if ranker == "hybrid":
+                hybrid.add(case)
+            else:
+                problems.append(f"{where}: the ranker is {ranker}")
+    problems += [
+        f"{task_id}: no hybrid search is stored"
+        for case, task_id in sorted(task_of.items(), key=lambda item: item[1])
+        if case not in hybrid
+    ]
     return counts, problems
 
 
@@ -1731,6 +1743,7 @@ def analyse_ablation(
     gold: Mapping[str, Row],
     identity: Row,
     full_identity: Row,
+    tool: Row,
     pinned: Row,
 ) -> Row:
     """The report of the one-shot ablation over the two result files, each stack's health and both runs' rows."""
@@ -1768,8 +1781,8 @@ def analyse_ablation(
         tasks = {str(row["case_id"]): row["task_id"] for row in result.get("tasks") or [] if row.get("case_id")}
         rankers[label], searched = ranker_counts(stored, tasks)
         budget += [f"{label}: {problem}" for problem in searched]
-    if {row.get("run_id") for row in full_rounds} - {full.get("run_id")}:
-        budget.append("full: rows are of another run")
+    if {row.get("run_id") for row in full_rounds} != {full.get("run_id")}:
+        budget.append("full: rows are of another run, or of none")
     configured = {label: health.get("retrieval_round_budget") for label, _, health in runs}
     if configured["ablated"] != ONE_SHOT_BUDGET:
         budget.append(f"the ablated stack's round budget is {configured['ablated']}")
@@ -1857,6 +1870,7 @@ def analyse_ablation(
         "ablated_run_id": ablated.get("run_id"),
         "database": identity,
         "full_database": full_identity,
+        "tool": tool,
         "full_strict_success": (full.get("scores") or {}).get("strict_success"),
         "ablated_strict_success": (ablated.get("scores") or {}).get("strict_success"),
         "multi_hop": {task: {"full": scored(full, task), "ablated": scored(ablated, task)} for task in multi},
@@ -2241,6 +2255,7 @@ def run_ablation(
         all_gold(),
         database.identity(),
         full_database.identity(),
+        revision(None),
         pinned_model(),
     )
 
