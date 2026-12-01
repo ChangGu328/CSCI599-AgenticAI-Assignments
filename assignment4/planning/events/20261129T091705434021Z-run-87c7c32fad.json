@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T091705434021Z-run-87c7c32fad",
+  "kind": "run",
+  "previous": [
+    "20261129T091653305976Z-run-79016e5abc"
+  ],
+  "recorded_at_utc": "2026-11-29T09:17:05.434021Z",
+  "run": {
+    "duration_seconds": 12.008,
+    "exit_code": 0,
+    "label": "m4-exit-audit-wait-final-source"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "09c58132fbe7464a3d9dfb1d0c4e9e78e8cb9c661c85376315713ec0f109a7c7",
+  "summary": "Run 'm4-exit-audit-wait-final-source' exited with status 0"
+}

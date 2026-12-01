@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-29T003032Z-owner-resumes-interrupted-wait-check.md",
+      "sha256": "67e27fbc47994f26c9b7fc0947e12f2e04788f2540a0b253ebaf87e1f51da6a7"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T051200790680Z-prompt-936ad8c759",
+  "kind": "prompt",
+  "previous": [
+    "20261126T214437655521Z-run-dd157d7ae4"
+  ],
+  "recorded_at_utc": "2026-11-29T05:12:00.790680Z",
+  "schema": "a4-ledger/1",
+  "seal": "efa5b8313c0e353fceeff9583508cd4cfa260911263826dce5c5123ab8921714",
+  "summary": "Owner asks to resume the interrupted vendor-wait check without restarting the work"
+}

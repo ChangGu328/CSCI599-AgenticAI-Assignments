@@ -1,0 +1,20 @@
+{
+  "schema": "a4-ai-tool-inventory/1",
+  "recorded_at_utc": "2026-11-30T20:57:24Z",
+  "purpose": "The M4 work unit of 2026-11-30 (T-LOG-09). Adds to the earlier M4 inventories; attributes no earlier commit.",
+  "entries": [
+    {
+      "tool": "Claude Code, Code tab of the desktop application",
+      "version": "2.1.287",
+      "version_basis": "claude --version on this machine; the desktop application's own build was not read",
+      "model": "Claude Opus 5.5",
+      "model_id": "claude-opus-5-5",
+      "model_basis": "session metadata",
+      "first_used_utc": "2026-11-30T20:53:23Z",
+      "first_use_basis": "first clock reading of this work unit; the same model also wrote the M4 commits of 2026-11-26 that carry its trailer",
+      "first_record": "",
+      "starting_revision": "35eaad88ec58",
+      "used_for": "Reading the handed-over evidence, recording the earlier spend, and a spend guard for the evaluation harness with its tests"
+    }
+  ]
+}

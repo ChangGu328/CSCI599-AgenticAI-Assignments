@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "28dca1532bfa1fc0f50be620bc9bac1c65092f3d"
+  },
+  "id": "20261130T222930817668Z-run-7c2a2fd9d9",
+  "kind": "run",
+  "previous": [
+    "20261130T222849491329Z-run-009fd57bbe"
+  ],
+  "recorded_at_utc": "2026-11-30T22:29:30.817668Z",
+  "run": {
+    "duration_seconds": 25.798,
+    "exit_code": 0,
+    "label": "m4-exit2-t-plan-11"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "1978836e0edd6895f4d86c076506be916daad64476dd74325de2d22aa7e9d8d6",
+  "summary": "Run 'm4-exit2-t-plan-11' exited with status 0"
+}

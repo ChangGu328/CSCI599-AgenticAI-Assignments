@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T091653305976Z-run-79016e5abc",
+  "kind": "run",
+  "previous": [
+    "20261129T090252933445Z-run-23cb27ef22"
+  ],
+  "recorded_at_utc": "2026-11-29T09:16:53.305976Z",
+  "run": {
+    "duration_seconds": 5.658,
+    "exit_code": 0,
+    "label": "m4-exit-audit-budget-final-source"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "aeac45cf539c9026db3df2f42d7304eb687afe0a655b7cb8c37215b2d0eb7b53",
+  "summary": "Run 'm4-exit-audit-budget-final-source' exited with status 0"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T201106942346Z-run-ebd70f06fc",
+  "kind": "run",
+  "previous": [
+    "20261126T201008755479Z-note-a0475ddac6"
+  ],
+  "recorded_at_utc": "2026-11-26T20:11:06.942346Z",
+  "run": {
+    "duration_seconds": 5.741,
+    "exit_code": 0,
+    "label": "m4-three-preflighted-database-fixtures"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "e29fccefef03854ac64649ad9da1c44852ef09309a99d48247cb92b979963705",
+  "summary": "Run 'm4-three-preflighted-database-fixtures' exited with status 0"
+}

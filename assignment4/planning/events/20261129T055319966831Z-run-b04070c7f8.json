@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T055319966831Z-run-b04070c7f8",
+  "kind": "run",
+  "previous": [
+    "20261129T055134952129Z-run-9e8330a8b3"
+  ],
+  "recorded_at_utc": "2026-11-29T05:53:19.966831Z",
+  "run": {
+    "duration_seconds": 1.379,
+    "exit_code": 0,
+    "label": "m4-plan10-compose-preflight"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "fea04c114de30c0c93f5dd03655e3f9cc59fce37142ebe143acd0dc8aea5cf08",
+  "summary": "Run 'm4-plan10-compose-preflight' exited with status 0"
+}

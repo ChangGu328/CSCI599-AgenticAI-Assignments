@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0059-pair-the-m4-planning-ablation-with-its-full-run.md",
+      "sha256": "438e39b65b6703ef769b2502c23113a125c0816ab9f0afe3ceeb56bd52ebf834"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T113937591538Z-decision-e6842ce756",
+  "kind": "decision",
+  "previous": [
+    "20261126T113630872473Z-run-151f13b727"
+  ],
+  "recorded_at_utc": "2026-11-26T11:39:37.591538Z",
+  "schema": "a4-ledger/1",
+  "seal": "94c47dec7fd76dd590c593a2ac4f8980052066d122e51e99c086aded205b7da3",
+  "summary": "Specify literal no-replan routing and paired non-vacuous M4 development evidence; no shared schema change"
+}

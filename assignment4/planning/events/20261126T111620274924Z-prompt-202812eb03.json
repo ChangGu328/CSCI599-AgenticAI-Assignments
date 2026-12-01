@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-26T111339Z-owner-hands-off-m4-planning.md",
+      "sha256": "230c10ddf2e43d04fcab9df509cabce016e4184e8260d26e11951faec17971c6"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T111620274924Z-prompt-202812eb03",
+  "kind": "prompt",
+  "previous": [
+    "20261126T074123376033Z-prompt-bd2fc70f64"
+  ],
+  "recorded_at_utc": "2026-11-26T11:16:20.274924Z",
+  "schema": "a4-ledger/1",
+  "seal": "d4f79cfbae2813a53ffdd460674e6a904790c5501eb29814057bb00cfd951aca",
+  "summary": "Record the supplied M4 handoff brief as a relay; direct confirmation of a shared schema change is still outstanding"
+}

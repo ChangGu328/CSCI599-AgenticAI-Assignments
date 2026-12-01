@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-exit-readiness-addendum-20261129.md",
+      "sha256": "8f28dce07424767de120fe04b05b9a01abeb9d491330e276e01ea216227d1c5d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261130T204932080427Z-note-ad51393d97",
+  "kind": "note",
+  "previous": [
+    "20261130T204909499205Z-prompt-fad756aae1"
+  ],
+  "recorded_at_utc": "2026-11-30T20:49:32.080427Z",
+  "schema": "a4-ledger/1",
+  "seal": "970ec53c7dd5530ffd9b55f44316acd4c9f975a0851707032c9f443efe468635",
+  "summary": "Preserve the November 29 pre-panel checkpoint as historical evidence rather than a current build claim"
+}

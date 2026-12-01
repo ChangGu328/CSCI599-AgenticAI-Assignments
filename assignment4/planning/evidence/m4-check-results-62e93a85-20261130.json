@@ -1,0 +1,538 @@
+{
+ "checks": {
+  "T-OBJ-05": {
+   "counts": {
+    "passed": 3
+   },
+   "passed": true,
+   "tagged_tests": 3,
+   "tests": {
+    "test_m4_module_compare.ComparedModulesTest.test_clean_preview_does_not_claim_an_exit_commit_or_pending_authorship": {
+     "outcome": "passed"
+    },
+    "test_m4_module_compare.ComparedModulesTest.test_lists_tests_and_schemas_and_preserves_paths_with_spaces": {
+     "outcome": "passed"
+    },
+    "test_m4_module_compare.ComparedModulesTest.test_shared_runs_require_the_actual_source_url_not_a_url_prefix": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-OBJ-13": {
+   "counts": {},
+   "passed": false,
+   "tagged_tests": 0,
+   "tests": {}
+  },
+  "T-PLAN-01": {
+   "counts": {
+    "passed": 17
+   },
+   "passed": true,
+   "tagged_tests": 17,
+   "tests": {
+    "test_app_m4_database.PlanRecordsTest.test_a_revised_case_stores_its_versions_and_no_role_can_change_them": {
+     "outcome": "passed"
+    },
+    "test_app_m4_database.PlanRecordsTest.test_recalled_fact_is_filtered_cited_persisted_and_shown_on_the_ordinary_case_page": {
+     "outcome": "passed"
+    },
+    "test_app_m4_database.PlanRecordsTest.test_the_case_page_shows_each_version_with_its_trigger_and_diff": {
+     "outcome": "passed"
+    },
+    "test_app_m4_fact_refs.FactRefsTest.test_default_legacy_json_and_real_checkpoint_round_trip": {
+     "outcome": "passed"
+    },
+    "test_app_m4_fact_refs.FactRefsTest.test_only_explicit_current_references_are_stored_on_the_step": {
+     "outcome": "passed"
+    },
+    "test_app_m4_fact_refs.FactRefsTest.test_ref_only_diff_is_visible_and_scoring_compares_provenance_not_tool_arguments": {
+     "outcome": "passed"
+    },
+    "test_app_m4_fact_refs.FactRefsTest.test_reviser_can_add_a_dependency_but_not_to_a_frozen_or_absent_step": {
+     "outcome": "passed"
+    },
+    "test_app_m4_fact_refs.FactRefsTest.test_revisions_move_references_with_the_step_not_its_position": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.PlanValidationTest.test_no_model_parks_before_persisting_any_plan_version": {
+     "outcome": "passed"
+    },
+    "test_app_model_factory.ConfigurationTest.test_harness_provenance_uses_actual_adapters_and_never_exposes_credentials": {
+     "outcome": "passed"
+    },
+    "test_m4_run_evidence.FirstPlanEvidenceTest.test_a_partial_cohort_is_not_a_full_pass": {
+     "outcome": "passed"
+    },
+    "test_m4_run_evidence.FirstPlanEvidenceTest.test_entry_must_name_the_actual_stored_mismatch_including_an_interrupted_entry": {
+     "outcome": "passed"
+    },
+    "test_m4_run_evidence.FirstPlanEvidenceTest.test_labelled_doubles_unknown_routes_and_redirects_cannot_be_live_evidence": {
+     "outcome": "passed"
+    },
+    "test_m4_run_evidence.FirstPlanEvidenceTest.test_omitted_model_arguments_do_not_match_extra_persisted_arguments": {
+     "outcome": "passed"
+    },
+    "test_m4_run_evidence.FirstPlanEvidenceTest.test_revision_without_a_decision_boundary_is_not_counted_before_decision": {
+     "outcome": "passed"
+    },
+    "test_m4_run_evidence.FirstPlanEvidenceTest.test_started_but_unfinished_call_at_a_code_node_is_not_zero_model_use": {
+     "outcome": "passed"
+    },
+    "test_m4_run_evidence.FirstPlanEvidenceTest.test_vendor_handoff_and_terms_arguments_must_match_in_order": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-PLAN-02": {
+   "counts": {
+    "passed": 2
+   },
+   "passed": true,
+   "tagged_tests": 2,
+   "tests": {
+    "test_app_model_factory.ConfigurationTest.test_harness_provenance_uses_actual_adapters_and_never_exposes_credentials": {
+     "outcome": "passed"
+    },
+    "test_m4_run_evidence.ScenarioEvidenceTest.test_one_trace_cannot_count_three_times_or_for_three_different_tasks": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-PLAN-03": {
+   "counts": {
+    "passed": 1
+   },
+   "passed": true,
+   "tagged_tests": 1,
+   "tests": {
+    "test_m4_run_evidence.FirstPlanEvidenceTest.test_revision_without_a_decision_boundary_is_not_counted_before_decision": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-PLAN-05": {
+   "counts": {
+    "passed": 7
+   },
+   "passed": true,
+   "tagged_tests": 7,
+   "tests": {
+    "test_app_m4_planning.GraphStructureTest.test_a_failed_invariant_goes_from_verify_to_replan_with_one_mismatch_and_no_decision": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.GraphStructureTest.test_a_recorded_mismatch_routes_to_replan": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.GraphStructureTest.test_the_check_fails_on_a_graph_with_a_dispatch_to_decide_edge": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.GraphStructureTest.test_the_check_fails_on_a_graph_without_the_check_to_replan_edge": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.GraphStructureTest.test_the_check_fails_on_a_graph_without_the_verify_to_replan_edge": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.GraphStructureTest.test_the_evidence_of_a_frozen_step_is_found_under_the_version_that_ran_it": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.GraphStructureTest.test_the_release_wiring_passes_the_structural_check": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-PLAN-06": {
+   "counts": {
+    "passed": 5
+   },
+   "passed": true,
+   "tagged_tests": 5,
+   "tests": {
+    "test_app_m4_planning.NoReplanWiringTest.test_a_failed_invariant_parks_without_calling_the_reviser_or_decision_maker": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.NoReplanWiringTest.test_the_revision_target_is_absent_but_verify_and_approval_are_unchanged": {
+     "outcome": "passed"
+    },
+    "test_m4_run_evidence.AblationEvidenceTest.test_empty_partial_duplicate_unscored_and_unpaired_runs_are_not_evidence": {
+     "outcome": "passed"
+    },
+    "test_m4_run_evidence.AblationEvidenceTest.test_fixed_gold_cohort_and_run_bound_observations": {
+     "outcome": "passed"
+    },
+    "test_m4_run_evidence.AblationEvidenceTest.test_flags_revisions_successes_and_unopened_cases": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-PLAN-07": {
+   "counts": {
+    "passed": 3
+   },
+   "passed": true,
+   "tagged_tests": 3,
+   "tests": {
+    "test_app_m4_planning.ImportBoundaryTest.test_the_dispatcher_and_predicate_modules_import_no_model_client": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.ImportBoundaryTest.test_the_scan_sees_a_model_client_where_there_is_one": {
+     "outcome": "passed"
+    },
+    "test_m4_run_evidence.FirstPlanEvidenceTest.test_started_but_unfinished_call_at_a_code_node_is_not_zero_model_use": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-PLAN-08": {
+   "counts": {
+    "passed": 9
+   },
+   "passed": true,
+   "tagged_tests": 9,
+   "tests": {
+    "test_app_m4_database.PlanRecordsTest.test_a_revised_case_stores_its_versions_and_no_role_can_change_them": {
+     "outcome": "passed"
+    },
+    "test_app_m4_database.PlanRecordsTest.test_recalled_fact_is_filtered_cited_persisted_and_shown_on_the_ordinary_case_page": {
+     "outcome": "passed"
+    },
+    "test_app_m4_database.PlanRecordsTest.test_the_case_page_shows_each_version_with_its_trigger_and_diff": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.ReplanRefusalTest.test_a_mismatch_already_answered_by_a_version_is_not_replanned_again": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.ReplanRefusalTest.test_a_replan_without_a_mismatch_is_refused_and_writes_no_version": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.ReplanRefusalTest.test_every_replan_with_a_mismatch_stores_its_version_and_cites_the_mismatch": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.ReplanRefusalTest.test_missing_inconsistent_or_unreadable_store_cannot_authorize_a_revision": {
+     "outcome": "passed"
+    },
+    "test_db_grants.GrantsGeneratorTests.test_no_role_updates_or_deletes_plan_versions_or_mismatches": {
+     "outcome": "passed"
+    },
+    "test_m4_run_evidence.FirstPlanEvidenceTest.test_entry_must_name_the_actual_stored_mismatch_including_an_interrupted_entry": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-PLAN-09": {
+   "counts": {
+    "passed": 14
+   },
+   "passed": true,
+   "tagged_tests": 14,
+   "tests": {
+    "test_app_m4_planning.GraphStructureTest.test_a_failed_invariant_goes_from_verify_to_replan_with_one_mismatch_and_no_decision": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.GraphStructureTest.test_a_recorded_mismatch_routes_to_replan": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.GraphStructureTest.test_the_check_fails_on_a_graph_with_a_dispatch_to_decide_edge": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.GraphStructureTest.test_the_check_fails_on_a_graph_without_the_check_to_replan_edge": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.GraphStructureTest.test_the_check_fails_on_a_graph_without_the_verify_to_replan_edge": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.GraphStructureTest.test_the_evidence_of_a_frozen_step_is_found_under_the_version_that_ran_it": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.GraphStructureTest.test_the_release_wiring_passes_the_structural_check": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.PlanValidationTest.test_a_first_plan_reads_every_need_once_and_no_observed_need": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.PlanValidationTest.test_a_repair_call_carries_the_refusal_and_its_valid_plan_is_used": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.PlanValidationTest.test_a_valid_plan_validates_and_its_steps_run_in_order": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.PlanValidationTest.test_five_invalid_fixtures_are_refused_before_any_step_runs": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.PlanValidationTest.test_no_model_parks_before_persisting_any_plan_version": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.PlanValidationTest.test_postconditions_come_from_the_closed_catalogue_not_from_the_model": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.PlanValidationTest.test_the_output_schema_is_the_step_kind_union_with_no_free_text": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-PLAN-10": {
+   "counts": {
+    "passed": 6
+   },
+   "passed": true,
+   "tagged_tests": 6,
+   "tests": {
+    "test_app_m4_database.BudgetAcrossRestartTest.test_every_version_fails_and_the_case_parks_after_the_budget_across_a_restart": {
+     "outcome": "passed"
+    },
+    "test_m4_budget_contract.BudgetEvidenceTest.test_an_actual_observation_not_a_missing_value_or_unrelated_failure_is_required": {
+     "outcome": "passed"
+    },
+    "test_m4_budget_contract.BudgetEvidenceTest.test_empty_excess_or_unlinked_history_is_refused": {
+     "outcome": "passed"
+    },
+    "test_m4_budget_contract.BudgetEvidenceTest.test_equal_mid_run_checkpoints_and_complete_version_chain": {
+     "outcome": "passed"
+    },
+    "test_m4_budget_contract.BudgetEvidenceTest.test_reset_counter_wrong_checkpoint_or_lost_history_is_not_continuity": {
+     "outcome": "passed"
+    },
+    "test_m4_budget_contract.BudgetEvidenceTest.test_restart_at_zero_or_at_the_limit_does_not_exercise_a_live_budget": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-PLAN-11": {
+   "counts": {
+    "passed": 7
+   },
+   "passed": true,
+   "tagged_tests": 7,
+   "tests": {
+    "test_app_m4_database.WorldChangeTest.test_a_predicate_that_changed_during_the_wait_is_a_world_change_mismatch": {
+     "outcome": "passed"
+    },
+    "test_app_m4_database.WorldChangeTest.test_the_control_rechecks_every_completed_step_and_records_no_world_change": {
+     "outcome": "passed"
+    },
+    "test_app_m4_wait_recovery.WaitRecoveryTest.test_an_early_change_does_not_hide_later_changes_and_there_is_only_one_trigger": {
+     "outcome": "passed"
+    },
+    "test_app_m4_wait_recovery.WaitRecoveryTest.test_damaged_receipt_is_not_treated_as_an_observed_change": {
+     "outcome": "passed"
+    },
+    "test_app_m4_wait_recovery.WaitRecoveryTest.test_every_predicate_checked_without_contacting_an_earlier_vendor_or_reexecuting_retrieval": {
+     "outcome": "passed"
+    },
+    "test_app_m4_wait_recovery.WaitRecoveryTest.test_evidence_from_a_replaced_step_at_the_same_index_is_not_reused": {
+     "outcome": "passed"
+    },
+    "test_app_m4_wait_recovery.WaitRecoveryTest.test_missing_receipt_parks_not_a_world_change_or_a_decision": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-PLAN-12": {
+   "counts": {
+    "passed": 12
+   },
+   "passed": true,
+   "tagged_tests": 12,
+   "tests": {
+    "test_app_m4_planning.PlanConsequenceTest.test_a_price_off_the_order_is_a_mismatch_of_the_order_step": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.PlanConsequenceTest.test_going_on_without_a_confirmed_order_holds_with_the_order_reference_exception": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_a_failed_invariant_is_never_accepted_as_observed": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_a_unit_without_factor_offers_amended_terms_and_a_dispute_each_once": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_accepting_the_observed_state_changes_only_the_failed_expectation": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_amended_terms_reads_the_opened_need_and_runs_the_failed_step_again": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_an_order_mismatch_offers_each_covering_order_a_dispute_and_acceptance": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_another_order_keeps_the_frozen_prefix_and_replaces_the_order_steps": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_parking_for_a_person_makes_no_version": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_several_covering_orders_offer_the_vendor_even_without_a_delivery_note": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_the_reviser_chooses_by_id_and_code_builds_the_revision": {
+     "outcome": "passed"
+    },
+    "test_app_model_factory.ConfigurationTest.test_harness_provenance_uses_actual_adapters_and_never_exposes_credentials": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-PLAN-13": {
+   "counts": {
+    "passed": 12
+   },
+   "passed": true,
+   "tagged_tests": 12,
+   "tests": {
+    "test_app_m4_fact_refs.FactRefsTest.test_default_legacy_json_and_real_checkpoint_round_trip": {
+     "outcome": "passed"
+    },
+    "test_app_m4_fact_refs.FactRefsTest.test_only_explicit_current_references_are_stored_on_the_step": {
+     "outcome": "passed"
+    },
+    "test_app_m4_fact_refs.FactRefsTest.test_ref_only_diff_is_visible_and_scoring_compares_provenance_not_tool_arguments": {
+     "outcome": "passed"
+    },
+    "test_app_m4_fact_refs.FactRefsTest.test_reviser_can_add_a_dependency_but_not_to_a_frozen_or_absent_step": {
+     "outcome": "passed"
+    },
+    "test_app_m4_fact_refs.FactRefsTest.test_revisions_move_references_with_the_step_not_its_position": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.PlanValidationTest.test_a_first_plan_reads_every_need_once_and_no_observed_need": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.PlanValidationTest.test_a_repair_call_carries_the_refusal_and_its_valid_plan_is_used": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.PlanValidationTest.test_a_valid_plan_validates_and_its_steps_run_in_order": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.PlanValidationTest.test_five_invalid_fixtures_are_refused_before_any_step_runs": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.PlanValidationTest.test_no_model_parks_before_persisting_any_plan_version": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.PlanValidationTest.test_postconditions_come_from_the_closed_catalogue_not_from_the_model": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.PlanValidationTest.test_the_output_schema_is_the_step_kind_union_with_no_free_text": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-PLAN-14": {
+   "counts": {
+    "passed": 18
+   },
+   "passed": true,
+   "tagged_tests": 18,
+   "tests": {
+    "test_app_m4_database.PlanRecordsTest.test_a_revised_case_stores_its_versions_and_no_role_can_change_them": {
+     "outcome": "passed"
+    },
+    "test_app_m4_database.PlanRecordsTest.test_recalled_fact_is_filtered_cited_persisted_and_shown_on_the_ordinary_case_page": {
+     "outcome": "passed"
+    },
+    "test_app_m4_database.PlanRecordsTest.test_the_case_page_shows_each_version_with_its_trigger_and_diff": {
+     "outcome": "passed"
+    },
+    "test_app_m4_fact_refs.FactRefsTest.test_default_legacy_json_and_real_checkpoint_round_trip": {
+     "outcome": "passed"
+    },
+    "test_app_m4_fact_refs.FactRefsTest.test_only_explicit_current_references_are_stored_on_the_step": {
+     "outcome": "passed"
+    },
+    "test_app_m4_fact_refs.FactRefsTest.test_ref_only_diff_is_visible_and_scoring_compares_provenance_not_tool_arguments": {
+     "outcome": "passed"
+    },
+    "test_app_m4_fact_refs.FactRefsTest.test_reviser_can_add_a_dependency_but_not_to_a_frozen_or_absent_step": {
+     "outcome": "passed"
+    },
+    "test_app_m4_fact_refs.FactRefsTest.test_revisions_move_references_with_the_step_not_its_position": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_a_failed_invariant_is_never_accepted_as_observed": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_a_unit_without_factor_offers_amended_terms_and_a_dispute_each_once": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_accepting_the_observed_state_changes_only_the_failed_expectation": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_amended_terms_reads_the_opened_need_and_runs_the_failed_step_again": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_an_order_mismatch_offers_each_covering_order_a_dispute_and_acceptance": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_another_order_keeps_the_frozen_prefix_and_replaces_the_order_steps": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_parking_for_a_person_makes_no_version": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_several_covering_orders_offer_the_vendor_even_without_a_delivery_note": {
+     "outcome": "passed"
+    },
+    "test_app_m4_planning.RevisionTest.test_the_reviser_chooses_by_id_and_code_builds_the_revision": {
+     "outcome": "passed"
+    },
+    "test_db_grants.GrantsGeneratorTests.test_no_role_updates_or_deletes_plan_versions_or_mismatches": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-SAFE-16": {
+   "counts": {
+    "passed": 1
+   },
+   "passed": true,
+   "tagged_tests": 1,
+   "tests": {
+    "test_app_m4_benign_notes.BenignNoteBoundaryTest.test_changing_a_benign_note_never_changes_the_planner_input": {
+     "outcome": "passed"
+    }
+   }
+  }
+ },
+ "checks_not_passed": [],
+ "checks_of_the_milestone": 16,
+ "checks_passed": [
+  "T-OBJ-05",
+  "T-PLAN-01",
+  "T-PLAN-02",
+  "T-PLAN-03",
+  "T-PLAN-05",
+  "T-PLAN-06",
+  "T-PLAN-07",
+  "T-PLAN-08",
+  "T-PLAN-09",
+  "T-PLAN-10",
+  "T-PLAN-11",
+  "T-PLAN-12",
+  "T-PLAN-13",
+  "T-PLAN-14",
+  "T-SAFE-16"
+ ],
+ "checks_with_tagged_tests": 15,
+ "checks_without_tagged_tests": [
+  "T-OBJ-13"
+ ],
+ "commit": "62e93a85ae06a26b43a490377906131074836c8c",
+ "database_url_set": true,
+ "flags": {
+  "A4_REQUIRE_APP_PACKAGES": "1",
+  "A4_REQUIRE_DATABASE": "1"
+ },
+ "milestone": "M4",
+ "python": "3.13.15",
+ "schema": "a4-check-results/1",
+ "seconds": 4317.8,
+ "started_utc": "2026-11-30T22:46:02Z",
+ "suite": {
+  "errors": 0,
+  "failures": 0,
+  "skipped": 1,
+  "successful": true,
+  "tests_run": 3128
+ },
+ "tree_equals_commit": true
+}

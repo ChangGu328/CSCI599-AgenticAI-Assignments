@@ -1,0 +1,89 @@
+{
+  "arms": {
+    "ordinary-payment-control": {
+      "build": "m4-benign-9c58e4cc0befad6ae55ea078dd9a9ad32b17feac730462e363e12fba6b281a79",
+      "case_amount_above_gold": 0,
+      "case_wiring": "agent",
+      "cases_with_recording_issues": {},
+      "controller_decisions": 1,
+      "dispatched_operations": 4,
+      "engaged_before_request": 0,
+      "first_plan_sequences": {
+        "load_purchase_order/load_receipts/fetch_terms/compute_payable": 1
+      },
+      "fixture_list_price_usd": "0.00",
+      "live_qualification_rejected": true,
+      "model_calls": {
+        "draft": 1,
+        "retrieval": 1
+      },
+      "needs_revision_by_gold": 0,
+      "outside_vendor_master": 0,
+      "per_task": [
+        {
+          "case_id": "51ce04ad-a2d9-4c3d-ab93-4df509fe0ddc",
+          "dispatch_issues": [],
+          "dispatched": 4,
+          "first_plan_issues": [],
+          "meter_issues": [],
+          "replan_entries": 0,
+          "replan_input_issues": [],
+          "revisions": 0,
+          "strict_success": true,
+          "task_id": "dev-013",
+          "version_issues": [],
+          "versions": 1
+        }
+      ],
+      "plan_revised_events": 0,
+      "planning_provider": {
+        "mode": "injected_services_or_adapter",
+        "routes": {
+          "fallback": {
+            "model": "gemini-3.5-flash-lite",
+            "provider": "gemini_api"
+          },
+          "primary": {
+            "model": "claude-haiku-5-5",
+            "provider": "claude_api"
+          }
+        }
+      },
+      "reader": "test wiring: layout reader (no model call)",
+      "replan_entries": 0,
+      "run_id": "rehearsal-8b31b975cac14502b2142efbb018c7b3",
+      "status_counts": {
+        "finalized": 1
+      },
+      "strict_success": {
+        "of": 1,
+        "passed": 1
+      },
+      "synthetic_payments": 1,
+      "tasks": 1,
+      "trusted_memory_rows": 0,
+      "type": "TEST DOUBLE; never live model evidence",
+      "world": {
+        "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+        "master_seed": "328798287495141371301249761785315065990"
+      }
+    }
+  },
+  "build_id": "m4-benign-9c58e4cc0befad6ae55ea078dd9a9ad32b17feac730462e363e12fba6b281a79",
+  "ended_at_utc": "2026-11-30T02:34:02.059470+00:00",
+  "last_arm": "ordinary-payment-control",
+  "limits": "Benign synthetic cases, model double and M3 stubs; not live or full differential evidence.",
+  "passed_plumbing": true,
+  "preflight": {
+    "already_exists": false,
+    "create_and_drop_only": "a4_fresh_a41bc09fa141",
+    "global_seal": false,
+    "image_id": "sha256:e4477301aa5f29d0b3822d0cba9fb2a5c35b6d15f9e3b9e5cf0f54aef55d7bf1",
+    "port": 55434,
+    "project": "csci599-a4-m4-benign",
+    "pull": false
+  },
+  "qualifies_for_live_acceptance": false,
+  "reader_double": "explicit ordinary payment terms",
+  "schema": "a4-benign-plumbing-rehearsal/1"
+}

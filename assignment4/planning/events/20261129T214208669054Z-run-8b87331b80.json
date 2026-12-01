@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T214208669054Z-run-8b87331b80",
+  "kind": "run",
+  "previous": [
+    "20261129T214141956992Z-run-8e4845d48c"
+  ],
+  "recorded_at_utc": "2026-11-29T21:42:08.669054Z",
+  "run": {
+    "duration_seconds": 1965.516,
+    "exit_code": 0,
+    "label": "m4-locked-full-after-panel-compatibility"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "927da610c8f6e7f9ac18c12107ef5dfb82b2475645fb0d48504e79dc43351fe5",
+  "summary": "Run 'm4-locked-full-after-panel-compatibility' exited with status 0"
+}

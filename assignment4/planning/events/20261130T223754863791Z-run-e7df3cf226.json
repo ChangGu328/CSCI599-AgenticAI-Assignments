@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "28dca1532bfa1fc0f50be620bc9bac1c65092f3d"
+  },
+  "id": "20261130T223754863791Z-run-e7df3cf226",
+  "kind": "run",
+  "previous": [
+    "20261130T223621806230Z-run-0e5053a96f"
+  ],
+  "recorded_at_utc": "2026-11-30T22:37:54.863791Z",
+  "run": {
+    "duration_seconds": 3730.968,
+    "exit_code": 1,
+    "label": "m4-exit-full-unittest-locked"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "0da9240c88ba28d6400d36261355e8e2dcf591a5df42b83e3c11f86473514473",
+  "summary": "Run 'm4-exit-full-unittest-locked' exited with status 1"
+}

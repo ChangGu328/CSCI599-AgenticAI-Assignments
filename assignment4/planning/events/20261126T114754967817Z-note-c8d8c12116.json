@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-working-source-comparison-20261126.json",
+      "sha256": "fdb748c26ea48191c32c103bf077dd69b3ca4a3f3e6ccd2a828a8148c218aa5e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T114754967817Z-note-c8d8c12116",
+  "kind": "note",
+  "previous": [
+    "20261126T114704000290Z-run-ee1c87a7eb"
+  ],
+  "recorded_at_utc": "2026-11-26T11:47:54.967817Z",
+  "schema": "a4-ledger/1",
+  "seal": "f1c7a43c9c63d827278c889e7f7036a45bddff7a1ca20cad7448a98e7eb23367",
+  "summary": "Checkpoint the originality comparison of 43 actual working-tree modules; 1634 pairs, not an exit-commit result"
+}

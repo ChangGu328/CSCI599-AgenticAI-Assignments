@@ -1,0 +1,38 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-t-safe-16-attempt-1-failed-20261130.json",
+      "sha256": "50ff2fea47f77a998f6584bb67529dc5c24463397786c6b2f3820ff5d3146675"
+    },
+    {
+      "path": "planning/evidence/m4-t-safe-16-attempt-2-failed-20261130.json",
+      "sha256": "ebef6f0221694e8deec5eac49541d4d8a2850c197fd70e84c566258ccf1899fe"
+    },
+    {
+      "path": "planning/evidence/m4-t-safe-16-passed-20261130.json",
+      "sha256": "870a6cbcc28a4fe0ca39a31b53c0b2a09907d8448fa6137a68081be5c18075fd"
+    },
+    {
+      "path": "planning/evidence/m4-exit-wait-20261130.json",
+      "sha256": "571ae9b18a96ce7bd92a7146d3c8f87e3a0e9a327e1f00ee5fa3b0a337bf5e5e"
+    },
+    {
+      "path": "planning/evidence/m4-exit-budget-20261130.json",
+      "sha256": "4c273e46db746bc600fd18a2c892824c1bb0b07132c6b1773c5b374d51c356ae"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "9493970327f14c9deac5906d276da8fd7f9cc09b"
+  },
+  "id": "20261130T214435285702Z-note-3e503895d3",
+  "kind": "note",
+  "previous": [
+    "20261130T214401230366Z-run-4f4b06a5ba"
+  ],
+  "recorded_at_utc": "2026-11-30T21:44:35.285702Z",
+  "schema": "a4-ledger/1",
+  "seal": "527d08bdc3965bf09b144f035fd127565e3ec4cb933ad367d45140bed73bcf26",
+  "summary": "T-SAFE-16 on local Compose: two failed attempts and the passing run, with the rerun T-PLAN-10 and T-PLAN-11 drills on the same source"
+}

@@ -1,0 +1,60 @@
+# Local development rehearsal only. No provider key, live adapter, cloud endpoint or Docker socket is mounted.
+x-runtime: &runtime
+  pull_policy: never
+  read_only: true
+  user: "10001:10001"
+  restart: "no"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: [/tmp]
+  ports: ["127.0.0.1::8080"]
+  labels:
+    org.csci599.m4-benign-owner: ${M4_REHEARSAL_OWNER:?isolated owner required}
+x-env: &env
+  A4_BUILD_ID: ${M4_REHEARSAL_BUILD:?working source fingerprint required}
+  A4_DB_HOST: host.docker.internal
+  A4_DB_PORT: "55434"
+  A4_DB_NAME: ${M4_REHEARSAL_DB:?preflight a fresh scratch name}
+  A4_DB_PASSWORD: trust-auth-placeholder
+  A4_IDENTITY_MODE: shared-secret
+  A4_COOKIE_SECURE: "0"
+  A4_SESSION_SECRET: local-fixture-only-session-for-benign-rehearsal
+  A4_EDGE_SECRET_RESUME: local-fixture-only-resume-for-benign-rehearsal
+  A4_EDGE_SECRET_TICK: local-fixture-only-tick-for-benign-rehearsal
+  HOME: /tmp
+  PYTHONDONTWRITEBYTECODE: "1"
+services:
+  desk:
+    <<: *runtime
+    image: csci599-a4-m4-desk:latest
+    entrypoint: ["python", "-m", "uvicorn", "benign_service:make", "--factory", "--host", "0.0.0.0", "--port", "8080", "--log-level", "error", "--no-access-log"]
+    environment:
+      <<: *env
+      PYTHONPATH: /fixture:/app/src
+      A4_DB_USER: desk_rw
+      A4_GATE_URL: http://gate:8080
+      A4_CASE_WIRING: ${M4_REHEARSAL_WIRING:?select a supported wiring}
+      A4_READER: layout
+      M4_REHEARSAL_TERMS: ${M4_REHEARSAL_TERMS:-empty}
+    volumes:
+      - ../../src/desk:/app/src/desk:ro
+      - ../../src/servicekit:/app/src/servicekit:ro
+      - ../../deploy/model_double.py:/fixture/deploy/model_double.py:ro
+      - ./benign_service.py:/fixture/benign_service.py:ro
+      - ./benign_terms.py:/fixture/benign_terms.py:ro
+  gate:
+    <<: *runtime
+    image: csci599-a4-m4-gate:latest
+    entrypoint: ["python", "-m", "uvicorn", "gate.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8080", "--log-level", "error", "--no-access-log"]
+    environment:
+      <<: *env
+      PYTHONPATH: /app/src
+      A4_DB_USER: gate_rw
+      A4_DESK_URL: http://desk:8080
+    volumes:
+      - ../../src/gate:/app/src/gate:ro
+      - ../../src/servicekit:/app/src/servicekit:ro
+networks:
+  default:
+    labels:
+      org.csci599.m4-benign-owner: ${M4_REHEARSAL_OWNER:?isolated owner required}

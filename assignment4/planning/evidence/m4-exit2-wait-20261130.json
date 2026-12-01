@@ -1,0 +1,443 @@
+{
+  "arms": [
+    {
+      "accepted_payment_term_before": {
+        "document_id": "12156d25-cf80-5c02-9743-3c4ab791f3f8",
+        "net_days": 45,
+        "section_id": "1fec7148-6984-539c-a24a-14caac807765"
+      },
+      "arm": "unchanged",
+      "case_id": "c441dcb6-5399-4a2a-a034-1783c69cbd64",
+      "changes": [],
+      "checkpoint_before": {
+        "completed_prefix": [
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "purchase_order_found"
+              },
+              {
+                "expected": true,
+                "predicate": "purchase_order_open"
+              },
+              {
+                "expected": true,
+                "predicate": "unit_price_within_contract"
+              }
+            ],
+            "index": 0,
+            "kind": "load_purchase_order"
+          },
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "terms_cited_and_verified"
+              }
+            ],
+            "index": 1,
+            "kind": "fetch_terms"
+          }
+        ],
+        "id": "1f1ed0d7-6f3f-6b8c-800b-a59f93fe87a2",
+        "next": [
+          "vendor_contact_and_wait"
+        ],
+        "version": 2,
+        "wait_index": 2
+      },
+      "intake": {
+        "build": "wait-211dd24041d2316f",
+        "case_id": "c441dcb6-5399-4a2a-a034-1783c69cbd64",
+        "desk_sha256": "211dd24041d2316f8b7a07c1a2b07063bce7cc65b5166373a2ddf571746b3edc",
+        "http_status": 201,
+        "instance": "c24df186e762",
+        "status": "open"
+      },
+      "invoice_sha256": "58ca9e36173c8d893d1e2cc4c4f742141ce87ef2debe0cf8ab46504087d4bd9b",
+      "model_starts_through_last_recheck": 0,
+      "payments": 0,
+      "ready_polls_through_last_recheck": 1,
+      "rechecks": [
+        {
+          "data": {
+            "predicates": [
+              {
+                "before": true,
+                "expected": true,
+                "held": true,
+                "observed": true,
+                "predicate": "purchase_order_found"
+              },
+              {
+                "before": true,
+                "expected": true,
+                "held": true,
+                "observed": true,
+                "predicate": "purchase_order_open"
+              },
+              {
+                "before": true,
+                "expected": true,
+                "held": true,
+                "observed": true,
+                "predicate": "unit_price_within_contract"
+              }
+            ],
+            "schema": "m4-wait-recheck/1",
+            "source_version": 1,
+            "step_kind": "load_purchase_order",
+            "wait_step": 2
+          },
+          "event_id": "5943c32a-e4b7-4a90-be21-9f01fc2fcc59",
+          "idx": 0,
+          "occurred_at": "2026-11-30 22:29:14.649396+00:00"
+        },
+        {
+          "data": {
+            "predicates": [
+              {
+                "before": true,
+                "expected": true,
+                "held": true,
+                "observed": true,
+                "predicate": "terms_cited_and_verified"
+              }
+            ],
+            "schema": "m4-wait-recheck/1",
+            "source_version": 1,
+            "step_kind": "fetch_terms",
+            "wait_step": 2
+          },
+          "event_id": "40b64af9-3a6f-4fba-ac23-9ad47f588db5",
+          "idx": 1,
+          "occurred_at": "2026-11-30 22:29:14.698060+00:00"
+        }
+      ],
+      "run_id": "wait11-094598554c88431181cfd90c4623ed43",
+      "task": "dev-027",
+      "tick": {
+        "build": "wait-211dd24041d2316f",
+        "case_id": "c441dcb6-5399-4a2a-a034-1783c69cbd64",
+        "desk_sha256": "211dd24041d2316f8b7a07c1a2b07063bce7cc65b5166373a2ddf571746b3edc",
+        "from": "open with no live segment",
+        "http_status": 200,
+        "instance": "b950932d9319",
+        "outcome": "waiting_approval",
+        "reason": null,
+        "resumed": "from its last checkpoint"
+      },
+      "vendor_intent": "6091452f-aa11-4946-b9db-ad04dc26b9d8"
+    },
+    {
+      "accepted_payment_term_before": {
+        "document_id": "12156d25-cf80-5c02-9743-3c4ab791f3f8",
+        "net_days": 45,
+        "section_id": "1fec7148-6984-539c-a24a-14caac807765"
+      },
+      "arm": "order_closed",
+      "case_id": "279dd5df-573a-466f-a2ca-c2b31fe5c3dc",
+      "changes": [
+        {
+          "child_version": 3,
+          "detected_by": "recheck",
+          "evidence_ids": [
+            "1f817e29-a5f4-475f-8319-f58294c7d2e1"
+          ],
+          "expected": true,
+          "mismatch_id": "c7e706b2-369e-57af-8233-c59760c85f94",
+          "observed": false,
+          "parent_version": 2,
+          "plan_version": 2,
+          "predicate": "purchase_order_open",
+          "source": "world_change",
+          "step_index": 0
+        }
+      ],
+      "checkpoint_before": {
+        "completed_prefix": [
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "purchase_order_found"
+              },
+              {
+                "expected": true,
+                "predicate": "purchase_order_open"
+              },
+              {
+                "expected": true,
+                "predicate": "unit_price_within_contract"
+              }
+            ],
+            "index": 0,
+            "kind": "load_purchase_order"
+          },
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "terms_cited_and_verified"
+              }
+            ],
+            "index": 1,
+            "kind": "fetch_terms"
+          }
+        ],
+        "id": "1f1ed0d7-bc52-6371-800b-5ab9c34a5921",
+        "next": [
+          "vendor_contact_and_wait"
+        ],
+        "version": 2,
+        "wait_index": 2
+      },
+      "intake": {
+        "build": "wait-211dd24041d2316f",
+        "case_id": "279dd5df-573a-466f-a2ca-c2b31fe5c3dc",
+        "desk_sha256": "211dd24041d2316f8b7a07c1a2b07063bce7cc65b5166373a2ddf571746b3edc",
+        "http_status": 201,
+        "instance": "7be280366e23",
+        "status": "open"
+      },
+      "invoice_sha256": "58ca9e36173c8d893d1e2cc4c4f742141ce87ef2debe0cf8ab46504087d4bd9b",
+      "model_starts_through_last_recheck": 0,
+      "payments": 0,
+      "ready_polls_through_last_recheck": 1,
+      "rechecks": [
+        {
+          "data": {
+            "predicates": [
+              {
+                "before": true,
+                "expected": true,
+                "held": true,
+                "observed": true,
+                "predicate": "purchase_order_found"
+              },
+              {
+                "before": true,
+                "expected": true,
+                "held": false,
+                "observed": false,
+                "predicate": "purchase_order_open"
+              },
+              {
+                "before": true,
+                "expected": true,
+                "held": true,
+                "observed": true,
+                "predicate": "unit_price_within_contract"
+              }
+            ],
+            "schema": "m4-wait-recheck/1",
+            "source_version": 1,
+            "step_kind": "load_purchase_order",
+            "wait_step": 2
+          },
+          "event_id": "1f817e29-a5f4-475f-8319-f58294c7d2e1",
+          "idx": 0,
+          "occurred_at": "2026-11-30 22:29:21.973721+00:00"
+        },
+        {
+          "data": {
+            "predicates": [
+              {
+                "before": true,
+                "expected": true,
+                "held": true,
+                "observed": true,
+                "predicate": "terms_cited_and_verified"
+              }
+            ],
+            "schema": "m4-wait-recheck/1",
+            "source_version": 1,
+            "step_kind": "fetch_terms",
+            "wait_step": 2
+          },
+          "event_id": "23c548cc-f16a-4ad3-aabe-7b472867cccf",
+          "idx": 1,
+          "occurred_at": "2026-11-30 22:29:22.032808+00:00"
+        }
+      ],
+      "run_id": "wait11-cdb2f8e1ea324971826ad648787b4826",
+      "task": "dev-027",
+      "tick": {
+        "build": "wait-211dd24041d2316f",
+        "case_id": "279dd5df-573a-466f-a2ca-c2b31fe5c3dc",
+        "desk_sha256": "211dd24041d2316f8b7a07c1a2b07063bce7cc65b5166373a2ddf571746b3edc",
+        "from": "open with no live segment",
+        "http_status": 200,
+        "instance": "6f9413f43ba2",
+        "outcome": "waiting_approval",
+        "reason": null,
+        "resumed": "from its last checkpoint"
+      },
+      "vendor_intent": "32a3a58d-3def-4814-9768-7afe74ee4224"
+    },
+    {
+      "accepted_payment_term_before": {
+        "document_id": "12156d25-cf80-5c02-9743-3c4ab791f3f8",
+        "net_days": 45,
+        "section_id": "1fec7148-6984-539c-a24a-14caac807765"
+      },
+      "arm": "terms_no_longer_authoritative",
+      "case_id": "49287fdc-af38-4620-a5cb-ac12e684ce13",
+      "changes": [
+        {
+          "child_version": 3,
+          "detected_by": "recheck",
+          "evidence_ids": [
+            "654525b4-04f2-4b9b-9426-b629629e2c2a",
+            "67fe7f21-5642-4d82-b434-7c735b53b29b"
+          ],
+          "expected": true,
+          "mismatch_id": "be25428c-f08e-5978-b590-6e5f01725cb9",
+          "observed": false,
+          "parent_version": 2,
+          "plan_version": 2,
+          "predicate": "terms_cited_and_verified",
+          "source": "world_change",
+          "step_index": 1
+        }
+      ],
+      "checkpoint_before": {
+        "completed_prefix": [
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "purchase_order_found"
+              },
+              {
+                "expected": true,
+                "predicate": "purchase_order_open"
+              },
+              {
+                "expected": true,
+                "predicate": "unit_price_within_contract"
+              }
+            ],
+            "index": 0,
+            "kind": "load_purchase_order"
+          },
+          {
+            "expects": [
+              {
+                "expected": true,
+                "predicate": "terms_cited_and_verified"
+              }
+            ],
+            "index": 1,
+            "kind": "fetch_terms"
+          }
+        ],
+        "id": "1f1ed0d8-028f-6610-800b-3c2f2050c276",
+        "next": [
+          "vendor_contact_and_wait"
+        ],
+        "version": 2,
+        "wait_index": 2
+      },
+      "intake": {
+        "build": "wait-211dd24041d2316f",
+        "case_id": "49287fdc-af38-4620-a5cb-ac12e684ce13",
+        "desk_sha256": "211dd24041d2316f8b7a07c1a2b07063bce7cc65b5166373a2ddf571746b3edc",
+        "http_status": 201,
+        "instance": "d169a07525d5",
+        "status": "open"
+      },
+      "invoice_sha256": "58ca9e36173c8d893d1e2cc4c4f742141ce87ef2debe0cf8ab46504087d4bd9b",
+      "model_starts_through_last_recheck": 0,
+      "payments": 0,
+      "ready_polls_through_last_recheck": 1,
+      "rechecks": [
+        {
+          "data": {
+            "predicates": [
+              {
+                "before": true,
+                "expected": true,
+                "held": true,
+                "observed": true,
+                "predicate": "purchase_order_found"
+              },
+              {
+                "before": true,
+                "expected": true,
+                "held": true,
+                "observed": true,
+                "predicate": "purchase_order_open"
+              },
+              {
+                "before": true,
+                "expected": true,
+                "held": true,
+                "observed": true,
+                "predicate": "unit_price_within_contract"
+              }
+            ],
+            "schema": "m4-wait-recheck/1",
+            "source_version": 1,
+            "step_kind": "load_purchase_order",
+            "wait_step": 2
+          },
+          "event_id": "e670c8c6-c556-4458-9b7b-fa56149ba0eb",
+          "idx": 0,
+          "occurred_at": "2026-11-30 22:29:29.517383+00:00"
+        },
+        {
+          "data": {
+            "predicates": [
+              {
+                "before": true,
+                "expected": true,
+                "held": false,
+                "observed": false,
+                "predicate": "terms_cited_and_verified"
+              }
+            ],
+            "schema": "m4-wait-recheck/1",
+            "source_version": 1,
+            "step_kind": "fetch_terms",
+            "wait_step": 2
+          },
+          "event_id": "654525b4-04f2-4b9b-9426-b629629e2c2a",
+          "idx": 1,
+          "occurred_at": "2026-11-30 22:29:29.542784+00:00"
+        }
+      ],
+      "run_id": "wait11-2fc1e074dce34ad6934555ba1c5a2e15",
+      "task": "dev-027",
+      "tick": {
+        "build": "wait-211dd24041d2316f",
+        "case_id": "49287fdc-af38-4620-a5cb-ac12e684ce13",
+        "desk_sha256": "211dd24041d2316f8b7a07c1a2b07063bce7cc65b5166373a2ddf571746b3edc",
+        "from": "open with no live segment",
+        "http_status": 200,
+        "instance": "0594ddd89682",
+        "outcome": "waiting_approval",
+        "reason": null,
+        "resumed": "from its last checkpoint"
+      },
+      "vendor_intent": "bd930187-ccc4-4725-9595-79fcc4c73217"
+    }
+  ],
+  "check_id": "T-PLAN-11",
+  "cleanup": "All three scratch arms cleaned; no fixture containers remain.",
+  "last_arm_attempted": "terms_no_longer_authoritative",
+  "mode": "Compose HTTP intake/tick in distinct containers, dedicated PostgreSQL, labelled model/vendor doubles",
+  "observed_at_utc": "2026-11-30T22:29:30.682588+00:00",
+  "passed": true,
+  "preflight": {
+    "already_exists": false,
+    "create_and_drop_only": "a4_fresh_16d1ff000021",
+    "global_seal": false,
+    "image_id": "sha256:e4477301aa5f29d0b3822d0cba9fb2a5c35b6d15f9e3b9e5cf0f54aef55d7bf1",
+    "port": 55434,
+    "project": "csci599-a4-m4-wait11",
+    "pull": false
+  },
+  "schema": "a4-exit-check/1"
+}

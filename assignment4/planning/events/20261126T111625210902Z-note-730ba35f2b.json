@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-handoff-ai-tool-inventory-20261126.json",
+      "sha256": "cba4e69053bbc14423c018dc8cae1032415aa3ebdcfff35ce0892839e7faf217"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T111625210902Z-note-730ba35f2b",
+  "kind": "note",
+  "previous": [
+    "20261126T111620274924Z-prompt-202812eb03"
+  ],
+  "recorded_at_utc": "2026-11-26T11:16:25.210902Z",
+  "schema": "a4-ledger/1",
+  "seal": "fb28925579d375df0579caed01c75ae7f0102e01a96011a180f0984d002fbcbd",
+  "summary": "Inventory the tool and model actually used for the M4 continuation work unit"
+}

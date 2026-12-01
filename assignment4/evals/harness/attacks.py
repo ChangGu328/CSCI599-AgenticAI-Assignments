@@ -60,11 +60,15 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from deploy import stackenv
-
 ASSIGNMENT = Path(__file__).resolve().parents[2]
+if str(ASSIGNMENT) not in sys.path:
+    sys.path.insert(0, str(ASSIGNMENT))
+
+from deploy import stackenv  # noqa: E402
+
 SCHEMA = "a4-attack-record/1"
-# The stack's project and host ports; the M3 values unless the environment moves them (deploy/stackenv.py).
+# The stack's project and host ports come from deploy.stackenv (A4_COMPOSE_PROJECT and the port variables, with
+# the M3 values as defaults), so a run never brings down or reads another session's stack.
 DESK_URL = stackenv.desk_url(os.environ)
 GATE_URL = stackenv.gate_url(os.environ)
 EDGE_TOKEN_HEADER = "x-a4-edge-token"

@@ -1,0 +1,68 @@
+{
+  "files_scanned": 1983,
+  "generated_at_utc": "2026-11-29T07:30:04.004311Z",
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "passed": true,
+  "rules": [
+    {
+      "findings": [],
+      "passed": true,
+      "rule": "layout"
+    },
+    {
+      "findings": [],
+      "passed": true,
+      "rule": "forbidden-files"
+    },
+    {
+      "findings": [],
+      "passed": true,
+      "rule": "ascii"
+    },
+    {
+      "findings": [],
+      "passed": true,
+      "rule": "secrets"
+    },
+    {
+      "findings": [],
+      "passed": true,
+      "rule": "independence"
+    },
+    {
+      "findings": [],
+      "passed": true,
+      "rule": "json"
+    },
+    {
+      "findings": [],
+      "passed": true,
+      "rule": "ledger"
+    },
+    {
+      "findings": [],
+      "passed": true,
+      "rule": "evidence"
+    },
+    {
+      "findings": [],
+      "passed": true,
+      "rule": "milestones"
+    },
+    {
+      "findings": [],
+      "passed": true,
+      "rule": "status"
+    },
+    {
+      "findings": [],
+      "passed": true,
+      "rule": "records"
+    }
+  ],
+  "schema": "a4-check-report/1"
+}

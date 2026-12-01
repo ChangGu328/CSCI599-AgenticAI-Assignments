@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-26T073312Z-owner-approves-the-m3-merge-ci-green.md",
+      "sha256": "91f284e54ef79fab1b9dc2e195e13293715e1e0f300f34f5fe011fcdfa3019e1"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "200205ffb7925d0831e0dcf89e76536a86f47003"
+  },
+  "id": "20261126T073359879832Z-prompt-c46eb2c39c",
+  "kind": "prompt",
+  "previous": [
+    "20261126T073359757942Z-prompt-f0b75d1e55"
+  ],
+  "recorded_at_utc": "2026-11-26T07:33:59.879832Z",
+  "schema": "a4-ledger/1",
+  "seal": "aeca761598f1266076c0225552b3904b712739ae9178891192932a2f2c13cd26",
+  "summary": "Owner approves the M3 merge of PR 78: CI green, merge"
+}

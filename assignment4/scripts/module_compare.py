@@ -7,10 +7,10 @@ scripts/build_release.py and the normalization and corpus loading of scripts/sam
 counts lines exactly as the T-OBJ-12 scan of M3 did.
 
 Modules. Every file added or changed between the merge base of --base and --head (default HEAD) under the given
-prefixes (default src/, deploy/, evals/, db/ and scripts/), restricted to code and templates (.py, .html, .sql,
-.json under src/), read from Git at --head. Each module is listed with the commits of the range that touched it and
-whether it is model-written: a commit whose message carries a Co-Authored-By trailer naming a Claude model marks its
-files model-written.
+prefixes (default src/, deploy/, evals/, db/, scripts/ and tests/), restricted to code and templates (.py, .html,
+.sql) and JSON under src/, read from Git at --head. The commits that touched each module carry its attribution:
+a Claude co-author or an explicit AI-Tool trailer marks model-written work. Generated fixed schemas are listed
+as generated files, not as model-authored source.
 
 Samples. One or more corpus manifests of schema a4-template-corpus/1 (--corpus MANIFEST --corpus-root DIR,
 repeatable in pairs): each template file is read below its root and used only when its bytes match the pinned
@@ -24,6 +24,8 @@ template's source URL (the "Adapted from <URL>" line of the instructions); a mod
 lines in such runs with one template fails in any case.
 
 Identifier scan. sample_scan.scan_files over src/ at --head, the plan Section 5 identifiers and the thread-id form.
+With --worktree-preview, compare the actual pending bytes too, including every module/sample pair. The report has
+schema a4-originality-preview/1 and never passes an exit check. Pending authorship remains unknown until commit.
 
 The report is JSON written to a new file (never overwritten): schema a4-exit-check/1, the check id, the range, every
 module with its comparisons, the corpora (manifest digests, template digests), the identifier findings and the
@@ -39,6 +41,8 @@ Exit status: 0 when every criterion passes, 1 when one fails or was not evaluate
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import re
 import subprocess
 import sys
@@ -46,16 +50,27 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-import sample_scan
+# -I omits the script directory. Import only our own trusted helpers, never from a sample directory.
+SCRIPTS = Path(__file__).resolve().parent
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+import sample_scan  # noqa: E402
 
 ASSIGNMENT = Path(__file__).resolve().parent.parent
 REPORT_SCHEMA = "a4-exit-check/1"
-DEFAULT_PREFIXES = ("src/", "deploy/", "evals/", "db/", "scripts/")
+DEFAULT_PREFIXES = ("src/", "deploy/", "evals/", "db/", "scripts/", "tests/")
 CODE_SUFFIXES = (".py", ".html", ".sql")
+GENERATED_SCHEMAS = frozenset(
+    {
+        "src/desk/schemas/case_state.schema.json",
+        "src/desk/schemas/fixed.json",
+        "src/servicekit/schemas/trace_event.schema.json",
+    }
+)
 MIN_RUN = sample_scan.MIN_RUN
 SHARE_LIMIT = 0.5
-MODEL_TRAILER = re.compile(r"^Co-Authored-By: Claude", re.MULTILINE)
-ATTRIBUTION = re.compile(r"Adapted from (https?://\S+)")
+MODEL_TRAILER = re.compile(r"^(?:Co-Authored-By:[ \t]+Claude\b|AI-Tool:[ \t]+\S)", re.MULTILINE | re.IGNORECASE)
+ATTRIBUTION = re.compile(rf"^\s*(?:\#|//|--|/\*+|<!--)\s+Adapted from (https?://\S+) {chr(0x2014)} \S", re.MULTILINE)
 
 
 def git(*arguments: str) -> str:
@@ -65,19 +80,44 @@ def git(*arguments: str) -> str:
     return done.stdout
 
 
+def in_scope(path: str, prefixes: Sequence[str]) -> bool:
+    return path.startswith(tuple(prefixes)) and (
+        path.endswith(CODE_SUFFIXES) or (path.startswith("src/") and path.endswith(".json"))
+    )
+
+
+def pending_modules(head: str, prefixes: Sequence[str]) -> set[str]:
+    names = git("diff", "--name-only", "-z", head, "--", ".") + git(
+        "ls-files", "--others", "--exclude-standard", "-z", "--", "."
+    )
+    return {
+        path for name in names.split("\0") if name and in_scope(path := name.removeprefix("assignment4/"), prefixes)
+    }
+
+
+def working_file(relative: str) -> bytes | None:
+    candidate = ASSIGNMENT / relative
+    if candidate.is_symlink() or not candidate.resolve().is_relative_to(ASSIGNMENT):
+        raise sample_scan.InputError("a workspace path is a link or is outside the assignment")
+    return candidate.read_bytes() if candidate.is_file() else None
+
+
 def changed_modules(base: str, head: str, prefixes: Sequence[str]) -> dict[str, list[dict[str, Any]]]:
     """Every code file of the assignment added or changed in base...head, with the commits that touched it."""
     merge_base = git("merge-base", base, head).strip()
     modules: dict[str, list[dict[str, Any]]] = {}
     for commit in git("rev-list", "--reverse", f"{merge_base}..{head}").split():
-        message = git("show", "-s", "--format=%B", commit)
-        names = git("show", "--name-only", "--diff-filter=AMR", "--format=", commit, "--", ".").split()
+        trailers = git("show", "-s", "--format=%(trailers:only,unfold)", commit)
+        names = git("show", "-z", "--name-only", "--diff-filter=AMR", "--format=", commit, "--", ".").split("\0")
         for name in names:
-            relative = name.split("assignment4/", 1)[1] if name.startswith("assignment4/") else name
-            if not relative.startswith(tuple(prefixes)) or not relative.endswith(CODE_SUFFIXES):
+            relative = name.removeprefix("assignment4/")
+            if not in_scope(relative, prefixes):
                 continue
             modules.setdefault(relative, []).append(
-                {"commit": commit, "model_written": bool(MODEL_TRAILER.search(message))}
+                {
+                    "commit": commit,
+                    "model_written": relative not in GENERATED_SCHEMAS and bool(MODEL_TRAILER.search(trailers)),
+                }
             )
     return modules
 
@@ -101,7 +141,8 @@ def compare(
         shared = covered_share(lines, template.lines)
         row = {"template": template.path, "longest_run": size, "share_in_runs": round(shared, 4)}
         rows.append(row)
-        if size >= MIN_RUN and not any(url in template.source for url in attributed):
+        source_urls = set(re.findall(r"https?://[^\s<>]+", template.source))
+        if size >= MIN_RUN and not attributed.intersection(source_urls):
             failures.append(f"{relative} shares {size} normalized lines with {template.path} and names no attribution")
         if shared >= SHARE_LIMIT:
             failures.append(f"{relative} has {shared:.0%} of its lines in runs shared with {template.path}")
@@ -124,7 +165,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python3 scripts/module_compare.py", description=__doc__.splitlines()[0])
     parser.add_argument("--check", required=True, help="the check id the report settles, such as T-OBJ-07")
     parser.add_argument("--base", required=True, help="the revision the branch started from, such as origin/main")
-    parser.add_argument("--head", default="HEAD")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--head", default="HEAD")
+    source.add_argument(
+        "--worktree-preview", action="store_true", help="compare current bytes; never an exit-commit pass"
+    )
     parser.add_argument("--report", type=Path, required=True, help="the JSON report, a new file")
     parser.add_argument("--corpus", type=Path, action="append", default=[], help="a corpus manifest; repeatable")
     parser.add_argument("--corpus-root", type=Path, action="append", default=[], help="its root; one per --corpus")
@@ -138,7 +183,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
     try:
         head = git("rev-parse", arguments.head).strip()
-        modules = changed_modules(arguments.base, head, arguments.prefix or DEFAULT_PREFIXES)
+        prefixes = arguments.prefix or DEFAULT_PREFIXES
+        modules = changed_modules(arguments.base, head, prefixes)
+        pending = pending_modules(head, prefixes) if arguments.worktree_preview else set()
         templates: list[sample_scan.Template] = []
         corpora, problems = [], []
         for manifest, root in zip(arguments.corpus, arguments.corpus_root, strict=True):
@@ -146,14 +193,32 @@ def main(argv: Sequence[str] | None = None) -> int:
             templates += loaded
             problems += issues
             corpora.append(kept)
-        src = sample_scan.commit_files(ASSIGNMENT, head, "src")
-    except sample_scan.InputError as error:
+        if arguments.check == "T-OBJ-05":
+            # Do not certify an arbitrary one-sample corpus or an explicitly narrowed module set as the M4 exit.
+            pinned = ASSIGNMENT / "planning/evidence/m4-planning-samples-20261126.json"
+            corpus = json.loads(pinned.read_bytes())
+            required = {(item["path"], item["sha256"], item["source"]) for item in corpus["templates"]}
+            used = {(item.path, item.sha256, item.source) for item in templates}
+            if not required or not required.issubset(used):
+                problems.append("not every input of the pinned M4 design-gate corpus was compared")
+            if set(prefixes) != set(DEFAULT_PREFIXES):
+                problems.append("M4 requires all module prefixes, including test modules")
+        if arguments.worktree_preview:
+            paths = git("ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", "src").split("\0")
+            src = {p: data for p in paths if p and (data := working_file(p)) is not None}
+        else:
+            src = sample_scan.commit_files(ASSIGNMENT, head, "src")
+    except (sample_scan.InputError, OSError, ValueError) as error:
         print(str(error), file=sys.stderr)
         return 2
     listed: list[dict[str, Any]] = []
     failures: list[str] = []
-    for relative in sorted(modules):
-        data = file_at(head, relative)
+    for relative in sorted(modules.keys() | pending):
+        try:
+            data = working_file(relative) if arguments.worktree_preview else file_at(head, relative)
+        except (sample_scan.InputError, OSError) as error:
+            print(str(error), file=sys.stderr)
+            return 2
         if data is None:  # added and removed again inside the range
             continue
         rows, problems_of_module = compare(relative, data, templates)
@@ -161,8 +226,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         listed.append(
             {
                 "path": relative,
-                "commits": modules[relative],
-                "model_written": any(item["model_written"] for item in modules[relative]),
+                "generated": relative in GENERATED_SCHEMAS,
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "uncommitted": relative in pending,
+                "commits": modules.get(relative, []),
+                "model_written": None
+                if relative in pending and relative not in GENERATED_SCHEMAS
+                else any(item["model_written"] for item in modules.get(relative, [])),
                 "comparisons": rows,
                 "longest_run": max((row["longest_run"] for row in rows), default=0),
                 "largest_share_in_runs": max((row["share_in_runs"] for row in rows), default=0.0),
@@ -172,7 +242,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     criteria = [
         {
             "name": "every module added or changed on the branch is listed against every named sample",
-            "passed": bool(templates) and not problems,
+            "passed": bool(listed) and bool(templates) and not problems,
             "modules": len(listed),
             "templates": len(templates),
             "problems": problems,
@@ -196,8 +266,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             "findings": [vars(finding) for finding in findings],
         },
     ]
+    clean = all(item["passed"] for item in criteria)
     report = {
-        "schema": REPORT_SCHEMA,
+        "schema": "a4-originality-preview/1" if arguments.worktree_preview else REPORT_SCHEMA,
+        "mode": "working bytes, not an exit commit" if arguments.worktree_preview else "Git commit",
+        "comparison_clean": clean,
         "check_id": arguments.check,
         "range": {"base": arguments.base, "merge_base": git("merge-base", arguments.base, head).strip(), "head": head},
         "normalization": "comments, blank lines and imports removed, white space collapsed (scripts/sample_scan.py)",
@@ -207,12 +280,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         "modules": listed,
         "identifiers": list(sample_scan.SAMPLE_IDENTIFIERS),
         "criteria": criteria,
-        "passed": all(item["passed"] for item in criteria),
+        "passed": clean and not arguments.worktree_preview,
     }
     sample_scan.write_new(arguments.report, sample_scan.json_bytes(report))
     for item in criteria:
         print(f"{'PASS' if item['passed'] else 'FAIL'}  {item['name']}")
-    return 0 if report["passed"] else 1
+    if arguments.worktree_preview:
+        print("PREVIEW ONLY: current working bytes, no exit-commit acceptance")
+    return 0 if clean else 1
 
 
 if __name__ == "__main__":

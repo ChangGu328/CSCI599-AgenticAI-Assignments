@@ -1,0 +1,19 @@
+{
+  "arms": [],
+  "check_id": "T-PLAN-11",
+  "failure": "vendor did not wait on one durable intent",
+  "last_arm_attempted": "unchanged",
+  "mode": "Compose HTTP intake/tick in distinct containers, dedicated PostgreSQL, labelled model/vendor doubles",
+  "observed_at_utc": "2026-11-29T05:16:32.374719+00:00",
+  "passed": false,
+  "preflight": {
+    "already_exists": false,
+    "create_and_drop_only": "a4_fresh_ba2611fa1741",
+    "global_seal": false,
+    "image_id": "sha256:e4477301aa5f29d0b3822d0cba9fb2a5c35b6d15f9e3b9e5cf0f54aef55d7bf1",
+    "port": 55434,
+    "project": "csci599-a4-m4-wait11",
+    "pull": false
+  },
+  "schema": "a4-exit-check/1"
+}

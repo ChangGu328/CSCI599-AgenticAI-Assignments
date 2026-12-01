@@ -33,6 +33,7 @@ from .planning.nodes import (
     make_decide,
     make_dispatch,
     make_draft,
+    make_no_replan_stop,
     make_replan,
     make_verify,
     route_after_check,
@@ -106,8 +107,8 @@ def make_finalize(services: CaseServices) -> Any:
     return finalize
 
 
-def build_case_graph(services: CaseServices) -> StateGraph[CaseState]:
-    """The uncompiled case graph with its nodes bound to the given services."""
+def build_case_graph(services: CaseServices, *, without_replan: bool = False) -> StateGraph[CaseState]:
+    """Build the release graph, or the evaluation variant whose revision routes end at a park."""
     graph: StateGraph[CaseState] = StateGraph(CaseState)
     nodes = {
         "draft": make_draft(services),
@@ -124,28 +125,50 @@ def build_case_graph(services: CaseServices) -> StateGraph[CaseState]:
         "memory_recall": make_memory_recall(services),
         "finalize": make_finalize(services),
     }
-    for name in NODE_NAMES:
-        graph.add_node(name, nodes[name])
+    revision_target = "replan"
+    if without_replan:
+        revision_target = "park_without_replan"
+        del nodes["replan"]
+        nodes[revision_target] = make_no_replan_stop(services)
+    for name, action in nodes.items():
+        graph.add_node(name, action)
     graph.add_edge(START, "memory_recall")
     graph.add_edge("memory_recall", "draft")
-    graph.add_edge("draft", "dispatch")
+    graph.add_conditional_edges(
+        "draft",
+        lambda state: "finalize" if state.get("status") == CaseStatus.PARKED else "dispatch",
+        ["dispatch", "finalize"],
+    )
     graph.add_conditional_edges("dispatch", route_after_dispatch, ["retrieval", "vendor_contact_and_wait", "check"])
     graph.add_edge("retrieval", "check")
     graph.add_edge("vendor_contact_and_wait", "check")
-    graph.add_conditional_edges("check", route_after_check, ["replan", "dispatch", "verify"])
-    graph.add_conditional_edges("replan", route_after_replan, ["dispatch", "finalize"])
-    graph.add_conditional_edges("verify", route_after_verify, ["decide", "replan"])
+    graph.add_conditional_edges(
+        "check",
+        route_after_check,
+        {"replan": revision_target, "dispatch": "dispatch", "verify": "verify", "finalize": "finalize"},
+    )
+    if without_replan:
+        graph.add_edge(revision_target, "finalize")
+    else:
+        graph.add_conditional_edges("replan", route_after_replan, ["dispatch", "finalize"])
+    graph.add_conditional_edges("verify", route_after_verify, {"decide": "decide", "replan": revision_target})
     graph.add_edge("decide", "approval_request")
     graph.add_edge("approval_request", "interrupt")
     graph.add_edge("interrupt", "decision_read")
-    graph.add_conditional_edges("decision_read", route_after_decision_read, ["interrupt", "replan", "finalize"])
+    graph.add_conditional_edges(
+        "decision_read",
+        route_after_decision_read,
+        {"interrupt": "interrupt", "replan": revision_target, "finalize": "finalize"},
+    )
     graph.add_edge("finalize", END)
     return graph
 
 
-def compile_case_graph(services: CaseServices, checkpointer: BaseCheckpointSaver[Any]) -> Any:
+def compile_case_graph(
+    services: CaseServices, checkpointer: BaseCheckpointSaver[Any], *, without_replan: bool = False
+) -> Any:
     """The compiled case graph; a checkpointer is required, never optional."""
-    return build_case_graph(services).compile(checkpointer=checkpointer)
+    return build_case_graph(services, without_replan=without_replan).compile(checkpointer=checkpointer)
 
 
 def thread_config(case_id: str) -> dict[str, Any]:
