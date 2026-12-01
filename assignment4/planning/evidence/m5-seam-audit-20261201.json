@@ -1,0 +1,87 @@
+{
+ "agents": {
+  "M5xM6": 11,
+  "M5xM7": 4
+ },
+ "findings_M5xM6": [
+  {
+   "caused_by_the_seam": false,
+   "disposition": "M5 alone had it (df2153f3 without M6 code parks the same way); known limit in ADR 0076",
+   "lens": "request",
+   "severity": "medium",
+   "title": "A request for more evidence on a plan that reads terms before the order costs a second revision (the M5 recheck runs again) and parks the case with budget_exhausted in an unchanged world",
+   "verified": true
+  },
+  {
+   "caused_by_the_seam": true,
+   "disposition": "fixed: README row, stage text, report rows; T-GATE-72 passes",
+   "lens": "checks",
+   "severity": "high",
+   "title": "M6's deliverable gate fails on the merged tree: the README map has no row for M5, so the CI test suite is red",
+   "verified": true
+  },
+  {
+   "caused_by_the_seam": true,
+   "disposition": "fixed in 5414590e with a test; mutants killed",
+   "lens": "checks",
+   "severity": "medium",
+   "title": "A controller's request for more evidence parks the case with budget_exhausted: M5 loop rounds, M6 interrupt rows and gate's packet_render and record_decision rows share one 40-call tool budget",
+   "verified": true
+  },
+  {
+   "caused_by_the_seam": true,
+   "disposition": "fixed in 5414590e with a test; mutants killed",
+   "lens": "packet",
+   "severity": "medium",
+   "title": "The controller's third request for more evidence parks the case (budget_exhausted): the M5 loop and M6's gate and interrupt trace rows share one 40-call tool budget",
+   "verified": true
+  },
+  {
+   "caused_by_the_seam": false,
+   "disposition": "specified display of M5; known limit in ADR 0076",
+   "lens": "packet",
+   "severity": "low",
+   "title": "The citation viewer lists the retrieval rounds of every proposal of a case as one sequence",
+   "verified": true
+  },
+  {
+   "caused_by_the_seam": true,
+   "disposition": "fixed in 5414590e with a test; mutants killed",
+   "lens": "durability",
+   "severity": "low",
+   "title": "The per-case tool-call budget (40) is used up by the M5 loop and the M6 interrupt records, so a third request for evidence that M6's revision budget allows parks the case with budget_exhausted",
+   "verified": true
+  },
+  {
+   "caused_by_the_seam": true,
+   "disposition": "cosmetic: one library warning per process; named in ADR 0076",
+   "lens": "durability",
+   "severity": "low",
+   "title": "The durability fix of 70492f06 makes langgraph raise a UserWarning in each loop run; with warnings as errors each case with retrieval parks",
+   "verified": true
+  }
+ ],
+ "findings_M5xM7": [
+  {
+   "caused_by_the_seam": true,
+   "disposition": "fixed in the check script with a test",
+   "lens": "budget",
+   "severity": "low",
+   "title": "A tick during an open vendor round fails the whole-run criterion of M5's dev-run check",
+   "verified": true
+  }
+ ],
+ "found_before_the_audit": [
+  "durability sync taken over by the nested loop graph: each case with retrieval parked (fixed 70492f06)",
+  "M7 static send-path check joined M5 tools to the A2A modules by common names (fixed 5414590e)"
+ ],
+ "limits": [
+  "the M5xM7 process-end sweep over the scenarios with loop gaps did not finish",
+  "no paid run on the stacked build",
+  "M9 repeats the cross-feature checks (T-GATE-97)"
+ ],
+ "method": "two rounds of read-only audit by model agents, 4 and 3 lenses, each finding judged by a second agent that tried to refute it and reproduced it; model agents, not people; no paid provider call; labelled doubles; the raw output with machine paths stays outside the repository",
+ "milestone": "M5",
+ "schema": "a4-review-summary/1",
+ "subject": "the seams M5 x M6 (70492f06) and M5 x M7 (5414590e) of the stack"
+}

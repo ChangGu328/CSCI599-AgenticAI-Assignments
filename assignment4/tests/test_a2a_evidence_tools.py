@@ -36,7 +36,9 @@ class StaticCheckTests(unittest.TestCase):
     def test_no_model_path_reaches_a_send_and_the_planted_one_is_caught(self) -> None:
         body = a2a_static_checks.check_model_paths()
         self.assertEqual([item["name"] for item in body["criteria"] if not item["pass"]], [])
-        self.assertEqual(len(body["found"]["handlers"]), 4)
+        ledger = ["load_purchase_order", "find_purchase_order", "load_receipts", "compute_payable"]
+        loop = ["search_documents", "open_section", "list_amendments", "stop_retrieval"]  # M5
+        self.assertEqual([item["tool"] for item in body["found"]["handlers"]], ledger + loop)
 
 
 CASE = "c-1"

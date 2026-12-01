@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-26T085115Z-owner-approves-the-m5-paid-local-runs.md",
+      "sha256": "f01cdf8ea6107bca429bf1e5933dbe40be7dd5964df084aa8630e5925340454c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "5a884cb558594c324544bc1a20ca91c887afb999"
+  },
+  "id": "20261126T085159279099Z-prompt-fba9f67fcd",
+  "kind": "prompt",
+  "previous": [
+    "20261126T084239185992Z-decision-b5f1c68934"
+  ],
+  "recorded_at_utc": "2026-11-26T08:51:59.279099Z",
+  "schema": "a4-ledger/1",
+  "seal": "13a574146b168ccb0973eaba382ad4679b74c74f1fee4163cd527c596388509f",
+  "summary": "Owner approves the M5 paid local runs (cap USD 5, local Compose only)"
+}

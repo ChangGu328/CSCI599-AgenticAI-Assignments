@@ -213,6 +213,11 @@ class AgentDispatcher:
         work.order_step_ran = work.order_reference_failed = False
         work.unit_terms_read = work.amendment_terms_read = False
         work.reads.clear()
+        work.rounds.clear()
+        work.loop_sections.clear()
+        work.workspace = work.loop_reading = work.loop_record = None
+        work.loop_reads = work.loop_basis = work.citations_for = work.retrieval = None
+        work.final_record = work.note_final = None
 
     def recheck(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
         """Only the registered, policy-checked ledger reads/computation; never the retrieval or vendor executor."""

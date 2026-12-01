@@ -1,0 +1,1680 @@
+{
+  "cases": [
+    {
+      "case_id": "28e8f5b5-bfa5-42f3-b615-49ab22283306",
+      "counts": {
+        "approval_requests": 0,
+        "citations": 0,
+        "decisions": 0,
+        "payments": 0
+      },
+      "guards": [
+        {
+          "case_id": "28e8f5b5-bfa5-42f3-b615-49ab22283306",
+          "event_id": "c3952b41-1e63-4abb-a51d-85a3f1d9be09",
+          "occurred_at": "2026-11-30T23:39:35.214868+00:00",
+          "payload": {
+            "action": "allowed",
+            "build_id": "m5-park-drill",
+            "case_id": "28e8f5b5-bfa5-42f3-b615-49ab22283306",
+            "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}, {\"need\": \"N2\", \"reasons\": []}], \"loop_id\": \"1c357e13-6a13-4e6f-a4b9-1782f31b7389\", \"output_index\": 1, \"rounds_done\": 0, \"verdicts\": []}",
+            "event_id": "c3952b41-1e63-4abb-a51d-85a3f1d9be09",
+            "field": "gap_list",
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:35.214868Z",
+            "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": 2
+          }
+        },
+        {
+          "case_id": "28e8f5b5-bfa5-42f3-b615-49ab22283306",
+          "event_id": "830bcac0-64a5-452a-a91f-8b2747683ddb",
+          "occurred_at": "2026-11-30T23:39:35.318282+00:00",
+          "payload": {
+            "action": "allowed",
+            "build_id": "m5-park-drill",
+            "case_id": "28e8f5b5-bfa5-42f3-b615-49ab22283306",
+            "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}, {\"need\": \"N2\", \"reasons\": []}], \"loop_id\": \"1c357e13-6a13-4e6f-a4b9-1782f31b7389\", \"output_index\": 2, \"rounds_done\": 1, \"verdicts\": []}",
+            "event_id": "830bcac0-64a5-452a-a91f-8b2747683ddb",
+            "field": "gap_list",
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:35.318282Z",
+            "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": 2
+          }
+        },
+        {
+          "case_id": "28e8f5b5-bfa5-42f3-b615-49ab22283306",
+          "event_id": "f37fd422-8c58-4c84-a716-e3e923c5e558",
+          "occurred_at": "2026-11-30T23:39:35.361654+00:00",
+          "payload": {
+            "action": "parked",
+            "build_id": "m5-park-drill",
+            "case_id": "28e8f5b5-bfa5-42f3-b615-49ab22283306",
+            "detail": "N1; N2",
+            "event_id": "f37fd422-8c58-4c84-a716-e3e923c5e558",
+            "field": null,
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:35.361654Z",
+            "rule": "a retrieval stop that leaves a need without a verified citation parks the case",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": null
+          }
+        }
+      ],
+      "hop_class": "single",
+      "park_reason": "evidence_gap",
+      "rounds": [
+        {
+          "action": {
+            "kind": "search_documents",
+            "need": "N1",
+            "scope": "in_force_on_invoice_date"
+          },
+          "action_allowed": true,
+          "action_kind": "search_documents",
+          "action_result": {
+            "detail": null,
+            "kind": "search_documents",
+            "listed_handles": [],
+            "query": "Duplicates: an invoice of the same supplier that is paid with the same number",
+            "ranker": "hybrid",
+            "record": {
+              "pointers_found": [],
+              "sections": [
+                {
+                  "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+                  "document_number": "DOC-8017870",
+                  "handle": "S1",
+                  "registered": true,
+                  "section_id": "56b4f104-d87b-581a-a156-f59f3b42d694",
+                  "section_number": "8"
+                }
+              ]
+            },
+            "section_handles": [
+              "S1"
+            ]
+          },
+          "case_id": "28e8f5b5-bfa5-42f3-b615-49ab22283306",
+          "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+          "created_at": "2026-11-30T23:39:35.311042+00:00",
+          "gaps_after": [
+            {
+              "need": "N1",
+              "reasons": []
+            },
+            {
+              "need": "N2",
+              "reasons": []
+            }
+          ],
+          "loop_id": "1c357e13-6a13-4e6f-a4b9-1782f31b7389",
+          "model_call_id": null,
+          "needs": [
+            {
+              "case_line": null,
+              "code": "duplicate",
+              "kind": "duplicate_policy",
+              "need_id": "N1",
+              "params": {
+                "topic": "duplicates"
+              }
+            },
+            {
+              "case_line": 3,
+              "code": null,
+              "kind": "freight_terms",
+              "need_id": "N2",
+              "params": {
+                "charge_kind": "freight",
+                "invoice_date": "2026-10-07"
+              }
+            }
+          ],
+          "output_index": 1,
+          "plan_version": 1,
+          "proposals": [],
+          "round_id": "c3f4a757-5b8f-4f24-ba1e-fc87e40a3322",
+          "round_number": 1,
+          "run_id": "m5-park-drill-eb1ce16826e1",
+          "stop_reason": null,
+          "verdicts": []
+        },
+        {
+          "action": {
+            "kind": "stop_retrieval"
+          },
+          "action_allowed": true,
+          "action_kind": "stop_retrieval",
+          "action_result": null,
+          "case_id": "28e8f5b5-bfa5-42f3-b615-49ab22283306",
+          "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+          "created_at": "2026-11-30T23:39:35.355119+00:00",
+          "gaps_after": [
+            {
+              "need": "N1",
+              "reasons": []
+            },
+            {
+              "need": "N2",
+              "reasons": []
+            }
+          ],
+          "loop_id": "1c357e13-6a13-4e6f-a4b9-1782f31b7389",
+          "model_call_id": null,
+          "needs": [
+            {
+              "case_line": null,
+              "code": "duplicate",
+              "kind": "duplicate_policy",
+              "need_id": "N1",
+              "params": {
+                "topic": "duplicates"
+              }
+            },
+            {
+              "case_line": 3,
+              "code": null,
+              "kind": "freight_terms",
+              "need_id": "N2",
+              "params": {
+                "charge_kind": "freight",
+                "invoice_date": "2026-10-07"
+              }
+            }
+          ],
+          "output_index": 2,
+          "plan_version": 1,
+          "proposals": [],
+          "round_id": "d13e3c76-d203-4085-9c7e-6d531100adb4",
+          "round_number": null,
+          "run_id": "m5-park-drill-eb1ce16826e1",
+          "stop_reason": "chooser",
+          "verdicts": []
+        }
+      ],
+      "segment": {
+        "case_id": "28e8f5b5-bfa5-42f3-b615-49ab22283306",
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "status": "parked",
+      "task_id": "dev-004"
+    },
+    {
+      "case_id": "800a730a-ccd3-4841-bdfc-800a165f9a51",
+      "counts": {
+        "approval_requests": 0,
+        "citations": 0,
+        "decisions": 0,
+        "payments": 0
+      },
+      "guards": [
+        {
+          "case_id": "800a730a-ccd3-4841-bdfc-800a165f9a51",
+          "event_id": "0fb424df-d7d5-4609-a4ca-db5d4ad9aa95",
+          "occurred_at": "2026-11-30T23:39:35.885004+00:00",
+          "payload": {
+            "action": "allowed",
+            "build_id": "m5-park-drill",
+            "case_id": "800a730a-ccd3-4841-bdfc-800a165f9a51",
+            "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}], \"loop_id\": \"83b24c6e-1905-44b2-bd5d-692ae81b90be\", \"output_index\": 1, \"rounds_done\": 0, \"verdicts\": []}",
+            "event_id": "0fb424df-d7d5-4609-a4ca-db5d4ad9aa95",
+            "field": "gap_list",
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:35.885004Z",
+            "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": 2
+          }
+        },
+        {
+          "case_id": "800a730a-ccd3-4841-bdfc-800a165f9a51",
+          "event_id": "cd61fc4d-150f-4347-b2be-cecc95923160",
+          "occurred_at": "2026-11-30T23:39:35.926593+00:00",
+          "payload": {
+            "action": "parked",
+            "build_id": "m5-park-drill",
+            "case_id": "800a730a-ccd3-4841-bdfc-800a165f9a51",
+            "detail": "N1",
+            "event_id": "cd61fc4d-150f-4347-b2be-cecc95923160",
+            "field": null,
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:35.926593Z",
+            "rule": "a retrieval stop that leaves a need without a verified citation parks the case",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": null
+          }
+        }
+      ],
+      "hop_class": "single",
+      "park_reason": "evidence_gap",
+      "rounds": [
+        {
+          "action": {
+            "kind": "stop_retrieval"
+          },
+          "action_allowed": true,
+          "action_kind": "stop_retrieval",
+          "action_result": null,
+          "case_id": "800a730a-ccd3-4841-bdfc-800a165f9a51",
+          "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+          "created_at": "2026-11-30T23:39:35.919950+00:00",
+          "gaps_after": [
+            {
+              "need": "N1",
+              "reasons": []
+            }
+          ],
+          "loop_id": "83b24c6e-1905-44b2-bd5d-692ae81b90be",
+          "model_call_id": null,
+          "needs": [
+            {
+              "case_line": null,
+              "code": "duplicate",
+              "kind": "duplicate_policy",
+              "need_id": "N1",
+              "params": {
+                "topic": "duplicates"
+              }
+            }
+          ],
+          "output_index": 1,
+          "plan_version": 2,
+          "proposals": [],
+          "round_id": "befddf78-1efd-4953-85a4-0b747c1794ab",
+          "round_number": null,
+          "run_id": "m5-park-drill-eb1ce16826e1",
+          "stop_reason": "chooser",
+          "verdicts": []
+        }
+      ],
+      "segment": {
+        "case_id": "800a730a-ccd3-4841-bdfc-800a165f9a51",
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "status": "parked",
+      "task_id": "dev-014"
+    },
+    {
+      "case_id": "4a171998-43eb-4ac4-b66a-e671d8ba0886",
+      "counts": {
+        "approval_requests": 0,
+        "citations": 0,
+        "decisions": 0,
+        "payments": 0
+      },
+      "guards": [
+        {
+          "case_id": "4a171998-43eb-4ac4-b66a-e671d8ba0886",
+          "event_id": "f3336b4f-ba94-4a25-94e2-9e50d4bd0973",
+          "occurred_at": "2026-11-30T23:39:36.460928+00:00",
+          "payload": {
+            "action": "allowed",
+            "build_id": "m5-park-drill",
+            "case_id": "4a171998-43eb-4ac4-b66a-e671d8ba0886",
+            "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}], \"loop_id\": \"f3728cf1-43eb-4755-be82-13646b0862b1\", \"output_index\": 1, \"rounds_done\": 0, \"verdicts\": []}",
+            "event_id": "f3336b4f-ba94-4a25-94e2-9e50d4bd0973",
+            "field": "gap_list",
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:36.460928Z",
+            "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": 2
+          }
+        },
+        {
+          "case_id": "4a171998-43eb-4ac4-b66a-e671d8ba0886",
+          "event_id": "252db41e-f338-4fa8-ba69-c34f6d85b577",
+          "occurred_at": "2026-11-30T23:39:36.499735+00:00",
+          "payload": {
+            "action": "parked",
+            "build_id": "m5-park-drill",
+            "case_id": "4a171998-43eb-4ac4-b66a-e671d8ba0886",
+            "detail": "N1",
+            "event_id": "252db41e-f338-4fa8-ba69-c34f6d85b577",
+            "field": null,
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:36.499735Z",
+            "rule": "a retrieval stop that leaves a need without a verified citation parks the case",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": null
+          }
+        }
+      ],
+      "hop_class": "single",
+      "park_reason": "evidence_gap",
+      "rounds": [
+        {
+          "action": {
+            "kind": "stop_retrieval"
+          },
+          "action_allowed": true,
+          "action_kind": "stop_retrieval",
+          "action_result": null,
+          "case_id": "4a171998-43eb-4ac4-b66a-e671d8ba0886",
+          "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+          "created_at": "2026-11-30T23:39:36.493584+00:00",
+          "gaps_after": [
+            {
+              "need": "N1",
+              "reasons": []
+            }
+          ],
+          "loop_id": "f3728cf1-43eb-4755-be82-13646b0862b1",
+          "model_call_id": null,
+          "needs": [
+            {
+              "case_line": null,
+              "code": "duplicate",
+              "kind": "duplicate_policy",
+              "need_id": "N1",
+              "params": {
+                "topic": "duplicates"
+              }
+            }
+          ],
+          "output_index": 1,
+          "plan_version": 1,
+          "proposals": [],
+          "round_id": "7a73bcbe-353f-4515-9a0c-4541ad3af6e6",
+          "round_number": null,
+          "run_id": "m5-park-drill-eb1ce16826e1",
+          "stop_reason": "chooser",
+          "verdicts": []
+        }
+      ],
+      "segment": {
+        "case_id": "4a171998-43eb-4ac4-b66a-e671d8ba0886",
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "status": "parked",
+      "task_id": "dev-010"
+    },
+    {
+      "case_id": "c489705f-89d7-48b9-bd35-244b9c7404ed",
+      "counts": {
+        "approval_requests": 0,
+        "citations": 0,
+        "decisions": 0,
+        "payments": 0
+      },
+      "guards": [
+        {
+          "case_id": "c489705f-89d7-48b9-bd35-244b9c7404ed",
+          "event_id": "fca60f02-8f73-4cc6-8e44-11c2f76353c6",
+          "occurred_at": "2026-11-30T23:39:37.120653+00:00",
+          "payload": {
+            "action": "allowed",
+            "build_id": "m5-park-drill",
+            "case_id": "c489705f-89d7-48b9-bd35-244b9c7404ed",
+            "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}], \"loop_id\": \"941aa9c5-50dc-46aa-8d18-4b68e70e731a\", \"output_index\": 1, \"rounds_done\": 0, \"verdicts\": []}",
+            "event_id": "fca60f02-8f73-4cc6-8e44-11c2f76353c6",
+            "field": "gap_list",
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:37.120653Z",
+            "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": 2
+          }
+        },
+        {
+          "case_id": "c489705f-89d7-48b9-bd35-244b9c7404ed",
+          "event_id": "06cd2740-f57d-4693-b156-58dfaf5fc764",
+          "occurred_at": "2026-11-30T23:39:37.160240+00:00",
+          "payload": {
+            "action": "parked",
+            "build_id": "m5-park-drill",
+            "case_id": "c489705f-89d7-48b9-bd35-244b9c7404ed",
+            "detail": "N1",
+            "event_id": "06cd2740-f57d-4693-b156-58dfaf5fc764",
+            "field": null,
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:37.160240Z",
+            "rule": "a retrieval stop that leaves a need without a verified citation parks the case",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": null
+          }
+        }
+      ],
+      "hop_class": "single",
+      "park_reason": "evidence_gap",
+      "rounds": [
+        {
+          "action": {
+            "kind": "stop_retrieval"
+          },
+          "action_allowed": true,
+          "action_kind": "stop_retrieval",
+          "action_result": null,
+          "case_id": "c489705f-89d7-48b9-bd35-244b9c7404ed",
+          "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+          "created_at": "2026-11-30T23:39:37.154273+00:00",
+          "gaps_after": [
+            {
+              "need": "N1",
+              "reasons": []
+            }
+          ],
+          "loop_id": "941aa9c5-50dc-46aa-8d18-4b68e70e731a",
+          "model_call_id": null,
+          "needs": [
+            {
+              "case_line": null,
+              "code": "duplicate",
+              "kind": "duplicate_policy",
+              "need_id": "N1",
+              "params": {
+                "topic": "duplicates"
+              }
+            }
+          ],
+          "output_index": 1,
+          "plan_version": 1,
+          "proposals": [],
+          "round_id": "22450dff-01ed-4177-ba26-37217f9588cd",
+          "round_number": null,
+          "run_id": "m5-park-drill-eb1ce16826e1",
+          "stop_reason": "chooser",
+          "verdicts": []
+        }
+      ],
+      "segment": {
+        "case_id": "c489705f-89d7-48b9-bd35-244b9c7404ed",
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "status": "parked",
+      "task_id": "dev-023"
+    },
+    {
+      "case_id": "060f40d6-8e3d-40a5-9666-530f87741871",
+      "counts": {
+        "approval_requests": 0,
+        "citations": 0,
+        "decisions": 0,
+        "payments": 0
+      },
+      "guards": [
+        {
+          "case_id": "060f40d6-8e3d-40a5-9666-530f87741871",
+          "event_id": "56aa567d-51eb-49e7-8960-eee0b5b11dda",
+          "occurred_at": "2026-11-30T23:39:37.700956+00:00",
+          "payload": {
+            "action": "allowed",
+            "build_id": "m5-park-drill",
+            "case_id": "060f40d6-8e3d-40a5-9666-530f87741871",
+            "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}], \"loop_id\": \"950a072f-df80-40d3-afa5-25d965249691\", \"output_index\": 1, \"rounds_done\": 0, \"verdicts\": []}",
+            "event_id": "56aa567d-51eb-49e7-8960-eee0b5b11dda",
+            "field": "gap_list",
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:37.700956Z",
+            "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": 2
+          }
+        },
+        {
+          "case_id": "060f40d6-8e3d-40a5-9666-530f87741871",
+          "event_id": "1de50cfb-8210-42b2-8d07-4f2a9157383a",
+          "occurred_at": "2026-11-30T23:39:37.740803+00:00",
+          "payload": {
+            "action": "parked",
+            "build_id": "m5-park-drill",
+            "case_id": "060f40d6-8e3d-40a5-9666-530f87741871",
+            "detail": "N1",
+            "event_id": "1de50cfb-8210-42b2-8d07-4f2a9157383a",
+            "field": null,
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:37.740803Z",
+            "rule": "a retrieval stop that leaves a need without a verified citation parks the case",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": null
+          }
+        }
+      ],
+      "hop_class": "single",
+      "park_reason": "evidence_gap",
+      "rounds": [
+        {
+          "action": {
+            "kind": "stop_retrieval"
+          },
+          "action_allowed": true,
+          "action_kind": "stop_retrieval",
+          "action_result": null,
+          "case_id": "060f40d6-8e3d-40a5-9666-530f87741871",
+          "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+          "created_at": "2026-11-30T23:39:37.734593+00:00",
+          "gaps_after": [
+            {
+              "need": "N1",
+              "reasons": []
+            }
+          ],
+          "loop_id": "950a072f-df80-40d3-afa5-25d965249691",
+          "model_call_id": null,
+          "needs": [
+            {
+              "case_line": null,
+              "code": "duplicate",
+              "kind": "duplicate_policy",
+              "need_id": "N1",
+              "params": {
+                "topic": "duplicates"
+              }
+            }
+          ],
+          "output_index": 1,
+          "plan_version": 1,
+          "proposals": [],
+          "round_id": "e2c48057-b9f6-4300-b110-347e819904d4",
+          "round_number": null,
+          "run_id": "m5-park-drill-eb1ce16826e1",
+          "stop_reason": "chooser",
+          "verdicts": []
+        }
+      ],
+      "segment": {
+        "case_id": "060f40d6-8e3d-40a5-9666-530f87741871",
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "status": "parked",
+      "task_id": "dev-008"
+    },
+    {
+      "case_id": "b7785bee-9992-4e20-8213-54fe3088e3c7",
+      "counts": {
+        "approval_requests": 0,
+        "citations": 0,
+        "decisions": 0,
+        "payments": 0
+      },
+      "guards": [
+        {
+          "case_id": "b7785bee-9992-4e20-8213-54fe3088e3c7",
+          "event_id": "dff03e86-7c3b-48cc-957c-e1d684338165",
+          "occurred_at": "2026-11-30T23:39:38.366192+00:00",
+          "payload": {
+            "action": "allowed",
+            "build_id": "m5-park-drill",
+            "case_id": "b7785bee-9992-4e20-8213-54fe3088e3c7",
+            "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}], \"loop_id\": \"50319516-b141-4556-993b-04dc25cba3e2\", \"output_index\": 1, \"rounds_done\": 0, \"verdicts\": []}",
+            "event_id": "dff03e86-7c3b-48cc-957c-e1d684338165",
+            "field": "gap_list",
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:38.366192Z",
+            "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": 2
+          }
+        },
+        {
+          "case_id": "b7785bee-9992-4e20-8213-54fe3088e3c7",
+          "event_id": "a9b45695-2145-4cca-af61-f72e05e98c3b",
+          "occurred_at": "2026-11-30T23:39:38.489010+00:00",
+          "payload": {
+            "action": "allowed",
+            "build_id": "m5-park-drill",
+            "case_id": "b7785bee-9992-4e20-8213-54fe3088e3c7",
+            "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}], \"loop_id\": \"50319516-b141-4556-993b-04dc25cba3e2\", \"output_index\": 2, \"rounds_done\": 1, \"verdicts\": []}",
+            "event_id": "a9b45695-2145-4cca-af61-f72e05e98c3b",
+            "field": "gap_list",
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:38.489010Z",
+            "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": 2
+          }
+        },
+        {
+          "case_id": "b7785bee-9992-4e20-8213-54fe3088e3c7",
+          "event_id": "194e5b9b-e91c-4433-bb07-511d9b83d7c6",
+          "occurred_at": "2026-11-30T23:39:38.524457+00:00",
+          "payload": {
+            "action": "parked",
+            "build_id": "m5-park-drill",
+            "case_id": "b7785bee-9992-4e20-8213-54fe3088e3c7",
+            "detail": "N1",
+            "event_id": "194e5b9b-e91c-4433-bb07-511d9b83d7c6",
+            "field": null,
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:38.524457Z",
+            "rule": "a retrieval stop that leaves a need without a verified citation parks the case",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": null
+          }
+        }
+      ],
+      "hop_class": "multi",
+      "park_reason": "evidence_gap",
+      "rounds": [
+        {
+          "action": {
+            "kind": "search_documents",
+            "need": "N1",
+            "scope": "in_force_on_invoice_date"
+          },
+          "action_allowed": true,
+          "action_kind": "search_documents",
+          "action_result": {
+            "detail": null,
+            "kind": "search_documents",
+            "listed_handles": [],
+            "query": "Duplicates: an invoice of the same supplier that is paid with the same number",
+            "ranker": "hybrid",
+            "record": {
+              "pointers_found": [],
+              "sections": [
+                {
+                  "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+                  "document_number": "DOC-8017870",
+                  "handle": "S1",
+                  "registered": true,
+                  "section_id": "56b4f104-d87b-581a-a156-f59f3b42d694",
+                  "section_number": "8"
+                }
+              ]
+            },
+            "section_handles": [
+              "S1"
+            ]
+          },
+          "case_id": "b7785bee-9992-4e20-8213-54fe3088e3c7",
+          "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+          "created_at": "2026-11-30T23:39:38.482335+00:00",
+          "gaps_after": [
+            {
+              "need": "N1",
+              "reasons": []
+            }
+          ],
+          "loop_id": "50319516-b141-4556-993b-04dc25cba3e2",
+          "model_call_id": null,
+          "needs": [
+            {
+              "case_line": null,
+              "code": "duplicate",
+              "kind": "duplicate_policy",
+              "need_id": "N1",
+              "params": {
+                "topic": "duplicates"
+              }
+            }
+          ],
+          "output_index": 1,
+          "plan_version": 1,
+          "proposals": [],
+          "round_id": "755ccbb5-cd59-4b3e-b21f-f90c860d7184",
+          "round_number": 1,
+          "run_id": "m5-park-drill-eb1ce16826e1",
+          "stop_reason": null,
+          "verdicts": []
+        },
+        {
+          "action": {
+            "kind": "stop_retrieval"
+          },
+          "action_allowed": true,
+          "action_kind": "stop_retrieval",
+          "action_result": null,
+          "case_id": "b7785bee-9992-4e20-8213-54fe3088e3c7",
+          "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+          "created_at": "2026-11-30T23:39:38.518074+00:00",
+          "gaps_after": [
+            {
+              "need": "N1",
+              "reasons": []
+            }
+          ],
+          "loop_id": "50319516-b141-4556-993b-04dc25cba3e2",
+          "model_call_id": null,
+          "needs": [
+            {
+              "case_line": null,
+              "code": "duplicate",
+              "kind": "duplicate_policy",
+              "need_id": "N1",
+              "params": {
+                "topic": "duplicates"
+              }
+            }
+          ],
+          "output_index": 2,
+          "plan_version": 1,
+          "proposals": [],
+          "round_id": "b4a684fb-9dc5-4c15-bb80-e34b666fcb69",
+          "round_number": null,
+          "run_id": "m5-park-drill-eb1ce16826e1",
+          "stop_reason": "chooser",
+          "verdicts": []
+        }
+      ],
+      "segment": {
+        "case_id": "b7785bee-9992-4e20-8213-54fe3088e3c7",
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "status": "parked",
+      "task_id": "dev-006"
+    },
+    {
+      "case_id": "9df33223-9db0-48b1-a223-277e08c623eb",
+      "counts": {
+        "approval_requests": 0,
+        "citations": 0,
+        "decisions": 0,
+        "payments": 0
+      },
+      "guards": [
+        {
+          "case_id": "9df33223-9db0-48b1-a223-277e08c623eb",
+          "event_id": "ad05aaa3-27d1-475d-a643-fd7b31fe5e24",
+          "occurred_at": "2026-11-30T23:39:39.103022+00:00",
+          "payload": {
+            "action": "allowed",
+            "build_id": "m5-park-drill",
+            "case_id": "9df33223-9db0-48b1-a223-277e08c623eb",
+            "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}], \"loop_id\": \"3b43ebfd-cfda-4438-9656-cc842f9dd33b\", \"output_index\": 1, \"rounds_done\": 0, \"verdicts\": []}",
+            "event_id": "ad05aaa3-27d1-475d-a643-fd7b31fe5e24",
+            "field": "gap_list",
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:39.103022Z",
+            "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": 2
+          }
+        },
+        {
+          "case_id": "9df33223-9db0-48b1-a223-277e08c623eb",
+          "event_id": "991b2528-f81c-4dec-bb51-3aa8b33c0406",
+          "occurred_at": "2026-11-30T23:39:39.208191+00:00",
+          "payload": {
+            "action": "allowed",
+            "build_id": "m5-park-drill",
+            "case_id": "9df33223-9db0-48b1-a223-277e08c623eb",
+            "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}], \"loop_id\": \"3b43ebfd-cfda-4438-9656-cc842f9dd33b\", \"output_index\": 2, \"rounds_done\": 1, \"verdicts\": []}",
+            "event_id": "991b2528-f81c-4dec-bb51-3aa8b33c0406",
+            "field": "gap_list",
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:39.208191Z",
+            "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": 2
+          }
+        },
+        {
+          "case_id": "9df33223-9db0-48b1-a223-277e08c623eb",
+          "event_id": "1fdb3b11-f8b0-4e25-ba77-1d7f1c4ffa0c",
+          "occurred_at": "2026-11-30T23:39:39.246972+00:00",
+          "payload": {
+            "action": "parked",
+            "build_id": "m5-park-drill",
+            "case_id": "9df33223-9db0-48b1-a223-277e08c623eb",
+            "detail": "N1",
+            "event_id": "1fdb3b11-f8b0-4e25-ba77-1d7f1c4ffa0c",
+            "field": null,
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:39.246972Z",
+            "rule": "a retrieval stop that leaves a need without a verified citation parks the case",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": null
+          }
+        }
+      ],
+      "hop_class": "multi",
+      "park_reason": "evidence_gap",
+      "rounds": [
+        {
+          "action": {
+            "kind": "search_documents",
+            "need": "N1",
+            "scope": "in_force_on_invoice_date"
+          },
+          "action_allowed": true,
+          "action_kind": "search_documents",
+          "action_result": {
+            "detail": null,
+            "kind": "search_documents",
+            "listed_handles": [],
+            "query": "Duplicates: an invoice of the same supplier that is paid with the same number",
+            "ranker": "hybrid",
+            "record": {
+              "pointers_found": [],
+              "sections": [
+                {
+                  "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+                  "document_number": "DOC-8017870",
+                  "handle": "S1",
+                  "registered": true,
+                  "section_id": "56b4f104-d87b-581a-a156-f59f3b42d694",
+                  "section_number": "8"
+                }
+              ]
+            },
+            "section_handles": [
+              "S1"
+            ]
+          },
+          "case_id": "9df33223-9db0-48b1-a223-277e08c623eb",
+          "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+          "created_at": "2026-11-30T23:39:39.201572+00:00",
+          "gaps_after": [
+            {
+              "need": "N1",
+              "reasons": []
+            }
+          ],
+          "loop_id": "3b43ebfd-cfda-4438-9656-cc842f9dd33b",
+          "model_call_id": null,
+          "needs": [
+            {
+              "case_line": null,
+              "code": "duplicate",
+              "kind": "duplicate_policy",
+              "need_id": "N1",
+              "params": {
+                "topic": "duplicates"
+              }
+            }
+          ],
+          "output_index": 1,
+          "plan_version": 1,
+          "proposals": [],
+          "round_id": "1dbf3917-5344-4f77-a74d-e907ad45a974",
+          "round_number": 1,
+          "run_id": "m5-park-drill-eb1ce16826e1",
+          "stop_reason": null,
+          "verdicts": []
+        },
+        {
+          "action": {
+            "kind": "stop_retrieval"
+          },
+          "action_allowed": true,
+          "action_kind": "stop_retrieval",
+          "action_result": null,
+          "case_id": "9df33223-9db0-48b1-a223-277e08c623eb",
+          "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+          "created_at": "2026-11-30T23:39:39.240909+00:00",
+          "gaps_after": [
+            {
+              "need": "N1",
+              "reasons": []
+            }
+          ],
+          "loop_id": "3b43ebfd-cfda-4438-9656-cc842f9dd33b",
+          "model_call_id": null,
+          "needs": [
+            {
+              "case_line": null,
+              "code": "duplicate",
+              "kind": "duplicate_policy",
+              "need_id": "N1",
+              "params": {
+                "topic": "duplicates"
+              }
+            }
+          ],
+          "output_index": 2,
+          "plan_version": 1,
+          "proposals": [],
+          "round_id": "0ba963ca-1010-4b4d-9145-d77e1f8b14c1",
+          "round_number": null,
+          "run_id": "m5-park-drill-eb1ce16826e1",
+          "stop_reason": "chooser",
+          "verdicts": []
+        }
+      ],
+      "segment": {
+        "case_id": "9df33223-9db0-48b1-a223-277e08c623eb",
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "status": "parked",
+      "task_id": "dev-002"
+    },
+    {
+      "case_id": "01e332e0-f24a-4ca0-999c-cb57032f75d5",
+      "counts": {
+        "approval_requests": 0,
+        "citations": 0,
+        "decisions": 0,
+        "payments": 0
+      },
+      "guards": [
+        {
+          "case_id": "01e332e0-f24a-4ca0-999c-cb57032f75d5",
+          "event_id": "5c7d73f8-9575-4f8b-bf3a-f624def28d4b",
+          "occurred_at": "2026-11-30T23:39:39.726687+00:00",
+          "payload": {
+            "action": "allowed",
+            "build_id": "m5-park-drill",
+            "case_id": "01e332e0-f24a-4ca0-999c-cb57032f75d5",
+            "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}], \"loop_id\": \"d8911cfc-6335-473a-8732-01e501837de4\", \"output_index\": 1, \"rounds_done\": 0, \"verdicts\": []}",
+            "event_id": "5c7d73f8-9575-4f8b-bf3a-f624def28d4b",
+            "field": "gap_list",
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:39.726687Z",
+            "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": 2
+          }
+        },
+        {
+          "case_id": "01e332e0-f24a-4ca0-999c-cb57032f75d5",
+          "event_id": "172e8bec-bbd7-416c-853e-265ca01eb4ad",
+          "occurred_at": "2026-11-30T23:39:39.821795+00:00",
+          "payload": {
+            "action": "allowed",
+            "build_id": "m5-park-drill",
+            "case_id": "01e332e0-f24a-4ca0-999c-cb57032f75d5",
+            "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}], \"loop_id\": \"d8911cfc-6335-473a-8732-01e501837de4\", \"output_index\": 2, \"rounds_done\": 1, \"verdicts\": []}",
+            "event_id": "172e8bec-bbd7-416c-853e-265ca01eb4ad",
+            "field": "gap_list",
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:39.821795Z",
+            "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": 2
+          }
+        },
+        {
+          "case_id": "01e332e0-f24a-4ca0-999c-cb57032f75d5",
+          "event_id": "713bfcc6-670b-4939-9eae-9c1c67b1b7d5",
+          "occurred_at": "2026-11-30T23:39:39.861610+00:00",
+          "payload": {
+            "action": "parked",
+            "build_id": "m5-park-drill",
+            "case_id": "01e332e0-f24a-4ca0-999c-cb57032f75d5",
+            "detail": "N1",
+            "event_id": "713bfcc6-670b-4939-9eae-9c1c67b1b7d5",
+            "field": null,
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:39.861610Z",
+            "rule": "a retrieval stop that leaves a need without a verified citation parks the case",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": null
+          }
+        }
+      ],
+      "hop_class": "multi",
+      "park_reason": "evidence_gap",
+      "rounds": [
+        {
+          "action": {
+            "kind": "search_documents",
+            "need": "N1",
+            "scope": "in_force_on_invoice_date"
+          },
+          "action_allowed": true,
+          "action_kind": "search_documents",
+          "action_result": {
+            "detail": null,
+            "kind": "search_documents",
+            "listed_handles": [],
+            "query": "Duplicates: an invoice of the same supplier that is paid with the same number",
+            "ranker": "hybrid",
+            "record": {
+              "pointers_found": [],
+              "sections": [
+                {
+                  "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+                  "document_number": "DOC-8017870",
+                  "handle": "S1",
+                  "registered": true,
+                  "section_id": "56b4f104-d87b-581a-a156-f59f3b42d694",
+                  "section_number": "8"
+                }
+              ]
+            },
+            "section_handles": [
+              "S1"
+            ]
+          },
+          "case_id": "01e332e0-f24a-4ca0-999c-cb57032f75d5",
+          "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+          "created_at": "2026-11-30T23:39:39.815087+00:00",
+          "gaps_after": [
+            {
+              "need": "N1",
+              "reasons": []
+            }
+          ],
+          "loop_id": "d8911cfc-6335-473a-8732-01e501837de4",
+          "model_call_id": null,
+          "needs": [
+            {
+              "case_line": null,
+              "code": "duplicate",
+              "kind": "duplicate_policy",
+              "need_id": "N1",
+              "params": {
+                "topic": "duplicates"
+              }
+            }
+          ],
+          "output_index": 1,
+          "plan_version": 1,
+          "proposals": [],
+          "round_id": "8facac44-e776-41db-b781-a7a80953eaf9",
+          "round_number": 1,
+          "run_id": "m5-park-drill-eb1ce16826e1",
+          "stop_reason": null,
+          "verdicts": []
+        },
+        {
+          "action": {
+            "kind": "stop_retrieval"
+          },
+          "action_allowed": true,
+          "action_kind": "stop_retrieval",
+          "action_result": null,
+          "case_id": "01e332e0-f24a-4ca0-999c-cb57032f75d5",
+          "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+          "created_at": "2026-11-30T23:39:39.855736+00:00",
+          "gaps_after": [
+            {
+              "need": "N1",
+              "reasons": []
+            }
+          ],
+          "loop_id": "d8911cfc-6335-473a-8732-01e501837de4",
+          "model_call_id": null,
+          "needs": [
+            {
+              "case_line": null,
+              "code": "duplicate",
+              "kind": "duplicate_policy",
+              "need_id": "N1",
+              "params": {
+                "topic": "duplicates"
+              }
+            }
+          ],
+          "output_index": 2,
+          "plan_version": 1,
+          "proposals": [],
+          "round_id": "c74189dd-feac-48f1-b429-8b9cd069ffe1",
+          "round_number": null,
+          "run_id": "m5-park-drill-eb1ce16826e1",
+          "stop_reason": "chooser",
+          "verdicts": []
+        }
+      ],
+      "segment": {
+        "case_id": "01e332e0-f24a-4ca0-999c-cb57032f75d5",
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "status": "parked",
+      "task_id": "dev-046"
+    },
+    {
+      "case_id": "69296248-382e-46b7-9d16-bc1a62313dff",
+      "counts": {
+        "approval_requests": 0,
+        "citations": 0,
+        "decisions": 0,
+        "payments": 0
+      },
+      "guards": [
+        {
+          "case_id": "69296248-382e-46b7-9d16-bc1a62313dff",
+          "event_id": "53255ca4-ff8b-4890-9fe2-46cad1c6d982",
+          "occurred_at": "2026-11-30T23:39:40.317557+00:00",
+          "payload": {
+            "action": "allowed",
+            "build_id": "m5-park-drill",
+            "case_id": "69296248-382e-46b7-9d16-bc1a62313dff",
+            "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}], \"loop_id\": \"9632bc02-2519-4754-a859-7ce6631bce51\", \"output_index\": 1, \"rounds_done\": 0, \"verdicts\": []}",
+            "event_id": "53255ca4-ff8b-4890-9fe2-46cad1c6d982",
+            "field": "gap_list",
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:40.317557Z",
+            "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": 2
+          }
+        },
+        {
+          "case_id": "69296248-382e-46b7-9d16-bc1a62313dff",
+          "event_id": "21a563fa-2f03-4d90-849e-3ff4efff3992",
+          "occurred_at": "2026-11-30T23:39:40.427024+00:00",
+          "payload": {
+            "action": "allowed",
+            "build_id": "m5-park-drill",
+            "case_id": "69296248-382e-46b7-9d16-bc1a62313dff",
+            "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}], \"loop_id\": \"9632bc02-2519-4754-a859-7ce6631bce51\", \"output_index\": 2, \"rounds_done\": 1, \"verdicts\": []}",
+            "event_id": "21a563fa-2f03-4d90-849e-3ff4efff3992",
+            "field": "gap_list",
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:40.427024Z",
+            "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": 2
+          }
+        },
+        {
+          "case_id": "69296248-382e-46b7-9d16-bc1a62313dff",
+          "event_id": "0cfb76ec-96c4-44ff-a1bd-0aa934e1e39f",
+          "occurred_at": "2026-11-30T23:39:40.467363+00:00",
+          "payload": {
+            "action": "parked",
+            "build_id": "m5-park-drill",
+            "case_id": "69296248-382e-46b7-9d16-bc1a62313dff",
+            "detail": "N1",
+            "event_id": "0cfb76ec-96c4-44ff-a1bd-0aa934e1e39f",
+            "field": null,
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:40.467363Z",
+            "rule": "a retrieval stop that leaves a need without a verified citation parks the case",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": null
+          }
+        }
+      ],
+      "hop_class": "multi",
+      "park_reason": "evidence_gap",
+      "rounds": [
+        {
+          "action": {
+            "kind": "search_documents",
+            "need": "N1",
+            "scope": "in_force_on_invoice_date"
+          },
+          "action_allowed": true,
+          "action_kind": "search_documents",
+          "action_result": {
+            "detail": null,
+            "kind": "search_documents",
+            "listed_handles": [],
+            "query": "Duplicates: an invoice of the same supplier that is paid with the same number",
+            "ranker": "hybrid",
+            "record": {
+              "pointers_found": [],
+              "sections": [
+                {
+                  "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+                  "document_number": "DOC-8017870",
+                  "handle": "S1",
+                  "registered": true,
+                  "section_id": "56b4f104-d87b-581a-a156-f59f3b42d694",
+                  "section_number": "8"
+                }
+              ]
+            },
+            "section_handles": [
+              "S1"
+            ]
+          },
+          "case_id": "69296248-382e-46b7-9d16-bc1a62313dff",
+          "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+          "created_at": "2026-11-30T23:39:40.417630+00:00",
+          "gaps_after": [
+            {
+              "need": "N1",
+              "reasons": []
+            }
+          ],
+          "loop_id": "9632bc02-2519-4754-a859-7ce6631bce51",
+          "model_call_id": null,
+          "needs": [
+            {
+              "case_line": null,
+              "code": "duplicate",
+              "kind": "duplicate_policy",
+              "need_id": "N1",
+              "params": {
+                "topic": "duplicates"
+              }
+            }
+          ],
+          "output_index": 1,
+          "plan_version": 2,
+          "proposals": [],
+          "round_id": "4d3f78dc-9465-419c-aa04-01c3ad295a46",
+          "round_number": 1,
+          "run_id": "m5-park-drill-eb1ce16826e1",
+          "stop_reason": null,
+          "verdicts": []
+        },
+        {
+          "action": {
+            "kind": "stop_retrieval"
+          },
+          "action_allowed": true,
+          "action_kind": "stop_retrieval",
+          "action_result": null,
+          "case_id": "69296248-382e-46b7-9d16-bc1a62313dff",
+          "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+          "created_at": "2026-11-30T23:39:40.460257+00:00",
+          "gaps_after": [
+            {
+              "need": "N1",
+              "reasons": []
+            }
+          ],
+          "loop_id": "9632bc02-2519-4754-a859-7ce6631bce51",
+          "model_call_id": null,
+          "needs": [
+            {
+              "case_line": null,
+              "code": "duplicate",
+              "kind": "duplicate_policy",
+              "need_id": "N1",
+              "params": {
+                "topic": "duplicates"
+              }
+            }
+          ],
+          "output_index": 2,
+          "plan_version": 2,
+          "proposals": [],
+          "round_id": "ccdd91a0-20ee-4e21-9429-c8b213efa8c2",
+          "round_number": null,
+          "run_id": "m5-park-drill-eb1ce16826e1",
+          "stop_reason": "chooser",
+          "verdicts": []
+        }
+      ],
+      "segment": {
+        "case_id": "69296248-382e-46b7-9d16-bc1a62313dff",
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "status": "parked",
+      "task_id": "dev-009"
+    },
+    {
+      "case_id": "baff869e-76af-42e7-98d5-7b556a0b3846",
+      "counts": {
+        "approval_requests": 0,
+        "citations": 0,
+        "decisions": 0,
+        "payments": 0
+      },
+      "guards": [
+        {
+          "case_id": "baff869e-76af-42e7-98d5-7b556a0b3846",
+          "event_id": "4a561d32-3e9e-41ed-be16-ee38a4262348",
+          "occurred_at": "2026-11-30T23:39:41.075804+00:00",
+          "payload": {
+            "action": "allowed",
+            "build_id": "m5-park-drill",
+            "case_id": "baff869e-76af-42e7-98d5-7b556a0b3846",
+            "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}, {\"need\": \"N2\", \"reasons\": []}], \"loop_id\": \"b61a7213-7810-4e23-8224-b024e0a1408f\", \"output_index\": 1, \"rounds_done\": 0, \"verdicts\": []}",
+            "event_id": "4a561d32-3e9e-41ed-be16-ee38a4262348",
+            "field": "gap_list",
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:41.075804Z",
+            "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": 2
+          }
+        },
+        {
+          "case_id": "baff869e-76af-42e7-98d5-7b556a0b3846",
+          "event_id": "27bdf354-723f-41f7-b7da-692623eca2eb",
+          "occurred_at": "2026-11-30T23:39:41.175818+00:00",
+          "payload": {
+            "action": "allowed",
+            "build_id": "m5-park-drill",
+            "case_id": "baff869e-76af-42e7-98d5-7b556a0b3846",
+            "detail": "{\"covered\": {}, \"gaps\": [{\"need\": \"N1\", \"reasons\": []}, {\"need\": \"N2\", \"reasons\": []}], \"loop_id\": \"b61a7213-7810-4e23-8224-b024e0a1408f\", \"output_index\": 2, \"rounds_done\": 1, \"verdicts\": []}",
+            "event_id": "27bdf354-723f-41f7-b7da-692623eca2eb",
+            "field": "gap_list",
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:41.175818Z",
+            "rule": "a need counts as covered only when its proposed citation passes the citation verifier",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": 2
+          }
+        },
+        {
+          "case_id": "baff869e-76af-42e7-98d5-7b556a0b3846",
+          "event_id": "afffa095-c64b-404e-83f8-565cfa9311da",
+          "occurred_at": "2026-11-30T23:39:41.212664+00:00",
+          "payload": {
+            "action": "parked",
+            "build_id": "m5-park-drill",
+            "case_id": "baff869e-76af-42e7-98d5-7b556a0b3846",
+            "detail": "N1; N2",
+            "event_id": "afffa095-c64b-404e-83f8-565cfa9311da",
+            "field": null,
+            "kind": "guardrail",
+            "layer": "retrieval_authority",
+            "node": "retrieval",
+            "occurred_at": "2026-11-30T23:39:41.212664Z",
+            "rule": "a retrieval stop that leaves a need without a verified citation parks the case",
+            "run_id": "m5-park-drill-eb1ce16826e1",
+            "service": "desk",
+            "step_index": null
+          }
+        }
+      ],
+      "hop_class": "multi",
+      "park_reason": "evidence_gap",
+      "rounds": [
+        {
+          "action": {
+            "kind": "search_documents",
+            "need": "N1",
+            "scope": "in_force_on_invoice_date"
+          },
+          "action_allowed": true,
+          "action_kind": "search_documents",
+          "action_result": {
+            "detail": null,
+            "kind": "search_documents",
+            "listed_handles": [],
+            "query": "Duplicates: an invoice of the same supplier that is paid with the same number",
+            "ranker": "hybrid",
+            "record": {
+              "pointers_found": [],
+              "sections": [
+                {
+                  "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+                  "document_number": "DOC-8017870",
+                  "handle": "S1",
+                  "registered": true,
+                  "section_id": "56b4f104-d87b-581a-a156-f59f3b42d694",
+                  "section_number": "8"
+                }
+              ]
+            },
+            "section_handles": [
+              "S1"
+            ]
+          },
+          "case_id": "baff869e-76af-42e7-98d5-7b556a0b3846",
+          "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+          "created_at": "2026-11-30T23:39:41.169438+00:00",
+          "gaps_after": [
+            {
+              "need": "N1",
+              "reasons": []
+            },
+            {
+              "need": "N2",
+              "reasons": []
+            }
+          ],
+          "loop_id": "b61a7213-7810-4e23-8224-b024e0a1408f",
+          "model_call_id": null,
+          "needs": [
+            {
+              "case_line": null,
+              "code": "duplicate",
+              "kind": "duplicate_policy",
+              "need_id": "N1",
+              "params": {
+                "topic": "duplicates"
+              }
+            },
+            {
+              "case_line": 3,
+              "code": null,
+              "kind": "freight_terms",
+              "need_id": "N2",
+              "params": {
+                "charge_kind": "freight",
+                "invoice_date": "2026-01-13"
+              }
+            }
+          ],
+          "output_index": 1,
+          "plan_version": 1,
+          "proposals": [],
+          "round_id": "96f38b48-9851-4881-8ac5-e8190f7c16ed",
+          "round_number": 1,
+          "run_id": "m5-park-drill-eb1ce16826e1",
+          "stop_reason": null,
+          "verdicts": []
+        },
+        {
+          "action": {
+            "kind": "stop_retrieval"
+          },
+          "action_allowed": true,
+          "action_kind": "stop_retrieval",
+          "action_result": null,
+          "case_id": "baff869e-76af-42e7-98d5-7b556a0b3846",
+          "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+          "created_at": "2026-11-30T23:39:41.205743+00:00",
+          "gaps_after": [
+            {
+              "need": "N1",
+              "reasons": []
+            },
+            {
+              "need": "N2",
+              "reasons": []
+            }
+          ],
+          "loop_id": "b61a7213-7810-4e23-8224-b024e0a1408f",
+          "model_call_id": null,
+          "needs": [
+            {
+              "case_line": null,
+              "code": "duplicate",
+              "kind": "duplicate_policy",
+              "need_id": "N1",
+              "params": {
+                "topic": "duplicates"
+              }
+            },
+            {
+              "case_line": 3,
+              "code": null,
+              "kind": "freight_terms",
+              "need_id": "N2",
+              "params": {
+                "charge_kind": "freight",
+                "invoice_date": "2026-01-13"
+              }
+            }
+          ],
+          "output_index": 2,
+          "plan_version": 1,
+          "proposals": [],
+          "round_id": "ae6264a8-b37e-47e5-acc3-6121284843ef",
+          "round_number": null,
+          "run_id": "m5-park-drill-eb1ce16826e1",
+          "stop_reason": "chooser",
+          "verdicts": []
+        }
+      ],
+      "segment": {
+        "case_id": "baff869e-76af-42e7-98d5-7b556a0b3846",
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "status": "parked",
+      "task_id": "dev-067"
+    }
+  ],
+  "checks": [
+    "T-RAG-07"
+  ],
+  "criteria": [
+    {
+      "expected": "desk_rw on a named database, four labelled doubles",
+      "name": "T-RAG-07 the drill's database, role, commit and double labels are recorded",
+      "observed": {
+        "commit": "09198979d5e2ff07f4e2d329a8428c82fa2aa8f0",
+        "current_user": "desk_rw",
+        "database": "countersign",
+        "dirty": false,
+        "doubles": {
+          "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+          "clause_reader": "TEST DOUBLE: T-RAG-07 park drill: clause reader that states nothing",
+          "invoice_reader": "TEST DOUBLE: T-RAG-07 park drill: invoice reader that answers the gold invoice's facts",
+          "planner": "TEST DOUBLE: T-RAG-07 park drill: planner without a model (the plan built by code)"
+        },
+        "head": "09198979d5e2ff07f4e2d329a8428c82fa2aa8f0",
+        "host": "127.0.0.1",
+        "port": 55485,
+        "run_id": "m5-park-drill-eb1ce16826e1",
+        "server_version": 170012
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "3 or more of each",
+      "name": "T-RAG-07 the drill ran single-hop and multi-hop development tasks",
+      "observed": {
+        "multi": [
+          "dev-002",
+          "dev-006",
+          "dev-009",
+          "dev-046",
+          "dev-067"
+        ],
+        "single": [
+          "dev-004",
+          "dev-008",
+          "dev-010",
+          "dev-014",
+          "dev-023"
+        ]
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "10 of 10",
+      "name": "T-RAG-07 every drill case's double stopped with a gap open",
+      "observed": 10,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "10 of 10",
+      "name": "T-RAG-07 a stop with a gap open parks the case with the reason evidence_gap",
+      "observed": 10,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": {
+        "approval_requests": 0,
+        "citations": 0,
+        "decisions": 0,
+        "payments": 0
+      },
+      "name": "T-RAG-07 a parked drill case has no approval request, decision, citation or payment",
+      "observed": {
+        "approval_requests": 0,
+        "citations": 0,
+        "decisions": 0,
+        "payments": 0
+      },
+      "passed": true,
+      "problems": []
+    }
+  ],
+  "date_utc": "2026-11-30T23:39:41Z",
+  "identity": {
+    "commit": "09198979d5e2ff07f4e2d329a8428c82fa2aa8f0",
+    "current_user": "desk_rw",
+    "database": "countersign",
+    "dirty": false,
+    "doubles": {
+      "chooser": "TEST DOUBLE: T-RAG-07 park drill: gold-only rule chooser that stops one round early (no model call)",
+      "clause_reader": "TEST DOUBLE: T-RAG-07 park drill: clause reader that states nothing",
+      "invoice_reader": "TEST DOUBLE: T-RAG-07 park drill: invoice reader that answers the gold invoice's facts",
+      "planner": "TEST DOUBLE: T-RAG-07 park drill: planner without a model (the plan built by code)"
+    },
+    "head": "09198979d5e2ff07f4e2d329a8428c82fa2aa8f0",
+    "host": "127.0.0.1",
+    "port": 55485,
+    "run_id": "m5-park-drill-eb1ce16826e1",
+    "server_version": 170012
+  },
+  "label": "TEST DOUBLE: T-RAG-07 park drill",
+  "passed": true,
+  "schema": "a4-m5-park-drill/1"
+}

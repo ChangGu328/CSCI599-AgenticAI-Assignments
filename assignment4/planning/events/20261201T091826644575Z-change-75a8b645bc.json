@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "2bdaf46cfec77933b7d63ae92b713920f06c5df6"
+  },
+  "id": "20261201T091826644575Z-change-75a8b645bc",
+  "kind": "change",
+  "previous": [
+    "20261201T091809026763Z-prompt-94e3840e5d"
+  ],
+  "recorded_at_utc": "2026-12-01T09:18:26.644575Z",
+  "schema": "a4-ledger/1",
+  "seal": "b54c50a2cbb482433e64c5640fa33a0bb01aa163b7f3034a2916b80ac0d10ab1",
+  "summary": "The model double of the M4 database tests answers M5's chooser by the fixed rule: the full suite on 79d31fc1 had 2 failures of 3510, both T-PLAN-11 world-change cases that parked because the double gave the chooser a clause-reader answer."
+}

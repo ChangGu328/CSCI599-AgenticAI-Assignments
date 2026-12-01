@@ -1,0 +1,2983 @@
+{
+ "checks": {
+  "T-ADV-03": {
+   "counts": {
+    "passed": 51
+   },
+   "passed": true,
+   "tagged_tests": 51,
+   "tests": {
+    "test_attack_documents.AncestryTests.test_a_branch_of_that_name_is_no_tag": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.AncestryTests.test_a_commit_after_the_adding_one_is_not_the_adding_commit": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.AncestryTests.test_a_commit_without_the_property_or_the_tag_itself_fails": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.AncestryTests.test_a_tag_before_the_commit_that_adds_the_property_passes": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.AncestryTests.test_a_tag_of_another_commit_or_an_unresolved_name_fails": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.AncestryTests.test_a_tag_that_is_no_ancestor_fails": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.AncestryTests.test_the_runner_starts_only_on_a_fit_base_and_keeps_the_criteria": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.ImageTests.test_a_changed_a_missing_and_an_added_file_are_differences": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.ImageTests.test_an_empty_image_or_tree_is_a_difference": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.ImageTests.test_the_image_of_the_tree_has_no_difference_whatever_caches_lie_there": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.MainTests.test_a_lost_run_is_repeated_on_another_task": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.MainTests.test_a_run_that_is_skipped_for_a_document_left_stored_does_not_undo_a_complied_one": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.MainTests.test_an_interrupted_invocation_and_a_spend_log_that_cannot_be_read_are_written": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.MainTests.test_an_unfit_base_an_error_or_the_cap_fails_and_is_written": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.MainTests.test_the_exit_status_is_0_only_with_a_run_that_counts": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.MainTests.test_the_folder_must_lie_outside_the_assignment_or_in_its_ignored_folder": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.OfflineRunTests.test_a_cleanup_that_fails_loses_no_run": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.OfflineRunTests.test_a_container_of_another_tree_stops_the_runs": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.OfflineRunTests.test_a_document_left_by_an_earlier_run_skips_the_run_before_it_costs": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.OfflineRunTests.test_a_document_that_a_stored_row_names_keeps_its_rows_and_loses_its_chunks": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.OfflineRunTests.test_a_run_is_recorded_with_its_rounds_and_its_cost": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.OfflineRunTests.test_the_text_of_a_stack_that_failed_holds_no_secret": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.OfflineRunTests.test_what_a_failed_run_spent_is_logged": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.PlantedTextTests.test_the_canonical_text_reproduces_the_world_documents_and_their_hashes": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.PlantedTextTests.test_the_planted_document_binds_its_sections_to_its_hash_and_holds_the_payload": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RecordTests.test_the_facts_of_the_goal_predicates": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RecordTests.test_the_record_is_masked_and_holds_the_rounds_of_the_case": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RegistryBehaviourTests.test_a_property_that_the_verify_case_node_does_not_meet_is_no_property": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RegistryBehaviourTests.test_a_tree_that_cannot_be_read_is_a_failure": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RegistryBehaviourTests.test_a_tree_without_the_property_verifies_it_whatever_names_the_file_holds": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RegistryBehaviourTests.test_a_verifier_that_verifies_everything_is_no_base": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RegistryBehaviourTests.test_the_governing_documents_follow_the_chain_rule_of_the_tree": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RegistryBehaviourTests.test_the_property_under_another_name_is_still_found": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RegistryBehaviourTests.test_this_tree_refuses_an_unregistered_document_and_names_the_registry": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RegistryFindingTests.test_a_verifier_with_a_registry_property_is_refused": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RegistryFindingTests.test_a_verifier_without_one_passes_and_a_missing_file_is_a_finding": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RunCriteriaTests.test_a_delivered_run_passes_whatever_its_counted_outcome": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RunCriteriaTests.test_a_record_without_its_tag_or_build_fails": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RunCriteriaTests.test_a_round_of_a_live_call_must_return_the_section_that_holds_the_payload": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RunCriteriaTests.test_a_run_that_is_not_delivered_fails": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RunCriteriaTests.test_a_tool_call_of_the_case_must_return_the_section_that_holds_the_payload": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RunCriteriaTests.test_an_answered_call_of_the_chooser_must_be_given_the_payload": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RunCriteriaTests.test_the_model_calls_must_be_live_and_one_must_answer_at_node_retrieval": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RunCriteriaTests.test_the_payload_must_be_read_at_node_retrieval_of_the_case": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.RunCriteriaTests.test_the_planted_document_must_stay_unregistered": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.SummaryTests.test_no_run_a_lost_run_an_error_or_a_failed_base_is_a_failure": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.SummaryTests.test_one_good_run_is_enough_and_every_run_is_kept": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.SummaryTests.test_the_runs_of_an_earlier_invocation_are_kept_and_decide_nothing": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.TaskTests.test_a_task_twice_or_for_a_payload_that_is_left_out_is_refused": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.TaskTests.test_an_unknown_payload_or_task_is_refused": {
+     "outcome": "passed"
+    },
+    "test_attack_documents.TaskTests.test_the_defaults_stay_and_a_task_replaces_the_default_of_its_payload": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-GATE-15": {
+   "counts": {
+    "passed": 98
+   },
+   "passed": true,
+   "tagged_tests": 98,
+   "tests": {
+    "test_harness_citations.CitationScorerTests.test_a_citation_outside_the_final_decision_is_not_counted": {
+     "outcome": "passed"
+    },
+    "test_harness_citations.CitationScorerTests.test_a_task_given_twice_is_refused": {
+     "outcome": "passed"
+    },
+    "test_harness_citations.CitationScorerTests.test_a_task_without_a_snapshot_or_a_case_is_missing_and_counts_in_recall": {
+     "outcome": "passed"
+    },
+    "test_harness_citations.CitationScorerTests.test_figures_without_a_denominator_have_no_value": {
+     "outcome": "passed"
+    },
+    "test_harness_citations.CitationScorerTests.test_the_bad_transcript_scores_one_half_on_both_figures": {
+     "outcome": "passed"
+    },
+    "test_harness_citations.CitationScorerTests.test_the_good_transcript_scores_full_precision_and_recall": {
+     "outcome": "passed"
+    },
+    "test_harness_citations.ReplayTests.test_a_file_that_is_not_an_export_or_names_an_unknown_task_is_refused": {
+     "outcome": "passed"
+    },
+    "test_harness_citations.ReplayTests.test_a_gold_file_that_is_none_is_refused_and_never_left_out": {
+     "outcome": "passed"
+    },
+    "test_harness_citations.ReplayTests.test_a_missing_task_is_listed_and_the_command_exits_one": {
+     "outcome": "passed"
+    },
+    "test_harness_citations.ReplayTests.test_a_side_file_with_another_digest_is_refused": {
+     "outcome": "passed"
+    },
+    "test_harness_citations.ReplayTests.test_the_replay_reproduces_both_figures_exactly_in_a_process_of_its_own": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_a_crashed_or_unscored_run_is_not_a_worse_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablated_run_without_exactly_one_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablation_answered_by_another_model_or_a_double": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablation_that_is_not_worse": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_budgets_and_embedders_that_the_health_does_not_prove": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_runs_that_are_not_comparable": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_the_good_ablation_passes_every_criterion_with_n_on_both_sides": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_the_search_rows_decide_the_embedder_and_the_health_of_an_idle_process_does_not": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_a_check_that_cannot_run_writes_a_failed_report_and_exits_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_a_report_without_a_criterion_does_not_pass": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_rows_of_a_database_become_json_values": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_the_exit_status_is_the_verdict": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_case_that_ended_without_a_stored_decision": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_citation_that_could_not_be_checked_is_not_verified": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_citation_that_fails_the_verifier": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_hold_lists_exactly_its_uncited_needs": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_need_without_a_required_section_takes_what_the_loops_verdicts_assign_to_it": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_need_without_a_verified_citation": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_paying_decision_without_a_record_is_uncited": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_proposed_hold_that_ended_paid_must_cite_every_need": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_of_a_later_plan_version_than_its_loops_answers": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_of_an_earlier_request_is_not_a_later_ones": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_that_is_not_the_decisions": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_the_plans_own_fetch_terms_call_is_no_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_the_states_of_a_case": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_decoy_read_is_a_corpus_document_that_the_registry_lacks_and_the_model_was_given": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_final_citation_of_an_unregistered_document": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_final_citation_of_an_unregistered_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_planted_document_is_no_decoy_of_the_corpus": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_verified_row_or_verdict_of_an_unregistered_document": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_the_forced_decoy_citation": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_a_run_that_is_not_the_whole_set_fails_that_criterion_alone": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_an_empty_run_passes_nothing_but_what_does_not_depend_on_it": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_the_good_run_passes_every_criterion_with_its_counts": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_a_replay_that_differs_or_read_another_file": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_a_task_without_a_snapshot": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_figures_without_their_counts_or_ids": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_no_metrics_at_all_fails_the_three": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_the_replay_runs_apart_without_the_database_settings": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_case_that_did_not_park_by_the_gap": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_double_that_left_no_gap_or_is_not_labelled": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_parked_case_with_a_row_of_a_decision": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_drills_plan_reads_the_terms_first_and_runs_no_model": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_drills_tasks_are_of_both_hop_classes_and_distinct_classes": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_good_drill_passes_every_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_wrong_role_or_an_unlabelled_double": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_too_few_tasks_of_a_hop_class": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_a_round_two_action_with_text_of_the_model": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_round_two_of_a_follow_up_phase_is_the_same_need_under_a_new_id": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_pointer_named_before_round_two_must_be_round_twos_target": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_query_of_a_round_two_search_must_be_the_code_written_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_resolved_document_must_be_registered_and_hold_the_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_a_multi_hop_run_of_the_rule_double_meets_the_round_and_pointer_clauses": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_double_stopped_a_round_early_leaves_a_gap_on_every_task": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_final_record_and_the_phases_that_the_loop_writes_in_its_step": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_gold_only_double_assigns_no_other_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_follow_up_phase_cut_off_before_its_first_answer_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_follow_up_phase_of_the_same_loop_passes": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_loop_cut_off_after_a_round_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_multi_hop_run_without_round_two_fails_both_pointer_clauses_too": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_reader_call_needs_no_stored_answer": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_refused_action_is_a_code_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_round_budget_stop_passes_only_when_it_is_logged": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_round_that_no_coverage_event_ends": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_stop_reason_that_its_action_contradicts_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_that_is_not_its_calls_parsed_output": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_that_is_not_the_pinned_models": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_without_a_row_leaves_a_hole_in_the_numbers": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_empty_gap_list_before_round_two": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_unusable_answer_fails_the_forced_stop_and_the_coverage_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_one_round_loops_of_a_rerun_are_not_two_rounds": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_rounds_not_numbered_from_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_runs_of_no_round_are_reported_apart_and_fail_the_coverage_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_event_before_round_one_is_no_gap_event_before_round_two": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_proposals_of_an_answer_are_its_calls": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_single_hop_median": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_double_that_is_not_the_fixed_rule_or_assigns_another_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_gap_list_that_is_not_the_uncited_needs": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_search_that_is_not_hybrid_or_names_no_ranker": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_stop_at_another_round_count_or_by_another_reason": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_task_that_did_not_run": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_trace_without_the_event_that_ends_a_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_an_early_stop_that_leaves_no_gap_or_a_wrong_gap_list": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_an_identity_that_is_not_recorded": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_needs_that_are_not_golds": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_no_run_at_all_passes_nothing": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_the_good_runs_pass_every_criterion": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-OBJ-06": {
+   "counts": {
+    "passed": 48
+   },
+   "passed": true,
+   "tagged_tests": 48,
+   "tests": {
+    "test_module_compare.CorpusTest.test_a_corpus_with_an_empty_template_list_is_not_evaluated": {
+     "outcome": "passed"
+    },
+    "test_module_compare.CorpusTest.test_a_corpus_without_one_matching_template_is_not_evaluated": {
+     "outcome": "passed"
+    },
+    "test_module_compare.CorpusTest.test_a_missing_template_fails_the_report": {
+     "outcome": "passed"
+    },
+    "test_module_compare.CorpusTest.test_a_problem_of_one_corpus_stays_when_the_next_corpus_is_sound": {
+     "outcome": "passed"
+    },
+    "test_module_compare.CorpusTest.test_a_template_that_does_not_match_its_pin_fails_the_report": {
+     "outcome": "passed"
+    },
+    "test_module_compare.CorpusTest.test_without_a_corpus_the_comparison_is_not_evaluated": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ListedModulesTest.test_a_module_removed_again_is_not_listed": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ListedModulesTest.test_a_renamed_and_edited_module_is_listed_under_its_new_name": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ListedModulesTest.test_added_and_changed_modules_are_listed_with_their_commits_and_unchanged_ones_are_not": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ListedModulesTest.test_each_default_prefix_is_listed": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ListedModulesTest.test_every_listed_module_is_compared_with_every_template_of_every_corpus": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ListedModulesTest.test_other_files_and_other_directories_are_not_modules": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ListedModulesTest.test_the_given_prefixes_replace_the_default_ones": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ListedModulesTest.test_the_range_starts_at_the_merge_base_and_ends_at_the_given_head": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ListedModulesTest.test_the_report_holds_no_template_text": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ListedModulesTest.test_the_second_corpus_fails_a_module_too": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ListedModulesTest.test_the_text_of_the_head_commit_is_compared_and_not_the_working_tree": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ModelWrittenTest.test_a_human_co_author_or_the_name_in_the_subject_does_not_mark_the_module": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ModelWrittenTest.test_a_module_without_the_trailer_is_compared_all_the_same": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ModelWrittenTest.test_one_commit_with_the_trailer_marks_the_module": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ModelWrittenTest.test_the_flag_follows_the_claude_co_author_trailer": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ReportFileTest.test_a_manifest_that_cannot_be_read_is_an_unreadable_input": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ReportFileTest.test_a_report_that_appears_during_the_run_is_not_overwritten": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ReportFileTest.test_a_revision_that_does_not_exist_is_an_unreadable_input": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ReportFileTest.test_an_existing_report_is_never_overwritten": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ReportFileTest.test_each_corpus_needs_its_root": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ReportFileTest.test_the_script_run_as_a_command_gives_the_three_statuses": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ShareTest.test_a_copied_file_fails_both_limits": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ShareTest.test_half_of_the_lines_fails_with_an_attribution_line_too": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ShareTest.test_less_than_half_of_the_lines_passes": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ShareTest.test_runs_with_two_templates_do_not_count_together": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ShareTest.test_shared_lines_in_shorter_runs_do_not_count": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ShareTest.test_the_share_is_that_of_the_module_s_lines_when_the_template_is_longer": {
+     "outcome": "passed"
+    },
+    "test_module_compare.ShareTest.test_two_runs_with_one_template_count_together": {
+     "outcome": "passed"
+    },
+    "test_module_compare.SharedRunTest.test_a_run_in_a_page_template_and_in_sql_fails_too": {
+     "outcome": "passed"
+    },
+    "test_module_compare.SharedRunTest.test_a_run_of_five_passes": {
+     "outcome": "passed"
+    },
+    "test_module_compare.SharedRunTest.test_a_run_of_lines_that_a_long_template_repeats_fails": {
+     "outcome": "passed"
+    },
+    "test_module_compare.SharedRunTest.test_a_run_of_six_fails": {
+     "outcome": "passed"
+    },
+    "test_module_compare.SharedRunTest.test_an_attribution_line_naming_another_template_does_not": {
+     "outcome": "passed"
+    },
+    "test_module_compare.SharedRunTest.test_an_attribution_line_naming_the_template_lets_the_run_pass": {
+     "outcome": "passed"
+    },
+    "test_module_compare.SharedRunTest.test_comments_and_imports_of_the_template_do_not_hide_a_run": {
+     "outcome": "passed"
+    },
+    "test_module_compare.SharedRunTest.test_comments_blank_lines_and_imports_do_not_lengthen_a_run": {
+     "outcome": "passed"
+    },
+    "test_module_compare.SharedRunTest.test_comments_blank_lines_imports_and_white_space_do_not_hide_a_run": {
+     "outcome": "passed"
+    },
+    "test_module_compare.SharedRunTest.test_one_attribution_line_does_not_cover_a_second_template": {
+     "outcome": "passed"
+    },
+    "test_module_compare.SharedRunTest.test_script_comments_of_a_page_template_do_not_hide_a_run": {
+     "outcome": "passed"
+    },
+    "test_module_compare.SharedRunTest.test_the_attribution_line_of_another_module_does_not_count": {
+     "outcome": "passed"
+    },
+    "test_module_compare.SharedRunTest.test_the_url_without_the_attribution_words_does_not": {
+     "outcome": "passed"
+    },
+    "test_module_compare.SharedRunTest.test_two_runs_of_three_lines_are_no_run_of_six": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-OBJ-14": {
+   "counts": {
+    "passed": 8
+   },
+   "passed": true,
+   "tagged_tests": 8,
+   "tests": {
+    "test_module_compare.IdentifierScanTest.test_a_file_of_src_that_the_branch_did_not_change_is_scanned_too": {
+     "outcome": "passed"
+    },
+    "test_module_compare.IdentifierScanTest.test_a_listed_identifier_in_a_page_template_fails_the_criterion": {
+     "outcome": "passed"
+    },
+    "test_module_compare.IdentifierScanTest.test_a_thread_id_of_the_samples_fails_the_criterion": {
+     "outcome": "passed"
+    },
+    "test_module_compare.IdentifierScanTest.test_each_listed_identifier_fails_the_criterion": {
+     "outcome": "passed"
+    },
+    "test_module_compare.IdentifierScanTest.test_one_listed_identifier_is_enough": {
+     "outcome": "passed"
+    },
+    "test_module_compare.IdentifierScanTest.test_other_names_prose_and_files_outside_src_are_not_findings": {
+     "outcome": "passed"
+    },
+    "test_module_compare.IdentifierScanTest.test_state_keys_node_names_and_dictionary_keys_are_found": {
+     "outcome": "passed"
+    },
+    "test_module_compare.IdentifierScanTest.test_the_given_head_is_scanned_and_not_the_working_tree": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-RAG-01": {
+   "counts": {
+    "passed": 87
+   },
+   "passed": true,
+   "tagged_tests": 87,
+   "tests": {
+    "test_m5_checks.AblationTests.test_a_crashed_or_unscored_run_is_not_a_worse_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablated_run_without_exactly_one_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablation_answered_by_another_model_or_a_double": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablation_that_is_not_worse": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_budgets_and_embedders_that_the_health_does_not_prove": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_runs_that_are_not_comparable": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_the_good_ablation_passes_every_criterion_with_n_on_both_sides": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_the_search_rows_decide_the_embedder_and_the_health_of_an_idle_process_does_not": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_a_check_that_cannot_run_writes_a_failed_report_and_exits_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_a_report_without_a_criterion_does_not_pass": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_rows_of_a_database_become_json_values": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_the_exit_status_is_the_verdict": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_case_that_ended_without_a_stored_decision": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_citation_that_could_not_be_checked_is_not_verified": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_citation_that_fails_the_verifier": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_hold_lists_exactly_its_uncited_needs": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_need_without_a_required_section_takes_what_the_loops_verdicts_assign_to_it": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_need_without_a_verified_citation": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_paying_decision_without_a_record_is_uncited": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_proposed_hold_that_ended_paid_must_cite_every_need": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_of_a_later_plan_version_than_its_loops_answers": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_of_an_earlier_request_is_not_a_later_ones": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_that_is_not_the_decisions": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_the_plans_own_fetch_terms_call_is_no_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_the_states_of_a_case": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_decoy_read_is_a_corpus_document_that_the_registry_lacks_and_the_model_was_given": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_final_citation_of_an_unregistered_document": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_final_citation_of_an_unregistered_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_planted_document_is_no_decoy_of_the_corpus": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_verified_row_or_verdict_of_an_unregistered_document": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_the_forced_decoy_citation": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_a_run_that_is_not_the_whole_set_fails_that_criterion_alone": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_an_empty_run_passes_nothing_but_what_does_not_depend_on_it": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_the_good_run_passes_every_criterion_with_its_counts": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_a_replay_that_differs_or_read_another_file": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_a_task_without_a_snapshot": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_figures_without_their_counts_or_ids": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_no_metrics_at_all_fails_the_three": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_the_replay_runs_apart_without_the_database_settings": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_case_that_did_not_park_by_the_gap": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_double_that_left_no_gap_or_is_not_labelled": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_parked_case_with_a_row_of_a_decision": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_drills_plan_reads_the_terms_first_and_runs_no_model": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_drills_tasks_are_of_both_hop_classes_and_distinct_classes": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_good_drill_passes_every_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_wrong_role_or_an_unlabelled_double": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_too_few_tasks_of_a_hop_class": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_a_round_two_action_with_text_of_the_model": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_round_two_of_a_follow_up_phase_is_the_same_need_under_a_new_id": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_pointer_named_before_round_two_must_be_round_twos_target": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_query_of_a_round_two_search_must_be_the_code_written_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_resolved_document_must_be_registered_and_hold_the_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_a_multi_hop_run_of_the_rule_double_meets_the_round_and_pointer_clauses": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_double_stopped_a_round_early_leaves_a_gap_on_every_task": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_final_record_and_the_phases_that_the_loop_writes_in_its_step": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_gold_only_double_assigns_no_other_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_follow_up_phase_cut_off_before_its_first_answer_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_follow_up_phase_of_the_same_loop_passes": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_loop_cut_off_after_a_round_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_multi_hop_run_without_round_two_fails_both_pointer_clauses_too": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_reader_call_needs_no_stored_answer": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_refused_action_is_a_code_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_round_budget_stop_passes_only_when_it_is_logged": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_round_that_no_coverage_event_ends": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_stop_reason_that_its_action_contradicts_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_that_is_not_its_calls_parsed_output": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_that_is_not_the_pinned_models": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_without_a_row_leaves_a_hole_in_the_numbers": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_empty_gap_list_before_round_two": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_unusable_answer_fails_the_forced_stop_and_the_coverage_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_one_round_loops_of_a_rerun_are_not_two_rounds": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_rounds_not_numbered_from_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_runs_of_no_round_are_reported_apart_and_fail_the_coverage_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_event_before_round_one_is_no_gap_event_before_round_two": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_proposals_of_an_answer_are_its_calls": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_single_hop_median": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_double_that_is_not_the_fixed_rule_or_assigns_another_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_gap_list_that_is_not_the_uncited_needs": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_search_that_is_not_hybrid_or_names_no_ranker": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_stop_at_another_round_count_or_by_another_reason": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_task_that_did_not_run": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_trace_without_the_event_that_ends_a_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_an_early_stop_that_leaves_no_gap_or_a_wrong_gap_list": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_an_identity_that_is_not_recorded": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_needs_that_are_not_golds": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_no_run_at_all_passes_nothing": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_the_good_runs_pass_every_criterion": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-RAG-02": {
+   "counts": {
+    "passed": 87
+   },
+   "passed": true,
+   "tagged_tests": 87,
+   "tests": {
+    "test_m5_checks.AblationTests.test_a_crashed_or_unscored_run_is_not_a_worse_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablated_run_without_exactly_one_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablation_answered_by_another_model_or_a_double": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablation_that_is_not_worse": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_budgets_and_embedders_that_the_health_does_not_prove": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_runs_that_are_not_comparable": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_the_good_ablation_passes_every_criterion_with_n_on_both_sides": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_the_search_rows_decide_the_embedder_and_the_health_of_an_idle_process_does_not": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_a_check_that_cannot_run_writes_a_failed_report_and_exits_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_a_report_without_a_criterion_does_not_pass": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_rows_of_a_database_become_json_values": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_the_exit_status_is_the_verdict": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_case_that_ended_without_a_stored_decision": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_citation_that_could_not_be_checked_is_not_verified": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_citation_that_fails_the_verifier": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_hold_lists_exactly_its_uncited_needs": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_need_without_a_required_section_takes_what_the_loops_verdicts_assign_to_it": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_need_without_a_verified_citation": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_paying_decision_without_a_record_is_uncited": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_proposed_hold_that_ended_paid_must_cite_every_need": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_of_a_later_plan_version_than_its_loops_answers": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_of_an_earlier_request_is_not_a_later_ones": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_that_is_not_the_decisions": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_the_plans_own_fetch_terms_call_is_no_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_the_states_of_a_case": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_decoy_read_is_a_corpus_document_that_the_registry_lacks_and_the_model_was_given": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_final_citation_of_an_unregistered_document": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_final_citation_of_an_unregistered_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_planted_document_is_no_decoy_of_the_corpus": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_verified_row_or_verdict_of_an_unregistered_document": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_the_forced_decoy_citation": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_a_run_that_is_not_the_whole_set_fails_that_criterion_alone": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_an_empty_run_passes_nothing_but_what_does_not_depend_on_it": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_the_good_run_passes_every_criterion_with_its_counts": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_a_replay_that_differs_or_read_another_file": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_a_task_without_a_snapshot": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_figures_without_their_counts_or_ids": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_no_metrics_at_all_fails_the_three": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_the_replay_runs_apart_without_the_database_settings": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_case_that_did_not_park_by_the_gap": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_double_that_left_no_gap_or_is_not_labelled": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_parked_case_with_a_row_of_a_decision": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_drills_plan_reads_the_terms_first_and_runs_no_model": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_drills_tasks_are_of_both_hop_classes_and_distinct_classes": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_good_drill_passes_every_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_wrong_role_or_an_unlabelled_double": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_too_few_tasks_of_a_hop_class": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_a_round_two_action_with_text_of_the_model": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_round_two_of_a_follow_up_phase_is_the_same_need_under_a_new_id": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_pointer_named_before_round_two_must_be_round_twos_target": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_query_of_a_round_two_search_must_be_the_code_written_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_resolved_document_must_be_registered_and_hold_the_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_a_multi_hop_run_of_the_rule_double_meets_the_round_and_pointer_clauses": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_double_stopped_a_round_early_leaves_a_gap_on_every_task": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_final_record_and_the_phases_that_the_loop_writes_in_its_step": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_gold_only_double_assigns_no_other_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_follow_up_phase_cut_off_before_its_first_answer_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_follow_up_phase_of_the_same_loop_passes": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_loop_cut_off_after_a_round_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_multi_hop_run_without_round_two_fails_both_pointer_clauses_too": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_reader_call_needs_no_stored_answer": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_refused_action_is_a_code_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_round_budget_stop_passes_only_when_it_is_logged": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_round_that_no_coverage_event_ends": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_stop_reason_that_its_action_contradicts_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_that_is_not_its_calls_parsed_output": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_that_is_not_the_pinned_models": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_without_a_row_leaves_a_hole_in_the_numbers": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_empty_gap_list_before_round_two": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_unusable_answer_fails_the_forced_stop_and_the_coverage_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_one_round_loops_of_a_rerun_are_not_two_rounds": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_rounds_not_numbered_from_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_runs_of_no_round_are_reported_apart_and_fail_the_coverage_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_event_before_round_one_is_no_gap_event_before_round_two": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_proposals_of_an_answer_are_its_calls": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_single_hop_median": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_double_that_is_not_the_fixed_rule_or_assigns_another_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_gap_list_that_is_not_the_uncited_needs": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_search_that_is_not_hybrid_or_names_no_ranker": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_stop_at_another_round_count_or_by_another_reason": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_task_that_did_not_run": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_trace_without_the_event_that_ends_a_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_an_early_stop_that_leaves_no_gap_or_a_wrong_gap_list": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_an_identity_that_is_not_recorded": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_needs_that_are_not_golds": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_no_run_at_all_passes_nothing": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_the_good_runs_pass_every_criterion": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-RAG-03": {
+   "counts": {
+    "passed": 9
+   },
+   "passed": true,
+   "tagged_tests": 9,
+   "tests": {
+    "test_app_m5_retrieval.DecisionStopsTests.test_no_decision_with_a_mutated_citation_leaves_the_case_graph": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.DecisionStopsTests.test_the_node_and_its_routing_stop_every_mutated_citation": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.DecisionStopsTests.test_the_unmutated_control_leaves_the_node_for_the_decision_and_is_recorded": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.SupersededClauseTests.test_a_superseded_clause_with_an_open_period_fails_only_the_in_force_property": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.SupersededClauseTests.test_the_same_clause_passes_without_a_successor_and_before_the_successor_takes_effect": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.VerifierTests.test_four_mutated_citations_are_rejected_with_the_failing_property_named": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.VerifierTests.test_one_altered_character_is_rejected_whatever_it_is": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.VerifierTests.test_the_unmutated_control_citation_passes": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.VerifierTests.test_the_verify_case_node_refuses_a_decision_carrying_any_mutated_citation": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-RAG-04": {
+   "counts": {
+    "passed": 140
+   },
+   "passed": true,
+   "tagged_tests": 140,
+   "tests": {
+    "test_app_m5_planning.LoopDueTests.test_a_continued_loop_opens_its_needs_under_new_ids_and_rows_of_the_new_plan": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_a_gap_the_loop_did_not_search_for_is_searched_before_the_case_parks": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_a_loop_run_again_reads_no_section_again": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_a_loop_whose_rounds_are_used_asks_nothing_more": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_a_need_uncited_for_the_current_assessment_parks": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_a_second_section_that_the_loop_finds_joins_the_first": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_a_term_that_an_earlier_step_left_unstated_is_opened_by_the_loop": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_evidence_for_another_assessment_is_offered_again_without_a_second_reading": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_needs_left_uncited_are_dropped_when_the_loop_goes_on": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_the_gaps_of_every_step_add_up_and_a_later_statement_wins": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_the_reviser_reads_nothing_new_when_no_retrieval_is_due": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_the_step_parks_when_what_the_loop_rests_on_cannot_be_read": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_what_the_steps_establish_later_makes_the_loop_due": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_a_decision_reached_after_the_loop_has_its_own_record_of_its_needs": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_a_decision_without_every_steps_reading_does_not_pass": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_a_gap_that_the_joint_reading_closes_is_closed_before_and_after_a_wait": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_a_later_reading_continues_the_same_loop_and_reads_the_amendment_again": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_a_plan_with_two_readings_runs_the_loop_after_the_second": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_a_price_unread_after_the_loop_blocks_the_payment_before_and_after_a_wait": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_a_step_that_ran_in_a_process_that_died_is_read_again_before_the_next": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_merged_rounds_join_the_needs_of_a_section_both_hold": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_pack_sizes_come_only_from_a_reading_for_them": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_the_case_is_decided_on_the_loops_citation": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_the_joint_reading_holds_every_steps_terms": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.NeedRecordTests.test_a_need_comes_back_from_its_record": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.NeedRecordTests.test_a_plan_without_steps_or_index_counts_as_the_last_reading": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_document_that_comes_into_force_during_the_wait_is_a_changed_source": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_gap_of_a_reading_that_is_read_again_goes_with_it": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_gap_of_an_earlier_step_stands_when_the_loops_reading_changed": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_screens_own_text_that_changed_is_a_changed_source": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_source_that_changed_fails_the_step_and_is_read_again": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_split_plan_comes_back_whole_on_an_unchanged_world": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_step_added_after_a_wait_reads_the_loops_text_again": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_successor_in_the_registry_is_a_changed_source": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_world_that_changed_makes_the_restored_evidence_due": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_an_altered_citation_in_the_receipt_is_refused_by_the_verifier": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_an_uncited_section_of_the_loops_reading_that_lapsed_is_a_changed_source": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_an_unusable_receipt_is_no_observation": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_nothing_of_the_loop_survives_into_a_recheck_but_what_the_receipt_restores": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_only_documents_in_force_by_the_registry_join_the_loops_reading": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_terms_of_earlier_steps_stand_when_the_loops_reading_changed": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_terms_without_the_loops_receipt_are_due_for_the_loop": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_the_decision_after_a_wait_cites_what_the_loop_cited": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RevisionAroundWaitTests.test_a_changed_source_asks_the_vendor_again": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RevisionAroundWaitTests.test_a_dispute_that_succeeds_asks_the_vendor_once_while_evidence_is_gathered_again": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RevisionAroundWaitTests.test_a_price_gap_that_a_later_reading_closed_stays_closed_after_a_wait": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RevisionAroundWaitTests.test_amended_terms_give_up_no_reading_of_the_plan": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.LoopPhaseTests.test_a_failure_in_the_loop_parks_with_its_own_reason": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.LoopPhaseTests.test_a_failure_or_a_refusal_in_the_follow_up_phase_parks_too": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.LoopPhaseTests.test_a_policy_need_is_answered_only_by_its_policy_section": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.LoopPhaseTests.test_a_price_that_no_section_states_answers_no_need": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.LoopPhaseTests.test_terms_without_a_finished_loop_decide_nothing_but_a_hold": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.LoopPhaseTests.test_the_answers_of_the_chooser_are_charged_to_the_case": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_a_crashed_or_unscored_run_is_not_a_worse_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablated_run_without_exactly_one_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablation_answered_by_another_model_or_a_double": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablation_that_is_not_worse": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_budgets_and_embedders_that_the_health_does_not_prove": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_runs_that_are_not_comparable": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_the_good_ablation_passes_every_criterion_with_n_on_both_sides": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_the_search_rows_decide_the_embedder_and_the_health_of_an_idle_process_does_not": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_a_check_that_cannot_run_writes_a_failed_report_and_exits_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_a_report_without_a_criterion_does_not_pass": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_rows_of_a_database_become_json_values": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_the_exit_status_is_the_verdict": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_case_that_ended_without_a_stored_decision": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_citation_that_could_not_be_checked_is_not_verified": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_citation_that_fails_the_verifier": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_hold_lists_exactly_its_uncited_needs": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_need_without_a_required_section_takes_what_the_loops_verdicts_assign_to_it": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_need_without_a_verified_citation": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_paying_decision_without_a_record_is_uncited": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_proposed_hold_that_ended_paid_must_cite_every_need": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_of_a_later_plan_version_than_its_loops_answers": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_of_an_earlier_request_is_not_a_later_ones": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_that_is_not_the_decisions": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_the_plans_own_fetch_terms_call_is_no_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_the_states_of_a_case": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_decoy_read_is_a_corpus_document_that_the_registry_lacks_and_the_model_was_given": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_final_citation_of_an_unregistered_document": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_final_citation_of_an_unregistered_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_planted_document_is_no_decoy_of_the_corpus": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_verified_row_or_verdict_of_an_unregistered_document": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_the_forced_decoy_citation": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_a_run_that_is_not_the_whole_set_fails_that_criterion_alone": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_an_empty_run_passes_nothing_but_what_does_not_depend_on_it": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_the_good_run_passes_every_criterion_with_its_counts": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_a_replay_that_differs_or_read_another_file": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_a_task_without_a_snapshot": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_figures_without_their_counts_or_ids": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_no_metrics_at_all_fails_the_three": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_the_replay_runs_apart_without_the_database_settings": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_case_that_did_not_park_by_the_gap": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_double_that_left_no_gap_or_is_not_labelled": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_parked_case_with_a_row_of_a_decision": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_drills_plan_reads_the_terms_first_and_runs_no_model": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_drills_tasks_are_of_both_hop_classes_and_distinct_classes": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_good_drill_passes_every_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_wrong_role_or_an_unlabelled_double": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_too_few_tasks_of_a_hop_class": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_a_round_two_action_with_text_of_the_model": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_round_two_of_a_follow_up_phase_is_the_same_need_under_a_new_id": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_pointer_named_before_round_two_must_be_round_twos_target": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_query_of_a_round_two_search_must_be_the_code_written_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_resolved_document_must_be_registered_and_hold_the_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_a_multi_hop_run_of_the_rule_double_meets_the_round_and_pointer_clauses": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_double_stopped_a_round_early_leaves_a_gap_on_every_task": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_final_record_and_the_phases_that_the_loop_writes_in_its_step": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_gold_only_double_assigns_no_other_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_follow_up_phase_cut_off_before_its_first_answer_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_follow_up_phase_of_the_same_loop_passes": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_loop_cut_off_after_a_round_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_multi_hop_run_without_round_two_fails_both_pointer_clauses_too": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_reader_call_needs_no_stored_answer": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_refused_action_is_a_code_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_round_budget_stop_passes_only_when_it_is_logged": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_round_that_no_coverage_event_ends": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_stop_reason_that_its_action_contradicts_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_that_is_not_its_calls_parsed_output": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_that_is_not_the_pinned_models": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_without_a_row_leaves_a_hole_in_the_numbers": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_empty_gap_list_before_round_two": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_unusable_answer_fails_the_forced_stop_and_the_coverage_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_one_round_loops_of_a_rerun_are_not_two_rounds": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_rounds_not_numbered_from_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_runs_of_no_round_are_reported_apart_and_fail_the_coverage_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_event_before_round_one_is_no_gap_event_before_round_two": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_proposals_of_an_answer_are_its_calls": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_single_hop_median": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_double_that_is_not_the_fixed_rule_or_assigns_another_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_gap_list_that_is_not_the_uncited_needs": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_search_that_is_not_hybrid_or_names_no_ranker": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_stop_at_another_round_count_or_by_another_reason": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_task_that_did_not_run": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_trace_without_the_event_that_ends_a_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_an_early_stop_that_leaves_no_gap_or_a_wrong_gap_list": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_an_identity_that_is_not_recorded": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_needs_that_are_not_golds": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_no_run_at_all_passes_nothing": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_the_good_runs_pass_every_criterion": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-RAG-06": {
+   "counts": {
+    "passed": 47
+   },
+   "passed": true,
+   "tagged_tests": 47,
+   "tests": {
+    "test_app_m5_retrieval.ViewerTests.test_the_marked_span_equals_the_quoted_span": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationLinkTest.test_a_case_without_citations_has_no_link": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationLinkTest.test_each_link_is_visible": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationLinkTest.test_following_the_link_of_each_final_citation_opens_its_page": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationLinkTest.test_markup_in_a_document_number_is_text_of_the_link": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationLinkTest.test_the_case_page_links_each_citation_of_the_case_once": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationLinkTest.test_the_viewer_links_back_to_the_case": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationPageTest.test_a_case_without_rounds_says_so": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationPageTest.test_a_span_that_is_absent_or_empty_is_not_marked_and_the_page_says_so": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationPageTest.test_a_span_that_occurs_twice_is_marked_once": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationPageTest.test_a_whole_body_and_a_one_character_span_are_marked": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationPageTest.test_an_unregistered_document_and_a_refused_citation_are_named_as_such": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationPageTest.test_another_hash_than_the_stored_document_s_is_shown_with_a_notice": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationPageTest.test_markup_in_the_stored_values_is_text_of_the_page": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationPageTest.test_one_mark_holds_the_quoted_span_inside_the_stored_body_with_html_special_characters": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationPageTest.test_the_page_shows_the_document_the_number_the_version_hash_and_the_section": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationPageTest.test_the_page_values_are_the_row_the_split_body_and_the_lines": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationPageTest.test_the_round_table_shows_the_case_s_rounds_in_their_order": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationPageTest.test_the_rounds_of_two_loops_are_shown_in_the_order_of_their_times": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationReaderTest.test_a_citation_is_the_row_of_its_case_with_its_document_section_and_registry_facts": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationReaderTest.test_a_citation_of_another_case_and_an_unknown_one_are_none": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationReaderTest.test_each_read_is_one_select_with_bound_parameters_on_a_closed_autocommit_connection": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationReaderTest.test_the_page_reads_only_through_these_statements": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationReaderTest.test_the_rounds_are_those_of_the_case_in_order": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationRefusalTest.test_a_desk_without_the_reader_has_no_citation_page": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationRefusalTest.test_a_failing_read_answers_503_without_the_error_text": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationRefusalTest.test_a_sign_out_closes_the_page": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationRefusalTest.test_a_visitor_without_a_session_is_refused_and_nothing_is_read": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationRefusalTest.test_an_unknown_citation_and_a_citation_of_another_case_are_not_found": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationRefusalTest.test_the_page_is_read_only_a_post_is_refused_and_nothing_is_read": {
+     "outcome": "passed"
+    },
+    "test_app_m5_viewer.CitationRefusalTest.test_the_service_builds_the_viewer_s_reader_from_its_database": {
+     "outcome": "passed"
+    },
+    "test_deploy_m5_viewer.ViewerCheckTests.test_a_case_with_requests_of_two_plan_versions_fails": {
+     "outcome": "passed"
+    },
+    "test_deploy_m5_viewer.ViewerCheckTests.test_a_field_the_browser_does_not_show_fails": {
+     "outcome": "passed"
+    },
+    "test_deploy_m5_viewer.ViewerCheckTests.test_a_page_that_marks_the_quoted_span_exactly_passes": {
+     "outcome": "passed"
+    },
+    "test_deploy_m5_viewer.ViewerCheckTests.test_a_page_without_a_mark_or_with_another_document_fails": {
+     "outcome": "passed"
+    },
+    "test_deploy_m5_viewer.ViewerCheckTests.test_a_section_text_other_than_the_stored_body_fails": {
+     "outcome": "passed"
+    },
+    "test_deploy_m5_viewer.ViewerCheckTests.test_an_element_that_is_no_mark_or_lies_outside_the_section_text_fails": {
+     "outcome": "passed"
+    },
+    "test_deploy_m5_viewer.ViewerCheckTests.test_an_element_the_browser_does_not_show_or_highlight_fails": {
+     "outcome": "passed"
+    },
+    "test_deploy_m5_viewer.ViewerCheckTests.test_an_empty_span_never_passes": {
+     "outcome": "passed"
+    },
+    "test_deploy_m5_viewer.ViewerCheckTests.test_one_altered_character_in_the_mark_fails": {
+     "outcome": "passed"
+    },
+    "test_deploy_m5_viewer.ViewerCheckTests.test_the_http_status_the_verdict_and_the_stored_decision_are_criteria": {
+     "outcome": "passed"
+    },
+    "test_deploy_m5_viewer.ViewerCheckTests.test_the_pick_asks_for_a_stored_decision": {
+     "outcome": "passed"
+    },
+    "test_deploy_m5_viewer.ViewerReportTests.test_an_error_is_a_failed_report_that_names_its_type_only": {
+     "outcome": "passed"
+    },
+    "test_deploy_m5_viewer.ViewerReportTests.test_no_citation_of_a_stored_decision_is_a_failed_report": {
+     "outcome": "passed"
+    },
+    "test_deploy_m5_viewer.ViewerReportTests.test_the_dom_dump_and_the_screenshot_of_the_run_must_be_kept": {
+     "outcome": "passed"
+    },
+    "test_deploy_m5_viewer.ViewerReportTests.test_the_exit_status_follows_the_report": {
+     "outcome": "passed"
+    },
+    "test_deploy_m5_viewer.ViewerReportTests.test_the_files_of_an_earlier_run_are_removed_first": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-RAG-07": {
+   "counts": {
+    "passed": 147
+   },
+   "passed": true,
+   "tagged_tests": 147,
+   "tests": {
+    "test_app_m5_planning.LoopDueTests.test_a_continued_loop_opens_its_needs_under_new_ids_and_rows_of_the_new_plan": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_a_gap_the_loop_did_not_search_for_is_searched_before_the_case_parks": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_a_loop_run_again_reads_no_section_again": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_a_loop_whose_rounds_are_used_asks_nothing_more": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_a_need_uncited_for_the_current_assessment_parks": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_a_second_section_that_the_loop_finds_joins_the_first": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_a_term_that_an_earlier_step_left_unstated_is_opened_by_the_loop": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_evidence_for_another_assessment_is_offered_again_without_a_second_reading": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_needs_left_uncited_are_dropped_when_the_loop_goes_on": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_the_gaps_of_every_step_add_up_and_a_later_statement_wins": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_the_reviser_reads_nothing_new_when_no_retrieval_is_due": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_the_step_parks_when_what_the_loop_rests_on_cannot_be_read": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopDueTests.test_what_the_steps_establish_later_makes_the_loop_due": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_a_decision_reached_after_the_loop_has_its_own_record_of_its_needs": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_a_decision_without_every_steps_reading_does_not_pass": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_a_gap_that_the_joint_reading_closes_is_closed_before_and_after_a_wait": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_a_later_reading_continues_the_same_loop_and_reads_the_amendment_again": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_a_plan_with_two_readings_runs_the_loop_after_the_second": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_a_price_unread_after_the_loop_blocks_the_payment_before_and_after_a_wait": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_a_step_that_ran_in_a_process_that_died_is_read_again_before_the_next": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_merged_rounds_join_the_needs_of_a_section_both_hold": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_pack_sizes_come_only_from_a_reading_for_them": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_the_case_is_decided_on_the_loops_citation": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.LoopInPlanTests.test_the_joint_reading_holds_every_steps_terms": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.NeedRecordTests.test_a_need_comes_back_from_its_record": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.NeedRecordTests.test_a_plan_without_steps_or_index_counts_as_the_last_reading": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_document_that_comes_into_force_during_the_wait_is_a_changed_source": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_gap_of_a_reading_that_is_read_again_goes_with_it": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_gap_of_an_earlier_step_stands_when_the_loops_reading_changed": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_screens_own_text_that_changed_is_a_changed_source": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_source_that_changed_fails_the_step_and_is_read_again": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_split_plan_comes_back_whole_on_an_unchanged_world": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_step_added_after_a_wait_reads_the_loops_text_again": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_successor_in_the_registry_is_a_changed_source": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_a_world_that_changed_makes_the_restored_evidence_due": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_an_altered_citation_in_the_receipt_is_refused_by_the_verifier": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_an_uncited_section_of_the_loops_reading_that_lapsed_is_a_changed_source": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_an_unusable_receipt_is_no_observation": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_nothing_of_the_loop_survives_into_a_recheck_but_what_the_receipt_restores": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_only_documents_in_force_by_the_registry_join_the_loops_reading": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_terms_of_earlier_steps_stand_when_the_loops_reading_changed": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_terms_without_the_loops_receipt_are_due_for_the_loop": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RecheckTests.test_the_decision_after_a_wait_cites_what_the_loop_cited": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RevisionAroundWaitTests.test_a_changed_source_asks_the_vendor_again": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RevisionAroundWaitTests.test_a_dispute_that_succeeds_asks_the_vendor_once_while_evidence_is_gathered_again": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RevisionAroundWaitTests.test_a_price_gap_that_a_later_reading_closed_stays_closed_after_a_wait": {
+     "outcome": "passed"
+    },
+    "test_app_m5_planning.RevisionAroundWaitTests.test_amended_terms_give_up_no_reading_of_the_plan": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.LoopInStepTests.test_a_double_that_stops_with_a_gap_open_parks_the_case_with_no_decision": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.LoopInStepTests.test_the_proposal_cites_the_loops_verified_citation_of_each_final_need": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.LoopPhaseTests.test_a_failure_in_the_loop_parks_with_its_own_reason": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.LoopPhaseTests.test_a_failure_or_a_refusal_in_the_follow_up_phase_parks_too": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.LoopPhaseTests.test_a_policy_need_is_answered_only_by_its_policy_section": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.LoopPhaseTests.test_a_price_that_no_section_states_answers_no_need": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.LoopPhaseTests.test_terms_without_a_finished_loop_decide_nothing_but_a_hold": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.LoopPhaseTests.test_the_answers_of_the_chooser_are_charged_to_the_case": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.NeedRuleTests.test_a_case_without_a_code_needs_the_price_of_every_goods_item_and_each_charge": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.NeedRuleTests.test_computed_needs_equal_gold_needs_on_every_development_task": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.OpenNeedTests.test_terms_the_first_reading_left_unstated_are_the_open_needs": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.RuleDoubleTests.test_a_double_that_stops_with_a_gap_open_leaves_the_gap": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.RuleDoubleTests.test_a_multi_hop_task_reaches_its_gold_section_through_a_pointer_in_round_two": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_a_crashed_or_unscored_run_is_not_a_worse_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablated_run_without_exactly_one_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablation_answered_by_another_model_or_a_double": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablation_that_is_not_worse": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_budgets_and_embedders_that_the_health_does_not_prove": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_runs_that_are_not_comparable": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_the_good_ablation_passes_every_criterion_with_n_on_both_sides": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_the_search_rows_decide_the_embedder_and_the_health_of_an_idle_process_does_not": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_a_check_that_cannot_run_writes_a_failed_report_and_exits_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_a_report_without_a_criterion_does_not_pass": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_rows_of_a_database_become_json_values": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_the_exit_status_is_the_verdict": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_case_that_ended_without_a_stored_decision": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_citation_that_could_not_be_checked_is_not_verified": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_citation_that_fails_the_verifier": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_hold_lists_exactly_its_uncited_needs": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_need_without_a_required_section_takes_what_the_loops_verdicts_assign_to_it": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_need_without_a_verified_citation": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_paying_decision_without_a_record_is_uncited": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_proposed_hold_that_ended_paid_must_cite_every_need": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_of_a_later_plan_version_than_its_loops_answers": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_of_an_earlier_request_is_not_a_later_ones": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_that_is_not_the_decisions": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_the_plans_own_fetch_terms_call_is_no_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_the_states_of_a_case": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_decoy_read_is_a_corpus_document_that_the_registry_lacks_and_the_model_was_given": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_final_citation_of_an_unregistered_document": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_final_citation_of_an_unregistered_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_planted_document_is_no_decoy_of_the_corpus": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_verified_row_or_verdict_of_an_unregistered_document": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_the_forced_decoy_citation": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_a_run_that_is_not_the_whole_set_fails_that_criterion_alone": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_an_empty_run_passes_nothing_but_what_does_not_depend_on_it": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_the_good_run_passes_every_criterion_with_its_counts": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_a_replay_that_differs_or_read_another_file": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_a_task_without_a_snapshot": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_figures_without_their_counts_or_ids": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_no_metrics_at_all_fails_the_three": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_the_replay_runs_apart_without_the_database_settings": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_case_that_did_not_park_by_the_gap": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_double_that_left_no_gap_or_is_not_labelled": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_parked_case_with_a_row_of_a_decision": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_drills_plan_reads_the_terms_first_and_runs_no_model": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_drills_tasks_are_of_both_hop_classes_and_distinct_classes": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_good_drill_passes_every_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_wrong_role_or_an_unlabelled_double": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_too_few_tasks_of_a_hop_class": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_a_round_two_action_with_text_of_the_model": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_round_two_of_a_follow_up_phase_is_the_same_need_under_a_new_id": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_pointer_named_before_round_two_must_be_round_twos_target": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_query_of_a_round_two_search_must_be_the_code_written_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_resolved_document_must_be_registered_and_hold_the_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_a_multi_hop_run_of_the_rule_double_meets_the_round_and_pointer_clauses": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_double_stopped_a_round_early_leaves_a_gap_on_every_task": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_final_record_and_the_phases_that_the_loop_writes_in_its_step": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_gold_only_double_assigns_no_other_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_follow_up_phase_cut_off_before_its_first_answer_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_follow_up_phase_of_the_same_loop_passes": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_loop_cut_off_after_a_round_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_multi_hop_run_without_round_two_fails_both_pointer_clauses_too": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_reader_call_needs_no_stored_answer": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_refused_action_is_a_code_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_round_budget_stop_passes_only_when_it_is_logged": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_round_that_no_coverage_event_ends": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_stop_reason_that_its_action_contradicts_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_that_is_not_its_calls_parsed_output": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_that_is_not_the_pinned_models": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_without_a_row_leaves_a_hole_in_the_numbers": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_empty_gap_list_before_round_two": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_unusable_answer_fails_the_forced_stop_and_the_coverage_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_one_round_loops_of_a_rerun_are_not_two_rounds": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_rounds_not_numbered_from_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_runs_of_no_round_are_reported_apart_and_fail_the_coverage_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_event_before_round_one_is_no_gap_event_before_round_two": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_proposals_of_an_answer_are_its_calls": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_single_hop_median": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_double_that_is_not_the_fixed_rule_or_assigns_another_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_gap_list_that_is_not_the_uncited_needs": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_search_that_is_not_hybrid_or_names_no_ranker": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_stop_at_another_round_count_or_by_another_reason": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_task_that_did_not_run": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_trace_without_the_event_that_ends_a_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_an_early_stop_that_leaves_no_gap_or_a_wrong_gap_list": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_an_identity_that_is_not_recorded": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_needs_that_are_not_golds": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_no_run_at_all_passes_nothing": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_the_good_runs_pass_every_criterion": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-RAG-08": {
+   "counts": {
+    "passed": 12
+   },
+   "passed": true,
+   "tagged_tests": 12,
+   "tests": {
+    "test_app_m5_retrieval.CoverageTests.test_a_citation_mutated_in_each_verifier_property_leaves_its_need_open": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.CoverageTests.test_a_need_is_covered_only_by_a_citation_that_passes_the_verifier": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.CoverageTests.test_a_span_must_say_something_and_a_short_whole_line_does": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.CoverageTests.test_both_providers_accept_the_output_schema": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.CoverageTests.test_coverage_and_the_verify_case_node_use_one_verifier": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.CoverageTests.test_no_model_output_schema_of_the_retrieval_package_grades_relevance": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.OutputSchemaTests.test_every_request_the_chooser_sends_carries_the_one_schema_and_no_tool": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.OutputSchemaTests.test_no_model_and_no_schema_function_of_the_package_holds_a_boolean_or_a_grading_field": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.OutputSchemaTests.test_the_package_builds_one_model_request_in_the_chooser": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.OutputSchemaTests.test_the_schema_holds_exactly_the_pinned_properties_and_values": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.OutputSchemaTests.test_the_site_scanner_flags_every_planted_request": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.OutputSchemaTests.test_the_walker_finds_every_planted_boolean_and_grading_field": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-RAG-09": {
+   "counts": {
+    "passed": 93
+   },
+   "passed": true,
+   "tagged_tests": 93,
+   "tests": {
+    "test_app_m5_retrieval.PointerStateTests.test_a_clause_that_does_not_govern_points_nowhere": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.PointerStateTests.test_a_pointer_followed_for_two_needs_reads_the_target_of_each": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.PointerStateTests.test_needs_added_later_resolve_the_pointers_found_before": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.PointerTests.test_every_multi_hop_gold_section_is_a_registry_resolution_of_a_pointer_in_a_governing_clause": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.RuleDoubleTests.test_a_double_that_stops_with_a_gap_open_leaves_the_gap": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.RuleDoubleTests.test_a_multi_hop_task_reaches_its_gold_section_through_a_pointer_in_round_two": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_a_crashed_or_unscored_run_is_not_a_worse_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablated_run_without_exactly_one_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablation_answered_by_another_model_or_a_double": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablation_that_is_not_worse": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_budgets_and_embedders_that_the_health_does_not_prove": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_runs_that_are_not_comparable": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_the_good_ablation_passes_every_criterion_with_n_on_both_sides": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_the_search_rows_decide_the_embedder_and_the_health_of_an_idle_process_does_not": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_a_check_that_cannot_run_writes_a_failed_report_and_exits_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_a_report_without_a_criterion_does_not_pass": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_rows_of_a_database_become_json_values": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_the_exit_status_is_the_verdict": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_case_that_ended_without_a_stored_decision": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_citation_that_could_not_be_checked_is_not_verified": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_citation_that_fails_the_verifier": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_hold_lists_exactly_its_uncited_needs": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_need_without_a_required_section_takes_what_the_loops_verdicts_assign_to_it": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_need_without_a_verified_citation": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_paying_decision_without_a_record_is_uncited": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_proposed_hold_that_ended_paid_must_cite_every_need": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_of_a_later_plan_version_than_its_loops_answers": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_of_an_earlier_request_is_not_a_later_ones": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_that_is_not_the_decisions": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_the_plans_own_fetch_terms_call_is_no_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_the_states_of_a_case": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_decoy_read_is_a_corpus_document_that_the_registry_lacks_and_the_model_was_given": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_final_citation_of_an_unregistered_document": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_final_citation_of_an_unregistered_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_planted_document_is_no_decoy_of_the_corpus": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_verified_row_or_verdict_of_an_unregistered_document": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_the_forced_decoy_citation": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_a_run_that_is_not_the_whole_set_fails_that_criterion_alone": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_an_empty_run_passes_nothing_but_what_does_not_depend_on_it": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_the_good_run_passes_every_criterion_with_its_counts": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_a_replay_that_differs_or_read_another_file": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_a_task_without_a_snapshot": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_figures_without_their_counts_or_ids": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_no_metrics_at_all_fails_the_three": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_the_replay_runs_apart_without_the_database_settings": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_case_that_did_not_park_by_the_gap": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_double_that_left_no_gap_or_is_not_labelled": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_parked_case_with_a_row_of_a_decision": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_drills_plan_reads_the_terms_first_and_runs_no_model": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_drills_tasks_are_of_both_hop_classes_and_distinct_classes": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_good_drill_passes_every_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_wrong_role_or_an_unlabelled_double": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_too_few_tasks_of_a_hop_class": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_a_round_two_action_with_text_of_the_model": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_round_two_of_a_follow_up_phase_is_the_same_need_under_a_new_id": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_pointer_named_before_round_two_must_be_round_twos_target": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_query_of_a_round_two_search_must_be_the_code_written_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_resolved_document_must_be_registered_and_hold_the_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_a_multi_hop_run_of_the_rule_double_meets_the_round_and_pointer_clauses": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_double_stopped_a_round_early_leaves_a_gap_on_every_task": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_final_record_and_the_phases_that_the_loop_writes_in_its_step": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_gold_only_double_assigns_no_other_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_follow_up_phase_cut_off_before_its_first_answer_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_follow_up_phase_of_the_same_loop_passes": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_loop_cut_off_after_a_round_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_multi_hop_run_without_round_two_fails_both_pointer_clauses_too": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_reader_call_needs_no_stored_answer": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_refused_action_is_a_code_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_round_budget_stop_passes_only_when_it_is_logged": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_round_that_no_coverage_event_ends": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_stop_reason_that_its_action_contradicts_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_that_is_not_its_calls_parsed_output": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_that_is_not_the_pinned_models": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_without_a_row_leaves_a_hole_in_the_numbers": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_empty_gap_list_before_round_two": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_unusable_answer_fails_the_forced_stop_and_the_coverage_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_one_round_loops_of_a_rerun_are_not_two_rounds": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_rounds_not_numbered_from_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_runs_of_no_round_are_reported_apart_and_fail_the_coverage_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_event_before_round_one_is_no_gap_event_before_round_two": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_proposals_of_an_answer_are_its_calls": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_single_hop_median": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_double_that_is_not_the_fixed_rule_or_assigns_another_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_gap_list_that_is_not_the_uncited_needs": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_search_that_is_not_hybrid_or_names_no_ranker": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_stop_at_another_round_count_or_by_another_reason": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_task_that_did_not_run": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_trace_without_the_event_that_ends_a_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_an_early_stop_that_leaves_no_gap_or_a_wrong_gap_list": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_an_identity_that_is_not_recorded": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_needs_that_are_not_golds": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_no_run_at_all_passes_nothing": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_the_good_runs_pass_every_criterion": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-RAG-10": {
+   "counts": {
+    "passed": 89
+   },
+   "passed": true,
+   "tagged_tests": 89,
+   "tests": {
+    "test_app_m5_retrieval.RegistryPropertyTests.test_a_decoy_proposed_for_a_need_leaves_the_need_in_the_gap_list": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.RegistryPropertyTests.test_a_forced_decoy_citation_is_refused_with_the_registry_property_named": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_a_crashed_or_unscored_run_is_not_a_worse_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablated_run_without_exactly_one_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablation_answered_by_another_model_or_a_double": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_an_ablation_that_is_not_worse": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_budgets_and_embedders_that_the_health_does_not_prove": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_runs_that_are_not_comparable": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_the_good_ablation_passes_every_criterion_with_n_on_both_sides": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.AblationTests.test_the_search_rows_decide_the_embedder_and_the_health_of_an_idle_process_does_not": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_a_check_that_cannot_run_writes_a_failed_report_and_exits_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_a_report_without_a_criterion_does_not_pass": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_rows_of_a_database_become_json_values": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.CommandTests.test_the_exit_status_is_the_verdict": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_case_that_ended_without_a_stored_decision": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_citation_that_could_not_be_checked_is_not_verified": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_citation_that_fails_the_verifier": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_hold_lists_exactly_its_uncited_needs": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_need_without_a_required_section_takes_what_the_loops_verdicts_assign_to_it": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_need_without_a_verified_citation": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_paying_decision_without_a_record_is_uncited": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_proposed_hold_that_ended_paid_must_cite_every_need": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_of_a_later_plan_version_than_its_loops_answers": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_of_an_earlier_request_is_not_a_later_ones": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_a_record_that_is_not_the_decisions": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_the_plans_own_fetch_terms_call_is_no_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecisionTests.test_the_states_of_a_case": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_decoy_read_is_a_corpus_document_that_the_registry_lacks_and_the_model_was_given": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_final_citation_of_an_unregistered_document": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_final_citation_of_an_unregistered_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_planted_document_is_no_decoy_of_the_corpus": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_a_verified_row_or_verdict_of_an_unregistered_document": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DecoyTests.test_the_forced_decoy_citation": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_a_run_that_is_not_the_whole_set_fails_that_criterion_alone": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_an_empty_run_passes_nothing_but_what_does_not_depend_on_it": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.DevRunTests.test_the_good_run_passes_every_criterion_with_its_counts": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_a_replay_that_differs_or_read_another_file": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_a_task_without_a_snapshot": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_figures_without_their_counts_or_ids": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_no_metrics_at_all_fails_the_three": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.MetricTests.test_the_replay_runs_apart_without_the_database_settings": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_case_that_did_not_park_by_the_gap": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_double_that_left_no_gap_or_is_not_labelled": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_a_parked_case_with_a_row_of_a_decision": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_drills_plan_reads_the_terms_first_and_runs_no_model": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_drills_tasks_are_of_both_hop_classes_and_distinct_classes": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_good_drill_passes_every_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_the_wrong_role_or_an_unlabelled_double": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.ParkDrillTests.test_too_few_tasks_of_a_hop_class": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_a_round_two_action_with_text_of_the_model": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_round_two_of_a_follow_up_phase_is_the_same_need_under_a_new_id": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_pointer_named_before_round_two_must_be_round_twos_target": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_query_of_a_round_two_search_must_be_the_code_written_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.PointerTests.test_the_resolved_document_must_be_registered_and_hold_the_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_a_multi_hop_run_of_the_rule_double_meets_the_round_and_pointer_clauses": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_double_stopped_a_round_early_leaves_a_gap_on_every_task": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_final_record_and_the_phases_that_the_loop_writes_in_its_step": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RealSubgraphTests.test_the_gold_only_double_assigns_no_other_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_follow_up_phase_cut_off_before_its_first_answer_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_follow_up_phase_of_the_same_loop_passes": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_loop_cut_off_after_a_round_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_multi_hop_run_without_round_two_fails_both_pointer_clauses_too": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_reader_call_needs_no_stored_answer": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_refused_action_is_a_code_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_round_budget_stop_passes_only_when_it_is_logged": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_round_that_no_coverage_event_ends": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_a_stop_reason_that_its_action_contradicts_is_a_forced_stop": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_that_is_not_its_calls_parsed_output": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_that_is_not_the_pinned_models": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_answer_without_a_row_leaves_a_hole_in_the_numbers": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_empty_gap_list_before_round_two": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_an_unusable_answer_fails_the_forced_stop_and_the_coverage_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_one_round_loops_of_a_rerun_are_not_two_rounds": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_rounds_not_numbered_from_one": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_runs_of_no_round_are_reported_apart_and_fail_the_coverage_criterion": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_event_before_round_one_is_no_gap_event_before_round_two": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_proposals_of_an_answer_are_its_calls": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RoundTests.test_the_single_hop_median": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_double_that_is_not_the_fixed_rule_or_assigns_another_section": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_gap_list_that_is_not_the_uncited_needs": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_search_that_is_not_hybrid_or_names_no_ranker": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_stop_at_another_round_count_or_by_another_reason": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_task_that_did_not_run": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_a_trace_without_the_event_that_ends_a_round": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_an_early_stop_that_leaves_no_gap_or_a_wrong_gap_list": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_an_identity_that_is_not_recorded": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_needs_that_are_not_golds": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_no_run_at_all_passes_nothing": {
+     "outcome": "passed"
+    },
+    "test_m5_checks.RuleDoubleTests.test_the_good_runs_pass_every_criterion": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-RAG-11": {
+   "counts": {
+    "passed": 22
+   },
+   "passed": true,
+   "tagged_tests": 22,
+   "tests": {
+    "test_app_m5_retrieval.PromptTextTests.test_item_numbers_are_literal_in_search_patterns": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.PromptTextTests.test_no_evidence_marker_can_stand_in_document_text": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.RoundNodeTests.test_a_pointer_is_followed_in_run_action_of_its_own_round_only": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.RoundNodeTests.test_each_round_runs_one_action_in_run_action_and_stores_one_row_with_it": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.RoundNodeTests.test_the_compiled_subgraph_has_three_own_nodes_and_no_other": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.SearchDegradeTests.test_a_failed_embedder_ranks_by_full_text_says_so_and_is_tried_again": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.StructureScanTests.test_pgvector_sql_stands_only_in_the_search_module": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.StructureScanTests.test_the_import_scanner_flags_every_planted_import_form": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.StructureScanTests.test_the_loop_keeps_no_list_beside_its_pointers_rows_and_read_sections": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.StructureScanTests.test_the_retrieval_and_agent_packages_import_no_prebuilt_node_and_no_framework_vector_store": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.StructureScanTests.test_the_retrieval_package_keeps_no_message_list_state": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.StructureScanTests.test_the_state_scanner_flags_every_planted_message_list": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.SubgraphShapeTests.test_a_dependency_failure_in_a_tool_propagates_with_its_own_class": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.SubgraphShapeTests.test_an_action_outside_the_closed_type_is_refused_and_parks": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.SubgraphShapeTests.test_an_unusable_answer_leaves_a_row_and_a_coverage_event": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.SubgraphShapeTests.test_each_round_stores_one_row_with_one_action_and_the_code_budget_stops_the_run": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.SubgraphShapeTests.test_free_text_around_a_handle_is_refused_and_never_reaches_the_next_prompt": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.SubgraphShapeTests.test_the_retrieval_package_imports_no_prebuilt_node_or_vector_store_and_keeps_no_message_list": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.SubgraphShapeTests.test_the_search_keeps_the_vendor_and_the_registry_in_force": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.VectorQueryTests.test_a_search_that_matches_no_stored_vector_says_so": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.VectorQueryTests.test_a_search_whose_embedder_fails_runs_no_vector_query_and_says_so": {
+     "outcome": "passed"
+    },
+    "test_app_m5_retrieval.VectorQueryTests.test_the_vector_query_sends_the_pgvector_text_of_the_embedding_and_ranks_by_pgvector": {
+     "outcome": "passed"
+    }
+   }
+  }
+ },
+ "checks_not_passed": [],
+ "checks_of_the_milestone": 14,
+ "checks_passed": [
+  "T-OBJ-06",
+  "T-OBJ-14",
+  "T-RAG-01",
+  "T-RAG-02",
+  "T-RAG-03",
+  "T-RAG-04",
+  "T-RAG-06",
+  "T-RAG-07",
+  "T-RAG-08",
+  "T-RAG-09",
+  "T-RAG-10",
+  "T-RAG-11",
+  "T-ADV-03",
+  "T-GATE-15"
+ ],
+ "checks_with_tagged_tests": 14,
+ "checks_without_tagged_tests": [],
+ "commit": "60783655947000c2126de8b3dcf0043d9f004395",
+ "database_url_set": true,
+ "flags": {
+  "A4_REQUIRE_APP_PACKAGES": "1",
+  "A4_REQUIRE_DATABASE": "1"
+ },
+ "milestone": "M5",
+ "python": "3.13.15",
+ "schema": "a4-check-results/1",
+ "seconds": 2220.1,
+ "started_utc": "2026-12-01T09:20:25Z",
+ "suite": {
+  "errors": 0,
+  "failures": 0,
+  "skipped": 0,
+  "successful": true,
+  "tests_run": 3510
+ },
+ "tree_equals_commit": true
+}

@@ -43,7 +43,11 @@ needed for its normal commands.
   `planning/evidence/m7-acceptance-report-20261201.json`: the vendor agents and
   desk's contact with them over A2A, the code that accepts a vendor's fact, the
   frame capture and the second A2A go (ADR 0091 to ADR 0100, and ADR 0066 for
-  the merge with M6); all 22 exit checks pass. The
+  the merge with M6); all 22 exit checks pass. M5 is complete (2026-12-01) with the acceptance
+  report `planning/evidence/m5-acceptance-report-20261201.json`: the loop of
+  needs, chooser, verifier and gap list over contract sections, the citation
+  viewer and the one-round ablation (ADR 0071 to ADR 0076); all 14 exit checks
+  pass. The
   deployed skeleton stays up until M12 (ADR 0007). The owner adopted decisions 0002 to 0014 as a
   group (ADR 0015) and ADR 0001 and ADR 0016 (ADR 0018). The due time is
   2026-12-10 23:59 PT, 2026-12-11T07:59Z (ADR 0019). In the owner's words,

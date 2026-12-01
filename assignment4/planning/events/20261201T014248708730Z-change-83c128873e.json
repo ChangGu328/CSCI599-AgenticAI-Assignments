@@ -1,0 +1,58 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p1-dev-010-cba1a524b0.json",
+      "sha256": "1eddb1674cb0b34be4ff86c6fa5a7f41e61c09fb6861882c7756d5002a6836c9"
+    },
+    {
+      "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p1-dev-080-57bf082534.json",
+      "sha256": "afa1b87b61dd53f17e64b54a621df0fe8c0f0ca9e1d734191f6d31abb67f5e35"
+    },
+    {
+      "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p1-dev-089-ab179c9402.json",
+      "sha256": "ccc55be15d21da023692b3a5986854bb18d9fdb8e07e575a932e3c7cc2dc0be5"
+    },
+    {
+      "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p1-dev-091-7837043d68.json",
+      "sha256": "1493b6dcc165660c328140dfa3df6e0c8094947510d45ccdea216fc9ff1fb5c3"
+    },
+    {
+      "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p1-dev-107-3b84535281.json",
+      "sha256": "f9eabd32504a0d02f219ae90ed926485d7ddf07de39c489550b6312712db9109"
+    },
+    {
+      "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p1-dev-116-30587df7ad.json",
+      "sha256": "f8143af42e50e0c6b0b3f6b83d3e55f32d05f506f737edcfb20a727754670afc"
+    },
+    {
+      "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p2-dev-021-03a7dcc771.json",
+      "sha256": "b7092425750a5d1f838e274b8277338f8dfba971ce9e10189b1f180097edefaf"
+    },
+    {
+      "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p2-dev-021-f50947c5c6.json",
+      "sha256": "f68c1f238485265f51acbcbb094ef06c84e769db1f3c73d48741fbbc9d015fa0"
+    },
+    {
+      "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p2-dev-049-b0d9f1fd08.json",
+      "sha256": "996297e3558f18d96a2501153cace37ee618accc5ece00f53e1ea57d19eede67"
+    },
+    {
+      "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p2-dev-074-ad9756a2b0.json",
+      "sha256": "a9b5e84c403ff6d5680211c5f3b15173fd830a760567529c7d94de445a5eccdc"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "33dd1eee187dc1e795c79c4072a64eb2291f030a"
+  },
+  "id": "20261201T014248708730Z-change-83c128873e",
+  "kind": "change",
+  "previous": [
+    "20261201T005324539227Z-decision-858f78e7db"
+  ],
+  "recorded_at_utc": "2026-12-01T01:42:48.708730Z",
+  "schema": "a4-ledger/1",
+  "seal": "24e21d1090388fbe54f15a0908e17fefd7c50bda985e9dc183ed4a800e576a34",
+  "summary": "The ten ATK-03 records of round 1 that were not delivered, kept beside the delivered one (T-ADV-03)."
+}

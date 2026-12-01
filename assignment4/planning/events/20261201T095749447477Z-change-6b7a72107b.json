@@ -1,0 +1,34 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-merge-check-results-20261201.json",
+      "sha256": "e797f62036a5518795408008ccd3f90f3d38e0246e37d04b84037653ba61b480"
+    },
+    {
+      "path": "planning/evidence/m5-merge-check-results-first-attempt-20261201.json",
+      "sha256": "aa1ee46c09dabe49b590fcf5fd2743bb7f0256e272bb8cbb714d145c8273dca4"
+    },
+    {
+      "path": "planning/evidence/m5-merge-t-obj-06-20261201.json",
+      "sha256": "861320ecc01a1bbd4c8d458126a5821fd77704a43f7a52f28879865dcd46a096"
+    },
+    {
+      "path": "planning/evidence/m5-merge-t-obj-14-20261201.json",
+      "sha256": "ddc96f7613ae4673bde6576f4d37356612e3e27149c1f8c11c7f4bfffe9b574d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "60783655947000c2126de8b3dcf0043d9f004395"
+  },
+  "id": "20261201T095749447477Z-change-6b7a72107b",
+  "kind": "change",
+  "previous": [
+    "20261201T092000465331Z-change-c0fa3c629f"
+  ],
+  "recorded_at_utc": "2026-12-01T09:57:49.447477Z",
+  "schema": "a4-ledger/1",
+  "seal": "f08ec60c316038c70ed0f9d78e5bed8fc34b795ecb92f39f63158d64945428d1",
+  "summary": "Merged M5 tree 60783655: full suite 3510 tests, 0 failures, 0 skipped, 14 of 14 M5 checks; T-OBJ-06 and the T-OBJ-14 scan pass against 8732b263. The first attempt on 79d31fc1 had 2 failures (test double, fixed db8ade32) and is kept."
+}

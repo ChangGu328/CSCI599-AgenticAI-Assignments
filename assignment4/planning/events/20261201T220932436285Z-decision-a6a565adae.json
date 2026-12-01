@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0076-the-seams-of-m5-with-m6-and-m7.md",
+      "sha256": "d4a91be8a823eda4117e6e35ee998fad930f5ecbc4e0ba1d77c4a2c7fe6cbb5d"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "5414590e8348c01cb178872c16847c4dffb78b3b"
+  },
+  "id": "20261201T220932436285Z-decision-a6a565adae",
+  "kind": "decision",
+  "previous": [
+    "20261201T213407003697Z-change-c49104c939"
+  ],
+  "recorded_at_utc": "2026-12-01T22:09:32.436285Z",
+  "schema": "a4-ledger/1",
+  "seal": "1abbaa17b79afa10aeb22db2bfd50ddbc11bd826245535deef03dd694427be27",
+  "summary": "ADR 0076: the seams of M5 with M6 and M7: the loop's own durability, the tool budget counts desk's own requests, two names for M7's static check, tick frames outside the run check; known limits listed."
+}

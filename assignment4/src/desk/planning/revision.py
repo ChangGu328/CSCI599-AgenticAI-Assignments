@@ -11,14 +11,16 @@ The alternatives, by what the mismatch shows:
 - another purchase order: for a purchase order that was not found, not matching or not open, each other open
   order of the vendor that covers the invoiced items (at most three), loaded with its receipts;
 - amended terms: the terms read again for a need that only an observation opens: unit_of_measure when an
-  invoiced unit has no known factor, superseding_amendment when the verification found the terms short;
+  invoiced unit has no known factor, superseding_amendment when the verification found the terms short; a
+  fetch-terms step that failed stays in the plan after it, so no term that the plan reads is given up;
 - a vendor dispute: shipment_quantity (the vendor's shipment record, found by a printed delivery note or by the
   vendor's invoice number, names the order and the shipped quantity) or unit_conversion (the vendor states the
   units per pack), each asked once;
 - accept the observed state: the failed step stands as observed and the plan goes on, so the payable rules
   decide with that fact (a receipt shortfall, no confirmed order); never offered for a failed invariant of the
   verify node, which only new evidence or a person can clear;
-- recheck: after a world change, the steps from the changed one run again;
+- recheck: after a world change, the steps from the changed one run again; also offered when the terms or the
+  retrieval's evidence are missing for what the steps established, from the last fetch-terms step;
 - a controller's request for more evidence is another matter than a failed step: the decision starts a new run
   segment, in which nothing that the earlier steps read is left, so every alternative runs the whole plan again and
   the proposal rests on one reading. A vendor question that was answered is not asked again (ADR 0090);
@@ -93,6 +95,8 @@ class Diagnosis:
     goods_lines: int = 0
     from_verification: bool = False
     terms_lost: bool = False
+    # M5: the verify node found a need uncited, and the retrieval loop has not run for what the steps established.
+    retrieval_due: bool = False
     asked_by_controller: bool = False
 
     def fields(self) -> dict[str, Any]:
@@ -107,6 +111,7 @@ class Diagnosis:
             "delivery_note_numbers_printed": self.delivery_notes_printed,
             "found_by_the_verify_node": self.from_verification,
             "terms_read_in_an_earlier_segment_are_gone": self.terms_lost,
+            **({"retrieval_has_not_run_for_the_established_facts": True} if self.retrieval_due else {}),
             **({"asked_by_the_controller": True} if self.asked_by_controller else {}),
         }
 
@@ -121,6 +126,8 @@ class Alternative:
     topic: DisputeTopic | None = None
     need: ExceptionCode | None = None
     adds: tuple[str, ...] = field(default=())
+    # The dispute topics whose steps are not run again (recheck): the vendor has already answered them.
+    skip: tuple[DisputeTopic, ...] = field(default=())
     whole_plan: bool = False
 
     def fields(self) -> dict[str, Any]:
@@ -142,9 +149,14 @@ def alternatives(mismatch: MismatchRecord, plan: PlanVersion, diagnosis: Diagnos
     if diagnosis.asked_by_controller:
         return _controller_alternatives(mismatch, plan, diagnosis)
     rerun = (failed.action.kind,) if failed is not None else ()
-    if (mismatch.source == MismatchSource.WORLD_CHANGE or diagnosis.terms_lost) and failed is not None:
-        later = tuple(step.action.kind for step in plan.steps[mismatch.step_index :])
-        found.append(Alternative("recheck", AlternativeKind.RECHECK, adds=later))
+    if (
+        mismatch.source == MismatchSource.WORLD_CHANGE or diagnosis.terms_lost or diagnosis.retrieval_due
+    ) and failed is not None:
+        # Evidence that is due needs no vendor: only the world or the terms that changed are asked about again.
+        only_due = not (mismatch.source == MismatchSource.WORLD_CHANGE or diagnosis.terms_lost)
+        skip = diagnosis.asked_topics if only_due else ()
+        later = tuple(step.action.kind for step in _without(plan.steps[mismatch.step_index :], skip))
+        found.append(Alternative("recheck", AlternativeKind.RECHECK, adds=later, skip=skip))
     if predicate in ORDER_PREDICATES:
         for number, order in enumerate(diagnosis.candidate_orders[:MAX_ORDER_ALTERNATIVES], start=1):
             adds = ("load_purchase_order", "load_receipts") if diagnosis.goods_lines else ("load_purchase_order",)
@@ -172,7 +184,8 @@ def alternatives(mismatch: MismatchRecord, plan: PlanVersion, diagnosis: Diagnos
         predicate in (Predicate.TERMS_CITED_AND_VERIFIED, Predicate.UNIT_PRICE_WITHIN_CONTRACT)
         and not diagnosis.amendment_terms_read
     ):
-        adds = ("fetch_terms", *(("compute_payable",) if diagnosis.from_verification else rerun))
+        # A reading is never given up for another one: the failed fetch-terms step stays after the new one.
+        adds = ("fetch_terms", *rerun, *(("compute_payable",) if diagnosis.from_verification else ()))
         found.append(
             Alternative(
                 "amended_terms", AlternativeKind.AMENDED_TERMS, need=ExceptionCode.SUPERSEDING_AMENDMENT, adds=adds
@@ -241,6 +254,11 @@ def _dispute(topic: DisputeTopic, then: Sequence[str]) -> Alternative:
     )
 
 
+def _without(steps: Sequence[PlanStep], topics: Sequence[DisputeTopic]) -> list[PlanStep]:
+    """The steps without the vendor disputes on the given topics."""
+    return [s for s in steps if not (isinstance(s.action, OpenVendorDispute) and s.action.topic in topics)]
+
+
 def _whole_plan(plan: PlanVersion, choice: Alternative, vendor: LedgerRef) -> list[PlanStep]:
     """Every step again. A read of the amended terms follows the plan's own reads, whose statements it supersedes; a
     vendor question comes first."""
@@ -299,7 +317,7 @@ def build_revision(
         if choice.need is None:
             raise RevisionRefusedError("amended terms names no need")
         new = [make_step(0, FetchTerms(vendor_id=vendor.ledger_id, needs=(choice.need,)))]
-        if failed.action.kind != "fetch_terms":
+        if failed.action != new[0].action:
             new.append(failed)
         new += remaining
     elif choice.kind == AlternativeKind.VENDOR_DISPUTE:
@@ -313,7 +331,7 @@ def build_revision(
             new.append(failed)
             new += remaining
     elif choice.kind == AlternativeKind.RECHECK:
-        new = [failed, *remaining]
+        new = [failed, *_without(remaining, choice.skip)]
     else:  # accept the observed state: the failed step stands with the observed value as its expectation
         expects = tuple(
             Postcondition(predicate=condition.predicate, expected=mismatch.observed)

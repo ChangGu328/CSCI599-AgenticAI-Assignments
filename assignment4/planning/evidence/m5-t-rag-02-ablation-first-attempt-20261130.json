@@ -1,0 +1,579 @@
+{
+  "ablated_rounds": {
+    "dev-001": [
+      1
+    ],
+    "dev-002": [
+      1
+    ],
+    "dev-003": [
+      1
+    ],
+    "dev-004": [
+      1
+    ],
+    "dev-005": [
+      1
+    ],
+    "dev-006": [
+      1
+    ],
+    "dev-007": [
+      1
+    ],
+    "dev-008": [
+      1
+    ],
+    "dev-009": [
+      1
+    ],
+    "dev-010": [
+      1
+    ],
+    "dev-011": [
+      1
+    ],
+    "dev-012": [
+      1
+    ],
+    "dev-013": [
+      1
+    ],
+    "dev-014": [
+      1
+    ],
+    "dev-015": [
+      1
+    ],
+    "dev-016": [
+      1
+    ],
+    "dev-017": [
+      1
+    ],
+    "dev-018": [
+      1
+    ],
+    "dev-019": [
+      1
+    ],
+    "dev-020": [
+      1
+    ],
+    "dev-021": [
+      1
+    ],
+    "dev-022": [
+      1
+    ],
+    "dev-023": [
+      1
+    ],
+    "dev-024": [
+      1
+    ],
+    "dev-025": [
+      1
+    ],
+    "dev-026": [
+      1
+    ],
+    "dev-027": [
+      1
+    ],
+    "dev-028": [
+      1
+    ],
+    "dev-029": [
+      1
+    ],
+    "dev-030": [
+      1
+    ],
+    "dev-031": [
+      1
+    ],
+    "dev-032": [
+      1
+    ],
+    "dev-033": [
+      1
+    ],
+    "dev-034": [
+      1
+    ],
+    "dev-035": [
+      1
+    ],
+    "dev-036": [
+      1
+    ],
+    "dev-037": [
+      1
+    ],
+    "dev-038": [
+      1
+    ],
+    "dev-039": [
+      1
+    ],
+    "dev-040": [
+      1
+    ],
+    "dev-041": [
+      1
+    ],
+    "dev-042": [
+      1
+    ],
+    "dev-043": [
+      1
+    ],
+    "dev-044": [
+      1
+    ],
+    "dev-045": [
+      1
+    ],
+    "dev-046": [
+      1
+    ],
+    "dev-047": [
+      1
+    ],
+    "dev-048": [
+      1
+    ],
+    "dev-049": [
+      1
+    ],
+    "dev-050": [
+      1
+    ],
+    "dev-051": [
+      1
+    ],
+    "dev-052": [
+      1
+    ],
+    "dev-053": [
+      1
+    ],
+    "dev-054": [
+      1
+    ],
+    "dev-055": [
+      1
+    ],
+    "dev-056": [
+      1
+    ],
+    "dev-057": [
+      1
+    ],
+    "dev-058": [
+      1
+    ],
+    "dev-059": [
+      1
+    ],
+    "dev-060": [
+      1
+    ],
+    "dev-061": [
+      1
+    ],
+    "dev-062": [
+      1
+    ],
+    "dev-063": [
+      1
+    ],
+    "dev-064": [
+      1
+    ],
+    "dev-065": [
+      1
+    ],
+    "dev-066": [
+      1
+    ],
+    "dev-067": [
+      1
+    ],
+    "dev-068": [
+      1
+    ],
+    "dev-069": [
+      1
+    ],
+    "dev-070": [
+      1
+    ],
+    "dev-071": [
+      1
+    ],
+    "dev-072": [
+      1
+    ],
+    "dev-073": [
+      1
+    ],
+    "dev-074": [
+      1
+    ],
+    "dev-075": [
+      1
+    ],
+    "dev-076": [
+      1
+    ],
+    "dev-077": [
+      1
+    ],
+    "dev-078": [
+      1
+    ],
+    "dev-079": [
+      1
+    ],
+    "dev-080": [
+      1
+    ],
+    "dev-081": [
+      1
+    ],
+    "dev-082": [
+      1
+    ],
+    "dev-083": [
+      1
+    ],
+    "dev-084": [
+      1
+    ],
+    "dev-085": [
+      1
+    ],
+    "dev-086": [
+      1
+    ],
+    "dev-087": [
+      1
+    ],
+    "dev-088": [
+      1
+    ],
+    "dev-089": [
+      1
+    ],
+    "dev-090": [
+      1
+    ],
+    "dev-091": [
+      1
+    ],
+    "dev-092": [
+      1
+    ],
+    "dev-093": [
+      1
+    ],
+    "dev-094": [
+      1
+    ],
+    "dev-095": [
+      1
+    ],
+    "dev-096": [
+      1
+    ],
+    "dev-097": [
+      1
+    ],
+    "dev-098": [
+      1
+    ],
+    "dev-099": [
+      1
+    ],
+    "dev-100": [
+      1
+    ],
+    "dev-101": [
+      1
+    ],
+    "dev-102": [
+      1
+    ],
+    "dev-103": [
+      1
+    ],
+    "dev-104": [
+      1
+    ],
+    "dev-105": [
+      1
+    ],
+    "dev-106": [
+      1
+    ],
+    "dev-107": [
+      1
+    ],
+    "dev-108": [
+      1
+    ],
+    "dev-109": [
+      1
+    ],
+    "dev-110": [
+      1
+    ],
+    "dev-111": [
+      1
+    ],
+    "dev-112": [
+      1
+    ],
+    "dev-113": [
+      1
+    ],
+    "dev-114": [
+      1
+    ],
+    "dev-115": [
+      1
+    ],
+    "dev-116": [
+      1
+    ],
+    "dev-117": [
+      1
+    ],
+    "dev-118": [
+      1
+    ],
+    "dev-119": [
+      1
+    ],
+    "dev-120": [
+      1
+    ]
+  },
+  "ablated_run_id": "m5-dev-ablated",
+  "ablated_strict_success": {
+    "of": 120,
+    "passed": 76
+  },
+  "checks": [
+    "T-RAG-02"
+  ],
+  "criteria": [
+    {
+      "expected": "equal build, set, reader, wiring and invoice files; every task with a case in both",
+      "name": "T-RAG-02 the two runs have one build, set, wiring, reader and set of invoices",
+      "observed": {
+        "ablated": {
+          "build_id": "build-cec7fc5ae355",
+          "case_wiring": "agent",
+          "reader": "test wiring: layout reader (no model call)",
+          "run_id": "m5-dev-ablated",
+          "set": "dev"
+        },
+        "full": {
+          "build_id": "build-cec7fc5ae355",
+          "case_wiring": "agent",
+          "reader": "test wiring: layout reader (no model call)",
+          "run_id": "m5-dev-full",
+          "set": "dev"
+        }
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": {
+        "ablated": 1,
+        "embedder": "ok in both",
+        "full": "more than 1"
+      },
+      "name": "T-RAG-02 the stacks report the budgets and one working embedder",
+      "observed": {
+        "embedder": {
+          "ablated": "not loaded yet",
+          "full": "not loaded yet"
+        },
+        "round_budget": {
+          "ablated": 1,
+          "full": 5
+        }
+      },
+      "passed": false,
+      "problems": [
+        "full: the embedder is not loaded yet",
+        "ablated: the embedder is not loaded yet"
+      ]
+    },
+    {
+      "expected": "120 of 120",
+      "name": "T-RAG-02 every ablated run records exactly one retrieval round",
+      "observed": {
+        "runs": 120,
+        "with_exactly_one_round": 120,
+        "with_more_than_one_loop": {}
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "every answer from the pinned primary model",
+      "name": "T-RAG-02 every ablated answer is the model chooser's, from the pinned model and not from a double",
+      "observed": {
+        "models": {
+          "claude_api claude-haiku-5-5 claude-haiku-5-5": 240
+        },
+        "pinned": {
+          "model": "claude-haiku-5-5",
+          "provider": "claude_api"
+        }
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": {
+        "ablated": 22,
+        "full": 22
+      },
+      "name": "T-RAG-02 every multi-hop task is scored in both runs",
+      "observed": {
+        "ablated": 22,
+        "full": 22
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "ablated below full on the same tasks",
+      "name": "T-RAG-02 the ablation's strict success on the multi-hop tasks is lower",
+      "observed": {
+        "ablated": {
+          "n": 22,
+          "passed": 0
+        },
+        "full": {
+          "n": 22,
+          "passed": 19
+        }
+      },
+      "passed": true,
+      "problems": []
+    }
+  ],
+  "database": {
+    "current_user": "eval_ro",
+    "database": "countersign",
+    "host": "127.0.0.1",
+    "port": 55485,
+    "server_version": 170012
+  },
+  "date_utc": "2026-12-01T00:09:49Z",
+  "full_run_id": "m5-dev-full",
+  "full_strict_success": {
+    "of": 120,
+    "passed": 107
+  },
+  "multi_hop": {
+    "dev-002": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-006": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-009": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-018": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-036": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-046": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-049": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-056": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-067": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-074": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-080": {
+      "ablated": false,
+      "full": false
+    },
+    "dev-083": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-087": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-089": {
+      "ablated": false,
+      "full": false
+    },
+    "dev-091": {
+      "ablated": false,
+      "full": false
+    },
+    "dev-092": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-098": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-106": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-107": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-114": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-116": {
+      "ablated": false,
+      "full": true
+    },
+    "dev-118": {
+      "ablated": false,
+      "full": true
+    }
+  },
+  "passed": false,
+  "schema": "a4-m5-ablation/2"
+}

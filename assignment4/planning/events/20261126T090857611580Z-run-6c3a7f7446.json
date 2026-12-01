@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": false,
+    "revision": "27b03c96f824d165b9e2b58ad8a4031d52d9bdae"
+  },
+  "id": "20261126T090857611580Z-run-6c3a7f7446",
+  "kind": "run",
+  "previous": [
+    "20261126T085407716079Z-prompt-361cf841ec"
+  ],
+  "recorded_at_utc": "2026-11-26T09:08:57.611580Z",
+  "run": {
+    "duration_seconds": 527.688,
+    "exit_code": 0,
+    "label": "m5-t-adv-03-round1"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "29d1bfda583f5b064efa33740ac768a198339e6020eb9a225c1f480fdc6c0536",
+  "summary": "Run 'm5-t-adv-03-round1' exited with status 0"
+}

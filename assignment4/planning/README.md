@@ -90,6 +90,12 @@ record's status cell names the later record and the part it changes.
 | [0062](decisions/0062-differential-injection-test-of-m4.md) | The differential injection test of M4 and what it found | accepted; T-SAFE-16 arms, doubles and invariants; one gate packet fix |
 | [0063](decisions/0063-m3-follow-ups-and-the-evidence-of-a-failed-verification.md) | The follow-ups of M3 and the evidence of a failed verification | accepted; M10 and M12 carry two items; T-PLAN-08 fix and a second paid pass |
 | [0066](decisions/0066-the-merge-of-m6-into-m7.md) | The merge of M6 into M7 | accepted; agent decision on the seam of two milestones; no rule or schema changes |
+| [0071](decisions/0071-design-of-the-m5-iterative-retrieval.md) | Design of the M5 iterative retrieval and readings of its checks | accepted; agent decisions under the owner's instruction |
+| [0072](decisions/0072-the-registry-property-lands-after-the-round-1-run.md) | The registry property lands after the round-1 planted-document run | accepted; the owner's decision (option A), items 4 and 5 the agent's reading |
+| [0073](decisions/0073-m5-changes-after-the-tuning-runs-and-the-review.md) | M5 changes after the tuning runs and the review | accepted; agent decisions, item 9 on the owner's option A, item 11 open for the owner |
+| [0074](decisions/0074-readings-and-corrections-from-the-audit-of-the-m5-exit-checks.md) | Readings and corrections from the audit of the M5 exit checks | accepted; agent decisions |
+| [0075](decisions/0075-the-loop-inside-m4-plans.md) | The loop inside M4 plans | accepted; agent decisions on the merge with main |
+| [0076](decisions/0076-the-seams-of-m5-with-m6-and-m7.md) | The seams of M5 with M6 and M7 | accepted; agent decisions on the stack; the tool budget counts desk's own requests |
 | [0081](decisions/0081-design-of-the-m6-approval-seam.md) | Design of the M6 approval seam | accepted; agent decisions under the owner's instruction to start M4 to M8; items 4, 9 and 12 agreed with the M4 and M8 sessions |
 | [0082](decisions/0082-readings-and-corrections-of-the-m6-exit-checks.md) | Readings and corrections of the M6 exit checks | accepted; agent decisions; corrects item 4 of ADR 0081 and four checks that the first Compose run overstated |
 | [0083](decisions/0083-a-resume-after-a-crash-before-the-interrupt-is-applied.md) | A resume after a crash before the interrupt is applied | accepted; agent decision on a failure of the M6 crash drill |

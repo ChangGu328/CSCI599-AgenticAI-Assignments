@@ -1,0 +1,18 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "b7bf701a229decdba0477caf676154cb8fd0d42b"
+  },
+  "id": "20261201T204928883104Z-change-2f1f696cc5",
+  "kind": "change",
+  "previous": [
+    "20261201T095749447477Z-change-6b7a72107b",
+    "20261201T100829804592Z-prompt-407080e2ed"
+  ],
+  "recorded_at_utc": "2026-12-01T20:49:28.883104Z",
+  "schema": "a4-ledger/1",
+  "seal": "6e560fbd6585ad81340700e693263eabe3437e936d7f645953d2c2d042edebd0",
+  "summary": "Merged main 7332be91 (M6). The loop's nested run set its own durability: M6 runs the case graph with sync, which the nested graph took over and failed on, so each case parked. Tests run the graph as desk does; the M6 replan double answers M5's chooser."
+}

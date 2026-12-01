@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m5-retrieval-corpus-2-20261201.json",
+      "sha256": "b334b8f164506ffc56181c210bf28dc59bd63b564d10d58a4a2ec626e94b393d"
+    },
+    {
+      "path": "planning/evidence/m5-retrieval-corpus-2-derive-20261201.py.txt",
+      "sha256": "46419b67ddaa2717a17849faa84dff2fba73d8b14b884942edf08c9aef4c87e6"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "90f47684f0f03ba81d0eb49ddef817f76368c38d"
+  },
+  "id": "20261201T003903702397Z-change-e4a8639f79",
+  "kind": "change",
+  "previous": [
+    "20261201T003800094706Z-prompt-bc62d7cf1b"
+  ],
+  "recorded_at_utc": "2026-12-01T00:39:03.702397Z",
+  "schema": "a4-ledger/1",
+  "seal": "78e724aefd41d884af21b698d242883749379a2074d1d77c602ae0b81cc7bbbe",
+  "summary": "Second pinned corpus of retrieval samples of T-OBJ-06: the four further named samples, downloaded with the owner's approval."
+}
