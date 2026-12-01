@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T053031Z-owner-approves-the-m6-push-and-pull-request.md",
+      "sha256": "ffde003717e1bb7a487cc99ba64a9d147287f51c7a476bb22ebc35c5fad08310"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "ac58345d4d23cb316984e7e8f1e1551cdd08a68e"
+  },
+  "id": "20261201T053031421062Z-prompt-b70c072b4d",
+  "kind": "prompt",
+  "previous": [
+    "20261201T020031313046Z-milestone-e2aa5776ec"
+  ],
+  "recorded_at_utc": "2026-12-01T05:30:31.421062Z",
+  "schema": "a4-ledger/1",
+  "seal": "dba147bc9326b3deafd90b38a70791a441084f95ab118728805c194257f06cbc",
+  "summary": "Owner approved the push of a4/m6-approvals and its pull request"
+}
