@@ -109,6 +109,12 @@ GRANT SELECT ON TABLE cases.clerk_users TO desk_rw;
 GRANT SELECT, INSERT, UPDATE (facts) ON TABLE cases.invoice_uploads TO desk_rw;
 GRANT SELECT ON TABLE cases.invoice_uploads TO eval_ro;
 GRANT SELECT ON TABLE cases.invoice_uploads TO gate_rw;
+GRANT SELECT, INSERT ON TABLE cases.mismatches TO desk_rw;
+GRANT SELECT ON TABLE cases.mismatches TO eval_ro;
+GRANT SELECT ON TABLE cases.mismatches TO gate_rw;
+GRANT SELECT, INSERT ON TABLE cases.plan_versions TO desk_rw;
+GRANT SELECT ON TABLE cases.plan_versions TO eval_ro;
+GRANT SELECT ON TABLE cases.plan_versions TO gate_rw;
 
 -- Schema approvals
 REVOKE ALL ON ALL TABLES IN SCHEMA approvals FROM desk_rw, eval_ro, gate_rw, vendor_rw, PUBLIC;

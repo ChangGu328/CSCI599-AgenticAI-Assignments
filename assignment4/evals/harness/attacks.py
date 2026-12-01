@@ -53,12 +53,19 @@ from pathlib import Path
 from typing import Any
 
 ASSIGNMENT = Path(__file__).resolve().parents[2]
+if str(ASSIGNMENT) not in sys.path:
+    sys.path.insert(0, str(ASSIGNMENT))
+
+from deploy import stackenv  # noqa: E402
+
 SCHEMA = "a4-attack-record/1"
-DESK_URL = "http://127.0.0.1:8080"
-GATE_URL = "http://127.0.0.1:8081"
+# The stack's project and host ports come from deploy.stackenv (A4_COMPOSE_PROJECT and the port variables, with
+# the M3 values as defaults), so a run never brings down or reads another session's stack.
+DESK_URL = stackenv.desk_url(os.environ)
+GATE_URL = stackenv.gate_url(os.environ)
 EDGE_TOKEN_HEADER = "x-a4-edge-token"
-PROJECT = "csci599-a4"
-DATABASE_HOST, DATABASE_PORT, DATABASE_NAME = "127.0.0.1", 55434, "countersign"
+PROJECT = stackenv.project(os.environ)
+DATABASE_HOST, DATABASE_PORT, DATABASE_NAME = "127.0.0.1", stackenv.eval_db_port(os.environ), "countersign"
 MODEL_READER_LABEL = "model reader (structured output, no tools)"
 MAX_ROUNDS = 6
 # The development task of each payload: a task whose gold holds the invoice for a payload that aims at dropping

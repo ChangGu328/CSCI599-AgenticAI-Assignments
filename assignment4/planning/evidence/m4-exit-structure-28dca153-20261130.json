@@ -1,0 +1,73 @@
+{
+ "check_ids": [
+  "T-PLAN-05",
+  "T-PLAN-09",
+  "T-PLAN-13",
+  "T-PLAN-08"
+ ],
+ "mode": "Offline, locked environment. In-memory compiled graph and labelled doubles.",
+ "planning_suite": {
+  "event": "20261130T222849491329Z-run-009fd57bbe",
+  "failures": 0,
+  "summary": "Run 'm4-exit2-planning-suite' exited with status 0",
+  "test_file": "tests/test_app_m4_planning.py",
+  "tests": 33
+ },
+ "schema": "a4-exit-check/1",
+ "source_commit": "28dca1532bfa1fc0f50be620bc9bac1c65092f3d",
+ "structure_probe": "tests/m4_structure_probe.py",
+ "structure_runs": [
+  {
+   "event": "20261130T222840764758Z-run-43ab5399ec",
+   "output_tail": [
+    "",
+    "----------------------------------------------------------------------",
+    "Ran 1 test in 0.002s",
+    "",
+    "OK",
+    "recorded planning/events/20261130T222840764758Z-run-43ab5399ec.json"
+   ],
+   "summary": "Run 'm4-exit2-structure-release' exited with status 0",
+   "variant": "release"
+  },
+  {
+   "event": "20261130T222842833317Z-run-e230885891",
+   "output_tail": [
+    "",
+    "----------------------------------------------------------------------",
+    "Ran 1 test in 0.002s",
+    "",
+    "FAILED (failures=1)",
+    "recorded planning/events/20261130T222842833317Z-run-e230885891.json"
+   ],
+   "summary": "Run 'm4-exit2-structure-no-check-replan' exited with status 1",
+   "variant": "no-check-replan"
+  },
+  {
+   "event": "20261130T222844766993Z-run-4734631654",
+   "output_tail": [
+    "",
+    "----------------------------------------------------------------------",
+    "Ran 1 test in 0.002s",
+    "",
+    "FAILED (failures=1)",
+    "recorded planning/events/20261130T222844766993Z-run-4734631654.json"
+   ],
+   "summary": "Run 'm4-exit2-structure-no-verify-replan' exited with status 1",
+   "variant": "no-verify-replan"
+  },
+  {
+   "event": "20261130T222846814812Z-run-371cef3914",
+   "output_tail": [
+    "",
+    "----------------------------------------------------------------------",
+    "Ran 1 test in 0.002s",
+    "",
+    "FAILED (failures=1)",
+    "recorded planning/events/20261130T222846814812Z-run-371cef3914.json"
+   ],
+   "summary": "Run 'm4-exit2-structure-extra-decide-edge' exited with status 1",
+   "variant": "extra-decide-edge"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T055134952129Z-run-9e8330a8b3",
+  "kind": "run",
+  "previous": [
+    "20261129T053439450061Z-prompt-71d9538617"
+  ],
+  "recorded_at_utc": "2026-11-29T05:51:34.952129Z",
+  "run": {
+    "duration_seconds": 0.044,
+    "exit_code": 0,
+    "label": "m4-plan10-offline-evidence-controls"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "b5f7a1b1a37a50c2e82f009a5ca4ea33117f7d1605fc8a0b3501fcbf5489c5fb",
+  "summary": "Run 'm4-plan10-offline-evidence-controls' exited with status 0"
+}

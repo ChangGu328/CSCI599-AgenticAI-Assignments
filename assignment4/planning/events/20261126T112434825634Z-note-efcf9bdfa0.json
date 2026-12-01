@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-structure-and-types-20261126.json",
+      "sha256": "8b05811828058c0f5b80048e1e70097dea3d68459fbf36cc79a2475e6077d29e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T112434825634Z-note-efcf9bdfa0",
+  "kind": "note",
+  "previous": [
+    "20261126T112217021025Z-run-bce53fca61"
+  ],
+  "recorded_at_utc": "2026-11-26T11:24:34.825634Z",
+  "schema": "a4-ledger/1",
+  "seal": "17d529cde1bfe7852f238fd3030628adc858f86cc71134c39f6df892470e5416",
+  "summary": "Verify the three M4 offline structure and closed-plan checks, including each expected failing control"
+}

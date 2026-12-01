@@ -162,6 +162,10 @@ class StubDispatcher:
         observed = tuple((condition.predicate, condition.expected) for condition in step.expects)
         return StepOutcome(plan_version=plan_version, step_index=step.index, held=True, observed=observed)
 
+    def recheck(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
+        """The same stateless ledger read in the labelled M3 stub, with no tools or external calls."""
+        return self.run(state, step, plan_version)
+
 
 class StubVerifier:
     """M3 stub: the case verifies."""
@@ -193,6 +197,14 @@ class StubRetriever:
 
     def retrieve(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
         return StubDispatcher().run(state, step, plan_version)
+
+    def wait_proof(self, state: CaseState, step: PlanStep) -> dict[str, bool]:
+        return {"stateless_stub": True}
+
+    def recheck(self, state: CaseState, step: PlanStep, plan_version: int, proof: dict[str, object]) -> StepOutcome:
+        if proof != {"stateless_stub": True}:
+            raise ValueError("not an observation of the M3 retrieval stub")
+        return StubDispatcher().recheck(state, step, plan_version)
 
 
 class StubVendorContact:

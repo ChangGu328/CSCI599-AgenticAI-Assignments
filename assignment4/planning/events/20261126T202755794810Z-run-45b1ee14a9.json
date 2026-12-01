@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T202755794810Z-run-45b1ee14a9",
+  "kind": "run",
+  "previous": [
+    "20261126T202703100663Z-run-7fc13846d8"
+  ],
+  "recorded_at_utc": "2026-11-26T20:27:55.794810Z",
+  "run": {
+    "duration_seconds": 2.93,
+    "exit_code": 0,
+    "label": "m4-abc-locked-offline-regression"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "39ef668395b0caa9ccd81c9b40baf37b1e83e244d62ecd066aac8bb91c86e9dc",
+  "summary": "Run 'm4-abc-locked-offline-regression' exited with status 0"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-planning-samples-20261126.json",
+      "sha256": "a808625ce60e2042e5cd452eb92ff16dc1bb2ee93a403ac5c48ba1e495680de2"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T113312823412Z-note-7bdcd5b5ed",
+  "kind": "note",
+  "previous": [
+    "20261126T112434825634Z-note-efcf9bdfa0"
+  ],
+  "recorded_at_utc": "2026-11-26T11:33:12.823412Z",
+  "schema": "a4-ledger/1",
+  "seal": "43ac38673cc384fe91480d82879cce6bcb4d50a11da76768a00fd585ae40ddf7",
+  "summary": "Verify and pin 38 public planning samples from seven repositories, including code cells from 13 notebooks"
+}

@@ -1,0 +1,34 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-t-safe-16-exit-20261130.json",
+      "sha256": "b6b743f4259a93dcc1c56fbaa807295a071ff0485b0487b4f4f19a82dfbd410e"
+    },
+    {
+      "path": "planning/evidence/m4-exit2-wait-20261130.json",
+      "sha256": "398546015e2b1c2f396e2613af6a442b9e58ebcfa5b9a89fec4ff398e8a59d8f"
+    },
+    {
+      "path": "planning/evidence/m4-exit2-budget-20261130.json",
+      "sha256": "9395680b2bbf95b8875c7ee427435b5c6ac5db1444d0598a9e44de492be4bb42"
+    },
+    {
+      "path": "planning/evidence/m4-exit-structure-28dca153-20261130.json",
+      "sha256": "96eae6c8d206f604d2ce8cbe43176547290d63c1dfe74e61a64678441bcea556"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "28dca1532bfa1fc0f50be620bc9bac1c65092f3d"
+  },
+  "id": "20261130T224534857080Z-note-2b91d2f1b2",
+  "kind": "note",
+  "previous": [
+    "20261130T223754863791Z-run-e7df3cf226"
+  ],
+  "recorded_at_utc": "2026-11-30T22:45:34.857080Z",
+  "schema": "a4-ledger/1",
+  "seal": "5b8a48451ff8f3b13577f58773235f7f7b3489a31d90ce330c676bfd044efaac",
+  "summary": "M4 checks repeated on 28dca153: T-SAFE-16, T-PLAN-10, T-PLAN-11 on Compose and the structure probes; the full suite had two ledger failures from a record made after it started"
+}

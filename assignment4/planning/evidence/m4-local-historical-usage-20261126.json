@@ -1,0 +1,14 @@
+{
+  "schema": "a4-local-usage-check/1",
+  "observed_by_utc": "2026-11-26T20:06:58Z",
+  "branch": "a4/m4-planning",
+  "head": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4",
+  "authorization": "planning/prompts/2026-11-26T200141Z-owner-confirms-three-m4-local-scopes.md",
+  "endpoint": "127.0.0.1:55444",
+  "role": "eval_ro",
+  "transaction": "repeatable read, read only; role, read-only setting and TCP endpoint checked before reading telemetry",
+  "relation": "telemetry.model_calls",
+  "all_retained": {"calls": 0, "distinct_run_ids": 0, "unpriced_calls": 0, "list_price_usd": "0"},
+  "since_2026_11_26T074123Z": {"calls": 0, "distinct_run_ids": 0, "unpriced_calls": 0, "list_price_usd": "0"},
+  "limits": "Only retained rows on this local Compose volume. Does not establish lifetime spend, charges on any other volume or a provider bill, or remaining room under the USD 6 cap. No prompt, response or per-case content was selected. No new provider call, database write or cloud action."
+}

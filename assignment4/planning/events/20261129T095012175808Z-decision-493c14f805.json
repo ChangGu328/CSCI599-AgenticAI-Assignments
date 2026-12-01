@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0061-separate-rehearsal-from-qualifying-planning-evidence.md",
+      "sha256": "4e3e7a0b9bf9618f3bea74240fdead81800971d13a8ad564b93aebde0be954c2"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T095012175808Z-decision-493c14f805",
+  "kind": "decision",
+  "previous": [
+    "20261129T094046740413Z-run-e6aacab889"
+  ],
+  "recorded_at_utc": "2026-11-29T09:50:12.175808Z",
+  "schema": "a4-ledger/1",
+  "seal": "cf37585b0da3de777f5cf0d25f8528c41c3d35cbebe5bddcdd2bb8484d6ec8d2",
+  "summary": "ADR 0061 distinguishes measured live provider evidence, exact recorded replan inputs and nonqualifying rehearsal or source previews"
+}

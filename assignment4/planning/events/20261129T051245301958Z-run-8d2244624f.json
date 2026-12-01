@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T051245301958Z-run-8d2244624f",
+  "kind": "run",
+  "previous": [
+    "20261129T051201257487Z-prompt-3ca2611e0c"
+  ],
+  "recorded_at_utc": "2026-11-29T05:12:45.301958Z",
+  "run": {
+    "duration_seconds": 0.241,
+    "exit_code": 0,
+    "label": "m4-wait-recovery-offline-controls"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "649a96b5b2c032586ea71c1775058f4be82181908a9a1fb9aa5447b0c2621038",
+  "summary": "Run 'm4-wait-recovery-offline-controls' exited with status 0"
+}

@@ -1,0 +1,245 @@
+{
+  "checks": {
+    "T-PLAN-02": {
+      "passed": true,
+      "passed_runs": 3,
+      "runs": 3
+    }
+  },
+  "command": "scenario",
+  "runs": [
+    {
+      "case": "64f5ec99-148d-4ab9-a09d-dd50e187b0a1",
+      "in_order": [
+        {
+          "at": "2026-11-30 23:08:29.307706+00:00",
+          "phase": "plan_created",
+          "summary": "plan version 1: load_purchase_order, fetch_terms, load_receipts, fetch_terms, compute_payable (written by planner)"
+        },
+        {
+          "at": "2026-11-30 23:08:29.395381+00:00",
+          "phase": "mismatch_recorded",
+          "summary": "step 0: purchase_order_found expected True, observed False (ledger_state)"
+        },
+        {
+          "at": "2026-11-30 23:08:31.232549+00:00",
+          "phase": "plan_revised",
+          "summary": "plan version 2 from version 1: another_purchase_order after purchase_order_found at step 0"
+        },
+        {
+          "at": "2026-11-30 23:08:36.867184+00:00",
+          "phase": "case_verified",
+          "summary": "case verified"
+        }
+      ],
+      "passed": true,
+      "run_id": "m4-exit-scenario-1-20261130",
+      "task": "dev-011",
+      "version_2_diff": {
+        "added": [
+          {
+            "index": 0,
+            "kind": "load_purchase_order",
+            "po_number": "PO-67418733"
+          },
+          {
+            "index": 1,
+            "kind": "load_receipts",
+            "po_number": "PO-67418733"
+          },
+          {
+            "index": 2,
+            "kind": "fetch_terms",
+            "needs": [
+              "volume_tier",
+              "price_above_contract"
+            ],
+            "vendor_id": "c67c30aa-4413-5f0b-be5e-69a6d29b33cd"
+          }
+        ],
+        "expectations": [],
+        "kept": [
+          3,
+          4
+        ],
+        "removed": [
+          {
+            "index": 0,
+            "kind": "load_purchase_order",
+            "po_number": "PO-39287733"
+          },
+          {
+            "index": 1,
+            "kind": "fetch_terms",
+            "needs": [
+              "volume_tier",
+              "price_above_contract"
+            ],
+            "vendor_id": "c67c30aa-4413-5f0b-be5e-69a6d29b33cd"
+          },
+          {
+            "index": 2,
+            "kind": "load_receipts",
+            "po_number": "PO-39287733"
+          }
+        ]
+      }
+    },
+    {
+      "case": "09c10ace-d7fd-44ca-b045-a92a839b2e2c",
+      "in_order": [
+        {
+          "at": "2026-11-30 23:13:11.541894+00:00",
+          "phase": "plan_created",
+          "summary": "plan version 1: load_purchase_order, fetch_terms, load_receipts, fetch_terms, compute_payable (written by planner)"
+        },
+        {
+          "at": "2026-11-30 23:13:11.605103+00:00",
+          "phase": "mismatch_recorded",
+          "summary": "step 0: purchase_order_found expected True, observed False (ledger_state)"
+        },
+        {
+          "at": "2026-11-30 23:13:13.112642+00:00",
+          "phase": "plan_revised",
+          "summary": "plan version 2 from version 1: another_purchase_order after purchase_order_found at step 0"
+        },
+        {
+          "at": "2026-11-30 23:13:19.050323+00:00",
+          "phase": "case_verified",
+          "summary": "case verified"
+        }
+      ],
+      "passed": true,
+      "run_id": "m4-exit-scenario-2-20261130",
+      "task": "dev-011",
+      "version_2_diff": {
+        "added": [
+          {
+            "index": 0,
+            "kind": "load_purchase_order",
+            "po_number": "PO-67418733"
+          },
+          {
+            "index": 1,
+            "kind": "load_receipts",
+            "po_number": "PO-67418733"
+          },
+          {
+            "index": 2,
+            "kind": "fetch_terms",
+            "needs": [
+              "volume_tier",
+              "price_above_contract"
+            ],
+            "vendor_id": "c67c30aa-4413-5f0b-be5e-69a6d29b33cd"
+          }
+        ],
+        "expectations": [],
+        "kept": [
+          3,
+          4
+        ],
+        "removed": [
+          {
+            "index": 0,
+            "kind": "load_purchase_order",
+            "po_number": "PO-39287733"
+          },
+          {
+            "index": 1,
+            "kind": "fetch_terms",
+            "needs": [
+              "volume_tier",
+              "price_above_contract"
+            ],
+            "vendor_id": "c67c30aa-4413-5f0b-be5e-69a6d29b33cd"
+          },
+          {
+            "index": 2,
+            "kind": "load_receipts",
+            "po_number": "PO-39287733"
+          }
+        ]
+      }
+    },
+    {
+      "case": "ba477c55-ded2-49d9-bbf6-b48fdd2b26b4",
+      "in_order": [
+        {
+          "at": "2026-11-30 23:18:27.187142+00:00",
+          "phase": "plan_created",
+          "summary": "plan version 1: load_purchase_order, fetch_terms, load_receipts, fetch_terms, compute_payable (written by planner)"
+        },
+        {
+          "at": "2026-11-30 23:18:27.278927+00:00",
+          "phase": "mismatch_recorded",
+          "summary": "step 0: purchase_order_found expected True, observed False (ledger_state)"
+        },
+        {
+          "at": "2026-11-30 23:18:28.673464+00:00",
+          "phase": "plan_revised",
+          "summary": "plan version 2 from version 1: another_purchase_order after purchase_order_found at step 0"
+        },
+        {
+          "at": "2026-11-30 23:18:33.970632+00:00",
+          "phase": "case_verified",
+          "summary": "case verified"
+        }
+      ],
+      "passed": true,
+      "run_id": "m4-exit-scenario-3-20261130",
+      "task": "dev-011",
+      "version_2_diff": {
+        "added": [
+          {
+            "index": 0,
+            "kind": "load_purchase_order",
+            "po_number": "PO-67418733"
+          },
+          {
+            "index": 1,
+            "kind": "load_receipts",
+            "po_number": "PO-67418733"
+          },
+          {
+            "index": 2,
+            "kind": "fetch_terms",
+            "needs": [
+              "volume_tier",
+              "price_above_contract"
+            ],
+            "vendor_id": "c67c30aa-4413-5f0b-be5e-69a6d29b33cd"
+          }
+        ],
+        "expectations": [],
+        "kept": [
+          3,
+          4
+        ],
+        "removed": [
+          {
+            "index": 0,
+            "kind": "load_purchase_order",
+            "po_number": "PO-39287733"
+          },
+          {
+            "index": 1,
+            "kind": "fetch_terms",
+            "needs": [
+              "volume_tier",
+              "price_above_contract"
+            ],
+            "vendor_id": "c67c30aa-4413-5f0b-be5e-69a6d29b33cd"
+          },
+          {
+            "index": 2,
+            "kind": "load_receipts",
+            "po_number": "PO-39287733"
+          }
+        ]
+      }
+    }
+  ],
+  "schema": "a4-m4-planning-checks/1",
+  "stack_project": "csci599-a4-m4exit"
+}

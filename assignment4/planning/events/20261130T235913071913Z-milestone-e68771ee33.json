@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-acceptance-report-20261130.json",
+      "sha256": "5f2482e16c9a04d3c110252297dc2766e4b83aa217e0218f66bece30bb915d16"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "053a0a469f818bc255c5410f07d120b00020ec95"
+  },
+  "id": "20261130T235913071913Z-milestone-e68771ee33",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M4",
+    "status": "complete"
+  },
+  "previous": [
+    "20261130T235912026704Z-note-9c6cc96a83"
+  ],
+  "recorded_at_utc": "2026-11-30T23:59:13.071913Z",
+  "schema": "a4-ledger/1",
+  "seal": "1998481be164bfea103f30a0ca3392bf217b4fdb35989c8c04d537798701bfd2",
+  "summary": "M4 complete: all 16 exit checks pass; paid rows on the images of 28dca153, doubles and offline rows on the same service sources"
+}

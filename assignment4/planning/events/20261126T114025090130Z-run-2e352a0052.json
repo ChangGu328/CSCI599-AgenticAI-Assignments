@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T114025090130Z-run-2e352a0052",
+  "kind": "run",
+  "previous": [
+    "20261126T113937733561Z-milestone-4edd05bc24"
+  ],
+  "recorded_at_utc": "2026-11-26T11:40:25.090130Z",
+  "run": {
+    "duration_seconds": 1.218,
+    "exit_code": 0,
+    "label": "m4-benign-note-differential"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "e5c95c7babb30877dbb46bcde44d4f370d64c114ef74a7874cf4033af65d78e4",
+  "summary": "Run 'm4-benign-note-differential' exited with status 0"
+}

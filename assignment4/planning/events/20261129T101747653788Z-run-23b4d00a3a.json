@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T101747653788Z-run-23b4d00a3a",
+  "kind": "run",
+  "previous": [
+    "20261129T101325567733Z-run-811e6d8db9"
+  ],
+  "recorded_at_utc": "2026-11-29T10:17:47.653788Z",
+  "run": {
+    "duration_seconds": 2107.211,
+    "exit_code": 0,
+    "label": "m4-bare-regression-after-fixture-minimization"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "0b576eeca4a74b05d09260066ac39b65722c85ce20a5467de659c2ad58345df8",
+  "summary": "Run 'm4-bare-regression-after-fixture-minimization' exited with status 0"
+}

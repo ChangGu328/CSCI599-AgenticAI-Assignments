@@ -1,0 +1,22 @@
+# One-shot local T-PLAN-11 service. No build/pull, host port, writable volume, real credential or Docker socket.
+services:
+  desk:
+    image: ${A4_WAIT_IMAGE:-csci599-a4-m4-desk:latest}
+    pull_policy: never
+    entrypoint: ["python", "/wait/worker.py"]
+    user: "10001:10001"
+    working_dir: /app
+    network_mode: bridge
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    environment:
+      PYTHONPATH: /wait:/app/src
+      PYTHONDONTWRITEBYTECODE: "1"
+      HOME: /tmp
+    volumes:
+      - ../../src/desk:/app/src/desk:ro
+      - ../../src/servicekit:/app/src/servicekit:ro
+      - ../../deploy/model_double.py:/wait/deploy/model_double.py:ro
+      - ./worker.py:/wait/worker.py:ro

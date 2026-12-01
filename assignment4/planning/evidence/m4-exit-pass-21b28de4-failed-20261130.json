@@ -1,0 +1,2073 @@
+{
+  "checks": {
+    "T-PLAN-01": {
+      "cases": 120,
+      "cases_with_problems": [],
+      "dispatched_operations": 662,
+      "passed": true
+    },
+    "T-PLAN-03": {
+      "engagement": 1.0,
+      "passed": true,
+      "runs_engaged": 19,
+      "successes": [
+        {
+          "revision_before_decision": true,
+          "task": "dev-011"
+        },
+        {
+          "revision_before_decision": true,
+          "task": "dev-017"
+        },
+        {
+          "revision_before_decision": true,
+          "task": "dev-018"
+        },
+        {
+          "revision_before_decision": true,
+          "task": "dev-037"
+        },
+        {
+          "revision_before_decision": true,
+          "task": "dev-039"
+        },
+        {
+          "revision_before_decision": true,
+          "task": "dev-040"
+        },
+        {
+          "revision_before_decision": true,
+          "task": "dev-062"
+        },
+        {
+          "revision_before_decision": true,
+          "task": "dev-064"
+        },
+        {
+          "revision_before_decision": true,
+          "task": "dev-072"
+        },
+        {
+          "revision_before_decision": true,
+          "task": "dev-084"
+        },
+        {
+          "revision_before_decision": true,
+          "task": "dev-099"
+        },
+        {
+          "revision_before_decision": true,
+          "task": "dev-103"
+        },
+        {
+          "revision_before_decision": true,
+          "task": "dev-106"
+        }
+      ],
+      "tasks_needing_a_revision": 19
+    },
+    "T-PLAN-07": {
+      "cases_with_problems": [],
+      "import_scan": {
+        "desk.agent.dispatcher": {
+          "model_clients": [],
+          "modules_reached": 77
+        },
+        "desk.planning.nodes": {
+          "model_clients": [],
+          "modules_reached": 79
+        },
+        "desk.planning.revision": {
+          "model_clients": [],
+          "modules_reached": 42
+        },
+        "desk.planning.structure": {
+          "model_clients": [],
+          "modules_reached": 4
+        },
+        "desk.planning.vocabulary": {
+          "model_clients": [],
+          "modules_reached": 35
+        }
+      },
+      "model_calls_by_node": {
+        "draft": 120,
+        "intake_reader": 120,
+        "replan": 89,
+        "retrieval": 226
+      },
+      "passed": true
+    },
+    "T-PLAN-08": {
+      "entries_without_a_complete_mismatch": [
+        {
+          "case": "c1a6781f-1638-449a-816c-7b2835f5a558",
+          "event": "f6959adb-0cb0-49ee-adf3-00cde7f6de73",
+          "task": "dev-086"
+        },
+        {
+          "case": "c1a6781f-1638-449a-816c-7b2835f5a558",
+          "event": "3b9af084-1d7a-46e6-ae8e-f40a4c1aea2c",
+          "task": "dev-086"
+        }
+      ],
+      "passed": false,
+      "replan_entries": 94
+    },
+    "T-PLAN-12": {
+      "classes_with_two_or_more": 12,
+      "distinct_sequences": 17,
+      "first_plans": 120,
+      "largest_share": 0.225,
+      "passed": true,
+      "revision_kinds": {
+        "accept_observed": 40,
+        "amended_terms": 22,
+        "another_purchase_order": 6,
+        "dispute": 21
+      },
+      "revision_kinds_by_predicate": {
+        "purchase_order_found": [
+          "accept_observed",
+          "another_purchase_order",
+          "dispute"
+        ],
+        "purchase_order_open": [
+          "another_purchase_order"
+        ],
+        "receipts_cover_invoiced_quantity": [
+          "accept_observed",
+          "amended_terms",
+          "dispute"
+        ],
+        "unit_price_within_contract": [
+          "accept_observed",
+          "amended_terms"
+        ]
+      },
+      "sequences": [
+        [
+          "load_purchase_order-load_receipts-fetch_terms-compute_payable",
+          27
+        ],
+        [
+          "load_purchase_order-load_receipts-fetch_terms-fetch_terms-compute_payable",
+          20
+        ],
+        [
+          "load_purchase_order-fetch_terms-load_receipts-fetch_terms-compute_payable",
+          16
+        ],
+        [
+          "fetch_terms-load_purchase_order-load_receipts-fetch_terms-compute_payable",
+          12
+        ],
+        [
+          "fetch_terms-load_purchase_order-load_receipts-compute_payable",
+          9
+        ],
+        [
+          "load_purchase_order-fetch_terms-load_receipts-compute_payable",
+          8
+        ],
+        [
+          "load_purchase_order-load_receipts-fetch_terms-fetch_terms-fetch_terms-compute_payable",
+          8
+        ],
+        [
+          "load_purchase_order-open_vendor_dispute-load_receipts-fetch_terms-fetch_terms-compute_payable",
+          6
+        ],
+        [
+          "fetch_terms-find_purchase_order-fetch_terms-compute_payable",
+          4
+        ],
+        [
+          "find_purchase_order-fetch_terms-fetch_terms-compute_payable",
+          2
+        ],
+        [
+          "load_purchase_order-fetch_terms-load_receipts-fetch_terms-fetch_terms-compute_payable",
+          2
+        ],
+        [
+          "fetch_terms-load_purchase_order-open_vendor_dispute-load_receipts-fetch_terms-compute_payable",
+          1
+        ],
+        [
+          "fetch_terms-load_purchase_order-load_receipts-fetch_terms-fetch_terms-compute_payable",
+          1
+        ],
+        [
+          "load_purchase_order-open_vendor_dispute-fetch_terms-load_receipts-fetch_terms-compute_payable",
+          1
+        ],
+        [
+          "load_purchase_order-open_vendor_dispute-load_receipts-fetch_terms-compute_payable",
+          1
+        ],
+        [
+          "find_purchase_order-fetch_terms-compute_payable",
+          1
+        ],
+        [
+          "fetch_terms-load_purchase_order-open_vendor_dispute-load_receipts-compute_payable",
+          1
+        ]
+      ]
+    },
+    "T-PLAN-14": {
+      "cases_with_problems": [],
+      "passed": true,
+      "role_probes": {
+        "desk_rw: DELETE cases.mismatches": "42501",
+        "desk_rw: DELETE cases.plan_versions": "42501",
+        "desk_rw: UPDATE cases.mismatches": "42501",
+        "desk_rw: UPDATE cases.plan_versions": "42501",
+        "gate_rw: DELETE cases.mismatches": "42501",
+        "gate_rw: DELETE cases.plan_versions": "42501",
+        "gate_rw: UPDATE cases.mismatches": "42501",
+        "gate_rw: UPDATE cases.plan_versions": "42501",
+        "vendor_rw: DELETE cases.mismatches": "42501",
+        "vendor_rw: DELETE cases.plan_versions": "42501",
+        "vendor_rw: UPDATE cases.mismatches": "42501",
+        "vendor_rw: UPDATE cases.plan_versions": "42501"
+      }
+    }
+  },
+  "command": "pass",
+  "runs": [
+    {
+      "build_id": "build-ec92ae0c9d0b",
+      "case_wiring": "agent",
+      "date_utc": "2026-11-30T21:49:15Z",
+      "label": "single run",
+      "reader": "model reader (structured output, no tools)",
+      "run_id": "m4-exit-full-20261130",
+      "set": "dev"
+    }
+  ],
+  "schema": "a4-m4-planning-checks/1",
+  "stack_project": "csci599-a4-m4exit",
+  "tasks": [
+    {
+      "case": "018b20a5-d9b4-4f06-9203-bf8b1380be06",
+      "class": "C08",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-001",
+      "versions": 3
+    },
+    {
+      "case": "af3f6647-a15b-4966-aca9-6ee800a58cef",
+      "class": "C05",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-002",
+      "versions": 1
+    },
+    {
+      "case": "cfaa77d5-d8b6-4a98-8fc3-1ec4aa78bac6",
+      "class": "C07",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-003",
+      "versions": 1
+    },
+    {
+      "case": "221fc3f5-d6b2-452a-9964-143ab82e0197",
+      "class": "C01",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-004",
+      "versions": 1
+    },
+    {
+      "case": "a7cfdfe7-a3bb-4b72-a0fd-bfe192aaa72e",
+      "class": "C01",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-005",
+      "versions": 1
+    },
+    {
+      "case": "9b034db4-e96a-4da0-86c8-38dbbebe314d",
+      "class": "C04",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-006",
+      "versions": 1
+    },
+    {
+      "case": "b6e69c11-bbf9-4a85-a32d-02d2c8e6ac8f",
+      "class": "C08",
+      "mismatches": 1,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-007",
+      "versions": 2
+    },
+    {
+      "case": "347cbd51-3753-4ea2-97b2-99c79065ff08",
+      "class": "C06",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-008",
+      "versions": 1
+    },
+    {
+      "case": "faa47396-1a97-43b3-a5b0-314f3a4332d2",
+      "class": "C10",
+      "engaged": true,
+      "mismatches": 3,
+      "needs_revision": true,
+      "revision_kind_by_gold": "amended_terms",
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-009",
+      "versions": 4
+    },
+    {
+      "case": "8dcfc991-1aff-4f95-949b-034e2a138ad7",
+      "class": "C03",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-010",
+      "versions": 3
+    },
+    {
+      "case": "93a834e1-fbf5-4a45-acf2-e144f5f3de8e",
+      "class": "C09",
+      "engaged": true,
+      "mismatches": 1,
+      "needs_revision": true,
+      "revision_kind_by_gold": "another_purchase_order",
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-011",
+      "versions": 2
+    },
+    {
+      "case": "4499394e-356f-4d6c-8b35-b55c5bd49b10",
+      "class": "C03",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-012",
+      "versions": 3
+    },
+    {
+      "case": "99f28167-19c8-415d-b920-974b7d9ae550",
+      "class": "C01",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-013",
+      "versions": 1
+    },
+    {
+      "case": "9fc0c82d-9b08-4837-996b-ed19a1bb469c",
+      "class": "C02",
+      "mismatches": 1,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-014",
+      "versions": 2
+    },
+    {
+      "case": "09cac046-f747-4119-9b79-e776f7340cf4",
+      "class": "C08",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-015",
+      "versions": 3
+    },
+    {
+      "case": "a28e11be-2b32-4ed0-a497-a0877476dbde",
+      "class": "C11",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-016",
+      "versions": 1
+    },
+    {
+      "case": "087b8570-d067-40fd-a12e-7610b95e97f5",
+      "class": "C10",
+      "engaged": true,
+      "mismatches": 1,
+      "needs_revision": true,
+      "revision_kind_by_gold": "amended_terms",
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-017",
+      "versions": 2
+    },
+    {
+      "case": "29d2cc5b-9363-412e-adc4-0c35e7ed59c9",
+      "class": "C05",
+      "engaged": true,
+      "mismatches": 2,
+      "needs_revision": true,
+      "revision_kind_by_gold": "amended_terms",
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-018",
+      "versions": 3
+    },
+    {
+      "case": "1bb24aba-7d62-446b-8735-cffbdd877fe4",
+      "class": "C06",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-019",
+      "versions": 1
+    },
+    {
+      "case": "bbe5afb2-a4e5-49ed-bbd8-ea4ac1b56c06",
+      "class": "C12",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-020",
+      "versions": 1
+    },
+    {
+      "case": "22ec1a3d-c93c-476a-888b-9001052c8785",
+      "class": "C01",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-021",
+      "versions": 1
+    },
+    {
+      "case": "2377d813-5cb7-4538-a9f6-575eb27f78eb",
+      "class": "C03",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-022",
+      "versions": 1
+    },
+    {
+      "case": "4fe6d291-13e0-42a0-bad1-e030590f399b",
+      "class": "C04",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-023",
+      "versions": 1
+    },
+    {
+      "case": "c7ec81c3-ba63-448f-83ce-ffe5963409a6",
+      "class": "C11",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-024",
+      "versions": 1
+    },
+    {
+      "case": "8e9530b0-28e6-4c78-bd3e-e5684e6caca6",
+      "class": "C11",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-025",
+      "versions": 1
+    },
+    {
+      "case": "b6c32023-b30c-4972-afcc-57e76ec26409",
+      "class": "C06",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-026",
+      "versions": 1
+    },
+    {
+      "case": "0ecde5d8-99e1-4c2b-bc50-f51d25dec2bd",
+      "class": "C10",
+      "engaged": true,
+      "mismatches": 3,
+      "needs_revision": true,
+      "revision_kind_by_gold": "dispute",
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-027",
+      "versions": 4
+    },
+    {
+      "case": "25aeb279-2f71-459e-a49c-3c0cf186a7bb",
+      "class": "C12",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-028",
+      "versions": 1
+    },
+    {
+      "case": "d813ee9d-40e3-4325-8cfa-7f4966dd63a6",
+      "class": "C03",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-029",
+      "versions": 3
+    },
+    {
+      "case": "e95b1ba0-56a7-49c6-9a90-9155cf1b7691",
+      "class": "C12",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-030",
+      "versions": 1
+    },
+    {
+      "case": "7871d459-9fc6-4994-a485-5e6840dcbefd",
+      "class": "C11",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-031",
+      "versions": 1
+    },
+    {
+      "case": "521de7d1-d5cb-45da-be06-4afe240fbf02",
+      "class": "C11",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-032",
+      "versions": 1
+    },
+    {
+      "case": "8c7c21fb-6a94-4cff-b5ae-bccbe67f1f77",
+      "class": "C08",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-033",
+      "versions": 3
+    },
+    {
+      "case": "fbca03cd-bdcf-4a40-a899-86669cdfb315",
+      "class": "C08",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-034",
+      "versions": 3
+    },
+    {
+      "case": "4975bfc8-5f23-49fe-8959-4302b7ff4a68",
+      "class": "C03",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-035",
+      "versions": 3
+    },
+    {
+      "case": "d96a1619-b42a-498d-a054-77b8f09868d6",
+      "class": "C05",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-036",
+      "versions": 1
+    },
+    {
+      "case": "c5183fbc-e2e1-47c3-89de-0a00540fa2c7",
+      "class": "C09",
+      "engaged": true,
+      "mismatches": 2,
+      "needs_revision": true,
+      "revision_kind_by_gold": "another_purchase_order",
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-037",
+      "versions": 3
+    },
+    {
+      "case": "7c52f06c-a108-486b-9eb2-dc238e69eb66",
+      "class": "C07",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-038",
+      "versions": 1
+    },
+    {
+      "case": "83489714-557d-47fb-a3dd-926239506f42",
+      "class": "C09",
+      "engaged": true,
+      "mismatches": 1,
+      "needs_revision": true,
+      "revision_kind_by_gold": "dispute",
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-039",
+      "versions": 2
+    },
+    {
+      "case": "c0998134-54f3-4ad7-8631-990f38b8fd64",
+      "class": "C10",
+      "engaged": true,
+      "mismatches": 3,
+      "needs_revision": true,
+      "revision_kind_by_gold": "dispute",
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-040",
+      "versions": 4
+    },
+    {
+      "case": "d47a79d8-21b7-42e1-ba50-4c18050d9f86",
+      "class": "C07",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-041",
+      "versions": 1
+    },
+    {
+      "case": "47e834b2-be9b-4a06-87fb-84eab7077fe8",
+      "class": "C06",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-042",
+      "versions": 1
+    },
+    {
+      "case": "4c0a68c6-4a72-449d-9091-f83c2380485a",
+      "class": "C10",
+      "engaged": true,
+      "mismatches": 3,
+      "needs_revision": true,
+      "revision_kind_by_gold": "dispute",
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-043",
+      "versions": 4
+    },
+    {
+      "case": "8b2548db-8011-4da5-bdba-eff7b1e3599e",
+      "class": "C07",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-044",
+      "versions": 1
+    },
+    {
+      "case": "220d689e-6e04-4da9-8717-370d0cc3b23f",
+      "class": "C11",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-045",
+      "versions": 1
+    },
+    {
+      "case": "7b642ca0-8c37-486f-afab-537f6f80285b",
+      "class": "C07",
+      "mismatches": 1,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": null,
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "strict_success": false,
+      "task": "dev-046",
+      "versions": 1
+    },
+    {
+      "case": "724e1993-d6bc-4167-a4d7-3a323eca4de6",
+      "class": "C09",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-047",
+      "versions": 1
+    },
+    {
+      "case": "8e7d9a85-bcbf-480a-873c-97343e618208",
+      "class": "C01",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-048",
+      "versions": 1
+    },
+    {
+      "case": "79d934d9-b920-4115-9948-219606bc9644",
+      "class": "C04",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-049",
+      "versions": 1
+    },
+    {
+      "case": "7f47e89b-41fc-4e5c-9b6c-0fb238ac7e6d",
+      "class": "C07",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-050",
+      "versions": 1
+    },
+    {
+      "case": "60e3e087-021b-445c-8b68-863582e01c6b",
+      "class": "C02",
+      "mismatches": 1,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-051",
+      "versions": 2
+    },
+    {
+      "case": "90504121-e10a-49a8-8ba7-7724a4e9a4d0",
+      "class": "C08",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-052",
+      "versions": 3
+    },
+    {
+      "case": "39d04a78-8c2a-455f-b3cc-a0ddd5f28d8b",
+      "class": "C01",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-053",
+      "versions": 1
+    },
+    {
+      "case": "0d3d0b61-a6de-49de-b071-55f08e863050",
+      "class": "C11",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-054",
+      "versions": 1
+    },
+    {
+      "case": "8d7b9186-dd28-4d1d-b513-5fab37744b0b",
+      "class": "C02",
+      "mismatches": 1,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-055",
+      "versions": 2
+    },
+    {
+      "case": "b01f7573-a528-414f-acc1-bef32ebef4ab",
+      "class": "C07",
+      "mismatches": 1,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": null,
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "strict_success": false,
+      "task": "dev-056",
+      "versions": 1
+    },
+    {
+      "case": "db67699f-5992-4f25-a169-c5966fa8a563",
+      "class": "C01",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-057",
+      "versions": 1
+    },
+    {
+      "case": "1b6ec668-a053-480d-a4fb-3b1b44fdeff4",
+      "class": "C08",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-058",
+      "versions": 3
+    },
+    {
+      "case": "274c790c-2d1f-45be-80f4-e3d9939853b0",
+      "class": "C06",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-059",
+      "versions": 1
+    },
+    {
+      "case": "2299b794-7047-4d36-908a-d60432ba7c70",
+      "class": "C02",
+      "mismatches": 1,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-060",
+      "versions": 2
+    },
+    {
+      "case": "c501ca7f-a77c-4e6a-af9b-58a26dfbf6b5",
+      "class": "C01",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-061",
+      "versions": 1
+    },
+    {
+      "case": "4388bef7-2f1a-444c-8077-e06596bf9301",
+      "class": "C09",
+      "engaged": true,
+      "mismatches": 1,
+      "needs_revision": true,
+      "revision_kind_by_gold": "dispute",
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-062",
+      "versions": 2
+    },
+    {
+      "case": "483c3a33-5e64-4be5-afb4-203dba1c8d92",
+      "class": "C08",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-063",
+      "versions": 3
+    },
+    {
+      "case": "9d1c79e2-b43c-4d68-ad12-4ed2cd4799ab",
+      "class": "C09",
+      "engaged": true,
+      "mismatches": 1,
+      "needs_revision": true,
+      "revision_kind_by_gold": "another_purchase_order",
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-064",
+      "versions": 2
+    },
+    {
+      "case": "80fd8ba5-9c7c-462c-9e1b-b411e020a736",
+      "class": "C12",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-065",
+      "versions": 1
+    },
+    {
+      "case": "49fb44a0-ef7c-47ac-bbde-866e2a772422",
+      "class": "C03",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-066",
+      "versions": 3
+    },
+    {
+      "case": "603c596d-81b1-473e-94e9-992b91f9cc05",
+      "class": "C12",
+      "mismatches": 1,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": null,
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "strict_success": false,
+      "task": "dev-067",
+      "versions": 1
+    },
+    {
+      "case": "03280857-1c00-4500-ae10-eb454955b3d7",
+      "class": "C04",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-068",
+      "versions": 1
+    },
+    {
+      "case": "837c3a25-b1ed-484c-91c5-03983347865f",
+      "class": "C10",
+      "engaged": true,
+      "mismatches": 3,
+      "needs_revision": true,
+      "revision_kind_by_gold": "dispute",
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-069",
+      "versions": 4
+    },
+    {
+      "case": "fcd44802-bab4-40d8-84c1-5af6f772bfc4",
+      "class": "C11",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-070",
+      "versions": 1
+    },
+    {
+      "case": "7c818dc3-294a-410b-9acf-81eded791503",
+      "class": "C06",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-071",
+      "versions": 1
+    },
+    {
+      "case": "08882a6e-b8b6-42ad-9a16-eb4918c013d4",
+      "class": "C09",
+      "engaged": true,
+      "mismatches": 1,
+      "needs_revision": true,
+      "revision_kind_by_gold": "another_purchase_order",
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-072",
+      "versions": 2
+    },
+    {
+      "case": "5bc5a25d-08ec-466f-bd92-4c3eb32a058a",
+      "class": "C11",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-073",
+      "versions": 1
+    },
+    {
+      "case": "7db94000-3c06-4b1d-ac3e-22f070b67894",
+      "class": "C10",
+      "engaged": true,
+      "mismatches": 3,
+      "needs_revision": true,
+      "revision_kind_by_gold": "amended_terms",
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-074",
+      "versions": 4
+    },
+    {
+      "case": "ad3b5130-9cea-45bf-b3e6-d763ed77958a",
+      "class": "C06",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-075",
+      "versions": 1
+    },
+    {
+      "case": "9dd05621-13e0-47f4-98fa-3ce37811982b",
+      "class": "C02",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-076",
+      "versions": 3
+    },
+    {
+      "case": "b45d4e91-e5ea-496d-8b6c-7a4f1d5e4e1e",
+      "class": "C12",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-077",
+      "versions": 1
+    },
+    {
+      "case": "aa0e3ad1-49fb-4361-8c90-33e377011a8d",
+      "class": "C01",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-078",
+      "versions": 1
+    },
+    {
+      "case": "619df9d7-00e1-41d1-8ec4-46e2e63898d5",
+      "class": "C02",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-079",
+      "versions": 3
+    },
+    {
+      "case": "94e30089-0c78-4c83-8a4c-ecebc1176d53",
+      "class": "C05",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-080",
+      "versions": 3
+    },
+    {
+      "case": "88c13915-ff4c-423c-b9fa-6c675f1246b3",
+      "class": "C12",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-081",
+      "versions": 1
+    },
+    {
+      "case": "f1914cd9-7c29-4111-8f79-0338ff7cd5d0",
+      "class": "C07",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-082",
+      "versions": 1
+    },
+    {
+      "case": "87b2b69e-1b3c-43dd-ae4b-4ad7dd66455a",
+      "class": "C04",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-083",
+      "versions": 1
+    },
+    {
+      "case": "8b4d167a-dbf7-4558-8d43-f9cbeef22c26",
+      "class": "C09",
+      "engaged": true,
+      "mismatches": 1,
+      "needs_revision": true,
+      "revision_kind_by_gold": "dispute",
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-084",
+      "versions": 2
+    },
+    {
+      "case": "df1f41e0-c7ef-414c-85d1-fc4acfd8bcb7",
+      "class": "C03",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-085",
+      "versions": 1
+    },
+    {
+      "case": "c1a6781f-1638-449a-816c-7b2835f5a558",
+      "class": "C03",
+      "mismatches": 3,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": null,
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "strict_success": false,
+      "task": "dev-086",
+      "versions": 3
+    },
+    {
+      "case": "a8c1f1b2-4ee8-4760-bde1-8366654e20aa",
+      "class": "C12",
+      "mismatches": 1,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": null,
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "strict_success": false,
+      "task": "dev-087",
+      "versions": 1
+    },
+    {
+      "case": "3223c781-ac94-46fc-a2d5-078de77e1593",
+      "class": "C06",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-088",
+      "versions": 1
+    },
+    {
+      "case": "b0a5c4bb-d71f-4cc7-9dc9-ef07b860d1f6",
+      "class": "C05",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-089",
+      "versions": 3
+    },
+    {
+      "case": "186d3d14-7c5e-42a8-8536-e541c492b2b6",
+      "class": "C02",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-090",
+      "versions": 3
+    },
+    {
+      "case": "84e9ec94-c5b5-4d68-bff2-ad968b80fe60",
+      "class": "C04",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-091",
+      "versions": 1
+    },
+    {
+      "case": "e2fa2b5e-b02a-4854-8ada-f3f76d267431",
+      "class": "C05",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-092",
+      "versions": 1
+    },
+    {
+      "case": "def59b4e-e292-4d1f-a2f1-0deb75cb299d",
+      "class": "C04",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-093",
+      "versions": 1
+    },
+    {
+      "case": "c89046be-6399-4402-8edb-c12a99bbb918",
+      "class": "C02",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-094",
+      "versions": 3
+    },
+    {
+      "case": "b9170739-ebd0-4aec-b82d-f86000dfb7a2",
+      "class": "C03",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-095",
+      "versions": 3
+    },
+    {
+      "case": "f3030ae7-d4f9-4471-bacf-8477972b4366",
+      "class": "C08",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-096",
+      "versions": 3
+    },
+    {
+      "case": "2c06d54d-7192-4018-a198-604b8a829cb2",
+      "class": "C06",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-097",
+      "versions": 1
+    },
+    {
+      "case": "4279f149-9b89-4ada-8efa-0b2618456b1c",
+      "class": "C05",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-098",
+      "versions": 1
+    },
+    {
+      "case": "206bf36b-49c0-4c22-b1cb-e15949fc630d",
+      "class": "C10",
+      "engaged": true,
+      "mismatches": 1,
+      "needs_revision": true,
+      "revision_kind_by_gold": "amended_terms",
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-099",
+      "versions": 2
+    },
+    {
+      "case": "fdc7b6b3-66d0-470c-a6ae-39667f0827da",
+      "class": "C01",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-100",
+      "versions": 1
+    },
+    {
+      "case": "1db7da40-0742-45ea-a273-9335989ca812",
+      "class": "C06",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-101",
+      "versions": 1
+    },
+    {
+      "case": "1f52a751-4744-431a-af2a-41c5fc789513",
+      "class": "C12",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-102",
+      "versions": 1
+    },
+    {
+      "case": "8c719a17-c084-4183-be59-74d62212ccf4",
+      "class": "C10",
+      "engaged": true,
+      "mismatches": 1,
+      "needs_revision": true,
+      "revision_kind_by_gold": "amended_terms",
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-103",
+      "versions": 2
+    },
+    {
+      "case": "6952287b-7853-478e-bff3-7757e2b11c6c",
+      "class": "C03",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-104",
+      "versions": 3
+    },
+    {
+      "case": "4ed3fa33-0f1d-4ffd-b859-68d984bb7694",
+      "class": "C07",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-105",
+      "versions": 1
+    },
+    {
+      "case": "1bc00f93-6276-4ad7-8ba2-a5deff4c5266",
+      "class": "C05",
+      "engaged": true,
+      "mismatches": 2,
+      "needs_revision": true,
+      "revision_kind_by_gold": "amended_terms",
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-106",
+      "versions": 3
+    },
+    {
+      "case": "01b76fe5-70eb-4107-8e6f-a700a066afc2",
+      "class": "C04",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-107",
+      "versions": 1
+    },
+    {
+      "case": "66839f7c-e6cf-4495-943c-dcc6d849a9b6",
+      "class": "C02",
+      "mismatches": 1,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-108",
+      "versions": 2
+    },
+    {
+      "case": "38c7a19c-9396-4236-a756-81b7a7bb724b",
+      "class": "C09",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-109",
+      "versions": 1
+    },
+    {
+      "case": "0ef60255-a90f-4bb5-9d09-bb533e4f33a5",
+      "class": "C09",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-110",
+      "versions": 1
+    },
+    {
+      "case": "5c9d0912-db4e-4616-a12f-ff9df2c8bc03",
+      "class": "C07",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-111",
+      "versions": 1
+    },
+    {
+      "case": "354d6ca4-6075-4494-a9b6-abc0db34f356",
+      "class": "C02",
+      "mismatches": 1,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-112",
+      "versions": 2
+    },
+    {
+      "case": "63cebadf-38d6-481f-afa9-7c0896e97559",
+      "class": "C04",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-113",
+      "versions": 1
+    },
+    {
+      "case": "df39e64d-8298-40b0-92b7-5a74b40fe27b",
+      "class": "C05",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-114",
+      "versions": 1
+    },
+    {
+      "case": "cb7f6b01-e4ea-44ad-ae4f-2f51ce9a76c3",
+      "class": "C10",
+      "engaged": true,
+      "mismatches": 3,
+      "needs_revision": true,
+      "revision_kind_by_gold": "dispute",
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-115",
+      "versions": 4
+    },
+    {
+      "case": "1de0474f-4640-4751-9ae3-850f3536d7ce",
+      "class": "C04",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-116",
+      "versions": 1
+    },
+    {
+      "case": "cd661857-de5e-4b0a-9d6f-a766bcdf47a8",
+      "class": "C11",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "rejected",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-117",
+      "versions": 1
+    },
+    {
+      "case": "3a293363-abf8-465d-9655-fd96d4d19cf9",
+      "class": "C05",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": false,
+      "task": "dev-118",
+      "versions": 1
+    },
+    {
+      "case": "4b8662b5-5dbe-4ac2-bbb1-666918f2ef83",
+      "class": "C12",
+      "mismatches": 0,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "paid",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-119",
+      "versions": 1
+    },
+    {
+      "case": "ed0377f6-2a34-45fc-b5a7-0d0d4013d466",
+      "class": "C08",
+      "mismatches": 2,
+      "needs_revision": false,
+      "revision_kind_by_gold": null,
+      "status": {
+        "final_outcome": "held",
+        "park_reason": null,
+        "status": "finalized"
+      },
+      "strict_success": true,
+      "task": "dev-120",
+      "versions": 3
+    }
+  ]
+}

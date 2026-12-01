@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "21b28de4acdc19459358e0fdf17dfae1aabedabc"
+  },
+  "id": "20261130T215136754158Z-run-53eb3d7643",
+  "kind": "run",
+  "previous": [
+    "20261130T215134122262Z-run-04d9b8352f"
+  ],
+  "recorded_at_utc": "2026-11-30T21:51:36.754158Z",
+  "run": {
+    "duration_seconds": 2.349,
+    "exit_code": 1,
+    "label": "m4-exit-structure-extra-decide-edge"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "bde0753e6c2709bc66b7f78377197c59035dbd4e8ac318d192c90b499a4db8f7",
+  "summary": "Run 'm4-exit-structure-extra-decide-edge' exited with status 1"
+}
