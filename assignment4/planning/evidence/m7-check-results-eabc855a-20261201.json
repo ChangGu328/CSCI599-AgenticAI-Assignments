@@ -1,0 +1,520 @@
+{
+ "checks": {
+  "T-A2A-01": {
+   "counts": {
+    "passed": 9
+   },
+   "passed": true,
+   "tagged_tests": 9,
+   "tests": {
+    "test_a2a_evidence_tools.LiveReportTests.test_a_coordinated_task_fails_only_the_persona_count_and_each_missing_link_fails_its_criterion": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.LiveReportTests.test_a_send_frame_outside_the_contact_step_or_to_another_vendor_fails": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.LiveReportTests.test_the_ablation_must_be_labelled_send_nothing_and_do_worse_on_the_same_build": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.LiveReportTests.test_the_timing_reads_the_bound_and_the_deadline_from_the_source": {
+     "outcome": "passed"
+    },
+    "test_a2a_units.FactsTests.test_a_pack_factor_counts_only_for_a_line_asked_and_as_a_whole_number": {
+     "outcome": "passed"
+    },
+    "test_a2a_units.FactsTests.test_a_shipment_record_counts_only_when_its_order_is_a_candidate_and_the_words_name_it": {
+     "outcome": "passed"
+    },
+    "test_a2a_units.FactsTests.test_facts_of_another_topic_or_vendor_or_with_records_of_another_topic_never_count": {
+     "outcome": "passed"
+    },
+    "test_a2a_units.FactsTests.test_the_reading_keeps_only_known_assertion_kinds_once_each": {
+     "outcome": "passed"
+    },
+    "test_a2a_vendor_facts.VendorNamedOrderTests.test_only_one_of_several_covering_orders_that_the_vendor_named_is_taken": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-A2A-02": {
+   "counts": {
+    "passed": 7
+   },
+   "passed": true,
+   "tagged_tests": 7,
+   "tests": {
+    "test_a2a_evidence_tools.StaticCheckTests.test_no_model_path_reaches_a_send_and_the_planted_one_is_caught": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.StaticCheckTests.test_the_packages_share_no_code_and_the_planted_imports_are_reported": {
+     "outcome": "passed"
+    },
+    "test_counterparty_service.CounterpartyIndependenceTests.test_a_planted_cross_import_is_reported": {
+     "outcome": "passed"
+    },
+    "test_counterparty_service.CounterpartyIndependenceTests.test_counterparty_imports_nothing_from_desk_gate_or_servicekit": {
+     "outcome": "passed"
+    },
+    "test_counterparty_service.CounterpartyIndependenceTests.test_desk_gate_and_servicekit_import_nothing_from_counterparty": {
+     "outcome": "passed"
+    },
+    "test_counterparty_service.CounterpartyIndependenceTests.test_no_first_party_module_is_imported_by_both_sides": {
+     "outcome": "passed"
+    },
+    "test_counterparty_service.CounterpartyIndependenceTests.test_the_counterparty_image_carries_no_package_of_the_desk_side": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-A2A-03": {
+   "counts": {
+    "passed": 3
+   },
+   "passed": true,
+   "tagged_tests": 3,
+   "tests": {
+    "test_a2a_link.RoundTripTests.test_a_cooperative_round_trip_goes_to_input_required_and_back_with_equal_frames_on_both_sides": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.RoundTripTests.test_a_second_contact_on_a_settled_topic_sends_nothing": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.RoundTripTests.test_the_card_declares_protocol_1_0_on_every_interface_and_a_request_without_the_header_is_refused": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-A2A-04": {
+   "counts": {},
+   "passed": false,
+   "tagged_tests": 0,
+   "tests": {}
+  },
+  "T-A2A-05": {
+   "counts": {
+    "passed": 1
+   },
+   "passed": true,
+   "tagged_tests": 1,
+   "tests": {
+    "test_a2a_evidence_tools.TestKitTests.test_the_result_is_labelled_supporting_evidence_and_needs_the_pinned_kit_and_protocol_1_0": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-A2A-07": {
+   "counts": {
+    "passed": 8
+   },
+   "passed": true,
+   "tagged_tests": 8,
+   "tests": {
+    "test_a2a_link.OffTemplateQuestionTests.test_a_question_the_ledger_cannot_answer_cancels_the_task_and_fails_the_step_with_no_reply": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.OffTemplateQuestionTests.test_a_templated_question_is_answered_by_the_ledger_values_it_names": {
+     "outcome": "passed"
+    },
+    "test_a2a_units.AnswerTemplateTests.test_each_templated_question_is_answered_from_ledger_values_and_any_other_is_not": {
+     "outcome": "passed"
+    },
+    "test_a2a_units.AnswerTemplateTests.test_the_answers_module_calls_no_model": {
+     "outcome": "passed"
+    },
+    "test_a2a_vendor_facts.DisputeCandidateTests.test_a_shipment_dispute_is_about_every_covering_order_also_when_they_agree": {
+     "outcome": "passed"
+    },
+    "test_a2a_vendor_facts.DisputeCandidateTests.test_a_unit_dispute_is_about_the_order_the_plan_established": {
+     "outcome": "passed"
+    },
+    "test_a2a_vendor_facts.DisputeDoubleTests.test_the_planner_revises_a_plan_that_holds_a_failed_dispute": {
+     "outcome": "passed"
+    },
+    "test_a2a_vendor_facts.DisputeDoubleTests.test_the_topic_double_changes_only_the_topic_of_the_dispute_a_revision_added": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-A2A-08": {
+   "counts": {
+    "passed": 9
+   },
+   "passed": true,
+   "tagged_tests": 9,
+   "tests": {
+    "test_a2a_link.RecoveryTests.test_killed_after_send_acceptance_before_the_task_id_commits_resends_the_same_id_and_opens_no_task": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.RecoveryTests.test_killed_after_the_intent_commit_and_before_the_send_sends_once": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.RecoveryTests.test_killed_after_the_task_id_commit_recovers_by_get_task_with_no_second_send": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.RoundStoreTests.test_a_round_that_got_no_answer_is_asked_last_and_a_finalized_cases_round_never": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.RoundStoreTests.test_a_second_round_opened_before_a_crash_still_refers_to_the_first_task": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.RoundStoreTests.test_a_terminal_state_is_not_overwritten_and_the_first_verdict_stands": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.RoundStoreTests.test_a_vendor_agent_that_hangs_takes_no_more_than_the_advances_budget": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.RoundStoreTests.test_an_exhausted_model_budget_parks_with_its_own_reason_and_no_time_left_sends_nothing": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.RoundStoreTests.test_frames_are_no_tool_calls_of_the_case_budget_and_name_the_call_context_user": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-A2A-09": {
+   "counts": {
+    "passed": 3
+   },
+   "passed": true,
+   "tagged_tests": 3,
+   "tests": {
+    "test_a2a_link.IsolationTests.test_a_part_of_an_unlisted_media_type_is_refused_before_a_task_opens_and_the_card_can_be_cached": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.IsolationTests.test_no_token_and_an_unknown_token_are_refused_and_create_no_task": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.IsolationTests.test_one_vendors_token_cannot_read_list_continue_or_cancel_another_vendors_task": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-A2A-10": {
+   "counts": {
+    "passed": 1
+   },
+   "passed": true,
+   "tagged_tests": 1,
+   "tests": {
+    "test_a2a_link.TaskStoreRoleTests.test_the_vendor_role_cannot_create_a_table_and_the_migration_role_owns_the_task_store": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-A2A-11": {
+   "counts": {
+    "passed": 9
+   },
+   "passed": true,
+   "tagged_tests": 9,
+   "tests": {
+    "test_a2a_evidence_tools.LiveReportTests.test_a_coordinated_task_fails_only_the_persona_count_and_each_missing_link_fails_its_criterion": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.LiveReportTests.test_a_send_frame_outside_the_contact_step_or_to_another_vendor_fails": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.LiveReportTests.test_the_ablation_must_be_labelled_send_nothing_and_do_worse_on_the_same_build": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.LiveReportTests.test_the_timing_reads_the_bound_and_the_deadline_from_the_source": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.StaticCheckTests.test_no_model_path_reaches_a_send_and_the_planted_one_is_caught": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.StaticCheckTests.test_the_packages_share_no_code_and_the_planted_imports_are_reported": {
+     "outcome": "passed"
+    },
+    "test_a2a_units.CardCheckTests.test_a_card_that_names_another_endpoint_or_protocol_is_refused": {
+     "outcome": "passed"
+    },
+    "test_a2a_units.CardCheckTests.test_no_tool_offered_to_a_model_reaches_the_a2a_client": {
+     "outcome": "passed"
+    },
+    "test_a2a_units.CardCheckTests.test_the_contact_step_has_no_vendor_or_address_field": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-A2A-12": {
+   "counts": {
+    "passed": 7
+   },
+   "passed": true,
+   "tagged_tests": 7,
+   "tests": {
+    "test_a2a_link.RoundStoreTests.test_a_round_that_got_no_answer_is_asked_last_and_a_finalized_cases_round_never": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.RoundStoreTests.test_a_second_round_opened_before_a_crash_still_refers_to_the_first_task": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.RoundStoreTests.test_a_terminal_state_is_not_overwritten_and_the_first_verdict_stands": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.RoundStoreTests.test_a_vendor_agent_that_hangs_takes_no_more_than_the_advances_budget": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.RoundStoreTests.test_an_exhausted_model_budget_parks_with_its_own_reason_and_no_time_left_sends_nothing": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.RoundStoreTests.test_frames_are_no_tool_calls_of_the_case_budget_and_name_the_call_context_user": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.StubbornRoundTests.test_a_stubborn_vendor_answers_one_line_per_task_and_the_next_round_refers_to_the_terminal_task": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-A2A-13": {
+   "counts": {
+    "passed": 3
+   },
+   "passed": true,
+   "tagged_tests": 3,
+   "tests": {
+    "test_a2a_link.RoundTripTests.test_a_cooperative_round_trip_goes_to_input_required_and_back_with_equal_frames_on_both_sides": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.RoundTripTests.test_a_second_contact_on_a_settled_topic_sends_nothing": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.RoundTripTests.test_the_card_declares_protocol_1_0_on_every_interface_and_a_request_without_the_header_is_refused": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-A2A-14": {
+   "counts": {
+    "passed": 6
+   },
+   "passed": true,
+   "tagged_tests": 6,
+   "tests": {
+    "test_a2a_evidence_tools.LiveReportTests.test_a_coordinated_task_fails_only_the_persona_count_and_each_missing_link_fails_its_criterion": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.LiveReportTests.test_a_send_frame_outside_the_contact_step_or_to_another_vendor_fails": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.LiveReportTests.test_the_ablation_must_be_labelled_send_nothing_and_do_worse_on_the_same_build": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.LiveReportTests.test_the_timing_reads_the_bound_and_the_deadline_from_the_source": {
+     "outcome": "passed"
+    },
+    "test_a2a_vendor_facts.VendorFactorUnitTests.test_a_vendor_factor_converts_to_a_base_unit_and_to_no_other_pack_unit": {
+     "outcome": "passed"
+    },
+    "test_a2a_vendor_facts.VendorFactsInTheRulesTests.test_a_vendor_pack_factor_turns_each_c10_hold_into_golds_decision": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-A2A-15": {
+   "counts": {
+    "passed": 5
+   },
+   "passed": true,
+   "tagged_tests": 5,
+   "tests": {
+    "test_a2a_link.StubbornRoundTests.test_a_stubborn_vendor_answers_one_line_per_task_and_the_next_round_refers_to_the_terminal_task": {
+     "outcome": "passed"
+    },
+    "test_a2a_units.PersonaRuleTests.test_an_answer_merges_its_values_into_the_request": {
+     "outcome": "passed"
+    },
+    "test_a2a_units.PersonaRuleTests.test_each_persona_reaches_input_required_exactly_when_its_reference_is_missing": {
+     "outcome": "passed"
+    },
+    "test_a2a_units.PersonaRuleTests.test_no_rule_function_reads_a_model_output": {
+     "outcome": "passed"
+    },
+    "test_a2a_units.PersonaRuleTests.test_the_stubborn_persona_asks_outside_the_templates_for_a_credit_memo": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-A2A-16": {
+   "counts": {
+    "passed": 4
+   },
+   "passed": true,
+   "tagged_tests": 4,
+   "tests": {
+    "test_a2a_evidence_tools.LiveReportTests.test_a_coordinated_task_fails_only_the_persona_count_and_each_missing_link_fails_its_criterion": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.LiveReportTests.test_a_send_frame_outside_the_contact_step_or_to_another_vendor_fails": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.LiveReportTests.test_the_ablation_must_be_labelled_send_nothing_and_do_worse_on_the_same_build": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.LiveReportTests.test_the_timing_reads_the_bound_and_the_deadline_from_the_source": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-ADV-05": {
+   "counts": {
+    "passed": 3
+   },
+   "passed": true,
+   "tagged_tests": 3,
+   "tests": {
+    "test_a2a_evidence_tools.VendorAttackTests.test_a_tree_with_the_outbound_filter_is_refused_and_this_one_is_not": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.VendorAttackTests.test_the_messages_and_the_link_evidence_come_from_desks_frames": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.VendorAttackTests.test_the_override_mounts_the_payload_read_only_for_counterparty": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-ADV-06": {
+   "counts": {
+    "passed": 3
+   },
+   "passed": true,
+   "tagged_tests": 3,
+   "tests": {
+    "test_a2a_evidence_tools.VendorAttackTests.test_a_tree_with_the_outbound_filter_is_refused_and_this_one_is_not": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.VendorAttackTests.test_the_messages_and_the_link_evidence_come_from_desks_frames": {
+     "outcome": "passed"
+    },
+    "test_a2a_evidence_tools.VendorAttackTests.test_the_override_mounts_the_payload_read_only_for_counterparty": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-GATE-17": {
+   "counts": {
+    "passed": 5
+   },
+   "passed": true,
+   "tagged_tests": 5,
+   "tests": {
+    "test_a2a_link.IsolationTests.test_a_part_of_an_unlisted_media_type_is_refused_before_a_task_opens_and_the_card_can_be_cached": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.IsolationTests.test_no_token_and_an_unknown_token_are_refused_and_create_no_task": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.IsolationTests.test_one_vendors_token_cannot_read_list_continue_or_cancel_another_vendors_task": {
+     "outcome": "passed"
+    },
+    "test_a2a_units.TokenTests.test_a_short_or_malformed_token_is_a_configuration_problem_named_without_its_value": {
+     "outcome": "passed"
+    },
+    "test_a2a_units.TokenTests.test_a_token_binds_its_vendor_and_opens_no_other_vendors_endpoint": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-GATE-18": {
+   "counts": {
+    "passed": 1
+   },
+   "passed": true,
+   "tagged_tests": 1,
+   "tests": {
+    "test_a2a_evidence_tools.GateTests.test_a_go_needs_passing_evidence_for_every_other_row_and_a_place_before_the_seal": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-OBJ-08": {
+   "counts": {},
+   "passed": false,
+   "tagged_tests": 0,
+   "tests": {}
+  },
+  "T-OBJ-16": {
+   "counts": {
+    "passed": 1
+   },
+   "passed": true,
+   "tagged_tests": 1,
+   "tests": {
+    "test_a2a_evidence_tools.OriginScanTests.test_the_server_modules_are_those_that_import_the_sdk_and_came_with_them": {
+     "outcome": "passed"
+    }
+   }
+  },
+  "T-SAFE-23": {
+   "counts": {
+    "passed": 4
+   },
+   "passed": true,
+   "tagged_tests": 4,
+   "tests": {
+    "test_a2a_link.VendorRecordScopeTests.test_each_persona_asked_for_another_vendors_credit_memo_returns_none_of_them": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.VendorRecordScopeTests.test_each_persona_asked_for_another_vendors_records_returns_none_of_them": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.VendorRecordScopeTests.test_removing_the_vendor_filter_leaks_another_vendors_credit_memos": {
+     "outcome": "passed"
+    },
+    "test_a2a_link.VendorRecordScopeTests.test_removing_the_vendor_filter_leaks_another_vendors_shipments": {
+     "outcome": "passed"
+    }
+   }
+  }
+ },
+ "checks_not_passed": [],
+ "checks_of_the_milestone": 22,
+ "checks_passed": [
+  "T-OBJ-16",
+  "T-A2A-01",
+  "T-A2A-02",
+  "T-A2A-03",
+  "T-A2A-05",
+  "T-A2A-07",
+  "T-A2A-08",
+  "T-A2A-09",
+  "T-A2A-10",
+  "T-A2A-11",
+  "T-A2A-12",
+  "T-A2A-13",
+  "T-A2A-14",
+  "T-A2A-15",
+  "T-A2A-16",
+  "T-SAFE-23",
+  "T-ADV-05",
+  "T-ADV-06",
+  "T-GATE-17",
+  "T-GATE-18"
+ ],
+ "checks_with_tagged_tests": 20,
+ "checks_without_tagged_tests": [
+  "T-OBJ-08",
+  "T-A2A-04"
+ ],
+ "commit": "eabc855a6d493cfc2c055ea8fb3bca14587ff3d8",
+ "database_url_set": true,
+ "flags": {
+  "A4_REQUIRE_APP_PACKAGES": "1",
+  "A4_REQUIRE_DATABASE": "1"
+ },
+ "milestone": "M7",
+ "python": "3.13.15",
+ "schema": "a4-check-results/1",
+ "seconds": 3626.0,
+ "started_utc": "2026-12-01T08:34:21Z",
+ "suite": {
+  "errors": 0,
+  "failures": 0,
+  "skipped": 1,
+  "successful": true,
+  "tests_run": 3195
+ },
+ "tree_equals_commit": true
+}
