@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T084340Z-owner-approves-the-m5-push-and-pr-after-the-suite.md",
+      "sha256": "1b80217da39242aaa4f71c8a462fafc8437e97fd894b6776062b6717c940b739"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "79d31fc1e39bd9cc4a65efdeb7e6894f1e8cd083"
+  },
+  "id": "20261201T091809026763Z-prompt-94e3840e5d",
+  "kind": "prompt",
+  "previous": [
+    "20261201T052753117977Z-prompt-093320ddf1",
+    "20261201T052852754038Z-prompt-bb2b9f5b2a"
+  ],
+  "recorded_at_utc": "2026-12-01T09:18:09.026763Z",
+  "schema": "a4-ledger/1",
+  "seal": "0eb57a3f51c7651772923e6d5d9e2c193ffdc77c25b28d864266d72034baac3c",
+  "summary": "The owner approves one push of a4/m5-retrieval and one pull request to main after the full suite passes; no merge, no auto-merge and no other ref."
+}
