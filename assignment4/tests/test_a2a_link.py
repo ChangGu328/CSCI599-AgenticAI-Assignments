@@ -688,8 +688,7 @@ class RoundStoreTests(LinkTestCase):
         )
 
     def test_a_terminal_state_is_not_overwritten_and_the_first_verdict_stands(self) -> None:
-        """Targets: desk.vendors.rounds:PostgresRoundStore.store_reply,
-        desk.vendors.rounds:PostgresRoundStore.store_evidence"""
+        """Targets: desk.vendors.rounds:PostgresRoundStore"""
         store = PostgresRoundStore(self.desk_database())
         state, round_ = self._round()
         store.store_reply(round_.round_id, None, "t-1", "TASK_STATE_COMPLETED")
