@@ -56,6 +56,7 @@ account printed on the invoice.</p>
 </p>
 
 <section id="memory-change">
+<p><a href="/memory?vendor={{ packet.vendor_code }}" id="memory-of-vendor">Long-term memory of this vendor</a></p>
 {% with memory_change=packet.memory_change %}{% include "memory_change.html" %}{% endwith %}
 {% if precedents %}
 <h2>Precedents that desk's recall event of this case names (gate's own rows of this vendor; not part of the packet hash)</h2>

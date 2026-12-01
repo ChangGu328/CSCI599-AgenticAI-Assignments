@@ -1,14 +1,21 @@
 {% extends "base.html" %}
 {% block title %}Memory{% endblock %}
+{% block extra_head %}<style>
+.scroll { overflow-x: auto; }
+.scroll td { font-size: 0.85rem; }
+</style>{% endblock %}
 {% block content %}
 <h1>Long-term memory</h1>
+<p>What gate wrote as trusted, each row with the decision it comes from, next to what vendors only claimed. Desk reads
+the trusted tables and inserts claims; it writes nothing trusted.</p>
 {% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
 <form method="get" action="/memory" id="memory-filter">
   <label>Vendor code <input name="vendor" value="{{ view.vendor_code or "" }}"></label>
   <button type="submit">Show</button> <a href="/memory/settings" id="settings-link">Controller settings</a>
+  | <a href="/memory/plans" id="plans-link">Compare the plans of two cases</a> | <a href="/">Inbox</a>
 </form>
 <h2>Confirmed vendor facts (trusted: written by gate in the decision's transaction)</h2>
-<table id="facts">
+<div class="scroll"><table id="facts">
   <tr><th>Fact</th><th>Vendor</th><th>Attribute</th><th>Value</th><th>Valid from</th><th>Trust level</th>
       <th>Source decision</th><th>Case</th><th>Writer role</th><th>Gate revision</th><th>Transaction</th>
       <th>Superseded</th><th>Claim it rests on</th><th>Recall events</th></tr>
@@ -30,9 +37,9 @@
     <td data-field="recalls">{% for event in fact.recalls %}<span class="recall" data-recall="{{ event.call_id }}">case {{ event.case_id }} at {{ event.occurred_at }}</span>{% if not loop.last %}; {% endif %}{% endfor %}</td>
   </tr>
   {% endfor %}
-</table>
+</table></div>
 <h2>Unverified vendor claims (stored apart; never a fact, never read by desk)</h2>
-<table id="claims">
+<div class="scroll"><table id="claims">
   <tr><th>Claim</th><th>Vendor</th><th>Attribute</th><th>Value</th><th>Channel</th><th>Case</th><th>Received</th>
       <th>Trust level</th><th>Writer role</th></tr>
   {% for claim in view.claims %}
@@ -48,9 +55,9 @@
     <td data-field="writer_role">{{ claim.writer_role }}</td>
   </tr>
   {% endfor %}
-</table>
+</table></div>
 <h2>Precedents (typed references, checked again against the registry at recall)</h2>
-<table id="precedents">
+<div class="scroll"><table id="precedents">
   <tr><th>Precedent</th><th>Vendor</th><th>Exception</th><th>Decision</th><th>Cited section</th><th>Version hash</th>
       <th>Trust level</th><th>Source decision</th><th>Writer role</th><th>Gate revision</th><th>Recall events</th></tr>
   {% for item in view.precedents %}
@@ -68,9 +75,9 @@
     <td data-field="recalls">{{ item.recalls | length }}</td>
   </tr>
   {% endfor %}
-</table>
+</table></div>
 <h2>Controller preferences (typed settings; the gate form or a computation from decisions)</h2>
-<table id="preferences">
+<div class="scroll"><table id="preferences">
   <tr><th>Controller</th><th>Setting</th><th>Value</th><th>Source</th><th>Source row</th><th>Superseded</th><th>Writer role</th></tr>
   {% for item in view.preferences %}
   <tr data-preference="{{ item.preference_id }}">
@@ -83,9 +90,9 @@
     <td data-field="writer_role">{{ item.writer_role }}</td>
   </tr>
   {% endfor %}
-</table>
+</table></div>
 <h2>Recall events (from the trace)</h2>
-<table id="recall-events">
+<div class="scroll"><table id="recall-events">
   <tr><th>Event</th><th>Case</th><th>Time</th><th>Build</th><th>Rows returned</th><th>Left out</th><th>Ranking</th></tr>
   {% for event in view.recall_events %}
   <tr data-recall="{{ event.call_id }}">
@@ -95,5 +102,5 @@
     <td>{{ event.ranking or "" }}{% if event.degraded %} - degraded: {{ event.degraded }}{% endif %}</td>
   </tr>
   {% endfor %}
-</table>
+</table></div>
 {% endblock %}

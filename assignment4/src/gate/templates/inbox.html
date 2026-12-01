@@ -4,7 +4,8 @@
 {% block content %}
 <h1>Approval inbox</h1>
 {% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
-<p><a href="/payment-run" id="payment-run-link">Payment run ({{ payment_run_count }} pending)</a></p>
+<p><a href="/payment-run" id="payment-run-link">Payment run ({{ payment_run_count }} pending)</a>
+  | <a href="/memory" id="memory-link">Long-term memory</a> | <a href="/memory/settings" id="memory-settings-link">My settings</a></p>
 <p>Each request below waits for a controller's decision: approve, reject, approve a lower amount, or ask for more
 evidence. Gate rendered every packet from its own ledger reads and recomputed the hash and the ceiling.</p>
 <ul class="cards" id="pending-requests">

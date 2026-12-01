@@ -11,7 +11,8 @@
 {% if comparison %}
 <p>Case A <span id="case-a">{{ comparison.cases[0] }}</span>, versions <span id="versions-a">{{ comparison.versions[0] | join(", ") }}</span>;
    case B <span id="case-b">{{ comparison.cases[1] }}</span>, versions <span id="versions-b">{{ comparison.versions[1] | join(", ") }}</span>.
-   A marked step differs in kind or in the memory facts it names, or exists in one case only.</p>
+   A marked step differs in kind, in an argument other than the case's own invoice, order or vendor, or in the memory
+   facts it names, or exists in one case only.</p>
 {% for section in comparison.sections %}
 <h2>Version {{ section.version }} ({{ section.marked }} marked)</h2>
 <table class="plan-version" data-version="{{ section.version }}">
