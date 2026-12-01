@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "62187185bf69b25fe9bd50308223caa2a8efc8ed"
+  },
+  "id": "20261201T233023615369Z-withdrawal-434ea0bf83",
+  "kind": "withdrawal",
+  "previous": [
+    "20261201T232948909315Z-change-7c6eb5f457"
+  ],
+  "recorded_at_utc": "2026-12-01T23:30:23.615369Z",
+  "schema": "a4-ledger/1",
+  "seal": "774ee3f4de439a86a805cf20b4e1b1538f954eb145c99e1f2f20511969a9fdea",
+  "summary": "The first text of the M7 merge facts repeated two points that the M7 session then corrected; the corrected file is recorded next",
+  "withdraws": {
+    "event": "20261201T232948909315Z-change-7c6eb5f457",
+    "path": "planning/evidence/m8-pr82-merge-facts-20261201.json",
+    "sha256": "3d52df7470f2b6d7d9fddcacadd8f48982a8230f7d949de57c6c47d8dec1c888"
+  }
+}

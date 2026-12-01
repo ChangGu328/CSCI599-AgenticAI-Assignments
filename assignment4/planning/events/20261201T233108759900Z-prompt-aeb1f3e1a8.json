@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T233017Z-owner-hands-the-m7-records-to-m8.md",
+      "sha256": "380e99873a692b8109f846df6a2e85908faaffe017de624661691d5fb776d2ec"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "62187185bf69b25fe9bd50308223caa2a8efc8ed"
+  },
+  "id": "20261201T233108759900Z-prompt-aeb1f3e1a8",
+  "kind": "prompt",
+  "previous": [
+    "20261201T233108601468Z-prompt-8a3cd75aa9"
+  ],
+  "recorded_at_utc": "2026-12-01T23:31:08.759900Z",
+  "schema": "a4-ledger/1",
+  "seal": "24c1dde761eb1e7069ac28af5eef02ab4c9d5d6b59cf38c7e5ffc64dc96acf61",
+  "summary": "The owner hands the unfinished M7 records to the M8 session (reported time 2026-12-01T23:26:19Z)"
+}
