@@ -187,10 +187,7 @@ class LiveRun:
         self.out.mkdir(parents=True)
         stack = self.up()
         run_id = f"m7-live-{self.mode}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}"
-        url = (
-            f"postgresql://eval_ro:{self.secret('db_eval_ro_password')}@127.0.0.1:"
-            f"{stackenv.eval_db_port(os.environ)}/countersign"
-        )
+        url = f"postgresql://eval_ro@127.0.0.1:{stackenv.eval_db_port(os.environ)}/countersign"
         started = utc_now()
         arguments = [
             sys.executable,
@@ -215,7 +212,11 @@ class LiveRun:
         done = subprocess.run(
             arguments,
             cwd=ASSIGNMENT,
-            env={**os.environ, "A4_EDGE_SECRET_TICK": self.secret("edge_secret_tick")},
+            env={
+                **os.environ,
+                "A4_EDGE_SECRET_TICK": self.secret("edge_secret_tick"),
+                "PGPASSWORD": self.secret("db_eval_ro_password"),
+            },
             capture_output=True,
             text=True,
             check=False,
