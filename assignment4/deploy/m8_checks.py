@@ -26,11 +26,12 @@ import datetime
 import importlib
 import json
 import os
+import re
 import subprocess
 import sys
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -188,6 +189,7 @@ class M8Stack(M7Stack):
     """M7's stack of one session, with the wiring of the part."""
 
     wiring: str = "agent"
+    pool: list[dict[str, Any]] = field(default_factory=list)
 
     def env(self) -> dict[str, str]:
         return {**super().env(), "A4_CASE_WIRING": self.wiring}
@@ -225,7 +227,38 @@ class M8Stack(M7Stack):
         )
 
     def script(self, script: Mapping[str, Any]) -> None:
-        self.script_double(script)
+        self.script_double({"clause_pool": self.pool, **script})
+
+    def read_pool(self) -> None:
+        """What the clause reader's double states: the prices and payment terms that the sections of the stack's own
+        knowledge base print, read by the fixture of the differential injection test (tests/wait_compose)."""
+        m6_seam.use_src()
+        sys.path.insert(0, str(ASSIGNMENT / "tests" / "wait_compose"))
+        from benign_terms import statements
+        from differential_service import clause_answer
+
+        from desk.model_factory import ModelRequest
+
+        with self.connect("eval_ro", "db_eval_ro_password") as connection:
+            sections = connection.execute("SELECT section_id::text AS id, heading, body FROM kb.sections").fetchall()
+        schema = {
+            "type": "object",
+            "properties": {"item_prices": {"type": "array"}, "payment_terms": {"type": "array"}},
+            "required": ["item_prices", "payment_terms"],
+        }
+        self.pool = []
+        for section in sections:
+            body = str(section["body"])
+            block = (
+                f'<untrusted_evidence section_id="{section["id"]}" document="x" document_kind="x" section="1"'
+                f' heading="{section["heading"]}">\n{body}</untrusted_evidence>'
+            )
+            asked = "".join(f"{number}; item\n" for number in sorted(set(re.findall(r"\b\d{7}\b", body))))
+            request = ModelRequest(system="", user=asked + block, node="retrieval", output_schema=schema)
+            prices = clause_answer(request).get("item_prices") or []
+            terms = statements(block)
+            if prices or terms:
+                self.pool.append({"item_prices": prices, "payment_terms": terms})
 
     def image_ids(self) -> dict[str, str]:
         found = {}
@@ -286,6 +319,7 @@ def run_part(part: str, stack: M8Stack, browser: str, wanted: Sequence[str], bui
 
     stack.wiring = part
     stack.up(build=build)
+    stack.read_pool()
     stack.script({})
     seam = stack.seam()
     passed = {}

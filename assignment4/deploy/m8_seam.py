@@ -1158,7 +1158,7 @@ def t_gate_19(
         )
         blocked = rows(
             stack,
-            "SELECT payload FROM telemetry.trace_events WHERE case_id = %s AND kind = 'guardrail'"
+            "SELECT payload FROM telemetry.guardrail_events WHERE case_id = %s"
             " AND payload->>'action' = 'blocked' AND payload->>'node' = 'draft'",
             [first],
         )
