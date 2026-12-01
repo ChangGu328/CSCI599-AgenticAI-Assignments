@@ -1,0 +1,118 @@
+{
+ "label": "independent recomputation and criterion review by two model agents; orders the work, not an owner review",
+ "outcome": "criterion repaired in dae2fa85; the committed summary sentence on a budget stop in the ablation was wrong and is corrected in m5-dev-run-summary-corrected-20261201.json",
+ "results": [
+  {
+   "claims": [
+    "Rounds: cases.retrieval_rounds in dev-ablated.sql has 240 rows over 120 cases: 120 with round_number 1 (all search_documents, ranker hybrid) and 120 stop_retrieval rows with no number. There is 1 loop per case, run_id m5-dev-ablated, the model chooser throughout, and 0 null model_call_id. telemetry.tool_calls agrees: exactly one search_documents per case, no open_section, no list_amendments. The full run has 300 rows; rounds per case are 1:71, 2:43, 3:4, 4:1, 5:1.",
+    "Wiring: A4_RETRIEVAL_ROUND_BUDGET is read once, as Limit(default 5, range 1 to 8) at src/desk/retrieval/loop.py:62, and is set only by deploy/compose/compose.m5-local.yaml. It feeds four uses: (a) the clamp in run_action; (b) the follow-up-needs guard in loop._retrieve; (c) the LangGraph recursion limit, harmless at 18 against 6 steps; (d) the chooser prompt. Health reports 1 (ablated) and 5 (full), the same default as production.",
+    "Prompt effect: yes, it changes the chooser prompt. Over 120 pairs the only text differences are 'Rounds used: 0 of 5' against '0 of 1', then 'Rounds used: 1 of 5' against '1 of 1 (budget spent: give your citations and stop_retrieval)', plus one spurious need in 2 cases. The system prompt, schema and code-generated evidence are otherwise the same. First chooser outputs are identical in 120/120 and round-1 action plus returned sections are identical in 120/120.",
+    "What limits the ablation is the single round, but every one of its 120 stops has stop_reason 'chooser'. The model obeyed the 'budget spent' line, so the code clamp (stop_reason 'round_budget') never fired.",
+    "Same seed and build: both runs have build-cec7fc5ae355 in health, harness JSON and every trace row, and commit 09198979. Image config digests differ (7a3e2433d4d7 against 98604d0ce255) because the image was rebuilt; the build id hashes the staged content. All kb.* (embeddings included), erp.* (except the run's own payments), vendor.* and memory.* tables are identical row for row. Invoice SHA-256 equal 120/120; task order equal. No temperature or model seed appears in model_factory.py.",
+    "Strict success recomputed from stored cases (decision, payable, exceptions, route, cited clauses, payments, outcome): full 107/120, ablated 76/120, 0 disagreements with the stored scores. Multi-hop: full 19/22, ablated 0/22, full-only 19, ablated-only 0. Single-hop: full 88/98, ablated 76/98, 12 lost, 0 gained. Contract-language classes: full 42/50, ablated 17/50. All 22 ablated multi-hop cases are parked with evidence_gap, with no approval request. Full multi-hop misses: dev-080 and dev-089 (exceptions oracle only) and dev-091 (parked).",
+    "Multi-hop per class (full/ablated of n): C04 5/0 of 6, C05 8/0 of 10, C07 2/0 of 2, C10 2/0 of 2, C12 2/0 of 2. Single-hop per class: C01 10/8 of 10, C02 10/9 of 10, C03 10/9 of 10, C04 3/0 of 4, C06 10/10 of 10, C07 8/5 of 8, C08 10/8 of 10, C09 10/10 of 10, C10 4/4 of 8, C11 5/5 of 10, C12 8/8 of 8.",
+    "0/22 is mechanically expected. In all 22 multi-hop cases the round-1 search returned 2 or 3 sections and never the gold one (0/22), because the subject filter admits only sections that name the item or agreement price clauses; the top-5 cap never bound. The spec (4.6, P42) builds the corpus so that the search lands on the pointing clause. Strict success needs the cited clause to equal gold, so a lone search cannot pass. For single-hop the gold section of every need is in round 1 in 94/94 one-need cases.",
+    "Trace dev-002 (C05-a): gold is amendment DOC-7517470 section 2 'Replacement of Schedule C'. The screen flagged items 2298207 and 6820916 as unpriced. Round 1 returned agreement 4.2 and 4.1 only, with pointer P2 'Schedule C as amended' available; the ablated model cited nothing and stopped, gap N1, parked at retrieval. The full run opened P2 in round 2, cited line C-3, re-read, and paid 727375.",
+    "Trace dev-067 (C12-d): gold is amendment DOC-2685924 section 2 (Schedule D). Round 1 returned policy 13, agreement 6 and agreement 5.1. The ablated model cited policy 13 ('Freight and tax charges are billable except...'), and the span verifier accepted it as in force. After a re-read the reading still had 'no governing statement for freight_terms' (final need N1 uncited), so it parked at verify. dev-087 is the same pattern; these two are the only multi-hop cases where a verified but wrong-for-the-need citation was given.",
+    "Trace dev-046 (C07-d): round 1 returned policy 14, agreement 8.2 and policy 15; agreement 8.2 only points to 'Schedule D as amended' (P1 serves N1). No citation, stop, gap N1, parked at retrieval.",
+    "Clause reader: in the 6 C04 multi-hop tasks (dev-006, 049, 083, 091, 107, 116) the gold section 'Volume pricing (row 2)' is in the first clause-reader prompt in both arms, and provisional code and line equal gold's in all 6. In the other 16, the gold section is in no ablated prompt; their full runs read it in a second reader call after following the pointer.",
+    "Reproducibility: ablation-first-attempt.json failed only on 'embedder not loaded yet' at the health read. The final version replaces that with the stored rankers (hybrid 120 of 120 ablated; 129 hybrid plus 1 'no query' full). Counts are unchanged."
+   ],
+   "problems": [
+    {
+     "detail": "planning/evidence/m5-dev-run-summary-20261130.json, readings T-RAG-01: 'a logged budget stop is shown by the unit tests of T-RAG-11 and by the ablation.' In dev-ablated.sql all 120 stops are stop_reason 'chooser'; 'round_budget' occurs in 0 trace and 0 guardrail payloads of either run. The code-forced stop is shown only by unit tests. Correct the sentence.",
+     "severity": "major",
+     "title": "Evidence sentence says the ablation shows a logged budget stop; it does not"
+    },
+    {
+     "detail": "Three things together make it nearly certain: the corpus (spec 4.6/P42) makes the first search land on the pointing clause; the subject filter returns only 2 or 3 sections; and a need without a verified citation parks the case. Strict success then fails on clauses, whatever else was right. State 0/22 as 'one round cannot reach the gold section on these tasks by construction, and the product parks instead of guessing', not as general RAG superiority. A one-shot list_amendments could in principle have read the 16 amendment golds; the model never chose it.",
+     "severity": "major",
+     "title": "0/22 is close to forced by design, so it is not an effect size"
+    },
+    {
+     "detail": "Both arms run the thin agent's heading-based one_shot() retrieval plus a clause-reader call before the loop, and it is not recorded as a round. For 6 of the 22 (all C04 multi-hop) that screen already read the gold section and the provisional code and line match gold. The ablation fails there because screen-read text can never be cited. Say so, and say 'one recorded loop round' rather than 'one retrieval'. The parking rule also lets no decision be made on that reading.",
+     "severity": "major",
+     "title": "The 'one round' excludes the uncounted heading screen, which already reads the C04 gold section"
+    },
+    {
+     "detail": "ADR 0073 item 10 and the summary's caveat say all 22 multi-hop tasks were in the tuning runs. The full 19/22 is therefore an in-sample figure and the ablated arm was not tuned for budget 1. The caveat is in the summary but not in m5-t-rag-02-ablation-20261130.json, so it must travel with the number.",
+     "severity": "major",
+     "title": "All 22 multi-hop tasks are tuned"
+    },
+    {
+     "detail": "Identical first reader prompts (120/120) gave different outputs in 25 cases. dev-094 and dev-113 (single-hop) lost only because the ablated reading opened an extra discount_terms need, so 2 of the 12 single-hop losses are partly reader noise. Another 3 (dev-023, dev-057, dev-068) had the gold section in round 1 and the model declined to cite, as it did before a later round in the full run. The remaining 7 are second-need cases. The multi-hop gap (19 against 0, ablated-only 0) is far beyond noise.",
+     "severity": "minor",
+     "title": "Single run per arm, with visible sampling noise"
+    },
+    {
+     "detail": "m3-t-eval-01-baseline-compose-20261125.json (different build) scores 2/22 multi-hop (dev-018, dev-106). The ablation's 0/22 is not a lower bound on simple systems; the comparison is the product with and without further rounds.",
+     "severity": "minor",
+     "title": "Rules-only baseline does better than the ablation on multi-hop"
+    },
+    {
+     "detail": "The ablation JSON records build, set, reader and invoice hashes but no world seed; I established it from identical kb/erp/vendor rows. .artifacts/runs/up.json now belongs to a later build (d54f40d3, build-a9f5c18781b9), so the ablated stack's up record is not kept. Image digests differ between arms. The variable is accepted by any deployment (no test-mode gate); it is limited to the M5 override by convention.",
+     "severity": "minor",
+     "title": "Seed and stack records thin; 'test-only' is by configuration only"
+    }
+   ],
+   "verdict": "T-RAG-02: PASS on the literal pass condition. My own COPY parser and scorer, which do not use deploy/m5_checks.py or the stored oracles, reproduce both counts. Every ablated run has exactly 1 loop round (120/120), and multi-hop strict success is 19/22 full against 0/22 ablated. All per-task scores match the stored ones (0 disagreements over 240).\n\nThe claim 'full 19/22 vs ablated 0/22' stands as a recorded count. It does not stand as a measured effect size:\n- 0/22 is close to forced by construction. The corpus, the subject filter and the gap-park/citation rule keep the gold section out of every round-1 search.\n- All 22 tasks were tuned on.\n- Each arm is a single run.\n\nThe ablation is not sabotaged. Build, data, invoices and task order are equal, and the first reader prompt is identical in 120/120 cases. But the product's 'evidence_gap parks' rule turns a missing second round into a failure. For the 6 C04 tasks the needed text was already read before the loop and is simply not creditable.\n\nDisclose the confounders below and correct one evidence sentence (the T-RAG-01 reading about the ablation showing a logged budget stop)."
+  },
+  {
+   "claims": [
+    "Rule 2: the T-RAG-02 row (planning/TEST_PLAN.md:239) asks for exactly 1 round per ablated run and lower multi-hop strict success, with n. Both are still checked and no threshold changed. Only an extra criterion inside the tool was replaced after it failed on the real run.",
+    "The replacement is stricter on per-search degradation, because every stored ranker must be hybrid. It is looser on the health file, where 'not loaded yet' now passes. The old docstring required the health to be 'read after the run'; the files were read before it (full-health.json 15:06:19, ablated-health.json 15:44:23 local), and the requirement was removed.",
+    "Independent recount from .artifacts/runs/dev-ablated.sql: 120 search_documents rows, all hybrid, in 120 of 120 cases, all tagged m5-dev-ablated, plus 120 stop_retrieval rows with stop_reason chooser.",
+    "Independent recount from .artifacts/runs/dev-full.sql: 130 search_documents rows, 129 hybrid and 1 without a ranker (dev-006 answer 3, 'N2 is not a need of this case'). Every one of the 120 cases has at least one search, and 0 rows are lexical. The holes were therefore not used in the real result.",
+    "A lexical fallback in one round does fail the check in either run. PostgresSectionSearch stores 'lexical (no embedder)' or 'lexical (no stored vector matched)' when it has no vector ranking, and either string fails R2_BUDGET. Case ids plus the run_id comparison rule out rows of another run.",
+    "The failed first attempt is kept: m5-t-rag-02-ablation-first-attempt-20261130.json is byte-identical to .artifacts/runs/ablation-first-attempt.json, has passed=false with both problems listed, and is named in the ledger event as 'first analysis attempt kept'. ablated-health-after ('ok', same process_started_at) is also kept, but no analysis reads it. No after-run health of the full stack exists.",
+    "Between the stack commit 09198979 and bbad3736 only deploy/m5_checks.py, tests/test_m5_checks.py and one template changed, so retrieval behaviour did not change between run and analysis.",
+    "Mutation run in a scratch copy (AblationTests, 17 mutants; the unmodified file passes 8 of 8). Killed: kind filter, no-detail clause, or-to-and, no-search problem, run id, full identity, swapped row sets. The survivors are listed in the problems."
+   ],
+   "problems": [
+    {
+     "detail": "planning/evidence/m5-dev-run-summary-20261130.json (d54f40d3), readings.T-RAG-01: 'a logged budget stop is shown by the unit tests of T-RAG-11 and by the ablation'. The database has no budget stop. In .artifacts/runs/dev-ablated.sql all 120 stops are stop_retrieval with stop_reason 'chooser', because the prompt tells the model 'budget spent: give your citations and stop_retrieval'. There are 0 rows with stop_reason round_budget in either run. The only logged budget stop is in unit tests. Correct the claim with a new record and do not repeat it in the acceptance report for T-RAG-01 ('the only code-forced stop being the round budget, logged').",
+     "severity": "major",
+     "title": "The committed summary says the ablation shows a logged budget stop; it shows none"
+    },
+    {
+     "detail": "ranker_counts reports only 'no search of the run is stored', once for the whole run. Reproduced with analyse_ablation: the report PASSES with one single full row in total, with every row of all 22 multi-hop cases removed, and with one full task's case_id replaced by an unknown id. The criterion name says 'every search of both runs was hybrid', and the module docstring says 'A missing row ... are problems, never skips'. The ablated side is covered by R2_ONE_ROUND; the full side has no per-case, numbering or completeness check. Fix: require every full case to have rows, reuse number_problems on full_rounds, and add a test. The real data is complete (120 of 120 cases, 130 searches, equal to the dev-run analysis), so the result stands after a re-run.",
+     "severity": "major",
+     "title": "Missing full-run rows pass"
+    },
+    {
+     "detail": "The report must say four things. (1) The first analysis (2026-12-01T00:09:49Z) failed on 'the stacks report the budgets and one working embedder'. (2) The tool's own protocol required a health file read after the run; both were read before it, and no after-run health of the full stack exists. (3) The tool criterion was then changed (bbad3736, with the requirement deleted from the docstring) and the same runs were re-analysed 2 minutes later (00:11:53Z), with no new run. (4) The plan row was not changed. Both reports carry the same schema id 'a4-m5-ablation/2' although the criteria and fields differ, and neither names the tool revision, so only the text tells them apart. The report must also disclose that the full rows come from a restored dump (m5_full on port 55435, against countersign on 55485 for the run). The report records neither the restore nor a dump hash, and outside this report no M5 evidence names m5_full.",
+     "severity": "major",
+     "title": "Disclosure: the criterion was replaced after it failed on the real run"
+    },
+    {
+     "detail": "planning/events/20261201T001227049269Z-run-a753a06d10.json records revision bbad3736. The suite started 72 minutes earlier on 09198979 (.artifacts/runs/full-suite-2.head; duration 4303 s). workflow.py run takes the git state when it appends the event, and bbad3736 was committed 6 s before that (16:12:21 against 16:12:27). unittest discovery had already imported the old test_m5_checks.py and m5_checks.py, so the new ablation test and code were not exercised, and citation.html changed mid-run. Under rule 9, evidence citing this run must not present it as a pass of bbad3736. Re-run on the fixed commit or state the starting revision.",
+     "severity": "major",
+     "title": "The m5-full-suite event names a revision that the suite did not load"
+    },
+    {
+     "detail": "Any search row with ranker None, no section_handles and any non-empty detail is accepted without limit, and the detail text is not checked. Reproduced: with 119 of 120 ablated searches as ranker=None, detail='anything', the report PASSES, and R2_ONE_ROUND still counts each as 'exactly one retrieval round' although nothing was searched. That would favour 'the ablation is worse'. The same holds for the full side. Fix: match the exact detail of subgraph._search ('<need> is not a need of this case'), and fail an ablated run whose only round ran no query. Not used in the real data: ablated 120 of 120 hybrid, full 1 no-query row. That row (dev-006 answer 3) is a round in T-RAG-01's count of 4 rounds and should be mentioned.",
+     "severity": "minor",
+     "title": "Ranker-null loophole: a run of almost only no-query searches passes"
+    },
+    {
+     "detail": "subgraph.run_action stores a budget-cut search_documents with action_allowed=False and action_result NULL; a refused one gets {'error': ...}. ranker_counts treats both as 'a search names no ranker and no reason'. Reproduced: one ablated second answer of this kind fails R2_BUDGET. The docstring says 'every search of both runs that ran', and the ranker_counts docstring says a row without a ranker 'ran no query (its need is none of the case)'. A re-run of the budget-1 ablation could therefore fail on the very behaviour it is meant to show. Skip rows with round_number None or action_allowed False.",
+     "severity": "minor",
+     "title": "A search that the round budget cut off fails the criterion, against the docstring"
+    },
+    {
+     "detail": "deploy/m5_checks.py, ablation paragraph: 'only \"unavailable\" is refused'. The code accepts only 'ok' and 'not loaded yet'. It also refuses 'failed on a query: X', 'none configured' and a missing key. The code is the safer of the two; correct the text. The sentence 'A missing row ... are problems, never skips' is also untrue for full_rounds (see above). The paragraph no longer says when the health must be read.",
+     "severity": "minor",
+     "title": "Module docstring is wrong about the health states"
+    },
+    {
+     "detail": "These mutants survive AblationTests: (a) accepting 'none configured' or 'failed on a query' in the health, or refusing only 'unavailable' (only 'unavailable: OSError' and a missing key are tested); (b) failing only 'lexical (no embedder)', so 'lexical (no stored vector matched)' would pass (untested); (c) dropping the section_handles clause; (d) dropping 'case not in task_of' from the filter; (e) counting ranker-null cases as searched, so a run of only no-query searches would pass; (f) ignoring NULL run_id in full_rounds; (g) run_ablation reading the full rows from --conninfo instead of --full-conninfo, since no test covers run_ablation or the new option.",
+     "severity": "minor",
+     "title": "Surviving mutants in the new code"
+    }
+   ],
+   "verdict": "bbad3736 does not break TEST_PLAN rule 2. The T-RAG-02 plan row is unchanged and has no embedder condition. The published T-RAG-02 result is right: I recounted both runs from the SQL dumps in .artifacts/runs and they agree with the report. The new criterion does have holes: missing full rows and ranker-null searches can pass. Its docstring is wrong in two places and several mutants survive. The acceptance report must disclose the post-failure change of criterion. Two records need correcting: the summary's claim that the ablation shows a logged budget stop is false, and the full-suite event names a revision that was not the one loaded. The failed first attempt is kept. Note: HEAD moved during this review. d54f40d3 (evidence) was committed on top of bbad3736, so I reviewed bbad3736 and also looked at d54f40d3's evidence."
+  }
+ ],
+ "reviewed_commit": "bbad3736",
+ "schema": "a4-m5-ablation-recheck/1"
+}
