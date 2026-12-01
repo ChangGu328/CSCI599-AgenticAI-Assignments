@@ -10,12 +10,15 @@ rule 7); the database runs are tests/test_app_m6_seam.py and deploy/m6_checks.py
 from __future__ import annotations
 
 import datetime
+import json
+import sys
 import unittest
 import uuid
 from dataclasses import replace
+from pathlib import Path
 from typing import Any
 
-import app_path  # noqa: F401
+import app_path
 
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
@@ -23,15 +26,21 @@ from langgraph.types import Command
 from app_doubles import MemorySink, sample_facts, writer
 from desk import state
 from desk.approvals import nodes
-from desk.approvals.store import EvidenceAsk, plan_diff, request_id_for
+from desk.approvals.store import EvidenceAsk, request_id_for
 from desk.baseline import normalize_number
 from desk.checkpoint import checkpoint_serializer
 from desk.graph import compile_case_graph, thread_config
+from desk.planning.revision import plan_diff
 from desk.ports import CaseServices
 from gate import store as gate_store
 from gate.ceiling import LedgerView, Order, OrderLine, ReceiptLine, ceiling_from_ledger
 from gate.ledger_rules import normalized_number
+from gate.plan_diff import diff_items
 from servicekit import packet
+
+sys.path.insert(0, str(Path(app_path.SRC).parent))
+
+from deploy import m6_seam
 
 ACCOUNT = uuid.UUID("11111111-1111-4111-8111-111111111111")
 VENDOR = uuid.UUID("22222222-2222-4222-8222-222222222222")
@@ -434,32 +443,58 @@ class MoreEvidenceTest(unittest.TestCase):
         self.assertNotEqual(second["approval_request_id"], request_id, "version 2 waits on a request of its own")
         self.assertIn("__interrupt__", second)
 
-    def test_the_diff_of_a_version_names_the_steps_kept_removed_and_added(self) -> None:
-        def step(index: int, kind: str) -> state.PlanStep:
-            action: Any = (
-                state.LoadPurchaseOrder(po_number=state.LedgerCode("PO-1"))
-                if kind == "load_purchase_order"
-                else state.LoadReceipts(po_number=state.LedgerCode("PO-1"))
-            )
+    def test_the_plan_page_lists_every_entry_of_a_stored_diff(self) -> None:
+        """The diff is the one desk stores (desk.planning.revision.plan_diff, M4); gate lists each entry with its
+        arguments, changed expectations and fact references, and the check's own reading finds the same list.
+
+        Checks: T-HITL-14
+        Targets: gate.plan_diff:diff_items
+        """
+        facts = (uuid.uuid4(), uuid.uuid4())
+
+        def step(index: int, number: str, expected: bool = True, refs: tuple[uuid.UUID, ...] = ()) -> state.PlanStep:
             return state.PlanStep(
                 index=index,
-                action=action,
-                expects=(state.Postcondition(predicate=state.Predicate.PURCHASE_ORDER_FOUND),),
+                action=state.LoadPurchaseOrder(po_number=state.LedgerCode(number)),
+                expects=(state.Postcondition(predicate=state.Predicate.PURCHASE_ORDER_FOUND, expected=expected),),
+                memory_refs=refs,
             )
 
-        parent = state.PlanVersion(version=1, steps=(step(0, "load_purchase_order"), step(1, "load_receipts")))
+        parent = state.PlanVersion(
+            version=1,
+            steps=(step(0, "PO-1"), step(1, "PO-2"), step(2, "PO-3"), step(3, "PO-4"), step(4, "PO-5", refs=facts[:1])),
+        )
         child = state.PlanVersion(
-            version=2, parent_version=1, steps=(step(0, "load_purchase_order"), step(2, "load_receipts"))
+            version=2,
+            parent_version=1,
+            steps=(
+                step(0, "PO-1"),
+                step(1, "PO-2", expected=False),
+                step(2, "PO-9"),
+                step(3, "PO-4", refs=facts),
+                step(4, "PO-5", refs=facts[:1]),
+            ),
         )
-        self.assertEqual(
-            plan_diff(parent, child),
-            {
-                "kept": [{"index": 0, "kind": "load_purchase_order"}],
-                "removed": [{"index": 1, "kind": "load_receipts"}],
-                "added": [{"index": 2, "kind": "load_receipts"}],
-            },
-        )
-        self.assertIsNone(plan_diff(None, parent))
+        stored = json.loads(json.dumps(plan_diff(parent, child)))
+        plan = child.model_dump(mode="json")
+        kind = "load_purchase_order"
+        both = f"{facts[0]}, {facts[1]}"
+        listed = [
+            ("kept", 0, ""),
+            ("kept", 4, ""),
+            ("removed", 2, "po_number PO-3"),
+            ("added", 2, "po_number PO-9"),
+            ("expectation", 1, "purchase_order_found = True -> purchase_order_found = False"),
+            ("facts", 3, f"none -> {both}"),
+            ("facts_kept", 4, f"po_number PO-5; trusted facts {facts[0]}"),
+        ]
+        shown = diff_items(stored, plan)
+        self.assertEqual([(i["change"], i["index"], i["detail"]) for i in shown], listed)
+        self.assertEqual({i["kind"] for i in shown}, {kind})
+        self.assertEqual([list(i.values()) for i in shown], m6_seam.stored_diff(stored, plan))
+        first = json.loads(json.dumps(plan_diff(None, parent)))
+        self.assertEqual([i["change"] for i in diff_items(first, parent.model_dump(mode="json"))], ["added"] * 5)
+        self.assertEqual(diff_items(None, plan), [])
 
 
 if __name__ == "__main__":

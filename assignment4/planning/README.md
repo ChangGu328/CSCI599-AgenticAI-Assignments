@@ -98,6 +98,7 @@ record's status cell names the later record and the part it changes.
 | [0087](decisions/0087-corrections-from-the-audit-of-the-m6-exit-checks.md) | Corrections from the audit of the M6 exit checks | accepted; agent decisions; corrects items 4 and 5 and the consequences of ADR 0081, items 3 and 4 of ADR 0082 and item 2 of ADR 0085 |
 | [0088](decisions/0088-corrections-from-the-second-audit-of-m6.md) | Corrections from the second audit of M6 | accepted; agent decisions; completes ADR 0087 |
 | [0089](decisions/0089-the-limits-that-the-third-audit-of-m6-left.md) | The limits that the third audit of M6 left | accepted; agent decision; two known limits |
+| [0090](decisions/0090-what-the-merge-of-m4-changed-in-m6.md) | What the merge of M4 changed in M6 | accepted; agent decision; corrects item 9 of ADR 0081 on the stored diff |
 
 ## Routine commands
 

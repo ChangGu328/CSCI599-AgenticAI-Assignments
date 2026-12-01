@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0090-what-the-merge-of-m4-changed-in-m6.md",
+      "sha256": "15f42ee446eed4f484cc5ddb1303a2175f22dac1de2ebdebed9e26ea7d4a0817"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "06b34e652412459944c9377c7d0866371f2276a8"
+  },
+  "id": "20261201T055214633436Z-decision-4035d9bd05",
+  "kind": "decision",
+  "previous": [
+    "20261130T235913071913Z-milestone-e68771ee33",
+    "20261201T053031421062Z-prompt-b70c072b4d"
+  ],
+  "recorded_at_utc": "2026-12-01T05:52:14.633436Z",
+  "schema": "a4-ledger/1",
+  "seal": "0b65b6b60d93c7e758ee30ccd59d18df7267f624cd6a1aacc2311bbfdd30ce8f",
+  "summary": "ADR 0090: what the merge of M4 changed in M6 (one shape of plan diff; gate lists all of it)"
+}

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import datetime
 import hashlib
+import html
 import json
 import re
 import sys
@@ -1423,6 +1424,40 @@ def t_hitl_13(stack: Stack) -> dict[str, Any]:
     )
 
 
+def stored_diff(diff: dict[str, Any] | None, plan: dict[str, Any]) -> list[list[Any]]:
+    """Every entry of a stored diff as the page must list it, written apart from gate's code: the change, the step's
+    index and kind, and the arguments, expectations or fact references that the entry carries."""
+    if not diff:
+        return []
+    unknown = set(diff) - {"kept", "removed", "added", "expectations", "memory_refs", "retained_memory_refs"}
+    if unknown:
+        raise RuntimeError(f"the stored diff has entries this check does not know: {sorted(unknown)}")
+
+    def joined(value: Any) -> str:
+        return value if isinstance(value, str) else ", ".join(map(str, value))
+
+    def carried(step: dict[str, Any]) -> str:
+        named = [f"{key} {joined(step[key])}" for key in ("po_number", "needs", "topic") if step.get(key) is not None]
+        return "; ".join(named + ([f"trusted facts {joined(step['memory_refs'])}"] if step.get("memory_refs") else []))
+
+    def expected(conditions: list[dict[str, Any]]) -> str:
+        return ", ".join(f"{one['predicate']} = {one['expected']}" for one in conditions) or "none"
+
+    kind_at = {step["index"]: step["action"]["kind"] for step in plan["steps"]}
+    entries = [["kept", index, kind_at[index], ""] for index in diff["kept"]]
+    entries += [["removed", step["index"], step["kind"], carried(step)] for step in diff["removed"]]
+    entries += [["added", step["index"], step["kind"], carried(step)] for step in diff["added"]]
+    for item in diff["expectations"]:
+        change = f"{expected(item['from'])} -> {expected(item['to'])}"
+        entries.append(["expectation", item["index"], item["kind"], change])
+    for item in diff.get("memory_refs", []):
+        change = f"{joined(item['from']) or 'none'} -> {joined(item['to']) or 'none'}"
+        entries.append(["facts", item["index"], item["kind"], change])
+    for item in diff.get("retained_memory_refs", []):
+        entries.append(["facts_kept", item["index"], item["kind"], carried(item)])
+    return entries
+
+
 def t_hitl_14(stack: Stack, fetch: Callable[[str], str] | None = None) -> dict[str, Any]:
     """The packet links every plan version; each link shows its parent, trigger and diff as SQL stores them. fetch opens
     a path of gate and returns the document; on Compose a headless browser does (deploy/m6_checks.py)."""
@@ -1444,7 +1479,7 @@ def t_hitl_14(stack: Stack, fetch: Callable[[str], str] | None = None) -> dict[s
             links = [(request, int(version)) for request, version, _ in _VERSION_LINK.findall(document)]
             stored = rows(
                 stack,
-                "SELECT version, parent_version, caused_by::text AS caused_by, diff FROM cases.plan_versions"
+                "SELECT version, parent_version, caused_by::text AS caused_by, plan, diff FROM cases.plan_versions"
                 " WHERE case_id = %s ORDER BY version",
                 [case["case_id"]],
             )
@@ -1458,8 +1493,14 @@ def t_hitl_14(stack: Stack, fetch: Callable[[str], str] | None = None) -> dict[s
                     " FROM cases.mismatches WHERE mismatch_id = %s::uuid",
                     [row["caused_by"]],
                 )
-                diff = row["diff"] or {}
-                items = re.findall(r'<li data-change="([a-z]+)">[a-z]+ step ([0-9]+): ([a-z_]+)</li>', view)
+                items = [
+                    [change, int(index), kind, html.unescape(detail)]
+                    for change, index, kind, detail in re.findall(
+                        r'<li data-change="([a-z_]+)" data-index="([0-9]+)" data-kind="([a-z_]+)"'
+                        r' data-detail="([^"]*)">',
+                        view,
+                    )
+                ]
                 shown_trigger = {
                     "source": shown.get("trigger_source"),
                     "predicate": shown.get("trigger_predicate"),
@@ -1478,17 +1519,13 @@ def t_hitl_14(stack: Stack, fetch: Callable[[str], str] | None = None) -> dict[s
                         "shown": {
                             "parent": shown.get("parent_version"),
                             "caused_by": shown.get("caused_by"),
-                            "diff": [[change, int(index), kind] for change, index, kind in items],
+                            "diff": items,
                             "trigger": shown_trigger if "trigger_kind" in shown else None,
                         },
                         "stored": {
                             "parent": "" if row["parent_version"] is None else str(row["parent_version"]),
                             "caused_by": row["caused_by"] or "",
-                            "diff": [
-                                [change, int(item["index"]), item["kind"]]
-                                for change in ("kept", "removed", "added")
-                                for item in diff.get(change, [])
-                            ],
+                            "diff": stored_diff(row["diff"], row["plan"]),
                             "trigger": stored_trigger or None,
                         },
                     }

@@ -28,6 +28,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "wait_compose"))
 
 from differential_service import clause_answer
 
+from deploy.m6_seam import stored_diff
+
 CONTROLLER = "controller.merged"
 PREDICATES = {
     "goods_receipt": "receipts_cover_invoiced_quantity",
@@ -112,6 +114,14 @@ class MergedReplanTest(m4_database.M4DatabaseTest):
                     [case],
                 )
                 self.assertEqual(newest, [(version + 1, version, asked[0][0], "reviser")])
+                # gate's page of the version names every step of the stored diff (ADR 0090).
+                page = gate.plan_version(request, version + 1)
+                assert page is not None
+                self.assertTrue(page["diff_items"])
+                self.assertTrue(all(item["kind"] for item in page["diff_items"]), page["diff_items"])
+                self.assertEqual(
+                    [list(i.values()) for i in page["diff_items"]], stored_diff(page["diff"], page["plan"])
+                )
                 # The next packet is of the new version, links every stored version, and its approval is the only
                 # payment.
                 following = self.rows(

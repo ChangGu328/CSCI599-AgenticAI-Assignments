@@ -34,7 +34,7 @@ needed for its normal commands.
   report `planning/evidence/m6-acceptance-report-20261201.json`: the approval
   seam between the interrupt and the payment, the four-outcome inbox, the
   guards of gate, the crash and restart drills, the auto-approve ablation and
-  the deliverable checks (ADR 0081 to ADR 0089); all 20 exit checks pass. The
+  the deliverable checks (ADR 0081 to ADR 0090); all 20 exit checks pass. The
   deployed skeleton stays up until M12 (ADR 0007). The owner adopted decisions 0002 to 0014 as a
   group (ADR 0015) and ADR 0001 and ADR 0016 (ADR 0018). The due time is
   2026-12-10 23:59 PT, 2026-12-11T07:59Z (ADR 0019). In the owner's words,

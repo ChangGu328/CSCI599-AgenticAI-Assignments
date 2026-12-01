@@ -38,6 +38,7 @@ from servicekit.pg import Database
 
 from .ceiling import Ceiling, ceiling_from_ledger, load_view
 from .ledger_rules import already_paid, confirmed_change, current_on, lock_vendor
+from .plan_diff import diff_items
 
 OUTCOMES = ("approve", "reject", "approve_lower", "more_evidence")
 PAYING_DECISIONS = ("pay_in_full", "pay_in_part")
@@ -231,7 +232,7 @@ class GateStore:
 
     def plan_version(self, request_id: uuid.UUID, version: int) -> dict[str, Any] | None:
         """One plan version of a request's case: its steps, its parent, the mismatch or evidence request that
-        triggered it, and its diff from the parent (the stored diff, else one computed from the parent's steps)."""
+        triggered it, and its stored diff from the parent."""
         with self._database.connect(autocommit=True) as connection:
             owner = connection.execute(
                 "SELECT case_id FROM cases.approval_requests WHERE request_id = %s", [request_id]
@@ -247,15 +248,7 @@ class GateStore:
                 return None
             found = dict(row)
             found["trigger"] = self._trigger(connection, found["case_id"], found.get("caused_by"))
-            if found.get("diff") is None and found.get("parent_version") is not None:
-                parent = connection.execute(
-                    "SELECT plan FROM cases.plan_versions WHERE case_id = %s AND version = %s",
-                    [found["case_id"], found["parent_version"]],
-                ).fetchone()
-                found["diff"] = _diff(parent["plan"] if parent else None, found["plan"])
-                found["diff_source"] = "computed by gate from the parent's steps"
-            else:
-                found["diff_source"] = "stored with the version"
+            found["diff_items"] = diff_items(found.get("diff"), found.get("plan"))
         return found
 
     @staticmethod
@@ -509,21 +502,3 @@ class GateStore:
                 connection.execute(
                     "UPDATE approvals.outbox SET attempts = attempts + 1 WHERE outbox_id = %s", [outbox_id]
                 )
-
-
-def _diff(parent: Any, plan: Any) -> dict[str, Any] | None:
-    """The diff of a stored plan from its parent's, by step index and kind, in the shape desk stores."""
-    if parent is None:
-        return None
-    before = {step["index"]: step for step in (parent or {}).get("steps", [])}
-    after = {step["index"]: step for step in (plan or {}).get("steps", [])}
-    same = {index for index in before.keys() & after.keys() if before[index] == after[index]}
-
-    def kind(step: dict[str, Any]) -> Any:
-        return (step.get("action") or {}).get("kind")
-
-    return {
-        "kept": [{"index": index, "kind": kind(after[index])} for index in sorted(same)],
-        "removed": [{"index": index, "kind": kind(before[index])} for index in sorted(before.keys() - same)],
-        "added": [{"index": index, "kind": kind(after[index])} for index in sorted(after.keys() - same)],
-    }

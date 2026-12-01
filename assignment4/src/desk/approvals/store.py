@@ -16,6 +16,7 @@ from typing import Any
 
 from servicekit.pg import Database, _json
 
+from ..planning.revision import plan_diff
 from ..state import CaseState, DecisionProposal, DecisionSeen, MismatchRecord, PlanVersion
 from ..store import Lease
 
@@ -34,20 +35,6 @@ class EvidenceAsk:
 def request_id_for(case_id: uuid.UUID, version: int) -> uuid.UUID:
     """The request id of a case and plan version: uuid5 of the key of the request row."""
     return uuid.uuid5(REQUEST_NAMESPACE, f"{case_id}:{version}")
-
-
-def plan_diff(parent: PlanVersion | None, plan: PlanVersion) -> dict[str, Any] | None:
-    """The diff of a version from its parent, by step index and kind: the steps kept, removed and added."""
-    if parent is None:
-        return None
-    before = {step.index: step for step in parent.steps}
-    after = {step.index: step for step in plan.steps}
-    same = {index for index in before.keys() & after.keys() if before[index] == after[index]}
-    return {
-        "kept": [{"index": index, "kind": after[index].action.kind} for index in sorted(same)],
-        "removed": [{"index": index, "kind": before[index].action.kind} for index in sorted(before.keys() - same)],
-        "added": [{"index": index, "kind": after[index].action.kind} for index in sorted(after.keys() - same)],
-    }
 
 
 class PostgresApprovalStore:
@@ -112,7 +99,7 @@ class PostgresApprovalStore:
                     plan.revision_kind.value if plan.revision_kind is not None else None,
                     plan.caused_by,
                     _json(plan.model_dump(mode="json")),
-                    _json(diff) if diff is not None else None,
+                    _json(diff),
                 ],
             )
 

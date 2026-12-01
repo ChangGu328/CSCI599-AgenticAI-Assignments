@@ -26,14 +26,13 @@
 </table>
 {% else %}<p id="trigger-none">The first version of the plan; no mismatch caused it.</p>{% endif %}
 <h2>Diff from the parent</h2>
-<p>{{ version.diff_source }}</p>
-{% if version.diff %}
+{% if version.parent_version is none %}<p id="diff-first">The first version has no parent: every step is new.</p>{% endif %}
+{% if version.diff_items %}
 <ul id="diff">
-  {% for item in version.diff.kept or [] %}<li data-change="kept">kept step {{ item.index }}: {{ item.kind }}</li>{% endfor %}
-  {% for item in version.diff.removed or [] %}<li data-change="removed">removed step {{ item.index }}: {{ item.kind }}</li>{% endfor %}
-  {% for item in version.diff.added or [] %}<li data-change="added">added step {{ item.index }}: {{ item.kind }}</li>{% endfor %}
+  {% for item in version.diff_items %}<li data-change="{{ item.change }}" data-index="{{ item.index }}" data-kind="{{ item.kind }}" data-detail="{{ item.detail }}">{{ {"kept": "kept step", "removed": "removed step", "added": "added step", "expectation": "changed expectation of step", "facts": "changed trusted facts of step", "facts_kept": "kept trusted facts of step"}[item.change] }} {{ item.index }}: {{ item.kind }}{% if item.detail %} ({{ item.detail }}){% endif %}</li>
+  {% endfor %}
 </ul>
-{% else %}<p id="diff-none">No parent, so no diff.</p>{% endif %}
+{% else %}<p id="diff-none">No change is stored.</p>{% endif %}
 <h2>Steps</h2>
 <ol id="steps" start="0">
   {% for step in version.plan.steps %}<li data-kind="{{ step.action.kind }}">{{ step.action.kind }}{% for condition in step.expects %}; expects {{ condition.predicate }}{% endfor %}</li>{% endfor %}
