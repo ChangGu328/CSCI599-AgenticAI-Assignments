@@ -1,0 +1,198 @@
+{
+ "authority": "planning/prompts/2026-11-30T234831Z-owner-approves-the-retrieval-sample-download.md",
+ "check": "T-OBJ-06",
+ "corpus_root": "build/retrieval-corpus under the assignment directory (git-ignored build/); only this manifest is committed",
+ "fetch_method": "each file fetched without credentials by curl with a generic client name; the notebooks from raw.githubusercontent.com by commit; the pages hold no revision identifier, so the SHA-256 of the page as fetched is their pin",
+ "fetched_at_utc": "2026-11-30T23:49:26Z",
+ "handling": "every downloaded file is untrusted data, kept in its own directory, read as bytes or text and never imported or run",
+ "label": "the retrieval samples and tutorials of the design-gate record's agentic RAG table that the M3 corpus lacks: three notebooks at a fixed commit and the code blocks of five pages",
+ "provenance": [
+  {
+   "kind": "as fetched (not compared)",
+   "path": "raw/langgraph_self_rag.ipynb",
+   "sha256": "491fa8966e376c823f02c568572670f516af18704b3b3634f04a5e6661b7ffd1",
+   "size": 168855,
+   "url": "https://raw.githubusercontent.com/langchain-ai/langgraph/f96105368f9e9385d4c9e38bffaa457aba17f095/examples/rag/langgraph_self_rag.ipynb"
+  },
+  {
+   "kind": "as fetched (not compared)",
+   "path": "raw/langgraph_crag.ipynb",
+   "sha256": "7cbb47eb2a118c04c00d5b49de786a0d7b4b6fefc869d4f687896c58445da589",
+   "size": 152443,
+   "url": "https://raw.githubusercontent.com/langchain-ai/langgraph/f96105368f9e9385d4c9e38bffaa457aba17f095/examples/rag/langgraph_crag.ipynb"
+  },
+  {
+   "kind": "as fetched (not compared)",
+   "path": "raw/langgraph_adaptive_rag.ipynb",
+   "sha256": "61cf05daa2da2ff124ea09b021077acb3ab19968a349e14d4b29b8659279de99",
+   "size": 216515,
+   "url": "https://raw.githubusercontent.com/langchain-ai/langgraph/f96105368f9e9385d4c9e38bffaa457aba17f095/examples/rag/langgraph_adaptive_rag.ipynb"
+  },
+  {
+   "kind": "as fetched (not compared)",
+   "path": "raw/temporal_agents.html",
+   "sha256": "8be8c3b9059bdf1d9d29a1aa3d1834273f6cdcb4625356e995c0bea2bd883d5b",
+   "size": 1427458,
+   "url": "https://developers.openai.com/cookbook/examples/partners/temporal_agents_with_knowledge_graphs/temporal_agents"
+  },
+  {
+   "kind": "as fetched (not compared)",
+   "path": "raw/neo4j_agentic_graphrag.html",
+   "sha256": "985d4c4fc901d6e8bb7d9f63f957be82dcff2d9a12a6ef6e1f005030ee99463e",
+   "size": 332210,
+   "url": "https://neo4j.com/blog/developer/agentic-graphrag-for-commercial-contracts/"
+  },
+  {
+   "kind": "as fetched (not compared)",
+   "path": "raw/llamaindex_sub_question.html",
+   "sha256": "501f5fbcc91d907ce120227d971e8359bcd79d1d6156e89616afcf6f372cad78",
+   "size": 104092,
+   "url": "https://developers.llamaindex.ai/python/examples/query_engine/sub_question_query_engine/"
+  },
+  {
+   "kind": "as fetched (not compared)",
+   "path": "raw/codelab_langchain_cloud_run.html",
+   "sha256": "a3f7b37de3ca7c0801193e1d7fd7fb13eb72b6718b4cc6ec212204e2f3741247",
+   "size": 91573,
+   "url": "https://codelabs.developers.google.com/codelabs/build-and-deploy-a-langchain-app-on-cloud-run"
+  },
+  {
+   "kind": "as fetched (not compared)",
+   "path": "raw/langchain_pgvector.html",
+   "sha256": "ddf1913de52a90d53aa8e8eece7741ac4358d129269f14683d6a463089ea4146",
+   "size": 859794,
+   "url": "https://docs.langchain.com/oss/python/integrations/vectorstores/pgvector"
+  }
+ ],
+ "schema": "a4-template-corpus/1",
+ "templates": [
+  {
+   "blocks": 13,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells",
+   "derived_from": {
+    "path": "raw/langgraph_self_rag.ipynb",
+    "sha256": "491fa8966e376c823f02c568572670f516af18704b3b3634f04a5e6661b7ffd1"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 422,
+   "origin": "derived",
+   "path": "derived/langgraph_self_rag.ipynb.code.py",
+   "sha256": "54eb35cb7a50a5b8cf4a5674142b1bbd5ee78a2a80777f9c7f7fc9edb2faf721",
+   "size": 12000,
+   "source": "LangGraph Self-RAG notebook, commit f96105368f9e9385d4c9e38bffaa457aba17f095",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langgraph/f96105368f9e9385d4c9e38bffaa457aba17f095/examples/rag/langgraph_self_rag.ipynb"
+  },
+  {
+   "blocks": 12,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells",
+   "derived_from": {
+    "path": "raw/langgraph_crag.ipynb",
+    "sha256": "7cbb47eb2a118c04c00d5b49de786a0d7b4b6fefc869d4f687896c58445da589"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 356,
+   "origin": "derived",
+   "path": "derived/langgraph_crag.ipynb.code.py",
+   "sha256": "b83687081b8a9a4aceb7a7957ad18c279c9a38a0b5e722b0cdf6b677fe31e64f",
+   "size": 9673,
+   "source": "LangGraph Corrective RAG notebook, commit f96105368f9e9385d4c9e38bffaa457aba17f095",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langgraph/f96105368f9e9385d4c9e38bffaa457aba17f095/examples/rag/langgraph_crag.ipynb"
+  },
+  {
+   "blocks": 15,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells",
+   "derived_from": {
+    "path": "raw/langgraph_adaptive_rag.ipynb",
+    "sha256": "61cf05daa2da2ff124ea09b021077acb3ab19968a349e14d4b29b8659279de99"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 534,
+   "origin": "derived",
+   "path": "derived/langgraph_adaptive_rag.ipynb.code.py",
+   "sha256": "e1419429fc2c0c3693a0ae72f70920e5464198da64ca79c7fc2301c82ec72760",
+   "size": 14843,
+   "source": "LangGraph Adaptive RAG notebook, commit f96105368f9e9385d4c9e38bffaa457aba17f095",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langgraph/f96105368f9e9385d4c9e38bffaa457aba17f095/examples/rag/langgraph_adaptive_rag.ipynb"
+  },
+  {
+   "blocks": 83,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/temporal_agents.html",
+    "sha256": "8be8c3b9059bdf1d9d29a1aa3d1834273f6cdcb4625356e995c0bea2bd883d5b"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 3122,
+   "origin": "derived",
+   "path": "derived/temporal_agents.html.code.py",
+   "sha256": "7a609d3d62f0713c9ce6655f1f7654e9d58401e7a507c0491d4d4232a73f35b7",
+   "size": 122815,
+   "source": "OpenAI cookbook: Temporal Agents with Knowledge Graphs, page as fetched",
+   "url": "https://developers.openai.com/cookbook/examples/partners/temporal_agents_with_knowledge_graphs/temporal_agents"
+  },
+  {
+   "blocks": 21,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/neo4j_agentic_graphrag.html",
+    "sha256": "985d4c4fc901d6e8bb7d9f63f957be82dcff2d9a12a6ef6e1f005030ee99463e"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 318,
+   "origin": "derived",
+   "path": "derived/neo4j_agentic_graphrag.html.code.py",
+   "sha256": "9d999d429e66643c7f9187f38038653a3364768b7f1259877db94ac2e00789fa",
+   "size": 11256,
+   "source": "Neo4j: Agentic GraphRAG for commercial contracts, page as fetched",
+   "url": "https://neo4j.com/blog/developer/agentic-graphrag-for-commercial-contracts/"
+  },
+  {
+   "blocks": 15,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/llamaindex_sub_question.html",
+    "sha256": "501f5fbcc91d907ce120227d971e8359bcd79d1d6156e89616afcf6f372cad78"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 136,
+   "origin": "derived",
+   "path": "derived/llamaindex_sub_question.html.code.py",
+   "sha256": "72e3b9e56589901287ad2828d95f90863374e40e976a061f493f780c45c89f69",
+   "size": 6733,
+   "source": "LlamaIndex Sub Question Query Engine example, page as fetched",
+   "url": "https://developers.llamaindex.ai/python/examples/query_engine/sub_question_query_engine/"
+  },
+  {
+   "blocks": 18,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/codelab_langchain_cloud_run.html",
+    "sha256": "a3f7b37de3ca7c0801193e1d7fd7fb13eb72b6718b4cc6ec212204e2f3741247"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 193,
+   "origin": "derived",
+   "path": "derived/codelab_langchain_cloud_run.html.code.py",
+   "sha256": "d01aa22d9e6abff12d3fd48b66efa7004971a2dc7631bf6ee492fc4e6e722cd7",
+   "size": 5025,
+   "source": "Google codelab: Build and deploy a LangChain app on Cloud Run, page as fetched",
+   "url": "https://codelabs.developers.google.com/codelabs/build-and-deploy-a-langchain-app-on-cloud-run"
+  },
+  {
+   "blocks": 46,
+   "conversion": "the text of every pre element in page order, duplicates dropped",
+   "derived_from": {
+    "path": "raw/langchain_pgvector.html",
+    "sha256": "ddf1913de52a90d53aa8e8eece7741ac4358d129269f14683d6a463089ea4146"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 277,
+   "origin": "derived",
+   "path": "derived/langchain_pgvector.html.code.py",
+   "sha256": "a161859aecf9328cd9cbdccfc9c7439e91ce4c92ebdb21f6ec492e3e6db1430e",
+   "size": 8270,
+   "source": "LangChain PGVector integration page, page as fetched",
+   "url": "https://docs.langchain.com/oss/python/integrations/vectorstores/pgvector"
+  }
+ ]
+}

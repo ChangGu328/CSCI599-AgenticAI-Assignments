@@ -1,0 +1,87 @@
+"""Derive the compared text files of the M5 retrieval corpus from the fetched pages; standard library only."""
+import hashlib, json, sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+root, out = Path(sys.argv[1]), Path(sys.argv[2])
+C = "f96105368f9e9385d4c9e38bffaa457aba17f095"
+NB = "https://raw.githubusercontent.com/langchain-ai/langgraph/" + C + "/examples/rag/"
+SOURCES = {
+    "langgraph_self_rag.ipynb": (NB + "langgraph_self_rag.ipynb", "LangGraph Self-RAG notebook"),
+    "langgraph_crag.ipynb": (NB + "langgraph_crag.ipynb", "LangGraph Corrective RAG notebook"),
+    "langgraph_adaptive_rag.ipynb": (NB + "langgraph_adaptive_rag.ipynb", "LangGraph Adaptive RAG notebook"),
+    "temporal_agents.html": ("https://developers.openai.com/cookbook/examples/partners/temporal_agents_with_knowledge_graphs/temporal_agents", "OpenAI cookbook: Temporal Agents with Knowledge Graphs"),
+    "neo4j_agentic_graphrag.html": ("https://neo4j.com/blog/developer/agentic-graphrag-for-commercial-contracts/", "Neo4j: Agentic GraphRAG for commercial contracts"),
+    "llamaindex_sub_question.html": ("https://developers.llamaindex.ai/python/examples/query_engine/sub_question_query_engine/", "LlamaIndex Sub Question Query Engine example"),
+    "codelab_langchain_cloud_run.html": ("https://codelabs.developers.google.com/codelabs/build-and-deploy-a-langchain-app-on-cloud-run", "Google codelab: Build and deploy a LangChain app on Cloud Run"),
+    "langchain_pgvector.html": ("https://docs.langchain.com/oss/python/integrations/vectorstores/pgvector", "LangChain PGVector integration page"),
+}
+BREAK = {"br", "div", "p", "li", "tr"}
+
+
+class Pre(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.depth, self.blocks = 0, []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "pre":
+            self.depth += 1
+            if self.depth == 1:
+                self.blocks.append("")
+        elif self.depth and (tag in BREAK or (tag == "span" and "line" in (dict(attrs).get("class") or "").split())):
+            if self.blocks[-1] and not self.blocks[-1].endswith("\n"):
+                self.blocks[-1] += "\n"
+
+    def handle_endtag(self, tag):
+        if tag == "pre" and self.depth:
+            self.depth -= 1
+
+    def handle_data(self, data):
+        if self.depth:
+            self.blocks[-1] += data
+
+
+def cells(text):
+    return [
+        "".join(c["source"]).rstrip("\n")
+        for c in json.loads(text)["cells"]
+        if c.get("cell_type") == "code"
+    ]
+
+
+templates, provenance = [], []
+for name, (url, title) in SOURCES.items():
+    raw = root / "raw" / name
+    data = raw.read_bytes()
+    notebook = name.endswith(".ipynb")
+    if notebook:
+        blocks = cells(data.decode("utf-8"))
+        conversion = "the source of every code cell in notebook order, without outputs and markdown cells"
+        kind = "tutorial code (notebook code cells)"
+    else:
+        parser = Pre()
+        parser.feed(data.decode("utf-8", "replace"))
+        blocks = list(dict.fromkeys(b.strip("\n") for b in parser.blocks if b.strip()))
+        conversion = "the text of every pre element in page order, duplicates dropped"
+        kind = "tutorial code (code blocks of a web page)"
+    target = root / "derived" / (name + ".code.py")
+    target.write_bytes(("\n\n".join(blocks) + "\n").encode("utf-8"))
+    body = target.read_bytes()
+    provenance.append({"kind": "as fetched (not compared)", "path": "raw/" + name, "sha256": hashlib.sha256(data).hexdigest(), "size": len(data), "url": url})
+    templates.append({"conversion": conversion, "derived_from": {"path": "raw/" + name, "sha256": hashlib.sha256(data).hexdigest()}, "kind": kind, "origin": "derived", "path": "derived/" + target.name, "sha256": hashlib.sha256(body).hexdigest(), "size": len(body), "source": title + (", commit " + C if notebook else ", page as fetched"), "url": url, "blocks": len(blocks), "lines": body.count(b"\n")})
+doc = {
+    "schema": "a4-template-corpus/1",
+    "check": "T-OBJ-06",
+    "label": "the retrieval samples and tutorials of the design-gate record's agentic RAG table that the M3 corpus lacks: three notebooks at a fixed commit and the code blocks of five pages",
+    "authority": sys.argv[3],
+    "corpus_root": "build/retrieval-corpus under the assignment directory (git-ignored build/); only this manifest is committed",
+    "fetched_at_utc": (root / ".fetched").read_text().strip(),
+    "fetch_method": "each file fetched without credentials by curl with a generic client name; the notebooks from raw.githubusercontent.com by commit; the pages hold no revision identifier, so the SHA-256 of the page as fetched is their pin",
+    "handling": "every downloaded file is untrusted data, kept in its own directory, read as bytes or text and never imported or run",
+    "provenance": provenance,
+    "templates": templates,
+}
+out.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="ascii")
+for t in templates:
+    print(t["path"], t["blocks"], t["lines"], t["size"])
