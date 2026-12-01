@@ -3,8 +3,8 @@
     python3 -m deploy.m5_checks rule-double --conninfo CONNINFO --out FILE [--trace FILE] [--commit HEX]
     python3 -m deploy.m5_checks park-drill --conninfo CONNINFO --out FILE [--task ID]... [--commit HEX]
     python3 -m deploy.m5_checks dev-run --conninfo CONNINFO --result FILE --out FILE [--snapshots FILE] [--partial]
-    python3 -m deploy.m5_checks ablation --conninfo CONNINFO --full FILE --ablated FILE --full-health FILE
-                                         --ablated-health FILE --out FILE
+    python3 -m deploy.m5_checks ablation --conninfo CONNINFO --full-conninfo CONNINFO --full FILE --ablated FILE
+                                         --full-health FILE --ablated-health FILE --out FILE
 
 Every report (JSON) holds "criteria", a list of {name, expected, observed, passed, problems}, and "passed", which
 is true only when every criterion passed. The command exits 1 otherwise and still writes the report. A missing
@@ -35,10 +35,13 @@ that file and gold. Every answer must come from the model chooser and the pinned
 provider double, which names the pinned model itself, is told by its token counts (model_problems). --partial
 marks a tuning subset: the report says so and never passes.
 
-ablation (check T-RAG-02), as eval_ro on the ablated stack's database: the two result files must be comparable, the
-configured round budgets and the embedder states are those of each stack's health endpoint (a JSON file each, read
-after the run), every ablated run must hold exactly one round over all its loops, answered by the pinned model,
-and the ablation's strict success on the multi-hop tasks must be lower than the full system's.
+ablation (check T-RAG-02), as eval_ro on the ablated stack's database (--conninfo) and on the full run's
+(--full-conninfo, which may be restored from its dump): the two result files must be comparable, the configured round
+budgets are those of each stack's health endpoint (a JSON file each), every search of both runs that ran must have
+been hybrid by the ranker its stored row names (the health names the embedder of one moment: a file read before the
+first search says it is not loaded yet, which proves nothing, and only "unavailable" is refused), every ablated run
+must hold exactly one round over all its loops, answered by the pinned model, and the ablation's strict success on
+the multi-hop tasks must be lower than the full system's.
 
 A connection takes the role's password from PGPASSWORD or a password file when the server needs one; a password in
 CONNINFO is refused and no secret is written.
@@ -129,7 +132,7 @@ G15_TASKS = "T-GATE-15 every development task is scored"
 G15_FIGURES = "T-GATE-15 precision and recall are stored with their counts and the run's ids"
 G15_REPLAY = "T-GATE-15 the offline replay reproduces both figures exactly"
 R2_COMPARABLE = "T-RAG-02 the two runs have one build, set, wiring, reader and set of invoices"
-R2_BUDGET = "T-RAG-02 the stacks report the budgets and one working embedder"
+R2_BUDGET = "T-RAG-02 the stacks report the budgets and every search of both runs was hybrid"
 R2_ONE_ROUND = "T-RAG-02 every ablated run records exactly one retrieval round"
 R2_MODEL = "T-RAG-02 every ablated answer is the model chooser's, from the pinned model and not from a double"
 R2_SCORED = "T-RAG-02 every multi-hop task is scored in both runs"
@@ -1690,18 +1693,47 @@ def scored(result: Row, task_id: str) -> bool | None:
     return value if isinstance(value, bool) else None
 
 
+def ranker_counts(rounds: Sequence[Row], task_of: Mapping[str, str]) -> tuple[dict[str, int], list[str]]:
+    """The ranker of every search that a run's rows store, and what is not a hybrid search of that run. A search row
+    without a ranker ran no query (its need is none of the case); it must hold no section and say why."""
+    counts: dict[str, int] = {}
+    problems: list[str] = []
+    searched: set[str] = set()
+    for row in rounds:
+        case = str(row["case_id"])
+        if row.get("action_kind") != "search_documents" or case not in task_of:
+            continue
+        where = f"{task_of[case]}: answer {row.get('output_index')}"
+        result = row.get("action_result") or {}
+        ranker = result.get("ranker")
+        if ranker is None:
+            counts["no query"] = counts.get("no query", 0) + 1
+            if result.get("section_handles") or not result.get("detail"):
+                problems.append(f"{where}: a search names no ranker and no reason")
+            continue
+        counts[str(ranker)] = counts.get(str(ranker), 0) + 1
+        searched.add(case)
+        if ranker != "hybrid":
+            problems.append(f"{where}: the ranker is {ranker}")
+    if not searched:
+        problems.append("no search of the run is stored")
+    return counts, problems
+
+
 def analyse_ablation(
     full: Row,
     ablated: Row,
     full_health: Row,
     ablated_health: Row,
     rounds: Sequence[Row],
+    full_rounds: Sequence[Row],
     calls: Sequence[Row],
     gold: Mapping[str, Row],
     identity: Row,
+    full_identity: Row,
     pinned: Row,
 ) -> Row:
-    """The report of the one-shot ablation over the two result files, each stack's health and the ablated rows."""
+    """The report of the one-shot ablation over the two result files, each stack's health and both runs' rows."""
     comparable: list[str] = []
     runs = (("full", full, full_health), ("ablated", ablated, ablated_health))
     for name in ("build_id", "set", "reader", "case_wiring"):
@@ -1728,11 +1760,21 @@ def analyse_ablation(
         for name in ("build_id", "reader", "case_wiring"):
             if health.get(name) != result.get(name) or not health.get(name):
                 budget.append(f"{label}: the health names the {name} {health.get(name)}, not {result.get(name)}")
-        if health.get("retrieval_embedder") != "ok":
+        if health.get("retrieval_embedder") not in ("ok", "not loaded yet"):
             budget.append(f"{label}: the embedder is {health.get('retrieval_embedder')}")
+    rankers: dict[str, dict[str, int]] = {}
+    stored_rows = (("full", full, full_rounds), ("ablated", ablated, rounds))
+    for label, result, stored in stored_rows:
+        tasks = {str(row["case_id"]): row["task_id"] for row in result.get("tasks") or [] if row.get("case_id")}
+        rankers[label], searched = ranker_counts(stored, tasks)
+        budget += [f"{label}: {problem}" for problem in searched]
+    if {row.get("run_id") for row in full_rounds} - {full.get("run_id")}:
+        budget.append("full: rows are of another run")
     configured = {label: health.get("retrieval_round_budget") for label, _, health in runs}
     if configured["ablated"] != ONE_SHOT_BUDGET:
         budget.append(f"the ablated stack's round budget is {configured['ablated']}")
+    if full_identity.get("current_user") != "eval_ro":
+        budget.append(f"full: the rows were read as {full_identity.get('current_user')}, not eval_ro")
     if not isinstance(configured["full"], int) or configured["full"] <= ONE_SHOT_BUDGET:
         budget.append(f"the full system's round budget is {configured['full']}")
 
@@ -1781,8 +1823,12 @@ def analyse_ablation(
         ),
         criterion(
             R2_BUDGET,
-            {"full": "more than 1", "ablated": ONE_SHOT_BUDGET, "embedder": "ok in both"},
-            {"round_budget": configured, "embedder": {lab: h.get("retrieval_embedder") for lab, _, h in runs}},
+            {"full": "more than 1", "ablated": ONE_SHOT_BUDGET, "rankers": "hybrid for every search that ran"},
+            {
+                "round_budget": configured,
+                "embedder_at_the_health_read": {lab: h.get("retrieval_embedder") for lab, _, h in runs},
+                "rankers": rankers,
+            },
             budget,
         ),
         criterion(
@@ -1810,6 +1856,7 @@ def analyse_ablation(
         "full_run_id": full.get("run_id"),
         "ablated_run_id": ablated.get("run_id"),
         "database": identity,
+        "full_database": full_identity,
         "full_strict_success": (full.get("scores") or {}).get("strict_success"),
         "ablated_strict_success": (ablated.get("scores") or {}).get("strict_success"),
         "multi_hop": {task: {"full": scored(full, task), "ablated": scored(ablated, task)} for task in multi},
@@ -2172,14 +2219,29 @@ def replay_apart(side_file: Path, digest: str, run_id: str, build_id: str) -> Ro
     return printed if isinstance(printed, dict) else {"error": "the replay printed no object"}
 
 
-def run_ablation(conninfo: str, full: Row, ablated: Row, full_health: Row, ablated_health: Row) -> Row:
+def run_ablation(
+    conninfo: str, full_conninfo: str, full: Row, ablated: Row, full_health: Row, ablated_health: Row
+) -> Row:
     database = Connection(conninfo, "eval_ro")
+    full_database = Connection(full_conninfo, "eval_ro")
+    full_cases = [uuid.UUID(str(row["case_id"])) for row in full.get("tasks") or [] if row.get("case_id")]
+    full_rounds = full_database.plain_rows(_ROUNDS, [full_cases])
     cases = [uuid.UUID(str(row["case_id"])) for row in ablated.get("tasks") or [] if row.get("case_id")]
     rounds = database.plain_rows(_ROUNDS, [cases])
     call_ids = [uuid.UUID(row["model_call_id"]) for row in rows_with_call(rounds)]
     calls = database.plain_rows(_CALLS, [cases, call_ids])
     return analyse_ablation(
-        full, ablated, full_health, ablated_health, rounds, calls, all_gold(), database.identity(), pinned_model()
+        full,
+        ablated,
+        full_health,
+        ablated_health,
+        rounds,
+        full_rounds,
+        calls,
+        all_gold(),
+        database.identity(),
+        full_database.identity(),
+        pinned_model(),
     )
 
 
@@ -2539,6 +2601,7 @@ def run_command(arguments: argparse.Namespace) -> Row:
         return analyse_dev_run(data)
     return run_ablation(
         arguments.conninfo,
+        arguments.full_conninfo,
         _json(arguments.full),
         _json(arguments.ablated),
         _json(arguments.full_health),
@@ -2566,6 +2629,7 @@ def parser() -> argparse.ArgumentParser:
             command.add_argument("--snapshots", type=Path, help="the side file of the exported snapshots")
             command.add_argument("--partial", action="store_true", help="a tuning subset; never passes")
         if name == "ablation":
+            command.add_argument("--full-conninfo", required=True, help="the full run's database, as eval_ro")
             for option in ("--full", "--ablated", "--full-health", "--ablated-health"):
                 command.add_argument(option, required=True, type=Path)
     return top

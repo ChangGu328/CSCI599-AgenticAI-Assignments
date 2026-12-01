@@ -1626,23 +1626,29 @@ class AblationTests(ReportCase):
     """
 
     def inputs(self) -> Row:
-        rounds, calls = [], []
+        rounds, full_rounds, calls = [], [], []
         for task_id in GOLD:
             case = Case(task_id, Clock())
             case.case_id = ident("ablated", task_id)
-            case.answer({"kind": "search_documents", "need": "N1", "scope": "any_vendor_document"}, gaps=case.names)
+            search = {"kind": "search_documents", "need": "N1", "scope": "any_vendor_document"}
+            case.answer(search, gaps=case.names, ranker="hybrid")
             case.answer({"kind": "stop_retrieval"}, gaps=case.names)
             rounds += [{**row, "run_id": "ablated"} for row in case.rounds]
             calls += case.calls
+            full_rounds += [
+                {**copy.deepcopy(row), "run_id": "full", "case_id": ident("full", task_id)} for row in case.rounds
+            ]
         return {
             "full": harness_result("full", set(MULTI)),
             "ablated": harness_result("ablated", set(MULTI[:5])),
             "full_health": health(5),
             "ablated_health": health(1),
             "rounds": rounds,
+            "full_rounds": full_rounds,
             "calls": calls,
             "gold": GOLD,
             "identity": {"current_user": "eval_ro"},
+            "full_identity": {"current_user": "eval_ro"},
             "pinned": PINNED,
         }
 
@@ -1684,6 +1690,34 @@ class AblationTests(ReportCase):
             lambda i: i["ablated_health"].update(retrieval_embedder="unavailable: OSError"),
             lambda i: i["full_health"].pop("retrieval_embedder"),
             lambda i: i["ablated_health"].update(build_id="another"),
+            lambda i: i["full_identity"].update(current_user="desk_rw"),
+        ]
+        for change in changes:
+            self.assert_fails(change, m5.R2_BUDGET)
+
+    def test_the_search_rows_decide_the_embedder_and_the_health_of_an_idle_process_does_not(self) -> None:
+        def idle(inputs: Row) -> None:
+            for label in ("full_health", "ablated_health"):
+                inputs[label]["retrieval_embedder"] = "not loaded yet"
+
+        def no_query(inputs: Row) -> None:
+            inputs["full_rounds"][0]["action_result"].update(ranker=None, detail="N2 is not a need of this case")
+
+        for harmless in (idle, no_query):
+            self.assert_fails(harmless)
+
+        def lexical(label: str) -> Callable[[Row], None]:
+            return lambda i: i[label][0]["action_result"].update(ranker="lexical (no embedder)")
+
+        def none_without_a_reason(inputs: Row) -> None:
+            inputs["full_rounds"][0]["action_result"].update(ranker=None)
+
+        changes: list[Callable[[Row], None]] = [
+            lexical("full_rounds"),
+            lexical("rounds"),
+            none_without_a_reason,
+            lambda i: i["full_rounds"].clear(),
+            lambda i: i["full_rounds"][0].update(run_id="another"),
         ]
         for change in changes:
             self.assert_fails(change, m5.R2_BUDGET)
