@@ -63,7 +63,7 @@ class PlanRecorder(Protocol):
         written_by: str,
         model_call_id: uuid.UUID | None,
         diff: dict[str, Any],
-    ) -> PlanVersion | None: ...
+    ) -> None: ...
 
     def record_mismatch(self, case_id: uuid.UUID, mismatch: MismatchRecord, *, detected_by: str) -> None: ...
 
@@ -90,6 +90,27 @@ def _hook(services: CaseServices, owner: str, name: str) -> Callable[..., Any] |
     return found if callable(found) else None
 
 
+def stored_versions(services: CaseServices, state: CaseState) -> list[PlanVersion]:
+    """The stored versions of the case after the ones that its checkpointed state knows, oldest first. A version's row
+    is committed before its node's checkpoint, so a segment that died between the two leaves one (ADR 0090)."""
+    read, case_id = getattr(services.cases, "plan_versions", None), state.get("case_id")
+    if not callable(read) or case_id is None:
+        return []
+    known = max((plan.version for plan in state.get("plans") or []), default=0)
+    return [PlanVersion.model_validate(row["plan"]) for row in read(case_id) if row["version"] > known]
+
+
+def stored_version(
+    services: CaseServices, state: CaseState, parent: PlanVersion | None, caused_by: uuid.UUID | None
+) -> PlanVersion | None:
+    """The version that an earlier run of this node stored for the same parent and cause. It is the one that runs: the
+    case page and the approval packet show its row, which names its model call, and a second answer of the model may
+    differ."""
+    wanted = (parent.version if parent is not None else None, caused_by)
+    same = [plan for plan in stored_versions(services, state) if (plan.parent_version, plan.caused_by) == wanted]
+    return same[-1] if same else None
+
+
 def record_version(
     services: CaseServices,
     state: CaseState,
@@ -98,21 +119,17 @@ def record_version(
     written_by: str,
     model_call_id: uuid.UUID | None,
 ) -> PlanVersion:
-    """Stores the version and returns the one to run. The row is committed before the node's checkpoint: when a
-    segment died between the two, the node runs again and its model may answer differently, and the stored version,
-    which the case page and the approval packet show and which names its model call, is the one that runs (ADR 0090)."""
+    """Stores a version and returns it. A first plan of a case that started again takes the number after every stored
+    version, so that its row is never an earlier run's."""
     recorder, case_id = _recorder(services), state.get("case_id")
+    if parent is None:
+        taken = max((old.version for old in stored_versions(services, state)), default=0)
+        if taken >= plan.version:
+            plan = plan.model_copy(update={"version": taken + 1})
     if recorder is not None and case_id is not None:
-        stored = recorder.record_plan_version(
+        recorder.record_plan_version(
             case_id, plan, written_by=written_by, model_call_id=model_call_id, diff=plan_diff(parent, plan)
         )
-        same_cause = stored is not None and (stored.version, stored.parent_version, stored.caused_by) == (
-            plan.version,
-            plan.parent_version,
-            plan.caused_by,
-        )
-        if stored is not None and same_cause:
-            return stored
     return plan
 
 
@@ -142,7 +159,10 @@ def _evidence(services: CaseServices, state: CaseState, plan_version: int, step_
 def make_draft(services: CaseServices) -> Any:
     def draft(state: CaseState) -> dict[str, Any]:
         draft_outcome = _hook(services, "planner", "draft_outcome")
-        if draft_outcome is not None:
+        stored = stored_version(services, state, None, None)
+        if stored is not None:
+            plan, written_by = stored, "an earlier run of this node"
+        elif draft_outcome is not None:
             outcome = draft_outcome(state)
             if outcome.withheld is not None:
                 # The legacy planner port returns typed carrier steps on failure. They are not a model plan.
@@ -157,7 +177,8 @@ def make_draft(services: CaseServices) -> Any:
             earlier = max((done.version for done in state.get("plans") or []), default=0)
             if earlier:
                 plan = plan.model_copy(update={"version": earlier + plan.version})
-        plan = record_version(services, state, plan, None, written_by, call_id)
+        if stored is None:
+            plan = record_version(services, state, plan, None, written_by, call_id)
         kinds = ", ".join(step.action.kind for step in plan.steps)
         case_event(
             services,
@@ -448,7 +469,12 @@ def make_replan(services: CaseServices) -> Any:
             )
         parent = state["plans"][-1]
         revision = _hook(services, "planner", "revision")
-        if revision is not None:
+        stored_plan = stored_version(services, state, parent, mismatch.mismatch_id)
+        if stored_plan is not None:
+            plan = stored_plan
+            kind = plan.revision_kind.value if plan.revision_kind is not None else "unnamed"
+            summary = f"plan version {plan.version} from version {plan.parent_version}: {kind}, as stored earlier"
+        elif revision is not None:
             outcome = revision(state, mismatch)
             if outcome.plan is None:
                 park = requested_park(services, state) or ParkReason.EVIDENCE_GAP
@@ -460,14 +486,11 @@ def make_replan(services: CaseServices) -> Any:
                 )
             plan, written_by, call_id, chose = outcome.plan, outcome.written_by, outcome.model_call_id, outcome.choice
             summary = f"plan version {plan.version} from version {plan.parent_version}: {chose.kind.value}"
+            record_version(services, state, plan, parent, written_by, call_id)
         else:
-            plan, written_by, call_id = services.planner.revise(state, mismatch), "code", None
+            plan = services.planner.revise(state, mismatch)
             summary = f"plan version {plan.version} from version {plan.parent_version}"
-        ran = record_version(services, state, plan, parent, written_by, call_id)
-        if ran != plan:
-            kind = ran.revision_kind.value if ran.revision_kind is not None else "unnamed"
-            summary = f"plan version {ran.version} from version {ran.parent_version}: {kind}, as stored earlier"
-        plan = ran
+            record_version(services, state, plan, parent, "code", None)
         case_event(
             services,
             state,

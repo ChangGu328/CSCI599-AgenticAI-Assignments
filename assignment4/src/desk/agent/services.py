@@ -69,6 +69,7 @@ from ..state import (
     LedgerKind,
     LedgerRef,
     LineKind,
+    LoadPurchaseOrder,
     MismatchRecord,
     OpenVendorDispute,
     ParkReason,
@@ -413,6 +414,7 @@ class AgentContext:
         facts = state["facts"]
         goods = [line for line in facts.lines if line.line_kind == LineKind.GOODS]
         verify = mismatch.mismatch_id in work.verify_mismatches
+        asked = asked_by_controller(state, mismatch)
         candidates: list[PurchaseOrder] = []
         agree = False
         if mismatch.predicate in ORDER_PREDICATES:
@@ -422,7 +424,7 @@ class AgentContext:
                 order for order in self.covering_orders(state) if failed is None or order.po_id != failed.po_id
             ]
             agree = bool(candidates) and self.orders_agree(state, candidates)
-        order = work.order or self.printed_order(state)
+        order = work.order or (self._plan_order(state) if asked else None) or self.printed_order(state)
         unresolved, short = self.line_counts(state, order)
         plans = state.get("plans") or []
         done = state.get("next_step", 0)
@@ -445,8 +447,14 @@ class AgentContext:
             goods_lines=len(goods),
             from_verification=verify,
             terms_lost=read_before and work.terms is None,
-            asked_by_controller=asked_by_controller(state, mismatch),
+            asked_by_controller=asked,
         )
+
+    def _plan_order(self, state: CaseState) -> PurchaseOrder | None:
+        """The order that the plan in force loads, for a segment in which no step has run yet."""
+        steps = state["plans"][-1].steps if state.get("plans") else ()
+        loads = [step.action for step in steps if isinstance(step.action, LoadPurchaseOrder)]
+        return self.order_of(state, str(loads[-1].po_number)) if loads else None
 
     def _asked_topics(self, state: CaseState) -> tuple[DisputeTopic, ...]:
         """The vendor questions of the case that were put: in this segment, and in an earlier one by the checkpointed

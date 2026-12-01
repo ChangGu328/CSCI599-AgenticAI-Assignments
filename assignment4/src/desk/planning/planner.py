@@ -122,7 +122,8 @@ REVISER_SYSTEM = (
 CONTROLLER_GUIDANCE = (
     "\nThis mismatch is no failed step: the controller who reviews the case asked for more evidence on the predicate"
     " it names. Here recheck runs the whole plan again on the ledger and the contract, amended_terms does that and"
-    " also reads the amendments, and vendor_dispute asks the vendor first. Park only when a new reading cannot help."
+    " also reads the terms of the need it lists, and vendor_dispute asks the vendor first. Park only when a"
+    " new reading cannot help."
 )
 
 

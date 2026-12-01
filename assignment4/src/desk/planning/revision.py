@@ -205,19 +205,22 @@ def _repeatable(plan: PlanVersion) -> list[PlanStep]:
 def _controller_alternatives(mismatch: MismatchRecord, plan: PlanVersion, diagnosis: Diagnosis) -> list[Alternative]:
     kinds = tuple(step.action.kind for step in _repeatable(plan))
     found = [Alternative("recheck", AlternativeKind.RECHECK, adds=kinds, whole_plan=True)]
-    if mismatch.predicate in (Predicate.TERMS_CITED_AND_VERIFIED, Predicate.UNIT_PRICE_WITHIN_CONTRACT) and not any(
-        isinstance(step.action, FetchTerms) and ExceptionCode.SUPERSEDING_AMENDMENT in step.action.needs
-        for step in plan.steps
-    ):
+    read = {need for step in plan.steps if isinstance(step.action, FetchTerms) for need in step.action.needs}
+    units = diagnosis.lines_without_unit_factor > 0
+    terms = mismatch.predicate in (Predicate.TERMS_CITED_AND_VERIFIED, Predicate.UNIT_PRICE_WITHIN_CONTRACT)
+    need = ExceptionCode.UNIT_OF_MEASURE if units else ExceptionCode.SUPERSEDING_AMENDMENT if terms else None
+    if need is not None and need not in read:
         found.append(
             Alternative(
                 "amended_terms",
                 AlternativeKind.AMENDED_TERMS,
-                need=ExceptionCode.SUPERSEDING_AMENDMENT,
+                need=need,
                 adds=("fetch_terms", *kinds),
                 whole_plan=True,
             )
         )
+    if units and DisputeTopic.UNIT_CONVERSION not in diagnosis.asked_topics:
+        found.append(replace(_dispute(DisputeTopic.UNIT_CONVERSION, kinds), whole_plan=True))
     if (
         mismatch.predicate == Predicate.RECEIPTS_COVER_INVOICED_QUANTITY
         and diagnosis.lines_short_of_receipt

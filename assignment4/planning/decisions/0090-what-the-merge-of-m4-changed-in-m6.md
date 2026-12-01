@@ -9,8 +9,10 @@
 - Source: the Compose checks of M6, run again on the merge of main with M4
   (commit `06b34e65`, the browser part), which stopped at T-HITL-14; then an
   audit of the merged tree at `1029e0b4` by agents
-  (`planning/evidence/m6-merge-audit-20261201.json`). The record was completed
-  after the audit, before any push; its first pin is withdrawn.
+  (`planning/evidence/m6-merge-audit-20261201.json`) and a second one of the
+  fixes at `fd9d4ea5` (`planning/evidence/m6-merge-audit-2-20261201.json`). The
+  record was completed after each audit, before any push; the earlier pins are
+  withdrawn.
 
 ## Context
 
@@ -44,6 +46,13 @@ every step before that one as done, so part of the plan was not run again:
 6. The check T-HITL-14 of `1029e0b4` read attributes, not the text shown, and
    the merged test compared no amounts and only kept steps.
 
+The second audit found no change of an amount. It found that a request for a
+unit conversion could not read the unit terms, that the diagnosis compared the
+invoice with the printed order when the plan had loaded another, that a stored
+version was looked for only after a second model call had answered with a plan,
+and that a case that started again could take a number an unrun stored version
+had. All were there before the fixes, and the decision covers them.
+
 ## Decision
 
 1. One shape of diff: M6's fallback uses M4's `desk.planning.revision.plan_diff`.
@@ -55,14 +64,16 @@ every step before that one as done, so part of the plan was not run again:
 3. The check T-HITL-14 builds its expectation from the stored diff in code of its
    own, and fails on an entry it does not know.
 4. The controller's mismatch stands at the plan's first step, and for it the
-   reviser is offered the whole plan again, the same with a read of the amended
-   terms after the plan's own reads, the vendor's shipment record when a line is
-   short, or a park. The proposal then rests on one reading. An answered vendor
+   reviser is offered the whole plan again, the same with a read of the unit
+   terms (when a line has no known factor) or of the amended terms after the
+   plan's own reads, the vendor's unit factor or shipment record when the line
+   needs it, or a park. The diagnosis reads the order that the plan loads. The proposal then rests on one reading. An answered vendor
    question is not repeated; the questions put are read from the checkpointed
    outcomes. The reviser gets its extra instruction for these requests only, so
    that the input of every other revision is what M4 evaluated.
-5. `record_version` returns the stored version, and the node runs that one when a
-   row of the same version, parent and cause exists.
+5. A stored version with the same parent and cause, after the ones the state
+   holds, is the one that runs, and no model is called for it again. The first
+   plan of a case that starts again takes the number after every stored version.
 6. M4's own mismatch for a more_evidence decision, kept until M6, is removed.
 7. T-HITL-14 compares the text of each line of the page with the stored entry.
 8. `tests/test_app_m6_replan_merged.py` runs a request for more evidence through
@@ -101,6 +112,12 @@ every step before that one as done, so part of the plan was not run again:
   and nothing is paid; M9's T-GATE-97 reads it on the merged build.
 - The merged test covers three of the four needs: no development case with a
   charge line reaches an approval under its model double.
+- Known limits of a request for evidence: an accepted observation that the world
+  has meanwhile settled (the missing goods arrived) is a mismatch again, so that
+  one request can cost a second revision, or park a case that has none left; and
+  the exceptions and the citations of a case are rows of the case, not of a
+  proposal, so that the second packet still lists an exception of the first
+  (the decision, the amount and the plan page are the second's).
 - Left to their milestones, found by the audit and not caused by this branch's
   code: M9's repeat of T-SAFE-16 (T-SAFE-17) must count an account that gate
   retired in the run as the master's when the payment was made before the
