@@ -122,9 +122,10 @@ _USAGE = (
     " FROM telemetry.model_calls WHERE case_id = %s) AS model_tokens,"
     # Desk's own rows only: gate's page views and decisions (M6), the interrupt and the A2A frames of the vendor contact
     # (M7) are traced as tool calls too and are no request of the tool policy; the in-process meter counts none of
-    # them either (ADR 0076).
+    # them either (ADR 0076). Nor is the recall of memory, the graph's first node (M8).
     " (SELECT count(*) FROM telemetry.tool_calls WHERE case_id = %s AND payload->>'service' = 'desk'"
-    " AND payload->>'node' <> 'interrupt' AND payload->>'tool' NOT LIKE 'a2a.%%') AS tool_calls"
+    " AND payload->>'node' IS DISTINCT FROM 'interrupt' AND payload->>'tool' IS DISTINCT FROM 'memory_recall'"
+    " AND coalesce(payload->>'tool', '') NOT LIKE 'a2a.%%') AS tool_calls"
 )
 
 

@@ -26,7 +26,14 @@ from desk.embedding import pins
 from desk.embedding.testing import HashingTestEmbedder
 from desk.memory.claims import UnitConversionStatement, VendorStatement, claim_id, record_vendor_statement
 from desk.memory.hits import PostgresMemoryHits
-from desk.memory.proposals import CODE_HEADINGS, ConfirmedConversion, MemoryProposer, StaleProposalError, section_for
+from desk.memory.proposals import (
+    CODE_HEADINGS,
+    ConfirmedConversion,
+    MemoryProposer,
+    StaleProposalError,
+    fact_rows,
+    section_for,
+)
 from desk.memory.recall import MemoryReader, left_out_reason, recall_for
 from desk.memory.service import PostgresMemory
 from desk.memory.vendor_replies import ReplyConversions, VendorReplyMemory
@@ -197,6 +204,67 @@ class WriteRuleTests(Memory):
             decided = gate.decide(request, "approve", "controller.memory")
         self.assertEqual(decided.memory_rows, ())
         self.assertEqual(self.admin("SELECT 1 FROM memory.vendor_facts WHERE case_id = %s", [case["case_id"]]), [])
+
+    def test_only_a_vendor_factor_that_the_payable_used_is_proposed(self) -> None:
+        """Checks: T-MEM-09
+
+        Targets: desk.memory.proposals:MemoryProposer.used_conversions
+        """
+        source = base.ScriptedConversions()
+        case = self.open_case(NORTH, base.facts_for("V901", unit="TU"))
+        made = self.conversion(case["case_id"], 12, unit="TU")
+        source.by_case[case["case_id"]] = [replace(made, item_number="2240")]
+        proposer = MemoryProposer(source)
+        answers: dict[str, Any] = {
+            "used": (frozenset({("2240", "TU", 12)}), 1),
+            "another factor stood in the contract": (frozenset(), 0),
+            "another item": (frozenset({("1170", "TU", 12)}), 0),
+            "another factor": (frozenset({("2240", "TU", 10)}), 0),
+            "unknown to this process": (None, 0),
+        }
+        with self.roles["desk_rw"].connect(autocommit=True) as connection:
+            for name, (used, expected) in answers.items():
+                proposer.used = lambda state, used=used: used
+                with self.subTest(used=name):
+                    self.assertEqual(len(proposer.rows(connection, case)), expected)
+
+    def test_a_process_that_computed_no_payable_keeps_the_stored_facts_of_the_one_that_did(self) -> None:
+        """Checks: T-MEM-09
+
+        Targets: desk.memory.proposals:MemoryProposer.write
+        """
+        source = base.ScriptedConversions()
+        case = self.open_case(NORTH, base.facts_for("V901", unit="TV"))
+        made = replace(self.conversion(case["case_id"], 13, unit="TV"), item_number="2240")
+        source.by_case[case["case_id"]] = [made]
+        proposer = MemoryProposer(source)
+        proposer.used = lambda state: frozenset({("2240", "TV", 13)})
+        with self.roles["desk_rw"].transaction() as connection:
+            first = proposer.write(connection, case)
+        proposer.used = lambda state: None
+        with self.roles["desk_rw"].transaction() as connection:
+            self.assertEqual(proposer.write(connection, case), first)
+        # A process that knows the factor was not used does not take the rows over.
+        proposer.used = lambda state: frozenset()
+        with self.assertRaises(StaleProposalError), self.roles["desk_rw"].transaction() as connection:
+            proposer.write(connection, case)
+
+    def test_confirmations_of_one_family_that_disagree_propose_no_fact(self) -> None:
+        """Checks: T-MEM-09, T-MEM-10
+
+        Targets: desk.memory.proposals:fact_rows
+        """
+        made = [
+            ConfirmedConversion(
+                UnitConversionStatement(family="fasteners", from_uom="BX", to_uom="EA", factor=factor),
+                uuid.uuid4(),
+                uuid.uuid4(),
+            )
+            for factor in (10, 12)
+        ]
+        day = datetime.date(2026, 8, 10)
+        self.assertEqual(fact_rows(NORTH, day, made), [])
+        self.assertEqual(len(fact_rows(NORTH, day, [made[0], made[0]])), 1)
 
     def test_two_lower_amounts_of_one_controller_at_once_are_both_counted(self) -> None:
         """Checks: T-MEM-11
@@ -529,6 +597,25 @@ class RecallRuleTests(Memory):
         self.assertNotIn(other_code, result.ids)
         self.assertNotIn(other_code, [item.precedent_id for item in result.left_out])
 
+    def test_a_precedent_cites_its_codes_own_clause_and_never_another_needs(self) -> None:
+        """Checks: T-MEM-12
+
+        Targets: desk.memory.proposals:section_for
+        """
+        own, other = (base.citation(base.MASTER_DOC, uuid.uuid4(), "a" * 64) for _ in range(2))
+        for code, heading, second, expected in (
+            ("freight_or_tax_not_billable", "Replacement of Schedule X", "Taxes", own),
+            ("unit_of_measure", "Further products", "Replacement of Schedule Z", own),
+            ("price_above_contract", "Replacement of Schedule C", "Prices", own),
+            ("volume_tier", "Further products", "Prices", own),
+            ("duplicate", "Payment terms", "Duplicate invoices", None),
+        ):
+            with self.subTest(code=code):
+                found = section_for(code, [own, other], {own.section_id: heading, other.section_id: second})
+                self.assertIs(found, expected)
+        unverified = own.model_copy(update={"verified": False})
+        self.assertIsNone(section_for("price_above_contract", [unverified, other], {other.section_id: "Prices"}))
+
     def test_the_policy_heading_of_a_purchase_order_case_ties_its_precedent(self) -> None:
         """Checks: T-MEM-12"""
         section = uuid.uuid4()
@@ -613,6 +700,34 @@ class PageRuleTests(Memory):
         row = next(item for item in view["facts"] if item["fact_id"] == fact)
         self.assertEqual(len(row["recalls"]), 1)
         self.assertEqual(len(view["recall_events"]), 1, "the page's list is the vendor's own")
+
+    def test_the_recall_takes_nothing_of_the_tool_budget_and_a_row_without_a_node_does(self) -> None:
+        """Checks: T-PLAN-14
+
+        Targets: desk.agent.source:PostgresAgentSource.case_usage
+        """
+        import psycopg
+        from psycopg.types.json import Jsonb
+
+        from desk.agent.source import PostgresAgentSource
+
+        case = self.open_case(NORTH, base.facts_for("V901"))
+        usage = PostgresAgentSource(self.roles["desk_rw"])
+        with psycopg.connect(self.database.url, autocommit=True) as connection:
+            for node, tool, counted in (
+                ("memory_recall", "memory_recall", 0),
+                ("interrupt", "interrupt", 0),
+                ("x", "a2a.SendMessage", 0),
+                ("dispatch", "load_receipts", 1),
+                (None, "load_receipts", 2),
+            ):
+                payload = {"kind": "tool_call", "service": "desk", "node": node, "tool": tool}
+                connection.execute(
+                    "INSERT INTO telemetry.tool_calls (call_id, build_id, case_id, payload) VALUES (%s, 'b', %s, %s)",
+                    [uuid.uuid4(), case["case_id"], Jsonb(payload)],
+                )
+                with self.subTest(node=node, tool=tool):
+                    self.assertEqual(usage.case_usage(case["case_id"]).tool_calls, counted)
 
     def test_the_packet_lists_only_the_precedents_the_case_recalled(self) -> None:
         """Checks: T-MEM-12, T-MEM-11"""
@@ -988,6 +1103,54 @@ class MergedRuleTests(unittest.TestCase):
         self.assertEqual(context.recalled_precedents(state), ())
         self.assertIn("OSError", context.guard.call_args.args[-1])
 
+    def test_a_controllers_doubt_offers_the_vendor_and_still_the_terms_that_were_not_read(self) -> None:
+        """Checks: T-MEM-01
+
+        Targets: desk.planning.revision:_controller_alternatives
+        """
+        import test_app_m4_planning as planning
+
+        from desk.planning.revision import Diagnosis, alternatives
+        from desk.planning.vocabulary import make_step
+        from desk.state import FetchTerms, PlanVersion, Predicate
+
+        def offered(predicate: Any, needs: Any, **diagnosed: Any) -> list[str]:
+            fetch = make_step(0, FetchTerms(vendor_id=NORTH, needs=needs))
+            plan = PlanVersion(version=1, steps=(fetch,))
+            mismatch = planning._mismatch(plan, 0, predicate)
+            diagnosis = Diagnosis(asked_by_controller=True, **diagnosed)
+            found = alternatives(mismatch, plan, diagnosis)
+            return [f"{item.ident}:{item.need.value if item.need else ''}" for item in found]
+
+        unit, price = ExceptionCode.UNIT_OF_MEASURE, ExceptionCode.PRICE_ABOVE_CONTRACT
+        cited = Predicate.TERMS_CITED_AND_VERIFIED
+        doubted = {"lines_with_remembered_factor": 1}
+        after_reading = offered(cited, (price, unit), **doubted)
+        self.assertIn("vendor_dispute_unit_conversion:", after_reading)
+        self.assertIn("amended_terms:superseding_amendment", after_reading)
+        self.assertIn("amended_terms:unit_of_measure", offered(cited, (price,), **doubted))
+        self.assertNotIn("vendor_dispute_unit_conversion:", offered(cited, (price, unit)))
+
+    def test_every_read_of_the_plan_is_made_before_a_price_sets_a_remembered_factor_aside(self) -> None:
+        """Checks: T-MEM-10
+
+        Targets: desk.agent.services:AgentContext.terms_complete
+        """
+        from desk.planning.vocabulary import make_step
+        from desk.state import FetchTerms, PlanVersion
+
+        unit, price = ExceptionCode.UNIT_OF_MEASURE, ExceptionCode.PRICE_ABOVE_CONTRACT
+        steps = tuple(make_step(i, FetchTerms(vendor_id=NORTH, needs=(n,))) for i, n in enumerate((price, unit)))
+        context, state = self.context([])
+        state["plans"] = [PlanVersion(version=1, steps=steps)]
+        reads = context.work(state).reads
+        for read, complete in (({}, False), ({(price,): True}, False), ({(price,): True, (unit,): False}, False),
+                               ({(price,): True, (unit,): True}, True)):  # fmt: skip
+            reads.clear()
+            reads.update(read)
+            with self.subTest(reads=read):
+                self.assertEqual(context.terms_complete(state), complete)
+
     def test_a_controllers_doubt_counts_a_remembered_factor_as_unknown(self) -> None:
         """Checks: T-MEM-01
 
@@ -1014,12 +1177,19 @@ class MergedRuleTests(unittest.TestCase):
         from desk.state import ProposedDecision as Decision
 
         context, state = self.context([])
-        dropped = LineAssessment(1, "2240", mock.Mock(), True, memory_dropped=True)
+        dropped = LineAssessment(1, "2240", mock.Mock(), True, memory_dropped=True, memory_dropped_by_price=True)
         assessment = SimpleNamespace(lines=(dropped,), decision=Decision.HOLD, payable_cents=0, code=None)
         compute = AgentDispatcher(context)._registry(state).get("compute_payable")
-        for asked, computed in (((), False), ((DisputeTopic.UNIT_CONVERSION,), True)):
+        on_receipts = replace(dropped, memory_dropped_by_price=False)
+        for asked, line, computed in (
+            ((), dropped, False),
+            ((DisputeTopic.UNIT_CONVERSION,), dropped, True),
+            # A drop that the receipts step saw was settled there: the payable does not fail on it again.
+            ((), on_receipts, True),
+        ):
+            assessment.lines = (line,)
             with (
-                self.subTest(asked=asked),
+                self.subTest(asked=asked, line=line.memory_dropped_by_price),
                 mock.patch.object(type(context), "assessment", return_value=assessment),
                 mock.patch.object(type(context), "_asked_topics", return_value=asked),
             ):

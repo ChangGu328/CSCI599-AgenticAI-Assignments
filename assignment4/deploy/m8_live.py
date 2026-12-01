@@ -172,9 +172,16 @@ def t_mem_02(memory: Mapping[str, Any], ablation: Mapping[str, Any]) -> dict[str
             worlds=worlds,
         ),
         criterion(
-            "every case of both arms reached its end, and no run stopped at its ceiling",
+            "every case of both arms reached its end, and no run stopped at or cost more than its ceiling",
             not any(score["cases_not_final"] or score["not_evaluable"] for score in scores.values())
-            and all(arm["harness_exit"] == 0 for arm in arms.values()),
+            and all(
+                arm["harness_exit"] == 0 and Decimal(arm["cost_usd"]) <= Decimal(arm["ceiling_usd"])
+                for arm in arms.values()
+            )
+            and all(
+                sum(len(arm["harness"][name]["tasks"]) for name in ("session_1", "session_2")) == 60
+                for arm in arms.values()
+            ),
             cases_not_final={name: score["cases_not_final"] for name, score in scores.items()},
             not_evaluable={name: score["not_evaluable"] for name, score in scores.items()},
         ),
@@ -213,6 +220,7 @@ def t_mem_02(memory: Mapping[str, Any], ablation: Mapping[str, Any]) -> dict[str
 class Live:
     def __init__(self, out: Path, key_file: Path, *, ablated: bool = False) -> None:
         self.out, self.key_file, self.ablated = out, key_file, ablated
+        self.built = False
         self.project = stackenv.project(os.environ)
         if self.project == stackenv.DEFAULT_PROJECT:
             raise LiveRunError("A4_COMPOSE_PROJECT must name this session's own project, not the default")

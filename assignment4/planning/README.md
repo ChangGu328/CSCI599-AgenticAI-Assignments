@@ -124,6 +124,7 @@ record's status cell names the later record and the part it changes.
 | [0106](decisions/0106-the-filter-of-t-adv-07-is-the-recall-filter-of-m8.md) | The filter of T-ADV-07 is the recall filter of M8 | accepted; item 1 the owner's decision, items 2 and 3 agent decisions |
 | [0107](decisions/0107-memory-on-the-merged-payable-and-the-seam-audit.md) | Memory on the merged payable, and the seam audit | accepted; agent decisions; refines ADR 0104 |
 | [0108](decisions/0108-memory-on-the-vendor-channel.md) | Memory on the vendor channel | accepted; agent decisions under the owner's instruction to advance M8 |
+| [0109](decisions/0109-the-seam-of-m8-with-m5-and-m7-and-its-second-audit.md) | The seam of M8 with M5 and M7, and its second audit | accepted; agent decisions; refines ADR 0107 and ADR 0108 |
 
 ## Routine commands
 

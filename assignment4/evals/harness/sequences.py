@@ -404,8 +404,11 @@ def score(
         "session_2_given_session_1": {"passed": conditional[0], "of": conditional[1]},
         "recall_checks_passed": {"passed": recall_passed, "of": len(sequences)},
         "not_evaluable": [row["sequence_id"] for row in rows if not row["recall_checks"]["evaluable"]],
+        # Every task of the run, by its case: a task that intake never opened has no case and is not final either.
         "cases_not_final": sorted(
-            case_id for case_id, status in back["statuses"].items() if status not in FINAL_STATUSES
+            case_of.get(task_id) or task_id
+            for task_id in (session(sequence, number)["task"]["task_id"] for sequence in sequences for number in (1, 2))
+            if back["statuses"].get(case_of.get(task_id, "")) not in FINAL_STATUSES
         ),
         "sequences": rows,
     }

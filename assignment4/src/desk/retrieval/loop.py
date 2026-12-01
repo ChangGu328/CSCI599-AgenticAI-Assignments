@@ -216,10 +216,12 @@ class IterativeRetrieval:
         except Exception as error:  # a model route, the trace, the database or a budget, in any phase of the loop
             from ..agent.dispatcher import RULE_BUDGET, stop_reason
 
-            reason = stop_reason(error)
+            # A need rule that the invoice does not meet (a line that names no item) is missing evidence, not an outage.
+            reason = ParkReason.EVIDENCE_GAP if isinstance(error, NeedRuleError) else stop_reason(error)
             work.citations_for = None
             work.proposal = None
-            context.stop(state, reason, f"iterative retrieval stopped: {type(error).__name__}")
+            why = f": {error}" if isinstance(error, NeedRuleError) else ""
+            context.stop(state, reason, f"iterative retrieval stopped: {type(error).__name__}{why}")
             if reason is ParkReason.BUDGET_EXHAUSTED:
                 context.guard(
                     state, "retrieval", GuardrailLayer.TOOL_POLICY, GuardrailAction.PARKED, RULE_BUDGET, str(error)

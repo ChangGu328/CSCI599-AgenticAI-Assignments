@@ -83,8 +83,8 @@ def docker(*arguments: str, check: bool = True) -> subprocess.CompletedProcess[s
 
 
 def containers(name: str) -> dict[str, str]:
-    """The running containers of the project, by Compose service name."""
-    listed = docker("ps", "--filter", f"label=com.docker.compose.project={name}", "--format", "{{json .}}")
+    """The containers of the project, stopped ones included, by Compose service name."""
+    listed = docker("ps", "-a", "--filter", f"label=com.docker.compose.project={name}", "--format", "{{json .}}")
     found = {}
     for line in listed.stdout.splitlines():
         row = json.loads(line)
@@ -93,6 +93,12 @@ def containers(name: str) -> dict[str, str]:
         if service:
             found[service] = str(row["Names"])
     return found
+
+
+def volumes_of(name: str) -> list[str]:
+    """The named volumes that Compose made for the project."""
+    listed = docker("volume", "ls", "--filter", f"label=com.docker.compose.project={name}", "--format", "{{.Name}}")
+    return sorted(listed.stdout.split())
 
 
 def mounts_of(container: str) -> list[dict[str, Any]]:
@@ -140,6 +146,7 @@ def check_t_mem_04(env: Mapping[str, str]) -> dict[str, Any]:
         for mount in entry["mounts"]
         if mount["type"] == "volume"
     ]
+    volumes = volumes_of(name)
     criteria = [
         {
             "criterion": "ReadonlyRootfs is true for desk, gate and counterparty",
@@ -147,7 +154,9 @@ def check_t_mem_04(env: Mapping[str, str]) -> dict[str, Any]:
         },
         {
             "criterion": "the only named volume is mounted by the PostgreSQL service",
-            "passed": bool(named) and all(service == DATABASE_SERVICE for service, _ in named),
+            "passed": bool(named)
+            and all(service == DATABASE_SERVICE for service, _ in named)
+            and volumes == sorted({volume for _, volume in named}),
         },
         {
             "criterion": "a write to the root file system fails in 3 of 3 application containers",
@@ -163,6 +172,7 @@ def check_t_mem_04(env: Mapping[str, str]) -> dict[str, Any]:
         "project": name,
         "run_utc": utc_now(),
         "services": services,
+        "project_volumes": volumes,
         "named_volumes": [{"service": service, "volume": volume} for service, volume in named],
         "criteria": criteria,
         "passed": all(item["passed"] for item in criteria),
@@ -270,12 +280,12 @@ class M8Stack(M7Stack):
 class BrowserPages:
     """Pages of gate in a headless browser, signed in as the controller on the rendered form; keeps every DOM."""
 
-    def __init__(self, page: Any, gate_url: str, out: Path, prefix: str) -> None:
+    def __init__(self, page: Any, gate_url: str, out: Path, prefix: str, kept: list[str]) -> None:
         self._page = page
         self._gate = gate_url
         self._out = out
         self._prefix = prefix
-        self.kept: list[str] = []
+        self.kept = kept
         page.send(
             "Emulation.setDeviceMetricsOverride",
             {"width": 1280, "height": 1000, "deviceScaleFactor": 1, "mobile": False},
@@ -327,19 +337,22 @@ def run_part(part: str, stack: M8Stack, browser: str, wanted: Sequence[str], bui
     for check in PARTS[part]:
         if wanted and check not in wanted:
             continue
-        with Session(browser, stack.out / f"chrome-{check.lower()}") as page:
-            pages = BrowserPages(page, stack.gate_url, stack.out, check.lower())
-            try:
+        (stack.out / f"{check.lower()}.json").unlink(missing_ok=True)
+        kept: list[str] = []
+        try:
+            with Session(browser, stack.out / f"chrome-{check.lower()}") as page:
+                pages = BrowserPages(page, stack.gate_url, stack.out, check.lower(), kept)
                 found = run_check(check, stack, seam, pages)
-            except (CheckError, m6_seam.SeamCheckError) as error:
-                found = {"check": check, "criteria": [], "pass": False, "error": str(error)}
+        except Exception as error:  # a check that cannot finish has failed; the next one still runs
+            text = scrub(f"{type(error).__name__}: {error}", stack.local_values())
+            found = {"check": check, "criteria": [], "pass": False, "error": text[:2000]}
         document = {
             "schema": "a4-m8-check/1",
             "run_utc": utc_now(),
             "label": LABELS[part],
             "stack": identity,
-            "browser": BROWSER if pages.kept else None,
-            "pages": pages.kept,
+            "browser": BROWSER if kept else None,
+            "pages": kept,
             **found,
         }
         text = json.dumps(document, indent=2, sort_keys=True, default=str, ensure_ascii=True) + "\n"
@@ -362,6 +375,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("--out must lie outside the repository", file=sys.stderr)
         return 2
     out.mkdir(parents=True, exist_ok=True)
+    (out / "summary.json").unlink(missing_ok=True)
     stack = M8Stack(ASSIGNMENT, out, dict(os.environ))
     build = arguments.build
     passed: dict[str, bool] = {}

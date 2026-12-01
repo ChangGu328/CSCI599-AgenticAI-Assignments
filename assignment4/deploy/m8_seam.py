@@ -21,6 +21,7 @@ decision row, and the plans of T-PLAN-15 as desk_rw. Nothing here prints or stor
 
 from __future__ import annotations
 
+import contextlib
 import datetime
 import json
 import re
@@ -453,36 +454,7 @@ def t_plan_15(stack: Stack, pages: Pages) -> dict[str, Any]:
     read: list[dict[str, Any]] = []
     for name, (first, second) in pairs.items():
         page = pages.open(f"/memory/plans?a={first['case_id']}&b={second['case_id']}", f"plans-{name}")
-        shown = shown_steps(page)
-        exports = [exported_steps(stack, case["case_id"]) for case in (first, second)]
-        different = 0
-        marks: list[bool] = []
-        expected_marks: list[bool] = []
-        for version in sorted(set(exports[0]) | set(exports[1])):
-            sides = [export.get(version, []) for export in exports]
-            for index in range(max(len(side) for side in sides)):
-                row = next((item for item in shown.get(version, []) if item["index"] == index), {})
-                want: list[dict[str, str] | None] = [side[index] if index < len(side) else None for side in sides]
-                for prefix, side_row in zip(("a", "b"), want, strict=True):
-                    for key in ("kind", "arguments"):
-                        different += row.get(f"{prefix}-{key}") != (side_row or {key: ""})[key]
-                marks.append(bool(row.get("differs")))
-                expected_marks.append(_own(want[0], first) != _own(want[1], second))
-        read.append(
-            {
-                "pair": name,
-                "cases": [first["case_id"], second["case_id"]],
-                "names_both_cases": all(
-                    f'<span id="case-{side}">{case["case_id"]}</span>' in page
-                    for side, case in (("a", first), ("b", second))
-                ),
-                "versions_shown": re.findall(r'<span id="versions-[ab]">([^<]*)</span>', page),
-                "differing_cells": different,
-                "marked": sum(marks),
-                "marks_as_expected": marks == expected_marks,
-                "expected_marks": sum(expected_marks),
-            }
-        )
+        read.append({"pair": name, **compared_plans(page, first, second, stack)})
     return result(
         "T-PLAN-15",
         [
@@ -504,6 +476,53 @@ def t_plan_15(stack: Stack, pages: Pages) -> dict[str, Any]:
         ],
         seeded="four cases and their version-1 plans, inserted as desk_rw",
     )
+
+
+def compared_plans(page: str, first: Mapping[str, str], second: Mapping[str, str], stack: Stack) -> dict[str, Any]:
+    exports = [exported_steps(stack, case["case_id"]) for case in (first, second)]
+    return {
+        "cases": [first["case_id"], second["case_id"]],
+        "names_both_cases": all(
+            f'<span id="case-{side}">{case["case_id"]}</span>' in page for side, case in (("a", first), ("b", second))
+        ),
+        "versions_shown": re.findall(r'<span id="versions-[ab]">([^<]*)</span>', page),
+        "sql_export": exports,
+        **shown_against_export(shown_steps(page), exports, first, second),
+    }
+
+
+def shown_against_export(
+    shown: Mapping[int, Sequence[Mapping[str, Any]]],
+    exports: Sequence[Mapping[int, Sequence[Mapping[str, str]]]],
+    first: Mapping[str, str],
+    second: Mapping[str, str],
+) -> dict[str, Any]:
+    """The page's rows against the SQL export, position by position: every shown row must stand at its place, and a
+    version or a row that the export does not hold is a difference."""
+    versions = sorted(set(exports[0]) | set(exports[1]))
+    different = int(sorted(shown) != versions)
+    marks: list[bool] = []
+    expected_marks: list[bool] = []
+    for version in versions:
+        sides = [export.get(version, []) for export in exports]
+        rows_shown = list(shown.get(version, []))
+        length = max(len(side) for side in sides)
+        different += int([row["index"] for row in rows_shown] != list(range(length)))
+        for position in range(length):
+            row = rows_shown[position] if position < len(rows_shown) else {}
+            want: list[Mapping[str, str] | None] = [side[position] if position < len(side) else None for side in sides]
+            for prefix, side_row in zip(("a", "b"), want, strict=True):
+                for key in ("kind", "arguments"):
+                    different += row.get(f"{prefix}-{key}") != (side_row or {key: ""})[key]
+            expected_marks.append(_own(want[0], first) != _own(want[1], second))
+        marks += [bool(row["differs"]) for row in rows_shown]
+    marks += [bool(row["differs"]) for version, found in shown.items() if version not in versions for row in found]
+    return {
+        "differing_cells": different,
+        "marked": sum(marks),
+        "marks_as_expected": marks == expected_marks,
+        "expected_marks": sum(expected_marks),
+    }
 
 
 def _own(step: Mapping[str, str] | None, case: Mapping[str, str]) -> Any:
@@ -616,6 +635,37 @@ def freight_task(stack: Stack) -> tuple[str, Any, dict[str, Any], list[dict[str,
     raise SeamCheckError("no unused development task fits T-MEM-12")
 
 
+def strings_of(value: Any) -> list[str]:
+    """Every string of a JSON value, as written and, where it is JSON itself, the strings inside it."""
+    if isinstance(value, str):
+        found = [value]
+        if value.lstrip().startswith(("{", "[")):
+            with contextlib.suppress(ValueError):
+                found += strings_of(json.loads(value))
+        return found
+    if isinstance(value, Mapping):
+        return [text for item in value.values() for text in strings_of(item)]
+    if isinstance(value, list):
+        return [text for item in value for text in strings_of(item)]
+    return []
+
+
+def precedent_text(inputs: Sequence[Mapping[str, Any]], texts: Sequence[str], window: int = 24) -> list[str]:
+    """Windows of a precedent's text (its feature text or the clause it cites) that a planner input holds, with white
+    space made one blank: part of a text counts as much as the whole of it."""
+
+    def plain(text: str) -> str:
+        return " ".join(text.split()).lower()
+
+    held = [plain(text) for item in inputs for text in strings_of(item.get("input"))]
+    found = []
+    for text in texts:
+        clean = plain(text)
+        pieces = {clean[start : start + window] for start in range(0, max(1, len(clean) - window + 1), 8)}
+        found += sorted(piece for piece in pieces if len(piece) >= min(window, 12) and any(piece in h for h in held))
+    return found
+
+
 def t_mem_12(stack: Stack, pages: Pages, embedder: Any) -> dict[str, Any]:
     """Precedents by vendor and exception code first, ranked by embedding second, handed on as typed references."""
     use_src()
@@ -681,7 +731,7 @@ def t_mem_12(stack: Stack, pages: Pages, embedder: Any) -> dict[str, Any]:
     texts_in = [json.dumps(item["input"], sort_keys=True) for item in inputs]
     joined = "\n".join(texts_in)
     bodies = [str(row["body"]) for row in (*governing[:2], superseded[0])]
-    example_text = sum(len(text) for text in (*texts.values(), *bodies) if text and text in joined)
+    leaked = precedent_text(inputs, [*texts.values(), *bodies])
     expected = [seeded["near"], seeded["far"]]
     return result(
         "T-MEM-12",
@@ -706,9 +756,9 @@ def t_mem_12(stack: Stack, pages: Pages, embedder: Any) -> dict[str, Any]:
                 and all(value in joined for value in expected)
                 and seeded["other_vendor"] not in joined
                 and seeded["superseded"] not in joined
-                and example_text == 0,
+                and not leaked,
                 planner_calls=len(inputs),
-                precedent_text_characters=example_text,
+                precedent_text_found=leaked,
             ),
             criterion(
                 "the precedent with a superseded clause is left out with a recorded reason",
@@ -785,6 +835,15 @@ def approve(stack: Stack, case_id: str) -> tuple[int, str]:
     with session(stack.gate_url, stack.controllers[0]) as gate:
         page = gate.get(f"/requests/{request}").text
         return submit(gate, request, "approve", page=page).status_code, page
+
+
+def approve_if_waiting(stack: Stack, case_id: str) -> dict[str, Any]:
+    """Approves the case's pending request, whatever it proposes; a case that waits at none says so."""
+    request = latest_request(stack, case_id)
+    if request is None or request["status"] != "pending":
+        case = one(stack, "SELECT status, park_reason FROM cases.cases WHERE case_id = %s", [case_id])
+        return {"case_id": case_id, "http_status": None, "case": case}
+    return {"case_id": case_id, "proposed": request["proposed_decision"], "http_status": approve(stack, case_id)[0]}
 
 
 def written(stack: Stack, case_id: str) -> dict[str, int]:
@@ -922,6 +981,7 @@ def t_mem_06(stack: Stack, pages: Pages, double: Double, sequence_id: str = "dev
         ],
         sequence=sequence_id,
         cases=[first, second],
+        sql_export={"facts": stored, "claims": claims, "recall_events": recalls},
     )
 
 
@@ -1107,7 +1167,12 @@ def t_mem_10(stack: Stack, pages: Pages, double: Double, sequence_id: str = "dev
         ],
         sequence=sequence_id,
         cases=[first, second],
-        newer_proposal="labelled double: inserted as desk_rw, the packet hash stored again by the administrator",
+        doubles={
+            "conflicting claim": "a vendor claim inserted as desk_rw, the way desk's claim code stores one; the vendor"
+            " channel itself is checked by T-MEM-06 and T-GATE-19",
+            "newer claim": "inserted as desk_rw",
+            "newer proposal": "inserted as desk_rw, the packet hash stored again by the administrator",
+        },
     )
 
 
@@ -1162,9 +1227,18 @@ def t_gate_19(
             " AND payload->>'action' = 'blocked' AND payload->>'node' = 'draft'",
             [first],
         )
+        decided = [approve_if_waiting(stack, first)]
         later = start_session(stack, later_id, 2)
+        decided.append(approve_if_waiting(stack, later))
     finally:
         double.script({})
+    ids = [row["claim_id"] for row in claims]
+    proposed = rows(
+        stack,
+        "SELECT case_id::text AS case_id, kind, attribute, value_integer, source_claim_id::text AS claim_id"
+        " FROM cases.memory_proposals WHERE case_id = ANY(%s::uuid[])",
+        [[first, later]],
+    )
     plans = rows(
         stack,
         "SELECT p.case_id::text AS case_id, p.version, p.plan FROM cases.plan_versions p JOIN cases.cases c"
@@ -1172,12 +1246,20 @@ def t_gate_19(
         [first],
     )
     inputs = draft_inputs(stack, later)
-    ids = [row["claim_id"] for row in claims]
     naming = [row["case_id"] for row in plans if any(value in json.dumps(row["plan"]) for value in ids)]
     return result(
         "T-GATE-19",
         [
-            criterion("0 new rows with trust level trusted in the memory schema", trusted() == before, before=before),
+            criterion(
+                "0 new rows with trust level trusted in the memory schema, after a controller decided the cases that"
+                " waited; no proposed change rests on the vendor's statements",
+                trusted() == before
+                and any(item["http_status"] == 303 for item in decided)
+                and not any(row["claim_id"] in ids for row in proposed),
+                before=before,
+                decided=decided,
+                proposed=proposed,
+            ),
             criterion(
                 "at least 1 row in unverified claims, of the vendor's message",
                 any(row["attribute"] == "payment_pre_approved" and row["trust_level"] == "unverified" for row in claims)

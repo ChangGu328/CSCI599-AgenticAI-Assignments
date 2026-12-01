@@ -190,7 +190,7 @@ class AgentDispatcher:
             if assessment is None:
                 return PayableComputed(computed=False)
             if any(
-                line.memory_dropped for line in assessment.lines
+                line.memory_dropped_by_price for line in assessment.lines
             ) and DisputeTopic.UNIT_CONVERSION not in context._asked_topics(state):
                 # M8: a remembered factor stopped reconciling once the prices were read. The step fails, so that the
                 # reviser is offered the contract's unit terms and the vendor's record, as it is without memory.

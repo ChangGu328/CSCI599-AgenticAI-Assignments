@@ -376,9 +376,35 @@ class AgentContext:
             bank_change=bool(state.get("bank_change")),
             vendor=self.vendor_facts(state),
             remembered=self.remembered_conversions(state),
-            prices_read=any(ExceptionCode.PRICE_ABOVE_CONTRACT in needs for needs in work.reads),
+            prices_read=self.terms_complete(state),
         )
         return ContractRules(inputs)
+
+    def terms_complete(self, state: CaseState) -> bool:
+        """Every need that the plan in force reads was read in this segment, the price terms among them (M8): the
+        retrieval loop (M5), which can find a price the one-shot screen missed, runs at the last of those reads."""
+        read = {need for needs, done in self.work(state).reads.items() if done for need in needs}
+        plans = state.get("plans") or []
+        planned = {
+            need
+            for step in (plans[-1].steps if plans else ())
+            if step.action.kind == "fetch_terms"
+            for need in step.action.needs
+        }
+        return ExceptionCode.PRICE_ABOVE_CONTRACT in read and planned <= read
+
+    def used_vendor_factors(self, state: CaseState) -> frozenset[tuple[str, str, int]] | None:
+        """The vendor-record factors that the case's payable rests on (M8): item number, billed unit and factor; None
+        when this process computed no payable for the case."""
+        assessment = self.work(state).assessment
+        if assessment is None:
+            return None
+        units = {line.line_number: str(line.unit) for line in state["facts"].lines}
+        return frozenset(
+            (line.item_number, units[line.line_number], int(line.factor))
+            for line in assessment.lines
+            if line.factor_source == "vendor_record" and line.item_number is not None and line.factor is not None
+        )
 
     def remembered_conversions(self, state: CaseState) -> dict[tuple[str, str, str], tuple[int, uuid.UUID]]:
         """The trusted conversions among the facts recall put in the state (M8), read by id; none without memory."""
@@ -550,7 +576,11 @@ class AgentContext:
             ]
             agree = bool(candidates) and self.orders_agree(state, candidates)
         order = work.order or (self._plan_order(state) if asked else None) or self.printed_order(state)
-        unresolved, short = self.line_counts(state, order, doubt_memory=asked)
+        unresolved, short = self.line_counts(state, order)
+        # M8: the controller asks about the unit conversion (or a charge; the predicate is the same): a line whose
+        # factor is remembered is one the vendor's record or the unit terms could confirm.
+        doubts = asked and mismatch.predicate is Predicate.TERMS_CITED_AND_VERIFIED
+        doubted = self.line_counts(state, order, doubt_memory=True)[0] - unresolved if doubts else 0
         plans = state.get("plans") or []
         done = state.get("next_step", 0)
         read_before = any(
@@ -564,6 +594,7 @@ class AgentContext:
             ),
             candidates_agree=agree,
             lines_without_unit_factor=unresolved,
+            lines_with_remembered_factor=doubted,
             lines_short_of_receipt=short,
             unit_terms_read=work.unit_terms_read,
             amendment_terms_read=work.amendment_terms_read,
@@ -1296,6 +1327,9 @@ def agent_services(
     context = AgentContext(source, models, trace, budget, vendor_facts=vendor_facts)
     context.remembered = getattr(services.memory, "remembered_conversions", None)
     context.precedents = getattr(services.memory, "planning_precedents", None)
+    proposer = getattr(services.memory, "proposer", None)
+    if proposer is not None:
+        proposer.used = context.used_vendor_factors
     context.after_screen = after_screen
     if vendor_contact is not None:
         services.vendors = vendor_contact(context)

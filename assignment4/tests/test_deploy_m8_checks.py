@@ -36,6 +36,7 @@ class FakeDocker:
         self.read_only = read_only
         self.volumes = volumes
         self.refused = refused
+        self.extra_volumes: set[str] = set()
 
     def containers(self, name: str) -> dict[str, str]:
         return {service: f"{name}-{service}-1" for service in self.read_only}
@@ -46,6 +47,9 @@ class FakeDocker:
             {"type": "volume", "name": volume, "destination": "/data", "read_write": True}
             for volume in self.volumes.get(service, [])
         ]
+
+    def volumes_of(self, name: str) -> list[str]:
+        return sorted({volume for volumes in self.volumes.values() for volume in volumes} | self.extra_volumes)
 
     def read_only_root(self, container: str) -> bool:
         return self.read_only[container.split("-")[-2]]
@@ -60,6 +64,7 @@ def run_with(fake: FakeDocker) -> dict[str, Any]:
         mock.patch.object(m8_checks, "project", return_value="csci599-a4-m8"),
         mock.patch.object(m8_checks, "containers", fake.containers),
         mock.patch.object(m8_checks, "mounts_of", fake.mounts_of),
+        mock.patch.object(m8_checks, "volumes_of", fake.volumes_of),
         mock.patch.object(m8_checks, "read_only_root", fake.read_only_root),
         mock.patch.object(m8_checks, "write_attempt", fake.write_attempt),
     ):
@@ -84,6 +89,9 @@ class TMem04Tests(unittest.TestCase):
             "second volume": FakeDocker(self.sound, {"db": ["v"], "desk": ["w"]}, dict.fromkeys(self.sound, True)),
             "write lands": FakeDocker(self.sound, {"db": ["v"]}, dict(dict.fromkeys(self.sound, True), desk=False)),
         }
+        left_over = FakeDocker(self.sound, {"db": ["v"]}, dict.fromkeys(self.sound, True))
+        left_over.extra_volumes = {"x"}
+        cases["a volume no listed container mounts"] = left_over
         for name, fake in cases.items():
             with self.subTest(case=name):
                 self.assertFalse(run_with(fake)["passed"])

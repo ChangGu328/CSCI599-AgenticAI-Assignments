@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0109-the-seam-of-m8-with-m5-and-m7-and-its-second-audit.md",
+      "sha256": "7a62e24bcab9f8cfac27650fd8b90bdd7f758a6f7d09c93c021e62b9208a8310"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "6edf869b9fd3230ee6ba2b81fc357f26700cfdd7"
+  },
+  "id": "20261201T223634070511Z-decision-d9b831cb62",
+  "kind": "decision",
+  "previous": [
+    "20261201T214834412467Z-decision-e1d4ce1bd6",
+    "20261201T220932580520Z-change-42c635ec6b"
+  ],
+  "recorded_at_utc": "2026-12-01T22:36:34.070511Z",
+  "schema": "a4-ledger/1",
+  "seal": "e687617591bb2f6e3cde26e708abeac6cf8b1efbe31869270b3d41d8ef67fbe7",
+  "summary": "ADR 0109: the seam of M8 with M5 and M7, and its second audit"
+}

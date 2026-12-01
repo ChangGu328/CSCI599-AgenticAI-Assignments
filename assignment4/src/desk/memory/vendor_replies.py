@@ -141,5 +141,12 @@ class ReplyConversions:
                 continue
             statement = record_statement(item, factor, billed)
             if statement is not None:
-                found.append(ConfirmedConversion(statement.conversion, claim_id(case_id, statement), item["item_id"]))
+                found.append(
+                    ConfirmedConversion(
+                        statement.conversion,
+                        claim_id(case_id, statement),
+                        item["item_id"],
+                        str(factor.item_number),
+                    )
+                )
         return found

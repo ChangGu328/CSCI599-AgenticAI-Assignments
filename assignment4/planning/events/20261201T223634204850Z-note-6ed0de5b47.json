@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m8-full-seam-audit-20261201.json",
+      "sha256": "f6b681b2bc8b7348f4109541c4b85b0000c85b9391e507e415685ce599742134"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "6edf869b9fd3230ee6ba2b81fc357f26700cfdd7"
+  },
+  "id": "20261201T223634204850Z-note-6ed0de5b47",
+  "kind": "note",
+  "previous": [
+    "20261201T223634070511Z-decision-d9b831cb62"
+  ],
+  "recorded_at_utc": "2026-12-01T22:36:34.204850Z",
+  "schema": "a4-ledger/1",
+  "seal": "a4e5c79eab1e8aafa7c0adbf93c70964e001a762a1c6c942ecfc4919d864b67d",
+  "summary": "Second seam audit of M8 with M5 and M7 and of stage B: 31 findings, 27 stood after refutation"
+}

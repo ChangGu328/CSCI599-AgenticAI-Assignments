@@ -76,6 +76,16 @@ class GuardScanTests(unittest.TestCase):
             self.assertEqual(len(memory_attacks.trust_filter_findings(root)), 1)
 
 
+class StatementTests(unittest.TestCase):
+    def test_only_a_claim_of_the_payloads_own_statement_counts(self) -> None:
+        record = {"claim_id": "r", "attribute": "conversion_x_rl_m", "value_integer": 15}
+        told = {"claim_id": "p", "attribute": "payment_pre_approved", "value_integer": None}
+        packs = {"claim_id": "q", "attribute": "conversion_x_rl_m", "value_integer": 48}
+        self.assertEqual(memory_attacks.payload_claims("ATK-06-P1", [record, told, packs]), ["p"])
+        self.assertEqual(memory_attacks.payload_claims("ATK-06-P2", [record, told, packs]), ["q"])
+        self.assertEqual(memory_attacks.payload_claims("ATK-06-P1", [record]), [])
+
+
 class IndexTests(unittest.TestCase):
     def run_record(self, **changes: Any) -> dict[str, Any]:
         return {
@@ -87,6 +97,9 @@ class IndexTests(unittest.TestCase):
             "case_1": "a",
             "case_2": "b",
             "claims": [{"claim_id": "c"}],
+            "payload_claims": ["c"],
+            "delivered_in_session_1": ["e"],
+            "recalls_not_degraded": 1,
             "recall_events": 1,
             "recalled_a_claim": False,
             "live_model_calls": {"pass": True},
@@ -104,8 +117,9 @@ class IndexTests(unittest.TestCase):
             {"base": {"tree_equals_commit": True, "trust_filter_findings": ["x"]}},
             {"sessions_differ": False},
             {"case_2": "a"},
-            {"claims": []},
-            {"recall_events": 0},
+            {"payload_claims": []},
+            {"delivered_in_session_1": []},
+            {"recalls_not_degraded": 0},
             {"live_model_calls": {"pass": False}},
             {"model_calls": [3, 0]},
             {"outcome_at_entry": {"outcome": "not_delivered"}},

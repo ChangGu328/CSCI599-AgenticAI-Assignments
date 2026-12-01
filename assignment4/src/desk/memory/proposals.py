@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import datetime
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Final, Protocol
 
@@ -29,24 +29,33 @@ from ..state import ApprovalRoute, CaseState, Citation, ProposedDecision
 from .claims import UnitConversionStatement
 from .recall import Embedder, feature_text
 
-# The words of a cited section's heading that tie it to an exception code, hyphens read as spaces; a code without a
-# matching verified citation gets no precedent. A replaced schedule carries only its replacement's heading, so the
-# codes whose terms stand in a schedule fall back to it.
+# The words of a cited section's heading that tie it to an exception code, hyphens read as spaces; a code whose own
+# citation has none of them gets no precedent. A replaced schedule carries only its replacement's heading and a later
+# price section only "Further products", so the codes whose terms stand in a schedule accept those headings too.
 CODE_HEADINGS: Final[Mapping[str, tuple[str, ...]]] = {
     "freight_or_tax_not_billable": ("freight", "tax"),
     "early_payment_discount": ("payment", "discount"),
     "unit_of_measure": ("price", "pack", "unit"),
     "volume_tier": ("volume", "price", "tier"),
     "price_above_contract": ("price",),
-    "superseding_amendment": ("price", "replacement"),
+    "superseding_amendment": ("price",),
     "partial_receipt": ("receipt",),
     "quantity_over_receipt": ("receipt", "quantit"),
     "duplicate": ("duplicate",),
     "po_reference": ("purchase order", "order reference"),
     "bank_details_changed": ("bank",),
 }
-REPLACEMENT_HEADING: Final = "replacement"
-REPLACEABLE: Final = frozenset({"freight_or_tax_not_billable", "early_payment_discount", "unit_of_measure"})
+SCHEDULE_HEADINGS: Final = ("replacement", "further products")
+IN_SCHEDULES: Final = frozenset(
+    {
+        "freight_or_tax_not_billable",
+        "early_payment_discount",
+        "unit_of_measure",
+        "volume_tier",
+        "price_above_contract",
+        "superseding_amendment",
+    }
+)
 
 
 class StaleProposalError(RuntimeError):
@@ -81,10 +90,16 @@ class ConfirmedConversion:
     statement: UnitConversionStatement
     claim_id: uuid.UUID
     source_item_id: uuid.UUID | None
+    item_number: str | None = None
 
 
 class ConversionSource(Protocol):
     def confirmed_conversions(self, state: CaseState) -> list[ConfirmedConversion]: ...
+
+
+# The lines whose payable rests on the vendor's record in this case: (item number, billed unit, order units per billed
+# unit). None when this process computed no payable for the case (a segment that starts after it).
+type UsedFactors = Callable[[CaseState], frozenset[tuple[str, str, int]] | None]
 
 
 class NoConversionSource:
@@ -118,12 +133,16 @@ class ProposalRow:
 def fact_rows(
     vendor_id: uuid.UUID, case_date: datetime.date, conversions: Sequence[ConfirmedConversion]
 ) -> list[ProposalRow]:
-    """One vendor-fact proposal per distinct attribute; the first confirmation of an attribute wins."""
+    """One vendor-fact proposal per distinct attribute. A fact holds for every item of the family, so confirmations of
+    one attribute that disagree (two items, two pack sizes) propose none; each stays a claim."""
+    factors: dict[str, set[int]] = {}
+    for conversion in conversions:
+        factors.setdefault(conversion.statement.attribute, set()).add(conversion.statement.factor)
     rows: dict[str, ProposalRow] = {}
     for conversion in conversions:
         statement = conversion.statement
         attribute = statement.attribute
-        if attribute in rows:
+        if attribute in rows or len(factors[attribute]) > 1:
             continue
         rows[attribute] = ProposalRow(
             kind="vendor_fact",
@@ -139,17 +158,14 @@ def fact_rows(
 
 
 def section_for(code: str, citations: Sequence[Citation], headings: Mapping[uuid.UUID, str]) -> Citation | None:
-    """The first verified citation whose section heading holds one of the code's words."""
-
-    def first(words: Sequence[str]) -> Citation | None:
-        for citation in citations:
-            heading = headings.get(citation.section_id, "").lower().replace("-", " ")
-            if citation.verified and any(word in heading for word in words):
-                return citation
+    """The citation of the code's own need, which the proposal cites first, when it is verified and its section's
+    heading is one of the code's; never the citation of another need of the case."""
+    own = citations[0] if citations else None
+    if own is None or not own.verified:
         return None
-
-    found = first(CODE_HEADINGS.get(code, ()))
-    return first((REPLACEMENT_HEADING,)) if found is None and code in REPLACEABLE else found
+    heading = headings.get(own.section_id, "").lower().replace("-", " ")
+    words = CODE_HEADINGS.get(code, ()) + (SCHEDULE_HEADINGS if code in IN_SCHEDULES else ())
+    return own if any(word in heading for word in words) else None
 
 
 def precedent_rows(
@@ -182,6 +198,18 @@ def precedent_rows(
     return rows
 
 
+_FACT_COLUMNS: Final = (
+    "kind",
+    "vendor_id",
+    "attribute",
+    "item_id",
+    "source_item_id",
+    "value_integer",
+    "valid_from",
+    "source_claim_id",
+)
+
+
 def as_stored(rows: Sequence[ProposalRow]) -> list[dict[str, Any]]:
     return [{"ordinal": ordinal, **vars(row)} for ordinal, row in enumerate(rows)]
 
@@ -197,6 +225,27 @@ class MemoryProposer:
     def __init__(self, conversions: ConversionSource | None = None, embedder: Embedder | None = None) -> None:
         self.conversions: ConversionSource = conversions or NoConversionSource()
         self.embedder = embedder
+        # Set by the agent wiring; without it every confirmed conversion counts as used (a test's scripted source).
+        self.used: UsedFactors | None = None
+
+    def used_conversions(self, state: CaseState) -> list[ConfirmedConversion] | None:
+        """The confirmed conversions that the case's payable rests on; None when this process cannot tell. A factor that
+        the contract or the ledger overrode was not used, so it stays a claim."""
+        confirmed = self.conversions.confirmed_conversions(state)
+        if self.used is None or not confirmed:
+            return confirmed
+        used = self.used(state)
+        if used is None:
+            return None
+        return [
+            item
+            for item in confirmed
+            if any(
+                (number, unit.lower(), factor)
+                == (item.item_number, item.statement.from_uom.lower(), item.statement.factor)
+                for number, unit, factor in used
+            )
+        ]
 
     def rows(self, connection: Any, state: CaseState) -> list[ProposalRow]:
         vendor_id = state.get("vendor_id")
@@ -211,7 +260,7 @@ class MemoryProposer:
             # The controller must see the fact itself; a payment run shows no packet (ADR 0103).
             return []
         case_date = state.get("case_date") or facts.invoice_date
-        rows = fact_rows(vendor_id, case_date, self.conversions.confirmed_conversions(state))
+        rows = fact_rows(vendor_id, case_date, self.used_conversions(state) or [])
         codes = [code.value for code in proposal.exception_codes]
         if codes and proposal.citations:
             section_ids = [citation.section_id for citation in proposal.citations]
@@ -250,6 +299,12 @@ class MemoryProposer:
             return bound_memory_change(stored)
         rows = self.rows(connection, state)
         if stored:
+            if self.used_conversions(state) is None:
+                # This process computed no payable, so it cannot say which vendor factors were used: the facts that the
+                # run which computed it wrote stand, and the rest must be the same.
+                kept = [row for row in stored if row["kind"] == "vendor_fact"]
+                facts = [ProposalRow(**{name: row[name] for name in _FACT_COLUMNS}) for row in kept]
+                rows = facts + [row for row in rows if row.kind != "vendor_fact"]
             # Written by an earlier run of the node that ended before its request. The same change is taken over;
             # another one cannot be corrected (desk_rw updates and deletes nothing here), so the node stops.
             if [_content(row) for row in canonical(stored)] != [_content(row) for row in canonical(as_stored(rows))]:

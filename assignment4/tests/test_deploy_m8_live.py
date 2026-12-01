@@ -119,7 +119,10 @@ def arm(mode: str, passed: int) -> dict[str, Any]:
         "stack": {"build_id": "b", "memory": m8_live.MEMORY_STATE[mode]},
         "harness_exit": 0,
         "cost_usd": "0.1",
+        "ceiling_usd": "2.00",
         "harness": {
+            "session_1": {"tasks": [{}] * 30},
+            "session_2": {"tasks": [{}] * 30},
             "run_id": f"run-{mode}",
             "world": {"master_seed": "1"},
             "scores": {
@@ -146,6 +149,8 @@ class EvaluationTests(unittest.TestCase):
             (("stack", "build_id"), "other"),
             (("stack", "memory"), "on"),
             (("harness_exit",), 3),
+            (("cost_usd",), "2.01"),
+            (("harness", "session_1", "tasks"), [{}] * 29),
             (("harness", "world"), None),
             (("harness", "scores", "cases_not_final"), ["c"]),
             (("harness", "scores", "not_evaluable"), ["dev-s01"]),
