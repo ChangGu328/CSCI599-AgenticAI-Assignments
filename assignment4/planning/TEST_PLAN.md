@@ -22,7 +22,8 @@ that stops being true.
   record of that review is `evidence/m0-test-plan-review-20261119.json`.
   T-LOG-10 and T-LOG-11 were added after that review, for ADR 0021, which
   makes 313 rows. T-LOG-12 was added later, for ADR 0027, which makes 314
-  rows.
+  rows. T-A2A-16 and T-A2A-17 were added for ADR 0038 by ADR 0095, which
+  makes 316 rows.
 - The rows rest on decision records 0002 to 0016, which records 0015 and 0018
   accepted, on ADR 0017 and, for T-LOG-10 and T-LOG-11, on ADR 0021. ADR 0026
   sets rules 6 and 9, the exempt sentences of the T-VID-07 claim scan and the
@@ -112,9 +113,9 @@ that stops being true.
 
 ## Counts
 
-- Checks: 314. Applicable requirements covered: 181 of 181.
-- By milestone: M0 10, M1 9, M2 6, M3 37, M4 16, M5 14, M6 20, M7 21, M8 16, M9 19, M10 17, M11 11, M12 118.
-- By method: unit test 14, integration test 69, live check 16, evaluation run 26, attack run 9, drill 16, script 115, review 34, owner 15.
+- Checks: 316. Applicable requirements covered: 181 of 181.
+- By milestone: M0 10, M1 9, M2 6, M3 37, M4 16, M5 14, M6 20, M7 22, M8 16, M9 19, M10 18, M11 11, M12 118.
+- By method: unit test 14, integration test 69, live check 17, evaluation run 27, attack run 9, drill 16, script 115, review 34, owner 15.
 
 
 ## OBJ: Objective, originality and complexity
@@ -230,6 +231,8 @@ that stops being true.
 | T-A2A-13 | The raw frame panel is built from the capture the project writes itself, in a client transport and a server middleware, and each frame links to the case trace. | integration test: on Compose, one A2A task with the panel open in a headless browser; the capture rows of both sides, the panel DOM and the case trace kept | Every panel frame equals a capture row written by the client transport or server middleware modules under src/; the client-sent and server-received copies of each request are equal; each frame row carries the case id and a trace id that opens in the case trace. | M7 | A2A-02 | ADR 0017 item 5f; plan 11.2 raw A2A frame panel |
 | T-A2A-14 | The A2A ablation runs on the development set: vendor contact disabled on the classes that need vendor records, compared with the full system on the same cases. | evaluation run: the M7 development cases of the classes that need vendor records with test-only wiring that disables vendor contact, same seed and build as the full run; result file kept | The result file is labelled test-only wiring; ablated runs send 0 A2A frames; strict success of the ablation and of the full system on those cases is stored with n and run ids, and the ablation's is lower. | M7 | A2A-01, EVAL-13 | MILESTONES.md feature milestones (closed by their ablation); plan 4.5 Ablation; plan 7 comparisons; ADR 0017 item 7h |
 | T-A2A-15 | Each vendor persona's input-required condition is a rule in counterparty code: a request that meets it reaches input-required whatever the persona's model writes, and a request that does not never does. | integration test: on Compose, each persona gets requests with and without its trigger (such as no delivery-note reference), its model replaced in turn by two labelled doubles; states and frames kept | For 3 of 3 personas and both doubles, n of n requests that meet the rule reach input-required and 0 of n that do not reach it; the transition is made by a named rule function in the counterparty package, and an AST scan finds 0 reads of model output in that function. | M7 | A2A-01, A2A-02 | plan 4.5 Depth; ADR 0017 item 5g |
+| T-A2A-16 | A vendor turn on the A2A link finishes inside desk's client bound, and the bound lies inside the segment deadline. | evaluation run: during the M7 development-set run of T-A2A-01 with live models, the duration of every exchange that desk's client captured and the latency of every vendor agent's model call are read from the frame capture and the vendor agents' trace; JSON kept | Every captured exchange finished in less than desk's client bound (150 s, read from src/desk/vendors/peer.py), the bound is less than the 240 s segment deadline of ADR 0057, and n, median and maximum of the exchanges and of the vendor model calls are stored with the run ids. | M7 | A2A-02, DEP-02 | ADR 0038 technical risk; ADR 0095 |
+| T-A2A-17 | On the deployed release candidate, a vendor turn finishes inside desk's client bound, and the bound lies inside the request timeout of desk and counterparty. | live check: development cases that need vendor records run through desk and counterparty on Cloud Run with live models; the durations of the captured exchanges and the request timeouts configured on both services are recorded; JSON kept | Every captured exchange finished below desk's client bound, the bound is below the request timeout configured on desk and on counterparty (both values recorded), and n, median and maximum are stored with the run ids and the revisions. | M10 | A2A-02, DEP-02 | ADR 0038 technical risk; ADR 0095 |
 
 ## RAG: Feature: agentic RAG with iterative retrieval
 

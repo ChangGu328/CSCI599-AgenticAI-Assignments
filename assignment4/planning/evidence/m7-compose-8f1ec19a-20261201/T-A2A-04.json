@@ -1,0 +1,58 @@
+{
+  "case_id": "57108ff7-cacb-48f9-94ec-f70979e98023",
+  "check": "T-A2A-04",
+  "criteria": [
+    {
+      "labels": [
+        "card fetch",
+        "SendMessage",
+        "card fetch",
+        "SendMessage"
+      ],
+      "name": "the panel lists the card fetch",
+      "pass": true
+    },
+    {
+      "name": "the panel lists a SendMessage that reached input-required",
+      "pass": true
+    },
+    {
+      "name": "the panel lists the desk's answer and the completed task with its artifact",
+      "pass": true
+    },
+    {
+      "captured": 4,
+      "listed": 4,
+      "name": "each listed frame equals a frame of the wire capture of the same run",
+      "pass": true
+    },
+    {
+      "name": "the page was read by a headless browser",
+      "pass": true
+    }
+  ],
+  "finished_utc": "2026-12-01T07:57:33Z",
+  "label": "integration test on the local Docker Compose stack with the labelled model double; never live",
+  "pass": true,
+  "schema": "a4-m7-integration-result/1",
+  "screenshot": "T-A2A-04-panel.png",
+  "stack": {
+    "A4_BUILD_COMMIT": "8f1ec19a17a98854af8b0f36e7920ed53c52554e",
+    "A4_BUILD_ID": "build-998f4b441e0c",
+    "project": "csci599-a4-m7"
+  },
+  "test_wiring": {
+    "models": "every model call of desk and of the vendor agents answered by deploy/model_double.py",
+    "reader": "A4_READER=layout: test wiring, no model call at intake",
+    "reviser": {
+      "answered_by": "deploy/model_double.py",
+      "script": {
+        "reviser_preferences": [
+          "vendor_dispute_unit_conversion",
+          "vendor_dispute_shipment_quantity"
+        ]
+      }
+    },
+    "topic": "A4_PLANNER_DOUBLE=credit-memo-topic for the off-template case only (T-A2A-07)"
+  }
+}

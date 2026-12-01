@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0094-the-dispute-step-loses-its-vendor-field.md",
+      "sha256": "bd5a4c95069a12ce3055a327fa9acbdfa9e36fbb090e8c75b73d3e0afba64707"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "f12d42fd7c4e3f1693a1db965f99ffe3052b8c3a"
+  },
+  "id": "20261130T215938649723Z-decision-9547e76eb2",
+  "kind": "decision",
+  "previous": [
+    "20261126T085437872342Z-change-38043450a0",
+    "20261130T205542454532Z-prompt-b7b9a99cf1"
+  ],
+  "recorded_at_utc": "2026-11-30T21:59:38.649723Z",
+  "schema": "a4-ledger/1",
+  "seal": "068bbf2cf98e17e5497a068f24e2b8f98b1ef1086e6c37eb26353bb8210ac84f",
+  "summary": "Record the owner's decision that the dispute step loses its vendor field"
+}

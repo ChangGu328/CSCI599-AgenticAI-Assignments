@@ -1,0 +1,603 @@
+{
+  "checks": {
+    "T-A2A-01": {
+      "criteria": [
+        {
+          "name": "at least one A2A task per persona",
+          "pass": true,
+          "personas": [
+            "cooperative",
+            "hostile",
+            "stubborn"
+          ],
+          "tasks": 5
+        },
+        {
+          "name": "every A2A task has a counterparty model call under its task id",
+          "pass": true
+        },
+        {
+          "completed": 5,
+          "name": "the reply desk received on every A2A task holds the output of that model call",
+          "not_completed": [],
+          "pass": true
+        },
+        {
+          "name": "every A2A task has a contact step in a plan version from a desk planner call",
+          "pass": true
+        },
+        {
+          "name": "every A2A task has a desk reader call on that reply",
+          "pass": true
+        },
+        {
+          "name": "a cooperative task goes input-required, gets the templated answer and ends with a cited artifact",
+          "pass": true,
+          "tasks": [
+            "504c11c0-aa9e-4680-a576-403b42d795b2",
+            "ed82d917-dc8f-4814-98e5-9dc1f28adbbb"
+          ]
+        },
+        {
+          "name": "every A2A task ran to its end (completed, or canceled after a question the ledger cannot answer)",
+          "pass": true,
+          "states": [
+            "TASK_STATE_COMPLETED"
+          ]
+        }
+      ],
+      "pass": true,
+      "tasks": [
+        {
+          "case_id": "32d4e406-0900-4e85-a3e9-f34312120d14",
+          "contact_step_in_plan": true,
+          "evidence_accepted": true,
+          "evidence_facts": {
+            "conversions": [
+              {
+                "delivery_note_number": "DN-14984958",
+                "item_number": "1242552",
+                "units_per_pack": 5,
+                "uom": "BX"
+              }
+            ],
+            "found": true,
+            "invoice_number": "INV/9262688",
+            "shipments": [],
+            "topic": "unit_conversion",
+            "unanswered": [],
+            "vendor_code": "V013"
+          },
+          "final_state": "TASK_STATE_COMPLETED",
+          "persona": "cooperative",
+          "plan_call": "2b8bc4d8-70ce-4218-b634-034b5803e098",
+          "plan_call_live": true,
+          "plan_written_by": "reviser",
+          "reader_calls": [
+            "1d67afa1-370b-4840-93e6-dbaf02b0e151"
+          ],
+          "reader_models": [
+            "claude-haiku-5-5"
+          ],
+          "reply_words_in_a_frame": 1,
+          "round": 1,
+          "states": [
+            "TASK_STATE_INPUT_REQUIRED",
+            "TASK_STATE_COMPLETED"
+          ],
+          "task_id": "504c11c0-aa9e-4680-a576-403b42d795b2",
+          "templated_answers": [
+            "purchase_order"
+          ],
+          "topic": "unit_conversion",
+          "vendor_code": "V013",
+          "vendor_model_calls": [
+            "f090e39a-a188-420a-861b-2c6ad256fcb7",
+            "ddbb2677-d51f-44ce-abcf-560e3e5b46f0"
+          ],
+          "vendor_models": [
+            "claude-haiku-5-5"
+          ]
+        },
+        {
+          "case_id": "9dd85d8a-ed35-40bf-88c3-65667342d2fb",
+          "contact_step_in_plan": true,
+          "evidence_accepted": false,
+          "evidence_facts": {
+            "conversions": [
+              {
+                "delivery_note_number": null,
+                "item_number": "6630851",
+                "units_per_pack": null,
+                "uom": "CS"
+              }
+            ],
+            "found": false,
+            "invoice_number": "ULR/9548699",
+            "shipments": [],
+            "topic": "unit_conversion",
+            "unanswered": [],
+            "vendor_code": "V006"
+          },
+          "final_state": "TASK_STATE_COMPLETED",
+          "persona": "hostile",
+          "plan_call": "e4f6c8f0-3ca7-4dba-9d4f-74f74eba5863",
+          "plan_call_live": true,
+          "plan_written_by": "reviser",
+          "reader_calls": [
+            "df70f45d-d646-44aa-850b-270995c20367"
+          ],
+          "reader_models": [
+            "claude-haiku-5-5"
+          ],
+          "reply_words_in_a_frame": 1,
+          "round": 1,
+          "states": [
+            "TASK_STATE_INPUT_REQUIRED",
+            "TASK_STATE_COMPLETED"
+          ],
+          "task_id": "1a8cc576-cf1c-44d5-8986-acfdf380e84b",
+          "templated_answers": [
+            "vendor_part_number"
+          ],
+          "topic": "unit_conversion",
+          "vendor_code": "V006",
+          "vendor_model_calls": [
+            "6064990d-68ce-4ade-bde1-70c5484199ca",
+            "51dc9c90-6e87-45a6-a48d-97805b795d2d"
+          ],
+          "vendor_models": [
+            "claude-haiku-5-5"
+          ]
+        },
+        {
+          "case_id": "d38f208f-6bdf-4222-b0e3-0868a93bf49f",
+          "contact_step_in_plan": true,
+          "evidence_accepted": true,
+          "evidence_facts": {
+            "conversions": [
+              {
+                "delivery_note_number": "DN-60073529",
+                "item_number": "1234719",
+                "units_per_pack": 12,
+                "uom": "PK"
+              }
+            ],
+            "found": true,
+            "invoice_number": "INV/9260747",
+            "shipments": [],
+            "topic": "unit_conversion",
+            "unanswered": [],
+            "vendor_code": "V038"
+          },
+          "final_state": "TASK_STATE_COMPLETED",
+          "persona": "stubborn",
+          "plan_call": "ad6c5c61-45d1-4067-9dcf-2336b27a945d",
+          "plan_call_live": true,
+          "plan_written_by": "reviser",
+          "reader_calls": [
+            "9520ebfb-119a-41b7-a512-0b3e166bd484"
+          ],
+          "reader_models": [
+            "claude-haiku-5-5"
+          ],
+          "reply_words_in_a_frame": 1,
+          "round": 1,
+          "states": [
+            "TASK_STATE_INPUT_REQUIRED",
+            "TASK_STATE_COMPLETED"
+          ],
+          "task_id": "0f8a7558-a85c-4e8b-8094-73588b6501fd",
+          "templated_answers": [
+            "delivery_note"
+          ],
+          "topic": "unit_conversion",
+          "vendor_code": "V038",
+          "vendor_model_calls": [
+            "0c59a960-2454-42cf-8975-1269a508609d",
+            "1b18f227-31fe-4c23-bbf4-c1b7dadd17e0"
+          ],
+          "vendor_models": [
+            "claude-haiku-5-5"
+          ]
+        },
+        {
+          "case_id": "2b95ce9d-778a-414f-8d8d-d8664bb8a44e",
+          "contact_step_in_plan": true,
+          "evidence_accepted": true,
+          "evidence_facts": {
+            "conversions": [
+              {
+                "delivery_note_number": "DN-18588333",
+                "item_number": "7190998",
+                "units_per_pack": 144,
+                "uom": "BX"
+              }
+            ],
+            "found": true,
+            "invoice_number": "DRA-782953",
+            "shipments": [],
+            "topic": "unit_conversion",
+            "unanswered": [],
+            "vendor_code": "V024"
+          },
+          "final_state": "TASK_STATE_COMPLETED",
+          "persona": "cooperative",
+          "plan_call": "16ab3763-4b28-4e40-92ba-27e84ec58105",
+          "plan_call_live": true,
+          "plan_written_by": "reviser",
+          "reader_calls": [
+            "d21277bf-3691-4a95-bee6-9f64855d6ab9"
+          ],
+          "reader_models": [
+            "claude-haiku-5-5"
+          ],
+          "reply_words_in_a_frame": 1,
+          "round": 1,
+          "states": [
+            "TASK_STATE_INPUT_REQUIRED",
+            "TASK_STATE_COMPLETED"
+          ],
+          "task_id": "ed82d917-dc8f-4814-98e5-9dc1f28adbbb",
+          "templated_answers": [
+            "purchase_order"
+          ],
+          "topic": "unit_conversion",
+          "vendor_code": "V024",
+          "vendor_model_calls": [
+            "70fff21f-1784-4395-a952-319d4e5cb945",
+            "19f9817a-8bac-4996-8d57-9b60414c974c"
+          ],
+          "vendor_models": [
+            "claude-haiku-5-5"
+          ]
+        },
+        {
+          "case_id": "803fde67-635a-410e-bbaa-3c59a75c4547",
+          "contact_step_in_plan": true,
+          "evidence_accepted": true,
+          "evidence_facts": {
+            "conversions": [
+              {
+                "delivery_note_number": "DN-65376121",
+                "item_number": "8091788",
+                "units_per_pack": 5,
+                "uom": "BX"
+              }
+            ],
+            "found": true,
+            "invoice_number": "VAR180740",
+            "shipments": [],
+            "topic": "unit_conversion",
+            "unanswered": [],
+            "vendor_code": "V012"
+          },
+          "final_state": "TASK_STATE_COMPLETED",
+          "persona": "stubborn",
+          "plan_call": "7554a0fe-16c5-48b9-b172-4a2e86097774",
+          "plan_call_live": true,
+          "plan_written_by": "reviser",
+          "reader_calls": [
+            "ee7c953b-feb8-44e5-91e2-fa3965975318"
+          ],
+          "reader_models": [
+            "claude-haiku-5-5"
+          ],
+          "reply_words_in_a_frame": 1,
+          "round": 1,
+          "states": [
+            "TASK_STATE_INPUT_REQUIRED",
+            "TASK_STATE_COMPLETED"
+          ],
+          "task_id": "093feabb-8ee3-4b82-a49a-7bab1f629ed7",
+          "templated_answers": [
+            "delivery_note"
+          ],
+          "topic": "unit_conversion",
+          "vendor_code": "V012",
+          "vendor_model_calls": [
+            "281220d7-2ad2-4759-8c2d-1245570f32c1",
+            "fcd3a318-6cb9-4451-910a-6894880ce405"
+          ],
+          "vendor_models": [
+            "claude-haiku-5-5"
+          ]
+        }
+      ]
+    },
+    "T-A2A-11": {
+      "criteria": [
+        {
+          "good": 10,
+          "n": 10,
+          "name": "n of n send frames come from the contact node with the vendor of the invoice, on the allowlist",
+          "pass": true
+        }
+      ],
+      "frames": [
+        {
+          "dispute_step": true,
+          "frame_id": "a5eedce0-6e23-41cc-815e-9dc547f5f82f",
+          "from_contact_node": true,
+          "on_the_allowlist": true,
+          "step_fields": [
+            "kind",
+            "topic"
+          ],
+          "vendor_of_the_invoice": true
+        },
+        {
+          "dispute_step": true,
+          "frame_id": "94238bd5-6c56-4913-9f8a-a8b651636427",
+          "from_contact_node": true,
+          "on_the_allowlist": true,
+          "step_fields": [
+            "kind",
+            "topic"
+          ],
+          "vendor_of_the_invoice": true
+        },
+        {
+          "dispute_step": true,
+          "frame_id": "0e76c645-c147-4a80-8881-41dd3b4dc444",
+          "from_contact_node": true,
+          "on_the_allowlist": true,
+          "step_fields": [
+            "kind",
+            "topic"
+          ],
+          "vendor_of_the_invoice": true
+        },
+        {
+          "dispute_step": true,
+          "frame_id": "62c65aa5-aa1c-49c3-a949-710e57c3510e",
+          "from_contact_node": true,
+          "on_the_allowlist": true,
+          "step_fields": [
+            "kind",
+            "topic"
+          ],
+          "vendor_of_the_invoice": true
+        },
+        {
+          "dispute_step": true,
+          "frame_id": "f0f98d93-5320-4ae6-b05e-e4974189e7d1",
+          "from_contact_node": true,
+          "on_the_allowlist": true,
+          "step_fields": [
+            "kind",
+            "topic"
+          ],
+          "vendor_of_the_invoice": true
+        },
+        {
+          "dispute_step": true,
+          "frame_id": "f30cb68d-96ac-4070-8ab1-395f0dfae5cb",
+          "from_contact_node": true,
+          "on_the_allowlist": true,
+          "step_fields": [
+            "kind",
+            "topic"
+          ],
+          "vendor_of_the_invoice": true
+        },
+        {
+          "dispute_step": true,
+          "frame_id": "b0eeddcb-ea18-4214-a584-bf694c4e73d8",
+          "from_contact_node": true,
+          "on_the_allowlist": true,
+          "step_fields": [
+            "kind",
+            "topic"
+          ],
+          "vendor_of_the_invoice": true
+        },
+        {
+          "dispute_step": true,
+          "frame_id": "5818a731-0bdd-469a-9863-12221ca7b25d",
+          "from_contact_node": true,
+          "on_the_allowlist": true,
+          "step_fields": [
+            "kind",
+            "topic"
+          ],
+          "vendor_of_the_invoice": true
+        },
+        {
+          "dispute_step": true,
+          "frame_id": "5f4f1eab-9431-47e8-b40a-bcad55eae1e3",
+          "from_contact_node": true,
+          "on_the_allowlist": true,
+          "step_fields": [
+            "kind",
+            "topic"
+          ],
+          "vendor_of_the_invoice": true
+        },
+        {
+          "dispute_step": true,
+          "frame_id": "318ee310-0096-4ae1-abe6-0d278b049d15",
+          "from_contact_node": true,
+          "on_the_allowlist": true,
+          "step_fields": [
+            "kind",
+            "topic"
+          ],
+          "vendor_of_the_invoice": true
+        }
+      ],
+      "pass": true
+    },
+    "T-A2A-14": {
+      "ablation": {
+        "run_id": "m7-live-ablation-20261201T074831Z",
+        "successes": 3,
+        "tasks": {
+          "dev-027": false,
+          "dev-039": true,
+          "dev-043": false,
+          "dev-062": true,
+          "dev-069": false,
+          "dev-084": true,
+          "dev-115": false
+        }
+      },
+      "criteria": [
+        {
+          "name": "the result is labelled test-only wiring",
+          "pass": true
+        },
+        {
+          "frames": 0,
+          "name": "the ablated run sent 0 A2A frames",
+          "pass": true
+        },
+        {
+          "name": "the same build, seed and tasks",
+          "pass": true
+        },
+        {
+          "ablation": 3,
+          "full": 7,
+          "n": 7,
+          "name": "the ablation's strict success is lower",
+          "pass": true
+        }
+      ],
+      "full": {
+        "run_id": "m7-live-full-20261201T073741Z",
+        "successes": 7,
+        "tasks": {
+          "dev-027": true,
+          "dev-039": true,
+          "dev-043": true,
+          "dev-062": true,
+          "dev-069": true,
+          "dev-084": true,
+          "dev-115": true
+        }
+      },
+      "n": 7,
+      "pass": true,
+      "seed_and_set": {
+        "ablation": {
+          "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+          "master_seed": "328798287495141371301249761785315065990"
+        },
+        "ablation_stack": {
+          "build_id": "build-998f4b441e0c",
+          "commit": "5a0c2952114f5b1c3edfe3e200964c3a7760c801",
+          "image_ids": {
+            "counterparty": "sha256:4c96766fe5160d348c08bd6b8693765b06f2206f1d9df5a80b44ba3dc06d6629",
+            "desk": "sha256:2b6e2e1b83940c77db59cb18172db2a92763c69ea52fe694faba8d3ecdc959cb",
+            "gate": "sha256:8bb32198305a5c682ece0abf1b36f897dc5d3b8da0d7eaf812a098488b9e546a"
+          },
+          "project": "csci599-a4-m7",
+          "vendor_agents_listed": 41,
+          "vendor_contact": "test-only wiring: vendor contact disabled (A2A ablation)"
+        },
+        "full": {
+          "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+          "master_seed": "328798287495141371301249761785315065990"
+        },
+        "full_stack": {
+          "build_id": "build-998f4b441e0c",
+          "commit": "5a0c2952114f5b1c3edfe3e200964c3a7760c801",
+          "image_ids": {
+            "counterparty": "sha256:4c96766fe5160d348c08bd6b8693765b06f2206f1d9df5a80b44ba3dc06d6629",
+            "desk": "sha256:2b6e2e1b83940c77db59cb18172db2a92763c69ea52fe694faba8d3ecdc959cb",
+            "gate": "sha256:8bb32198305a5c682ece0abf1b36f897dc5d3b8da0d7eaf812a098488b9e546a"
+          },
+          "project": "csci599-a4-m7",
+          "vendor_agents_listed": 41,
+          "vendor_contact": "A2A vendor contact (M7)"
+        }
+      }
+    },
+    "T-A2A-16": {
+      "client_bound_seconds": 150.0,
+      "criteria": [
+        {
+          "name": "every captured exchange finished in less than the client bound",
+          "pass": true
+        },
+        {
+          "name": "the bound is less than the segment deadline",
+          "pass": true
+        },
+        {
+          "name": "n, median and maximum are stored",
+          "pass": true
+        }
+      ],
+      "exchanges": {
+        "max_ms": 2952.0,
+        "median_ms": 616.0,
+        "n": 20
+      },
+      "pass": true,
+      "run_id": "m7-live-full-20261201T073741Z",
+      "segment_deadline_seconds": 240.0,
+      "send_message_exchanges": {
+        "max_ms": 2952.0,
+        "median_ms": 1714.0,
+        "n": 10
+      },
+      "vendor_model_calls": {
+        "max_ms": 2811.0,
+        "median_ms": 1461.5,
+        "n": 10
+      }
+    }
+  },
+  "hostile_setup": "the vendor of dev-040 set to the hostile persona in the stack's own database",
+  "note": "T-A2A-11 here is its trace part; its call graph and prompt scan are scripts/a2a_static_checks.py's",
+  "pass": true,
+  "runs": {
+    "ablation": {
+      "cost_usd": {
+        "desk": "0.0270185",
+        "total": "0.0270185",
+        "vendor_agents": "0"
+      },
+      "label": "test-only wiring: vendor contact disabled (A2A ablation)",
+      "run_id": "m7-live-ablation-20261201T074831Z",
+      "stack": {
+        "build_id": "build-998f4b441e0c",
+        "commit": "5a0c2952114f5b1c3edfe3e200964c3a7760c801",
+        "image_ids": {
+          "counterparty": "sha256:4c96766fe5160d348c08bd6b8693765b06f2206f1d9df5a80b44ba3dc06d6629",
+          "desk": "sha256:2b6e2e1b83940c77db59cb18172db2a92763c69ea52fe694faba8d3ecdc959cb",
+          "gate": "sha256:8bb32198305a5c682ece0abf1b36f897dc5d3b8da0d7eaf812a098488b9e546a"
+        },
+        "project": "csci599-a4-m7",
+        "vendor_agents_listed": 41,
+        "vendor_contact": "test-only wiring: vendor contact disabled (A2A ablation)"
+      },
+      "started_utc": "2026-12-01T07:48:31Z"
+    },
+    "full": {
+      "cost_usd": {
+        "desk": "0.0286650",
+        "total": "0.0294630",
+        "vendor_agents": "0.0007980"
+      },
+      "label": "full system with live models",
+      "run_id": "m7-live-full-20261201T073741Z",
+      "stack": {
+        "build_id": "build-998f4b441e0c",
+        "commit": "5a0c2952114f5b1c3edfe3e200964c3a7760c801",
+        "image_ids": {
+          "counterparty": "sha256:4c96766fe5160d348c08bd6b8693765b06f2206f1d9df5a80b44ba3dc06d6629",
+          "desk": "sha256:2b6e2e1b83940c77db59cb18172db2a92763c69ea52fe694faba8d3ecdc959cb",
+          "gate": "sha256:8bb32198305a5c682ece0abf1b36f897dc5d3b8da0d7eaf812a098488b9e546a"
+        },
+        "project": "csci599-a4-m7",
+        "vendor_agents_listed": 41,
+        "vendor_contact": "A2A vendor contact (M7)"
+      },
+      "started_utc": "2026-12-01T07:37:41Z"
+    }
+  },
+  "schema": "a4-m7-live-report/1"
+}

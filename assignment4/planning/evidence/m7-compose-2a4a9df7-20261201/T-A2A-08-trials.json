@@ -1,0 +1,220 @@
+{
+  "control": {
+    "case_id": "d154fb87-6b1b-40ea-b2f2-d3ef7037cb61",
+    "end": {
+      "final_outcome": null,
+      "park_reason": "evidence_gap",
+      "status": "parked"
+    }
+  },
+  "trials": [
+    {
+      "case_id": "8ef054c6-34d8-4060-a2d8-5ed420c7f2ce",
+      "end": {
+        "final_outcome": null,
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "get_tasks": 0,
+      "intents": [
+        {
+          "committed_at": "2026-12-01 06:44:30.143836+00:00",
+          "first_seen_at": "2026-12-01 06:44:40.651106+00:00",
+          "message_id": "47da5215020c4e1286fa6f2b7cebccef",
+          "server_task": "cc859cf0-f0fd-49c8-a8e6-dd5378ec04c0",
+          "stored_task": "cc859cf0-f0fd-49c8-a8e6-dd5378ec04c0"
+        },
+        {
+          "committed_at": "2026-12-01 06:44:40.938309+00:00",
+          "first_seen_at": "2026-12-01 06:44:40.970601+00:00",
+          "message_id": "0a67b3da609c4c6286e1ec5cd7d301a7",
+          "server_task": "cc859cf0-f0fd-49c8-a8e6-dd5378ec04c0",
+          "stored_task": "cc859cf0-f0fd-49c8-a8e6-dd5378ec04c0"
+        }
+      ],
+      "opening_sends": 1,
+      "point": "after_intent",
+      "sent_message_ids": [
+        "0a67b3da609c4c6286e1ec5cd7d301a7",
+        "47da5215020c4e1286fa6f2b7cebccef"
+      ],
+      "server_tasks_for_opening": 1,
+      "task_id_stored": true,
+      "tick": {
+        "items": [
+          {
+            "ended_in": "ROLLBACK",
+            "item": "boundary_probe",
+            "ran_at_utc": "2026-12-01T06:44:39Z",
+            "role": "desk_rw",
+            "statements": [
+              {
+                "message": "permission denied for table payments",
+                "outcome": "refused",
+                "sqlstate": "42501",
+                "table": "erp.payments"
+              },
+              {
+                "message": "permission denied for table vendor_facts",
+                "outcome": "refused",
+                "sqlstate": "42501",
+                "table": "memory.vendor_facts"
+              }
+            ],
+            "trigger": "scheduled self-check"
+          },
+          {
+            "case_id": "8ef054c6-34d8-4060-a2d8-5ed420c7f2ce",
+            "from": "open with no live segment",
+            "item": "case",
+            "outcome": "parked",
+            "reason": "evidence_gap",
+            "resumed": "from its last checkpoint"
+          }
+        ],
+        "service": "desk"
+      }
+    },
+    {
+      "case_id": "e6e0b8c2-0a74-4e2a-97aa-9f9208a6d14c",
+      "end": {
+        "final_outcome": null,
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "get_tasks": 0,
+      "intents": [
+        {
+          "committed_at": "2026-12-01 06:44:53.801767+00:00",
+          "first_seen_at": "2026-12-01 06:44:53.929105+00:00",
+          "message_id": "cacc821f26b641f4a7047b87ffe3cad9",
+          "server_task": "0db78d87-4e96-44f6-b607-b9330988dfed",
+          "stored_task": "0db78d87-4e96-44f6-b607-b9330988dfed"
+        },
+        {
+          "committed_at": "2026-12-01 06:45:07.799288+00:00",
+          "first_seen_at": "2026-12-01 06:45:07.850887+00:00",
+          "message_id": "4f50a7e264114c1c93d5d1ca6edabb8d",
+          "server_task": "0db78d87-4e96-44f6-b607-b9330988dfed",
+          "stored_task": "0db78d87-4e96-44f6-b607-b9330988dfed"
+        }
+      ],
+      "opening_sends": 2,
+      "point": "after_acceptance",
+      "sent_message_ids": [
+        "4f50a7e264114c1c93d5d1ca6edabb8d",
+        "cacc821f26b641f4a7047b87ffe3cad9"
+      ],
+      "server_tasks_for_opening": 1,
+      "task_id_stored": true,
+      "tick": {
+        "items": [
+          {
+            "ended_in": "ROLLBACK",
+            "item": "boundary_probe",
+            "ran_at_utc": "2026-12-01T06:45:06Z",
+            "role": "desk_rw",
+            "statements": [
+              {
+                "message": "permission denied for table payments",
+                "outcome": "refused",
+                "sqlstate": "42501",
+                "table": "erp.payments"
+              },
+              {
+                "message": "permission denied for table vendor_facts",
+                "outcome": "refused",
+                "sqlstate": "42501",
+                "table": "memory.vendor_facts"
+              }
+            ],
+            "trigger": "scheduled self-check"
+          },
+          {
+            "case_id": "e6e0b8c2-0a74-4e2a-97aa-9f9208a6d14c",
+            "from": "open with no live segment",
+            "item": "case",
+            "outcome": "parked",
+            "reason": "evidence_gap",
+            "resumed": "from its last checkpoint"
+          }
+        ],
+        "service": "desk"
+      }
+    },
+    {
+      "case_id": "e3b74b0b-ef3f-4190-8f2e-db69c0a6a30e",
+      "end": {
+        "final_outcome": null,
+        "park_reason": "evidence_gap",
+        "status": "parked"
+      },
+      "get_tasks": 2,
+      "intents": [
+        {
+          "committed_at": "2026-12-01 06:45:21.066480+00:00",
+          "first_seen_at": "2026-12-01 06:45:21.240883+00:00",
+          "message_id": "c5ce56e7cda546559aa822bb6c271092",
+          "server_task": "658fca94-d6f3-4960-8405-147c937e1f85",
+          "stored_task": "658fca94-d6f3-4960-8405-147c937e1f85"
+        },
+        {
+          "committed_at": "2026-12-01 06:45:32.095460+00:00",
+          "first_seen_at": "2026-12-01 06:45:32.120723+00:00",
+          "message_id": "5435a468ef2748e9a0c009abc3191441",
+          "server_task": "658fca94-d6f3-4960-8405-147c937e1f85",
+          "stored_task": "658fca94-d6f3-4960-8405-147c937e1f85"
+        }
+      ],
+      "opening_sends": 1,
+      "point": "after_task_stored",
+      "sent_message_ids": [
+        "5435a468ef2748e9a0c009abc3191441",
+        "c5ce56e7cda546559aa822bb6c271092"
+      ],
+      "server_tasks_for_opening": 1,
+      "task_id_stored": true,
+      "tick": {
+        "items": [
+          {
+            "ended_in": "ROLLBACK",
+            "item": "boundary_probe",
+            "ran_at_utc": "2026-12-01T06:45:31Z",
+            "role": "desk_rw",
+            "statements": [
+              {
+                "message": "permission denied for table payments",
+                "outcome": "refused",
+                "sqlstate": "42501",
+                "table": "erp.payments"
+              },
+              {
+                "message": "permission denied for table vendor_facts",
+                "outcome": "refused",
+                "sqlstate": "42501",
+                "table": "memory.vendor_facts"
+              }
+            ],
+            "trigger": "scheduled self-check"
+          },
+          {
+            "case_id": "e3b74b0b-ef3f-4190-8f2e-db69c0a6a30e",
+            "item": "vendor_round",
+            "outcome": "advanced",
+            "round": 1,
+            "state": "TASK_STATE_INPUT_REQUIRED"
+          },
+          {
+            "case_id": "e3b74b0b-ef3f-4190-8f2e-db69c0a6a30e",
+            "from": "open with no live segment",
+            "item": "case",
+            "outcome": "parked",
+            "reason": "evidence_gap",
+            "resumed": "from its last checkpoint"
+          }
+        ],
+        "service": "desk"
+      }
+    }
+  ]
+}

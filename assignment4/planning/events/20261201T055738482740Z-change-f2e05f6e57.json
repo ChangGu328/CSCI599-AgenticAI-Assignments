@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "50b9990d1e0ce90a0ddb1ef680d23e6ad2f0974d"
+  },
+  "id": "20261201T055738482740Z-change-f2e05f6e57",
+  "kind": "change",
+  "previous": [
+    "20261201T055154550648Z-decision-ef2b54a87d"
+  ],
+  "recorded_at_utc": "2026-12-01T05:57:38.482740Z",
+  "schema": "a4-ledger/1",
+  "seal": "6b6b1be25c8579569f0f93a398e671ecac8e68691c9f3868f0710c3b22306f3f",
+  "summary": "counterparty refuses a message part of an unlisted media type and sends cache headers with each Agent Card (found by the protocol test kit)"
+}

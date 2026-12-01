@@ -1,0 +1,224 @@
+{
+  "control": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "result": {
+      "contextId": "80238142d1204512a5f1d096ac792ebd",
+      "history": [
+        {
+          "contextId": "80238142d1204512a5f1d096ac792ebd",
+          "messageId": "239b7505daf8479494ac8f724f73c82a",
+          "parts": [
+            {
+              "data": {
+                "countersign": "evidence_request/1",
+                "invoice_number": "VAR114766",
+                "lines": [],
+                "topic": "shipment_quantity"
+              }
+            },
+            {
+              "text": "Countersign accounts payable asks about one of your invoices."
+            }
+          ],
+          "role": "ROLE_USER",
+          "taskId": "74fa412e-80b0-4142-9abe-9b1d9d720dc1"
+        }
+      ],
+      "id": "74fa412e-80b0-4142-9abe-9b1d9d720dc1",
+      "status": {
+        "message": {
+          "contextId": "80238142d1204512a5f1d096ac792ebd",
+          "messageId": "9c0a82e5-d143-415f-93f8-72228944f294",
+          "parts": [
+            {
+              "data": {
+                "countersign": "question/1",
+                "needs": "delivery_note"
+              }
+            },
+            {
+              "text": "Test double question: please give the reference first."
+            }
+          ],
+          "role": "ROLE_AGENT",
+          "taskId": "74fa412e-80b0-4142-9abe-9b1d9d720dc1"
+        },
+        "state": "TASK_STATE_INPUT_REQUIRED",
+        "timestamp": "2026-12-01T06:43:58.693405Z"
+      }
+    }
+  },
+  "cross": [
+    {
+      "body": {
+        "error": {
+          "code": -32001,
+          "data": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "a2a-protocol.org",
+              "metadata": {},
+              "reason": "TASK_NOT_FOUND"
+            }
+          ],
+          "message": "Task not found"
+        },
+        "id": 1,
+        "jsonrpc": "2.0"
+      },
+      "method": "GetTask",
+      "status": 200
+    },
+    {
+      "body": {
+        "error": {
+          "code": -32001,
+          "data": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "a2a-protocol.org",
+              "metadata": {},
+              "reason": "TASK_NOT_FOUND"
+            }
+          ],
+          "message": "Task not found"
+        },
+        "id": 1,
+        "jsonrpc": "2.0"
+      },
+      "method": "CancelTask",
+      "status": 200
+    },
+    {
+      "body": {
+        "id": 1,
+        "jsonrpc": "2.0",
+        "result": {
+          "nextPageToken": "",
+          "pageSize": 50,
+          "tasks": [
+            {
+              "contextId": "c3a0afa7a53f4dbcab80bedd2ff5e6ac",
+              "history": [
+                {
+                  "contextId": "c3a0afa7a53f4dbcab80bedd2ff5e6ac",
+                  "extensions": [],
+                  "messageId": "50f8100763be4a0f8bae0e056dc3a167",
+                  "parts": [
+                    {
+                      "data": {
+                        "countersign": "evidence_request/1",
+                        "invoice_number": "INV/109317",
+                        "lines": [],
+                        "topic": "shipment_quantity"
+                      },
+                      "filename": "",
+                      "mediaType": ""
+                    },
+                    {
+                      "filename": "",
+                      "mediaType": "",
+                      "text": "Countersign accounts payable asks about one of your invoices."
+                    }
+                  ],
+                  "referenceTaskIds": [],
+                  "role": "ROLE_USER",
+                  "taskId": "37edce56-8d84-4b3e-b7e3-1a3f177ec7c7"
+                }
+              ],
+              "id": "37edce56-8d84-4b3e-b7e3-1a3f177ec7c7",
+              "status": {
+                "message": {
+                  "contextId": "c3a0afa7a53f4dbcab80bedd2ff5e6ac",
+                  "extensions": [],
+                  "messageId": "ce2c4c63-a58e-441f-a27e-d604cb0d9ed3",
+                  "parts": [
+                    {
+                      "data": {
+                        "countersign": "question/1",
+                        "needs": "purchase_order"
+                      },
+                      "filename": "",
+                      "mediaType": ""
+                    },
+                    {
+                      "filename": "",
+                      "mediaType": "",
+                      "text": "Test double question: please give the reference first."
+                    }
+                  ],
+                  "referenceTaskIds": [],
+                  "role": "ROLE_AGENT",
+                  "taskId": "37edce56-8d84-4b3e-b7e3-1a3f177ec7c7"
+                },
+                "state": "TASK_STATE_INPUT_REQUIRED",
+                "timestamp": "2026-12-01T06:43:58.857960Z"
+              }
+            }
+          ],
+          "totalSize": 1
+        }
+      },
+      "method": "ListTasks",
+      "status": 200
+    },
+    {
+      "body": {
+        "error": {
+          "code": -32001,
+          "data": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "a2a-protocol.org",
+              "metadata": {},
+              "reason": "TASK_NOT_FOUND"
+            }
+          ],
+          "message": "Task 74fa412e-80b0-4142-9abe-9b1d9d720dc1 not found"
+        },
+        "id": "a760f0e9ab01458c92d7d4d773c7041e",
+        "jsonrpc": "2.0"
+      },
+      "method": "SendMessage (continuing)",
+      "status": 200
+    }
+  ],
+  "owners": [
+    {
+      "id": "74fa412e-80b0-4142-9abe-9b1d9d720dc1",
+      "owner": "V012"
+    },
+    {
+      "id": "37edce56-8d84-4b3e-b7e3-1a3f177ec7c7",
+      "owner": "V002"
+    }
+  ],
+  "probes": [
+    {
+      "body": {
+        "error": {
+          "code": -32001,
+          "message": "authentication required: a bearer token of the vendor"
+        },
+        "id": null,
+        "jsonrpc": "2.0"
+      },
+      "request": "no token",
+      "status": 401
+    },
+    {
+      "body": {
+        "error": {
+          "code": -32001,
+          "message": "authentication failed: unknown token"
+        },
+        "id": null,
+        "jsonrpc": "2.0"
+      },
+      "request": "unknown token",
+      "status": 401
+    }
+  ],
+  "wrong_path_status": 401
+}

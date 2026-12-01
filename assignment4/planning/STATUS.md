@@ -13,7 +13,7 @@ not evidence: the evidence is linked from the status event.
 | M4 | Multi-step planning with self-correction | complete | 20261130T235913071913Z-milestone-e68771ee33 |
 | M5 | Agentic RAG with iterative retrieval | complete | 20261201T024040806136Z-milestone-82f9d77ee7 |
 | M6 | Human-in-the-loop approval workflows | complete | 20261201T020031313046Z-milestone-e2aa5776ec |
-| M7 | Multi-agent collaboration via A2A protocol | pending | none |
+| M7 | Multi-agent collaboration via A2A protocol | complete | 20261201T093528898078Z-milestone-cfd30aa24d |
 | M8 | Long-term memory with cross-session persistence | pending | none |
 | M9 | Safety subsystem and mitigations | pending | none |
 | M10 | Deployment hardening and release candidate | pending | none |

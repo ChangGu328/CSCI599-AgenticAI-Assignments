@@ -33,7 +33,12 @@ Human-in-the-loop approval workflows (M6) are complete as of 2026-11-30: a case
 waits at a LangGraph interrupt, a controller decides it on gate's form with
 four outcomes, and the approval's one transaction pays and resumes the case;
 the 20 exit checks pass, among them crash drills at five boundaries and a
-redeploy on the deployed services (decision records 0081 to 0090). Setup, run
+redeploy on the deployed services (decision records 0081 to 0090).
+Multi-agent collaboration via A2A protocol (M7) is complete as of 2026-12-01:
+desk opens a dispute with a vendor's own agent over A2A, answers its questions
+from the ledger and takes a fact from the reply only when code accepts it; the
+22 exit checks pass (decision records 0091 to 0100; what the merge with M6
+changed is in 0066). Setup, run
 and deployment instructions come with the release candidate (M10). The
 Capability-to-Code Map below lists what is implemented and verified; an
 advanced feature gets its row only after its milestone's exit checks pass.
@@ -61,6 +66,7 @@ complete (`planning/STATUS.md`).
 |---|---|---|---|---|
 | Advanced Feature 1 | Multi-step planning with self-correction | src/desk/planning/planner.py (L226-L403), src/desk/planning/nodes.py (L412-L508), src/desk/planning/revision.py (L137-L346) | CasePlanner | The planner model writes a typed plan with a postcondition per step; code checks each step against the ledger; a recorded mismatch leads the reviser to one of the alternatives that code found, as a new immutable version with its parent, trigger and diff; `deploy/m4_checks.py`, records planning/evidence/m4-exit-*.json |
 | Advanced Feature 2 | Human-in-the-loop approval workflows | src/desk/approvals/nodes.py (L67-L167), src/gate/store.py (L277-L424), src/gate/app.py (L304-L344) | GateStore.decide | A LangGraph interrupt carries the request id and the packet hash only; a controller decides on gate's form (approve, reject, a lower amount, more evidence); one transaction records the decision, the payment and the outbox row; `deploy/m6_checks.py`, records under planning/evidence/m6-compose-checks-merge-20261201/ |
+| Advanced Feature 3 | Multi-agent collaboration via A2A protocol | src/desk/vendors/contact.py (L151-L500), src/desk/vendors/facts.py (L229-L285), src/counterparty/agent.py (L74-L128) | A2AVendorContact | A separate agent per vendor (protocol 1.0, a token per vendor, a task store scoped to its owner); a dispute step opens a task, answers the agent's questions from the ledger and survives a crash without a second task; a vendor's fact counts only when the record part answers what desk asked and the words, as a reader without tools reads them, say the same; `deploy/m7_checks.py`, `deploy/m7_live.py`, records in planning/evidence/m7-final-index-20261201.md |
 | Guardrail 1 | Payment boundary (permission scoping): only gate's role inserts a payment | db/grants.sql, src/desk/probe.py (L50-L63) | run_boundary_probe() | The grant refuses desk_rw (SQLSTATE 42501); the probe shows the refusal inside a rolled-back transaction |
 | Guardrail 2 | Closed-type allowlist for untrusted text | src/desk/safety/allowlist.py (L81-L113) | PlannerPromptBuilder | The planner prompt builder accepts closed types only; free text goes only to the approval packet |
 | Guardrail 3 | Tool policy: typed ledger operations, default deny, budgets | src/desk/safety/tool_policy.py (L165-L220) | ToolPolicy | No tool pays or changes bank details; step, token and call budgets per case |

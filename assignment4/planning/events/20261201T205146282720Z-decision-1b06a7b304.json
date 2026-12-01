@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0066-the-merge-of-m6-into-m7.md",
+      "sha256": "f42fc9fb6b55a63dc69805dbd89011fb68c01bbdbd4f27933a00b017c60a5d00"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "3e4d9c450f1665a6228cd5dac3958f1bccd54d37"
+  },
+  "id": "20261201T205146282720Z-decision-1b06a7b304",
+  "kind": "decision",
+  "previous": [
+    "20261201T205146070974Z-prompt-2c3c81f72b"
+  ],
+  "recorded_at_utc": "2026-12-01T20:51:46.282720Z",
+  "schema": "a4-ledger/1",
+  "seal": "dd8ccd25b2421606013a1d6812b8e059d228844b2847db585d6c69b1e28bdfd7",
+  "summary": "ADR 0066: the merge of M6 into M7; the dispute of a whole plan run loses the removed vendor field, seam tests over A2A"
+}

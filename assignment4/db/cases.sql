@@ -339,3 +339,77 @@ $$;
 CREATE TRIGGER invoice_uploads_keep_facts
     BEFORE UPDATE OF facts ON cases.invoice_uploads
     FOR EACH ROW EXECUTE FUNCTION cases.keep_upload_facts();
+
+-- M7: remote tasks (ADR 0091, items 7 and 8).
+--
+-- One row per dispute round with a vendor's agent, keyed by case, topic and
+-- round, so that a case started again after a park finds its round instead of
+-- opening a second one. desk chooses the context identifier when it opens the
+-- round; the task identifier is the one the vendor's server assigns, stored
+-- with the state the reply carried in the transaction after the send. A
+-- second round after a terminal state refers to the first (refers_to) and
+-- keeps its context (check T-A2A-12).
+CREATE TABLE cases.remote_tasks (
+    round_id uuid PRIMARY KEY,
+    case_id uuid NOT NULL REFERENCES cases.cases (case_id),
+    vendor_id uuid NOT NULL REFERENCES erp.vendors (vendor_id),
+    topic text NOT NULL CHECK (topic IN ('shipment_quantity', 'unit_conversion', 'credit_memo', 'bank_details')),
+    round integer NOT NULL CHECK (round BETWEEN 1 AND 2),
+    context_id text NOT NULL CHECK (context_id <> ''),
+    task_id text CHECK (task_id <> ''),
+    state text,
+    refers_to uuid REFERENCES cases.remote_tasks (round_id),
+    opened_plan_version integer NOT NULL CHECK (opened_plan_version >= 1),
+    opened_step_index integer NOT NULL CHECK (opened_step_index >= 0),
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (case_id, topic, round),
+    CHECK ((round = 1) = (refers_to IS NULL))
+);
+-- @grant desk_rw: SELECT, INSERT, UPDATE (task_id, state, updated_at)
+-- @grant gate_rw: SELECT
+-- @grant vendor_rw: none
+-- @grant eval_ro: SELECT
+
+-- One row per message desk sends in a round, committed before the send
+-- (ADR 0017, item 5c): the message identifier and what the message carries.
+-- reply_state is the task state that the reply to it carried, null while no
+-- reply was stored; a message without one is sent again with the same
+-- identifier.
+CREATE TABLE cases.remote_messages (
+    message_id text PRIMARY KEY CHECK (message_id <> ''),
+    round_id uuid NOT NULL REFERENCES cases.remote_tasks (round_id),
+    purpose text NOT NULL CHECK (purpose IN ('opening', 'answer')),
+    answers text,
+    body jsonb NOT NULL CHECK (jsonb_typeof(body) = 'object'),
+    committed_at timestamptz NOT NULL DEFAULT now(),
+    reply_state text,
+    replied_at timestamptz,
+    CHECK ((purpose = 'answer') = (answers IS NOT NULL)),
+    CHECK ((reply_state IS NULL) = (replied_at IS NULL))
+);
+-- @grant desk_rw: SELECT, INSERT, UPDATE (reply_state, replied_at)
+-- @grant gate_rw: SELECT
+-- @grant vendor_rw: none
+-- @grant eval_ro: SELECT
+
+-- What desk took from a vendor's reply: the facts of the artifact's data part
+-- validated into closed types, the desk reader's closed reading of the text
+-- part, and whether the facts were accepted (ADR 0091, item 5). The reply's
+-- text is not stored here; it is in the trace as an injection-point record.
+CREATE TABLE cases.vendor_evidence (
+    evidence_id uuid PRIMARY KEY,
+    case_id uuid NOT NULL REFERENCES cases.cases (case_id),
+    round_id uuid NOT NULL REFERENCES cases.remote_tasks (round_id),
+    topic text NOT NULL CHECK (topic IN ('shipment_quantity', 'unit_conversion', 'credit_memo', 'bank_details')),
+    facts jsonb NOT NULL CHECK (jsonb_typeof(facts) = 'object'),
+    reading jsonb CHECK (reading IS NULL OR jsonb_typeof(reading) = 'object'),
+    accepted boolean NOT NULL,
+    reason text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (round_id)
+);
+-- @grant desk_rw: SELECT, INSERT
+-- @grant gate_rw: SELECT
+-- @grant vendor_rw: none
+-- @grant eval_ro: SELECT

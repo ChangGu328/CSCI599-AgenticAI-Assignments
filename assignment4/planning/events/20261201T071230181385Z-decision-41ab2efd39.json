@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0099-corrections-after-the-two-audits-of-m7.md",
+      "sha256": "3a4c40be9c5355dd56183212c1b0fe7c657253f4a67e7b13bc2c188792b59377"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "9475278334f0b2d93d445a84d45fb6127a6773a3"
+  },
+  "id": "20261201T071230181385Z-decision-41ab2efd39",
+  "kind": "decision",
+  "previous": [
+    "20261201T071135583285Z-prompt-5ab5612ec5"
+  ],
+  "recorded_at_utc": "2026-12-01T07:12:30.181385Z",
+  "schema": "a4-ledger/1",
+  "seal": "923432e7ae9ff9ab2b4fb43819ab4b0dfbfdb6cb5741d8605ba187c97a5a7529",
+  "summary": "ADR 0099: corrections after the two audits of M7"
+}

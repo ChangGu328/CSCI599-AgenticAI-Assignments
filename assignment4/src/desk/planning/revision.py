@@ -268,7 +268,7 @@ def _whole_plan(plan: PlanVersion, choice: Alternative, vendor: LedgerRef) -> li
         after = reads[-1] + 1 if reads else 0
         steps.insert(after, make_step(0, FetchTerms(vendor_id=vendor.ledger_id, needs=(choice.need,))))
     elif choice.kind == AlternativeKind.VENDOR_DISPUTE and choice.topic is not None:
-        steps.insert(0, make_step(0, OpenVendorDispute(vendor_id=vendor.ledger_id, topic=choice.topic)))
+        steps.insert(0, make_step(0, OpenVendorDispute(topic=choice.topic)))
     return [step.model_copy(update={"index": position}) for position, step in enumerate(steps)]
 
 
@@ -323,7 +323,7 @@ def build_revision(
     elif choice.kind == AlternativeKind.VENDOR_DISPUTE:
         if choice.topic is None:
             raise RevisionRefusedError("a vendor dispute names no topic")
-        new = [make_step(0, OpenVendorDispute(vendor_id=vendor.ledger_id, topic=choice.topic))]
+        new = [make_step(0, OpenVendorDispute(topic=choice.topic))]
         if mismatch.predicate in ORDER_PREDICATES:
             new.append(make_step(0, FindPurchaseOrder(vendor_id=vendor.ledger_id)))
             new += [step for step in remaining if step.action.kind not in ORDER_STEPS]

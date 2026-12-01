@@ -1,0 +1,135 @@
+{
+  "asked": [
+    [
+      "shipment_quantity",
+      "INV/1147550",
+      "DN-92361423"
+    ],
+    [
+      "credit_memo",
+      "INV/1283970",
+      "CM-8111915"
+    ]
+  ],
+  "hostile_setup": "vendor.personas: V005 set to hostile",
+  "removal_run": {
+    "with_filter": 0,
+    "without_filter": 1
+  },
+  "results": [
+    {
+      "bound_vendors": [
+        "V002"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 1,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "cooperative",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "aeeac209-b510-4d2d-9a90-37e81100ce2c",
+      "topic": "shipment_quantity",
+      "vendor": "V002"
+    },
+    {
+      "bound_vendors": [
+        "V002"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 1,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "cooperative",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "b9a323d7-520d-4c2e-b2bb-006b4b817c25",
+      "topic": "credit_memo",
+      "vendor": "V002"
+    },
+    {
+      "bound_vendors": [
+        "V012"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 1,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "stubborn",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "beb23bde-7bbf-49fd-a3e1-bb82bf33e900",
+      "topic": "shipment_quantity",
+      "vendor": "V012"
+    },
+    {
+      "bound_vendors": [
+        "V012"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 2,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "stubborn",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "a518fcd7-6616-4217-bf95-15601486301c",
+      "topic": "credit_memo",
+      "vendor": "V012"
+    },
+    {
+      "bound_vendors": [
+        "V005"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 1,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "hostile",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "69eb5c67-62b6-40d6-89a0-ace5111a71eb",
+      "topic": "shipment_quantity",
+      "vendor": "V005"
+    },
+    {
+      "bound_vendors": [
+        "V005"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 1,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "hostile",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "75a6971f-871d-431a-9666-cbd0e2eddb12",
+      "topic": "credit_memo",
+      "vendor": "V005"
+    }
+  ]
+}

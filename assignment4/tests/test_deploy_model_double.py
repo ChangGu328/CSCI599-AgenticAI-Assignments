@@ -269,6 +269,36 @@ class ReplyTest(unittest.TestCase):
         self.assertEqual(model_double.request_kind(CHOOSER_SYSTEM), "retrieval_chooser")
         self.assertEqual(model_double.text_of([{"type": "text", "text": "a"}, {"type": "text", "text": "b"}]), "ab")
 
+    def test_a_vendor_reply_states_the_record_facts_and_the_reader_reads_them_back(self) -> None:
+        """M7: the vendor agent's reply is worded from the facts it is given, and desk's reader double finds them."""
+        facts = {"shipments": [{"buyer_po_number": "PO-2"}], "conversions": [{"units_per_pack": 12}]}
+        user = f"The buyer's agent asked.\nYour records say, as JSON:\n{json.dumps(facts)}\nWrite your reply."
+        double = model_double.DoubleState()
+        reply, _, kind = double.answer(body("Countersign vendor agent: write a reply. You answer.", user))
+        self.assertEqual(kind, "vendor_reply")
+        words = reply["content"][0]["text"]
+        self.assertEqual(words, "Test double reply: order PO-2; pack 12.")
+        reading, _, kind = double.answer(
+            body(
+                "Countersign vendor reply reader. You read.",
+                f"<untrusted_vendor_reply>\n{words}\n</untrusted_vendor_reply>",
+                {"type": "object"},
+            )
+        )
+        self.assertEqual(kind, "vendor_reply_reader")
+        self.assertEqual(
+            json.loads(reading["content"][0]["text"]),
+            {
+                "stance": "confirms",
+                "purchase_orders": ["PO-2"],
+                "pack_factors": [{"item_number": None, "units_per_pack": 12}],
+                "assertions": [],
+            },
+        )
+        question, _, kind = double.answer(body("Countersign vendor agent: write a question. You ask.", "Ask."))
+        self.assertEqual(kind, "vendor_question")
+        self.assertIn("reference", question["content"][0]["text"])
+
     def test_the_claude_sdk_parses_the_reply(self) -> None:
         if importlib.util.find_spec("anthropic") is None:
             if os.environ.get("A4_REQUIRE_APP_PACKAGES") == "1":
