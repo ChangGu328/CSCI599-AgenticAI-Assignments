@@ -204,6 +204,8 @@ class DisputeDoubleTests(unittest.TestCase):
 
             def __init__(self, outcome: RevisionOutcome) -> None:
                 self.outcome = outcome
+                self.asked: list[DisputeTopic] = []
+                self._context = SimpleNamespace(work=lambda state: SimpleNamespace(asked=self.asked))
 
             def revision(self, state: CaseState, mismatch: MismatchRecord) -> RevisionOutcome:
                 return self.outcome
@@ -222,12 +224,14 @@ class DisputeDoubleTests(unittest.TestCase):
             observed=False,
             source=MismatchSource.LEDGER_STATE,
         )
-        double = CreditMemoTopicDouble(Inner(RevisionOutcome(plan, choice, (choice,), "reviser", None)))
+        inner = Inner(RevisionOutcome(plan, choice, (choice,), "reviser", None))
+        double = CreditMemoTopicDouble(inner)
         revised = double.revision(state, mismatch).plan
         self.assertEqual(
             [getattr(s.action, "topic", None) for s in revised.steps], ["unit_conversion", "credit_memo", None]
         )
         self.assertEqual(revised.model_copy(update={"steps": plan.steps}), plan)
+        self.assertEqual(inner.asked, [DisputeTopic.UNIT_CONVERSION], "the replaced topic is not offered again")
         self.assertEqual(double.park_reason(state), "asked of the wrapped planner")
         parked = CreditMemoTopicDouble(Inner(RevisionOutcome(None, choice, (choice,), "reviser", None)))
         self.assertIsNone(parked.revision(state, mismatch).plan)

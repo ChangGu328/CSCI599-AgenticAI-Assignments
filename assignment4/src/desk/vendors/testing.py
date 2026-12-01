@@ -5,7 +5,8 @@ it as it is, with a labelled model double for the reviser's call. Check T-A2A-07
 off-template question. Only the stubborn persona asks one, and only in a dispute about a credit memo, which no
 alternative of the reviser is about. CreditMemoTopicDouble, enabled only by A4_PLANNER_DOUBLE set to
 credit-memo-topic and named on desk's health endpoint, replaces the topic of the dispute step that the wrapped
-planner's revision added with credit_memo, and changes nothing else. It is never live evidence of the planner
+planner's revision added with credit_memo, notes the replaced topic as asked (so that the same question is not
+offered a second time, as after any dispute), and changes nothing else. It is never live evidence of the planner
 and never used by an evaluation run whose figures are reported.
 """
 
@@ -35,6 +36,15 @@ class CreditMemoTopicDouble:
         plan = outcome.plan
         if plan is None:
             return outcome
+        replaced = [
+            step.action.topic
+            for step in plan.steps
+            if step.index >= plan.frozen_through and step.action.kind == "open_vendor_dispute"
+        ]
+        context = getattr(self._inner, "_context", None)
+        if replaced and context is not None:
+            asked = context.work(state).asked
+            asked.extend(DisputeTopic(topic) for topic in replaced if topic not in asked)
         steps = tuple(
             step.model_copy(update={"action": OpenVendorDispute(topic=DisputeTopic.CREDIT_MEMO)})
             if step.index >= plan.frozen_through and step.action.kind == "open_vendor_dispute"
