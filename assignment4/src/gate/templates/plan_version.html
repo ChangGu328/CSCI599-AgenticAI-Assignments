@@ -29,7 +29,7 @@
 {% if version.parent_version is none %}<p id="diff-first">The first version has no parent: every step is new.</p>{% endif %}
 {% if version.diff_items %}
 <ul id="diff">
-  {% for item in version.diff_items %}<li data-change="{{ item.change }}" data-index="{{ item.index }}" data-kind="{{ item.kind }}" data-detail="{{ item.detail }}">{{ {"kept": "kept step", "removed": "removed step", "added": "added step", "expectation": "changed expectation of step", "facts": "changed trusted facts of step", "facts_kept": "kept trusted facts of step"}[item.change] }} {{ item.index }}: {{ item.kind }}{% if item.detail %} ({{ item.detail }}){% endif %}</li>
+  {% for item in version.diff_items %}<li data-change="{{ item.change }}">{{ {"kept": "kept step", "removed": "removed step", "added": "added step", "expectation": "changed expectation of step", "facts": "changed trusted facts of step", "facts_kept": "kept trusted facts of step"}[item.change] }} {{ item.index }}: {{ item.kind }}{% if item.detail %} ({{ item.detail }}){% endif %}</li>
   {% endfor %}
 </ul>
 {% else %}<p id="diff-none">No change is stored.</p>{% endif %}

@@ -118,6 +118,13 @@ REVISER_SYSTEM = (
     " Answer only with the JSON object of the schema."
 )
 
+# Added to the reviser's instructions for a controller's request only, so that every other revision keeps its input.
+CONTROLLER_GUIDANCE = (
+    "\nThis mismatch is no failed step: the controller who reviews the case asked for more evidence on the predicate"
+    " it names. Here recheck runs the whole plan again on the ledger and the contract, amended_terms does that and"
+    " also reads the amendments, and vendor_dispute asks the vendor first. Park only when a new reading cannot help."
+)
+
 
 class PlanningLedger(Protocol):
     """The ledger reads the planner needs (desk.agent.services.AgentContext implements them)."""
@@ -348,6 +355,8 @@ class CasePlanner:
             if fact_ids
             else ""
         )
+        if diagnosis.asked_by_controller:
+            guidance = CONTROLLER_GUIDANCE + guidance
         calls = tokens = 0
         refusal = None
         for _attempt in range(2):

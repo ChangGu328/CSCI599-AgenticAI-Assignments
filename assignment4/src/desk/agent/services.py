@@ -46,7 +46,7 @@ from ..baseline import TAXES as TAX_TOPIC
 from ..baseline_ledger import LedgerBook, PurchaseOrder, Section
 from ..model_factory import ModelFactory
 from ..planning.planner import CasePlanner, DraftOutcome, RevisionOutcome
-from ..planning.revision import ORDER_PREDICATES, Diagnosis
+from ..planning.revision import ORDER_PREDICATES, Diagnosis, asked_by_controller
 from ..planning.vocabulary import PlanInput, build_plan_input
 from ..planning.wait import RecheckUnavailableError
 from ..ports import Budget, CaseServices
@@ -70,6 +70,7 @@ from ..state import (
     LedgerRef,
     LineKind,
     MismatchRecord,
+    OpenVendorDispute,
     ParkReason,
     PlanStep,
     PlanVersion,
@@ -439,12 +440,25 @@ class AgentContext:
             lines_short_of_receipt=short,
             unit_terms_read=work.unit_terms_read,
             amendment_terms_read=work.amendment_terms_read,
-            asked_topics=tuple(work.asked),
+            asked_topics=self._asked_topics(state),
             delivery_notes_printed=any(line.delivery_note_numbers for line in goods),
             goods_lines=len(goods),
             from_verification=verify,
             terms_lost=read_before and work.terms is None,
+            asked_by_controller=asked_by_controller(state, mismatch),
         )
+
+    def _asked_topics(self, state: CaseState) -> tuple[DisputeTopic, ...]:
+        """The vendor questions of the case that were put: in this segment, and in an earlier one by the checkpointed
+        outcome of their step (a decision or a restart starts a segment without this one's memory)."""
+        done = {(outcome.plan_version, outcome.step_index) for outcome in state.get("outcomes") or []}
+        earlier = [
+            step.action.topic
+            for plan in state.get("plans") or []
+            for step in plan.steps
+            if isinstance(step.action, OpenVendorDispute) and (plan.version, step.index) in done
+        ]
+        return tuple(dict.fromkeys([*self.work(state).asked, *earlier]))
 
     def evidence_of(self, plan_version: int, step_index: int, state: CaseState) -> tuple[uuid.UUID, ...]:
         """The trace records a step's observation came from (its tool_call record)."""

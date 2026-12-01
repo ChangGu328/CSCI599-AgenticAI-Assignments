@@ -1458,6 +1458,21 @@ def stored_diff(diff: dict[str, Any] | None, plan: dict[str, Any]) -> list[list[
     return entries
 
 
+DIFF_WORDS = {
+    "kept": "kept step",
+    "removed": "removed step",
+    "added": "added step",
+    "expectation": "changed expectation of step",
+    "facts": "changed trusted facts of step",
+    "facts_kept": "kept trusted facts of step",
+}
+
+
+def diff_text(change: str, index: int, kind: str, detail: str) -> str:
+    """The line the page must show for one entry of a stored diff."""
+    return f"{DIFF_WORDS[change]} {index}: {kind}" + (f" ({detail})" if detail else "")
+
+
 def t_hitl_14(stack: Stack, fetch: Callable[[str], str] | None = None) -> dict[str, Any]:
     """The packet links every plan version; each link shows its parent, trigger and diff as SQL stores them. fetch opens
     a path of gate and returns the document; on Compose a headless browser does (deploy/m6_checks.py)."""
@@ -1493,13 +1508,10 @@ def t_hitl_14(stack: Stack, fetch: Callable[[str], str] | None = None) -> dict[s
                     " FROM cases.mismatches WHERE mismatch_id = %s::uuid",
                     [row["caused_by"]],
                 )
+                # The text the controller reads, not an attribute of the element.
                 items = [
-                    [change, int(index), kind, html.unescape(detail)]
-                    for change, index, kind, detail in re.findall(
-                        r'<li data-change="([a-z_]+)" data-index="([0-9]+)" data-kind="([a-z_]+)"'
-                        r' data-detail="([^"]*)">',
-                        view,
-                    )
+                    [change, html.unescape(text)]
+                    for change, text in re.findall(r'<li data-change="([a-z_]+)">([^<]*)</li>', view)
                 ]
                 shown_trigger = {
                     "source": shown.get("trigger_source"),
@@ -1525,7 +1537,10 @@ def t_hitl_14(stack: Stack, fetch: Callable[[str], str] | None = None) -> dict[s
                         "stored": {
                             "parent": "" if row["parent_version"] is None else str(row["parent_version"]),
                             "caused_by": row["caused_by"] or "",
-                            "diff": stored_diff(row["diff"], row["plan"]),
+                            "diff": [
+                                [change, diff_text(change, index, kind, detail)]
+                                for change, index, kind, detail in stored_diff(row["diff"], row["plan"])
+                            ],
                             "trigger": stored_trigger or None,
                         },
                     }

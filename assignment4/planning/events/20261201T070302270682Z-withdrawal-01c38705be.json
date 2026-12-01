@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "1029e0b4a39115787de938ec48e1426e28173bff"
+  },
+  "id": "20261201T070302270682Z-withdrawal-01c38705be",
+  "kind": "withdrawal",
+  "previous": [
+    "20261201T055214633436Z-decision-4035d9bd05"
+  ],
+  "recorded_at_utc": "2026-12-01T07:03:02.270682Z",
+  "schema": "a4-ledger/1",
+  "seal": "e009140cf38203e7e7baa09ce6b14317b543da3c2b1a28b72949ca2429690013",
+  "summary": "The record is completed with what the audit of the merge found, before anything is pushed",
+  "withdraws": {
+    "event": "20261201T055214633436Z-decision-4035d9bd05",
+    "path": "planning/decisions/0090-what-the-merge-of-m4-changed-in-m6.md",
+    "sha256": "15f42ee446eed4f484cc5ddb1303a2175f22dac1de2ebdebed9e26ea7d4a0817"
+  }
+}

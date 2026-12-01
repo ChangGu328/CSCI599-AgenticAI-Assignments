@@ -10,7 +10,9 @@ rule 7); the database runs are tests/test_app_m6_seam.py and deploy/m6_checks.py
 from __future__ import annotations
 
 import datetime
+import html
 import json
+import re
 import sys
 import unittest
 import uuid
@@ -37,6 +39,7 @@ from gate.ceiling import LedgerView, Order, OrderLine, ReceiptLine, ceiling_from
 from gate.ledger_rules import normalized_number
 from gate.plan_diff import diff_items
 from servicekit import packet
+from servicekit.web import template_environment
 
 sys.path.insert(0, str(Path(app_path.SRC).parent))
 
@@ -492,6 +495,21 @@ class MoreEvidenceTest(unittest.TestCase):
         self.assertEqual([(i["change"], i["index"], i["detail"]) for i in shown], listed)
         self.assertEqual({i["kind"] for i in shown}, {kind})
         self.assertEqual([list(i.values()) for i in shown], m6_seam.stored_diff(stored, plan))
+        page = (
+            template_environment(Path(app_path.SRC) / "gate" / "templates")
+            .get_template("plan_version.html")
+            .render(
+                version={"version": 2, "parent_version": 1, "plan": plan, "diff_items": shown},
+                request_id="r",
+                build={},
+                user=None,
+            )
+        )
+        lines = re.findall(r'<li data-change="([a-z_]+)">([^<]*)</li>', page)
+        self.assertEqual(
+            [(change, html.unescape(text)) for change, text in lines],
+            [(i["change"], m6_seam.diff_text(i["change"], i["index"], i["kind"], i["detail"])) for i in shown],
+        )
         first = json.loads(json.dumps(plan_diff(None, parent)))
         self.assertEqual([i["change"] for i in diff_items(first, parent.model_dump(mode="json"))], ["added"] * 5)
         self.assertEqual(diff_items(None, plan), [])

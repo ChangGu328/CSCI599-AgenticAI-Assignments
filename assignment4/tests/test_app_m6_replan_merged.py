@@ -12,8 +12,11 @@ from __future__ import annotations
 
 import json
 import sys
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 import app_path  # noqa: F401
 
@@ -21,13 +24,18 @@ import test_app_m4_database as m4_database
 import test_app_segments as segments
 
 from app_doubles import EDGE_SECRET_RESUME
+from desk.casetrace import case_event
 from desk.model_factory import ModelRequest, ProviderReply, Route
+from desk.planning import nodes as planning_nodes
 from gate.store import GateStore
+from servicekit.trace_schema import CasePhase
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "wait_compose"))
 
+from benign_terms import statements
 from differential_service import clause_answer
 
+from deploy import model_double
 from deploy.m6_seam import stored_diff
 
 CONTROLLER = "controller.merged"
@@ -38,8 +46,34 @@ PREDICATES = {
 }
 
 
+def drafted(*kinds: str) -> Callable[[ModelRequest], dict[str, Any]]:
+    """TEST DOUBLE planner: the given steps in order; "prices" and "payment" are two fetch-terms steps that share the
+    needs of the case, as the planner prompt asks for on some invoices."""
+
+    def draft(request: ModelRequest) -> dict[str, Any]:
+        default = model_double.planner_plan(request.output_schema)
+        by_kind = {step["kind"]: step for step in default["steps"]}
+        steps = []
+        for kind in kinds:
+            if kind in ("prices", "payment"):
+                fetch = by_kind["fetch_terms"]
+                needs = [need for need in fetch["needs"] if (need == "early_payment_discount") == (kind == "payment")]
+                steps.append({**fetch, "needs": needs})
+            else:
+                steps.append(by_kind[kind])
+        return {"steps": steps}
+
+    return draft
+
+
+def choosing(*preferences: str) -> Callable[[ModelRequest], Any]:
+    return lambda request: model_double.reviser_choice(request.output_schema, list(preferences))
+
+
+@dataclass
 class ReadingProvider(m4_database.DoubleProvider):
-    """TEST DOUBLE provider that also reads prices and payment terms, so that cases reach the approval."""
+    """TEST DOUBLE provider that also reads prices and payment terms, so that cases reach the approval. It states the
+    payment terms that the sections of the request hold whatever else the request asks for."""
 
     def send(self, route: Route, request: ModelRequest) -> ProviderReply:
         if request.node != "retrieval":
@@ -47,7 +81,7 @@ class ReadingProvider(m4_database.DoubleProvider):
         self.received.append(request)
         return ProviderReply(
             model_reported=route.model,
-            text=json.dumps(clause_answer(request)),
+            text=json.dumps({**clause_answer(request), "payment_terms": statements(request.user)}),
             tool_calls=(),
             input_tokens=500,
             output_tokens=50,
@@ -75,8 +109,128 @@ class MergedReplanTest(m4_database.M4DatabaseTest):
         result: dict[str, Any] = answer.json()
         return result
 
+    def ask(self, client: Any, gate: GateStore, case: str, need: str) -> tuple[dict[str, Any], dict[str, Any]]:
+        """The case's pending packet, and the answer of the resume after a request for one line's need."""
+        request = self.rows(
+            "SELECT request_id FROM cases.approval_requests WHERE case_id = %s AND status = 'pending'", [case]
+        )[0][0]
+        shown = gate.packet(request)
+        assert shown is not None
+        choice = next((c.value for c in shown["evidence_choices"] if c.value.startswith(need + ":")), None)
+        self.assertIsNotNone(choice, [c.value for c in shown["evidence_choices"]])
+        gate.decide(request, "more_evidence", CONTROLLER, packet_hash=shown["packet_hash"], evidence=choice)
+        return shown, self.resume(client, request)
+
+    def proposals(self, case: str) -> list[tuple[Any, ...]]:
+        return self.rows(
+            "SELECT plan_version, status, proposed_decision, amount_cents FROM cases.approval_requests"
+            " WHERE case_id = %s ORDER BY plan_version",
+            [case],
+        )
+
+    def test_a_request_for_evidence_keeps_what_the_ledger_and_the_contract_establish(self) -> None:
+        """Nothing in the ledger or the contract changes between the two packets, so the second proposes what the first
+        did: the terms, the order and the accepted observations of the plan are established again, whichever step the
+        need points at and whichever alternative the reviser takes (ADR 0090).
+
+        Checks: T-HITL-13
+        Targets: desk.approvals.nodes:evidence_mismatch, desk.planning.revision:build_revision
+        """
+        order, receipts, fetch, payable = "load_purchase_order", "load_receipts", "fetch_terms", "compute_payable"
+        for task, need, plan, preferences in (
+            ("dev-064", "unit_conversion", (), ("accept_observed", "recheck")),
+            ("dev-062", "unit_conversion", (), ("accept_observed", "recheck")),
+            ("dev-022", "goods_receipt", (order, "prices", receipts, "payment", payable), ("recheck",)),
+            ("dev-022", "contract_price", ("prices", order, receipts, "payment", payable), ("recheck",)),
+            ("dev-044", "goods_receipt", (order, "payment", receipts, "prices", payable), ("recheck",)),
+            ("dev-044", "unit_conversion", (), ("amended_terms",)),
+            ("dev-044", "unit_conversion", ("prices", order, receipts, "payment", payable), ("amended_terms",)),
+            ("dev-003", "contract_price", (), ("amended_terms",)),
+            ("dev-047", "goods_receipt", (), ("recheck",)),
+            ("dev-047", "contract_price", (), ("recheck",)),
+            ("dev-005", "goods_receipt", (order, fetch, receipts, payable), ("recheck",)),
+        ):
+            with self.subTest(task=task, need=need, plan=plan, preferences=preferences):
+                provider = ReadingProvider(reviser=choosing(*preferences))
+                if plan:
+                    provider.drafter = drafted(*plan)
+                client, gate = self.desk(provider), self.gate_store()
+                case = self.intake(client, task)["case_id"]
+                _, answer = self.ask(client, gate, case, need)
+                self.assertEqual(answer["status"], "waiting_approval", (answer, self.proposals(case)))
+                first, second = self.proposals(case)
+                self.assertEqual((first[1], second[1]), ("decided", "pending"))
+                self.assertEqual(second[0], first[0] + 1, "one request for evidence makes one version")
+                self.assertEqual(first[2:], second[2:])
+
+    def test_a_vendor_that_answered_is_not_asked_the_same_again(self) -> None:
+        """Checks: T-HITL-13
+
+        Targets: desk.agent.services:AgentContext.diagnose, desk.planning.revision:build_revision
+        """
+        for task, dispute in (
+            ("dev-063", "vendor_dispute_shipment_quantity"),
+            ("dev-001", "vendor_dispute_shipment_quantity"),
+        ):
+            with self.subTest(task=task):
+                provider = ReadingProvider(reviser=choosing(dispute, "accept_observed", "recheck"))
+                client, gate = self.desk(provider), self.gate_store()
+                case = self.intake(client, task)["case_id"]
+                _, answer = self.ask(client, gate, case, "goods_receipt")
+                self.assertEqual(answer["status"], "waiting_approval", answer)
+                offered = json.loads([r for r in provider.received if r.node == "replan"][-1].user)["alternatives"]
+                self.assertNotIn(dispute, [item["id"] for item in offered])
+                dispatched = self.rows(
+                    "SELECT count(*) FROM telemetry.tool_calls WHERE case_id = %s"
+                    " AND payload->>'tool' = 'open_vendor_dispute'",
+                    [case],
+                )
+                self.assertEqual(dispatched[0][0], 1)
+                first, second = self.proposals(case)
+                self.assertEqual(first[2:], second[2:])
+
+    def test_a_segment_that_died_after_its_plan_row_runs_the_plan_that_is_stored(self) -> None:
+        """The draft's version row is committed before the node's checkpoint. A model that answers differently when
+        the node runs again must not make the case run another plan than the packet's page shows.
+
+        Checks: T-HITL-14, T-PLAN-14
+        Targets: desk.planning.nodes:record_version
+        """
+        answers = [
+            drafted("load_purchase_order", "fetch_terms", "load_receipts", "compute_payable"),
+            drafted("load_purchase_order", "load_receipts", "fetch_terms", "compute_payable"),
+        ]
+        provider = ReadingProvider()
+        provider.drafter = lambda request: answers[min(len(provider.received), 2) - 1](request)
+        client, gate = self.desk(provider), self.gate_store()
+        died: list[str] = []
+        original = case_event
+
+        def dying(services: Any, state: Any, node: str, phase: Any, *rest: Any, **named: Any) -> Any:
+            if node == "draft" and phase == CasePhase.PLAN_CREATED and not died:
+                died.append(node)
+                raise RuntimeError("the instance went away")
+            return original(services, state, node, phase, *rest, **named)
+
+        with mock.patch.object(planning_nodes, "case_event", dying):
+            case = self.intake(client, "dev-005")["case_id"]
+        self.tick(client)
+        self.assertEqual(died, ["draft"])
+        self.assertEqual([r.node for r in provider.received].count("draft"), 2)
+        request = self.rows("SELECT request_id FROM cases.approval_requests WHERE case_id = %s", [case])[0][0]
+        page = gate.plan_version(request, 1)
+        assert page is not None
+        ran = self.rows(
+            "SELECT payload->>'tool' FROM telemetry.tool_calls WHERE case_id = %s"
+            " AND payload->>'tool' IN ('load_purchase_order', 'load_receipts', 'fetch_terms', 'compute_payable')"
+            " ORDER BY occurred_at",
+            [case],
+        )
+        self.assertEqual([row[0] for row in ran], [step["action"]["kind"] for step in page["plan"]["steps"]])
+
     def test_each_need_becomes_one_mismatch_and_the_version_it_caused(self) -> None:
         client, gate = self.desk(ReadingProvider()), self.gate_store()
+        changes: set[str] = set()
         # dev-001 reaches its approval with an earlier revision; the others with the first version. The double reads no
         # charge terms, so no case with a charge line reaches an approval and the need charge_terms is not asked here.
         for task, need in (
@@ -114,14 +268,16 @@ class MergedReplanTest(m4_database.M4DatabaseTest):
                     [case],
                 )
                 self.assertEqual(newest, [(version + 1, version, asked[0][0], "reviser")])
-                # gate's page of the version names every step of the stored diff (ADR 0090).
-                page = gate.plan_version(request, version + 1)
-                assert page is not None
-                self.assertTrue(page["diff_items"])
-                self.assertTrue(all(item["kind"] for item in page["diff_items"]), page["diff_items"])
-                self.assertEqual(
-                    [list(i.values()) for i in page["diff_items"]], stored_diff(page["diff"], page["plan"])
-                )
+                # gate's pages list every step of every stored diff, real revisions among them (ADR 0090).
+                for number in range(1, version + 2):
+                    page = gate.plan_version(request, number)
+                    assert page is not None
+                    self.assertTrue(page["diff_items"])
+                    self.assertTrue(all(item["kind"] for item in page["diff_items"]), page["diff_items"])
+                    self.assertEqual(
+                        [list(i.values()) for i in page["diff_items"]], stored_diff(page["diff"], page["plan"])
+                    )
+                    changes.update(item["change"] for item in page["diff_items"])
                 # The next packet is of the new version, links every stored version, and its approval is the only
                 # payment.
                 following = self.rows(
@@ -137,3 +293,4 @@ class MergedReplanTest(m4_database.M4DatabaseTest):
                 paid = self.rows("SELECT amount_cents FROM erp.payments WHERE case_id = %s", [case])
                 pays = packet["proposed_decision"] in ("pay_in_full", "pay_in_part")
                 self.assertEqual(paid, [(packet["amount_cents"],)] if pays else [])
+        self.assertEqual(changes, {"kept", "removed", "added", "expectation"})

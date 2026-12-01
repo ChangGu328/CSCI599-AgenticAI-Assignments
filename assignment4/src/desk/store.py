@@ -312,8 +312,8 @@ class CaseStore:
         written_by: str,
         model_call_id: uuid.UUID | None,
         diff: dict[str, Any],
-    ) -> None:
-        """Insert-if-absent under (case, version): running the node again changes no row."""
+    ) -> PlanVersion:
+        """Insert-if-absent under (case, version): running the node again changes no row. Returns the stored version."""
         with self._write() as connection:
             connection.execute(
                 "INSERT INTO cases.plan_versions (case_id, version, parent_version, frozen_through, revision_kind,"
@@ -332,6 +332,10 @@ class CaseStore:
                     model_call_id,
                 ],
             )
+            row = connection.execute(
+                "SELECT plan FROM cases.plan_versions WHERE case_id = %s AND version = %s", [case_id, plan.version]
+            ).fetchone()
+        return PlanVersion.model_validate(row["plan"])
 
     def record_mismatch(self, case_id: uuid.UUID, mismatch: MismatchRecord, *, detected_by: str) -> None:
         with self._write() as connection:

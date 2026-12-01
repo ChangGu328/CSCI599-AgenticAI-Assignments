@@ -101,22 +101,20 @@ def make_interrupt(services: CaseServices) -> Any:
 
 def evidence_mismatch(services: CaseServices, state: CaseState, request_id: uuid.UUID) -> MismatchRecord:
     """The evidence-gap mismatch of a more_evidence decision: its id and only evidence id are the controller's
-    evidence request, so the version that replan makes names it as its cause."""
+    evidence request, so the version that replan makes names it as its cause. It stands at the plan's first step: no
+    step failed, and the segment that the decision starts holds nothing that the plan's steps read, so the version it
+    causes keeps no step as done (ADR 0090). The predicate names the need."""
     plan = state["plans"][-1]
     lookup = getattr(services.approvals, "evidence_request", None)
     ask = lookup(request_id) if callable(lookup) else None
     predicate = Predicate.TERMS_CITED_AND_VERIFIED
     if ask is not None:
         predicate = NEED_PREDICATES.get(ask.need, predicate)
-    step_index = next(
-        (step.index for step in plan.steps if any(c.predicate == predicate for c in step.expects)),
-        plan.steps[-1].index,
-    )
     mismatch_id = ask.evidence_request_id if ask else uuid.uuid5(_MISMATCH_NAMESPACE, f"{request_id}:more_evidence")
     return MismatchRecord(
         mismatch_id=mismatch_id,
         plan_version=plan.version,
-        step_index=step_index,
+        step_index=plan.steps[0].index,
         predicate=predicate,
         expected=True,
         observed=False,
