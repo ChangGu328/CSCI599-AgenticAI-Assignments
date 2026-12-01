@@ -95,6 +95,7 @@ record's status cell names the later record and the part it changes.
 | [0094](decisions/0094-the-dispute-step-loses-its-vendor-field.md) | The dispute step loses its vendor field | accepted; the owner's decision |
 | [0095](decisions/0095-two-check-rows-time-a-vendor-turn.md) | Two check rows time a vendor turn | accepted; the owner's decision, the second row's number the agent's |
 | [0096](decisions/0096-m7-on-the-planner-of-m4.md) | M7 on the planner of M4 | accepted; the owner's instruction, the items the agent's |
+| [0097](decisions/0097-how-the-live-evaluation-of-m7-runs.md) | How the live evaluation of M7 runs | accepted by the agent within the owner's approvals |
 
 ## Routine commands
 
