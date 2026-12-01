@@ -77,9 +77,8 @@ class OnnxEmbedder:
             ids = np.array([encoding.ids for encoding in encodings], dtype=np.int64)
             mask = np.array([encoding.attention_mask for encoding in encodings], dtype=np.int64)
             types = np.array([encoding.type_ids for encoding in encodings], dtype=np.int64)
-            (hidden,) = self._session.run(
-                [OUTPUT_NAME], {"input_ids": ids, "attention_mask": mask, "token_type_ids": types}
-            )
+            infer = self._session.run
+            (hidden,) = infer([OUTPUT_NAME], {"input_ids": ids, "attention_mask": mask, "token_type_ids": types})
             pooled = mean_pool_normalize(hidden, mask)
             vectors.extend([float(value) for value in row] for row in pooled)
         return vectors

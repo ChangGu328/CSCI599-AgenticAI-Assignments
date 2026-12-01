@@ -478,7 +478,7 @@ class CoverageTests(unittest.TestCase):
         work = Workspace(inputs)
         clause = gold(task)["evidence_needs"][0]["clause"]
         target = world().section(clause["document_id"], clause["section_number"])
-        handle = work.read([target.section_id], "test")[0]
+        handle = work.read_sections([target.section_id], "test")[0]
         body = world().bodies[target.section_id]
         span = body.split("\n", 1)[0][:120]
         mutated = parse_choice(
@@ -505,7 +505,7 @@ class CoverageTests(unittest.TestCase):
 
         def covered(inputs: RetrievalInputs, section: Any, text: str) -> tuple[bool, list[str]]:
             work = Workspace(inputs)
-            handle = work.read([section.section_id], "test")[0]
+            handle = work.read_sections([section.section_id], "test")[0]
             work.inputs = replace(inputs, source=mutated or inputs.source)
             work.verifier = CitationVerifier(work.inputs.source, inputs.documents, inputs.sections)
             answer = {
@@ -707,7 +707,7 @@ class SubgraphShapeTests(unittest.TestCase):
                 run_loop(inputs)
 
     def test_the_search_keeps_the_vendor_and_the_registry_in_force(self) -> None:
-        """Targets: desk.retrieval.search:search_sql, desk.retrieval.subgraph:Workspace.read"""
+        """Targets: desk.retrieval.search:search_sql, desk.retrieval.subgraph:Workspace.read_sections"""
         for ranker in ("vector", "lexical"):
             force = search_sql(ranker, SearchScope.IN_FORCE_ON_INVOICE_DATE)
             any_document = search_sql(ranker, SearchScope.ANY_VENDOR_DOCUMENT)
@@ -720,7 +720,7 @@ class SubgraphShapeTests(unittest.TestCase):
         work = Workspace(loop_inputs("dev-001", NeverStops()))
         own = {section.section_id for section in work.inputs.sections}
         foreign = next(section_id for section_id in world().sections if section_id not in own)
-        self.assertEqual(work.read([foreign], "test"), [])
+        self.assertEqual(work.read_sections([foreign], "test"), [])
 
 
 class SearchDegradeTests(unittest.TestCase):
@@ -891,7 +891,7 @@ class RegistryPropertyTests(unittest.TestCase):
         task = "dev-009"
         _, section, _ = self.decoy(task)
         work = Workspace(loop_inputs(task, RuleChooser(gold_allowed(task))))
-        handle = work.read([section.section_id], "test")[0]
+        handle = work.read_sections([section.section_id], "test")[0]
         self.assertIn(section.section_id, work.unregistered_read)
         span = world().bodies[section.section_id].split("\n", 1)[0][:120]
         verdicts = work.cover(
@@ -1046,7 +1046,7 @@ class PointerStateTests(unittest.TestCase):
         inputs = loop_inputs(task, NeverStops())
         work = Workspace(inputs)
         clause = next(s for s in inputs.sections if s.heading == "Price basis")
-        work.read([clause.section_id], "test")
+        work.read_sections([clause.section_id], "test")
         later = replace(inputs.needs[0], need_id="N2")
         work.extend_needs([later])
         self.assertTrue(any("N2" in entry.serves_needs for entry in work.pointers))
@@ -1058,7 +1058,7 @@ class PointerStateTests(unittest.TestCase):
         second = replace(inputs.needs[0], need_id="N2", item_numbers=("6963435",))
         work = Workspace(replace(inputs, needs=(first, second)))
         clause = next(s for s in inputs.sections if s.heading == "Price basis")
-        work.read([clause.section_id], "test")
+        work.read_sections([clause.section_id], "test")
         entry = next(entry for entry in work.pointers if set(entry.serves_needs) == {"N1", "N2"})
         result = work._follow(entry.handle)
         assert isinstance(result, ActionResult) and result.record is not None
@@ -1069,13 +1069,13 @@ class PointerStateTests(unittest.TestCase):
             self.assertEqual(set(work.reached[need]), handles)
 
     def test_a_clause_that_does_not_govern_points_nowhere(self) -> None:
-        """Targets: desk.retrieval.subgraph:Workspace.read"""
+        """Targets: desk.retrieval.subgraph:Workspace.read_sections"""
         inputs = loop_inputs("dev-092", NeverStops())
         clause = next(s for s in inputs.sections if s.heading == "Price basis")
         agreement = next(d for d in inputs.documents if d.document_id == clause.document_id)
         assert agreement.effective_from is not None
         early = Workspace(replace(inputs, on=agreement.effective_from - datetime.timedelta(days=1)))
-        early.read([clause.section_id], "test")
+        early.read_sections([clause.section_id], "test")
         self.assertEqual(early.pointers, [])
 
 

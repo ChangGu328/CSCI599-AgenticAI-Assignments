@@ -263,7 +263,7 @@ class Workspace:
         )
         return handle
 
-    def read(self, section_ids: Sequence[uuid.UUID], field_name: str) -> list[str]:
+    def read_sections(self, section_ids: Sequence[uuid.UUID], field_name: str) -> list[str]:
         """Read the bodies of sections, give them handles, record the text as received and find pointers."""
         wanted = [section_id for section_id in dict.fromkeys(section_ids) if section_id in self.section_meta]
         bodies = {body.section_id: body.body for body in self.inputs.source.section_bodies(wanted)}
@@ -424,7 +424,7 @@ class Workspace:
             subject_of(need, self.inputs.items),
         )
         self.found_now = []
-        handles = self.read(found.section_ids, "search_results")
+        handles = self.read_sections(found.section_ids, "search_results")
         detail = {"sections": self._section_refs(handles), "pointers_found": self.pointers_json(self.found_now)}
         self.last_action = (
             f"search_documents for {need.need_id} (scope {arguments.scope}): {', '.join(handles) or 'no section found'}"
@@ -443,7 +443,7 @@ class Workspace:
             self.last_action = f"open_section {target}: no such section handle"
             return ActionResult(kind="open_section", detail=f"{target} is not a listed section")
         self.found_now = []
-        handles = self.read([section.section_id], "opened_section")
+        handles = self.read_sections([section.section_id], "opened_section")
         self.last_action = f"open_section {target}: shown below"
         record = {"sections": self._section_refs(handles), "pointers_found": self.pointers_json(self.found_now)}
         return ActionResult(kind="open_section", section_handles=tuple(handles), record=record)
@@ -470,7 +470,7 @@ class Workspace:
             if resolution.resolved
             for section_id in resolution.section_ids
         ]
-        handles = self.read(wanted, "pointer_target")
+        handles = self.read_sections(wanted, "pointer_target")
         for need_id, resolution in resolutions.items():
             reached = [self.handle_of[target_id] for target_id in resolution.section_ids if target_id in self.handle_of]
             known = self.reached.setdefault(need_id, [])
@@ -516,7 +516,7 @@ class Workspace:
             )
         ]
         self.found_now = []
-        listed = self.read(wanted, "amendment_list")
+        listed = self.read_sections(wanted, "amendment_list")
         self.last_action = f"list_amendments: {len(amendments)} amendment(s), sections {', '.join(listed) or 'none'}"
         record = {"sections": self._section_refs(listed), "pointers_found": self.pointers_json(self.found_now)}
         return ActionResult(kind="list_amendments", listed_handles=tuple(listed), record=record)

@@ -339,6 +339,25 @@ class MergedReplanTest(m4_database.M4DatabaseTest):
             state: Any = {"case_id": case_id, "plans": held}
             self.assertEqual(planning_nodes.stored_version(services, state, None, None), expected)
 
+    def test_rows_that_are_no_tool_request_take_nothing_of_the_tool_budget(self) -> None:
+        """A controller who opens the packet often, and the interrupt that runs again on each resume, are traced as tool
+        calls; they leave the case the calls its plan needs (ADR 0076).
+
+        Checks: T-HITL-13, T-PLAN-14
+        Targets: desk.agent.source:PostgresAgentSource.case_usage
+        """
+        provider = ReadingProvider(reviser=choosing("recheck"))
+        client, gate = self.desk(provider), self.gate_store()
+        case = self.intake(client, "dev-005")["case_id"]
+        for service, node, tool in (("gate", "packet_render", "render_packet"), ("desk", "interrupt", "interrupt")):
+            self.admin(
+                "INSERT INTO telemetry.tool_calls (call_id, build_id, case_id, payload)"
+                " SELECT gen_random_uuid(), 'm5-seam', %s, %s FROM generate_series(1, 45)",
+                [case, json.dumps({"kind": "tool_call", "service": service, "node": node, "tool": tool})],
+            )
+        answer = self.ask(client, gate, case, "contract_price")
+        self.assertEqual(answer["status"], "waiting_approval", answer)
+
     def test_a_unit_conversion_request_can_read_the_unit_terms(self) -> None:
         """dev-009 bills a pack unit whose factor is not in the ledger, and its plan accepted that.
 
