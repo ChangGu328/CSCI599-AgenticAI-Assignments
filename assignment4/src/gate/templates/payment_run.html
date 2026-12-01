@@ -10,9 +10,9 @@
   <tr><th>Vendor and invoice</th><th>Amount and ceiling (cents)</th><th>Signals</th></tr>
   {% for item in requests %}
   <tr data-request="{{ item.request_id }}" data-amount="{{ item.amount_cents }}" data-ceiling="{{ item.ceiling_cents }}" data-tamper="{{ 'true' if item.tamper_flag else 'false' }}" data-bank-change="{{ 'true' if item.bank_change else 'false' }}" data-bank-change-confirmed="{{ 'true' if item.bank_change_confirmed else 'false' }}" data-hash="{{ item.packet_hash }}">
-    <td>{{ item.vendor_code }} {{ item.vendor_invoice_number }}</td>
+    <td><a href="/requests/{{ item.request_id }}">{{ item.vendor_code }} {{ item.vendor_invoice_number }}</a></td>
     <td>{{ item.amount_cents }} / {{ item.ceiling_cents }}</td>
-    <td>{% if item.above_ceiling %}<span class="flag warn">above the ceiling</span>{% endif %}{% if not item.hash_matches %}<span class="flag warn">packet changed</span>{% endif %}{% if item.tamper_flag %}<span class="flag warn">tamper flag</span>{% endif %}{% if item.bank_change %}<span class="flag warn">bank change</span>{% endif %}{% for code in item.exceptions %}<span class="flag">{{ code }}</span>{% endfor %}</td>
+    <td>{% if item.above_ceiling %}<span class="flag warn">above the ceiling</span>{% endif %}{% if not item.hash_matches %}<span class="flag warn">packet changed</span>{% endif %}{% if item.tamper_flag %}<span class="flag warn">tamper flag</span>{% endif %}{% if item.bank_change %}<span class="flag warn">bank change</span>{% endif %}{% if item.already_paid %}<span class="flag warn">already paid</span>{% endif %}{% if not item.payee_current %}<span class="flag warn">payee not current</span>{% endif %}{% for code in item.exceptions %}<span class="flag">{{ code }}</span>{% endfor %}</td>
   </tr>
   {% endfor %}
 </table>
@@ -21,10 +21,11 @@
   <input type="hidden" name="form_token" value="{{ form_token }}">
   <fieldset class="outcomes">
   {% for item in requests %}
-  <label class="outcome"><input type="checkbox" name="request_id" value="{{ item.request_id }}:{{ item.packet_hash }}" checked> Pay {{ item.vendor_code }} {{ item.vendor_invoice_number }}, {{ item.amount_cents }} cents</label>
+  <label class="outcome"><input type="checkbox" name="request_id" value="{{ item.request_id }}:{{ item.packet_hash }}"{% if not (item.above_ceiling or not item.hash_matches or item.tamper_flag or (item.bank_change and not item.bank_change_confirmed) or item.already_paid or not item.payee_current) %} checked{% endif %}> Pay {{ item.vendor_code }} {{ item.vendor_invoice_number }}, {{ item.amount_cents }} cents</label>
   {% endfor %}
   </fieldset>
-  <p>A request left unticked stays pending; open it from the inbox to reject it or ask for more evidence.</p>
+  <p>A request left unticked stays pending; open its packet above to reject it, pay a lower amount or ask for more
+  evidence. A request with a warning starts unticked.</p>
   <button type="submit" class="submit">Run the payments ticked</button>
 </form>
 {% endif %}

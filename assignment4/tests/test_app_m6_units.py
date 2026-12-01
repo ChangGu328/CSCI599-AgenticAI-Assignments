@@ -24,11 +24,13 @@ from app_doubles import MemorySink, sample_facts, writer
 from desk import state
 from desk.approvals import nodes
 from desk.approvals.store import EvidenceAsk, plan_diff, request_id_for
+from desk.baseline import normalize_number
 from desk.checkpoint import checkpoint_serializer
 from desk.graph import compile_case_graph, thread_config
 from desk.ports import CaseServices
 from gate import store as gate_store
 from gate.ceiling import LedgerView, Order, OrderLine, ReceiptLine, ceiling_from_ledger
+from gate.ledger_rules import normalized_number
 from servicekit import packet
 
 ACCOUNT = uuid.UUID("11111111-1111-4111-8111-111111111111")
@@ -123,7 +125,9 @@ class GuardOutcomeTest(unittest.TestCase):
     Targets: gate.store:GateStore._guard
     """
 
-    def guard(self, outcome: str, *, hash_matches: bool, form_hash: str = "h", evidence: str | None = None) -> Any:
+    def guard(
+        self, outcome: str, *, hash_matches: bool, form_hash: str = "h", evidence: str | None = None, **changes: Any
+    ) -> Any:
         row = {
             "requester": "clerk",
             "packet_hash": "h",
@@ -132,7 +136,11 @@ class GuardOutcomeTest(unittest.TestCase):
             "amount_cents": 100,
             "ceiling_cents": 100,
             "account_id": ACCOUNT,
+            "payee_current": True,
+            "already_paid": False,
+            "remit_masked": "****1",
             "facts": {"lines": [{"line_number": 1, "line_kind": "goods"}]},
+            **changes,
         }
         store = gate_store.GateStore.__new__(gate_store.GateStore)
         amount = 50 if outcome == "approve_lower" else None
@@ -149,6 +157,22 @@ class GuardOutcomeTest(unittest.TestCase):
         self.assertEqual(
             self.guard("more_evidence", hash_matches=False, evidence="goods_receipt:1").need, "goods_receipt"
         )
+
+    def test_an_approval_of_a_paid_invoice_is_refused_and_a_reject_is_not(self) -> None:
+        """Targets: gate.store:GateStore._guard"""
+        for outcome in ("approve", "approve_lower"):
+            with self.subTest(outcome=outcome), self.assertRaises(gate_store.DecisionRefusedError) as raised:
+                self.guard(outcome, hash_matches=True, already_paid=True)
+            self.assertEqual(raised.exception.rule, gate_store.DUPLICATE_RULE)
+        self.assertIsNone(self.guard("reject", hash_matches=True, already_paid=True))
+
+    def test_a_retired_account_is_refused_only_when_the_invoice_names_no_account(self) -> None:
+        """Targets: gate.store:GateStore._guard"""
+        with self.assertRaises(gate_store.DecisionRefusedError) as raised:
+            self.guard("approve", hash_matches=True, payee_current=False, remit_masked=None)
+        self.assertEqual(raised.exception.rule, gate_store.RETIRED_PAYEE_RULE)
+        self.assertIsNone(self.guard("approve", hash_matches=True, payee_current=False))
+        self.assertIsNone(self.guard("reject", hash_matches=True, payee_current=False, remit_masked=None))
 
     def test_every_decision_is_bound_to_the_hash_on_the_form(self) -> None:
         for outcome in ("approve", "approve_lower", "reject", "more_evidence"):
@@ -244,6 +268,48 @@ class CeilingTest(unittest.TestCase):
         )
         self.assertEqual(ceiling_from_ledger(view(receipts=other), facts, None).goods_cents, 0)
         self.assertEqual(ceiling_from_ledger(view(receipts=exact), facts, None).goods_cents, 3 * 4_000)
+
+    def test_lines_of_one_item_share_its_receipts(self) -> None:
+        """A repeated line raises nothing; two lines of an item that two order lines hold may reach both."""
+        item = uuid.UUID("33333333-3333-4333-8333-333333333333")
+        first, second = uuid.uuid4(), uuid.uuid4()
+        receipts = tuple(ReceiptLine(line, 10, "delivery", datetime.date(2026, 10, 1)) for line in (first, second))
+        one = (Order(uuid.uuid4(), "PO-1001", (OrderLine(first, item, "CASE", 10, 1_000),)),)
+        two = (Order(uuid.uuid4(), "PO-1001", (one[0].lines[0], OrderLine(second, item, "CASE", 10, 1_200))),)
+        line = self.facts()["lines"][0]
+        for orders, n, expected in ((one, 1, 10_000), (one, 3, 10_000), (two, 1, 12_000), (two, 2, 22_000)):
+            facts = self.facts(lines=[{**line, "line_number": k + 1} for k in range(n)])
+            found = ceiling_from_ledger(view(receipts=receipts, orders=orders), facts, None)
+            self.assertEqual(found.goods_cents, expected, (len(orders[0].lines), n))
+
+    def test_one_confirmed_service_period_is_counted_once(self) -> None:
+        po_line = uuid.UUID("44444444-4444-4444-8444-444444444444")
+        start, end = datetime.date(2026, 10, 1), datetime.date(2026, 10, 31)
+        receipts = (ReceiptLine(po_line, 3, "delivery", datetime.date(2026, 11, 1), start, end),)
+        line = {
+            **self.facts()["lines"][0],
+            "unit": "CASE",
+            "quantity": "3",
+            "service_period_start": start.isoformat(),
+            "service_period_end": end.isoformat(),
+        }
+        facts = self.facts(lines=[line, {**line, "line_number": 2}])
+        self.assertEqual(ceiling_from_ledger(view(receipts=receipts), facts, None).goods_cents, 3 * 4_000)
+
+
+class InvoiceNumberTest(unittest.TestCase):
+    """Checks: T-HITL-03
+
+    Targets: gate.ledger_rules:normalized_number
+    """
+
+    def test_gate_normalizes_invoice_numbers_as_the_policy_and_desk_do(self) -> None:
+        for text in ("INV-1001", "inv 1001", "ZEL/4935020", "ZEL04935020", "PO-0007", "000", "", "Q-12", "INV"):
+            for vendor in ("Zelden Works", "Orvel Supply", ""):
+                with self.subTest(text=text, vendor=vendor):
+                    self.assertEqual(normalized_number(text, vendor), normalize_number(text, vendor))
+        self.assertEqual(normalized_number("INV-1001", "Zelden"), normalized_number("inv 01001", "Zelden"))
+        self.assertNotEqual(normalized_number("INV-1001", "Zelden"), normalized_number("INV-1002", "Zelden"))
 
 
 class EvidenceListTest(unittest.TestCase):

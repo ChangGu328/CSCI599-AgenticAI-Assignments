@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0087-corrections-from-the-audit-of-the-m6-exit-checks.md",
+      "sha256": "e3fdefe7d81007df8aa61c31cc9ad535b76959614fb28529993998dd254793a8"
+    },
+    {
+      "path": "planning/evidence/m6-exit-audit-20261130.json",
+      "sha256": "5c3753d2be2863470d0583f0e8f0988eced8e3808e23c74f26bcefe2b346ad61"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "0fc0171420d8a34b2968a1f24ad83aaf5b5383b2"
+  },
+  "id": "20261201T002543132743Z-decision-f6c931ec81",
+  "kind": "decision",
+  "previous": [
+    "20261130T235310891788Z-change-a5285e470d"
+  ],
+  "recorded_at_utc": "2026-12-01T00:25:43.132743Z",
+  "schema": "a4-ledger/1",
+  "seal": "95515484145a322a071ad662d9efd8d43f6b51d16f7ff132351169a0767095be",
+  "summary": "ADR 0087: corrections from the audit of the M6 exit checks"
+}

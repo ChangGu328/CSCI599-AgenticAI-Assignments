@@ -5,11 +5,14 @@ A decision is one transaction, with no savepoint:
 1. the guarded update of the approval request from pending to decided, which fails when the request is not pending
    and holds the request's row lock until the end, so a second submission of the same request waits and then finds
    it decided;
-2. gate's own reads of the packet's rows by the request id, with the payee account locked for share;
+2. the vendor's payment lock, so that two decisions of one vendor never interleave, and the payee account locked for
+   share; then gate's own reads of the packet's rows by the request id (the case row is not locked: its vendor and
+   invoice number are kept by a trigger of db/cases.sql, and so are the facts of its invoice);
 3. the guards: the requester of a case cannot decide it; the hash on the controller's form must equal the stored
    packet hash, and for an approval the hash recomputed from these reads must equal it too; an approval or a lower
-   amount may not pay above the ceiling recomputed from the ledger (gate.ceiling); a lower amount must be below the
-   packet's amount; an evidence request must be a need of the closed list tied to a line the invoice has
+   amount may not pay above the ceiling recomputed from the ledger (gate.ceiling), nor an invoice that names no
+   account to a retired one, nor an invoice of which a payment exists (gate.ledger_rules); a lower amount must be
+   below the packet's amount; an evidence request must be a need of the closed list tied to a line the invoice has
    (servicekit.packet). A refusal raises before any insert, and the rollback leaves the request pending and writes
    nothing;
 4. the insert of the decision; for more evidence, the evidence request; for an approval of a packet whose bank
@@ -34,6 +37,7 @@ from servicekit.packet import PacketFields, evidence_choices, packet_digest, par
 from servicekit.pg import Database
 
 from .ceiling import Ceiling, ceiling_from_ledger, load_view
+from .ledger_rules import already_paid, confirmed_change, current_on, lock_vendor
 
 OUTCOMES = ("approve", "reject", "approve_lower", "more_evidence")
 PAYING_DECISIONS = ("pay_in_full", "pay_in_part")
@@ -47,6 +51,8 @@ LOWER_RULE = "lower_amount_not_below_packet"
 EVIDENCE_RULE = "evidence_need_not_in_closed_list"
 OUTCOME_RULE = "unknown_outcome"
 PAYEE_RULE = "no_payee_account"
+RETIRED_PAYEE_RULE = "payee_account_not_current"
+DUPLICATE_RULE = "invoice_already_paid"
 
 
 class NotPendingError(Exception):
@@ -74,7 +80,9 @@ class Decided:
 _PACKET_SQL = """
 SELECT r.request_id, r.case_id, r.plan_version, r.route, r.proposed_decision, r.amount_cents, r.packet_hash,
        r.status, r.vendor_id, r.account_id, c.vendor_invoice_number, c.requester, c.tamper_flag, v.vendor_code,
-       a.routing_number, a.account_number, u.clerk_instruction, u.cover_note, u.facts, u.case_date,
+       v.name AS vendor_name, a.routing_number, a.account_number, a.status AS account_status,
+       a.valid_from AS account_valid_from, a.valid_to AS account_valid_to, u.clerk_instruction,
+       u.cover_note, u.facts, u.case_date,
        COALESCE((SELECT array_agg(e.exception_code ORDER BY e.exception_code) FROM cases.case_exceptions e
                  WHERE e.case_id = r.case_id), '{}') AS exceptions
 FROM cases.approval_requests r
@@ -82,14 +90,6 @@ JOIN cases.cases c ON c.case_id = r.case_id
 JOIN erp.vendors v ON v.vendor_id = r.vendor_id
 LEFT JOIN erp.vendor_bank_accounts a ON a.account_id = r.account_id
 LEFT JOIN cases.invoice_uploads u ON u.case_id = r.case_id
-"""
-_CONFIRMED_CHANGE_SQL = """
-SELECT change_record_id, bank_name, routing_number, account_number, effective_on
-FROM erp.bank_account_change_records
-WHERE vendor_id = %s AND status IN ('confirmed', 'applied') AND routing_number = %s AND account_number = %s
-  AND effective_on <= %s
-ORDER BY effective_on DESC, change_record_id
-LIMIT 1
 """
 
 
@@ -141,6 +141,11 @@ def _invoice_date(facts: dict[str, Any]) -> datetime.date | None:
         return None
 
 
+def _as_of(packet: dict[str, Any]) -> datetime.date | None:
+    """The date on which desk matches the payee account: the case's date, else the invoice's."""
+    return packet.get("case_date") or _invoice_date(packet["facts"])
+
+
 class GateStore:
     def __init__(self, database: Database) -> None:
         self._database = database
@@ -167,6 +172,9 @@ class GateStore:
         packet["bank_change"] = remit is not None and remit != payee
         change = self._confirmed_change(connection, packet) if packet["bank_change"] else None
         packet["bank_change_confirmed"] = change is not None
+        # An approval of a confirmed change pays the new account; every other one pays the account of the request.
+        packet["payee_current"] = change is not None or current_on(packet, _as_of(packet))
+        packet["already_paid"] = already_paid(connection, packet)
         packet["payee_masked"] = _mask(packet.get("account_number"))
         packet["remit_masked"] = _mask(remit[1]) if remit is not None else None
         packet["evidence_choices"] = evidence_choices(facts.get("lines"))
@@ -184,8 +192,7 @@ class GateStore:
         on = _invoice_date(facts)
         if remit is None or on is None:
             return None
-        row = connection.execute(_CONFIRMED_CHANGE_SQL, [packet["vendor_id"], remit[0], remit[1], on]).fetchone()
-        return None if row is None else dict(row)
+        return confirmed_change(connection, packet["vendor_id"], remit, on, max(on, packet.get("case_date") or on))
 
     @staticmethod
     def _decision(connection: Any, request_id: uuid.UUID) -> dict[str, Any] | None:
@@ -290,17 +297,18 @@ class GateStore:
         with self._database.transaction() as connection:
             locked = connection.execute(
                 "UPDATE cases.approval_requests SET status = 'decided', decided_at = now()"
-                " WHERE request_id = %s AND status = 'pending' RETURNING request_id",
+                " WHERE request_id = %s AND status = 'pending' RETURNING vendor_id, account_id",
                 [request_id],
             ).fetchone()
             if locked is None:
                 raise NotPendingError("the request is not pending")
-            row = connection.execute(_PACKET_SQL + " WHERE r.request_id = %s", [request_id]).fetchone()
-            if row["account_id"] is not None:
+            lock_vendor(connection, locked["vendor_id"])
+            if locked["account_id"] is not None:
                 connection.execute(
                     "SELECT account_id FROM erp.vendor_bank_accounts WHERE account_id = %s FOR SHARE",
-                    [row["account_id"]],
+                    [locked["account_id"]],
                 )
+            row = connection.execute(_PACKET_SQL + " WHERE r.request_id = %s", [request_id]).fetchone()
             packet = self._enrich(connection, row)
             choice = self._guard(packet, outcome, controller, approved_amount_cents, packet_hash, evidence)
             return self._record(connection, packet, outcome, controller, approved_amount_cents, choice)
@@ -335,6 +343,14 @@ class GateStore:
             raise DecisionRefusedError(CEILING_RULE, "the amount is above the ceiling gate recomputed")
         if outcome in APPROVING and paying and packet.get("account_id") is None:
             raise DecisionRefusedError(PAYEE_RULE, "the request names no bank account to pay")
+        # An invoice that names no account is paid to the vendor's current one and to no other. One that prints an
+        # account retired since is shown with a warning and left to the controller (ADR 0087 item 4).
+        if outcome in APPROVING and paying and not packet["payee_current"] and packet["remit_masked"] is None:
+            raise DecisionRefusedError(
+                RETIRED_PAYEE_RULE, "the account to pay is no longer the vendor's current account"
+            )
+        if outcome in APPROVING and paying and packet["already_paid"]:
+            raise DecisionRefusedError(DUPLICATE_RULE, "a payment of this vendor already carries this invoice number")
         if outcome == "more_evidence":
             choice = parse_evidence_choice(evidence, packet["facts"].get("lines"))
             if choice is None:
@@ -380,20 +396,29 @@ class GateStore:
                 account_id = self._apply_bank_change(connection, packet, decision_id)
             self._after_decision(connection, packet, decision_id, outcome)
             payment_id = uuid.uuid4()
-            connection.execute(
-                "INSERT INTO erp.payments (payment_id, decision_id, case_id, vendor_id, vendor_invoice_number,"
-                " account_id, amount_cents, route) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
-                [
-                    payment_id,
-                    decision_id,
-                    packet["case_id"],
-                    packet["vendor_id"],
-                    packet["vendor_invoice_number"],
-                    account_id,
-                    approved_amount_cents or packet["amount_cents"],
-                    packet["route"],
-                ],
-            )
+            try:
+                connection.execute(
+                    "INSERT INTO erp.payments (payment_id, decision_id, case_id, vendor_id, vendor_invoice_number,"
+                    " account_id, amount_cents, route) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                    [
+                        payment_id,
+                        decision_id,
+                        packet["case_id"],
+                        packet["vendor_id"],
+                        packet["vendor_invoice_number"],
+                        account_id,
+                        approved_amount_cents or packet["amount_cents"],
+                        packet["route"],
+                    ],
+                )
+            except Exception as error:
+                # The table's unique key per vendor invoice is the last line behind the guard: the whole decision rolls
+                # back and the request stays pending.
+                if getattr(error, "sqlstate", None) != "23505":
+                    raise
+                raise DecisionRefusedError(
+                    DUPLICATE_RULE, "a payment of this vendor already carries this invoice number"
+                ) from error
         elif outcome in APPROVING:
             self._after_decision(connection, packet, decision_id, outcome)
         outbox_id = uuid.uuid4()
@@ -422,6 +447,9 @@ class GateStore:
             " AND account_number = %s",
             [vendor_id, change["routing_number"], change["account_number"]],
         ).fetchone()
+        if existing is not None and change["status"] == "applied":
+            # An earlier decision applied this change and its account is current: there is nothing to move.
+            return uuid.UUID(str(existing["account_id"]))
         if existing is not None:
             account_id = uuid.UUID(str(existing["account_id"]))
             connection.execute(

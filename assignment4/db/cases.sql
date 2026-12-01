@@ -278,3 +278,22 @@ CREATE TABLE cases.invoice_uploads (
 -- @grant gate_rw: SELECT
 -- @grant vendor_rw: none
 -- @grant eval_ro: SELECT
+
+-- The facts of an invoice are filled once, by the read that took them, and never
+-- changed: gate recomputes the ceiling and the hash from them, so the role that
+-- proposes a payment must not move them under a waiting request (ADR 0087).
+CREATE FUNCTION cases.keep_upload_facts() RETURNS trigger
+    LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF OLD.facts IS NOT NULL AND NEW.facts IS DISTINCT FROM OLD.facts THEN
+        RAISE EXCEPTION 'the facts of an invoice are filled once and never changed'
+            USING ERRCODE = 'insufficient_privilege';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER invoice_uploads_keep_facts
+    BEFORE UPDATE OF facts ON cases.invoice_uploads
+    FOR EACH ROW EXECUTE FUNCTION cases.keep_upload_facts();

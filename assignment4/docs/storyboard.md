@@ -34,7 +34,7 @@ video, as ADR 0004 rule 4 states.
   insert-if-absent and the `interrupt` node's `tool_call` record with exactly
   the request id and the packet hash.
 - Beat 8: gate's inbox lists the pending requests as cards; the packet page
-  shows the amount, the ceiling gate recomputed from the ledger, the payee
+  shows the amount, the ceiling gate recomputed from its ledger reads, the payee
   account (last four digits), the bank-change state confirmed or not by the
   ledger, the hash state, the plan-version links and the untrusted text under
   its label. The form offers exactly approve, reject, approve a lower amount and

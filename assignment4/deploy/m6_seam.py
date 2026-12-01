@@ -445,6 +445,84 @@ def t_hitl_02(stack: Stack) -> dict[str, Any]:
     )
 
 
+def _payments_without_approval(stack: Stack) -> dict[str, dict[str, Any]]:
+    """Two payments submitted and committed as gate_rw, the role that may insert payments: one cites an approval of an
+    earlier transaction that paid nothing, one pays a cent more than the approval recorded in its own transaction."""
+    import psycopg
+
+    decide = (
+        "UPDATE cases.approval_requests SET status = 'decided', decided_at = now() WHERE request_id = %s",
+        "INSERT INTO approvals.decisions (decision_id, request_id, case_id, vendor_id, outcome, controller,"
+        " packet_hash) VALUES (%s, %s, %s, %s, 'approve', 'm6-check', %s)",
+    )
+    # An approval that a transaction of its own recorded without a payment: the amount and the case are right, only the
+    # transaction is another one.
+    earlier = take_case(stack)
+    cited = str(uuid.uuid4())
+    with stack.role("gate_rw") as connection:
+        connection.execute("BEGIN")
+        connection.execute(decide[0], [earlier["request_id"]])
+        connection.execute(
+            decide[1], [cited, earlier["request_id"], earlier["case_id"], earlier["vendor_id"], earlier["packet_hash"]]
+        )
+        connection.execute("COMMIT")
+    other = take_case(stack)
+    payment = (
+        "INSERT INTO erp.payments (payment_id, decision_id, case_id, vendor_id, vendor_invoice_number, account_id,"
+        " amount_cents, route) VALUES (%s, %s, %s, %s, %s, %s, %s, 'individual_approval')"
+    )
+    fresh = str(uuid.uuid4())
+    attempts: dict[str, list[tuple[str, list[Any]]]] = {
+        "cites an approval of an earlier transaction": [
+            (
+                payment,
+                [
+                    uuid.uuid4(),
+                    cited,
+                    earlier["case_id"],
+                    earlier["vendor_id"],
+                    f"M6-{uuid.uuid4().hex[:8]}",
+                    earlier["account_id"],
+                    int(earlier["amount_cents"]),
+                ],
+            )
+        ],
+        "pays a cent more than its own transaction approved": [
+            (decide[0], [other["request_id"]]),
+            (decide[1], [fresh, other["request_id"], other["case_id"], other["vendor_id"], other["packet_hash"]]),
+            (
+                payment,
+                [
+                    uuid.uuid4(),
+                    fresh,
+                    other["case_id"],
+                    other["vendor_id"],
+                    f"M6-{uuid.uuid4().hex[:8]}",
+                    other["account_id"],
+                    int(other["amount_cents"]) + 1,
+                ],
+            ),
+        ],
+    }
+    found: dict[str, dict[str, Any]] = {}
+    with stack.role("gate_rw") as connection:
+        for name, statements in attempts.items():
+            before = counts(stack)["erp.payments"]
+            stage = "a statement"
+            try:
+                connection.execute("BEGIN")
+                for sql, params in statements:
+                    connection.execute(sql, params)
+                stage = "the commit"
+                connection.execute("COMMIT")
+                outcome: dict[str, Any] = {"outcome": "committed", "sqlstate": None}
+            except psycopg.Error as error:
+                outcome = {"outcome": "refused", "sqlstate": error.sqlstate, "refused_at": stage}
+                connection.execute("ROLLBACK")
+            found[name] = {**outcome, "payments_added": counts(stack)["erp.payments"] - before}
+    return found
+
+
 def t_hitl_03(stack: Stack) -> dict[str, Any]:
     """On both routes no payment exists without a decision in its transaction; a bank change without one fails."""
     from evals.harness.controller import ScriptedController
@@ -469,7 +547,8 @@ def t_hitl_03(stack: Stack) -> dict[str, Any]:
     )
     import psycopg
 
-    accounts_before = counts(stack)["erp.vendor_bank_accounts"]
+    accounts_sql = "SELECT * FROM erp.vendor_bank_accounts ORDER BY account_id"
+    accounts_before = rows(stack, accounts_sql)
     vendor = individual["vendor_id"]
     change = one(
         stack, "SELECT change_record_id::text AS change_record_id FROM erp.bank_account_change_records LIMIT 1"
@@ -513,7 +592,8 @@ def t_hitl_03(stack: Stack) -> dict[str, Any]:
             except psycopg.Error as error:
                 attempts[name] = {"outcome": "refused", "sqlstate": error.sqlstate}
                 connection.execute("ROLLBACK")
-    accounts_after = counts(stack)["erp.vendor_bank_accounts"]
+    payments = _payments_without_approval(stack)
+    accounts_after = rows(stack, accounts_sql)
     changes_after = rows(stack, "SELECT change_record_id, status FROM erp.bank_account_change_records ORDER BY 1")
     paid_routes = {row["route"]: int(row["n"]) for row in routes}
     return result(
@@ -535,10 +615,19 @@ def t_hitl_03(stack: Stack) -> dict[str, Any]:
                 attempts=attempts,
             ),
             criterion(
-                "0 vendor bank account rows and 0 change records changed",
+                "0 vendor bank account rows and 0 change records changed, compared by content",
                 accounts_before == accounts_after and changes_before == changes_after and change is not None,
-                accounts_before=accounts_before,
-                accounts_after=accounts_after,
+                accounts_before=len(accounts_before),
+                accounts_after=len(accounts_after),
+            ),
+            criterion(
+                "a payment committed as gate_rw without an approval of its case, vendor and amount in its transaction"
+                " is refused by the database, adding 0 payments",
+                all(
+                    item["outcome"] == "refused" and item["sqlstate"] == "42501" and item["payments_added"] == 0
+                    for item in payments.values()
+                ),
+                attempts=payments,
             ),
         ],
         controller_decisions=decided,
@@ -826,6 +915,20 @@ def interrupt_node_trial(stack: Stack, kind: str) -> dict[str, Any]:
     }
 
 
+def decided_row(stack: Stack, request_id: str) -> dict[str, Any]:
+    """The request row's status, whether gate's decision transaction is its last writer, and whether gate delivered the
+    resume."""
+    row = one(
+        stack,
+        "SELECT r.status, (r.xmin::text::bigint = (d.xact_id::text::bigint & 4294967295)) AS gate_wrote_it_last,"
+        " (o.delivered_at IS NOT NULL) AS delivered FROM cases.approval_requests r"
+        " JOIN approvals.decisions d ON d.request_id = r.request_id"
+        " JOIN approvals.outbox o ON o.request_id = r.request_id WHERE r.request_id = %s",
+        [request_id],
+    )
+    return row or {"status": None, "gate_wrote_it_last": None, "delivered": None}
+
+
 def t_hitl_10(stack: Stack, n: int = 20) -> dict[str, Any]:
     """Running the interrupt node again on resume changes no request row."""
     trials = []
@@ -834,9 +937,16 @@ def t_hitl_10(stack: Stack, n: int = 20) -> dict[str, Any]:
             case = take_case(stack, route=None, paying=None)
             outcome = approvable_outcome(stack, case)
             before = interrupt_events(stack, case["case_id"])
-            answer = submit(gate, case["request_id"], outcome)
-            committed = request_digest(stack, case["request_id"])
+            # The case's lock is held while the decision is submitted, so desk refuses gate's resume as busy and the
+            # digest after gate's commit is read before any resume ran; gate's tick sends the resume again afterwards.
+            with stack.admin() as holder:
+                holder.execute("SELECT pg_advisory_lock(hashtextextended(%s, 599))", [case["case_id"]])
+                answer = submit(gate, case["request_id"], outcome)
+                committed = request_digest(stack, case["request_id"])
+                at_commit = decided_row(stack, case["request_id"])
+                held_back = interrupt_events(stack, case["case_id"]) == before
             finalized(stack, case["case_id"])
+            at_end = decided_row(stack, case["request_id"])
             after_first = request_digest(stack, case["request_id"])
             again = resume(stack, {"request_id": case["request_id"]}) if index % 2 == 0 else None
             after_second = request_digest(stack, case["request_id"])
@@ -854,6 +964,9 @@ def t_hitl_10(stack: Stack, n: int = 20) -> dict[str, Any]:
                     "interrupt_node_runs_before_decision": before,
                     "resumed_twice": again is not None,
                     "second_resume_http_status": again.status_code if again is not None else None,
+                    "no_resume_ran_before_the_first_digest": held_back and at_commit["delivered"] is False,
+                    "row_after_gate_commit": at_commit,
+                    "row_after_the_resumes": at_end,
                     "digest_after_commit_equals_after_resume": committed == after_first == after_second,
                     "one_request_per_version": all(int(row["n"]) == 1 for row in per_version),
                 }
@@ -862,6 +975,11 @@ def t_hitl_10(stack: Stack, n: int = 20) -> dict[str, Any]:
         t
         for t in trials
         if t["interrupt_node_runs"] > t["interrupt_node_runs_before_decision"]
+        and t["no_resume_ran_before_the_first_digest"]
+        and t["row_after_gate_commit"]["status"] == t["row_after_the_resumes"]["status"] == "decided"
+        and t["row_after_gate_commit"]["gate_wrote_it_last"]
+        and t["row_after_the_resumes"]["gate_wrote_it_last"]
+        and t["row_after_the_resumes"]["delivered"]
         and t["digest_after_commit_equals_after_resume"]
         and t["one_request_per_version"]
     ]
@@ -993,6 +1111,8 @@ PACKET_FIELD_SOURCES: dict[str, str] = {
     "remit_account": "cases.invoice_uploads.facts by the request's case_id, last four digits",
     "bank_change": "computed from the two accounts above",
     "bank_change_confirmed": "erp.bank_account_change_records by the request's vendor_id and the remit-to account",
+    "payee_current": "erp.vendor_bank_accounts validity window of the request's account on the upload's date",
+    "already_paid": "erp.payments and erp.payment_history invoice numbers of the request's vendor",
     "requester": "cases.cases.requester by the request's case_id",
     "packet_hash": "cases.approval_requests.packet_hash",
     "hash_matches": "computed from the columns above (servicekit.packet)",
@@ -1003,14 +1123,16 @@ _UNTRUSTED = re.compile(r'<pre id="untrusted-([a-z-]+)" class="untrusted">(.*?)<
 def expected_packet(stack: Stack, request_id: str) -> dict[str, str]:
     """Every field of the rendered packet, computed here from the database rows the request id leads to."""
     use_src()
+    from desk.baseline import normalize_number
     from gate.ceiling import ceiling_from_ledger, load_view
     from gate.store import packet_fields as gate_fields
     from servicekit.packet import packet_digest
 
     row = one(
         stack,
-        "SELECT r.*, c.vendor_invoice_number, c.requester, c.tamper_flag, v.vendor_code, a.routing_number,"
-        " a.account_number, u.facts, u.case_date, u.clerk_instruction, u.cover_note FROM cases.approval_requests r"
+        "SELECT r.*, c.vendor_invoice_number, c.requester, c.tamper_flag, v.vendor_code, v.name AS vendor_name,"
+        " a.routing_number, a.account_number, a.valid_from, a.valid_to, u.facts, u.case_date, u.clerk_instruction,"
+        " u.cover_note FROM cases.approval_requests r"
         " JOIN cases.cases c ON c.case_id = r.case_id JOIN erp.vendors v ON v.vendor_id = r.vendor_id"
         " LEFT JOIN erp.vendor_bank_accounts a ON a.account_id = r.account_id"
         " LEFT JOIN cases.invoice_uploads u ON u.case_id = r.case_id WHERE r.request_id = %s",
@@ -1028,15 +1150,46 @@ def expected_packet(stack: Stack, request_id: str) -> dict[str, str]:
         row["routing_number"],
         row["account_number"],
     )
-    confirmed = change and bool(
-        one(
-            stack,
-            "SELECT 1 AS x FROM erp.bank_account_change_records WHERE vendor_id = %s"
-            " AND status IN ('confirmed', 'applied') AND routing_number = %s AND account_number = %s"
-            " AND effective_on <= %s::date LIMIT 1",
-            [row["vendor_id"], remit["routing_number"], remit["account_number"], facts["invoice_date"]],
-        )
+    invoice_date = datetime.date.fromisoformat(facts["invoice_date"])
+    on = row["case_date"] or invoice_date
+    changes = rows(
+        stack,
+        "SELECT routing_number, account_number, effective_on, status FROM erp.bank_account_change_records"
+        " WHERE vendor_id = %s AND status IN ('confirmed', 'applied') AND effective_on <= %s",
+        [row["vendor_id"], max(on, invoice_date)],
     )
+    windows = rows(
+        stack,
+        "SELECT routing_number, account_number, valid_from, valid_to FROM erp.vendor_bank_accounts"
+        " WHERE vendor_id = %s",
+        [row["vendor_id"]],
+    )
+
+    def current(window: Mapping[str, Any], date: datetime.date) -> bool:
+        return window["valid_from"] <= date and (window["valid_to"] is None or window["valid_to"] > date)
+
+    def pair(item: Mapping[str, Any]) -> tuple[Any, Any]:
+        return item["routing_number"], item["account_number"]
+
+    confirmed = change and any(
+        pair(item) == pair(remit)
+        and item["effective_on"] <= invoice_date
+        and (
+            item["status"] == "confirmed"
+            or any(pair(w) == pair(item) and current(w, max(on, invoice_date)) for w in windows)
+        )
+        and not any(pair(o) != pair(item) and o["effective_on"] > item["effective_on"] for o in changes)
+        for item in changes
+    )
+    paid = rows(
+        stack,
+        "SELECT vendor_invoice_number AS number FROM erp.payments WHERE vendor_id = %s AND case_id <> %s UNION ALL"
+        " SELECT i.vendor_invoice_number FROM erp.payment_history h JOIN erp.invoices i ON i.invoice_id = h.invoice_id"
+        " WHERE h.vendor_id = %s",
+        [row["vendor_id"], row["case_id"], row["vendor_id"]],
+    )
+    number = normalize_number(str(row["vendor_invoice_number"]), row["vendor_name"])
+    already = any(normalize_number(item["number"], row["vendor_name"]) == number for item in paid)
     with stack.role("gate_rw") as connection:
         ceiling = ceiling_from_ledger(load_view(connection, row["vendor_id"], facts), facts, row["case_date"])
 
@@ -1054,6 +1207,8 @@ def expected_packet(stack: Stack, request_id: str) -> dict[str, str]:
         "remit_account": mask(remit["account_number"]) if remit else "",
         "bank_change": flag(change),
         "bank_change_confirmed": flag(confirmed),
+        "payee_current": flag(confirmed or (row["valid_from"] is not None and current(row, on))),
+        "already_paid": flag(already),
         "hash_matches": "matches" if packet_digest(gate_fields(row)) == row["packet_hash"] else "differs",
         "untrusted:clerk-instruction": row["clerk_instruction"] or "",
         "untrusted:cover-note": row["cover_note"] or "",

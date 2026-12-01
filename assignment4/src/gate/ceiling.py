@@ -1,9 +1,15 @@
-"""The payable ceiling that gate recomputes from the ledger, independent of desk (plan Section 4.2; ADR 0081 item 5).
+"""The payable ceiling that gate recomputes from the ledger (plan Section 4.2; ADR 0081 item 5, corrected by ADR 0087).
+
+What is the ledger's and what is not: the orders, prices, receipts, returns and conversions are gate's own reads. The
+invoice itself, its lines, its cited order, the billed quantity of a service line and its freight and tax charges, is
+the reading that desk stored at intake, which desk cannot change afterwards (a trigger of db/cases.sql). The ceiling
+therefore bounds goods by what was received and bounds charges by what the invoice bills. It nets no earlier payment:
+that one invoice is paid once is gate.ledger_rules' check.
 
 The test-set specification's rule F8 (P38) keeps every gold payable at or below the value of the received goods at
 the compared purchase order's prices plus the billable freight and tax charges that the invoice bills, and asks
 gate's ceiling to cover every billable charge. gate cannot read contract text, which stays on desk's side, and does
-not take desk's word for the compared order, so it computes an upper bound of that value from ledger rows alone:
+not take desk's word for the compared order, so it computes an upper bound of that value from those rows:
 
 - the candidate orders are the vendor's open purchase orders that order every invoiced goods item (an item is
   found by its item number, or by the vendor's part number); the order the invoice cites is used alone when it is
@@ -12,7 +18,8 @@ not take desk's word for the compared order, so it computes an upper bound of th
   line's unit price. The received quantity of a goods line is the sum of the receipt lines posted against the order
   line on or before the case date, returns netted (never below zero); a service line, which states its service
   period, counts its billed quantity in the order line's unit when a delivery confirming exactly that period is
-  posted, and nothing otherwise;
+  posted, and nothing otherwise. Several lines of one item share its receipts: each order line counts once (for one
+  service period, once per period), so a repeated line raises nothing;
 - plus every freight and tax line at its invoiced amount: billability is stated only in document text, and the
   specification allows a ceiling that counts every charge (P38).
 
@@ -137,15 +144,20 @@ def _received(
 def _order_value(
     view: LedgerView, order: Order, goods: Sequence[Mapping[str, Any]], case_date: datetime.date | None
 ) -> int:
-    total = 0
+    # Lines of one item, and for a service of one period, share what was received: each order line is counted once for
+    # them, so n of those lines are worth at most the n largest order lines.
+    groups: dict[tuple[Any, ...], list[Mapping[str, Any]]] = {}
     for line in goods:
-        item_id = _item(view, line)
-        values = [
-            _half_up(_received(view, order_line, line, case_date) * order_line.unit_price_cents)
+        key = (_item(view, line), line.get("service_period_start"), line.get("service_period_end"))
+        groups.setdefault(key, []).append(line)
+    total = 0
+    for (item_id, *_), lines in groups.items():
+        worth = [
+            max(_half_up(_received(view, order_line, line, case_date) * order_line.unit_price_cents) for line in lines)
             for order_line in order.lines
             if order_line.item_id == item_id
         ]
-        total += max(values, default=0)
+        total += sum(sorted(worth, reverse=True)[: len(lines)])
     return total
 
 

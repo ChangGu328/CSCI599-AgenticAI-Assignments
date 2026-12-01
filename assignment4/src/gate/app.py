@@ -312,7 +312,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
         raw_amount = form.get("approved_amount_cents", "").strip()
         amount = None
         if outcome == "approve_lower":
-            if not raw_amount.isdigit() or len(raw_amount) > 15:
+            if not (raw_amount.isascii() and raw_amount.isdigit()) or len(raw_amount) > 15:
                 await asyncio.to_thread(refusal_trace, request_id, LOWER_RULE, "the lower amount is not whole cents")
                 return render(
                     runtime, request, "packet.html", 409, packet={}, reason="Enter the lower amount in cents."
@@ -346,7 +346,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
     async def plan_version_page(request: Request) -> HTMLResponse:
         request_id = _uuid(request.path_params.get("request_id"))
         raw = str(request.path_params.get("version", ""))
-        version = int(raw) if raw.isdigit() and len(raw) < 4 else None
+        version = int(raw) if raw.isascii() and raw.isdigit() and len(raw) < 4 else None
         if ports.store is None or request_id is None or version is None:
             return render(
                 runtime, request, "plan_version.html", 404, version={}, request_id=None, reason="No such plan version."
@@ -397,6 +397,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
         controller = str(signed_in_user(request))
         store = ports.store
         rows: list[dict[str, Any]] = []
+        refused: list[str] = []
         for key, value in pairs:
             ticked, _, digest = value.partition(":") if key == "request_id" else ("", "", "")
             request_id = _uuid(ticked) if key == "request_id" else None
@@ -410,6 +411,7 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
                 continue
             except DecisionRefusedError as refusal:
                 await asyncio.to_thread(refusal_trace, request_id, refusal.rule, str(refusal))
+                refused.append(refusal.rule)
                 continue
             except Exception as error:
                 await send_resumes(rows)
@@ -421,6 +423,16 @@ def create_app(env: Mapping[str, str] | None = None, ports: GatePorts | None = N
             await asyncio.to_thread(decision_trace, decided)
             rows.append({"outbox_id": decided.outbox_id, "request_id": decided.request_id})
         await send_resumes(rows)
+        if refused:
+            try:
+                items = await asyncio.to_thread(store.pending, "payment_run")
+            except Exception:
+                items = []
+            reason = (
+                f"{len(rows)} request(s) were approved; {len(refused)} were refused and stay pending"
+                f" ({', '.join(sorted(set(refused)))}): open the packet to reject it or ask for more evidence."
+            )
+            return render(runtime, request, "payment_run.html", 409, requests=items, reason=reason)
         return RedirectResponse("/payment-run", status_code=303)
 
     async def tick(request: Request) -> JSONResponse:

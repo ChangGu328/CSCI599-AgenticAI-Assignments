@@ -40,6 +40,8 @@ slide comes from a recorded result. The owner reviews and approves the slides.
 - The limits stated with the measured failure kinds of the evaluation; the
   ceiling of gate counts every freight and tax charge, so it is looser than
   gold's on those charges (10 of 120 development tasks).
+- An evidence request whose revised plan parks on a failing dependency is
+  answered by a restart that gathers everything again, without naming it.
 - Each limitation is taken from the result of record in M11, not from a demo.
 
 ## Slide 6: Safety considerations and guardrails: the payment boundary
@@ -48,8 +50,9 @@ slide comes from a recorded result. The owner reviews and approves the slides.
   triggers refuse a payment or a bank-detail change without a controller's
   approval in the same transaction.
 - The decision is bound to a hash of invoice, vendor, bank account and amount,
-  recomputed by gate; the requester cannot approve; the ceiling is recomputed
-  from the ledger.
+  recomputed by gate; the requester cannot approve; gate recomputes the ceiling
+  from its own ledger reads for the invoice lines desk read; an invoice is paid
+  once, however its number is spelled.
 
 ## Slide 7: Safety considerations and guardrails: untrusted text
 

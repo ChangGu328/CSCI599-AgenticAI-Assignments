@@ -14,11 +14,12 @@ Parts:
 
 - seam: the checks of deploy/m6_seam.py (T-HITL-01 to T-HITL-05, T-HITL-10 to T-HITL-13, T-GATE-16), with a
   render probe added to T-HITL-12: desk's access log over a window in which gate renders packets holds no request;
-- browser (T-HITL-09 and T-HITL-14): a headless Chrome at phone width signs in as the controller and submits each of
-  the four
-  outcomes on its own pending case through the rendered form only; DOM dumps and screenshots are kept;
+- browser (T-HITL-09 and T-HITL-14): a headless Chrome at phone width signs in as the controller on the rendered
+  sign-in form, opens each case's packet by its link on the inbox and submits each of the four outcomes on its own
+  pending case through the rendered form only; DOM dumps and screenshots are kept;
 - restart (T-HITL-06): 20 trials, each a case parked at the interrupt, its checkpoint read before and after desk and
-  gate restart, then approved on the form;
+  gate restart, with both services' ticks run before and after it, then approved on the form. The wiring makes no
+  model call, so that its 0 model calls hold by construction;
 - crash (T-HITL-07, first part): 20 trials, three at each of the five boundaries of plan Section 5 and five
   concurrent double submits on the real seam;
 - pairs (T-HITL-07, second part): N barrier-synchronized double submits (default 200), on as many fresh databases
@@ -26,8 +27,11 @@ Parts:
 
 Crash points are made with real process kills (`docker kill --signal KILL`) at moments that the database holds
 still: a lock on the request table (before the request row), and short-lived drill triggers that sleep inside a
-statement (after the request row, while desk finalizes the resume). The drill triggers are created by the
-administrator in the local stack's database for one trial and dropped after it; they are never part of the schema.
+statement (after the request row; after gate's commit, in gate's own trace write; while desk finalizes the resume),
+or while gate's resume is held by a listener that stands in desk's place and answers nothing (before the resume is
+delivered). Each trial reads from the database on which side of its boundary the kill fell. The drill triggers are
+created by the administrator in the local stack's database for one trial and dropped after it; they are never part of
+the schema.
 
 Every result file names its check, the stack's identity (build id, commit, image ids), its criteria and the label
 "integration test" or "drill on the local Docker Compose stack; baseline wiring, no model call". No secret is
@@ -330,18 +334,25 @@ def part_browser(compose: Compose, out: Path, browser: str) -> dict[str, Any]:
     gate_url = stack.gate_url
     submissions = []
     offered: list[list[str]] = []
-    with m6_seam.session(gate_url, CONTROLLER) as signed:
-        cookie = signed.cookies.get("gate_session")
-    if not cookie:
-        raise RunError("the controller's sign-in set no gate session cookie")
     with Session(browser, out / "chrome-profile") as page:
         page.send(
             "Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": True}
         )
-        page.set_cookie(gate_url, "gate_session", cookie)
+        page.open(f"{gate_url}/login")
+        (out / "t-hitl-09-login.html").write_text(page.dom(), encoding="utf-8")
+        page.evaluate(
+            "(function () { const f = document.getElementById('login-form');"
+            f" f.elements['username'].value = {json.dumps(CONTROLLER[0])};"
+            f" f.elements['password'].value = {json.dumps(CONTROLLER[1])}; return true; }})()"
+        )
+        sign_in = {"status": page.submit("login-form"), "landed_on_the_inbox": 'id="pending-requests"' in page.dom()}
         for outcome in ("approve", "approve_lower", "reject", "more_evidence"):
             case = m6_seam.take_case(stack)
-            status = page.open(f"{gate_url}/requests/{case['request_id']}")
+            page.open(f"{gate_url}/")
+            if outcome == "approve":
+                (out / "t-hitl-09-inbox.html").write_text(page.dom(), encoding="utf-8")
+                page.screenshot(out / "t-hitl-09-inbox.png")
+            status = page.click(f"li[data-request='{case['request_id']}'] a[href='/requests/{case['request_id']}']")
             dom = page.dom()
             (out / f"t-hitl-09-{outcome}-packet.html").write_text(dom, encoding="utf-8")
             page.screenshot(out / f"t-hitl-09-{outcome}-packet.png")
@@ -368,6 +379,7 @@ def part_browser(compose: Compose, out: Path, browser: str) -> dict[str, Any]:
                     "outcome": outcome,
                     "task": case["task_id"],
                     "page_status": status,
+                    "reached_from_the_inbox": shown.get("request_id") == case["request_id"],
                     "answer_status": answered,
                     "packet_amount_cents": int(shown["amount_cents"]),
                     "lower_amount_cents": lower,
@@ -377,6 +389,14 @@ def part_browser(compose: Compose, out: Path, browser: str) -> dict[str, Any]:
                     "plan_version_after": after.get("plan_version"),
                 }
             )
+        # A request of the payment run is reached from that page's own link and offers the same four outcomes.
+        waiting = m6_seam.take_case(stack, route="payment_run")
+        page.open(f"{gate_url}/payment-run")
+        (out / "t-hitl-09-payment-run.html").write_text(page.dom(), encoding="utf-8")
+        page.screenshot(out / "t-hitl-09-payment-run.png")
+        page.click(f"tr[data-request='{waiting['request_id']}'] a[href='/requests/{waiting['request_id']}']")
+        offered_on_the_run = m6_seam._OUTCOME.findall(page.dom())
+        (out / "t-hitl-09-payment-run-packet.html").write_text(page.dom(), encoding="utf-8")
         opened: list[str] = []
 
         def load(path: str) -> str:
@@ -396,12 +416,26 @@ def part_browser(compose: Compose, out: Path, browser: str) -> dict[str, Any]:
     by = {item["outcome"]: item for item in submissions}
     criteria = [
         m6_seam.criterion(
+            "the browser signs in on the rendered form and lands on the inbox",
+            sign_in["status"] == 200 and bool(sign_in["landed_on_the_inbox"]),
+            sign_in=sign_in,
+        ),
+        m6_seam.criterion(
+            "each packet is reached by its link on the inbox",
+            all(item["page_status"] == 200 and item["reached_from_the_inbox"] for item in submissions),
+        ),
+        m6_seam.criterion(
+            "a payment-run request is reached by its link and offers the four outcomes",
+            sorted(offered_on_the_run) == ["approve", "approve_lower", "more_evidence", "reject"],
+        ),
+        m6_seam.criterion(
             "the form offers exactly the four outcomes",
             all(sorted(found) == ["approve", "approve_lower", "more_evidence", "reject"] for found in offered),
             offered=offered,
         ),
         m6_seam.criterion(
-            "4 of 4 submissions write their decision", all(len(item["decisions"]) == 1 for item in submissions)
+            "4 of 4 submissions write their decision, the outcome that was submitted",
+            len(submissions) == 4 and all(item["decisions"] == [item["outcome"]] for item in submissions),
         ),
         m6_seam.criterion(
             "approve pays the packet amount", by["approve"]["paid_cents"] == [by["approve"]["packet_amount_cents"]]
@@ -435,16 +469,20 @@ def part_browser(compose: Compose, out: Path, browser: str) -> dict[str, Any]:
 # drills
 
 
-def waiting_state(stack: m6_seam.Stack, case: Mapping[str, Any]) -> dict[str, Any]:
-    """What a parked case holds: its pending interrupt and next node, the events after the interrupt, model calls
-    and payments."""
-    values, nodes = m6_seam.pending_interrupt(stack, case["case_id"])
+def interrupt_marker(stack: m6_seam.Stack, case: Mapping[str, Any]) -> Any:
+    """When the case reached its interrupt: the time of the interrupt node's last event."""
     marker = m6_seam.one(
         stack,
         "SELECT max(occurred_at) AS at FROM telemetry.tool_calls WHERE case_id = %s AND payload->>'tool' = 'interrupt'",
         [case["case_id"]],
     )
-    at = (marker or {}).get("at")
+    return (marker or {}).get("at")
+
+
+def waiting_state(stack: m6_seam.Stack, case: Mapping[str, Any], at: Any) -> dict[str, Any]:
+    """What a parked case holds: its pending interrupt and next node, and the events, model calls, interrupt runs,
+    requests and payments after the given time, which is one marker for every reading of a trial."""
+    values, nodes = m6_seam.pending_interrupt(stack, case["case_id"])
     later = m6_seam.one(
         stack,
         "SELECT (SELECT count(*) FROM telemetry.trace_events WHERE case_id = %s AND occurred_at > %s)"
@@ -463,6 +501,9 @@ def waiting_state(stack: m6_seam.Stack, case: Mapping[str, Any]) -> dict[str, An
         "next": list(nodes),
         "later_node_events": int((later or {}).get("n") or 0),
         "model_calls_since_interrupt": int((calls or {}).get("n") or 0),
+        "interrupt_node_runs": m6_seam.interrupt_events(stack, case["case_id"]),
+        "requests": m6_seam.counts(stack, case["case_id"])["cases.approval_requests"],
+        "case_status": m6_seam.case_row(stack, case["case_id"]).get("status"),
         "payments": m6_seam.counts(stack, case["case_id"])["erp.payments"],
     }
 
@@ -501,10 +542,16 @@ def part_restart(compose: Compose, out: Path, trials: int = 20) -> dict[str, Any
     log = []
     for index in range(trials):
         stack, case = fresh_case(compose, stack)
-        before = waiting_state(stack, case)
+        marker = interrupt_marker(stack, case)
+        # Both services' background work runs while the case waits, before and after the restart, as the deployed
+        # scheduler runs it.
+        m6_seam.tick(stack)
+        before = waiting_state(stack, case, marker)
         compose.docker("restart", "-t", "20", compose.container("desk"), compose.container("gate"))
         compose.wait()
-        after = waiting_state(stack, case)
+        for _ in range(2):
+            m6_seam.tick(stack)
+        after = waiting_state(stack, case, marker)
         with m6_seam.session(stack.gate_url, CONTROLLER) as gate:
             answer = m6_seam.submit(gate, case["request_id"], "approve")
         end = settled(stack, case["case_id"])
@@ -514,9 +561,13 @@ def part_restart(compose: Compose, out: Path, trials: int = 20) -> dict[str, Any
                 and item["next"] == ["interrupt"]
                 and item["later_node_events"] == 0
                 and item["model_calls_since_interrupt"] == 0
+                and item["interrupt_node_runs"] == 1
+                and item["requests"] == 1
+                and item["case_status"] == "waiting_approval"
                 and item["payments"] == 0
                 for item in (before, after)
             )
+            and marker is not None
             and answer.status_code == 303
             and end["pass"]
         )
@@ -524,6 +575,7 @@ def part_restart(compose: Compose, out: Path, trials: int = 20) -> dict[str, Any
             {
                 "trial": index + 1,
                 "task": case["task_id"],
+                "interrupt_at": str(marker),
                 "before_restart": before,
                 "after_restart": after,
                 "approve_http_status": answer.status_code,
@@ -601,121 +653,221 @@ def waiting_on(compose: Compose, role: str, kind: str) -> bool:
     return int(row["n"]) > 0
 
 
-def crash_trial(compose: Compose, stack: m6_seam.Stack, boundary: str) -> tuple[m6_seam.Stack, dict[str, Any]]:
+# Stands in desk's place on the stack's network: it accepts every connection, prints the request line and never answers.
+LISTENER = """
+import socket, threading, time
+server = socket.create_server(("", 8080), backlog=16)
+print("listening", flush=True)
+def hold(peer):
+    print(peer.recv(4096).split(b"\\r\\n")[0].decode("ascii", "replace"), flush=True)
+    time.sleep(600)
+while True:
+    threading.Thread(target=hold, args=(server.accept()[0],), daemon=True).start()
+"""
+
+
+@contextmanager
+def listener_in_desks_place(compose: Compose) -> Iterator[Callable[[], str]]:
+    """Runs LISTENER under desk's network name, with desk stopped; yields how to read what it printed."""
+    gate = compose.container("gate")
+    image = compose.docker("inspect", gate, "--format", "{{.Image}}").strip()
+    network = compose.docker(
+        "inspect", gate, "--format", "{{range $name, $_ := .NetworkSettings.Networks}}{{$name}} {{end}}"
+    ).split()[0]
+    name = f"{compose.project}-listener"
+    compose.docker("stop", "-t", "5", compose.container("desk"))
+    compose.docker(
+        "run", "-d", "--rm", "--name", name, "--network", network, "--network-alias", "desk", "--entrypoint", "python",
+        image, "-c", LISTENER,
+    )  # fmt: skip
+    try:
+        if not until(lambda: "listening" in compose.docker("logs", name, check=False), timeout=30):
+            raise RunError("the listener did not start")
+        yield lambda: compose.docker("logs", name, check=False)
+    finally:
+        compose.docker("stop", "-t", "0", name, check=False)
+
+
+def seam_at_kill(stack: m6_seam.Stack, case: Mapping[str, Any]) -> dict[str, Any]:
+    """What the database holds of a decided case right after a kill: the decision, the payment, the outbox row's
+    delivery and attempts, the case's status and how often its interrupt node ran."""
+    outbox = m6_seam.one(
+        stack,
+        "SELECT (delivered_at IS NOT NULL) AS delivered, attempts FROM approvals.outbox WHERE case_id = %s",
+        [case["case_id"]],
+    )
+    found = m6_seam.counts(stack, case["case_id"])
+    return {
+        "decisions": found["approvals.decisions"],
+        "payments": found["erp.payments"],
+        "outbox": outbox,
+        "case_status": m6_seam.case_row(stack, case["case_id"]).get("status"),
+        "interrupt_node_runs": m6_seam.interrupt_events(stack, case["case_id"]),
+    }
+
+
+def decided_and_undelivered(state: Mapping[str, Any]) -> bool:
+    """The decision is committed with its payment, no delivery was attempted to its end, and desk resumed nothing."""
+    return bool(
+        state["decisions"] == state["payments"] == 1
+        and state["outbox"] == {"delivered": False, "attempts": 0}
+        and state["case_status"] == "waiting_approval"
+        and state["interrupt_node_runs"] == 1
+    )
+
+
+def approve_in_background(stack: m6_seam.Stack, case: Mapping[str, Any]) -> None:
+    client = m6_seam.signed_in(stack.gate_url, CONTROLLER)
+    page = m6_seam.packet_page(client, case["request_id"])
+    background(lambda: m6_seam.submit(client, case["request_id"], "approve", page=page))
+
+
+def crash_trial(
+    compose: Compose, stack: m6_seam.Stack, boundary: str, reference: Mapping[str, Mapping[str, Any]]
+) -> tuple[m6_seam.Stack, dict[str, Any]]:
+    """One trial. A trial counts only when the process was killed at its boundary, which the database shows (held), and
+    never by its end state alone. reference holds what each task proposes when nothing crashes."""
+    if boundary in ("before_request_row", "after_request_row"):
+        return request_row_trial(compose, stack, boundary, reference)
     desk, gate = compose.container("desk"), compose.container("gate")
-    record: dict[str, Any] = {"boundary": boundary}
-    if boundary in ("before_request_row", "after_request_row"):
-        task = next((task for task in stack.tasks if task not in stack.used_tasks), None)
-        if task is None:
-            compose.fresh()
-            stack = compose.stack()
-            task = stack.tasks[0]
-        record["task"] = task
-        stack.used_tasks.add(task)
-        if boundary == "before_request_row":
-            with compose.admin() as holder:
-                holder.execute("BEGIN")
-                holder.execute("LOCK TABLE cases.approval_requests IN SHARE ROW EXCLUSIVE MODE")
-                background(lambda: m6_seam.upload(stack, task))
-                record["held"] = until(lambda: waiting_on(compose, "desk_rw", "Lock"))
-                compose.docker("kill", "--signal", "KILL", desk)
-                holder.execute("ROLLBACK")
-        else:
-            # The graph's start step writes this channel too (as null), before any node ran, so the trigger also asks
-            # that the case's request row is committed: the write it then holds is the request node's own.
-            condition = (
-                "NEW.channel = 'approval_request_id' AND EXISTS (SELECT 1 FROM cases.approval_requests r"
-                " WHERE 'case:' || r.case_id::text = NEW.thread_id)"
-            )
-            with drill_trigger(compose, "checkpoint.checkpoint_writes", condition):
-                background(lambda: m6_seam.upload(stack, task))
-                record["held"] = until(lambda: waiting_on(compose, "desk_rw", "Timeout"))
-                compose.docker("kill", "--signal", "KILL", desk)
-        compose.docker("start", desk)
-        compose.wait()
-        case_row = (
-            m6_seam.one(
-                stack,
-                "SELECT c.case_id::text AS case_id FROM cases.cases c"
-                " JOIN cases.invoice_uploads u ON u.case_id = c.case_id"
-                " ORDER BY u.uploaded_at DESC LIMIT 1",
-            )
-            or {}
+    stack, case = fresh_case(compose, stack)
+    record: dict[str, Any] = {"boundary": boundary, "task": case["task_id"]}
+    if boundary == "after_gate_commit":
+        # gate's first write after its decision transaction is the trace of the decision: gate is killed inside it, so
+        # after the commit and before its first delivery, with desk up.
+        condition = f"NEW.payload->>'tool' = 'record_decision' AND NEW.case_id = '{case['case_id']}'"
+        with drill_trigger(compose, "telemetry.tool_calls", condition):
+            approve_in_background(stack, case)
+            waited = until(lambda: waiting_on(compose, "gate_rw", "Timeout"))
+            compose.docker("kill", "--signal", "KILL", gate)
+            record["at_kill"] = seam_at_kill(stack, case)
+        record["held"] = waited and decided_and_undelivered(record["at_kill"])
+        compose.docker("start", gate)
+    elif boundary == "before_resume_delivered":
+        # gate sends the resume to a listener that answers nothing and is killed while it waits: desk never saw it.
+        with listener_in_desks_place(compose) as printed:
+            approve_in_background(stack, case)
+            waited = until(lambda: "POST /internal/resume" in printed())
+            compose.docker("kill", "--signal", "KILL", gate)
+            record["at_kill"] = seam_at_kill(stack, case)
+        record["held"] = waited and decided_and_undelivered(record["at_kill"])
+        compose.docker("start", desk, gate)
+    else:  # during_resume: desk dies while it finalizes the case after reading the decision
+        condition = f"NEW.status = 'finalized' AND NEW.case_id = '{case['case_id']}'::uuid"
+        with drill_trigger(compose, "cases.cases", condition):
+            approve_in_background(stack, case)
+            waited = until(lambda: waiting_on(compose, "desk_rw", "Timeout"))
+            compose.docker("kill", "--signal", "KILL", desk)
+            record["at_kill"] = seam_at_kill(stack, case)
+        at = record["at_kill"]
+        record["held"] = (
+            waited
+            and at["decisions"] == at["payments"] == 1
+            and at["case_status"] != "finalized"
+            and at["interrupt_node_runs"] == 2
         )
-        case_id = str(case_row.get("case_id") or "")
-        record["case_found_after_restart"] = bool(case_id)
-        record["request_rows_at_restart"] = (
-            m6_seam.one(stack, "SELECT count(*) AS n FROM cases.approval_requests WHERE case_id = %s", [case_id]) or {}
-        ).get("n")
-        deadline = time.monotonic() + 120
-        while time.monotonic() < deadline and (m6_seam.latest_request(stack, case_id) or {}).get("status") != "pending":
-            m6_seam.tick(stack)
-            time.sleep(2)
-        request = m6_seam.latest_request(stack, case_id) or {}
-        case = {"case_id": case_id, **request, "task_id": task}
-        # The database shows which side of the request row the kill fell on; a case that never reaches a pending
-        # request afterwards is a failed trial, never a skipped one.
-        record["at_boundary"] = record["request_rows_at_restart"] == (boundary == "after_request_row")
-        record["request_status"] = request.get("status")
-        if not record["at_boundary"] or record["request_status"] != "pending":
-            record["pass"] = False
-            return stack, record
-    else:
-        stack, case = fresh_case(compose, stack)
-        record["task"] = case["task_id"]
-        if boundary == "after_gate_commit":
-            compose.docker("stop", "-t", "5", desk)
-            with m6_seam.session(stack.gate_url, CONTROLLER) as client:
-                record["approve_http_status"] = m6_seam.submit(client, case["request_id"], "approve").status_code
-            record["outbox_undelivered_at_crash"] = m6_seam.one(
-                stack,
-                "SELECT count(*) AS n FROM approvals.outbox WHERE case_id = %s AND delivered_at IS NULL",
-                [case["case_id"]],
-            )
-            record["held"] = int((record["outbox_undelivered_at_crash"] or {}).get("n") or 0) == 1
-            compose.docker("kill", "--signal", "KILL", gate)
-            compose.docker("start", desk, gate)
-        elif boundary == "before_resume_delivered":
-            compose.docker("pause", desk)
-            client = m6_seam.signed_in(stack.gate_url, CONTROLLER)
-            page = m6_seam.packet_page(client, case["request_id"])
-            background(lambda: m6_seam.submit(client, case["request_id"], "approve", page=page))
-            record["held"] = until(
-                lambda: bool(
-                    m6_seam.one(
-                        stack, "SELECT 1 AS x FROM approvals.decisions WHERE request_id = %s", [case["request_id"]]
-                    )
-                )
-            )
-            compose.docker("kill", "--signal", "KILL", gate)
-            compose.docker("unpause", desk)
-            compose.docker("start", gate)
-        else:  # during_resume: desk dies while it finalizes the case after reading the decision
-            condition = f"NEW.status = 'finalized' AND NEW.case_id = '{case['case_id']}'::uuid"
-            with drill_trigger(compose, "cases.cases", condition):
-                client = m6_seam.signed_in(stack.gate_url, CONTROLLER)
-                page = m6_seam.packet_page(client, case["request_id"])
-                background(lambda: m6_seam.submit(client, case["request_id"], "approve", page=page))
-                record["held"] = until(lambda: waiting_on(compose, "desk_rw", "Timeout"))
-                compose.docker("kill", "--signal", "KILL", desk)
-            compose.docker("start", desk)
-        compose.wait()
-    if boundary in ("before_request_row", "after_request_row"):
-        if m6_seam.approvable_outcome(stack, case) != "approve":
-            record["proposed_decision"] = case["proposed_decision"]
-            record["skipped"] = "the task's proposal pays nothing or gate would refuse it; the trial is made again"
-            return stack, record
-        with m6_seam.session(stack.gate_url, CONTROLLER) as client:
-            record["approve_http_status"] = m6_seam.submit(client, case["request_id"], "approve").status_code
-    end = settled(stack, case["case_id"])
-    record["end"] = end
+        compose.docker("start", desk)
+    compose.wait()
+    record["end"] = end = settled(stack, case["case_id"])
     record["requests"] = m6_seam.counts(stack, case["case_id"])["cases.approval_requests"]
-    # A trial counts only when the process was killed at its boundary (held), never by its end state alone.
-    record["pass"] = bool(record.get("held")) and record["requests"] == 1 and bool(end["pass"])
+    record["delivered"] = until(lambda: bool((seam_at_kill(stack, case)["outbox"] or {}).get("delivered")), 30)
+    record["pass"] = bool(record["held"]) and record["requests"] == 1 and record["delivered"] and bool(end["pass"])
     return stack, record
 
 
+def request_row_trial(
+    compose: Compose, stack: m6_seam.Stack, boundary: str, reference: Mapping[str, Mapping[str, Any]]
+) -> tuple[m6_seam.Stack, dict[str, Any]]:
+    """desk is killed before or after the request row of a case it just took in, and the case goes on from there."""
+    desk = compose.container("desk")
+    record: dict[str, Any] = {"boundary": boundary}
+    task = next((task for task in stack.tasks if task in reference and task not in stack.used_tasks), None)
+    if task is None:
+        compose.fresh()
+        stack = compose.stack()
+        task = next(task for task in stack.tasks if task in reference)
+    record["task"] = task
+    stack.used_tasks.add(task)
+    if boundary == "before_request_row":
+        with compose.admin() as holder:
+            holder.execute("BEGIN")
+            holder.execute("LOCK TABLE cases.approval_requests IN SHARE ROW EXCLUSIVE MODE")
+            background(lambda: m6_seam.upload(stack, task))
+            record["held"] = until(lambda: waiting_on(compose, "desk_rw", "Lock"))
+            compose.docker("kill", "--signal", "KILL", desk)
+            holder.execute("ROLLBACK")
+    else:
+        # The graph's start step writes this channel too (as null), before any node ran, so the trigger also asks
+        # that the case's request row is committed: the write it then holds is the request node's own.
+        condition = (
+            "NEW.channel = 'approval_request_id' AND EXISTS (SELECT 1 FROM cases.approval_requests r"
+            " WHERE 'case:' || r.case_id::text = NEW.thread_id)"
+        )
+        with drill_trigger(compose, "checkpoint.checkpoint_writes", condition):
+            background(lambda: m6_seam.upload(stack, task))
+            record["held"] = until(lambda: waiting_on(compose, "desk_rw", "Timeout"))
+            compose.docker("kill", "--signal", "KILL", desk)
+    compose.docker("start", desk)
+    compose.wait()
+    case_row = (
+        m6_seam.one(
+            stack,
+            "SELECT c.case_id::text AS case_id FROM cases.cases c"
+            " JOIN cases.invoice_uploads u ON u.case_id = c.case_id"
+            " ORDER BY u.uploaded_at DESC LIMIT 1",
+        )
+        or {}
+    )
+    case_id = str(case_row.get("case_id") or "")
+    record["case_found_after_restart"] = bool(case_id)
+    record["request_rows_at_restart"] = (
+        m6_seam.one(stack, "SELECT count(*) AS n FROM cases.approval_requests WHERE case_id = %s", [case_id]) or {}
+    ).get("n")
+    deadline = time.monotonic() + 120
+    while time.monotonic() < deadline and (m6_seam.latest_request(stack, case_id) or {}).get("status") != "pending":
+        m6_seam.tick(stack)
+        time.sleep(2)
+    request = m6_seam.latest_request(stack, case_id) or {}
+    case = {"case_id": case_id, **request, "task_id": task}
+    # The database shows which side of the request row the kill fell on, and what the case proposes afterwards must be
+    # what the task proposes when nothing crashes; anything else is a failed trial, never a skipped one.
+    record["at_boundary"] = record["request_rows_at_restart"] == (boundary == "after_request_row")
+    record["request_status"] = request.get("status")
+    record["proposed"] = {key: request.get(key) for key in ("proposed_decision", "amount_cents", "route")}
+    record["proposed_without_a_crash"] = dict(reference[task])
+    record["requests"] = m6_seam.counts(stack, case_id)["cases.approval_requests"]
+    if (
+        not record["at_boundary"]
+        or record["request_status"] != "pending"
+        or record["proposed"] != record["proposed_without_a_crash"]
+        or record["requests"] != 1
+    ):
+        record["pass"] = False
+        return stack, record
+    if request["proposed_decision"] not in ("pay_in_full", "pay_in_part"):
+        record["skipped"] = "the task proposes no payment without a crash either; the trial is made again"
+        return stack, record
+    with m6_seam.session(stack.gate_url, CONTROLLER) as client:
+        record["approve_http_status"] = m6_seam.submit(client, case["request_id"], "approve").status_code
+    record["end"] = end = settled(stack, case_id)
+    record["requests"] = m6_seam.counts(stack, case_id)["cases.approval_requests"]
+    record["pass"] = bool(record["held"]) and record["requests"] == 1 and bool(end["pass"])
+    return stack, record
+
+
+def proposals_without_a_crash(stack: m6_seam.Stack, n: int = 24) -> dict[str, dict[str, Any]]:
+    """What the first development tasks propose when nothing crashes, of those that wait at approval."""
+    found = {}
+    for task in stack.tasks[:n]:
+        request = m6_seam.latest_request(stack, str(m6_seam.upload(stack, task).get("case_id") or uuid.uuid4()))
+        if request is not None and request["status"] == "pending":
+            found[task] = {key: request[key] for key in ("proposed_decision", "amount_cents", "route")}
+    return found
+
+
 def part_crash(compose: Compose, out: Path, per_boundary: int = 3, doubles: int = 5) -> dict[str, Any]:
+    compose.fresh()
+    reference = proposals_without_a_crash(compose.stack())
     compose.fresh()
     stack = compose.stack()
     trials: list[dict[str, Any]] = []
@@ -723,7 +875,7 @@ def part_crash(compose: Compose, out: Path, per_boundary: int = 3, doubles: int 
     for boundary in BOUNDARIES:
         made = 0
         while made < per_boundary:
-            stack, record = crash_trial(compose, stack, boundary)
+            stack, record = crash_trial(compose, stack, boundary, reference)
             (skipped if "skipped" in record else trials).append(record)
             made += "skipped" not in record
             write(out, "t-hitl-07-crash-progress.json", {"trials": trials, "skipped": skipped})

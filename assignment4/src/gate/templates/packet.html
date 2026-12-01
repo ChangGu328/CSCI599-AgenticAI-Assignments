@@ -10,6 +10,13 @@
 <p class="notice" id="hash-warning">The ledger changed since desk requested this approval: the hash gate recomputes
 does not match the request. This packet cannot be approved; reject it or ask for more evidence.</p>
 {% endif %}
+{% if not packet.payee_current %}
+<p class="notice" id="payee-warning">The account to pay is no longer the vendor's current account in the vendor master.
+Check with the vendor before you approve.</p>
+{% endif %}
+{% if packet.already_paid %}
+<p class="notice" id="paid-warning">A payment of this vendor already carries this invoice number: an approval is refused.</p>
+{% endif %}
 <table id="packet" class="facts">
   <tr><th>Request</th><td data-field="request_id">{{ packet.request_id }}</td></tr>
   <tr><th>Status</th><td data-field="status">{{ packet.status }}</td></tr>
@@ -26,6 +33,8 @@ does not match the request. This packet cannot be approved; reject it or ask for
   <tr><th>Remit-to account on the invoice</th><td data-field="remit_account">{{ packet.remit_masked or "" }}</td></tr>
   <tr><th>Bank-detail change</th><td data-field="bank_change">{{ "true" if packet.bank_change else "false" }}</td></tr>
   <tr><th>Bank change confirmed by the ledger</th><td data-field="bank_change_confirmed">{{ "true" if packet.bank_change_confirmed else "false" }}</td></tr>
+  <tr><th>Account to pay is current</th><td data-field="payee_current">{{ "true" if packet.payee_current else "false" }}</td></tr>
+  <tr><th>A payment of this invoice exists</th><td data-field="already_paid">{{ "true" if packet.already_paid else "false" }}</td></tr>
   <tr><th>Requested by</th><td data-field="requester">{{ packet.requester }}</td></tr>
   <tr><th>Packet hash</th><td data-field="packet_hash">{{ packet.packet_hash }}</td></tr>
   <tr><th>Hash recomputed by gate</th><td data-field="hash_matches">{{ "matches" if packet.hash_matches else "differs" }}</td></tr>
