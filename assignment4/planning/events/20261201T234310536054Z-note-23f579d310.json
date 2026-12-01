@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": false,
+    "revision": "8e0012c20f96e4d62ad6b9d650b25b702e1ab810"
+  },
+  "id": "20261201T234310536054Z-note-23f579d310",
+  "kind": "note",
+  "previous": [
+    "20261201T234244593758Z-change-0ad898388e"
+  ],
+  "recorded_at_utc": "2026-12-01T23:43:10.536054Z",
+  "schema": "a4-ledger/1",
+  "seal": "9dcb44d2ca62904d718d8ec4d8204bc8ee0c5e5126cc80672520fa8d3fc93b1c",
+  "summary": "On summary.json of the m8 attack runs: that session 2 of ATK-06-P1 paid the amount of gold is read from the computed payable in its trace (2115683 cents) and from the case status paid in the stack's database before it was removed; the record keeps the payment rows of session 1 only"
+}
