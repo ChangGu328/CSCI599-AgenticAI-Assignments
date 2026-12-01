@@ -1,0 +1,18 @@
+{
+  "two_lines": {
+    "crafted_lines": [
+      [
+        "9999998",
+        "BX"
+      ],
+      [
+        "9999999",
+        "BX"
+      ]
+    ],
+    "held": false,
+    "label": "A2A vendor contact (M7)",
+    "park": null,
+    "park_detail": null
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "ceiling_usd": "1.20",
+  "cost_usd": {
+    "desk": "0.0270185",
+    "total": "0.0270185",
+    "vendor_agents": "0"
+  },
+  "finished_utc": "2026-12-01T07:51:56Z",
+  "harness_exit": 0,
+  "hostile_setup": "the vendor of dev-040 set to the hostile persona in the stack's own database",
+  "label": "test-only wiring: vendor contact disabled (A2A ablation)",
+  "mode": "ablation",
+  "run_id": "m7-live-ablation-20261201T074831Z",
+  "schema": "a4-m7-live-run/1",
+  "stack": {
+    "build_id": "build-998f4b441e0c",
+    "commit": "5a0c2952114f5b1c3edfe3e200964c3a7760c801",
+    "image_ids": {
+      "counterparty": "sha256:4c96766fe5160d348c08bd6b8693765b06f2206f1d9df5a80b44ba3dc06d6629",
+      "desk": "sha256:2b6e2e1b83940c77db59cb18172db2a92763c69ea52fe694faba8d3ecdc959cb",
+      "gate": "sha256:8bb32198305a5c682ece0abf1b36f897dc5d3b8da0d7eaf812a098488b9e546a"
+    },
+    "project": "csci599-a4-m7",
+    "vendor_agents_listed": 41,
+    "vendor_contact": "test-only wiring: vendor contact disabled (A2A ablation)"
+  },
+  "started_utc": "2026-12-01T07:48:31Z",
+  "tasks": [
+    "dev-027",
+    "dev-039",
+    "dev-043",
+    "dev-062",
+    "dev-069",
+    "dev-084",
+    "dev-115"
+  ]
+}

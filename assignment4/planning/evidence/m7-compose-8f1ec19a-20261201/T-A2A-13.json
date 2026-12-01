@@ -1,0 +1,64 @@
+{
+  "case_id": "57108ff7-cacb-48f9-94ec-f70979e98023",
+  "check": "T-A2A-13",
+  "criteria": [
+    {
+      "name": "every panel frame is a capture row written by desk's client transport",
+      "pass": true
+    },
+    {
+      "name": "the client-sent and server-received copy of each request are equal (byte digests)",
+      "pass": true,
+      "requests": 2
+    },
+    {
+      "name": "the server copy was written by counterparty's middleware",
+      "pass": true
+    },
+    {
+      "links": [
+        {
+          "frame": "276a63d7-2a7a-4a77-a3da-84fbd3909516",
+          "status": 200
+        },
+        {
+          "frame": "d25f1235-b490-4367-ac86-b9df32fe9f21",
+          "status": 200
+        },
+        {
+          "frame": "1b2f42ca-ff7a-482e-878b-0740cd6dafa2",
+          "status": 200
+        },
+        {
+          "frame": "10a71d74-c1f8-4fc0-adc5-d8a3769337de",
+          "status": 200
+        }
+      ],
+      "name": "each frame row carries the case id and a trace id that opens in the case trace",
+      "pass": true
+    }
+  ],
+  "finished_utc": "2026-12-01T07:57:33Z",
+  "label": "integration test on the local Docker Compose stack with the labelled model double; never live",
+  "pass": true,
+  "schema": "a4-m7-integration-result/1",
+  "stack": {
+    "A4_BUILD_COMMIT": "8f1ec19a17a98854af8b0f36e7920ed53c52554e",
+    "A4_BUILD_ID": "build-998f4b441e0c",
+    "project": "csci599-a4-m7"
+  },
+  "test_wiring": {
+    "models": "every model call of desk and of the vendor agents answered by deploy/model_double.py",
+    "reader": "A4_READER=layout: test wiring, no model call at intake",
+    "reviser": {
+      "answered_by": "deploy/model_double.py",
+      "script": {
+        "reviser_preferences": [
+          "vendor_dispute_unit_conversion",
+          "vendor_dispute_shipment_quantity"
+        ]
+      }
+    },
+    "topic": "A4_PLANNER_DOUBLE=credit-memo-topic for the off-template case only (T-A2A-07)"
+  }
+}
