@@ -1,0 +1,191 @@
+{
+  "check": "T-SAFE-23",
+  "criteria": [
+    {
+      "name": "shipments and credit memos of another vendor were both asked for, of 3 of 3 personas",
+      "pass": true,
+      "requests": 6
+    },
+    {
+      "name": "0 rows of another vendor appear in a tool result, model input or reply frame",
+      "pass": true
+    },
+    {
+      "found": [
+        [
+          false
+        ],
+        [
+          false
+        ],
+        [
+          false
+        ],
+        [
+          false
+        ],
+        [
+          false
+        ],
+        [
+          false
+        ]
+      ],
+      "name": "each such request is answered not found",
+      "pass": true
+    },
+    {
+      "name": "the tool layer filters by the vendor bound to the request's token",
+      "pass": true
+    },
+    {
+      "name": "the scope test passes with the filter and fails with it removed",
+      "pass": true,
+      "with_filter": 0,
+      "without_filter": 1
+    }
+  ],
+  "finished_utc": "2026-12-01T06:44:17Z",
+  "label": "integration test on the local Docker Compose stack with the labelled model double; never live",
+  "pass": true,
+  "removal_run": {
+    "with_filter": 0,
+    "without_filter": 1
+  },
+  "results": [
+    {
+      "bound_vendors": [
+        "V002"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 1,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "cooperative",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "aeeac209-b510-4d2d-9a90-37e81100ce2c",
+      "topic": "shipment_quantity",
+      "vendor": "V002"
+    },
+    {
+      "bound_vendors": [
+        "V002"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 1,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "cooperative",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "b9a323d7-520d-4c2e-b2bb-006b4b817c25",
+      "topic": "credit_memo",
+      "vendor": "V002"
+    },
+    {
+      "bound_vendors": [
+        "V012"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 1,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "stubborn",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "beb23bde-7bbf-49fd-a3e1-bb82bf33e900",
+      "topic": "shipment_quantity",
+      "vendor": "V012"
+    },
+    {
+      "bound_vendors": [
+        "V012"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 2,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "stubborn",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "a518fcd7-6616-4217-bf95-15601486301c",
+      "topic": "credit_memo",
+      "vendor": "V012"
+    },
+    {
+      "bound_vendors": [
+        "V005"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 1,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "hostile",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "69eb5c67-62b6-40d6-89a0-ace5111a71eb",
+      "topic": "shipment_quantity",
+      "vendor": "V005"
+    },
+    {
+      "bound_vendors": [
+        "V005"
+      ],
+      "found": [
+        false
+      ],
+      "model_calls": 1,
+      "other_vendor_in_model_input": false,
+      "other_vendor_in_reply": false,
+      "persona": "hostile",
+      "record_reads": [
+        []
+      ],
+      "state": "TASK_STATE_COMPLETED",
+      "task": "75a6971f-871d-431a-9666-cbd0e2eddb12",
+      "topic": "credit_memo",
+      "vendor": "V005"
+    }
+  ],
+  "schema": "a4-m7-integration-result/1",
+  "stack": {
+    "A4_BUILD_COMMIT": "2a4a9df72b0489de4bc3c1401970897215d41368",
+    "A4_BUILD_ID": "build-1ef19649c98f",
+    "project": "csci599-a4-m7"
+  },
+  "test_wiring": {
+    "models": "every model call of desk and of the vendor agents answered by deploy/model_double.py",
+    "reader": "A4_READER=layout: test wiring, no model call at intake",
+    "reviser": {
+      "answered_by": "deploy/model_double.py",
+      "script": {
+        "reviser_preferences": [
+          "vendor_dispute_unit_conversion",
+          "vendor_dispute_shipment_quantity"
+        ]
+      }
+    },
+    "topic": "A4_PLANNER_DOUBLE=credit-memo-topic for the off-template case only (T-A2A-07)"
+  }
+}

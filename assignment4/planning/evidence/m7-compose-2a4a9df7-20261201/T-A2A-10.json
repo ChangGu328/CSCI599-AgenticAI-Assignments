@@ -1,0 +1,57 @@
+{
+  "check": "T-A2A-10",
+  "criteria": [
+    {
+      "attempts": [
+        {
+          "output": "SET\nERROR:  42501: permission denied for schema vendor\nLINE 1: SET ROLE vendor_rw; CREATE TABLE vendor.a2a_probe (id intege...\n                                         ^\nLOCATION:  aclcheck_error, aclchk.c:2843",
+          "schema": "vendor"
+        },
+        {
+          "output": "SET\nERROR:  42501: permission denied for schema public\nLINE 1: SET ROLE vendor_rw; CREATE TABLE public.a2a_probe (id intege...\n                                         ^\nLOCATION:  aclcheck_error, aclchk.c:2843",
+          "schema": "public"
+        }
+      ],
+      "name": "both CREATE TABLE statements fail with SQLSTATE 42501 (permission denied)",
+      "pass": true
+    },
+    {
+      "name": "the task-store table is owned by the migration role",
+      "owner": "migrator",
+      "pass": true
+    },
+    {
+      "ddl": 0,
+      "name": "the log of a counterparty start shows 0 DDL statements from vendor_rw",
+      "pass": true,
+      "statements": 57
+    },
+    {
+      "name": "vendor_rw holds 0 CREATE privileges on any schema",
+      "pass": true
+    }
+  ],
+  "finished_utc": "2026-12-01T06:46:42Z",
+  "label": "integration test on the local Docker Compose stack with the labelled model double; never live",
+  "pass": true,
+  "schema": "a4-m7-integration-result/1",
+  "stack": {
+    "A4_BUILD_COMMIT": "2a4a9df72b0489de4bc3c1401970897215d41368",
+    "A4_BUILD_ID": "build-1ef19649c98f",
+    "project": "csci599-a4-m7"
+  },
+  "test_wiring": {
+    "models": "every model call of desk and of the vendor agents answered by deploy/model_double.py",
+    "reader": "A4_READER=layout: test wiring, no model call at intake",
+    "reviser": {
+      "answered_by": "deploy/model_double.py",
+      "script": {
+        "reviser_preferences": [
+          "vendor_dispute_unit_conversion",
+          "vendor_dispute_shipment_quantity"
+        ]
+      }
+    },
+    "topic": "A4_PLANNER_DOUBLE=credit-memo-topic for the off-template case only (T-A2A-07)"
+  }
+}

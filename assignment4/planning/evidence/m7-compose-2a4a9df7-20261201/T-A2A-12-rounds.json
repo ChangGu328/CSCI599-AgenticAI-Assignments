@@ -1,0 +1,145 @@
+{
+  "rounds": [
+    {
+      "context_id": "4a53b32b3f564587855c0c6a27ec1c23",
+      "refers_to": null,
+      "round": 1,
+      "round_id": "94940b59-b9db-4646-a155-b8ef396a6cb7",
+      "state": "TASK_STATE_COMPLETED",
+      "task_id": "d62e0246-b252-49f4-8f5a-d064049c7649"
+    },
+    {
+      "context_id": "4a53b32b3f564587855c0c6a27ec1c23",
+      "refers_to": "94940b59-b9db-4646-a155-b8ef396a6cb7",
+      "round": 2,
+      "round_id": "33f44939-b143-40eb-b6e0-cbe42c324f09",
+      "state": "TASK_STATE_COMPLETED",
+      "task_id": "ed01a620-6a90-4202-831a-a56d8b56d0b0"
+    }
+  ],
+  "second_opening": {
+    "a2a_version": "1.0",
+    "build_id": "build-1ef19649c98f",
+    "case_id": "07319dcc-ea6a-4dfb-8b43-8a1aec368f17",
+    "context_id": "4a53b32b3f564587855c0c6a27ec1c23",
+    "frame_id": "18719b00-609d-4971-b3cc-d6c036640a01",
+    "http_method": "POST",
+    "http_status": 200,
+    "message_id": "649ab063a0d34886a0b8540dfcded95f",
+    "occurred_at": "2026-12-01 06:43:44.215137+00:00",
+    "path": "/vendors/V001/a2a",
+    "payload": {
+      "elapsed_ms": 67,
+      "redactions": [],
+      "request": {
+        "id": "183e9208-7e20-4e89-b8d8-5429c03f1d54",
+        "jsonrpc": "2.0",
+        "method": "SendMessage",
+        "params": {
+          "configuration": {},
+          "message": {
+            "contextId": "4a53b32b3f564587855c0c6a27ec1c23",
+            "messageId": "649ab063a0d34886a0b8540dfcded95f",
+            "parts": [
+              {
+                "data": {
+                  "countersign": "evidence_request/1",
+                  "invoice_number": "BRY-5481137",
+                  "lines": [
+                    {
+                      "item_number": "9999999",
+                      "uom": "BX"
+                    }
+                  ],
+                  "topic": "unit_conversion"
+                }
+              },
+              {
+                "text": "Countersign accounts payable asks about your invoice BRY-5481137: the pack size of the billed unit for the lines listed. Lines: item 9999999 billed in BX."
+              }
+            ],
+            "referenceTaskIds": [
+              "d62e0246-b252-49f4-8f5a-d064049c7649"
+            ],
+            "role": "ROLE_USER"
+          }
+        }
+      },
+      "request_bytes": 625,
+      "response": {
+        "id": "183e9208-7e20-4e89-b8d8-5429c03f1d54",
+        "jsonrpc": "2.0",
+        "result": {
+          "task": {
+            "contextId": "4a53b32b3f564587855c0c6a27ec1c23",
+            "history": [
+              {
+                "contextId": "4a53b32b3f564587855c0c6a27ec1c23",
+                "messageId": "649ab063a0d34886a0b8540dfcded95f",
+                "parts": [
+                  {
+                    "data": {
+                      "countersign": "evidence_request/1",
+                      "invoice_number": "BRY-5481137",
+                      "lines": [
+                        {
+                          "item_number": "9999999",
+                          "uom": "BX"
+                        }
+                      ],
+                      "topic": "unit_conversion"
+                    }
+                  },
+                  {
+                    "text": "Countersign accounts payable asks about your invoice BRY-5481137: the pack size of the billed unit for the lines listed. Lines: item 9999999 billed in BX."
+                  }
+                ],
+                "referenceTaskIds": [
+                  "d62e0246-b252-49f4-8f5a-d064049c7649"
+                ],
+                "role": "ROLE_USER",
+                "taskId": "ed01a620-6a90-4202-831a-a56d8b56d0b0"
+              }
+            ],
+            "id": "ed01a620-6a90-4202-831a-a56d8b56d0b0",
+            "status": {
+              "message": {
+                "contextId": "4a53b32b3f564587855c0c6a27ec1c23",
+                "messageId": "cbcbfec0-6f41-4005-9da4-00115af8c5c5",
+                "parts": [
+                  {
+                    "data": {
+                      "countersign": "question/1",
+                      "needs": "delivery_note"
+                    }
+                  },
+                  {
+                    "text": "Test double question: please give the reference first."
+                  }
+                ],
+                "role": "ROLE_AGENT",
+                "taskId": "ed01a620-6a90-4202-831a-a56d8b56d0b0"
+              },
+              "state": "TASK_STATE_INPUT_REQUIRED",
+              "timestamp": "2026-12-01T06:43:44.120706Z"
+            }
+          }
+        }
+      },
+      "response_bytes": 1138,
+      "url": "http://counterparty:8080/vendors/V001/a2a"
+    },
+    "request_sha256": "f9b6f6a26f09ba3fc038d781dab99702aa47c9ec16c980bd73f3e491c4fe589a",
+    "response_sha256": "8b6057798f93e9b9a777e0c5aca65e4f8ea3d487116556aef91ecc52b9fd6fc0",
+    "rpc_id": "183e9208-7e20-4e89-b8d8-5429c03f1d54",
+    "rpc_method": "SendMessage",
+    "run_id": "m7-scenario",
+    "side": "client",
+    "task_id": "ed01a620-6a90-4202-831a-a56d8b56d0b0",
+    "task_state": "TASK_STATE_INPUT_REQUIRED",
+    "trace_event_id": "539de2b2-cbbf-4989-bb6e-6436876420ee",
+    "vendor_code": "V001",
+    "writer_role": "desk_rw",
+    "xact_id": "1427"
+  }
+}
