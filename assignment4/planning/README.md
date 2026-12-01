@@ -93,6 +93,7 @@ record's status cell names the later record and the part it changes.
 | [0072](decisions/0072-the-registry-property-lands-after-the-round-1-run.md) | The registry property lands after the round-1 planted-document run | accepted; the owner's decision (option A), items 4 and 5 the agent's reading |
 | [0073](decisions/0073-m5-changes-after-the-tuning-runs-and-the-review.md) | M5 changes after the tuning runs and the review | accepted; agent decisions, item 9 on the owner's option A, item 11 open for the owner |
 | [0074](decisions/0074-readings-and-corrections-from-the-audit-of-the-m5-exit-checks.md) | Readings and corrections from the audit of the M5 exit checks | accepted; agent decisions |
+| [0093](decisions/0093-a2a-sdk-joins-the-runtime-dependencies.md) | a2a-sdk joins the runtime dependencies | accepted; the owner's decision |
 
 ## Routine commands
 

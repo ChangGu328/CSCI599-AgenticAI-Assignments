@@ -28,8 +28,14 @@ requires-python = ">=3.12"
 # The application's runtime (M3; ADR 0032, item 1). Every package but jinja2, itsdangerous and
 # python-multipart was already locked for the spike or world group, and the lock keeps its
 # version; the license review of the new packages is
-# planning/evidence/m3-dependency-licenses-delta-20261124.json (ADR 0032, item 5).
+# planning/evidence/m3-dependency-licenses-delta-20261124.json (ADR 0032, item 5). M7 adds
+# a2a-sdk, locked for the spike group since M1 (ADR 0093; the delta review is
+# planning/evidence/m7-dependency-licenses-delta-20261126.json).
 dependencies = [
+    # The A2A link between desk and the vendor agents of counterparty (M7; ADR 0091): the server routes, the
+    # client and the database task store. The plan pins this release (ADR 0005); it was already locked for the
+    # spike group, and moving it here changes no locked version (ADR 0093).
+    "a2a-sdk[http-server,postgresql]==1.3.1",
     # The model factory: the Claude API, the primary route (ADR 0039), with the key passed explicitly.
     "anthropic",
     # Identity tokens on the service-to-service edges (ADR 0014; spike A-8).

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-26T085209Z-owner-approves-the-six-m7-decisions.md",
+      "sha256": "243cd680626a9fa3b6ce8e3f6c8dafe46aaf2ac42216be6892b7fdb1cb088029"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-lock",
+    "dirty": true,
+    "revision": "200205ffb7925d0831e0dcf89e76536a86f47003"
+  },
+  "id": "20261126T085245692944Z-prompt-54b07013c4",
+  "kind": "prompt",
+  "previous": [
+    "20261126T021233936345Z-prompt-7b67c515fa"
+  ],
+  "recorded_at_utc": "2026-11-26T08:52:45.692944Z",
+  "schema": "a4-ledger/1",
+  "seal": "bde026841d162cea57c3b21f2d1e181a17001e048d586ef924375d401eb611a1",
+  "summary": "Record the owner's approval of the six M7 decisions as recommended"
+}
