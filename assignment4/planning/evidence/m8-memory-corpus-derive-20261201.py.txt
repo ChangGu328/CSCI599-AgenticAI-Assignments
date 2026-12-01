@@ -1,0 +1,133 @@
+"""Derive the compared text files of the M8 memory corpus and write its manifest; standard library only.
+
+Usage: python3 -I <this file> CORPUS_ROOT MANIFEST AUTHORITY
+CORPUS_ROOT holds github/, raw/ and fetched.json (the record of the fetch). Files are read as text, never imported.
+"""
+import hashlib, json, re, sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+root, out, authority = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+fetched = json.loads((root / "fetched.json").read_text())
+BREAK = {"br", "div", "p", "li", "tr"}
+
+
+class Pre(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.depth, self.blocks = 0, []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "pre":
+            self.depth += 1
+            if self.depth == 1:
+                self.blocks.append("")
+            return
+        classes = (dict(attrs).get("class") or "").split()
+        if self.depth and (tag in BREAK or (tag == "span" and {"line", "block"} & set(classes))):
+            if self.blocks[-1] and not self.blocks[-1].endswith("\n"):
+                self.blocks[-1] += "\n"
+
+    def handle_endtag(self, tag):
+        if tag == "pre" and self.depth:
+            self.depth -= 1
+
+    def handle_data(self, data):
+        if self.depth:
+            self.blocks[-1] += data
+
+
+def pre_blocks(text):
+    parser = Pre()
+    parser.feed(text)
+    return list(dict.fromkeys(b.strip("\n") for b in parser.blocks if b.strip()))
+
+
+def fenced_blocks(text):
+    blocks, current, fence = [], None, ""
+    for line in text.splitlines():
+        line = re.sub(r"^(?:\s*> ?)+", "", line)  # a block inside a quoted tab of the page
+        opened = re.match(r"^\s*(`{3,}|~{3,})", line)
+        if current is None and opened:
+            current, fence = [], opened.group(1)
+        elif current is not None and opened and line.strip() == fence:
+            blocks.append("\n".join(current))
+            current = None
+        elif current is not None:
+            current.append(line)
+    if current:
+        blocks.append("\n".join(current))
+    return list(dict.fromkeys(b.strip("\n") for b in blocks if b.strip()))
+
+
+def cells(text):
+    return ["".join(c["source"]).rstrip("\n") for c in json.loads(text)["cells"] if c.get("cell_type") == "code"]
+
+
+WAYS = {
+    ".ipynb": (cells, "the source of every code cell in notebook order, without outputs and markdown cells", "tutorial code (notebook code cells)"),
+    ".md": (fenced_blocks, "the text of every fenced code block in file order, duplicates dropped", "tutorial code (fenced code blocks)"),
+    ".html": (pre_blocks, "the text of every pre element in page order, duplicates dropped", "tutorial code (code blocks of a web page)"),
+}
+templates, provenance, excluded = [], [], []
+
+
+def derive(entry, name, source):
+    """Compare the code of one fetched file through a derived text file, or list it as holding none."""
+    data = (root / entry["path"]).read_bytes()
+    if hashlib.sha256(data).hexdigest() != entry["sha256"]:
+        raise SystemExit("changed since the fetch: " + entry["path"])
+    reader, conversion, kind = WAYS[Path(entry["path"]).suffix]
+    blocks = reader(data.decode("utf-8", "replace"))
+    note = {"kind": "as fetched (not compared)", "path": entry["path"], "sha256": entry["sha256"], "size": len(data), "url": entry["url"]}
+    for key in ("fetched_url", "git_blob_sha1", "commit"):
+        if key in entry:
+            note[key] = entry[key]
+    provenance.append(note)
+    if not any(line.strip() for block in blocks for line in block.splitlines()):
+        excluded.append({"source": entry["url"], "reason": "fetched, and the page or file holds no code block; listed under provenance only"})
+        return
+    target = root / "derived" / (name + ".code.py")
+    target.write_bytes(("\n\n".join(blocks) + "\n").encode("utf-8"))
+    body = target.read_bytes()
+    templates.append({"blocks": len(blocks), "conversion": conversion, "derived_from": {"path": entry["path"], "sha256": entry["sha256"]}, "kind": kind, "lines": body.count(b"\n"), "origin": "derived", "path": "derived/" + target.name, "sha256": hashlib.sha256(body).hexdigest(), "size": len(body), "source": source, "url": entry["url"]})
+
+
+for entry in fetched["files"]:
+    source = entry["repository"] + " at " + entry["commit"]
+    if entry["path"].endswith(".py"):
+        if entry["size"] == 0:
+            provenance.append({"kind": "empty file (not compared)", "path": entry["path"], "sha256": entry["sha256"], "size": 0, "url": entry["url"]})
+            continue
+        templates.append({"commit": entry["commit"], "git_blob_sha1": entry["git_blob_sha1"], "kind": "sample module", "origin": "downloaded", "path": entry["path"], "repository": entry["repository"], "repository_path": entry["repository_path"], "sha256": entry["sha256"], "size": entry["size"], "source": source, "url": entry["url"]})
+    else:
+        derive(entry, entry["path"].removeprefix("github/").replace("/", "__"), source + ", " + entry["repository_path"])
+for entry in fetched["pages"]:
+    derive(entry, Path(entry["path"]).name, entry["title"] + ", page as fetched")
+for entry in fetched["failed"]:
+    excluded.append({"source": entry["url"], "reason": "not kept: the page as served is larger than what was left of the 8 MB in all that the owner approved; a vendor article"})
+excluded += [
+    {"source": "https://dev.to/koushik744/ledgermind-5f6e (its repository)", "reason": "the post names a repository whose link could not be read at the design gate; the post was fetched, and holds no code block"},
+    {"source": "https://www.deeplearning.ai/short-courses/long-term-agentic-memory-with-langgraph/ (its notebooks)", "reason": "the notebooks on the course platform were not on the list of files the owner approved; the public LangChain Academy module 5 that the entry names beside it is compared in full"},
+    {"source": "langchain-ai/agents-from-scratch, src/email_assistant/email_assistant_hitl_memory.py", "reason": "already in the M3 corpus (m3-template-corpus-20261125.json), which is compared beside this one"},
+    {"source": "the repeated plugin copies in mem0ai/mem0 and the repository's tests", "reason": "repeated copies and tests, not a sample or the memory core that the entry names"},
+    {"source": "the neighbours of the other five tables of the record", "reason": "compared by the milestones of their own features; the M3 to M7 corpora are passed beside this one"},
+]
+doc = {
+    "schema": "a4-template-corpus/1",
+    "check": "T-OBJ-09",
+    "label": "the memory samples and tutorials of the design-gate record's long-term memory table and of the pages its text sets aside: modules, notebooks and guides of eight repositories at fixed commits and the code blocks of web pages",
+    "authority": authority,
+    "corpus_root": "build/memory-corpus under the assignment directory (git-ignored build/); only this manifest is committed",
+    "fetched_at_utc": fetched["fetched_at_utc"],
+    "downloaded_bytes": fetched["bytes"],
+    "fetch_method": "every file fetched without credentials by curl with a generic client name; repository files from raw.githubusercontent.com by commit, each matching its git blob id in the tree of that commit; the docs.langchain.com pages as that site's own Markdown form of the page; a web page holds no revision identifier, so the SHA-256 of the page as fetched is its pin",
+    "handling": "every downloaded file is untrusted data, kept in its own directory, read as bytes or text and never imported or run",
+    "not_included": excluded,
+    "provenance": provenance,
+    "templates": templates,
+}
+out.write_text(json.dumps(doc, indent=1, sort_keys=True, ensure_ascii=True) + "\n", encoding="ascii")
+for t in templates:
+    print(t["path"], t.get("blocks"), t.get("lines"), t["size"])
+print("templates", len(templates), "provenance", len(provenance), "not included", len(excluded))
