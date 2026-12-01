@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-26T085623Z-owner-approves-the-hitl-corpus-and-the-m6-deploy-after-the-drills.md",
+      "sha256": "921aab2ef8889cecc0a4135a267d3689043579c536d4e1b88ee03e88de208527"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "f853b9aa7d454410979a29a2c7cce3eac4e930c3"
+  },
+  "id": "20261126T085636428754Z-prompt-7bd48d49d6",
+  "kind": "prompt",
+  "previous": [
+    "20261126T075510143707Z-prompt-6e2d1716ee"
+  ],
+  "recorded_at_utc": "2026-11-26T08:56:36.428754Z",
+  "schema": "a4-ledger/1",
+  "seal": "4b6eb198a816f968f9a9fad3e33266f68f8ad95fbc0c470c55963bc0e829ac8f",
+  "summary": "Owner approves the HITL sample corpus download for T-OBJ-07 and the M6 deploy with a database rebuild for T-HITL-08 after the drills"
+}

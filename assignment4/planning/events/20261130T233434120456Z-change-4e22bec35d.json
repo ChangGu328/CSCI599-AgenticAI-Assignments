@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-deploy-record-20261130.json",
+      "sha256": "443a621a105134d0b2cbcb100b0aaaf5c71f3cb79e8613dec9c6b9e41d4e9b90"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "e9fc6c22c5d6f35118a95b264e0a3486ba2764d8"
+  },
+  "id": "20261130T233434120456Z-change-4e22bec35d",
+  "kind": "change",
+  "previous": [
+    "20261130T231944573932Z-change-8c3b612827"
+  ],
+  "recorded_at_utc": "2026-11-30T23:34:34.120456Z",
+  "schema": "a4-ledger/1",
+  "seal": "b79873a858fe02a08f94de960573f0d6c332b803bd8e60d2b0791ed8a41f1c01",
+  "summary": "M6 build deployed with the countersign database rebuilt, for T-HITL-08"
+}

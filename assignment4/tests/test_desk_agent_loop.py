@@ -679,7 +679,8 @@ class ResumeTest(unittest.TestCase):
 
     def test_the_reader_runs_only_through_the_retrieval_step(self) -> None:
         """M4: the controller's request for more evidence is an evidence-gap mismatch; the reviser chooses to
-        read the terms again (they do not survive the segment), and the reader runs only inside that step."""
+        run the plan again (what its steps read does not survive the segment, ADR 0090), and the reader runs only inside
+        the fetch-terms step."""
         sink = MemorySink()
         provider = ScriptedProvider({**PLAN_AND_READ, "replan": lambda _: {"choice": "recheck"}})
         saver = InMemorySaver(serde=checkpoint_serializer())
@@ -720,7 +721,7 @@ class ResumeTest(unittest.TestCase):
         self.assertEqual([request.node for request in provider.received[before:]], ["replan", "retrieval"])
         self.assertEqual(calls, ["retrieval"])  # the one reader call came from inside the retrieval step
         revised = second["plans"][-1]
-        self.assertEqual((revised.revision_kind, revised.frozen_through), (RevisionKind.STEP_REPLACED, 2))
+        self.assertEqual((revised.revision_kind, revised.frozen_through), (RevisionKind.STEP_REPLACED, 0))
         self.assertEqual(second["proposal"].amount_cents, first["proposal"].amount_cents)
 
     def test_the_assessment_never_calls_the_reader(self) -> None:

@@ -203,6 +203,25 @@ class Session:
         time.sleep(settle_seconds)
         return int(status) if isinstance(status, int | float) else None
 
+    def click(self, selector: str, settle_seconds: float = 0.5) -> int | None:
+        """Clicks the one link the selector names, waits for the page it loads and returns its status."""
+        self.events = []
+        found = self.evaluate(
+            f"(function () {{ const a = document.querySelectorAll({json.dumps(selector)});"
+            " if (a.length !== 1) { return a.length; } a[0].click(); return true; })()"
+        )
+        if found is not True:
+            raise BrowserError(f"the page has {found} elements for {selector}, not one")
+        self.wait_event("Page.loadEventFired")
+        status = None
+        for event in self.events:
+            if event.get("method") == "Network.responseReceived":
+                params = event.get("params") or {}
+                if params.get("type") == "Document":
+                    status = (params.get("response") or {}).get("status")
+        time.sleep(settle_seconds)
+        return int(status) if isinstance(status, int | float) else None
+
     def fetch(self, path: str, form: Mapping[str, str]) -> dict[str, Any]:
         """A POST of a form from the page's own script, with the page's cookies; the status and the body text."""
         expression = (

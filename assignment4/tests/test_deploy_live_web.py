@@ -243,7 +243,8 @@ class FakeServices:
             )
         if service == names.GATE and path == "/payment-run" and method == "GET":
             rows = "".join(
-                f'<tr data-request="{request}" data-amount="100" data-tamper="false">' for request in self.requests
+                f'<tr data-request="{request}" data-amount="100" data-tamper="false" data-hash="packet-hash">'
+                for request in self.requests
             )
             return self._answer(
                 200, f'<table>{rows}</table><input type="hidden" name="form_token" value="{session["form_token"]}">'
@@ -253,8 +254,9 @@ class FakeServices:
             if dict(pairs).get("form_token") != session["form_token"]:
                 return self._answer(403, "the form expired")
             for key, value in pairs:
-                if key == "request_id" and value in self.requests:
-                    self.cases[self.requests.pop(value)]["status"] = "finalized"
+                ticked, _, digest = value.partition(":")
+                if key == "request_id" and ticked in self.requests and digest == "packet-hash":
+                    self.cases[self.requests.pop(ticked)]["status"] = "finalized"
             return self._answer(303, "")
         return self._answer(404, "not found")
 

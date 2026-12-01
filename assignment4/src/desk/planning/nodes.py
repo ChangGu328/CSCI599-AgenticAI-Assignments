@@ -90,6 +90,27 @@ def _hook(services: CaseServices, owner: str, name: str) -> Callable[..., Any] |
     return found if callable(found) else None
 
 
+def stored_versions(services: CaseServices, state: CaseState) -> list[PlanVersion]:
+    """The stored versions of the case after the ones that its checkpointed state knows, oldest first. A version's row
+    is committed before its node's checkpoint, so a segment that died between the two leaves one (ADR 0090)."""
+    read, case_id = getattr(services.cases, "plan_versions", None), state.get("case_id")
+    if not callable(read) or case_id is None:
+        return []
+    known = max((plan.version for plan in state.get("plans") or []), default=0)
+    return [PlanVersion.model_validate(row["plan"]) for row in read(case_id) if row["version"] > known]
+
+
+def stored_version(
+    services: CaseServices, state: CaseState, parent: PlanVersion | None, caused_by: uuid.UUID | None
+) -> PlanVersion | None:
+    """The version that an earlier run of this node stored for the same parent and cause. It is the one that runs: the
+    case page and the approval packet show its row, which names its model call, and a second answer of the model may
+    differ."""
+    wanted = (parent.version if parent is not None else None, caused_by)
+    same = [plan for plan in stored_versions(services, state) if (plan.parent_version, plan.caused_by) == wanted]
+    return same[-1] if same else None
+
+
 def record_version(
     services: CaseServices,
     state: CaseState,
@@ -97,12 +118,19 @@ def record_version(
     parent: PlanVersion | None,
     written_by: str,
     model_call_id: uuid.UUID | None,
-) -> None:
+) -> PlanVersion:
+    """Stores a version and returns it. A first plan of a case that started again takes the number after every stored
+    version, so that its row is never an earlier run's."""
     recorder, case_id = _recorder(services), state.get("case_id")
+    if parent is None:
+        taken = max((old.version for old in stored_versions(services, state)), default=0)
+        if taken >= plan.version:
+            plan = plan.model_copy(update={"version": taken + 1})
     if recorder is not None and case_id is not None:
         recorder.record_plan_version(
             case_id, plan, written_by=written_by, model_call_id=model_call_id, diff=plan_diff(parent, plan)
         )
+    return plan
 
 
 def record_mismatch(services: CaseServices, state: CaseState, mismatch: MismatchRecord, detected_by: str) -> None:
@@ -131,7 +159,10 @@ def _evidence(services: CaseServices, state: CaseState, plan_version: int, step_
 def make_draft(services: CaseServices) -> Any:
     def draft(state: CaseState) -> dict[str, Any]:
         draft_outcome = _hook(services, "planner", "draft_outcome")
-        if draft_outcome is not None:
+        stored = stored_version(services, state, None, None)
+        if stored is not None:
+            plan, written_by = stored, "an earlier run of this node"
+        elif draft_outcome is not None:
             outcome = draft_outcome(state)
             if outcome.withheld is not None:
                 # The legacy planner port returns typed carrier steps on failure. They are not a model plan.
@@ -146,7 +177,8 @@ def make_draft(services: CaseServices) -> Any:
             earlier = max((done.version for done in state.get("plans") or []), default=0)
             if earlier:
                 plan = plan.model_copy(update={"version": earlier + plan.version})
-        record_version(services, state, plan, None, written_by, call_id)
+        if stored is None:
+            plan = record_version(services, state, plan, None, written_by, call_id)
         kinds = ", ".join(step.action.kind for step in plan.steps)
         case_event(
             services,
@@ -346,27 +378,6 @@ def open_mismatch(state: CaseState) -> MismatchRecord | None:
     return mismatches[-1]
 
 
-def controller_request(state: CaseState) -> MismatchRecord | None:
-    """The controller's request for more evidence as an evidence-gap mismatch at the first fetch-terms step,
-    when the decision read routed here and no mismatch is open (desk.approvals records its own from M6 on)."""
-    seen = state.get("decision_seen")
-    plans = state.get("plans") or []
-    if seen is None or seen.outcome != "more_evidence" or not plans:
-        return None
-    plan = plans[-1]
-    fetches = [step for step in plan.steps if step.action.kind == "fetch_terms"] or list(plan.steps[:1])
-    return MismatchRecord(
-        mismatch_id=uuid.uuid4(),
-        plan_version=plan.version,
-        step_index=fetches[0].index,
-        predicate=Predicate.TERMS_CITED_AND_VERIFIED,
-        expected=True,
-        observed=False,
-        source=MismatchSource.EVIDENCE_GAP,
-        evidence_ids=(seen.request_id,),
-    )
-
-
 def requested_park(services: CaseServices, state: CaseState) -> ParkReason | None:
     """A park that the planner asks for because the case cannot proceed (a dependency or the trace failed, the
     evidence has a gap, a budget or the tool policy stopped it); planners without the question ask for none."""
@@ -402,14 +413,6 @@ def make_replan(services: CaseServices) -> Any:
     def replan(state: CaseState) -> dict[str, Any]:
         use = _budget(state)
         mismatch = open_mismatch(state)
-        added: list[MismatchRecord] = []
-        if mismatch is None:
-            mismatch = controller_request(state)
-            if mismatch is not None:
-                record_mismatch(services, state, mismatch, "controller")
-                _mismatch_event(services, state, "replan", mismatch)
-                added = [mismatch]
-                state = {**state, "mismatches": [*(state.get("mismatches") or []), mismatch]}
         history = len(state.get("mismatches") or [])
         if mismatch is None:
             with contextlib.suppress(TraceUnavailableError):
@@ -466,7 +469,12 @@ def make_replan(services: CaseServices) -> Any:
             )
         parent = state["plans"][-1]
         revision = _hook(services, "planner", "revision")
-        if revision is not None:
+        stored_plan = stored_version(services, state, parent, mismatch.mismatch_id)
+        if stored_plan is not None:
+            plan = stored_plan
+            kind = plan.revision_kind.value if plan.revision_kind is not None else "unnamed"
+            summary = f"plan version {plan.version} from version {plan.parent_version}: {kind}, as stored earlier"
+        elif revision is not None:
             outcome = revision(state, mismatch)
             if outcome.plan is None:
                 park = requested_park(services, state) or ParkReason.EVIDENCE_GAP
@@ -478,10 +486,11 @@ def make_replan(services: CaseServices) -> Any:
                 )
             plan, written_by, call_id, chose = outcome.plan, outcome.written_by, outcome.model_call_id, outcome.choice
             summary = f"plan version {plan.version} from version {plan.parent_version}: {chose.kind.value}"
+            record_version(services, state, plan, parent, written_by, call_id)
         else:
-            plan, written_by, call_id = services.planner.revise(state, mismatch), "code", None
+            plan = services.planner.revise(state, mismatch)
             summary = f"plan version {plan.version} from version {plan.parent_version}"
-        record_version(services, state, plan, parent, written_by, call_id)
+            record_version(services, state, plan, parent, "code", None)
         case_event(
             services,
             state,
@@ -490,14 +499,11 @@ def make_replan(services: CaseServices) -> Any:
             f"{summary} after {mismatch.predicate.value} at step {mismatch.step_index}",
             plan_version=plan.version,
         )
-        update: dict[str, Any] = {
+        return {
             "plans": [*state["plans"], plan],
             "next_step": plan.frozen_through,
             "budget_use": use.model_copy(update={"revisions": use.revisions + 1}),
         }
-        if added:
-            update["mismatches"] = list(state.get("mismatches") or [])
-        return update
 
     return replan
 

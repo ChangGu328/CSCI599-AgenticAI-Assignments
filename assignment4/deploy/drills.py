@@ -1078,7 +1078,7 @@ class Rows:
 
     def request_of(self, case_id: str) -> dict[str, Any] | None:
         return self.one(
-            "SELECT request_id, route, status FROM cases.approval_requests WHERE case_id = %s"
+            "SELECT request_id, route, status, packet_hash FROM cases.approval_requests WHERE case_id = %s"
             " ORDER BY plan_version DESC LIMIT 1",
             [uuid.UUID(case_id)],
         )
@@ -1154,6 +1154,7 @@ class Drill:
     rows: Rows = field(init=False)
     tasks: TaskPool = field(default_factory=TaskPool)
     secrets: list[str] = field(default_factory=list)
+    hashes: dict[str, str] = field(default_factory=dict)  # the packet hash of each request a drill may decide
     edge: dict[str, str] = field(default_factory=dict)
     lock: threading.Lock = field(default_factory=threading.Lock)
     tokens: dict[int, tuple[Any, str]] = field(default_factory=dict)
@@ -1226,11 +1227,16 @@ class Drill:
             "POST",
             f"/requests/{request_id}/decision",
             timeout=timeout,
-            data={"form_token": people.controller_token, "outcome": "approve"},
+            data={
+                "form_token": people.controller_token,
+                "outcome": "approve",
+                "packet_hash": self.hashes.get(request_id, ""),
+            },
         )
 
     def payment_run(self, people: People, request_ids: Sequence[str], timeout: float = 30.0) -> dict[str, Any]:
-        pairs = [("form_token", people.controller_token), *(("request_id", value) for value in request_ids)]
+        ticked = [("request_id", f"{value}:{self.hashes.get(value, '')}") for value in request_ids]
+        pairs = [("form_token", people.controller_token), *ticked]
         return call(
             people.controller,
             "POST",
@@ -1246,6 +1252,13 @@ class Drill:
                 http, "POST", "/internal/tick", timeout=timeout, headers={EDGE_TOKEN_HEADER: self.edge["tick"]}, json={}
             )
 
+    def remembered(self, case_id: str) -> dict[str, Any] | None:
+        """The case's latest request; its packet hash is kept, since a decision needs it when the database is down."""
+        request = self.rows.request_of(case_id)
+        if request is not None:
+            self.hashes[str(request["request_id"])] = str(request["packet_hash"])
+        return request
+
     def open_case(self, people: People, route: str) -> dict[str, Any]:
         """A new case at its approval request on the given route, from an unused development task."""
         for _ in range(6):
@@ -1254,7 +1267,7 @@ class Drill:
             body = mapping(answer.get("body"))
             if answer.get("http_status") != 201 or body.get("status") != "waiting_approval":
                 continue
-            request = self.rows.request_of(str(body["case_id"]))
+            request = self.remembered(str(body["case_id"]))
             case = {"case_id": str(body["case_id"]), "task_id": task["task_id"]}
             if request is not None and request["route"] == route and request["status"] == "pending":
                 return {**case, "request_id": str(request["request_id"]), "route": route}
@@ -1271,7 +1284,7 @@ class Drill:
             row = self.rows.case(case_id)
             if row is None or row["status"] == "finalized":
                 break
-            request = self.rows.request_of(case_id)
+            request = self.remembered(case_id)
             outbox = self.rows.outbox_of(str(request["request_id"])) if request is not None else None
             if request is not None and request["status"] == "pending":
                 if request["route"] == "payment_run":

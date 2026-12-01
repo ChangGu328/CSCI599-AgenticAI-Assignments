@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-t-gate-72-a1f7d7cb-20261201.json",
+      "sha256": "d1a0a93a6f93958a5c43d7201563a1b4c0d02395bd0f52e270d54d08ba9cddb5"
+    },
+    {
+      "path": "planning/evidence/m6-t-obj-07-a1f7d7cb-20261201.json",
+      "sha256": "1678517ddf5b5a0a44cc4ea7c2ff87b59f8ee4dcd22d4a9316d98251e72981b2"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "a1f7d7cb09e7deaa37d6d8546711ce26c51a8065"
+  },
+  "id": "20261201T012254778177Z-change-a2c7fb7d96",
+  "kind": "change",
+  "previous": [
+    "20261201T012154895726Z-change-c069e5dd0a"
+  ],
+  "recorded_at_utc": "2026-12-01T01:22:54.778177Z",
+  "schema": "a4-ledger/1",
+  "seal": "7c08c5f8c96212fa0145b3d0f2334f3e2b487532a584363225c901f663a5c5ba",
+  "summary": "T-OBJ-07, T-OBJ-15 and T-GATE-72 at the exit commit a1f7d7cb"
+}

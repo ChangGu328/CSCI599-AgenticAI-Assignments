@@ -1,0 +1,66 @@
+{
+  "check": "T-GATE-16",
+  "criteria": [
+    {
+      "http_status": 409,
+      "name": "the requester's submission is refused, writing 0 decisions and 0 payments, the request pending",
+      "pass": true
+    },
+    {
+      "name": "a different controller then approves: exactly 1 decision and 1 payment",
+      "pass": true,
+      "state": {
+        "case": {
+          "final_outcome": "paid",
+          "park_reason": null,
+          "status": "finalized"
+        },
+        "counts": {
+          "approvals.decisions": 1,
+          "approvals.outbox": 1,
+          "cases.approval_requests": 1,
+          "erp.payments": 1
+        },
+        "decisions": [
+          {
+            "approved_amount_cents": null,
+            "outcome": "approve"
+          }
+        ],
+        "payments": [
+          {
+            "account": "********1825",
+            "amount_cents": 341796,
+            "route": "individual_approval"
+          }
+        ],
+        "requests": [
+          {
+            "amount_cents": 341796,
+            "plan_version": 1,
+            "status": "decided"
+          }
+        ]
+      }
+    }
+  ],
+  "finished_utc": "2026-11-26T08:47:31Z",
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pass": true,
+  "requester": "clerk.fixture",
+  "stack": {
+    "build_id": "build-774ff3b8128f",
+    "commit": "b04a71241b1a640cc81d3a56853d947ef192e622",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:e977c628ac7e368472aa159afb2dacce20bd3b302a948b3ea2c8c6487ace9d34",
+      "desk": "sha256:cc9e4cf27f96e428bdd9020c86c1153af07d237ae0f71aa9a16d2af4f8dd6d55",
+      "gate": "sha256:cb51d1d181d60b71ef0abbee337558704de153dc14ab0d7949178f9dd3f7e0e8"
+    },
+    "project": "csci599-a4-m6"
+  },
+  "started_utc": "2026-11-26T08:47:29Z"
+}

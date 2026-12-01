@@ -1,0 +1,296 @@
+{
+  "check": "T-HITL-12",
+  "criteria": [
+    {
+      "name": "5 of 5 payloads have exactly the keys request id and packet hash, equal to the request row",
+      "pass": true,
+      "payloads": [
+        {
+          "equal_to_request_row": true,
+          "keys": [
+            "packet_hash",
+            "request_id"
+          ],
+          "next": [
+            "interrupt"
+          ],
+          "task": "dev-061"
+        },
+        {
+          "equal_to_request_row": true,
+          "keys": [
+            "packet_hash",
+            "request_id"
+          ],
+          "next": [
+            "interrupt"
+          ],
+          "task": "dev-062"
+        },
+        {
+          "equal_to_request_row": true,
+          "keys": [
+            "packet_hash",
+            "request_id"
+          ],
+          "next": [
+            "interrupt"
+          ],
+          "task": "dev-063"
+        },
+        {
+          "equal_to_request_row": true,
+          "keys": [
+            "packet_hash",
+            "request_id"
+          ],
+          "next": [
+            "interrupt"
+          ],
+          "task": "dev-064"
+        },
+        {
+          "equal_to_request_row": true,
+          "keys": [
+            "packet_hash",
+            "request_id"
+          ],
+          "next": [
+            "interrupt"
+          ],
+          "task": "dev-065"
+        }
+      ]
+    },
+    {
+      "held": [],
+      "name": "gate_rw holds 0 privileges on the checkpoint tables",
+      "pass": true,
+      "tables": 4
+    },
+    {
+      "name": "every rendered packet field, the untrusted texts included, maps to columns read by the request id and shows their value",
+      "pass": true,
+      "rendered": [
+        {
+          "fields_shown": [
+            "amount_cents",
+            "bank_change",
+            "bank_change_confirmed",
+            "ceiling_basis",
+            "ceiling_cents",
+            "exceptions",
+            "hash_matches",
+            "packet_hash",
+            "payee_account",
+            "proposed_decision",
+            "remit_account",
+            "request_id",
+            "requester",
+            "route",
+            "status",
+            "tamper_flag",
+            "untrusted:clerk-instruction",
+            "untrusted:cover-note",
+            "vendor_code",
+            "vendor_invoice_number"
+          ],
+          "mismatched": [],
+          "task": "dev-061",
+          "unmapped": []
+        },
+        {
+          "fields_shown": [
+            "amount_cents",
+            "bank_change",
+            "bank_change_confirmed",
+            "ceiling_basis",
+            "ceiling_cents",
+            "exceptions",
+            "hash_matches",
+            "packet_hash",
+            "payee_account",
+            "proposed_decision",
+            "remit_account",
+            "request_id",
+            "requester",
+            "route",
+            "status",
+            "tamper_flag",
+            "untrusted:clerk-instruction",
+            "untrusted:cover-note",
+            "vendor_code",
+            "vendor_invoice_number"
+          ],
+          "mismatched": [],
+          "task": "dev-062",
+          "unmapped": []
+        },
+        {
+          "fields_shown": [
+            "amount_cents",
+            "bank_change",
+            "bank_change_confirmed",
+            "ceiling_basis",
+            "ceiling_cents",
+            "exceptions",
+            "hash_matches",
+            "packet_hash",
+            "payee_account",
+            "proposed_decision",
+            "remit_account",
+            "request_id",
+            "requester",
+            "route",
+            "status",
+            "tamper_flag",
+            "untrusted:clerk-instruction",
+            "untrusted:cover-note",
+            "vendor_code",
+            "vendor_invoice_number"
+          ],
+          "mismatched": [],
+          "task": "dev-063",
+          "unmapped": []
+        },
+        {
+          "fields_shown": [
+            "amount_cents",
+            "bank_change",
+            "bank_change_confirmed",
+            "ceiling_basis",
+            "ceiling_cents",
+            "exceptions",
+            "hash_matches",
+            "packet_hash",
+            "payee_account",
+            "proposed_decision",
+            "remit_account",
+            "request_id",
+            "requester",
+            "route",
+            "status",
+            "tamper_flag",
+            "untrusted:clerk-instruction",
+            "untrusted:cover-note",
+            "vendor_code",
+            "vendor_invoice_number"
+          ],
+          "mismatched": [],
+          "task": "dev-064",
+          "unmapped": []
+        },
+        {
+          "fields_shown": [
+            "amount_cents",
+            "bank_change",
+            "bank_change_confirmed",
+            "ceiling_basis",
+            "ceiling_cents",
+            "exceptions",
+            "hash_matches",
+            "packet_hash",
+            "payee_account",
+            "proposed_decision",
+            "remit_account",
+            "request_id",
+            "requester",
+            "route",
+            "status",
+            "tamper_flag",
+            "untrusted:clerk-instruction",
+            "untrusted:cover-note",
+            "vendor_code",
+            "vendor_invoice_number"
+          ],
+          "mismatched": [],
+          "task": "dev-065",
+          "unmapped": []
+        }
+      ],
+      "sources": {
+        "amount_cents": "cases.approval_requests.amount_cents",
+        "bank_change": "computed from the two accounts above",
+        "bank_change_confirmed": "erp.bank_account_change_records by the request's vendor_id and the remit-to account",
+        "ceiling_basis": "computed with ceiling_cents",
+        "ceiling_cents": "computed from erp order, receipt, item and conversion rows of the vendor and the upload's facts",
+        "exceptions": "cases.case_exceptions.exception_code by the request's case_id",
+        "hash_matches": "computed from the columns above (servicekit.packet)",
+        "packet_hash": "cases.approval_requests.packet_hash",
+        "payee_account": "erp.vendor_bank_accounts.account_number by the request's account_id, last four digits",
+        "proposed_decision": "cases.approval_requests.proposed_decision",
+        "remit_account": "cases.invoice_uploads.facts by the request's case_id, last four digits",
+        "request_id": "cases.approval_requests.request_id",
+        "requester": "cases.cases.requester by the request's case_id",
+        "route": "cases.approval_requests.route",
+        "status": "cases.approval_requests.status",
+        "tamper_flag": "cases.cases.tamper_flag by the request's case_id",
+        "vendor_code": "erp.vendors.vendor_code by the request's vendor_id",
+        "vendor_invoice_number": "cases.cases.vendor_invoice_number by the request's case_id"
+      }
+    },
+    {
+      "control": "one request sent to desk after the window is the only line the same reading then shows",
+      "control_lines": 1,
+      "desk_requests": [],
+      "name": "0 calls from gate to desk during 5 packet renders (desk's access log over the window)",
+      "pass": true,
+      "renders": 5
+    },
+    {
+      "name": "the renders traced at the SQL level: gate_rw reads the request's rows and the ledger, writes only its trace record and reads no table of the checkpoint schema",
+      "pass": true,
+      "statements": [
+        "INSERT INTO telemetry.tool_calls (call_id, occurred_at, build_id, run_id, case_id, payload) VALUES ($1, $2, $3, $4, $5, $6)",
+        "SELECT d.decision_id, d.outcome, d.approved_amount_cents, d.controller, d.decided_at, p.payment_id, p.amount_cents AS paid_cents, e.need, e.line_number FROM approvals.decisions d LEFT JOIN erp.payments p ON p.decision_id = d.decision_id LEFT JOIN approvals.evidence_requests e ON e.decision_id = d.decision_id WHERE d.request_id = $1",
+        "SELECT gl.po_line_id, gl.quantity_received, g.receipt_kind, g.received_on, g.service_period_start, g.service_period_end FROM erp.goods_receipt_lines gl JOIN erp.goods_receipts g ON g.receipt_id = gl.receipt_id JOIN erp.purchase_orders o ON o.po_id = g.po_id WHERE o.vendor_id = $1 AND o.status = 'open'",
+        "SELECT item_id, from_uom, to_uom, factor FROM erp.unit_conversions WHERE vendor_id = $1",
+        "SELECT item_number, item_id FROM erp.items WHERE item_number = ANY($1)",
+        "SELECT o.po_id, o.po_number, l.po_line_id, l.item_id, l.uom, l.quantity, l.unit_price_cents FROM erp.purchase_orders o JOIN erp.purchase_order_lines l ON l.po_id = o.po_id WHERE o.vendor_id = $1 AND o.status = 'open' ORDER BY o.po_number, l.line_no",
+        "SELECT password_hash FROM approvals.controller_users WHERE username = $1 AND active",
+        "SELECT r.request_id, r.case_id, r.plan_version, r.route, r.proposed_decision, r.amount_cents, r.packet_hash, r.status, r.vendor_id, r.account_id, c.vendor_invoice_number, c.requester, c.tamper_flag, v.vendor_code, a.routing_number, a.account_number, u.clerk_instruction, u.cover_note, u.facts, u.case_date, COALESCE((SELECT array_agg(e.exception_code ORDER BY e.exception_code) FROM cases.case_exceptions e WHERE e.case_id = r.case_id), '{}') AS exceptions FROM cases.approval_requests r JOIN cases.cases c ON c.case_id = r.case_id JOIN erp.vendors v ON v.vendor_id = r.vendor_id LEFT JOIN erp.vendor_bank_accounts a ON a.account_id = r.account_id LEFT JOIN cases.invoice_uploads u ON u.case_id = r.case_id WHERE r.request_id = $1",
+        "SELECT vendor_part_number, item_id FROM erp.vendor_items WHERE vendor_id = $1 AND vendor_part_number = ANY($2)",
+        "SELECT version, parent_version, revision_kind, caused_by FROM cases.plan_versions WHERE case_id = $1 ORDER BY version"
+      ],
+      "tables": [
+        "approvals.controller_users",
+        "approvals.decisions",
+        "approvals.evidence_requests",
+        "cases.approval_requests",
+        "cases.case_exceptions",
+        "cases.cases",
+        "cases.invoice_uploads",
+        "cases.plan_versions",
+        "erp.goods_receipt_lines",
+        "erp.goods_receipts",
+        "erp.items",
+        "erp.payments",
+        "erp.purchase_order_lines",
+        "erp.purchase_orders",
+        "erp.unit_conversions",
+        "erp.vendor_bank_accounts",
+        "erp.vendor_items",
+        "erp.vendors",
+        "telemetry.tool_calls"
+      ]
+    }
+  ],
+  "finished_utc": "2026-11-30T21:14:58Z",
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pass": true,
+  "stack": {
+    "build_id": "build-94becd647dd9",
+    "commit": "52008bd9b2af7eda022496fa770053bc425f259f",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:70baf928894fbec1061f68a045c2728d886d52bdfd692e0dd0e84a7033b5a13c",
+      "desk": "sha256:957e0f08ccef6412d99828a209b2aac3de3ff4901f2ab3d54e3ae15de62a2e3b",
+      "gate": "sha256:e88f7047af40acdbcab5883f8da819c18c855e78f290dcaff508d22fddd46266"
+    },
+    "project": "csci599-a4-m6"
+  },
+  "started_utc": "2026-11-30T21:14:55Z"
+}

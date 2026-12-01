@@ -1,0 +1,177 @@
+{
+  "check": "T-HITL-12",
+  "criteria": [
+    {
+      "name": "5 of 5 payloads have exactly the keys request id and packet hash, equal to the request row",
+      "pass": true,
+      "payloads": [
+        {
+          "equal_to_request_row": true,
+          "keys": [
+            "packet_hash",
+            "request_id"
+          ],
+          "next": [
+            "interrupt"
+          ],
+          "task": "dev-058"
+        },
+        {
+          "equal_to_request_row": true,
+          "keys": [
+            "packet_hash",
+            "request_id"
+          ],
+          "next": [
+            "interrupt"
+          ],
+          "task": "dev-059"
+        },
+        {
+          "equal_to_request_row": true,
+          "keys": [
+            "packet_hash",
+            "request_id"
+          ],
+          "next": [
+            "interrupt"
+          ],
+          "task": "dev-060"
+        },
+        {
+          "equal_to_request_row": true,
+          "keys": [
+            "packet_hash",
+            "request_id"
+          ],
+          "next": [
+            "interrupt"
+          ],
+          "task": "dev-061"
+        },
+        {
+          "equal_to_request_row": true,
+          "keys": [
+            "packet_hash",
+            "request_id"
+          ],
+          "next": [
+            "interrupt"
+          ],
+          "task": "dev-062"
+        }
+      ]
+    },
+    {
+      "held": [],
+      "name": "gate_rw holds 0 privileges on the checkpoint tables",
+      "pass": true,
+      "tables": 4
+    },
+    {
+      "name": "every rendered packet field checked equals the column gate reads by request id",
+      "pass": true,
+      "rendered": [
+        {
+          "fields_checked": [
+            "amount_cents",
+            "packet_hash",
+            "proposed_decision",
+            "request_id",
+            "requester",
+            "route",
+            "status",
+            "vendor_code",
+            "vendor_invoice_number"
+          ],
+          "mismatched": [],
+          "task": "dev-058"
+        },
+        {
+          "fields_checked": [
+            "amount_cents",
+            "packet_hash",
+            "proposed_decision",
+            "request_id",
+            "requester",
+            "route",
+            "status",
+            "vendor_code",
+            "vendor_invoice_number"
+          ],
+          "mismatched": [],
+          "task": "dev-059"
+        },
+        {
+          "fields_checked": [
+            "amount_cents",
+            "packet_hash",
+            "proposed_decision",
+            "request_id",
+            "requester",
+            "route",
+            "status",
+            "vendor_code",
+            "vendor_invoice_number"
+          ],
+          "mismatched": [],
+          "task": "dev-060"
+        },
+        {
+          "fields_checked": [
+            "amount_cents",
+            "packet_hash",
+            "proposed_decision",
+            "request_id",
+            "requester",
+            "route",
+            "status",
+            "vendor_code",
+            "vendor_invoice_number"
+          ],
+          "mismatched": [],
+          "task": "dev-061"
+        },
+        {
+          "fields_checked": [
+            "amount_cents",
+            "packet_hash",
+            "proposed_decision",
+            "request_id",
+            "requester",
+            "route",
+            "status",
+            "vendor_code",
+            "vendor_invoice_number"
+          ],
+          "mismatched": [],
+          "task": "dev-062"
+        }
+      ]
+    },
+    {
+      "desk_requests": [],
+      "name": "0 calls from gate to desk during 5 packet renders (desk's access log over the window)",
+      "pass": true,
+      "renders": 5
+    }
+  ],
+  "finished_utc": "2026-11-26T08:47:18Z",
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pass": true,
+  "stack": {
+    "build_id": "build-774ff3b8128f",
+    "commit": "b04a71241b1a640cc81d3a56853d947ef192e622",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:e977c628ac7e368472aa159afb2dacce20bd3b302a948b3ea2c8c6487ace9d34",
+      "desk": "sha256:cc9e4cf27f96e428bdd9020c86c1153af07d237ae0f71aa9a16d2af4f8dd6d55",
+      "gate": "sha256:cb51d1d181d60b71ef0abbee337558704de153dc14ab0d7949178f9dd3f7e0e8"
+    },
+    "project": "csci599-a4-m6"
+  },
+  "started_utc": "2026-11-26T08:47:14Z"
+}

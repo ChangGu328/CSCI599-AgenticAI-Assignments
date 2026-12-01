@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0090-what-the-merge-of-m4-changed-in-m6.md",
+      "sha256": "1dfeb1eb69905ceeebe6d7a14acb4dff06753587f31f80b6f8ec97aba2b3b497"
+    },
+    {
+      "path": "planning/evidence/m6-merge-audit-20261201.json",
+      "sha256": "cdcdfed51dac6fcc8c2566ebd90c486ad5bbcd02e8de2a1f2504c0ca78778e31"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "1029e0b4a39115787de938ec48e1426e28173bff"
+  },
+  "id": "20261201T070332914169Z-decision-9f26747230",
+  "kind": "decision",
+  "previous": [
+    "20261201T070302270682Z-withdrawal-01c38705be"
+  ],
+  "recorded_at_utc": "2026-12-01T07:03:32.914169Z",
+  "schema": "a4-ledger/1",
+  "seal": "ff69607862e1354a366f056b84a50ff095b8c2a82cd785159b80237dfb20be5c",
+  "summary": "ADR 0090 completed: a request for more evidence runs the whole plan again; the stored plan version is the one that runs"
+}

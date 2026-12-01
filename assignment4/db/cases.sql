@@ -251,8 +251,10 @@ ALTER TABLE erp.payments
 -- One row per uploaded invoice file. Intake writes it with the case it
 -- opens: the file's bytes, their SHA-256 (checked against the bytes), the
 -- page count, the clerk's instruction as received (untrusted text, shown in
--- the approval packet only), the three dates the clerk enters on the intake
--- form, the clerk and the time. The file lives here because PostgreSQL is the
+-- the approval packet only), the clerk's cover note for the controller (M6,
+-- ADR 0081: untrusted text addressed to the approver, shown in the approval
+-- packet only, escaped and labelled, and never given to a model), the three
+-- dates the clerk enters on the intake form, the clerk and the time. The file lives here because PostgreSQL is the
 -- only system of record (ADR 0007); no container keeps it. facts holds the
 -- reader's closed facts as JSON and is null until the reader has run; it is
 -- the only column desk_rw may change afterwards.
@@ -263,6 +265,7 @@ CREATE TABLE cases.invoice_uploads (
     file_bytes bytea NOT NULL,
     page_count integer NOT NULL CHECK (page_count > 0),
     clerk_instruction text NOT NULL DEFAULT '',
+    cover_note text NOT NULL DEFAULT '',
     case_date date,
     invoice_received_date date,
     scheduled_payment_run_date date,
@@ -275,3 +278,22 @@ CREATE TABLE cases.invoice_uploads (
 -- @grant gate_rw: SELECT
 -- @grant vendor_rw: none
 -- @grant eval_ro: SELECT
+
+-- The facts of an invoice are filled once, by the read that took them, and never
+-- changed: gate recomputes the ceiling and the hash from them, so the role that
+-- proposes a payment must not move them under a waiting request (ADR 0087).
+CREATE FUNCTION cases.keep_upload_facts() RETURNS trigger
+    LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF OLD.facts IS NOT NULL AND NEW.facts IS DISTINCT FROM OLD.facts THEN
+        RAISE EXCEPTION 'the facts of an invoice are filled once and never changed'
+            USING ERRCODE = 'insufficient_privilege';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER invoice_uploads_keep_facts
+    BEFORE UPDATE OF facts ON cases.invoice_uploads
+    FOR EACH ROW EXECUTE FUNCTION cases.keep_upload_facts();

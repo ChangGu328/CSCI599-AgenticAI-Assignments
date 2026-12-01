@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0083-a-resume-after-a-crash-before-the-interrupt-is-applied.md",
+      "sha256": "7625b135446c94a0a9b9f98fed9d8bae00b8d74cbe746a8de42c25214b0e92de"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "c50cf1b8d2bfe0355aee77761423d415f4dea755"
+  },
+  "id": "20261130T213709477746Z-decision-5d004a364e",
+  "kind": "decision",
+  "previous": [
+    "20261130T210508808328Z-prompt-2459227596"
+  ],
+  "recorded_at_utc": "2026-11-30T21:37:09.477746Z",
+  "schema": "a4-ledger/1",
+  "seal": "e46dd8805a22b2468fd205a1ae221cb76e42b3ef70c128e329819bcb2066d599",
+  "summary": "ADR 0083: a resume after a crash before the interrupt is applied; fix of a T-HITL-07 drill failure"
+}

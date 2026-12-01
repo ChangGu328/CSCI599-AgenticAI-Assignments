@@ -85,7 +85,12 @@ class M4DatabaseTest(unittest.TestCase):
         # With a preflight prefix each class creates exactly its advertised scratch database.
         # With none, local and CI runs retain their original random naming.
         prefix = os.environ.get("A4_M4_FIXTURE_PREFIX")
-        slots = {"PlanRecordsTest": "01", "BudgetAcrossRestartTest": "02", "WorldChangeTest": "03"}
+        slots = {
+            "PlanRecordsTest": "01",
+            "BudgetAcrossRestartTest": "02",
+            "WorldChangeTest": "03",
+            "MergedReplanTest": "04",
+        }
         named = ["--name", f"a4_fresh_{prefix}{slots[cls.__name__]}"] if prefix is not None else []
         built = segments._apply("fresh", "--world", "evals/worlds/dev", *named)
         cls.url = str(built["url"])

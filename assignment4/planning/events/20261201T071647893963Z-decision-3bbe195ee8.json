@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0090-what-the-merge-of-m4-changed-in-m6.md",
+      "sha256": "9dab0143488a28a409ff6ba818edaa7d58d13bcaa2209ca01d0bc8fb86588134"
+    },
+    {
+      "path": "planning/evidence/m6-merge-audit-2-20261201.json",
+      "sha256": "6a7ec324a630855df35b26ecd757fd88833fd2ad86c6215fda379d6778fe466f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "fd9d4ea5edeff3c8e3a4568a2ad821a3cfc071fe"
+  },
+  "id": "20261201T071647893963Z-decision-3bbe195ee8",
+  "kind": "decision",
+  "previous": [
+    "20261201T071647542324Z-withdrawal-f269706762"
+  ],
+  "recorded_at_utc": "2026-12-01T07:16:47.893963Z",
+  "schema": "a4-ledger/1",
+  "seal": "c51cae94f2d3497d80cc0883d8c3b0d0400159d697a0f3f72cdad0b56e818b2c",
+  "summary": "ADR 0090 completed after the second audit of the merge"
+}
