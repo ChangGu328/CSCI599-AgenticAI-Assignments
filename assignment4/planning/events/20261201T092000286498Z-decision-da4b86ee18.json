@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0075-the-loop-inside-m4-plans.md",
+      "sha256": "949b7cdec70c0032b03a9f2bb216c11267e48e85364ea18a7692d596bf3da120"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-retrieval",
+    "dirty": true,
+    "revision": "f72cc336a3aff9dd0b6575bd741e3575b5044818"
+  },
+  "id": "20261201T092000286498Z-decision-da4b86ee18",
+  "kind": "decision",
+  "previous": [
+    "20261126T085437872342Z-change-38043450a0",
+    "20261201T091826644575Z-change-75a8b645bc"
+  ],
+  "recorded_at_utc": "2026-12-01T09:20:00.286498Z",
+  "schema": "a4-ledger/1",
+  "seal": "45dd0b7a615c975fffd1c0e7b6e2b0b7783f5fb65b3efe77da55a8402d099c1b",
+  "summary": "ADR 0075: the M5 loop runs at the last fetch-terms step of an M4 plan, continues after revisions, and its receipt is checked again after a vendor wait without a model call."
+}
