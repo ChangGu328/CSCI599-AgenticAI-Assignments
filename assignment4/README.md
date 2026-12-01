@@ -25,6 +25,10 @@ reaches 26 of 34 strict successes on the five language classes against the
 rules-only baseline's 3 of 34; failure drills, live checks and attack round 1
 are recorded (decision records 0054 to 0058). The feature milestones M4 to M8
 run in parallel from 2026-11-26, each in its own branch (plan Section 11.3).
+Multi-step planning with self-correction (M4) is complete as of 2026-11-30:
+the planner model writes a typed plan, code checks every step against the
+ledger, and a recorded mismatch leads to a new plan version; its 16 exit checks
+pass (decision records 0059 to 0063).
 Human-in-the-loop approval workflows (M6) are complete as of 2026-11-30: a case
 waits at a LangGraph interrupt, a controller decides it on gate's form with
 four outcomes, and the approval's one transaction pays and resumes the case;
@@ -55,7 +59,8 @@ complete (`planning/STATUS.md`).
 
 | Category | Claimed Feature / Guardrail / Eval | Source File(s) & Line Numbers | Key Class / Function | Notes / Scope |
 |---|---|---|---|---|
-| Advanced Feature 1 | Human-in-the-loop approval workflows | src/desk/approvals/nodes.py (L67-L167), src/gate/store.py (L277-L424), src/gate/app.py (L304-L344) | GateStore.decide | A LangGraph interrupt carries the request id and the packet hash only; a controller decides on gate's form (approve, reject, a lower amount, more evidence); one transaction records the decision, the payment and the outbox row; `deploy/m6_checks.py`, records under planning/evidence/m6-compose-checks-exit-20261201/ |
+| Advanced Feature 1 | Multi-step planning with self-correction | src/desk/planning/planner.py (L226-L403), src/desk/planning/nodes.py (L412-L508), src/desk/planning/revision.py (L137-L346) | CasePlanner | The planner model writes a typed plan with a postcondition per step; code checks each step against the ledger; a recorded mismatch leads the reviser to one of the alternatives that code found, as a new immutable version with its parent, trigger and diff; `deploy/m4_checks.py`, records planning/evidence/m4-exit-*.json |
+| Advanced Feature 2 | Human-in-the-loop approval workflows | src/desk/approvals/nodes.py (L67-L167), src/gate/store.py (L277-L424), src/gate/app.py (L304-L344) | GateStore.decide | A LangGraph interrupt carries the request id and the packet hash only; a controller decides on gate's form (approve, reject, a lower amount, more evidence); one transaction records the decision, the payment and the outbox row; `deploy/m6_checks.py`, records under planning/evidence/m6-compose-checks-merge-20261201/ |
 | Guardrail 1 | Payment boundary (permission scoping): only gate's role inserts a payment | db/grants.sql, src/desk/probe.py (L50-L63) | run_boundary_probe() | The grant refuses desk_rw (SQLSTATE 42501); the probe shows the refusal inside a rolled-back transaction |
 | Guardrail 2 | Closed-type allowlist for untrusted text | src/desk/safety/allowlist.py (L81-L113) | PlannerPromptBuilder | The planner prompt builder accepts closed types only; free text goes only to the approval packet |
 | Guardrail 3 | Tool policy: typed ledger operations, default deny, budgets | src/desk/safety/tool_policy.py (L165-L220) | ToolPolicy | No tool pays or changes bank details; step, token and call budgets per case |

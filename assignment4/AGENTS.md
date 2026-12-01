@@ -30,7 +30,11 @@ needed for its normal commands.
   on Docker Compose and on the deployed services (ADR 0054), the failure drills,
   the harness with the rules-only baseline and the thin agent pass, the
   thin-slice gates A-5, A-6, A-7 and A-9 are settled (ADR 0056 to ADR 0058),
-  and all 37 exit checks pass. M6 is complete (2026-11-30) with the acceptance
+  and all 37 exit checks pass. M4 is complete (2026-11-30) with the
+  acceptance report `planning/evidence/m4-acceptance-report-20261130.json`:
+  the model-written plan, the checks of every step, the revisions and the
+  monotonic safety rule (ADR 0059 to ADR 0063); all 16 exit checks pass. M6 is
+  complete (2026-11-30) with the acceptance
   report `planning/evidence/m6-acceptance-report-20261201.json`: the approval
   seam between the interrupt and the payment, the four-outcome inbox, the
   guards of gate, the crash and restart drills, the auto-approve ablation and

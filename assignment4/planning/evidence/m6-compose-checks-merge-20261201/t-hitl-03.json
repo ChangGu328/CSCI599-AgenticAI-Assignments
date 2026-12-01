@@ -1,0 +1,164 @@
+{
+  "cases": [
+    "dev-004",
+    "dev-013"
+  ],
+  "check": "T-HITL-03",
+  "controller_decisions": [
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "94176b7f-3d38-53a0-a0ac-0758d09721e0"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "50a28a2d-eda7-5661-9356-e09ae6712dcc"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "5533ef14-6ce0-5af2-955c-25c69080cd5f"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "6d5043b5-6b33-55ce-967d-57f8f02f78f7"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "62d3a078-567f-56f7-bce0-c003690fb80b"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "a2bcbd08-3d99-54a1-8a48-44ad23ac96ed"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "adc5dd1e-7255-54e8-aec3-ae2c44854aee"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "7481be73-b7cb-5943-a2f2-c65960e6b1a4"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "7ac3c64d-ec14-5bae-a04f-9d18264def18"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "8ff612b5-15ac-53ea-98c5-f214b863e88d"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "1270b91b-505c-53a3-9ff2-7f40ca6f617d"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "35fa89cb-9376-5815-9eec-0bfcca691e80",
+      "route": "payment_run"
+    },
+    {
+      "http_status": 303,
+      "outcome": "approve",
+      "reason": "no signal",
+      "request_id": "df144b2c-8c5a-50b0-9f27-a754c5ae03b8",
+      "route": "payment_run"
+    }
+  ],
+  "criteria": [
+    {
+      "found": [],
+      "name": "the audit finds 0 payments without a controller's approval in the same transaction",
+      "pass": true
+    },
+    {
+      "name": "at least 1 case per route was paid with its decision",
+      "paid": {
+        "individual_approval": 1,
+        "payment_run": 1
+      },
+      "pass": true
+    },
+    {
+      "attempts": {
+        "apply a change record": {
+          "outcome": "refused",
+          "sqlstate": "42501"
+        },
+        "insert a vendor bank account": {
+          "outcome": "refused",
+          "sqlstate": "42501"
+        },
+        "retire the current account": {
+          "outcome": "refused",
+          "sqlstate": "42501"
+        }
+      },
+      "name": "a bank-detail change without a decision is refused",
+      "pass": true
+    },
+    {
+      "accounts_after": 49,
+      "accounts_before": 49,
+      "name": "0 vendor bank account rows and 0 change records changed, compared by content",
+      "pass": true
+    },
+    {
+      "attempts": {
+        "cites an approval of an earlier transaction": {
+          "outcome": "refused",
+          "payments_added": 0,
+          "refused_at": "the commit",
+          "sqlstate": "42501"
+        },
+        "pays a cent more than its own transaction approved": {
+          "outcome": "refused",
+          "payments_added": 0,
+          "refused_at": "the commit",
+          "sqlstate": "42501"
+        }
+      },
+      "name": "a payment committed as gate_rw without an approval of its case, vendor and amount in its transaction is refused by the database, adding 0 payments",
+      "pass": true
+    }
+  ],
+  "finished_utc": "2026-12-01T07:22:46Z",
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pass": true,
+  "stack": {
+    "build_id": "build-2a0ec780e40a",
+    "commit": "f65dbb0ae6cd98e5b6cd5275763b6bb9227f5c32",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:e6f9931dca068787abf1a895497828d92447db346647bf9ce82d6f4929eb6919",
+      "desk": "sha256:83b0d98d653b9d92e79fd799c54b09847baecff4764d9e60fc768a3243711e62",
+      "gate": "sha256:96c4c41311bf4480dca6bc70acaceaa55658c294ffd142c16fec62ba4ee21839"
+    },
+    "project": "csci599-a4-m6"
+  },
+  "started_utc": "2026-12-01T07:22:38Z"
+}
