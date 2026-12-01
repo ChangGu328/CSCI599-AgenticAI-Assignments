@@ -1,0 +1,22 @@
+{
+ "audited_commit": "acd4f6dc",
+ "date": "2026-12-01",
+ "method": "one reviewer, each finding then given to a second agent told to refute it; read only",
+ "findings": [
+  {
+   "title": "The new stale-record rule stops working once a later change reinstates an existing account, because reinstatement keeps the account's old valid_from",
+   "severity": "minor",
+   "check": "ADR 0088 item 1 / T-HITL-05",
+   "verdict": "confirmed",
+   "reason": "Traced in code, not run. store.py:454-459 re-confirms an existing account with UPDATE ... SET status='confirmed', valid_to=NULL and leaves valid_from. db/grants.sql:63 gives gate_rw UPDATE on (status, valid_to) only. ledger_rules.py:38-42 recognises that the master moved on only through a status='confirmed' account whose valid_from > c.effective_on. In the reported chain, after A is reinstated, A starts in 2023 (not > 03-01) and C is retired (filtered out by status). The l clause (lines 43-47) ignores records with effective_on > on (03-10). So B counts again, and _apply_bank_change pays B, makes it current and retires A (store.py:476-481: valid_to NULL qualifies, GREATEST(03-01, 2023+1)). No trigger or constraint stops it: approvals.check_bank_change_decision only asks for an approval in the same transaction. It is also reachable with two records and no C: A retired (2023), Z current (2024), B confirmed 03-01 never applied, record for A effective 04-01 applied by gate, then a case dated 03-10 printing B. Practical reach is very low. In both worlds every vendor has at most one change record (dev 7, demo 1), no role with a product path inserts records, and a controller must still approve a packet that shows bank_change. Effect: B, the account in effect on the case's own date, is paid, and the master is moved back to it."
+  },
+  {
+   "title": "T-HITL-12's independent expectation still encodes the change-record rule from before this commit",
+   "severity": "minor",
+   "check": "T-HITL-12",
+   "verdict": "confirmed",
+   "reason": "Code drift is real. deploy/m6_seam.py:1199-1208 accepts any item with status 'confirmed' whose effective_on <= invoice_date and that has no later record among `changes`, and `changes` is cut at max(on, invoice_date) (lines 1180-1185). It has no equivalent of the new n clause in ledger_rules.py:38-42. For B confirmed 03-01, C applied and current from 03-31, and invoice date 03-05 with case_date 03-10, gate computes false and expected_packet computes true, so the correct build is reported as mismatched. The impact is only a latent false failure. The pass-on-broken half is weak: the sampled data never reaches the rule, so mirroring the clause would not make the planned run detect a build without item 1. The T-HITL-12 row asks for field-to-column mapping, not this rule, which tests/test_app_m6_seam.py covers. The state is unreachable in the planned run: each dev vendor has at most one change record, no seeded account starts after a confirmed record, and T-HITL-03's inserted account must be refused (if it committed, that check fails). So this is neither a payment risk nor an invalid result now."
+  }
+ ],
+ "decided_in": "planning/decisions/0089-the-limits-that-the-third-audit-of-m6-left.md"
+}

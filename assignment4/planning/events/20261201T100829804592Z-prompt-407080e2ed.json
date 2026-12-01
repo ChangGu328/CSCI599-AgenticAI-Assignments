@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T100829Z-owner-asks-to-fix-the-failing-m6-ci.md",
+      "sha256": "03c0a7ac32a3afee9139a5f7a7a6825595b58b6e7624e39a23aef17e07f429a0"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "88264d117ac6cdffed7215c82eba5e527ca0d3aa"
+  },
+  "id": "20261201T100829804592Z-prompt-407080e2ed",
+  "kind": "prompt",
+  "previous": [
+    "20261201T090226236968Z-change-61714c3f12"
+  ],
+  "recorded_at_utc": "2026-12-01T10:08:29.804592Z",
+  "schema": "a4-ledger/1",
+  "seal": "770cb61b9976baada89ea0e4df3224fac967976e9d6eec463e9f3ed6a4c4afc2",
+  "summary": "Owner asked to find, fix and push the failing CI of the M6 pull request"
+}

@@ -301,7 +301,9 @@ def run_e2e(
         steps["new_payment_run_requests"] = len(new)
         if len(new) == 1:
             token = form_token(run_page.text) or ""
-            answer = controller_browser.post_form("/payment-run", [("form_token", token), ("request_id", new[0])])
+            # The value of the rendered checkbox: the request with the hash of its packet (ADR 0081 item 4).
+            ticked = f"{new[0]}:{payment_run_rows(run_page.text)[new[0]].get('hash', '')}"
+            answer = controller_browser.post_form("/payment-run", [("form_token", token), ("request_id", ticked)])
             steps["payment_run_form"] = {"http_status": answer.status, "request_id": new[0]}
             if case_id:
                 final_status, waited = wait_for_status(

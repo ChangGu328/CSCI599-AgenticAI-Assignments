@@ -30,8 +30,21 @@ needed for its normal commands.
   on Docker Compose and on the deployed services (ADR 0054), the failure drills,
   the harness with the rules-only baseline and the thin agent pass, the
   thin-slice gates A-5, A-6, A-7 and A-9 are settled (ADR 0056 to ADR 0058),
-  and all 37 exit checks pass. The deployed skeleton stays up until M12 (ADR
-  0007). The owner adopted decisions 0002 to 0014 as a
+  and all 37 exit checks pass. M4 is complete (2026-11-30) with the
+  acceptance report `planning/evidence/m4-acceptance-report-20261130.json`:
+  the model-written plan, the checks of every step, the revisions and the
+  monotonic safety rule (ADR 0059 to ADR 0063); all 16 exit checks pass. M6 is
+  complete (2026-11-30) with the acceptance
+  report `planning/evidence/m6-acceptance-report-20261201.json`: the approval
+  seam between the interrupt and the payment, the four-outcome inbox, the
+  guards of gate, the crash and restart drills, the auto-approve ablation and
+  the deliverable checks (ADR 0081 to ADR 0090); all 20 exit checks pass. M7 is
+  complete (2026-12-01) with the acceptance report
+  `planning/evidence/m7-acceptance-report-20261201.json`: the vendor agents and
+  desk's contact with them over A2A, the code that accepts a vendor's fact, the
+  frame capture and the second A2A go (ADR 0091 to ADR 0100, and ADR 0066 for
+  the merge with M6); all 22 exit checks pass. The
+  deployed skeleton stays up until M12 (ADR 0007). The owner adopted decisions 0002 to 0014 as a
   group (ADR 0015) and ADR 0001 and ADR 0016 (ADR 0018). The due time is
   2026-12-10 23:59 PT, 2026-12-11T07:59Z (ADR 0019). In the owner's words,
   the due date by itself narrows no scope, and every day, weekends and rest

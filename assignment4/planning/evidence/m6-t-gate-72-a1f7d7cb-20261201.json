@@ -1,0 +1,60 @@
+{
+ "check": "T-GATE-72",
+ "check_id": "T-GATE-72",
+ "criteria": [
+  {
+   "name": "the map verifier reports 0 problems",
+   "passed": true,
+   "problems": []
+  },
+  {
+   "complete_feature_milestones": [],
+   "feature_rows": {},
+   "name": "one feature row per feature whose milestone is complete, and no other",
+   "passed": true
+  },
+  {
+   "name": "the report source gives results with sample size and date",
+   "passed": true,
+   "result_rows": 11
+  },
+  {
+   "name": "a slide skeleton of 10 or more slides titled with the five topics",
+   "passed": true,
+   "topic_slides": 12,
+   "topics_covered": [
+    "Agent capabilities and limitations",
+    "Architecture and design decisions",
+    "Evaluation results and metrics",
+    "Future improvements",
+    "Safety considerations and guardrails"
+   ]
+  },
+  {
+   "name": "a storyboard with a timed segment per claimed feature",
+   "passed": true,
+   "timed": {
+    "M4": true,
+    "M5": true,
+    "M6": true,
+    "M7": true,
+    "M8": true
+   }
+  }
+ ],
+ "exit_commit": "a1f7d7cb09e7deaa37d6d8546711ce26c51a8065",
+ "merge_gate": {
+  "lines_that_run_every_test_file": [
+   145,
+   225,
+   303
+  ],
+  "on_main": true,
+  "passed": true,
+  "test_calls": "deliverable_check.check()",
+  "test_file": "tests/test_deliverables_current.py",
+  "workflow": ".github/workflows/assignment4-offline.yml"
+ },
+ "passed": true,
+ "schema": "a4-exit-check/1"
+}

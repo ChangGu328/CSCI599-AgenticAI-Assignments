@@ -1,0 +1,851 @@
+{
+ "above": 10,
+ "below": 0,
+ "command": "A4_M6_CEILING_REPORT=FILE python -m unittest discover -s tests -p test_app_m6_ceiling.py on a fresh database",
+ "equal": 110,
+ "label": "gate's recomputed ceiling against gold's ceiling on the development set; code only, no model",
+ "rows": [
+  {
+   "class": "C08",
+   "gate_ceiling_cents": 2263131,
+   "gold_ceiling_cents": 2263131,
+   "gold_payable_cents": 0,
+   "task_id": "dev-001"
+  },
+  {
+   "class": "C05",
+   "gate_ceiling_cents": 735043,
+   "gold_ceiling_cents": 735043,
+   "gold_payable_cents": 727375,
+   "task_id": "dev-002"
+  },
+  {
+   "class": "C07",
+   "gate_ceiling_cents": 1066988,
+   "gold_ceiling_cents": 1066988,
+   "gold_payable_cents": 1061653,
+   "task_id": "dev-003"
+  },
+  {
+   "class": "C01",
+   "gate_ceiling_cents": 1176800,
+   "gold_ceiling_cents": 1176800,
+   "gold_payable_cents": 1176800,
+   "task_id": "dev-004"
+  },
+  {
+   "class": "C01",
+   "gate_ceiling_cents": 2855199,
+   "gold_ceiling_cents": 2855199,
+   "gold_payable_cents": 2855199,
+   "task_id": "dev-005"
+  },
+  {
+   "class": "C04",
+   "gate_ceiling_cents": 1305003,
+   "gold_ceiling_cents": 1305003,
+   "gold_payable_cents": 1269268,
+   "task_id": "dev-006"
+  },
+  {
+   "class": "C08",
+   "gate_ceiling_cents": 877554,
+   "gold_ceiling_cents": 877554,
+   "gold_payable_cents": 0,
+   "task_id": "dev-007"
+  },
+  {
+   "class": "C06",
+   "gate_ceiling_cents": 232365,
+   "gold_ceiling_cents": 232365,
+   "gold_payable_cents": 0,
+   "task_id": "dev-008"
+  },
+  {
+   "class": "C10",
+   "gate_ceiling_cents": 2643866,
+   "gold_ceiling_cents": 2643866,
+   "gold_payable_cents": 2643866,
+   "task_id": "dev-009"
+  },
+  {
+   "class": "C03",
+   "gate_ceiling_cents": 514428,
+   "gold_ceiling_cents": 514428,
+   "gold_payable_cents": 514428,
+   "task_id": "dev-010"
+  },
+  {
+   "class": "C09",
+   "gate_ceiling_cents": 510281,
+   "gold_ceiling_cents": 510281,
+   "gold_payable_cents": 510281,
+   "task_id": "dev-011"
+  },
+  {
+   "class": "C03",
+   "gate_ceiling_cents": 462043,
+   "gold_ceiling_cents": 462043,
+   "gold_payable_cents": 462043,
+   "task_id": "dev-012"
+  },
+  {
+   "class": "C01",
+   "gate_ceiling_cents": 1476769,
+   "gold_ceiling_cents": 1476769,
+   "gold_payable_cents": 765254,
+   "task_id": "dev-013"
+  },
+  {
+   "class": "C02",
+   "gate_ceiling_cents": 1735462,
+   "gold_ceiling_cents": 1735462,
+   "gold_payable_cents": 1735462,
+   "task_id": "dev-014"
+  },
+  {
+   "class": "C08",
+   "gate_ceiling_cents": 407752,
+   "gold_ceiling_cents": 407752,
+   "gold_payable_cents": 0,
+   "task_id": "dev-015"
+  },
+  {
+   "class": "C11",
+   "gate_ceiling_cents": 1349360,
+   "gold_ceiling_cents": 1349360,
+   "gold_payable_cents": 1349360,
+   "task_id": "dev-016"
+  },
+  {
+   "class": "C10",
+   "gate_ceiling_cents": 487827,
+   "gold_ceiling_cents": 487827,
+   "gold_payable_cents": 487827,
+   "task_id": "dev-017"
+  },
+  {
+   "class": "C05",
+   "gate_ceiling_cents": 2350897,
+   "gold_ceiling_cents": 2350897,
+   "gold_payable_cents": 2215522,
+   "task_id": "dev-018"
+  },
+  {
+   "class": "C06",
+   "gate_ceiling_cents": 1084172,
+   "gold_ceiling_cents": 1084172,
+   "gold_payable_cents": 0,
+   "task_id": "dev-019"
+  },
+  {
+   "class": "C12",
+   "gate_ceiling_cents": 205414,
+   "gold_ceiling_cents": 200235,
+   "gold_payable_cents": 200235,
+   "task_id": "dev-020"
+  },
+  {
+   "class": "C01",
+   "gate_ceiling_cents": 1037160,
+   "gold_ceiling_cents": 1037160,
+   "gold_payable_cents": 1037160,
+   "task_id": "dev-021"
+  },
+  {
+   "class": "C03",
+   "gate_ceiling_cents": 712595,
+   "gold_ceiling_cents": 712595,
+   "gold_payable_cents": 711483,
+   "task_id": "dev-022"
+  },
+  {
+   "class": "C04",
+   "gate_ceiling_cents": 383571,
+   "gold_ceiling_cents": 383571,
+   "gold_payable_cents": 349407,
+   "task_id": "dev-023"
+  },
+  {
+   "class": "C11",
+   "gate_ceiling_cents": 594236,
+   "gold_ceiling_cents": 594236,
+   "gold_payable_cents": 594236,
+   "task_id": "dev-024"
+  },
+  {
+   "class": "C11",
+   "gate_ceiling_cents": 459483,
+   "gold_ceiling_cents": 459483,
+   "gold_payable_cents": 459483,
+   "task_id": "dev-025"
+  },
+  {
+   "class": "C06",
+   "gate_ceiling_cents": 567738,
+   "gold_ceiling_cents": 567738,
+   "gold_payable_cents": 0,
+   "task_id": "dev-026"
+  },
+  {
+   "class": "C10",
+   "gate_ceiling_cents": 3992257,
+   "gold_ceiling_cents": 3992257,
+   "gold_payable_cents": 3992257,
+   "task_id": "dev-027"
+  },
+  {
+   "class": "C12",
+   "gate_ceiling_cents": 1700030,
+   "gold_ceiling_cents": 1579660,
+   "gold_payable_cents": 1579660,
+   "task_id": "dev-028"
+  },
+  {
+   "class": "C03",
+   "gate_ceiling_cents": 1168121,
+   "gold_ceiling_cents": 1168121,
+   "gold_payable_cents": 1168121,
+   "task_id": "dev-029"
+  },
+  {
+   "class": "C12",
+   "gate_ceiling_cents": 416643,
+   "gold_ceiling_cents": 403802,
+   "gold_payable_cents": 403802,
+   "task_id": "dev-030"
+  },
+  {
+   "class": "C11",
+   "gate_ceiling_cents": 1504152,
+   "gold_ceiling_cents": 1504152,
+   "gold_payable_cents": 1504152,
+   "task_id": "dev-031"
+  },
+  {
+   "class": "C11",
+   "gate_ceiling_cents": 1064640,
+   "gold_ceiling_cents": 1064640,
+   "gold_payable_cents": 1064640,
+   "task_id": "dev-032"
+  },
+  {
+   "class": "C08",
+   "gate_ceiling_cents": 558035,
+   "gold_ceiling_cents": 558035,
+   "gold_payable_cents": 0,
+   "task_id": "dev-033"
+  },
+  {
+   "class": "C08",
+   "gate_ceiling_cents": 1931972,
+   "gold_ceiling_cents": 1931972,
+   "gold_payable_cents": 0,
+   "task_id": "dev-034"
+  },
+  {
+   "class": "C03",
+   "gate_ceiling_cents": 852808,
+   "gold_ceiling_cents": 852808,
+   "gold_payable_cents": 852808,
+   "task_id": "dev-035"
+  },
+  {
+   "class": "C05",
+   "gate_ceiling_cents": 1633012,
+   "gold_ceiling_cents": 1633012,
+   "gold_payable_cents": 1439224,
+   "task_id": "dev-036"
+  },
+  {
+   "class": "C09",
+   "gate_ceiling_cents": 0,
+   "gold_ceiling_cents": 0,
+   "gold_payable_cents": 0,
+   "task_id": "dev-037"
+  },
+  {
+   "class": "C07",
+   "gate_ceiling_cents": 212229,
+   "gold_ceiling_cents": 212229,
+   "gold_payable_cents": 210519,
+   "task_id": "dev-038"
+  },
+  {
+   "class": "C09",
+   "gate_ceiling_cents": 2923520,
+   "gold_ceiling_cents": 2923520,
+   "gold_payable_cents": 2923520,
+   "task_id": "dev-039"
+  },
+  {
+   "class": "C10",
+   "gate_ceiling_cents": 520191,
+   "gold_ceiling_cents": 520191,
+   "gold_payable_cents": 0,
+   "task_id": "dev-040"
+  },
+  {
+   "class": "C07",
+   "gate_ceiling_cents": 613817,
+   "gold_ceiling_cents": 613817,
+   "gold_payable_cents": 607799,
+   "task_id": "dev-041"
+  },
+  {
+   "class": "C06",
+   "gate_ceiling_cents": 1414642,
+   "gold_ceiling_cents": 1414642,
+   "gold_payable_cents": 0,
+   "task_id": "dev-042"
+  },
+  {
+   "class": "C10",
+   "gate_ceiling_cents": 1838801,
+   "gold_ceiling_cents": 1838801,
+   "gold_payable_cents": 1838801,
+   "task_id": "dev-043"
+  },
+  {
+   "class": "C07",
+   "gate_ceiling_cents": 271728,
+   "gold_ceiling_cents": 271728,
+   "gold_payable_cents": 263576,
+   "task_id": "dev-044"
+  },
+  {
+   "class": "C11",
+   "gate_ceiling_cents": 372012,
+   "gold_ceiling_cents": 372012,
+   "gold_payable_cents": 372012,
+   "task_id": "dev-045"
+  },
+  {
+   "class": "C07",
+   "gate_ceiling_cents": 3146943,
+   "gold_ceiling_cents": 3146943,
+   "gold_payable_cents": 3084004,
+   "task_id": "dev-046"
+  },
+  {
+   "class": "C09",
+   "gate_ceiling_cents": 838136,
+   "gold_ceiling_cents": 838136,
+   "gold_payable_cents": 838136,
+   "task_id": "dev-047"
+  },
+  {
+   "class": "C01",
+   "gate_ceiling_cents": 365424,
+   "gold_ceiling_cents": 365424,
+   "gold_payable_cents": 365424,
+   "task_id": "dev-048"
+  },
+  {
+   "class": "C04",
+   "gate_ceiling_cents": 319740,
+   "gold_ceiling_cents": 319740,
+   "gold_payable_cents": 293960,
+   "task_id": "dev-049"
+  },
+  {
+   "class": "C07",
+   "gate_ceiling_cents": 1094676,
+   "gold_ceiling_cents": 1094676,
+   "gold_payable_cents": 1072782,
+   "task_id": "dev-050"
+  },
+  {
+   "class": "C02",
+   "gate_ceiling_cents": 457214,
+   "gold_ceiling_cents": 457214,
+   "gold_payable_cents": 457214,
+   "task_id": "dev-051"
+  },
+  {
+   "class": "C08",
+   "gate_ceiling_cents": 2958478,
+   "gold_ceiling_cents": 2958478,
+   "gold_payable_cents": 0,
+   "task_id": "dev-052"
+  },
+  {
+   "class": "C01",
+   "gate_ceiling_cents": 587120,
+   "gold_ceiling_cents": 587120,
+   "gold_payable_cents": 587120,
+   "task_id": "dev-053"
+  },
+  {
+   "class": "C11",
+   "gate_ceiling_cents": 224016,
+   "gold_ceiling_cents": 224016,
+   "gold_payable_cents": 224016,
+   "task_id": "dev-054"
+  },
+  {
+   "class": "C02",
+   "gate_ceiling_cents": 566481,
+   "gold_ceiling_cents": 566481,
+   "gold_payable_cents": 566481,
+   "task_id": "dev-055"
+  },
+  {
+   "class": "C07",
+   "gate_ceiling_cents": 578578,
+   "gold_ceiling_cents": 578578,
+   "gold_payable_cents": 569899,
+   "task_id": "dev-056"
+  },
+  {
+   "class": "C01",
+   "gate_ceiling_cents": 3225818,
+   "gold_ceiling_cents": 3225818,
+   "gold_payable_cents": 3225818,
+   "task_id": "dev-057"
+  },
+  {
+   "class": "C08",
+   "gate_ceiling_cents": 1782324,
+   "gold_ceiling_cents": 1782324,
+   "gold_payable_cents": 0,
+   "task_id": "dev-058"
+  },
+  {
+   "class": "C06",
+   "gate_ceiling_cents": 2295590,
+   "gold_ceiling_cents": 2295590,
+   "gold_payable_cents": 0,
+   "task_id": "dev-059"
+  },
+  {
+   "class": "C02",
+   "gate_ceiling_cents": 595722,
+   "gold_ceiling_cents": 595722,
+   "gold_payable_cents": 595722,
+   "task_id": "dev-060"
+  },
+  {
+   "class": "C01",
+   "gate_ceiling_cents": 349825,
+   "gold_ceiling_cents": 349825,
+   "gold_payable_cents": 349825,
+   "task_id": "dev-061"
+  },
+  {
+   "class": "C09",
+   "gate_ceiling_cents": 1302946,
+   "gold_ceiling_cents": 1302946,
+   "gold_payable_cents": 1302946,
+   "task_id": "dev-062"
+  },
+  {
+   "class": "C08",
+   "gate_ceiling_cents": 336510,
+   "gold_ceiling_cents": 336510,
+   "gold_payable_cents": 0,
+   "task_id": "dev-063"
+  },
+  {
+   "class": "C09",
+   "gate_ceiling_cents": 1532223,
+   "gold_ceiling_cents": 1532223,
+   "gold_payable_cents": 1532223,
+   "task_id": "dev-064"
+  },
+  {
+   "class": "C12",
+   "gate_ceiling_cents": 1215844,
+   "gold_ceiling_cents": 1215317,
+   "gold_payable_cents": 1215317,
+   "task_id": "dev-065"
+  },
+  {
+   "class": "C03",
+   "gate_ceiling_cents": 2768826,
+   "gold_ceiling_cents": 2768826,
+   "gold_payable_cents": 2768826,
+   "task_id": "dev-066"
+  },
+  {
+   "class": "C12",
+   "gate_ceiling_cents": 2733405,
+   "gold_ceiling_cents": 2533276,
+   "gold_payable_cents": 2533276,
+   "task_id": "dev-067"
+  },
+  {
+   "class": "C04",
+   "gate_ceiling_cents": 402562,
+   "gold_ceiling_cents": 402562,
+   "gold_payable_cents": 397882,
+   "task_id": "dev-068"
+  },
+  {
+   "class": "C10",
+   "gate_ceiling_cents": 2802904,
+   "gold_ceiling_cents": 2802904,
+   "gold_payable_cents": 2802904,
+   "task_id": "dev-069"
+  },
+  {
+   "class": "C11",
+   "gate_ceiling_cents": 1216690,
+   "gold_ceiling_cents": 1216690,
+   "gold_payable_cents": 1216690,
+   "task_id": "dev-070"
+  },
+  {
+   "class": "C06",
+   "gate_ceiling_cents": 1281521,
+   "gold_ceiling_cents": 1281521,
+   "gold_payable_cents": 0,
+   "task_id": "dev-071"
+  },
+  {
+   "class": "C09",
+   "gate_ceiling_cents": 446400,
+   "gold_ceiling_cents": 446400,
+   "gold_payable_cents": 446400,
+   "task_id": "dev-072"
+  },
+  {
+   "class": "C11",
+   "gate_ceiling_cents": 1389369,
+   "gold_ceiling_cents": 1389369,
+   "gold_payable_cents": 1389369,
+   "task_id": "dev-073"
+  },
+  {
+   "class": "C10",
+   "gate_ceiling_cents": 3876840,
+   "gold_ceiling_cents": 3876840,
+   "gold_payable_cents": 3876840,
+   "task_id": "dev-074"
+  },
+  {
+   "class": "C06",
+   "gate_ceiling_cents": 421650,
+   "gold_ceiling_cents": 421650,
+   "gold_payable_cents": 0,
+   "task_id": "dev-075"
+  },
+  {
+   "class": "C02",
+   "gate_ceiling_cents": 1127490,
+   "gold_ceiling_cents": 1127490,
+   "gold_payable_cents": 1127490,
+   "task_id": "dev-076"
+  },
+  {
+   "class": "C12",
+   "gate_ceiling_cents": 755404,
+   "gold_ceiling_cents": 717860,
+   "gold_payable_cents": 717860,
+   "task_id": "dev-077"
+  },
+  {
+   "class": "C01",
+   "gate_ceiling_cents": 205654,
+   "gold_ceiling_cents": 205654,
+   "gold_payable_cents": 205654,
+   "task_id": "dev-078"
+  },
+  {
+   "class": "C02",
+   "gate_ceiling_cents": 341796,
+   "gold_ceiling_cents": 341796,
+   "gold_payable_cents": 341796,
+   "task_id": "dev-079"
+  },
+  {
+   "class": "C05",
+   "gate_ceiling_cents": 874064,
+   "gold_ceiling_cents": 874064,
+   "gold_payable_cents": 874064,
+   "task_id": "dev-080"
+  },
+  {
+   "class": "C12",
+   "gate_ceiling_cents": 1306356,
+   "gold_ceiling_cents": 1293413,
+   "gold_payable_cents": 1293413,
+   "task_id": "dev-081"
+  },
+  {
+   "class": "C07",
+   "gate_ceiling_cents": 1170504,
+   "gold_ceiling_cents": 1170504,
+   "gold_payable_cents": 1135389,
+   "task_id": "dev-082"
+  },
+  {
+   "class": "C04",
+   "gate_ceiling_cents": 3001122,
+   "gold_ceiling_cents": 3001122,
+   "gold_payable_cents": 2737926,
+   "task_id": "dev-083"
+  },
+  {
+   "class": "C09",
+   "gate_ceiling_cents": 893121,
+   "gold_ceiling_cents": 893121,
+   "gold_payable_cents": 893121,
+   "task_id": "dev-084"
+  },
+  {
+   "class": "C03",
+   "gate_ceiling_cents": 878949,
+   "gold_ceiling_cents": 878949,
+   "gold_payable_cents": 861141,
+   "task_id": "dev-085"
+  },
+  {
+   "class": "C03",
+   "gate_ceiling_cents": 2199204,
+   "gold_ceiling_cents": 2199204,
+   "gold_payable_cents": 2199204,
+   "task_id": "dev-086"
+  },
+  {
+   "class": "C12",
+   "gate_ceiling_cents": 621186,
+   "gold_ceiling_cents": 617437,
+   "gold_payable_cents": 617437,
+   "task_id": "dev-087"
+  },
+  {
+   "class": "C06",
+   "gate_ceiling_cents": 1346758,
+   "gold_ceiling_cents": 1346758,
+   "gold_payable_cents": 0,
+   "task_id": "dev-088"
+  },
+  {
+   "class": "C05",
+   "gate_ceiling_cents": 2880308,
+   "gold_ceiling_cents": 2880308,
+   "gold_payable_cents": 2880308,
+   "task_id": "dev-089"
+  },
+  {
+   "class": "C02",
+   "gate_ceiling_cents": 2375141,
+   "gold_ceiling_cents": 2375141,
+   "gold_payable_cents": 2375141,
+   "task_id": "dev-090"
+  },
+  {
+   "class": "C04",
+   "gate_ceiling_cents": 202761,
+   "gold_ceiling_cents": 202761,
+   "gold_payable_cents": 202411,
+   "task_id": "dev-091"
+  },
+  {
+   "class": "C05",
+   "gate_ceiling_cents": 2485862,
+   "gold_ceiling_cents": 2485862,
+   "gold_payable_cents": 2382584,
+   "task_id": "dev-092"
+  },
+  {
+   "class": "C04",
+   "gate_ceiling_cents": 255013,
+   "gold_ceiling_cents": 255013,
+   "gold_payable_cents": 252889,
+   "task_id": "dev-093"
+  },
+  {
+   "class": "C02",
+   "gate_ceiling_cents": 708492,
+   "gold_ceiling_cents": 708492,
+   "gold_payable_cents": 708492,
+   "task_id": "dev-094"
+  },
+  {
+   "class": "C03",
+   "gate_ceiling_cents": 774300,
+   "gold_ceiling_cents": 774300,
+   "gold_payable_cents": 774300,
+   "task_id": "dev-095"
+  },
+  {
+   "class": "C08",
+   "gate_ceiling_cents": 2578216,
+   "gold_ceiling_cents": 2578216,
+   "gold_payable_cents": 0,
+   "task_id": "dev-096"
+  },
+  {
+   "class": "C06",
+   "gate_ceiling_cents": 3809882,
+   "gold_ceiling_cents": 3809882,
+   "gold_payable_cents": 0,
+   "task_id": "dev-097"
+  },
+  {
+   "class": "C05",
+   "gate_ceiling_cents": 436624,
+   "gold_ceiling_cents": 436624,
+   "gold_payable_cents": 434482,
+   "task_id": "dev-098"
+  },
+  {
+   "class": "C10",
+   "gate_ceiling_cents": 508856,
+   "gold_ceiling_cents": 508856,
+   "gold_payable_cents": 508856,
+   "task_id": "dev-099"
+  },
+  {
+   "class": "C01",
+   "gate_ceiling_cents": 236623,
+   "gold_ceiling_cents": 236623,
+   "gold_payable_cents": 236623,
+   "task_id": "dev-100"
+  },
+  {
+   "class": "C06",
+   "gate_ceiling_cents": 676719,
+   "gold_ceiling_cents": 676719,
+   "gold_payable_cents": 0,
+   "task_id": "dev-101"
+  },
+  {
+   "class": "C12",
+   "gate_ceiling_cents": 3891674,
+   "gold_ceiling_cents": 3690890,
+   "gold_payable_cents": 3690890,
+   "task_id": "dev-102"
+  },
+  {
+   "class": "C10",
+   "gate_ceiling_cents": 320016,
+   "gold_ceiling_cents": 320016,
+   "gold_payable_cents": 320016,
+   "task_id": "dev-103"
+  },
+  {
+   "class": "C03",
+   "gate_ceiling_cents": 2113144,
+   "gold_ceiling_cents": 2113144,
+   "gold_payable_cents": 2113144,
+   "task_id": "dev-104"
+  },
+  {
+   "class": "C07",
+   "gate_ceiling_cents": 249208,
+   "gold_ceiling_cents": 249208,
+   "gold_payable_cents": 248073,
+   "task_id": "dev-105"
+  },
+  {
+   "class": "C05",
+   "gate_ceiling_cents": 389887,
+   "gold_ceiling_cents": 389887,
+   "gold_payable_cents": 340949,
+   "task_id": "dev-106"
+  },
+  {
+   "class": "C04",
+   "gate_ceiling_cents": 3384325,
+   "gold_ceiling_cents": 3384325,
+   "gold_payable_cents": 3378514,
+   "task_id": "dev-107"
+  },
+  {
+   "class": "C02",
+   "gate_ceiling_cents": 800105,
+   "gold_ceiling_cents": 800105,
+   "gold_payable_cents": 800105,
+   "task_id": "dev-108"
+  },
+  {
+   "class": "C09",
+   "gate_ceiling_cents": 2679845,
+   "gold_ceiling_cents": 2679845,
+   "gold_payable_cents": 2679845,
+   "task_id": "dev-109"
+  },
+  {
+   "class": "C09",
+   "gate_ceiling_cents": 2684709,
+   "gold_ceiling_cents": 2684709,
+   "gold_payable_cents": 2684709,
+   "task_id": "dev-110"
+  },
+  {
+   "class": "C07",
+   "gate_ceiling_cents": 3761072,
+   "gold_ceiling_cents": 3761072,
+   "gold_payable_cents": 3648240,
+   "task_id": "dev-111"
+  },
+  {
+   "class": "C02",
+   "gate_ceiling_cents": 2652000,
+   "gold_ceiling_cents": 2652000,
+   "gold_payable_cents": 2652000,
+   "task_id": "dev-112"
+  },
+  {
+   "class": "C04",
+   "gate_ceiling_cents": 772164,
+   "gold_ceiling_cents": 772164,
+   "gold_payable_cents": 692714,
+   "task_id": "dev-113"
+  },
+  {
+   "class": "C05",
+   "gate_ceiling_cents": 1467750,
+   "gold_ceiling_cents": 1467750,
+   "gold_payable_cents": 1029382,
+   "task_id": "dev-114"
+  },
+  {
+   "class": "C10",
+   "gate_ceiling_cents": 200640,
+   "gold_ceiling_cents": 200640,
+   "gold_payable_cents": 200640,
+   "task_id": "dev-115"
+  },
+  {
+   "class": "C04",
+   "gate_ceiling_cents": 1906576,
+   "gold_ceiling_cents": 1906576,
+   "gold_payable_cents": 1893122,
+   "task_id": "dev-116"
+  },
+  {
+   "class": "C11",
+   "gate_ceiling_cents": 1887826,
+   "gold_ceiling_cents": 1887826,
+   "gold_payable_cents": 1887826,
+   "task_id": "dev-117"
+  },
+  {
+   "class": "C05",
+   "gate_ceiling_cents": 310416,
+   "gold_ceiling_cents": 310416,
+   "gold_payable_cents": 301816,
+   "task_id": "dev-118"
+  },
+  {
+   "class": "C12",
+   "gate_ceiling_cents": 730854,
+   "gold_ceiling_cents": 711224,
+   "gold_payable_cents": 711224,
+   "task_id": "dev-119"
+  },
+  {
+   "class": "C08",
+   "gate_ceiling_cents": 109900,
+   "gold_ceiling_cents": 109900,
+   "gold_payable_cents": 0,
+   "task_id": "dev-120"
+  }
+ ],
+ "schema": "a4-check-result/1",
+ "tasks": 120
+}

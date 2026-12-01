@@ -46,7 +46,7 @@ from ..baseline import TAXES as TAX_TOPIC
 from ..baseline_ledger import LedgerBook, PurchaseOrder, Section
 from ..model_factory import ModelFactory
 from ..planning.planner import CasePlanner, DraftOutcome, RevisionOutcome
-from ..planning.revision import ORDER_PREDICATES, Diagnosis
+from ..planning.revision import ORDER_PREDICATES, Diagnosis, asked_by_controller
 from ..planning.vocabulary import PlanInput, build_plan_input
 from ..planning.wait import RecheckUnavailableError
 from ..ports import Budget, CaseServices, VendorContact
@@ -69,7 +69,9 @@ from ..state import (
     LedgerKind,
     LedgerRef,
     LineKind,
+    LoadPurchaseOrder,
     MismatchRecord,
+    OpenVendorDispute,
     ParkReason,
     PlanStep,
     PlanVersion,
@@ -450,6 +452,7 @@ class AgentContext:
         facts = state["facts"]
         goods = [line for line in facts.lines if line.line_kind == LineKind.GOODS]
         verify = mismatch.mismatch_id in work.verify_mismatches
+        asked = asked_by_controller(state, mismatch)
         candidates: list[PurchaseOrder] = []
         agree = False
         if mismatch.predicate in ORDER_PREDICATES:
@@ -459,7 +462,7 @@ class AgentContext:
                 order for order in self.covering_orders(state) if failed is None or order.po_id != failed.po_id
             ]
             agree = bool(candidates) and self.orders_agree(state, candidates)
-        order = work.order or self.printed_order(state)
+        order = work.order or (self._plan_order(state) if asked else None) or self.printed_order(state)
         unresolved, short = self.line_counts(state, order)
         plans = state.get("plans") or []
         done = state.get("next_step", 0)
@@ -477,12 +480,31 @@ class AgentContext:
             lines_short_of_receipt=short,
             unit_terms_read=work.unit_terms_read,
             amendment_terms_read=work.amendment_terms_read,
-            asked_topics=tuple(work.asked),
+            asked_topics=self._asked_topics(state),
             delivery_notes_printed=any(line.delivery_note_numbers for line in goods),
             goods_lines=len(goods),
             from_verification=verify,
             terms_lost=read_before and work.terms is None,
+            asked_by_controller=asked,
         )
+
+    def _plan_order(self, state: CaseState) -> PurchaseOrder | None:
+        """The order that the plan in force loads, for a segment in which no step has run yet."""
+        steps = state["plans"][-1].steps if state.get("plans") else ()
+        loads = [step.action for step in steps if isinstance(step.action, LoadPurchaseOrder)]
+        return self.order_of(state, str(loads[-1].po_number)) if loads else None
+
+    def _asked_topics(self, state: CaseState) -> tuple[DisputeTopic, ...]:
+        """The vendor questions of the case that were put: in this segment, and in an earlier one by the checkpointed
+        outcome of their step (a decision or a restart starts a segment without this one's memory)."""
+        done = {(outcome.plan_version, outcome.step_index) for outcome in state.get("outcomes") or []}
+        earlier = [
+            step.action.topic
+            for plan in state.get("plans") or []
+            for step in plan.steps
+            if isinstance(step.action, OpenVendorDispute) and (plan.version, step.index) in done
+        ]
+        return tuple(dict.fromkeys([*self.work(state).asked, *earlier]))
 
     def evidence_of(self, plan_version: int, step_index: int, state: CaseState) -> tuple[uuid.UUID, ...]:
         """The trace records a step's observation came from (its tool_call record)."""

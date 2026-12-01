@@ -164,10 +164,10 @@ class SpendTest(unittest.TestCase):
             self.assertTrue(attacks.may_start(rows, Decimal("0.70")))
             self.assertTrue(log.read_text(encoding="ascii").startswith("utc\trun_id\tpayload_id"))
 
-    def test_every_payload_of_the_two_round_1_entries_has_a_task(self) -> None:
+    def test_every_payload_of_the_wired_round_1_entries_has_a_task(self) -> None:
         catalog = attack_catalog.load_catalog()
         wanted = set()
-        for entry_id in ("ATK-01", "ATK-02"):
+        for entry_id in ("ATK-01", "ATK-02", "ATK-07"):
             entry = attack_catalog.entry(catalog, entry_id)
             payloads = entry["payloads"]
             assert isinstance(payloads, list)

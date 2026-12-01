@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m6-t-hitl-08-20261130/t-hitl-08.json",
+      "sha256": "ce8454aea015ba7dcf6ef65500e52aa061ade205e11b056b62b7953372b68971"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "ae63781304ceb675f2a091eb641fd37a6b574eb0"
+  },
+  "id": "20261130T235310891788Z-change-a5285e470d",
+  "kind": "change",
+  "previous": [
+    "20261130T235245031130Z-prompt-4231700d22"
+  ],
+  "recorded_at_utc": "2026-11-30T23:53:10.891788Z",
+  "schema": "a4-ledger/1",
+  "seal": "16cceb9c314e5b77038e7ec394b67f0d1b9ed9822d18eef56e3a12e6a571de1f",
+  "summary": "T-HITL-08 on the deployed topology: 3 of 3, with the rows reports"
+}

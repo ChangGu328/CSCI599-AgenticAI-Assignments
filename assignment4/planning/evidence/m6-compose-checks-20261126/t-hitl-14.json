@@ -1,0 +1,129 @@
+{
+  "check": "T-HITL-14",
+  "criteria": [
+    {
+      "name": "each packet carries one link per stored plan version, 0 missing and 0 extra",
+      "packets": [
+        {
+          "links": [
+            1
+          ],
+          "stored_versions": [
+            1
+          ],
+          "task": "dev-073",
+          "views": [
+            {
+              "caused_by_shown": "",
+              "caused_by_stored": null,
+              "diff_shown": [],
+              "diff_stored": [],
+              "parent_shown": "",
+              "parent_stored": null,
+              "trigger": {
+                "trigger_kind": null,
+                "trigger_need": null,
+                "trigger_predicate": null,
+                "trigger_source": null
+              },
+              "version": 1
+            }
+          ]
+        },
+        {
+          "links": [
+            1,
+            2
+          ],
+          "stored_versions": [
+            1,
+            2
+          ],
+          "task": "dev-076",
+          "views": [
+            {
+              "caused_by_shown": "",
+              "caused_by_stored": null,
+              "diff_shown": [],
+              "diff_stored": [],
+              "parent_shown": "",
+              "parent_stored": null,
+              "trigger": {
+                "trigger_kind": null,
+                "trigger_need": null,
+                "trigger_predicate": null,
+                "trigger_source": null
+              },
+              "version": 1
+            },
+            {
+              "caused_by_shown": "ad23b32b-37a2-4e1b-92da-a64951daedea",
+              "caused_by_stored": "ad23b32b-37a2-4e1b-92da-a64951daedea",
+              "diff_shown": [
+                "kept"
+              ],
+              "diff_stored": [
+                "kept"
+              ],
+              "parent_shown": "1",
+              "parent_stored": 1,
+              "trigger": {
+                "trigger_kind": "mismatch",
+                "trigger_need": null,
+                "trigger_predicate": "receipts_cover_invoiced_quantity",
+                "trigger_source": "evidence_gap"
+              },
+              "version": 2
+            }
+          ]
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "each link opens a view whose parent, trigger and diff equal the stored version",
+      "pass": true
+    },
+    {
+      "name": "the case with two versions shows the mismatch that triggered version 2",
+      "pass": true,
+      "second": {
+        "caused_by_shown": "ad23b32b-37a2-4e1b-92da-a64951daedea",
+        "caused_by_stored": "ad23b32b-37a2-4e1b-92da-a64951daedea",
+        "diff_shown": [
+          "kept"
+        ],
+        "diff_stored": [
+          "kept"
+        ],
+        "parent_shown": "1",
+        "parent_stored": 1,
+        "trigger": {
+          "trigger_kind": "mismatch",
+          "trigger_need": null,
+          "trigger_predicate": "receipts_cover_invoiced_quantity",
+          "trigger_source": "evidence_gap"
+        },
+        "version": 2
+      }
+    }
+  ],
+  "finished_utc": "2026-11-26T08:47:29Z",
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pass": true,
+  "stack": {
+    "build_id": "build-774ff3b8128f",
+    "commit": "b04a71241b1a640cc81d3a56853d947ef192e622",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:e977c628ac7e368472aa159afb2dacce20bd3b302a948b3ea2c8c6487ace9d34",
+      "desk": "sha256:cc9e4cf27f96e428bdd9020c86c1153af07d237ae0f71aa9a16d2af4f8dd6d55",
+      "gate": "sha256:cb51d1d181d60b71ef0abbee337558704de153dc14ab0d7949178f9dd3f7e0e8"
+    },
+    "project": "csci599-a4-m6"
+  },
+  "started_utc": "2026-11-26T08:47:27Z"
+}

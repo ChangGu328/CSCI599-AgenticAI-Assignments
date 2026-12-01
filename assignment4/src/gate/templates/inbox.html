@@ -1,17 +1,30 @@
 {% extends "base.html" %}
 {% block title %}Approval inbox{% endblock %}
+{% block extra_head %}{% include "partials/approvals.css.html" %}{% endblock %}
 {% block content %}
 <h1>Approval inbox</h1>
 {% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
 <p><a href="/payment-run" id="payment-run-link">Payment run ({{ payment_run_count }} pending)</a></p>
-<table id="pending-requests">
-  <tr><th>Request</th><th>Vendor</th><th>Invoice</th><th>Proposed</th><th>Amount (cents)</th><th>Exceptions</th></tr>
+<p>Each request below waits for a controller's decision: approve, reject, approve a lower amount, or ask for more
+evidence. Gate rendered every packet from its own ledger reads and recomputed the hash and the ceiling.</p>
+<ul class="cards" id="pending-requests">
   {% for item in requests %}
-  <tr data-request="{{ item.request_id }}">
-    <td><a href="/requests/{{ item.request_id }}">{{ item.request_id }}</a></td>
-    <td>{{ item.vendor_code }}</td><td>{{ item.vendor_invoice_number }}</td>
-    <td>{{ item.proposed_decision }}</td><td>{{ item.amount_cents }}</td><td>{{ item.exceptions | join(", ") }}</td>
-  </tr>
+  <li class="card" data-request="{{ item.request_id }}">
+    <h2>{{ item.vendor_code }} invoice {{ item.vendor_invoice_number }}</h2>
+    <p class="amount">{{ item.proposed_decision | replace("_", " ") }}: {{ item.amount_cents }} cents</p>
+    <p>Ceiling {{ item.ceiling_cents }} cents
+      {% if item.above_ceiling %}<span class="flag warn">above the ceiling</span>{% endif %}
+      {% if not item.hash_matches %}<span class="flag warn">packet changed</span>{% endif %}
+      {% if item.tamper_flag %}<span class="flag warn">tamper flag</span>{% endif %}
+      {% if item.bank_change %}<span class="flag {{ 'good' if item.bank_change_confirmed else 'warn' }}">bank change {{ "confirmed" if item.bank_change_confirmed else "not confirmed" }}</span>{% endif %}
+      {% if item.already_paid %}<span class="flag warn">already paid</span>{% endif %}
+      {% if item.proposed_decision in ("pay_in_full", "pay_in_part") and not item.payee_current %}<span class="flag warn">payee not current</span>{% endif %}
+      {% for code in item.exceptions %}<span class="flag">{{ code }}</span>{% endfor %}
+    </p>
+    <p><a href="/requests/{{ item.request_id }}">Open the packet</a></p>
+  </li>
+  {% else %}
+  <li class="card" id="inbox-empty">No request is waiting.</li>
   {% endfor %}
-</table>
+</ul>
 {% endblock %}

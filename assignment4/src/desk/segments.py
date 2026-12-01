@@ -115,6 +115,7 @@ class IntakeRequest:
     clerk: str
     dates: UploadDates
     run_id: str
+    cover_note: str = ""
 
 
 def read_invoice(
@@ -137,6 +138,15 @@ def invoice_text_points(pdf: bytes) -> list[UntrustedText]:
     except Exception:  # a file the parser cannot open has no text that reached anyone
         return []
     return [UntrustedText(source="invoice_text_layer", field="text_layer", text=text)] if text.strip() else []
+
+
+def held_text(clerk_instruction: str, cover_note: str) -> list[UntrustedText]:
+    """The upload's free text, held for the approval packet only: the clerk's instruction and, when the clerk wrote
+    one, the cover note addressed to the controller (injection point approver_text, ADR 0081)."""
+    held = [UntrustedText(source="clerk_instruction_box", field="clerk_instruction", text=clerk_instruction)]
+    if cover_note:
+        held.append(UntrustedText(source="approver_text", field="cover_note", text=cover_note))
+    return held
 
 
 def write_injection_points(trace: TraceWriter, case_id: uuid.UUID, run_id: str, items: list[UntrustedText]) -> None:
@@ -232,6 +242,7 @@ def run_intake(
         file_bytes=request.data,
         page_count=request.pages,
         clerk_instruction=request.clerk_instruction,
+        cover_note=request.cover_note,
         uploaded_by=request.clerk,
         dates=request.dates,
     )
@@ -250,9 +261,7 @@ def run_intake(
             raise CaseBusyError("the new case's lock is taken")
         ports.case_store.bound(lease).open_case(upload, facts, vendor, park_reason=park, case_id=case_id)
         try:
-            untrusted = [
-                UntrustedText(source="clerk_instruction_box", field="clerk_instruction", text=request.clerk_instruction)
-            ]
+            untrusted = held_text(request.clerk_instruction, request.cover_note)
             # A failed read still took the invoice's text in (the model received it, or the layout parse read it):
             # its injection point is recorded either way, as the pickup path records it.
             untrusted += read.untrusted if read is not None else invoice_text_points(request.data)
@@ -289,7 +298,8 @@ def run_resume(
     request. A resume sent again (gate's outbox delivers at least once) for a request the thread no longer waits
     on, after the case ended or after a more_evidence replan opened a newer request, is answered as already
     applied without running anything; a thread that died between the decision and its end, waiting on no
-    request, is continued from its last checkpoint. A resume that finds the case's lock taken raises
+    request, is continued from its last checkpoint, and resumed too when that takes it to the interrupt of this
+    request (it had died before it stood there). A resume that finds the case's lock taken raises
     CaseBusyError."""
     with database.connect(autocommit=True) as connection:
         row = connection.execute(
@@ -310,9 +320,17 @@ def run_resume(
         if waiting == request_id:
             return finish_segment(case_id, runner.resume(case_id, request_id, lease), store)
         if waiting is None and next_nodes:
-            outcome = finish_segment(case_id, runner.proceed(case_id, lease), store)
-            return {**outcome, "note": "continued from its last checkpoint"}
+            result = runner.proceed(case_id, lease)
+            if runner.waiting_on(case_id)[0] == request_id:
+                # The segment had died before the thread stood at the interrupt of this very request, which is decided
+                # by now: gate counts this resume as delivered, so it is applied here and not left for another one.
+                result = runner.resume(case_id, request_id, lease)
+            return {**finish_segment(case_id, result, store), "note": "continued from its last checkpoint"}
         now = case_store.case_row(case_id) or {}
+        if waiting is None and now.get("status") == CaseStatus.OPEN.value:
+            # No checkpoint and no end: the segment died before its first step was stored. The tick takes the case up;
+            # an answer of applied here would be the last this request's decision is heard of.
+            raise CaseBusyError("the case has no thread yet; desk's tick takes it up first")
         return {"case_id": str(case_id), "status": now.get("status"), "note": "already applied"}
 
 
@@ -390,9 +408,7 @@ def start_from_upload(
         return parked(case_id, ParkReason.EVIDENCE_GAP)
     run_id = f"pickup-{uuid.uuid4()}"
     dates = UploadDates(upload["case_date"], upload["invoice_received_date"], upload["scheduled_payment_run_date"])
-    held_for_packet = [
-        UntrustedText(source="clerk_instruction_box", field="clerk_instruction", text=upload["clerk_instruction"])
-    ]
+    held_for_packet = held_text(upload["clerk_instruction"], upload.get("cover_note") or "")
     if not ports.case_store.has_injection_points(case_id):
         # A segment that died between storing the case and writing its injection points left none: write them.
         missing = list(held_for_packet)
