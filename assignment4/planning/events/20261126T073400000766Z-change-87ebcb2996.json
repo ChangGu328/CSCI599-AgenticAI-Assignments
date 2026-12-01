@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m3-pr78-merge-20261126.json",
+      "sha256": "55345158e904808b4eeca345ab46fea7e28b8c2f1d9439b3c297c111feb9bcbb"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "200205ffb7925d0831e0dcf89e76536a86f47003"
+  },
+  "id": "20261126T073400000766Z-change-87ebcb2996",
+  "kind": "change",
+  "previous": [
+    "20261126T073359879832Z-prompt-c46eb2c39c"
+  ],
+  "recorded_at_utc": "2026-11-26T07:34:00.000766Z",
+  "schema": "a4-ledger/1",
+  "seal": "dd5f438b0288cb8d9bbdee208a78bca541270ea58af876febbeec53bf6ddb4c2",
+  "summary": "PR 78 (M3) merged as 200205ff after the workflow passed on head af7fb227; the main run after PR 77 passed"
+}

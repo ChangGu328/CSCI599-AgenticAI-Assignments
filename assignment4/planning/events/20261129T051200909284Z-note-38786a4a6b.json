@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-wait-continuation-tool-20261129.json",
+      "sha256": "05d42d010c330e130265dd8cd45e3f15e38b2ee10484502f03de7662e31c8600"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T051200909284Z-note-38786a4a6b",
+  "kind": "note",
+  "previous": [
+    "20261129T051200790680Z-prompt-936ad8c759"
+  ],
+  "recorded_at_utc": "2026-11-29T05:12:00.909284Z",
+  "schema": "a4-ledger/1",
+  "seal": "7037589ac27de0db41a7f5d7925c11b82a1ca3f81b1d20789a24b7760e7ed79c",
+  "summary": "Record the resumed M4 coding tool, verified local CLI version, model and first-use observation"
+}

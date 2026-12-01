@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-structure-and-types-20261126.json",
+      "sha256": "8b05811828058c0f5b80048e1e70097dea3d68459fbf36cc79a2475e6077d29e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T113937733561Z-milestone-4edd05bc24",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M4",
+    "status": "in_progress"
+  },
+  "previous": [
+    "20261126T113937591538Z-decision-e6842ce756"
+  ],
+  "recorded_at_utc": "2026-11-26T11:39:37.733561Z",
+  "schema": "a4-ledger/1",
+  "seal": "f51b988467a00e90fc0f6d20c93847e1f97221202529f980fc1e446d4608dd62",
+  "summary": "M4 development resumed on the existing branch; three offline checks are evidenced, live exit gates remain open"
+}

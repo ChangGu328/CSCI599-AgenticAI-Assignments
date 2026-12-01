@@ -1,0 +1,15 @@
+{
+  "schema": "a4-ai-tool-inventory/1",
+  "recorded_at_utc": "2026-11-29T00:30:32Z",
+  "entries": [{
+    "tool": "Claude Code, Code tab of the desktop application",
+    "model": "Claude Fable 5",
+    "model_id": "claude-fable-5",
+    "version": "2.1.287",
+    "version_basis": "Before this draft was pinned, the local claude --version command in the resumed session reported 2.1.287 (Claude Code) at the 2026-11-29T05:09:32Z clock reading.",
+    "first_used_utc": "2026-11-29T00:30:32Z",
+    "first_use_basis": "First observed UTC clock reading for this resumed work unit, not the first use of Claude Code in the project. The session reported claude-fable-5[1m].",
+    "first_record": "planning/prompts/2026-11-29T003032Z-owner-resumes-interrupted-wait-check.md",
+    "used_for": "Continuing the M4 wait recovery check on the existing working tree. The prior agent's edits and earlier run results retain their original attribution."
+  }]
+}

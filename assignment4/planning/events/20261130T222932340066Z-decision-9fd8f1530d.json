@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0063-m3-follow-ups-and-the-evidence-of-a-failed-verification.md",
+      "sha256": "0a5db173e18cedf1b13a99fddb2602b9abb84492816c5fecb4c161b6ab51cb8f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "28dca1532bfa1fc0f50be620bc9bac1c65092f3d"
+  },
+  "id": "20261130T222932340066Z-decision-9fd8f1530d",
+  "kind": "decision",
+  "previous": [
+    "20261130T222930817668Z-run-7c2a2fd9d9"
+  ],
+  "recorded_at_utc": "2026-11-30T22:29:32.340066Z",
+  "schema": "a4-ledger/1",
+  "seal": "ceda0847209fd37b7700b8fecefafe99728a5dee07ac02d2d78fa49291f4ea97",
+  "summary": "ADR 0063: the follow-ups of M3 and the evidence of a failed verification"
+}

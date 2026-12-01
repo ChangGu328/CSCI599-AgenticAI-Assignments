@@ -42,7 +42,8 @@ SELECT r.request_id, r.case_id, r.plan_version, r.route, r.proposed_decision, r.
        EXISTS (SELECT 1 FROM erp.bank_account_change_records b
                WHERE b.vendor_id = r.vendor_id AND b.status IN ('confirmed', 'applied')
                  AND b.routing_number = u.facts #>> '{remit_to,routing_number}'
-                 AND b.account_number = u.facts #>> '{remit_to,account_number}') AS bank_change_confirmed,
+                 AND b.account_number = u.facts #>> '{remit_to,account_number}'
+                 AND b.effective_on <= (u.facts ->> 'invoice_date')::date) AS bank_change_confirmed,
        COALESCE((SELECT array_agg(e.exception_code ORDER BY e.exception_code) FROM cases.case_exceptions e
                  WHERE e.case_id = r.case_id), '{}') AS exceptions
 FROM cases.approval_requests r

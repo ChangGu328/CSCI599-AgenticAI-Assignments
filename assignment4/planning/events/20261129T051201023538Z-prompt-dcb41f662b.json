@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-29T003705Z-owner-selects-local-command-review.md",
+      "sha256": "65e4e0538f1f7b1812b0dad57a3e90a5db48bec51193c9a5fdbd98d97fefdd2c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T051201023538Z-prompt-dcb41f662b",
+  "kind": "prompt",
+  "previous": [
+    "20261129T051200909284Z-note-38786a4a6b"
+  ],
+  "recorded_at_utc": "2026-11-29T05:12:01.023538Z",
+  "schema": "a4-ledger/1",
+  "seal": "8b647af99eb12742edc6dea06d1b994fbca0f4fe6bdf6b58b81b631b6f3cfe62",
+  "summary": "Owner selects individual command review for the wait drill; this grants no remote or paid action"
+}

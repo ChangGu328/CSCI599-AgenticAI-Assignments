@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T103344063429Z-run-b8e35c0e8e",
+  "kind": "run",
+  "previous": [
+    "20261129T102012007935Z-run-56f746cc6e"
+  ],
+  "recorded_at_utc": "2026-11-29T10:33:44.063429Z",
+  "run": {
+    "duration_seconds": 1.306,
+    "exit_code": 1,
+    "label": "m4-panel-prefix-before-fix"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "2c0ef413891558f98bc4c114ceb75d17f220fd7b0cad7078b424311578ef4f19",
+  "summary": "Run 'm4-panel-prefix-before-fix' exited with status 1"
+}

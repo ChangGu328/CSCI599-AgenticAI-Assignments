@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-local-run-index-20261130.json",
+      "sha256": "549e56cd89e0c0f89aae211afe6b1ef3c45f470d9f298e4e7cafc22936188e85"
+    },
+    {
+      "path": "planning/evidence/m4-exit-readiness-20261130.md",
+      "sha256": "05f5ff05e79c99014f886fd1c454d3916943d99f91e3dc0f972361915e1447ef"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261130T204932469912Z-change-20464747c6",
+  "kind": "change",
+  "previous": [
+    "20261130T204932238110Z-note-e414242aa6"
+  ],
+  "recorded_at_utc": "2026-11-30T20:49:32.469912Z",
+  "schema": "a4-ledger/1",
+  "seal": "09f275ab01cc8a4222e45cb355116e2294582982adb96e9ecd75d07c54610190",
+  "summary": "Restore the trace-panel action prefix with writer provenance; preserve both completed full regressions and leave M4 in progress with eleven formal checks open"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-30T023033Z-owner-resumes-m4-local-evidence-closeout.md",
+      "sha256": "1c9b7edebc5a9f6800bb49d22b0c605db657f0bc7b84f7d82dc5739fc3580ecc"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261130T023112974014Z-prompt-c3ed06cca4",
+  "kind": "prompt",
+  "previous": [
+    "20261129T214208669054Z-run-8b87331b80"
+  ],
+  "recorded_at_utc": "2026-11-30T02:31:12.974014Z",
+  "schema": "a4-ledger/1",
+  "seal": "1b154955b08ab0d1e75cf6fa4bfd387a41432578c779e27d7f83822ca3cf5ec2",
+  "summary": "Owner requests a retry of the pending local M4 verification; existing cost and publication limits stand"
+}

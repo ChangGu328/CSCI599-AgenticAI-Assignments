@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-plan10-compose-early-http-20261129.json",
+      "sha256": "d33bbe73522fe5916a10b162dd4ec08f9fab29d87a81472e6bd0f5d90f46eb0a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T072611666525Z-note-37edb32750",
+  "kind": "note",
+  "previous": [
+    "20261129T071948365861Z-run-61a6d76904"
+  ],
+  "recorded_at_utc": "2026-11-29T07:26:11.666525Z",
+  "schema": "a4-ledger/1",
+  "seal": "12ebfbbee52f9718918ae23b8d9fd1f6e5514aa9773dc7f38a077d170d4381d7",
+  "summary": "Keep the unqualified T-PLAN-10 HTTP startup attempt separately from the later physical restart result"
+}

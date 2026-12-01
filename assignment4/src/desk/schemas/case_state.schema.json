@@ -760,6 +760,15 @@
           "minimum": 0,
           "title": "Index",
           "type": "integer"
+        },
+        "memory_refs": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Memory Refs",
+          "type": "array"
         }
       },
       "required": [

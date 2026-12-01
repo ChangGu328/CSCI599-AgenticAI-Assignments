@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-26T074058Z-owner-approves-m4-model-spend-and-sample-download.md",
+      "sha256": "8c72222f98039b34878a64812547523eb31356a3c7785227d62249da443b2624"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "bbf4052bee10ae7d7c0a397ddb2932d336086567"
+  },
+  "id": "20261126T074123376033Z-prompt-bd2fc70f64",
+  "kind": "prompt",
+  "previous": [
+    "20261126T073400000766Z-change-87ebcb2996"
+  ],
+  "recorded_at_utc": "2026-11-26T07:41:23.376033Z",
+  "schema": "a4-ledger/1",
+  "seal": "daa793c83b951df8f330176044354ef48521ac3cb94877711f170b6318603de1",
+  "summary": "Owner approves the M4 model spend cap of USD 6 and the planning sample download for T-OBJ-05"
+}

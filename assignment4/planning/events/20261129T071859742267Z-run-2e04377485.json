@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T071859742267Z-run-2e04377485",
+  "kind": "run",
+  "previous": [
+    "20261129T071533647183Z-run-86941f2db0"
+  ],
+  "recorded_at_utc": "2026-11-29T07:18:59.742267Z",
+  "run": {
+    "duration_seconds": 5.544,
+    "exit_code": 0,
+    "label": "m4-plan10-durable-revision-counter"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "33079bdc597a64268e3050dbb43854a30a0e094c72f7ec3c05c1172fcf395888",
+  "summary": "Run 'm4-plan10-durable-revision-counter' exited with status 0"
+}

@@ -1,0 +1,313 @@
+{
+  "schema": "a4-m4-working-comparison/1",
+  "mode": "Working tree checkpoint. No claim of an exit commit.",
+  "head": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4",
+  "manifest_sha256": "a808625ce60e2042e5cd452eb92ff16dc1bb2ee93a403ac5c48ba1e495680de2",
+  "modules": [
+    {
+      "path": "db/cases.sql",
+      "sha256": "0c507c6e8f62d5bba2eb381d8fc0090994d81c785f1103d04c819dfdc197051f",
+      "uncommitted": false,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "db/grants.py",
+      "sha256": "c3fb0083fc0e06695c5fada238fcd61e5e527527dace29c4f30dfbd285bf6e01",
+      "uncommitted": false,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "db/grants.sql",
+      "sha256": "3c5df7c2c965ece62659edf4780579a0706cfc4c32b857c990fae84071af27f1",
+      "uncommitted": false,
+      "longest_run": 0,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "deploy/compose_up.py",
+      "sha256": "24ae088c34ab6ce943f340c625fdfc5665af798eb93e4b3dcbcfe3a3c6d33d06",
+      "uncommitted": false,
+      "longest_run": 1,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "deploy/m4_checks.py",
+      "sha256": "b8c3bfbdb03f34e1f46c6e8cb274c1c7211e2756e988f53f40739ff6bff86b0f",
+      "uncommitted": true,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "deploy/m4_differential.py",
+      "sha256": "4838af8f5d1886ffc29b851d00f159bcc9a530e30ec27ec86b2a5f02de528235",
+      "uncommitted": false,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "deploy/model_double.py",
+      "sha256": "e2b336716baa13392715ad18c788d5296153ff210834f25fb21eab3e923e494a",
+      "uncommitted": false,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "deploy/stackenv.py",
+      "sha256": "1a96af3857991ef11855ab73c2fbd5035c4f7e9a8e290b23b6c209d814b9ec89",
+      "uncommitted": false,
+      "longest_run": 1,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "evals/harness/attacks.py",
+      "sha256": "0535c3d30b138ad8a26e6980173b9693a276a0f52665795ba6e9b19ad635d527",
+      "uncommitted": false,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "evals/harness/dataset.py",
+      "sha256": "c80926bf7467d3b0f9298fcb02933eb44e5b140d8f99f9294589de39cbf574c2",
+      "uncommitted": true,
+      "longest_run": 1,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "evals/harness/run.py",
+      "sha256": "3aeb10f331fada35c509dcd79c9e3a07e1b60802e5d58fc68454513e916fb9a2",
+      "uncommitted": true,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "scripts/module_compare.py",
+      "sha256": "ca5db15e3c6fe6721c9a042e36843ccd23b141fd3132a107a4323b52c42a09cd",
+      "uncommitted": true,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/agent/assess.py",
+      "sha256": "c359b7edd0ffba4504100e7e8afc22bdbce55ce5c0494b88581fa888777adbe6",
+      "uncommitted": false,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/agent/dispatcher.py",
+      "sha256": "154f0d9b1308298b7cfb4775400c61bc50b056921840d537e4cc8508ccaa3822",
+      "uncommitted": false,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/agent/retrieval.py",
+      "sha256": "ac7eafd79765b477ab117c5d904c1e079740d2abb25e2774d755bca671ae96d8",
+      "uncommitted": false,
+      "longest_run": 1,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/agent/services.py",
+      "sha256": "e7572633697f90435c7d6d61a5d0396253c37752208adefd4c13ca8e4788c0fb",
+      "uncommitted": false,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/agent/source.py",
+      "sha256": "a79ca66ea6acc226c8e9f2e4c5dc3eac67bfe634fd5f62efe1cebb8b57b14ac4",
+      "uncommitted": false,
+      "longest_run": 1,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/app.py",
+      "sha256": "1625dacc0d2af281165e89cac1aaa8d819204b0bc9a0947cf8491f98f4d4ecdd",
+      "uncommitted": true,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/casework.py",
+      "sha256": "beb6bc9038e2669531a3ad27b89aba6dd292ac3f4c86e9338443e22181811928",
+      "uncommitted": true,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/graph.py",
+      "sha256": "32df68da2210d1fcb6db3008c1ab618e984cbaf3ea207030639c0b28fc22d161",
+      "uncommitted": true,
+      "longest_run": 1,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/model_factory.py",
+      "sha256": "d506e30728e1edce08ac2d8ae553953f89f0a5bee3cfee29b7f12650a2fd6fd8",
+      "uncommitted": false,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/planning/nodes.py",
+      "sha256": "1bc40fb78a4ee0ed451e91848b721e159da27dbad31ed2bdf880d947b804ef6f",
+      "uncommitted": true,
+      "longest_run": 1,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/planning/planner.py",
+      "sha256": "51d9405867f408e661325f137ea05ddd71d159db5296c7a52144c157f971fcbd",
+      "uncommitted": true,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/planning/revision.py",
+      "sha256": "4545a752b3482d4a5a625d67a0588eddb124e1271b1295046db9d1ca4c29e3ee",
+      "uncommitted": false,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/planning/screen.py",
+      "sha256": "8be7763f4f84508227e5a4a60d7c68c92695f4b81007e75c528954014288314e",
+      "uncommitted": false,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/planning/structure.py",
+      "sha256": "da2e8a2e35525fc3d4a062206117d2745b335b9101bafe72a93210c978768642",
+      "uncommitted": false,
+      "longest_run": 1,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/planning/unguarded.py",
+      "sha256": "e96d8ab4c88e4ce72829d094b87e6ad492e5fbce2d682f9bcda2d75afa9facde",
+      "uncommitted": false,
+      "longest_run": 1,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/planning/vocabulary.py",
+      "sha256": "02d5074b4918b704117467cef54ada5218b8874c378281c975ce086cb06c3f7c",
+      "uncommitted": false,
+      "longest_run": 1,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/safety/monotonic.py",
+      "sha256": "e449d6d51700649cc2d2bd9a3a5aac427730accf55a840fd28668c0a62ccb942",
+      "uncommitted": true,
+      "longest_run": 1,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/safety/tool_policy.py",
+      "sha256": "9cc4d600a4c58f83209c03bec05a4fe623c4ea5153dab81d869d28b02c6557e3",
+      "uncommitted": false,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/store.py",
+      "sha256": "0b653f95604f5d81bc6573e695ef728b814fa2931e7f761956c30afc19af2f43",
+      "uncommitted": false,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/templates/case.html",
+      "sha256": "3799ff462d17054397a8e0ff5538ab2f1400bc9e16cd7456dc8137d6796e1295",
+      "uncommitted": false,
+      "longest_run": 1,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "src/desk/templates/plan_versions.html",
+      "sha256": "072a7e9fdc52f2fb5706fea7a410b9a1c4e89e888f46f6490ffc2b241aa91f98",
+      "uncommitted": false,
+      "longest_run": 0,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "tests/m4_structure_probe.py",
+      "sha256": "b967d2e6e60e810b846becee683af738d65c6bac2552b79505b22d0ce3bf8c5f",
+      "uncommitted": true,
+      "longest_run": 1,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "tests/test_app_m4_benign_notes.py",
+      "sha256": "50df19418ece02455777fe1a3ebfb76d0d8879f32b0b415d16c59754f4d98423",
+      "uncommitted": true,
+      "longest_run": 1,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "tests/test_app_m4_database.py",
+      "sha256": "f5ba141db7236d3e6d1085ce669dbfd4c8c10eb75c2c4704319e4f274a471ae2",
+      "uncommitted": false,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "tests/test_app_m4_planning.py",
+      "sha256": "33337ef62ff94840b93e348ad31d47cc289e997f66f4ac4a403522d4549c67d9",
+      "uncommitted": true,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "tests/test_db_grants.py",
+      "sha256": "9eb2862f3065753b10b8d7ae7903452900d754f5d111f31b5647073e71d5c1b8",
+      "uncommitted": false,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "tests/test_deploy_model_double.py",
+      "sha256": "5f3f2cb4415c5ad4c0bef23275d69d9ced662e84961e42a85a38eefa184543e1",
+      "uncommitted": false,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "tests/test_deploy_stackenv.py",
+      "sha256": "b175878d9ac72d29b0ef6e53b768ad8e3deb8650a2dc72ed0fe43b483eba56ee",
+      "uncommitted": false,
+      "longest_run": 1,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "tests/test_desk_agent_loop.py",
+      "sha256": "54ad50cd55ac691b2d421c4bfdfc484603f8c22f441909da6ae33e56ad0e7257",
+      "uncommitted": false,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "tests/test_m4_module_compare.py",
+      "sha256": "220bba40c227f0f6175404aca1d19001f43b21b7129b11dad3169a7fec20c89a",
+      "uncommitted": true,
+      "longest_run": 1,
+      "max_shared_fraction": 0.0
+    },
+    {
+      "path": "tests/test_m4_run_evidence.py",
+      "sha256": "360ab40b543f9efef8f82f83ab7e8af337fb37f2daf368dfdbebf92fd10cc463",
+      "uncommitted": true,
+      "longest_run": 2,
+      "max_shared_fraction": 0.0
+    }
+  ],
+  "inputs": 38,
+  "pairs": 1634,
+  "findings": [],
+  "identifier_findings": []
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T052504931007Z-run-502a2df904",
+  "kind": "run",
+  "previous": [
+    "20261129T052043631369Z-run-8596d07f52"
+  ],
+  "recorded_at_utc": "2026-11-29T05:25:04.931007Z",
+  "run": {
+    "duration_seconds": 2.685,
+    "exit_code": 0,
+    "label": "m4-plan11-qualified-offline-regression"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "5037eceb8a95ad6c9bcc2f676748b474c0caee8add0e24248676bb5343a4b7f2",
+  "summary": "Run 'm4-plan11-qualified-offline-regression' exited with status 0"
+}

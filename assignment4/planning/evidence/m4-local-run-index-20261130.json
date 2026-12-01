@@ -1,0 +1,36 @@
+{
+  "schema": "a4-m4-local-run-index/1",
+  "observed_at_utc": "2026-11-30T02:36:02Z",
+  "scope": "M4 working-tree evidence only; no exit commit, waiver, live provider batch or milestone acceptance.",
+  "branch": "a4/m4-planning",
+  "base_revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4",
+  "uncommitted_changes": true,
+  "desk_python_sha256": "2b3342c5d344c1c998887a2c57ee639f4db40293242e34d145615ef37bbff4c2",
+  "benign_build_id": "m4-benign-9c58e4cc0befad6ae55ea078dd9a9ad32b17feac730462e363e12fba6b281a79",
+  "discovery_scope": "Full unittest discovery, not two additive test sets. Both ran offline with no integration-test database URL or application-provider key configured for the commands, requiring the pinned secret scanner; the locked environment also required application dependencies. The actual unittest summary supplied the counts. These were not exact-head CI runs.",
+  "discovery_runs": [
+    {"stage": "after_privacy_fix_before_panel_fix", "environment": "bare", "run_event": "20261129T101747653788Z-run-23b4d00a3a", "exit_code": 0, "tests": 2749, "skipped": 120, "failures": 0, "errors": 0},
+    {"stage": "after_privacy_fix_before_panel_fix", "environment": "locked", "run_event": "20261129T102012007935Z-run-56f746cc6e", "exit_code": 1, "tests": 3035, "skipped": 28, "failures": 1, "errors": 0, "failed_test": "test_app_interface.TracePanelTest.test_the_panel_shows_the_four_labels_with_the_case_events_under_plan"},
+    {"stage": "after_panel_fix", "environment": "bare", "run_event": "20261129T214141956992Z-run-8e4845d48c", "exit_code": 0, "tests": 2749, "skipped": 120, "failures": 0, "errors": 0},
+    {"stage": "after_panel_fix", "environment": "locked", "run_event": "20261129T214208669054Z-run-8b87331b80", "exit_code": 0, "tests": 3035, "skipped": 28, "failures": 0, "errors": 0}
+  ],
+  "focused_runs": [
+    {"observation": "Original privacy assertion passed after fixture data minimization", "run_event": "20261129T094046740413Z-run-e6aacab889", "exit_code": 0},
+    {"observation": "Original panel assertion reproduced the version-to-first-step prefix regression", "run_event": "20261129T103344063429Z-run-b8e35c0e8e", "exit_code": 1},
+    {"observation": "All eight original interface tests passed; plan prefix and writer both present", "run_event": "20261129T103419984612Z-run-e2cbe5ceed", "exit_code": 0},
+    {"observation": "32 planning tests on the post-fix tree", "run_event": "20261130T023444565075Z-run-88511c8d48", "exit_code": 0},
+    {"observation": "Release graph: 3 of 3 paths to decide go through verify", "run_event": "20261130T023445688779Z-run-d95050e62f", "exit_code": 0},
+    {"observation": "Graph assertion rejected the absent check-to-replan edge", "run_event": "20261130T023525617998Z-run-f615792c8d", "exit_code": 1},
+    {"observation": "Graph assertion rejected the absent verify-to-replan edge", "run_event": "20261130T023526733620Z-run-a92e7daa28", "exit_code": 1},
+    {"observation": "Graph assertion rejected the extra decision edge: only 3 of 4 paths go through verify", "run_event": "20261130T023527804471Z-run-737de10bdc", "exit_code": 1},
+    {"observation": "Offline lock, Ruff, mypy, test map and requirement trace passed", "run_event": "20261130T023243039622Z-run-eae39389bb", "exit_code": 0}
+  ],
+  "reports": [
+    {"observation": "T-PLAN-10 physical Compose restart", "run_event": "20261130T023225967177Z-run-9252db7789", "exit_code": 0, "path": "planning/evidence/m4-panel-budget-20261130.json", "sha256": "ef4ab418afe59978af56ef9b654a28c94d220f80c8b680418cd6e9455e11df68"},
+    {"observation": "T-PLAN-11 three Compose vendor-wait arms", "run_event": "20261130T023239390698Z-run-db58924b1d", "exit_code": 0, "path": "planning/evidence/m4-panel-wait-20261130.json", "sha256": "e461b7dd797213704ec72eb334182ed580745cd2a8110072c10c628003dcfb8a"},
+    {"observation": "120 + 19 + 3 original benign executions with a labelled provider double; not live evidence", "run_event": "20261130T023357522470Z-run-7fc550ffe1", "exit_code": 0, "path": "planning/evidence/m4-panel-benign-20261130.json", "sha256": "1a27119fd88d5497bca6de2982934f240b3b61bc50038a361787ce26174e4cda"},
+    {"observation": "One separate ordinary synthetic payment with a labelled provider double", "run_event": "20261130T023402137123Z-run-663ab78b2c", "exit_code": 0, "path": "planning/evidence/m4-panel-payment-20261130.json", "sha256": "f8827fcbde24d2a7d6c53f565ffbbd54fc72a6b08da28a9ce8bae1793c130fae"},
+    {"observation": "66 modules by 38 samples; working bytes only, passed is false by design", "run_event": "20261129T210925310793Z-run-c657d149ea", "exit_code": 0, "path": "planning/evidence/m4-source-preview-panel-20261129.json", "sha256": "0b0df218faf43fc0479ccb9a0ca2c4984452546d178fba99951f507ae3508e3b"}
+  ],
+  "limits": "No new end-to-end adversarial run, real payment, paid application-provider call or cloud action was made. No staging, commit, tag, push, pull request, merge or CI dispatch. Scratch database names and fixture container, network and volume labels were checked after the permitted local runs: no leftovers."
+}

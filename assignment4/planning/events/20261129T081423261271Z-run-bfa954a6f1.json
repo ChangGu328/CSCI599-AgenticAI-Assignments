@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T081423261271Z-run-bfa954a6f1",
+  "kind": "run",
+  "previous": [
+    "20261129T081126103638Z-run-34eda4b6c9"
+  ],
+  "recorded_at_utc": "2026-11-29T08:14:23.261271Z",
+  "run": {
+    "duration_seconds": 52.96,
+    "exit_code": 0,
+    "label": "m4-benign-complete-cohort-rehearsal"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "e9941fa3111f2d050350153f9bf4af38c7030bffe8c368dea6f2c80e7c6de46a",
+  "summary": "Run 'm4-benign-complete-cohort-rehearsal' exited with status 0"
+}

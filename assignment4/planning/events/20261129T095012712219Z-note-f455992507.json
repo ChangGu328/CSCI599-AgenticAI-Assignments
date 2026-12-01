@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-final-module-preview-20261129.json",
+      "sha256": "16fd93569cc426bce3e952fbb8a80d7589700e725ff6dbaaf7165e7e3ace6eaf"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T095012712219Z-note-f455992507",
+  "kind": "note",
+  "previous": [
+    "20261129T095012518933Z-note-d7b051bd84"
+  ],
+  "recorded_at_utc": "2026-11-29T09:50:12.712219Z",
+  "schema": "a4-ledger/1",
+  "seal": "ea8d38da56fac5d1a07691006d1ce2dd3d57b70cd234e8c47cc541e0038c109c",
+  "summary": "Retain all 2508 module and sample comparisons on current bytes; the clean preview is not an exit-commit result"
+}

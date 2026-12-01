@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-audit-benign-final-20261129.json",
+      "sha256": "381ce39657d63009996ab3d11e9e177d66f90ec393c72f19d2822f037bd58a78"
+    },
+    {
+      "path": "planning/evidence/m4-audit-payment-final-20261129.json",
+      "sha256": "e8452c934a7a7c052ede4d6cd7c3f04bc4f3601811401e406fb38374f0b3b040"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T095012518933Z-note-d7b051bd84",
+  "kind": "note",
+  "previous": [
+    "20261129T095012341896Z-note-d5b27ba41b"
+  ],
+  "recorded_at_utc": "2026-11-29T09:50:12.518933Z",
+  "schema": "a4-ledger/1",
+  "seal": "94a86b4d17b462727ebf9ef4bd4e1f20188fae885b985207d73757919eb45330",
+  "summary": "Observe 184 bound replan entries on original benign inputs and a separate strictly correct ordinary payment; neither is live or full differential evidence"
+}

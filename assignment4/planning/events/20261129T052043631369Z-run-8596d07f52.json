@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T052043631369Z-run-8596d07f52",
+  "kind": "run",
+  "previous": [
+    "20261129T051632454882Z-run-25c6d75d3a"
+  ],
+  "recorded_at_utc": "2026-11-29T05:20:43.631369Z",
+  "run": {
+    "duration_seconds": 12.07,
+    "exit_code": 0,
+    "label": "m4-plan11-compose-durable-intent"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "3c84332f45384d4f62473d885215cccb0ded15d187a01ef3cafc4df920dfd3d6",
+  "summary": "Run 'm4-plan11-compose-durable-intent' exited with status 0"
+}

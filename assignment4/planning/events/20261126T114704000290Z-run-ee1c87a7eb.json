@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T114704000290Z-run-ee1c87a7eb",
+  "kind": "run",
+  "previous": [
+    "20261126T114334284912Z-run-a34754de93"
+  ],
+  "recorded_at_utc": "2026-11-26T11:47:04.000290Z",
+  "run": {
+    "duration_seconds": 0.235,
+    "exit_code": 0,
+    "label": "m4-scoring-recovery-final"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "2a377049ce74c8d681fa3a063ce45101fb785f265bfb8bbbb6ee046b69d149b0",
+  "summary": "Run 'm4-scoring-recovery-final' exited with status 0"
+}
