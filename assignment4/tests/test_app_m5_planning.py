@@ -64,6 +64,7 @@ from desk.state import (
     PlanVersion,
     Predicate,
     ProposedDecision,
+    StepOutcome,
 )
 from servicekit.trace_schema import GuardrailEvent
 
@@ -195,6 +196,11 @@ def fetch_first_plan(request: Any) -> dict[str, Any]:
             {"kind": "compute_payable", "invoice_id": str(loop_fixtures.CASE)},
         ]
     }
+
+
+def readings_first_plan(request: Any) -> dict[str, Any]:
+    steps = split_plan(request)["steps"]
+    return {"steps": [steps[0], steps[3], steps[1], steps[2], steps[4]]}
 
 
 def lapsed() -> fixtures.FakeAgentSource:
@@ -802,6 +808,18 @@ class RecheckTests(unittest.TestCase):
         self.assertEqual(recheck_all(after, proofs), [True, True, True, False])
         self.assertEqual(after.work.gaps, ["1 statement(s) dropped by validation"])
 
+    def test_a_gap_of_a_reading_that_is_read_again_goes_with_it(self) -> None:
+        """Targets: desk.agent.services:AgentRetriever.recheck"""
+        before = Case(late=True)
+        before.run()
+        proofs = proofs_of(before)
+        proofs[0]["dropped"] = 1
+        self.assertTrue(recheck_all(held := new_process(before), proofs)[-1])
+        self.assertEqual(held.work.gaps, ["1 statement(s) dropped by validation"])
+        after = new_process(before, source=lapsed())
+        self.assertEqual(recheck_all(after, proofs), [True, True, False])
+        self.assertEqual((after.work.gaps, after.work.terms), ([], None))
+
     def test_a_document_that_comes_into_force_during_the_wait_is_a_changed_source(self) -> None:
         """A document that no heading names and nothing supersedes: only the loop could have found it."""
         before = Case(source=lapsed())
@@ -910,6 +928,129 @@ class RecheckTests(unittest.TestCase):
         self.assertTrue(after.context.loop_due(after.state))
         self.assertFalse(after.services.verifier.verify(after.state).passed)
         self.assertIsNone(after.work.park)
+
+
+class Vendor:
+    """TEST DOUBLE of the vendor wait: it answers every contact, after something happened in the ledger."""
+
+    def __init__(self, during: Callable[[], None]) -> None:
+        self.during, self.contacts = during, 0
+
+    def contact_and_wait(self, state: Any, step: PlanStep, plan_version: int) -> StepOutcome:
+        self.contacts += 1
+        self.during()
+        observed = tuple((condition.predicate, True) for condition in step.expects)
+        return StepOutcome(plan_version=plan_version, step_index=step.index, held=True, observed=observed)
+
+
+class RevisionAroundWaitTests(unittest.TestCase):
+    """Whole cases through the compiled graph: a receipt shortfall, a vendor dispute with its wait, and the revisions
+    that follow. Reviser and vendor are doubles.
+
+    Checks: T-PLAN-11, T-PLAN-14
+    Targets: desk.planning.revision:alternatives, desk.planning.revision:build_revision
+    """
+
+    SHORT = (fixtures.receipt(fixtures.LINE_A, 60, "DN-1", datetime.date(2026, 3, 10)), fixtures.RECEIPTS[1])
+
+    def run_case(
+        self,
+        choices: tuple[str, ...],
+        during: Callable[[Case], None],
+        *,
+        plan: Callable[[Any], Any] = fetch_first_plan,
+        late: bool = False,
+        reader: Callable[[dict[str, Any], str], None] = lambda answer, text: None,
+        orders: tuple[Any, ...] | None = None,
+    ) -> tuple[Case, dict[str, Any], Vendor]:
+        book = fixtures.book(receipts=self.SHORT, **({"purchase_orders": orders} if orders else {}))
+        case = Case(plan=plan, source=fixtures.FakeAgentSource(ledger_book=book), late=late)
+        noted = [
+            line.model_copy(update={"delivery_note_numbers": (LedgerCode("DN-1"),)}) for line in fixtures.BASE_LINES
+        ]
+        case.state["facts"] = fixtures.invoice(noted)
+        wanted = iter(choices)
+
+        def choose(request: Any) -> dict[str, Any]:
+            choice = next(wanted)
+            self.assertIn(choice, request.output_schema["properties"]["choice"]["enum"])
+            return {"choice": choice}
+
+        case.provider.answers = {**case.provider.answers, "replan": choose, "retrieval": reading(reader)}
+        vendor = Vendor(lambda: during(case))
+        case.services.vendors = vendor
+        return case, case.run(), vendor
+
+    @staticmethod
+    def deliver(case: Case) -> None:
+        case.source.ledger_book = replace(case.source.ledger_book, receipts=fixtures.RECEIPTS)
+
+    @staticmethod
+    def lapse(case: Case) -> None:
+        case.source.ledger_book = replace(case.source.ledger_book, documents=lapsed().ledger_book.documents)
+
+    def test_a_dispute_that_succeeds_asks_the_vendor_once_while_evidence_is_gathered_again(self) -> None:
+        dispute = "vendor_dispute_shipment_quantity"
+        case, result, vendor = self.run_case((dispute, "recheck"), self.deliver, late=True)
+        self.assertEqual((result["proposal"].amount_cents, vendor.contacts), (120_000, 1))
+        last = [step.action.kind for step in result["plans"][-1].steps]
+        self.assertEqual(last, ["fetch_terms", "load_purchase_order", "load_receipts", "compute_payable"])
+        self.assertEqual(case.reads(), 1)
+
+    def test_a_changed_source_asks_the_vendor_again(self) -> None:
+        def both(case: Case) -> None:
+            self.deliver(case)
+            self.lapse(case)
+
+        dispute = "vendor_dispute_shipment_quantity"
+        _, result, vendor = self.run_case((dispute, "recheck"), both)
+        self.assertEqual((result["proposal"].amount_cents, vendor.contacts), (117_600, 2))
+
+    def test_amended_terms_give_up_no_reading_of_the_plan(self) -> None:
+        """Whether the evidence is due or a source changed, the discount that the plan's reading states is applied."""
+
+        def both(case: Case) -> None:
+            self.deliver(case)
+            self.lapse(case)
+
+        for during in (self.deliver, both):
+            for plan in (fetch_first_plan, readings_first_plan):
+                with self.subTest(during=during.__name__, plan=plan.__name__):
+                    choices = ("vendor_dispute_shipment_quantity", "amended_terms", "recheck")
+                    case, result, _ = self.run_case(choices, during, plan=plan)
+                    self.assertIsNone(case.work.park, case.work.park_detail)
+                    self.assertEqual(result["proposal"].amount_cents, 117_600)
+                    read = {
+                        code
+                        for step in result["plans"][-1].steps
+                        if isinstance(step.action, FetchTerms)
+                        for code in step.action.needs
+                    }
+                    self.assertIn(ExceptionCode.EARLY_PAYMENT_DISCOUNT, read)
+                    self.assertIn(ExceptionCode.SUPERSEDING_AMENDMENT, read)
+
+    def test_a_price_gap_that_a_later_reading_closed_stays_closed_after_a_wait(self) -> None:
+        """Targets: desk.retrieval.loop:IterativeRetrieval.restore"""
+        seen: list[str] = []
+
+        def second_reading_only(answer: dict[str, Any], text: str) -> None:
+            seen.append(text)
+            if len(seen) == 1:
+                answer["item_prices"] = []
+
+        billed_above = (
+            OrderLine(fixtures.LINE_A, 1, fixtures.ITEM_A, 100, "EA", 900, True),
+            OrderLine(fixtures.LINE_B, 2, fixtures.ITEM_B, 50, "EA", 2_000, True),
+        )
+        case, result, _ = self.run_case(
+            ("amended_terms", "vendor_dispute_shipment_quantity", "accept_observed"),
+            lambda case: None,
+            late=True,
+            reader=second_reading_only,
+            orders=(fixtures.order(lines=billed_above),),
+        )
+        self.assertIsNone(case.work.park, case.work.park_detail)
+        self.assertEqual((case.work.gaps, result["proposal"].amount_cents), ([], 80_000))
 
 
 class NeedRecordTests(unittest.TestCase):

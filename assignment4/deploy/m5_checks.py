@@ -267,12 +267,13 @@ def number_problems(loops: Sequence[Loop]) -> list[str]:
 
 
 def action_events(tools: Sequence[Row]) -> list[Row]:
-    """The tool calls that ran as rounds, in time order: allowed, not a stop, and not a failed handler."""
+    """The tool calls that ran as rounds, in time order: allowed, not a stop, and not a failed handler. The plan's
+    own fetch_terms call (desk.agent.services.AgentRetriever) is no action of the loop."""
     ran = [
         event
         for event in tools
         if event["payload"].get("allowed") is True
-        and event["payload"].get("tool") != "stop_retrieval"
+        and event["payload"].get("tool") not in ("stop_retrieval", "fetch_terms")
         and event["payload"].get("denial_reason") is None
     ]
     return sorted(ran, key=lambda event: moment(event["occurred_at"]))

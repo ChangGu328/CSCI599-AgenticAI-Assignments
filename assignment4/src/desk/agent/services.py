@@ -960,6 +960,7 @@ class AgentRetriever:
         ctx, facts, needs = self._context, state["facts"], step.action.needs
         book, work = ctx.book(state), ctx.work(state)
         found = one_shot(ctx.source, book, state["vendor_id"], facts, needs_for_codes(facts, needs) if needs else None)
+        before = work.terms, list(work.gaps)
         verified = ctx.restore_read(state, found, proof, needs)
         if verified:
             work.rounds[tuple(needs)] = found
@@ -971,6 +972,8 @@ class AgentRetriever:
                 verified = restore(ctx, state, proof["loop"])
                 if not verified:  # terms or evidence that changed: the step reads again, with the loop
                     work.reads.pop(tuple(needs), None)
+                    work.terms, work.gaps = before  # what this step's own reading added goes with it
+                    work.assessment = work.proposal = None
         return StepOutcome(
             plan_version=plan_version,
             step_index=step.index,

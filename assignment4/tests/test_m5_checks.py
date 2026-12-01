@@ -949,6 +949,19 @@ class DecisionTests(DevRunCase):
         for change in changes:
             self.assert_fails(change, m5.R4_RECORD)
 
+    def test_the_plans_own_fetch_terms_call_is_no_round(self) -> None:
+        """Targets: deploy.m5_checks:action_events"""
+
+        def with_steps(data: Row) -> None:
+            for event in list(data["tools"]):
+                step = copy.deepcopy(event)
+                step["call_id"] = f"fetch-{event['call_id']}"
+                step["payload"].update(tool="fetch_terms", allowed=True, result={"read": True}, denial_reason=None)
+                data["tools"] += [step]
+
+        report = self.run_with(with_steps)
+        self.assertEqual(self.failing(report), [], self.problems(report))
+
     def test_a_record_of_a_later_plan_version_than_its_loops_answers(self) -> None:
         """A loop that a revision continued and that needed no new answer: its rows are of the earlier version."""
 

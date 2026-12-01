@@ -537,7 +537,9 @@ class IterativeRetrieval:
             return False
         work.loop_sections, work.loop_reading, work.loop_record = wanted, reading, record
         work.loop_reads = frozenset(keys)
-        work.gaps = list(dict.fromkeys([*work.gaps, *gaps]))
+        # As in _settle, the newest receipt says which prices are unread.
+        kept = [gap for gap in work.gaps if not gap.startswith(UNREAD_PRICE)]
+        work.gaps = list(dict.fromkeys([*kept, *gaps]))
         work.assessment = work.proposal = None
         self._adopt(context, state, lambda: covered)
         return True
