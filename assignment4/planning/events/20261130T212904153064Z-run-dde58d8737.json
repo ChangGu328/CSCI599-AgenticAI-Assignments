@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "9493970327f14c9deac5906d276da8fd7f9cc09b"
+  },
+  "id": "20261130T212904153064Z-run-dde58d8737",
+  "kind": "run",
+  "previous": [
+    "20261130T212314028941Z-note-0625116b8f"
+  ],
+  "recorded_at_utc": "2026-11-30T21:29:04.153064Z",
+  "run": {
+    "duration_seconds": 37.174,
+    "exit_code": 0,
+    "label": "m4-t-plan-11-wait-drill-exit"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "0066d77c9eb3ba99740830faef084e0a5c8b821de29cc4adfa658d8f450c60c8",
+  "summary": "Run 'm4-t-plan-11-wait-drill-exit' exited with status 0"
+}

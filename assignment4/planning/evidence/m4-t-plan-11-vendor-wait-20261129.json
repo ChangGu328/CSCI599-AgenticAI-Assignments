@@ -1,0 +1,39 @@
+{
+  "schema": "a4-exit-check/1",
+  "check_id": "T-PLAN-11",
+  "milestone": "M4",
+  "passed": true,
+  "recorded_at_utc": "2026-11-29T05:27:05Z",
+  "branch": "a4/m4-planning",
+  "head": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4",
+  "working_tree": "Uncommitted M4 working bytes. Not a final release or a milestone acceptance report.",
+  "desk_python_tree_sha256": "3adbc0e54001b5d9258be2d7ca69e0be699ee1bc131cb5cb8949695c4066addf",
+  "method": "tests/wait_compose/run.py drives real HTTP on two distinct one-shot Compose desk containers per arm. The application graph, leases, database roles, PostgreSQL checkpoint, original evidence receipts, plan versions and trace use the normal code. Only the provider and the vendor port are labelled doubles. No provider credentials or image pull. An identical development task (dev-027) and fresh world are used for each arm.",
+  "observation": "In all arms intake left an open case with the next checkpoint node vendor_contact_and_wait, on plan version 2 at step 2. A different container's tick continued the same case from its last checkpoint and ended waiting for approval. Expected coverage comes from the stored pre-wait version, not from the trace being graded.",
+  "expected_completed_prefix": [
+    {"step": 0, "action": "load_purchase_order", "predicates": ["purchase_order_found", "purchase_order_open", "unit_price_within_contract"]},
+    {"step": 1, "action": "fetch_terms", "predicates": ["terms_cited_and_verified"]}
+  ],
+  "arms": [
+    {"name": "unchanged", "predicate_comparisons": 4, "world_change_mismatches": 0, "change_triggered_versions": 0},
+    {"name": "order_closed", "predicate_comparisons": 4, "world_change_mismatches": 1, "step": 0, "predicate": "purchase_order_open", "expected": true, "observed": false, "change_triggered_version": 3, "parent_version": 2},
+    {"name": "terms_no_longer_authoritative", "predicate_comparisons": 4, "world_change_mismatches": 1, "step": 1, "predicate": "terms_cited_and_verified", "expected": true, "observed": false, "change_triggered_version": 3, "parent_version": 2}
+  ],
+  "causality": "For both changed cases the stored child version was joined by case_id and caused_by equal to the exact mismatch_id. Its parent was the pre-wait version. The mismatch evidence_ids included the event that rechecked the failed step. The other predicates still held. The 45-day term was present in the original accepted read with a specific section and document; the changed terms arm withdrew that document's countersignature only in the scratch world.",
+  "no_replayed_effects": "Each arm had one pending vendor intent before resume and one normal ready poll of that intent from tick through the final recheck. There were zero model starts in each recheck interval and zero payments in all arms. The three distinct runs used three distinct cases and six distinct desk container hostnames.",
+  "evidence": [
+    {"path": "planning/evidence/m4-plan11-compose-trace-20261129.json", "sha256": "1cd2f69919cb722d33f8311a0409f2f57e2af950edd9b5fd7d066c6f2680f7ae"},
+    {"path": "planning/evidence/m4-plan11-compose-failed-intent-20261129.json", "sha256": "242e4fc41537f0ae6f21b0c1fad2eaf4bc4d21863fd97f8b19c66ab6ea260e61"}
+  ],
+  "runs": [
+    {"event": "20261126T214437655521Z-run-dd157d7ae4", "scope": "Earlier in-process PostgreSQL changed/control tests, not the Compose result", "tests": 2, "exit_code": 0},
+    {"event": "20261129T051245301958Z-run-8d2244624f", "scope": "All six action kinds, multiple changes, missing evidence, wrong lineage and corrupt receipt; labelled offline fixtures", "tests": 5, "exit_code": 0},
+    {"event": "20261129T051601614456Z-run-c6d58b4ca0", "scope": "Read-only preflight of local Compose and the exact scratch database", "exit_code": 0},
+    {"event": "20261129T051632454882Z-run-25c6d75d3a", "scope": "First Compose attempt: the vendor double closed a connection without committing its pending intent. The harness refused to proceed. The fixture and containers were cleaned; this is not a pass.", "exit_code": 1},
+    {"event": "20261129T052043631369Z-run-8596d07f52", "scope": "After the fixture transaction fix: all three Compose arms with trace exports; no thresholds relaxed", "duration_seconds": 12.07, "exit_code": 0},
+    {"event": "20261129T052504931007Z-run-502a2df904", "scope": "Final locked targeted regression including the five wait controls; these counts overlap, not 100 separate tests", "tests": 95, "skipped": 0, "exit_code": 0}
+  ],
+  "cleanup": "Every arm created and removed only a4_fresh_ba2611fa1741 on port 55434. An independent postflight found the original five database names and no scratch database. No containers, networks or volumes were listed for the drill's Compose project afterwards. Docker Desktop and the existing dedicated test PostgreSQL container were started with the owner's permission; no command touched the separate 55444 stack.",
+  "validation": "Locked dependency and sync checks, full-tree ruff check and format check, mypy, test-map and requirement trace passed. The state schema, trace schema and fixed manifest were byte-identical to the approved ABC checkpoint; uv.lock did not change.",
+  "limits": "This is the M4 method using labelled doubles and a real local system, not a live vendor/model or M9 merged-build rerun. M4 remains in progress. This does not pass T-PLAN-10's separate physical restart procedure or resolve the existing unrelated full-suite privacy-check failure. No commit, tag, push, PR, merge, paid application-model call or cloud change."
+}

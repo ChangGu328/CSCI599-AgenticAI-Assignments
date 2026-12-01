@@ -42,7 +42,7 @@ class RunnerTests(unittest.TestCase):
             )
             self.assertEqual(stack.container("desk"), "csci599-a4-m7-desk-1")
             self.assertEqual(stack.double_port, 18785)
-            self.assertEqual(stack.env()["A4_PLANNER_DOUBLE"], m7_checks.PLANNER_DOUBLE)
+            self.assertEqual(stack.env()["A4_PLANNER_DOUBLE"], "")
 
     def test_the_panel_frames_are_read_from_their_attributes(self) -> None:
         listed = m7_checks._panel_frames(PANEL)

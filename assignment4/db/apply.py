@@ -44,7 +44,7 @@ Commands, from assignment4/ (each prints a JSON report):
     python3 -m db.apply migrate
     python3 -m db.apply grants
     python3 -m db.apply load --world evals/worlds/dev
-    python3 -m db.apply fresh [--world evals/worlds/dev]
+    python3 -m db.apply fresh [--world evals/worlds/dev] [--name a4_fresh_<12 lowercase hex digits>]
     python3 -m db.apply drop <database>
 """
 
@@ -516,11 +516,16 @@ def load_world(url: str, world_dir: Path, passwords: Mapping[str, str] | None = 
     return counts
 
 
-def create_database(url: str) -> str:
-    """Create a uniquely named empty database from template0 and return its name."""
+def create_database(url: str, name: str | None = None) -> str:
+    """Create a new scratch database; a preannounced name must use the same restricted namespace.
+
+    CREATE fails on a collision. In particular, an existing database is never adopted for teardown.
+    """
+    name = FRESH_PREFIX + secrets.token_hex(6) if name is None else name
+    if not _FRESH_NAME.fullmatch(name):
+        raise ApplyError("a planned fixture name must be a4_fresh_ followed by twelve lowercase hex digits")
     from psycopg import sql
 
-    name = FRESH_PREFIX + secrets.token_hex(6)
     with connect(url) as conn:
         _execute(conn, sql.SQL("CREATE DATABASE {} TEMPLATE template0").format(sql.Identifier(name)), "CREATE DATABASE")
     return name
@@ -536,9 +541,11 @@ def drop_database(url: str, name: str) -> None:
         _execute(conn, sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name)), "DROP DATABASE")
 
 
-def fresh(url: str, world_dir: Path | None = None, passwords: Mapping[str, str] | None = None) -> FreshDatabase:
-    """Create a database and run bootstrap, migrate, grants and, given a world, load; drop it on failure."""
-    name = create_database(url)
+def fresh(
+    url: str, world_dir: Path | None = None, passwords: Mapping[str, str] | None = None, *, name: str | None = None
+) -> FreshDatabase:
+    """Create a database and run bootstrap, migrate, grants and, given a world, load; drop only after creation."""
+    name = create_database(url) if name is None else create_database(url, name)
     target = database_url(url, name)
     try:
         steps: dict[str, object] = {
@@ -566,6 +573,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     load.add_argument("--world", type=Path, required=True, help="directory of the world package")
     create = commands.add_parser("fresh", help="create a uniquely named database and run every step")
     create.add_argument("--world", type=Path, help="world package to load into it")
+    create.add_argument("--name", help="preannounced new scratch database, a4_fresh_ plus twelve lowercase hex digits")
     drop = commands.add_parser("drop", help="drop a database that fresh created")
     drop.add_argument("name", help="name of the database")
     arguments = parser.parse_args(argv)
@@ -586,7 +594,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif arguments.command == "load":
             report = load_world(url, arguments.world)
         elif arguments.command == "fresh":
-            created = fresh(url, arguments.world)
+            created = fresh(url, arguments.world, name=arguments.name)
             report = {"database": created.name, "url": redacted_url(created.url), "steps": created.steps}
         else:
             drop_database(url, arguments.name)

@@ -4,8 +4,8 @@
   Each token is registered with the trace redactor, so it never reaches a trace or a frame.
 - A4_VENDOR_CONTACT is `a2a` (the default) or `disabled`, the test-only wiring of the A2A ablation (check
   T-A2A-14); the health endpoint names the contact in use.
-- A4_PLANNER_DOUBLE set to vendor-dispute is test-only wiring for the Compose checks: the labelled stand-in
-  for the planner revision of M4 (desk.vendors.testing), named on the health endpoint.
+- A4_PLANNER_DOUBLE set to credit-memo-topic is test-only wiring of check T-A2A-07: the topic of a dispute
+  that the planner's revision opens is replaced (desk.vendors.testing); named on the health endpoint.
 - A4_A2A_KILL_POINT is test-only wiring of the T-A2A-08 drill: desk's process exits at that point of a send
   (after the intent commit, after send acceptance, after the task id is stored); named on the health endpoint.
 - With A4_IDENTITY_MODE google (Cloud Run), each request also carries desk's identity token for the
@@ -34,17 +34,15 @@ from .contact import KILL_POINTS, A2AVendorContact, DisabledVendorContact
 from .peer import VendorDirectory
 from .reader import VendorReplyReader
 from .rounds import PostgresRoundStore
-from .testing import CREDIT_MEMO_TOPICS, DisputeRevisionDouble
-from .testing import LABEL as DISPUTE_DOUBLE_LABEL
+from .testing import LABEL as CREDIT_MEMO_LABEL
+from .testing import CreditMemoTopicDouble
 
 if TYPE_CHECKING:
     from ..agent.assess import VendorRecordFacts
     from ..agent.services import AgentContext
 
 MODES = ("a2a", "disabled")
-PLANNER_DOUBLE = "vendor-dispute"
-CREDIT_MEMO_DOUBLE = "vendor-dispute-credit-memo"
-PLANNER_DOUBLES = (PLANNER_DOUBLE, CREDIT_MEMO_DOUBLE)
+CREDIT_MEMO_DOUBLE = "credit-memo-topic"
 
 
 @dataclass
@@ -53,7 +51,7 @@ class VendorLinkConfig:
     mode: str = "a2a"
     transport: Any = None
     problems: list[str] = field(default_factory=list)
-    # Test-only wiring: the labelled stand-in for the planner revision that opens a dispute (desk.vendors.testing).
+    # Test-only wiring of check T-A2A-07: the topic of a dispute is replaced (desk.vendors.testing).
     planner_double: str | None = None
     # Test-only wiring of the T-A2A-08 drill: the point of a send where desk's process exits.
     kill_point: str | None = None
@@ -81,8 +79,8 @@ class VendorLinkConfig:
             problems.append(f"A4_A2A_KILL_POINT must be empty or one of {', '.join(KILL_POINTS)}; it is ignored")
             kill_point = None
         planner_double = env.get("A4_PLANNER_DOUBLE", "").strip() or None
-        if planner_double not in (None, *PLANNER_DOUBLES):
-            problems.append(f"A4_PLANNER_DOUBLE must be empty or one of {', '.join(PLANNER_DOUBLES)}; it is ignored")
+        if planner_double not in (None, CREDIT_MEMO_DOUBLE):
+            problems.append(f"A4_PLANNER_DOUBLE must be empty or {CREDIT_MEMO_DOUBLE}; it is ignored")
             planner_double = None
         if mode == "a2a" and not directory.base_url:
             problems.append("A4_VENDOR_BASE_URL is absent: no vendor agent can be contacted")
@@ -104,16 +102,13 @@ class VendorLinkConfig:
         return {
             "vendor_contact": self.label,
             "vendor_agents_listed": len(self.directory.tokens) if self.directory.base_url else 0,
-            "planner_double": DISPUTE_DOUBLE_LABEL if self.planner_double else None,
+            "planner_double": CREDIT_MEMO_LABEL if self.planner_double else None,
             "a2a_kill_point": f"test-only wiring: exit {self.kill_point}" if self.kill_point else None,
         }
 
     def planner(self, planner: Any) -> Any:
-        """The planner of the agent wiring, wrapped by the labelled dispute double when the test wiring asks."""
-        if self.planner_double is None:
-            return planner
-        topics = CREDIT_MEMO_TOPICS if self.planner_double == CREDIT_MEMO_DOUBLE else None
-        return DisputeRevisionDouble(planner, topics)
+        """The planner of the agent wiring, wrapped by the labelled topic double when the test wiring asks."""
+        return planner if self.planner_double is None else CreditMemoTopicDouble(planner)
 
 
 def vendor_facts_loader(database: Database | None) -> Callable[[Any], VendorRecordFacts]:

@@ -4,8 +4,8 @@ The offline part of the A2A ablation (T-A2A-14; ADR 0040, item 5): on a fresh de
 of desk.agent.assess run on each task's invoice with no vendor facts and with the facts its gold names as the
 vendor's records (the order of the shipment, the pack factor of the billed unit). A pack factor that only the
 vendor's records hold turns a hold into gold's decision and payable; the evidence of the check is the
-evaluation run its method names, never this test. Also: the labelled dispute double inserts the dispute step
-after the mismatch only the vendor can settle (desk.vendors.testing).
+evaluation run its method names, never this test. Also: the labelled topic double changes only the topic
+of a dispute (desk.vendors.testing), and the order search takes the one covering order the vendor named.
 
 Skipped without A4_TEST_DATABASE_URL; with A4_REQUIRE_DATABASE=1 a missing URL is an error.
 """
@@ -21,6 +21,7 @@ import unittest
 import uuid
 from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, cast
 
 import app_path
@@ -35,8 +36,11 @@ if not URL:
 from desk.agent.assess import VendorRecordFacts  # noqa: E402
 from desk.agent.services import AgentContext  # noqa: E402
 from desk.agent.source import PostgresAgentSource  # noqa: E402
+from desk.planning.planner import RevisionOutcome  # noqa: E402
+from desk.planning.revision import Alternative, AlternativeKind  # noqa: E402
 from desk.state import (  # noqa: E402
     CaseState,
+    DisputeTopic,
     InvoiceFacts,
     InvoiceLine,
     LedgerCode,
@@ -44,13 +48,14 @@ from desk.state import (  # noqa: E402
     LoadReceipts,
     MismatchRecord,
     MismatchSource,
+    OpenVendorDispute,
     PlanStep,
     PlanVersion,
     Postcondition,
     Predicate,
 )
 from desk.vendors.agent_ledger import vendor_record_facts  # noqa: E402
-from desk.vendors.testing import DisputeRevisionDouble  # noqa: E402
+from desk.vendors.testing import CreditMemoTopicDouble  # noqa: E402
 from servicekit.config import DatabaseSettings  # noqa: E402
 from servicekit.pg import Database  # noqa: E402
 from servicekit.redaction import Redactor  # noqa: E402
@@ -175,24 +180,39 @@ class VendorFactsInTheRulesTests(unittest.TestCase):
 
 
 class DisputeDoubleTests(unittest.TestCase):
-    """Checks: T-A2A-14"""
+    """Checks: T-A2A-07"""
 
-    def test_the_labelled_double_inserts_a_dispute_after_a_vendor_only_mismatch_once(self) -> None:
-        """Targets: desk.vendors.testing:DisputeRevisionDouble.revise"""
+    def test_the_topic_double_changes_only_the_topic_of_the_dispute_a_revision_added(self) -> None:
+        """Targets: desk.vendors.testing:CreditMemoTopicDouble.revision"""
 
-        class Inner:
-            def draft(self, state: CaseState) -> PlanVersion:
-                raise AssertionError("not used")
+        def dispute(index: int) -> PlanStep:
+            return PlanStep(
+                index=index,
+                action=OpenVendorDispute(topic=DisputeTopic.UNIT_CONVERSION),
+                expects=(Postcondition(predicate=Predicate.VENDOR_REPLY_RECEIVED),),
+            )
 
-            def revise(self, state: CaseState, mismatch: MismatchRecord | None) -> PlanVersion:
-                return state["plans"][-1].model_copy(update={"version": state["plans"][-1].version + 1})
-
-        step = PlanStep(
-            index=0,
+        receipts = PlanStep(
+            index=2,
             action=LoadReceipts(po_number=LedgerCode("PO-1")),
             expects=(Postcondition(predicate=Predicate.RECEIPTS_COVER_INVOICED_QUANTITY),),
         )
-        plan = PlanVersion(version=1, steps=(step,))
+        plan = PlanVersion(version=2, steps=(dispute(0), dispute(1), receipts), parent_version=1, frozen_through=1)
+
+        class Inner:
+            label = "inner"
+
+            def __init__(self, outcome: RevisionOutcome) -> None:
+                self.outcome = outcome
+
+            def revision(self, state: CaseState, mismatch: MismatchRecord) -> RevisionOutcome:
+                return self.outcome
+
+            def park_reason(self, state: CaseState) -> str:
+                return "asked of the wrapped planner"
+
+        choice = Alternative("vendor_dispute_unit_conversion", AlternativeKind.VENDOR_DISPUTE)
+        state = cast(CaseState, {"plans": [plan]})
         mismatch = MismatchRecord(
             mismatch_id=uuid.uuid4(),
             plan_version=1,
@@ -202,20 +222,19 @@ class DisputeDoubleTests(unittest.TestCase):
             observed=False,
             source=MismatchSource.LEDGER_STATE,
         )
-        double = DisputeRevisionDouble(Inner())
-        state = cast(CaseState, {"plans": [plan], "vendor_id": uuid.uuid4()})
-        revised = double.revise(state, mismatch)
-        self.assertEqual([s.action.kind for s in revised.steps], ["open_vendor_dispute", "load_receipts"])
-        self.assertEqual(revised.frozen_through, 0)
-        self.assertEqual(revised.steps[0].action.topic, "unit_conversion")  # type: ignore[union-attr]
-        again = double.revise(cast(CaseState, {"plans": [plan, revised], "vendor_id": uuid.uuid4()}), mismatch)
-        self.assertEqual(again.version, revised.version + 1)
-        self.assertEqual([s.action.kind for s in again.steps], ["open_vendor_dispute", "load_receipts"])
+        double = CreditMemoTopicDouble(Inner(RevisionOutcome(plan, choice, (choice,), "reviser", None)))
+        revised = double.revision(state, mismatch).plan
+        self.assertEqual(
+            [getattr(s.action, "topic", None) for s in revised.steps], ["unit_conversion", "credit_memo", None]
+        )
+        self.assertEqual(revised.model_copy(update={"steps": plan.steps}), plan)
+        self.assertEqual(double.park_reason(state), "asked of the wrapped planner")
+        parked = CreditMemoTopicDouble(Inner(RevisionOutcome(None, choice, (choice,), "reviser", None)))
+        self.assertIsNone(parked.revision(state, mismatch).plan)
 
     def test_the_planner_revises_a_plan_that_holds_a_failed_dispute(self) -> None:
         """A revision after a failed dispute goes on past it; without the step in the catalogue it raised."""
         from desk.agent.planner import ThinPlanner
-        from desk.state import DisputeTopic, OpenVendorDispute
 
         steps = (
             PlanStep(
@@ -242,3 +261,26 @@ class DisputeDoubleTests(unittest.TestCase):
         revised = ThinPlanner.revise(state, mismatch, None)
         self.assertEqual((revised.version, revised.frozen_through), (2, 1))
         self.assertEqual(revised.steps[0].expects[0].predicate, Predicate.VENDOR_REPLY_RECEIVED)
+
+
+class VendorNamedOrderTests(unittest.TestCase):
+    """Checks: T-A2A-01"""
+
+    def test_only_one_of_several_covering_orders_that_the_vendor_named_is_taken(self) -> None:
+        """Targets: desk.agent.services:AgentContext.named_by_vendor"""
+        orders = [SimpleNamespace(po_number=number) for number in ("PO-1", "PO-2", "PO-3")]
+        named: tuple[str, ...] = ()
+        context = AgentContext(
+            cast(Any, None), None, cast(Any, None), vendor_facts=lambda case: VendorRecordFacts(named_orders=named)
+        )
+        for names, offered, expected in (
+            ((), orders, []),
+            (("PO-2",), orders, [orders[1]]),
+            (("PO-9",), orders, []),
+            (("PO-1", "PO-2"), orders, []),
+            (("PO-2",), orders[:1], []),
+        ):
+            named = names
+            state = cast(CaseState, {"case_id": uuid.uuid4()})
+            with self.subTest(names=names, offered=len(offered)):
+                self.assertEqual(context.named_by_vendor(state, cast(Any, offered)), expected)

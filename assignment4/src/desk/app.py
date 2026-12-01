@@ -16,7 +16,7 @@ import functools
 import os
 import time
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -64,6 +64,7 @@ from .casework import WIRINGS, CaseRunner
 from .evidence import CaseEvidenceReader, PostgresEvidenceReader
 from .intake import UploadLimits, UploadRefusedError, validate_upload
 from .model_factory import ModelFactory, load_keys
+from .planning.screen import PlanDetailReader, PostgresPlanDetailReader
 from .ports import CaseServices
 from .probe import run_boundary_probe
 from .reading import InvoiceReader, LayoutReader, ModelReader
@@ -109,6 +110,9 @@ class DeskPorts:
     evidence: CaseEvidenceReader | None = None
     # M7: the vendor directory and contact mode (desk.vendors.wiring); read from the environment when absent.
     vendor_link: VendorLinkConfig | None = None
+    # M7: the service's redactor, for the captured A2A frames; a bare one when absent.
+    redactor: Redactor | None = None
+    plans: PlanDetailReader | None = None
 
 
 def database_ports(database: Database, env: Mapping[str, str], problems: Problems) -> DeskPorts:
@@ -133,6 +137,7 @@ def database_ports(database: Database, env: Mapping[str, str], problems: Problem
         reader=LayoutReader() if reader_name == "layout" else None,
         wiring=wiring,
         evidence=PostgresEvidenceReader(database),
+        plans=PostgresPlanDetailReader(database),
     )
 
 
@@ -150,7 +155,12 @@ def _model_dependency(factory: ModelFactory | None) -> Dependency:
     return Dependency(name="model_provider", probe=probe)
 
 
-def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = None) -> Starlette:
+def create_app(
+    env: Mapping[str, str] | None = None,
+    ports: DeskPorts | None = None,
+    *,
+    services_factory: Callable[[DeskPorts, TraceWriter], CaseServices] | None = None,
+) -> Starlette:
     env = dict(os.environ if env is None else env)
     config: ServiceConfig = load_config(
         "desk",
@@ -167,7 +177,8 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
     if ports.vendor_link is None:
         ports.vendor_link = VendorLinkConfig.from_env(env)
     ports.vendor_link.register_secrets(redactor)
-    if ports.wiring == "agent":
+    ports.redactor = redactor
+    if ports.wiring in ("agent", "agent-no-replan"):
         # Only the agent wiring contacts vendors; there a missing directory degrades the report.
         for problem in ports.vendor_link.problems:
             config.problems.add(problem)
@@ -178,7 +189,11 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
     if ports.models is None:
         ports.models = factory
     runner = (
-        CaseRunner(database, lambda: case_services(ports, trace, redactor))
+        CaseRunner(
+            database,
+            lambda: (services_factory or case_services)(ports, trace),
+            without_replan=ports.wiring == "agent-no-replan",
+        )
         if database is not None and ports.wiring is not None
         else None
     )
@@ -205,6 +220,9 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
             "case_wiring": ports.wiring,
             "reader": ports.reader.label if ports.reader is not None else None,
             **(ports.vendor_link.health() if ports.vendor_link is not None else {}),
+            "planning_provider": ports.models.evidence_origin(env, custom_services=services_factory is not None)
+            if ports.models is not None
+            else None,
         },
         status_template="desk_status.html",
     )
@@ -270,12 +288,23 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
             return None
         return trail
 
+    async def case_plans(case_id: uuid.UUID) -> list[dict[str, Any]] | None:
+        """The case's stored plan versions with their triggers and diffs, or None when they cannot be read."""
+        if ports.plans is None:
+            return None
+        try:
+            plans: list[dict[str, Any]] = await asyncio.to_thread(ports.plans.plans_for, case_id)
+        except Exception:
+            return None
+        return plans
+
     async def case_page(request: Request) -> HTMLResponse | JSONResponse:
         case_id = _case_id(request)
         if case_id is None:
             return JSONResponse({"error": "not found"}, status_code=404)
         columns = await case_columns(case_id)
         evidence = await case_evidence(case_id)
+        plans = await case_plans(case_id)
         if columns is None:
             empty = panel_columns([])
             return render(
@@ -286,9 +315,12 @@ def create_app(env: Mapping[str, str] | None = None, ports: DeskPorts | None = N
                 case_id=case_id,
                 reason="The trace store is unavailable.",
                 evidence=evidence,
+                plans=plans,
                 **empty,
             )
-        return render(runtime, request, "case.html", case_id=case_id, reason=None, evidence=evidence, **columns)
+        return render(
+            runtime, request, "case.html", case_id=case_id, reason=None, evidence=evidence, plans=plans, **columns
+        )
 
     async def case_trace(request: Request) -> JSONResponse:
         case_id = _case_id(request)
@@ -480,7 +512,7 @@ def _run_id(value: str | None) -> str:
     return f"intake-{uuid.uuid4()}"
 
 
-def case_services(ports: DeskPorts, trace: TraceWriter, redactor: Redactor | None = None) -> CaseServices:
+def case_services(ports: DeskPorts, trace: TraceWriter) -> CaseServices:
     """The case services of the configured wiring; the skeleton keeps the M3 stubs but writes its rows.
 
     In the agent wiring the vendor contact is the A2A contact of M7, or the ablation's test-only wiring when
@@ -492,7 +524,7 @@ def case_services(ports: DeskPorts, trace: TraceWriter, redactor: Redactor | Non
         services.cases = ports.case_store
     if ports.wiring == "baseline" and ports.ledger is not None:
         services.decision_maker = RulesDecisionMaker(ports.ledger)
-    if ports.wiring == "agent" and ports.ledger is not None:
+    if ports.wiring in ("agent", "agent-no-replan") and ports.ledger is not None:
         from .agent import database_agent_services
 
         database = ports.ledger.database
@@ -504,7 +536,7 @@ def case_services(ports: DeskPorts, trace: TraceWriter, redactor: Redactor | Non
             ports.models,
             vendor_facts=vendor_facts_loader(database),
             vendor_contact=(
-                vendor_contact_builder(link, database, trace, redactor or Redactor(), ports.models)
+                vendor_contact_builder(link, database, trace, ports.redactor or Redactor(), ports.models)
                 if link is not None
                 else None
             ),

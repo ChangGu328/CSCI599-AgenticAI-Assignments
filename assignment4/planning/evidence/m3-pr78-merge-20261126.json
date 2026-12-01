@@ -1,0 +1,33 @@
+{
+  "schema": "a4-merge-outcomes/1",
+  "recorded_at_utc": "2026-11-26T07:33:12Z",
+  "milestone": "M3",
+  "recorded_in": "the first work unit after M3, the M4 work unit on a4/m4-planning (AGENTS.md: record each merge outcome in the next work unit's evidence)",
+  "sources": "Every revision, time and run below was read with gh and git at the recording time.",
+  "authority": [
+    "planning/prompts/2026-11-26T010439Z-owner-approves-the-m3-push-pr-and-merge.md (push, open the pull request and merge after the workflow passes on its exact head)",
+    "planning/prompts/2026-11-26T021219Z-owner-asks-to-fix-the-failing-m3-ci.md (fix the failing job and push)",
+    "planning/prompts/2026-11-26T073312Z-owner-approves-the-m3-merge-ci-green.md (CI green, merge)"
+  ],
+  "merges": [
+    {
+      "pull_request": {"number": 78, "path": "pull/78", "title": "A4 M3: walking skeleton, harness and thin-slice gate", "head_branch": "a4/m3-walking-skeleton", "head": "af7fb227238a7218cc788d949dcaa5720db27297", "base_branch": "main", "opened_at_utc": "2026-11-26T01:05:54Z"},
+      "workflow_run_on_earlier_head": {"run_id": 45733390210, "workflow": "Assignment 4 offline verification", "event": "pull_request", "head": "39897867d71e271891fd87dfd2d35f1f0432965e", "conclusion": "failure", "jobs": [{"name": "Offline checks", "conclusion": "success"}, {"name": "Clean export in the locked environment", "conclusion": "success"}, {"name": "Clean export on the bare interpreter", "conclusion": "failure"}], "fixed_by": "af7fb227 fix(a4): skip three test modules on the bare interpreter"},
+      "workflow_run_on_head": {"run_id": 45741057910, "workflow": "Assignment 4 offline verification", "event": "pull_request", "head": "af7fb227238a7218cc788d949dcaa5720db27297", "conclusion": "success", "jobs": [{"name": "Offline checks", "conclusion": "success", "started_at_utc": "2026-11-26T02:14:17Z", "completed_at_utc": "2026-11-26T02:59:17Z"}, {"name": "Clean export in the locked environment", "conclusion": "success", "started_at_utc": "2026-11-26T02:14:18Z", "completed_at_utc": "2026-11-26T03:14:01Z"}, {"name": "Clean export on the bare interpreter", "conclusion": "success", "started_at_utc": "2026-11-26T02:14:18Z", "completed_at_utc": "2026-11-26T03:02:11Z"}]},
+      "merge_method": "merge commit, locked with --match-head-commit to the head the workflow passed",
+      "merge_commit": "200205ffb7925d0831e0dcf89e76536a86f47003",
+      "merged_at_utc": "2026-11-26T03:18:21Z",
+      "parents": ["ba9fa380ff3a00c7485b61d51c26b7f2a3aecd13", "af7fb227238a7218cc788d949dcaa5720db27297"],
+      "run_on_main_after_the_merge": {"run_id": 45748058613, "workflow": "Assignment 4 offline verification", "event": "push", "head": "200205ffb7925d0831e0dcf89e76536a86f47003", "conclusion": "success", "jobs": [{"name": "Offline checks", "conclusion": "success"}, {"name": "Clean export in the locked environment", "conclusion": "success"}, {"name": "Clean export on the bare interpreter", "conclusion": "success"}]}
+    }
+  ],
+  "completes_an_earlier_record": {
+    "record": "planning/evidence/m3-pr77-merge-20261125.json",
+    "run_id": 45567971069,
+    "workflow": "Assignment 4 offline verification",
+    "event": "push",
+    "head": "ba9fa380ff3a00c7485b61d51c26b7f2a3aecd13",
+    "conclusion": "success",
+    "note": "the run on main after the merge of pull request 77, in progress when that record was written"
+  }
+}

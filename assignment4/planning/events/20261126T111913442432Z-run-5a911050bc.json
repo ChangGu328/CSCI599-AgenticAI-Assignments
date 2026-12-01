@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T111913442432Z-run-5a911050bc",
+  "kind": "run",
+  "previous": [
+    "20261126T111625210902Z-note-730ba35f2b"
+  ],
+  "recorded_at_utc": "2026-11-26T11:19:13.442432Z",
+  "run": {
+    "duration_seconds": 1.391,
+    "exit_code": 0,
+    "label": "m4-planning-unit-handoff"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "2f2b46ae1a0702949154d7a9e78cd6ec8547e2d40cb4af9f5851af1cdd615f92",
+  "summary": "Run 'm4-planning-unit-handoff' exited with status 0"
+}

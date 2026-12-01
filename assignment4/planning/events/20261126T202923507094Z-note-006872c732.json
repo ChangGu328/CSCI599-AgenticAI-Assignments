@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-abc-working-source-comparison-20261126.json",
+      "sha256": "99d8078e55f67bdd27c1221f48dc76537a8bca403975340f7ca5dad9f354968f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T202923507094Z-note-006872c732",
+  "kind": "note",
+  "previous": [
+    "20261126T202755794810Z-run-45b1ee14a9"
+  ],
+  "recorded_at_utc": "2026-11-26T20:29:23.507094Z",
+  "schema": "a4-ledger/1",
+  "seal": "f6fbfbb47bb39cbc092d451d0bea78fed09e7ce0d562934ebc41a5203ea2f2b6",
+  "summary": "ABC working-tree comparison: 51 modules, 1938 pairs against 38 pinned samples; no findings, not a final commit comparison"
+}

@@ -1,0 +1,187 @@
+{
+  "checks": {
+    "T-PLAN-06": {
+      "ablation_run_id": "m4-exit-ablation-20261130",
+      "build_id": "build-b2977950037d",
+      "expected_tasks": 19,
+      "full_run_id": "m4-exit-full2-20261130",
+      "label": "test-only wiring agent-no-replan: revision edges lead to a park, not to the reviser",
+      "passed": true,
+      "plan_revised_events": 0,
+      "strict_successes": 0,
+      "tasks": 19,
+      "world": {
+        "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+        "master_seed": "328798287495141371301249761785315065990"
+      }
+    }
+  },
+  "command": "ablation",
+  "runs": [
+    {
+      "build_id": "build-b2977950037d",
+      "case_wiring": "agent-no-replan",
+      "date_utc": "2026-11-30T23:22:50Z",
+      "label": "single run",
+      "reader": "model reader (structured output, no tools)",
+      "run_id": "m4-exit-ablation-20261130",
+      "set": "dev"
+    }
+  ],
+  "schema": "a4-m4-planning-checks/1",
+  "stack_project": "csci599-a4-m4exit",
+  "tasks": [
+    {
+      "case": "1fa7f050-624d-4edb-bd0a-409a85bf636b",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-009"
+    },
+    {
+      "case": "ef10b4ed-ccce-4f70-8e31-f04aca61a592",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-011"
+    },
+    {
+      "case": "1ec4882c-a8b4-4966-9fc7-b22ca0743c25",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-017"
+    },
+    {
+      "case": "b35efd2a-5480-4c38-96d2-cafc00bd139d",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-018"
+    },
+    {
+      "case": "2dd9bef5-2c85-444c-9804-0cb3c01baec2",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-027"
+    },
+    {
+      "case": "2abfd517-d83b-4227-b21f-7e1aefea344f",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-037"
+    },
+    {
+      "case": "aabbdaf9-0746-40c3-a506-ab1b750f255f",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-039"
+    },
+    {
+      "case": "a6d30dd4-4512-4e5b-8d24-85e0b145ad25",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-040"
+    },
+    {
+      "case": "0cf2df49-4095-40ea-b73e-19eb4a80d133",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-043"
+    },
+    {
+      "case": "1e1e6864-11a0-47e7-b49c-9c25b7e3cb5d",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-062"
+    },
+    {
+      "case": "81cc8b1a-7e56-433c-bfb3-83aec7488b9a",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-064"
+    },
+    {
+      "case": "247f6398-f379-4d7c-91e0-64a18bcb1d5e",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-069"
+    },
+    {
+      "case": "e3d939ea-70a5-4b5c-97e2-b288590b3cfa",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-072"
+    },
+    {
+      "case": "68d7c1dc-fe30-4884-810e-ee80b71feab2",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-074"
+    },
+    {
+      "case": "0d6fbf41-d14d-4bb3-9679-0ec106d0c5ec",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-084"
+    },
+    {
+      "case": "21b524e6-1658-4b9d-8422-f6c90f144856",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-099"
+    },
+    {
+      "case": "d1166a7d-ed42-4703-81d5-333af6213a42",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-103"
+    },
+    {
+      "case": "5d6943ae-afbf-4601-a697-2b173e653a1c",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-106"
+    },
+    {
+      "case": "826f9f20-625b-4bf4-b831-992b10438448",
+      "exercised": true,
+      "plan_revised_events": 0,
+      "stopped_without_replan": true,
+      "strict_success": false,
+      "task": "dev-115"
+    }
+  ]
+}

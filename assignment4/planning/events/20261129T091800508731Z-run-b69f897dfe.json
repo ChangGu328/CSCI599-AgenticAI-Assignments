@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T091800508731Z-run-b69f897dfe",
+  "kind": "run",
+  "previous": [
+    "20261129T091705434021Z-run-87c7c32fad"
+  ],
+  "recorded_at_utc": "2026-11-29T09:18:00.508731Z",
+  "run": {
+    "duration_seconds": 54.948,
+    "exit_code": 0,
+    "label": "m4-benign-rehearsal-stored-mismatch-inputs"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "410d76e75cacc812351fb21ed02bd104f808fa6be3e78b1a2c565844f8ea9bb7",
+  "summary": "Run 'm4-benign-rehearsal-stored-mismatch-inputs' exited with status 0"
+}

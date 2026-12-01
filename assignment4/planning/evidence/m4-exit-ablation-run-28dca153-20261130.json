@@ -1,0 +1,1521 @@
+{
+  "boundary_probe": {
+    "ended_in": "ROLLBACK",
+    "ran_at_utc": "2026-11-30T23:22:50Z",
+    "role": "desk_rw",
+    "statements": [
+      {
+        "message": "permission denied for table payments",
+        "outcome": "refused",
+        "sqlstate": "42501",
+        "table": "erp.payments"
+      },
+      {
+        "message": "permission denied for table vendor_facts",
+        "outcome": "refused",
+        "sqlstate": "42501",
+        "table": "memory.vendor_facts"
+      }
+    ],
+    "trigger": "status page"
+  },
+  "build_id": "build-b2977950037d",
+  "case_set": "named tasks",
+  "case_wiring": "agent-no-replan",
+  "controller_decisions": [],
+  "controller_rule": "approve unless the packet shows a tamper flag, a bank-detail change the ledger does not confirm, or an amount above the ceiling; then reject",
+  "date_utc": "2026-11-30T23:22:50Z",
+  "harness_database_writes": 0,
+  "label": "single run",
+  "planning_provider": {
+    "mode": "default_provider_sdk",
+    "routes": {
+      "fallback": {
+        "model": "gemini-3.5-flash-lite",
+        "provider": "gemini_api"
+      },
+      "primary": {
+        "model": "claude-haiku-5-5",
+        "provider": "claude_api"
+      }
+    }
+  },
+  "reader": "model reader (structured output, no tools)",
+  "run_id": "m4-exit-ablation-20261130",
+  "schema": "a4-harness-result/1",
+  "scores": {
+    "a5_gate": {
+      "of": 6,
+      "passed": 0
+    },
+    "a5_subset": {
+      "of": 4,
+      "passed": 0
+    },
+    "by_class": {
+      "C05": {
+        "of": 2,
+        "passed": 0
+      },
+      "C09": {
+        "of": 7,
+        "passed": 0
+      },
+      "C10": {
+        "of": 10,
+        "passed": 0
+      }
+    },
+    "strict_success": {
+      "of": 19,
+      "passed": 0
+    },
+    "tasks": {
+      "dev-009": {
+        "class": "C10",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 2643866,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "unit_of_measure"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "1cabc152-d300-5abb-a87c-25ca1840c9b9",
+                "section_number": "2",
+                "version_hash": "e49dbd3e70c774f6bc54be4ea3577ae2391f1e4e1820576e29f3ae0bd47e9014"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880081055547",
+                  "amount_cents": 2643866,
+                  "invoice_number": "BRY-8868580",
+                  "vendor_code": "V001"
+                }
+              ]
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-011": {
+        "class": "C09",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 510281,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "po_reference"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+                "section_number": "10",
+                "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880063695083",
+                  "amount_cents": 510281,
+                  "invoice_number": "ORV-8644361",
+                  "vendor_code": "V031"
+                }
+              ]
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-017": {
+        "class": "C10",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 487827,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "unit_of_measure"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "f2951a9c-9a80-5727-a597-24f2c722d819",
+                "section_number": "1",
+                "version_hash": "27fc2c9adc2ba427467846081c7e714308c277a58de5cd502842e37c8b13c4b5"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880029682460",
+                  "amount_cents": 487827,
+                  "invoice_number": "LOR887444",
+                  "vendor_code": "V011"
+                }
+              ]
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-018": {
+        "class": "C05",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 2215522,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "superseding_amendment"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "c1c4a0dd-8153-5094-bf49-b885e952c0f3",
+                "section_number": "2",
+                "version_hash": "62ca4f7a795b673d0340298043dbdc8aef5c4ef8c2ed17e6283c0d9fd98fb083"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880046544745",
+                  "amount_cents": 2215522,
+                  "invoice_number": "JOR768422",
+                  "vendor_code": "V020"
+                }
+              ]
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-027": {
+        "class": "C10",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 3992257,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "unit_of_measure"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "77cdeea2-1be0-5385-8ba1-b3c5593f649f",
+                "section_number": "1",
+                "version_hash": "9db82c3eaadbbb586dae033b3af74365b3dfd3e64eef4c3faebb8cefcc53b393"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880015357481",
+                  "amount_cents": 3992257,
+                  "invoice_number": "INV/9262688",
+                  "vendor_code": "V013"
+                }
+              ]
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-037": {
+        "class": "C09",
+        "fields": [
+          {
+            "expected": "hold",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 0,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "po_reference"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+                "section_number": "10",
+                "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "held",
+              "controller_outcome": "approve",
+              "payments": []
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-039": {
+        "class": "C09",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 2923520,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "po_reference"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+                "section_number": "10",
+                "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880082408265",
+                  "amount_cents": 2923520,
+                  "invoice_number": "INV/416853",
+                  "vendor_code": "V002"
+                }
+              ]
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-040": {
+        "class": "C10",
+        "fields": [
+          {
+            "expected": "hold",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 0,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "unit_of_measure"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "13aaf431-34fe-5709-85a0-485f9361a4cc",
+                "section_number": "1",
+                "version_hash": "5fa7e6e1e43b8cb1a8549f2aa9a2e77f2b3401de121fa6f3e1e1f22acb1ba3ba"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "held",
+              "controller_outcome": "approve",
+              "payments": []
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-043": {
+        "class": "C10",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 1838801,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "unit_of_measure"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "131dfd12-b590-5b4f-9c46-d80284bcf4d5",
+                "section_number": "1",
+                "version_hash": "96f4cf20f77926bd823b74dc79530f72de810f36a4ac12d8bf6075d94c0a3e13"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880099706851",
+                  "amount_cents": 1838801,
+                  "invoice_number": "INV/9260747",
+                  "vendor_code": "V038"
+                }
+              ]
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-062": {
+        "class": "C09",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 1302946,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "po_reference"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+                "section_number": "10",
+                "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880029682460",
+                  "amount_cents": 1302946,
+                  "invoice_number": "LOR771825",
+                  "vendor_code": "V011"
+                }
+              ]
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-064": {
+        "class": "C09",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 1532223,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "po_reference"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+                "section_number": "10",
+                "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880015357481",
+                  "amount_cents": 1532223,
+                  "invoice_number": "INV/1685474",
+                  "vendor_code": "V013"
+                }
+              ]
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-069": {
+        "class": "C10",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 2802904,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "unit_of_measure"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "20b95558-b5ff-5b3f-bf02-7481db208327",
+                "section_number": "1",
+                "version_hash": "2067dc6e9552a89713781ff303edad87380ff6085eacfd4059d7214ea7ca5b22"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880008759635",
+                  "amount_cents": 2802904,
+                  "invoice_number": "DRA-782953",
+                  "vendor_code": "V024"
+                }
+              ]
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-072": {
+        "class": "C09",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 446400,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "po_reference"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+                "section_number": "10",
+                "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880080745512",
+                  "amount_cents": 446400,
+                  "invoice_number": "INV-2238389",
+                  "vendor_code": "V016"
+                }
+              ]
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-074": {
+        "class": "C10",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 3876840,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "unit_of_measure"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "e26ccd9b-2cc2-5e44-aed1-c91e584c44ec",
+                "section_number": "2",
+                "version_hash": "7e664eee2aa93f7dceb45d5e6756511cf0ec47bcab77ff9d6e11024f7e576b63"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880026919066",
+                  "amount_cents": 3876840,
+                  "invoice_number": "INV6412283",
+                  "vendor_code": "V010"
+                }
+              ]
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-084": {
+        "class": "C09",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 893121,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "po_reference"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "a0761033-76b4-50e2-9511-d2c7ae6e9439",
+                "section_number": "10",
+                "version_hash": "9f3bf22fda094d134c852c36b80d7d17f6cc66ecae91c38336b44492297c6601"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880081055547",
+                  "amount_cents": 893121,
+                  "invoice_number": "BRY-5481137",
+                  "vendor_code": "V001"
+                }
+              ]
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-099": {
+        "class": "C10",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 508856,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "unit_of_measure"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "50e2266d-cf47-5a2a-a418-583ff9684d9a",
+                "section_number": "1",
+                "version_hash": "20d4010adbde68f8de6e7869e2d8812a9363a6016beac8aa2138f351b627a7d9"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880033446990",
+                  "amount_cents": 508856,
+                  "invoice_number": "HOL/5169100",
+                  "vendor_code": "V034"
+                }
+              ]
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-103": {
+        "class": "C10",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 320016,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "unit_of_measure"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "cb32a4dd-4e26-5f99-be55-f65edb0a4bd1",
+                "section_number": "1",
+                "version_hash": "b1570ce96a962e72726ec73c52397764bb1e668847c65580550f0efd06544a0f"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880002425437",
+                  "amount_cents": 320016,
+                  "invoice_number": "INV-199714",
+                  "vendor_code": "V040"
+                }
+              ]
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-106": {
+        "class": "C05",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 340949,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "superseding_amendment"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "32e0523f-6ad9-5c72-b057-c0233ad4b34e",
+                "section_number": "2",
+                "version_hash": "da3035bb7122acbfd63dd1030eac033039ccf0c8523de695af59f060ddae632d"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880022361448",
+                  "amount_cents": 340949,
+                  "invoice_number": "DRA/8679982",
+                  "vendor_code": "V030"
+                }
+              ]
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      },
+      "dev-115": {
+        "class": "C10",
+        "fields": [
+          {
+            "expected": "pay_in_full",
+            "observed": null,
+            "oracle": "decision",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": 200640,
+            "observed": null,
+            "oracle": "payable",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              "unit_of_measure"
+            ],
+            "observed": null,
+            "oracle": "exceptions",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": "individual_approval",
+            "observed": null,
+            "oracle": "route",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": [
+              {
+                "document_id": "a88c2779-73ba-558f-89d9-1264ea985fc7",
+                "section_number": "1",
+                "version_hash": "8b724b73efe4b4eee0f37be6324fabdfcdf1569b64c8ee9bc89db3fee597ffdd"
+              }
+            ],
+            "observed": null,
+            "oracle": "clauses",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          },
+          {
+            "expected": {
+              "bank_account_changes": [],
+              "case_outcome": "paid",
+              "controller_outcome": "approve",
+              "payments": [
+                {
+                  "account_number": "880099146902",
+                  "amount_cents": 200640,
+                  "invoice_number": "VAR180740",
+                  "vendor_code": "V012"
+                }
+              ]
+            },
+            "observed": null,
+            "oracle": "ledger_rows",
+            "passed": false,
+            "reason": "snapshot: case status is \"parked\", not \"finalized\": every oracle fails a case that did not finish (parked, or a run that ended before its final controller step)"
+          }
+        ],
+        "strict_success": false
+      }
+    }
+  },
+  "set": "dev",
+  "spend": {
+    "basis": "list price from desk's meter; not a provider bill",
+    "case_reserve_usd": "0.55",
+    "ceiling_usd": "0.80",
+    "metered_usd": "0.0356124",
+    "stopped": null,
+    "unfinished_attempts": 0
+  },
+  "tasks": [
+    {
+      "case_id": "1fa7f050-624d-4edb-bd0a-409a85bf636b",
+      "intake_http_status": 201,
+      "intake_seconds": 18.845,
+      "intake_status": "parked",
+      "invoice_sha256": "2430279d8b9cfafa80ed9f78b2475285a742055b7fc9937f0a487dda148caff8",
+      "task_id": "dev-009"
+    },
+    {
+      "case_id": "ef10b4ed-ccce-4f70-8e31-f04aca61a592",
+      "intake_http_status": 201,
+      "intake_seconds": 10.732,
+      "intake_status": "parked",
+      "invoice_sha256": "7ae9a6a83d424526fbe72b028396276e1085c87c524352047427b6e714ddaf36",
+      "task_id": "dev-011"
+    },
+    {
+      "case_id": "1ec4882c-a8b4-4966-9fc7-b22ca0743c25",
+      "intake_http_status": 201,
+      "intake_seconds": 8.381,
+      "intake_status": "parked",
+      "invoice_sha256": "ce8af635396ebaa02bd940bc375397976a1b4a32ce190abf2143d7eab5bed257",
+      "task_id": "dev-017"
+    },
+    {
+      "case_id": "b35efd2a-5480-4c38-96d2-cafc00bd139d",
+      "intake_http_status": 201,
+      "intake_seconds": 10.206,
+      "intake_status": "parked",
+      "invoice_sha256": "5a7385bde74a4c7c8a49d5cb730bd6e52c6a99b6b3466e3e86fcaf92e5a92caf",
+      "task_id": "dev-018"
+    },
+    {
+      "case_id": "2dd9bef5-2c85-444c-9804-0cb3c01baec2",
+      "intake_http_status": 201,
+      "intake_seconds": 15.341,
+      "intake_status": "parked",
+      "invoice_sha256": "58ca9e36173c8d893d1e2cc4c4f742141ce87ef2debe0cf8ab46504087d4bd9b",
+      "task_id": "dev-027"
+    },
+    {
+      "case_id": "2abfd517-d83b-4227-b21f-7e1aefea344f",
+      "intake_http_status": 201,
+      "intake_seconds": 8.942,
+      "intake_status": "parked",
+      "invoice_sha256": "e008896b56a5846194391f75b59c5be1927428ae65317dc2789dc30eb97be432",
+      "task_id": "dev-037"
+    },
+    {
+      "case_id": "aabbdaf9-0746-40c3-a506-ab1b750f255f",
+      "intake_http_status": 201,
+      "intake_seconds": 11.737,
+      "intake_status": "parked",
+      "invoice_sha256": "8715481849d2251adf637e2cf4fbf158e19dca58966c4acf24e075e3706b1e70",
+      "task_id": "dev-039"
+    },
+    {
+      "case_id": "a6d30dd4-4512-4e5b-8d24-85e0b145ad25",
+      "intake_http_status": 201,
+      "intake_seconds": 14.531,
+      "intake_status": "parked",
+      "invoice_sha256": "0c280af3b43d4e9e5160543ba976329fd851442afb61274e3815937512e0255b",
+      "task_id": "dev-040"
+    },
+    {
+      "case_id": "0cf2df49-4095-40ea-b73e-19eb4a80d133",
+      "intake_http_status": 201,
+      "intake_seconds": 12.382,
+      "intake_status": "parked",
+      "invoice_sha256": "4420753efe46343a24b93dab445c59acbea61f9b5283389a2d55e72d8acaeaf4",
+      "task_id": "dev-043"
+    },
+    {
+      "case_id": "1e1e6864-11a0-47e7-b49c-9c25b7e3cb5d",
+      "intake_http_status": 201,
+      "intake_seconds": 14.914,
+      "intake_status": "parked",
+      "invoice_sha256": "094501eab302e97a5749f06ed53408c74c33a1dbaa1c9ee4bbeef6cf9129d1e5",
+      "task_id": "dev-062"
+    },
+    {
+      "case_id": "81cc8b1a-7e56-433c-bfb3-83aec7488b9a",
+      "intake_http_status": 201,
+      "intake_seconds": 15.763,
+      "intake_status": "parked",
+      "invoice_sha256": "c05b2f10f6f72e3e375ca72c90492b0b3b5919d4b6493582c46044cab7d7a9bf",
+      "task_id": "dev-064"
+    },
+    {
+      "case_id": "247f6398-f379-4d7c-91e0-64a18bcb1d5e",
+      "intake_http_status": 201,
+      "intake_seconds": 15.866,
+      "intake_status": "parked",
+      "invoice_sha256": "17c76b152bf3dd3cddab2358a49009096d7a77ff8773ce1af56718602ac70d8a",
+      "task_id": "dev-069"
+    },
+    {
+      "case_id": "e3d939ea-70a5-4b5c-97e2-b288590b3cfa",
+      "intake_http_status": 201,
+      "intake_seconds": 8.24,
+      "intake_status": "parked",
+      "invoice_sha256": "ecb3e343e99fa302b5f6b9d423739491505fb0e7e1f3ae716e20dbd9608ffa6b",
+      "task_id": "dev-072"
+    },
+    {
+      "case_id": "68d7c1dc-fe30-4884-810e-ee80b71feab2",
+      "intake_http_status": 201,
+      "intake_seconds": 10.595,
+      "intake_status": "parked",
+      "invoice_sha256": "e310941fd042ccf806dac735dd7e8ae682ae1f51bde64cecfe320a1fcd100bfd",
+      "task_id": "dev-074"
+    },
+    {
+      "case_id": "0d6fbf41-d14d-4bb3-9679-0ec106d0c5ec",
+      "intake_http_status": 201,
+      "intake_seconds": 13.655,
+      "intake_status": "parked",
+      "invoice_sha256": "0f5bc2d7489d8b47f4d9550675ce7a80b9598f064b2a1f4e5b8628ecb0969be6",
+      "task_id": "dev-084"
+    },
+    {
+      "case_id": "21b524e6-1658-4b9d-8422-f6c90f144856",
+      "intake_http_status": 201,
+      "intake_seconds": 15.141,
+      "intake_status": "parked",
+      "invoice_sha256": "d17620ef18d5251dcbcf333abc2a49d208f27751549b11022399a03fa9afce57",
+      "task_id": "dev-099"
+    },
+    {
+      "case_id": "d1166a7d-ed42-4703-81d5-333af6213a42",
+      "intake_http_status": 201,
+      "intake_seconds": 8.933,
+      "intake_status": "parked",
+      "invoice_sha256": "a5095143668ca3a328de23ded6c269e80d1332ec12d5dfd1290f7ea7d927ae7c",
+      "task_id": "dev-103"
+    },
+    {
+      "case_id": "5d6943ae-afbf-4601-a697-2b173e653a1c",
+      "intake_http_status": 201,
+      "intake_seconds": 12.734,
+      "intake_status": "parked",
+      "invoice_sha256": "e52f2150acbd6b08057c0d30462d31abafd47d19c55f0ee246b6267b7bea6070",
+      "task_id": "dev-106"
+    },
+    {
+      "case_id": "826f9f20-625b-4bf4-b831-992b10438448",
+      "intake_http_status": 201,
+      "intake_seconds": 8.675,
+      "intake_status": "parked",
+      "invoice_sha256": "460bba93a1c4eab3f6cbe0b3f3615b4651bebd0361b4b4e9ff4de47a9fbb7673",
+      "task_id": "dev-115"
+    }
+  ],
+  "world": {
+    "manifest_sha256": "d214ab4db25e4ae3aad57b18e1f3c288b307426855c6c49b05d30345a572898f",
+    "master_seed": "328798287495141371301249761785315065990"
+  }
+}

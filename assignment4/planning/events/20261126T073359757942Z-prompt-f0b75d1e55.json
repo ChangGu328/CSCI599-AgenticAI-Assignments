@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-26T073312Z-owner-starts-feature-milestones-m4-to-m8-in-parallel.md",
+      "sha256": "f6b24e102a8bded81331c7e1aca227fdca660d48ed504445235838cef708b280"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "200205ffb7925d0831e0dcf89e76536a86f47003"
+  },
+  "id": "20261126T073359757942Z-prompt-f0b75d1e55",
+  "kind": "prompt",
+  "previous": [
+    "20261126T021233936345Z-prompt-7b67c515fa"
+  ],
+  "recorded_at_utc": "2026-11-26T07:33:59.757942Z",
+  "schema": "a4-ledger/1",
+  "seal": "7aefcd9ee97dd35ed6aa14b96960e270db35aef062057574ffca980ea835dfb3",
+  "summary": "Owner starts the feature milestones M4 to M8, each in its own session"
+}

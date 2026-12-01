@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261130T023445688779Z-run-d95050e62f",
+  "kind": "run",
+  "previous": [
+    "20261130T023444565075Z-run-88511c8d48"
+  ],
+  "recorded_at_utc": "2026-11-30T02:34:45.688779Z",
+  "run": {
+    "duration_seconds": 1.004,
+    "exit_code": 0,
+    "label": "m4-panel-build-release-structure"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "e53b891eaff4b428d2018a217127c2fce082b31314795d716fa3cb5d50267f5c",
+  "summary": "Run 'm4-panel-build-release-structure' exited with status 0"
+}

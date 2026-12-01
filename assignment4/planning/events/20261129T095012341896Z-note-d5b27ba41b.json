@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-audit-budget-final-20261129.json",
+      "sha256": "3419b619db21a4d08cd3890341bf6c2b5ea079d0ec1605671f607611cd122983"
+    },
+    {
+      "path": "planning/evidence/m4-audit-wait-final-20261129.json",
+      "sha256": "c3c759d1148a4a089c94a9559a2db801618e09faa9a21d888b4e3c8eaf04622e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T095012341896Z-note-d5b27ba41b",
+  "kind": "note",
+  "previous": [
+    "20261129T095012175808Z-decision-493c14f805"
+  ],
+  "recorded_at_utc": "2026-11-29T09:50:12.341896Z",
+  "schema": "a4-ledger/1",
+  "seal": "ca9ae784fe09cd3640c3cdb728c726b032409f42b5f5ba48a0733369b658bdce",
+  "summary": "Reconfirm T-PLAN-10 and T-PLAN-11 on the current planner with its exact stored-mismatch read"
+}

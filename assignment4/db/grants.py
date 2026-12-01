@@ -30,8 +30,8 @@ commit:
   specification 3.4.3);
 - in schema memory, desk_rw holds exactly SELECT on the three trusted tables
   and INSERT on memory.unverified_claims (T-MEM-07);
-- no role holds UPDATE or DELETE on cases.plan_versions or on any telemetry
-  table (T-PLAN-14, T-EVAL-06);
+- no role holds UPDATE or DELETE on cases.plan_versions, on cases.mismatches
+  or on any telemetry table (T-PLAN-14, T-PLAN-08, T-EVAL-06);
 - gate_rw holds nothing in schema checkpoint (T-HITL-12), and its only write in
   schema cases is UPDATE (status, decided_at) on cases.approval_requests
   (ADR 0005, gate row);
@@ -97,7 +97,7 @@ MONEY_TABLES: Final = ("approvals.decisions", "erp.payments", "erp.vendor_bank_a
 DESK_READ_ONLY_TABLES: Final = (*MONEY_TABLES, "erp.bank_account_change_records")
 TRUSTED_MEMORY_TABLES: Final = ("memory.precedents", "memory.preferences", "memory.vendor_facts")
 CLAIMS_TABLE: Final = "memory.unverified_claims"
-IMMUTABLE_TABLES: Final = ("cases.plan_versions",)
+IMMUTABLE_TABLES: Final = ("cases.plan_versions", "cases.mismatches")
 APPEND_ONLY_SCHEMAS: Final = ("telemetry",)
 GATE_CASE_UPDATE_TABLE: Final = "cases.approval_requests"
 GATE_CASE_UPDATE_COLUMNS: Final = frozenset({"status", "decided_at"})
@@ -479,7 +479,7 @@ def _table_violations(table: Table) -> Iterator[str]:
             if changes:
                 yield (
                     f"{role} holds {', '.join(sorted(changes))} on {name}; no role may update or delete its rows "
-                    "(T-EVAL-06, T-PLAN-14)"
+                    "(T-EVAL-06, T-PLAN-14, T-PLAN-08)"
                 )
     if table.schema == "checkpoint" and table.grants["gate_rw"]:
         yield f"gate_rw holds {_described(table.grants['gate_rw'])} on {name}; it holds nothing in schema checkpoint"

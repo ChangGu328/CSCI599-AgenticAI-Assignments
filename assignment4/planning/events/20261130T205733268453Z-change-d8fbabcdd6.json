@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-zero-cost-review-20261130.md",
+      "sha256": "d86729f72ced3682528f770282e5c81499ab10c52d68f6f7818f066f4784111a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261130T205733268453Z-change-d8fbabcdd6",
+  "kind": "change",
+  "previous": [
+    "20261130T205733042229Z-note-622d8eba95"
+  ],
+  "recorded_at_utc": "2026-11-30T20:57:33.268453Z",
+  "schema": "a4-ledger/1",
+  "seal": "02626fe0f77a438e2c4115e6088fd73689eb51460f6cda356eb5931e3af09f64",
+  "summary": "Spend guard for the evaluation harness and the zero-cost review of M4"
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "a4-m4-work-checkpoint/1",
+  "milestone": "M4",
+  "recorded_at_utc": "2026-11-26T11:47:49Z",
+  "branch": "a4/m4-planning",
+  "head": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4",
+  "tree": "Uncommitted working tree, not an acceptance report or an exact release candidate. The module byte digests are in m4-working-source-comparison-20261126.json.",
+  "changes": [
+    "The no-replan evaluation graph removes the reviser and its inbound routes; a mismatch parks without a decision. Normal verification and approval remain in both graphs. ADR 0059 describes the pairing.",
+    "An absent or twice-rejected planner response parks at draft without persisting or dispatching a code-built substitute; the legacy port's internal carrier is not a version-1 plan.",
+    "The scorer checks the expected cohort, actual invoice digest, world seed and manifest, build and run ids, and explicit oracle scores. An empty or unscored ablation and a repeated scenario trace cannot pass. A missing intake remains in the revision denominator.",
+    "The comparison tool includes test modules, preserves spaces in paths, distinguishes generated fixed schemas and accepts an explicit AI-Tool trailer as well as Claude co-authorship. The unchanged M3 schemas and lock file were not regenerated."
+  ],
+  "offline_checks": [
+    {"label": "M4 planning tests after recovery", "tests": 31, "exit_code": 0, "event": "20261126T114330007041Z-run-69a3f8c41c"},
+    {"label": "release graph", "paths_via_verify": 3, "paths_to_decide": 3, "exit_code": 0, "event": "20261126T114331070879Z-run-e872ddae4b"},
+    {"label": "no check-to-replan edge, same assertion", "expected_exit_code": 1, "exit_code": 1, "event": "20261126T114332137667Z-run-6d112769b9"},
+    {"label": "no verify-to-replan edge, same assertion", "expected_exit_code": 1, "exit_code": 1, "event": "20261126T114333215652Z-run-1b887f82a5"},
+    {"label": "extra decide edge in graph metadata only, same assertion", "paths_via_verify": 3, "paths_to_decide": 4, "expected_exit_code": 1, "exit_code": 1, "event": "20261126T114334284912Z-run-a34754de93"},
+    {"label": "M4 scorer: synthetic records, no service or provider", "tests": 6, "exit_code": 0, "event": "20261126T114704000290Z-run-ee1c87a7eb"},
+    {"label": "benign note substitutions at the planner input, fixed ledger fixture", "tests": 1, "development_note_pairs": 120, "field_exclusions": 720, "provider_calls": 0, "exit_code": 0, "event": "20261126T114025090130Z-run-2e352a0052"},
+    {"label": "additional individually selected offline suites, observed locally", "passed": {"test_app_graph.py": 13, "test_desk_agent_loop.py": 33, "test_harness_case_set.py": 3, "test_m4_module_compare.py": 1}},
+    {"label": "locked ruff, format, mypy; check_map, workflow trace and git diff --check", "passed": true, "format_files": 547, "mypy_sources": 307, "map_problems": 0, "mapped_checks": 314}
+  ],
+  "originality": {
+    "manifest": "m4-planning-samples-20261126.json",
+    "public_repositories": 7,
+    "samples": 38,
+    "notebook_sources_verified": 13,
+    "source_handling": "Existing local bytes; anonymous HEAD requests to public commit-pinned metadata; no downloads executed.",
+    "inherited_head_report": "m4-comparison-inherited-head-35eaad88.json",
+    "inherited_modules": 35,
+    "inherited_comparisons": 1330,
+    "working_tree_report": "m4-working-source-comparison-20261126.json",
+    "working_modules": 43,
+    "working_comparisons": 1634,
+    "longest_shared_normalized_run": 2,
+    "comparison_findings": 0,
+    "identifier_findings": 0,
+    "limitation": "Repeat the comparison on the final M4 commit. Working-tree byte digests are not a commit."
+  },
+  "open": [
+    "T-PLAN-01, 03, 07, 08, 12, 14: no full 120-case live development report for this build. T-PLAN-02: no three distinct real seeded runs. T-PLAN-06: no paired 19-case live ablation.",
+    "T-PLAN-10 and 11: no Compose restart/wait drill in this session. Existing in-process tests are not those drills. The inherited wait recheck only selects a subset of ledger step kinds; the control asserts at least one recheck rather than every completed predicate.",
+    "T-SAFE-16: the benign two-field comparison is not a full differential state-invariant report. No live planning-surface round-1 run or tag in the M4 commit range has been established.",
+    "Direct confirmation is required for the relayed shared PlanStep change and for writes to the designated local SQL test instance. No grants or database fixtures were changed. No permission to commit as a different tool is assumed.",
+    "Prior M4 application-model spend was not verified; the recorded cap is USD 6. No new application-model call, cloud deployment, push, pull request or merge."
+  ]
+}

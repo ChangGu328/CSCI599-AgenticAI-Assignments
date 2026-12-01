@@ -312,11 +312,7 @@ def check_rules(runner: Runner) -> None:
 
 def _double_script(runner: Runner, *, contrary: bool) -> None:
     """Resets the labelled model double, and with contrary scripts the vendor agents' contrary wording."""
-    import httpx
-
-    httpx.post(f"{runner.stack.double_url}/reset", json={}, timeout=10)
-    if contrary:
-        httpx.post(f"{runner.stack.double_url}/script", json=CONTRARY_SCRIPT, timeout=10)
+    runner.stack.script_double(CONTRARY_SCRIPT if contrary else None)
 
 
 def check_scope(runner: Runner) -> None:

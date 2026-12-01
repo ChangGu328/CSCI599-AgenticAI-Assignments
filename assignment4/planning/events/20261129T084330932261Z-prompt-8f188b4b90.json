@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-29T082730Z-owner-prioritizes-zero-cost-m4-work.md",
+      "sha256": "9365dddbbafe31793f299a8333e925c0636448e14fe428f4c8e51b8f08ec7d05"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T084330932261Z-prompt-8f188b4b90",
+  "kind": "prompt",
+  "previous": [
+    "20261129T081423261271Z-run-bfa954a6f1"
+  ],
+  "recorded_at_utc": "2026-11-29T08:43:30.932261Z",
+  "schema": "a4-ledger/1",
+  "seal": "3a7523f3a6be869afc613cbb5970ac498d289ee66399c94ee2e25ec86a59062d",
+  "summary": "Owner chooses zero-cost M4 work first without new paid-model authorization"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-29T093836Z-owner-allows-fixture-data-minimization.md",
+      "sha256": "7559580f1ebcf22396c2ab7d2a65d5f34720963b53c6b39711db3ecd90cc23e5"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T093930179220Z-prompt-7d7650e572",
+  "kind": "prompt",
+  "previous": [
+    "20261129T093450020768Z-run-4d05457d6f"
+  ],
+  "recorded_at_utc": "2026-11-29T09:39:30.179220Z",
+  "schema": "a4-ledger/1",
+  "seal": "2e499f055eeed7adf748aa077ab03fd617d98aff41fae22a28bc9c61d39e4871",
+  "summary": "Owner authorizes removing account-like fixture literals in favor of visibly non-routable labels; no scanner or acceptance criterion change"
+}

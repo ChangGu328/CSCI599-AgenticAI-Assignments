@@ -7,7 +7,9 @@ it (plan row A-9). desk_rw never runs the checkpointer's setup: the migration ro
 
 The wiring of the case services is chosen by A4_CASE_WIRING and shown on the health endpoint:
 "skeleton" (the M3 stubs), "baseline" (the rules-only baseline, test-only wiring that makes no model
-call; ADR 0054, item 7), "agent" (the thin agent of spike A-5, desk.agent).
+call; ADR 0054, item 7), "agent" (the agent: the M4 planner and reviser over the typed ledger steps,
+desk.agent and desk.planning), "agent-no-replan" (TEST-ONLY wiring of the no-replan ablation of check
+T-PLAN-06: no replan node or inbound revision edges; a case that needs a revision parks without a decision).
 """
 
 from __future__ import annotations
@@ -27,7 +29,8 @@ from .ports import CaseServices
 from .state import CaseState, CaseStatus
 from .store import Lease
 
-WIRINGS = ("skeleton", "baseline", "agent")
+WIRINGS = ("skeleton", "baseline", "agent", "agent-no-replan")
+TEST_ONLY_WIRINGS = frozenset({"baseline", "agent-no-replan"})
 
 
 def bind_to_lease(services: CaseServices, lease: Lease) -> CaseServices:
@@ -59,9 +62,12 @@ def leased_saver(connection: Any, lease: Lease) -> Any:
 
 
 class CaseRunner:
-    def __init__(self, database: Database, services: Callable[[], CaseServices]) -> None:
+    def __init__(
+        self, database: Database, services: Callable[[], CaseServices], *, without_replan: bool = False
+    ) -> None:
         self._database = database
         self._services = services
+        self._without_replan = without_replan
 
     @contextmanager
     def _graph(self, lease: Lease | None = None) -> Iterator[Any]:
@@ -85,7 +91,7 @@ class CaseRunner:
             else:
                 saver = leased_saver(connection, lease)
                 services = bind_to_lease(self._services(), lease)
-            yield compile_case_graph(services, saver)
+            yield compile_case_graph(services, saver, without_replan=self._without_replan)
         finally:
             connection.close()
 

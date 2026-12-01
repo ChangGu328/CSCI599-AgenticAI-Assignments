@@ -27,6 +27,7 @@ from __future__ import annotations
 import copy
 import dataclasses
 import json
+import os
 import time
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
@@ -478,6 +479,8 @@ class ModelReply:
     # The reply's JSON object when the request named an output schema and the text parses as one; the
     # caller validates it against its own closed types before using any value of it.
     structured: dict[str, Any] | None = None
+    # The id of the trace's model_call record of the answered attempt, which a stored plan version cites.
+    call_event_id: UUID | None = None
 
 
 def structured_reply(text: str | None) -> dict[str, Any] | None:
@@ -539,6 +542,28 @@ class ModelFactory:
             else:
                 adapters[route.provider] = ADAPTER_CLASSES[route.provider](key)
         return cls(routes, adapters, trace, faults)
+
+    def evidence_origin(self, env: Mapping[str, str], *, custom_services: bool = False) -> dict[str, Any]:
+        """Configuration evidence for the harness, not a provider receipt. Never return URLs or auth values."""
+        routes = {r.role: {"provider": r.provider, "model": r.model} for r in self.routes.routes()}
+        stock = {"claude_api": ClaudeAdapter, "gemini_api": GeminiAdapter}
+        overrides = ("ANTHROPIC_BASE_URL", "ANTHROPIC_PROFILE", "GOOGLE_GEMINI_BASE_URL", "GOOGLE_VERTEX_BASE_URL")
+        vertex = (env.get("GOOGLE_GENAI_USE_VERTEXAI") or os.environ.get("GOOGLE_GENAI_USE_VERTEXAI", "")).lower()
+        if not self.has_key(self.routes.primary.provider):
+            mode = "primary_unconfigured"
+        elif (
+            custom_services
+            or type(self) is not ModelFactory
+            or any(type(adapter) is not stock.get(name) for name, adapter in self._adapters.items())
+        ):
+            mode = "injected_services_or_adapter"
+        elif self._faults.as_dict():
+            mode = "fault_injection"
+        elif vertex in ("1", "true") or any(env.get(name) or os.environ.get(name) for name in overrides):
+            mode = "nondefault_provider_endpoint"
+        else:
+            mode = "default_provider_sdk"
+        return {"mode": mode, "routes": routes}
 
     def has_key(self, provider: str) -> bool:
         return provider in self._adapters
@@ -634,7 +659,7 @@ class ModelFactory:
                         "the reply names another model",
                     )
                     break
-                cost = self._record(
+                cost, call_event_id = self._record(
                     route,
                     request,
                     case_id,
@@ -660,6 +685,7 @@ class ModelFactory:
                     cost_usd=cost,
                     attempts=attempts,
                     structured=structured_reply(reply.text) if request.output_schema is not None else None,
+                    call_event_id=call_event_id,
                 )
         raise ModelUnavailableError("no model route answered")
 
@@ -692,10 +718,10 @@ class ModelFactory:
         latency_ms: int,
         output: Any,
         detail: str | None,
-    ) -> Decimal:
+    ) -> tuple[Decimal, UUID]:
         cost = route.price.cost(input_tokens, output_tokens)
         self.health.last[route.role] = outcome.value
-        self._trace.write(
+        event = self._trace.write(
             "model_call",
             case_id=str(case_id) if case_id is not None else None,
             run_id=run_id,
@@ -715,7 +741,7 @@ class ModelFactory:
             output=output,
             detail=detail,
         )
-        return cost
+        return cost, event.event_id
 
 
 def _output(reply: ProviderReply) -> dict[str, Any]:

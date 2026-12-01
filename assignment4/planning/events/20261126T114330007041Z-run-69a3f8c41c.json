@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T114330007041Z-run-69a3f8c41c",
+  "kind": "run",
+  "previous": [
+    "20261126T114025090130Z-run-2e352a0052"
+  ],
+  "recorded_at_utc": "2026-11-26T11:43:30.007041Z",
+  "run": {
+    "duration_seconds": 1.556,
+    "exit_code": 0,
+    "label": "m4-planning-after-recovery"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "f5cdc58793697ade2296337028997c550336bb14eef2c010ccf14e2f5c6d3b9a",
+  "summary": "Run 'm4-planning-after-recovery' exited with status 0"
+}

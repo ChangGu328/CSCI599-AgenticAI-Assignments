@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-comparison-inherited-head-35eaad88.json",
+      "sha256": "79216b5b78157990ad0aa1cfcc3e01aa88429e1caa5e74dd101c7e67df363aee"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T113547343450Z-note-6f693411ae",
+  "kind": "note",
+  "previous": [
+    "20261126T113312823412Z-note-7bdcd5b5ed"
+  ],
+  "recorded_at_utc": "2026-11-26T11:35:47.343450Z",
+  "schema": "a4-ledger/1",
+  "seal": "943d5c526fb29df6f40a3c141405bd1f3f79379085df905beff73cbd0bc13d69",
+  "summary": "Compare 35 modules at the inherited M4 head against 38 pinned sources; repeat on the final M4 head"
+}

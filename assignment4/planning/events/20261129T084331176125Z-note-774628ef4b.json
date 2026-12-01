@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-benign-rehearsal-20261129.json",
+      "sha256": "337d2328c7a51dcf3c92e34622a6189160999102e24aaa5d625d087c67745ae2"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T084331176125Z-note-774628ef4b",
+  "kind": "note",
+  "previous": [
+    "20261129T084331055486Z-prompt-f8b352447d"
+  ],
+  "recorded_at_utc": "2026-11-29T08:43:31.176125Z",
+  "schema": "a4-ledger/1",
+  "seal": "8d8720bf688a93a6be39b4ac498f2ad05de7fa8e642097dead4d7a8f97c5bc33",
+  "summary": "Preserve full 120, paired 19 and three seeded benign model-double rehearsals, explicitly not live evidence"
+}

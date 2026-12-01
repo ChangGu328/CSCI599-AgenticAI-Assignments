@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-plan11-compose-trace-20261129.json",
+      "sha256": "1cd2f69919cb722d33f8311a0409f2f57e2af950edd9b5fd7d066c6f2680f7ae"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T052705797501Z-note-619ab5a424",
+  "kind": "note",
+  "previous": [
+    "20261129T052705681964Z-note-a10639e9f8"
+  ],
+  "recorded_at_utc": "2026-11-29T05:27:05.797501Z",
+  "schema": "a4-ledger/1",
+  "seal": "3f0591175091cef95843bba6cd5c99312fe5f47d850f0ef81add14c27f990d5f",
+  "summary": "T-PLAN-11 passes on Compose in three arms: full checkpoint prefix checked and each world change triggers its own revision"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T084450344044Z-run-2317e59341",
+  "kind": "run",
+  "previous": [
+    "20261129T084331295698Z-note-7316574d0a"
+  ],
+  "recorded_at_utc": "2026-11-29T08:44:50.344044Z",
+  "run": {
+    "duration_seconds": 1.279,
+    "exit_code": 0,
+    "label": "m4-evidence-integrity-negative-controls"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "834af4f9fe2a67cce2d2fb9b543beb42e9e19437afff285e40d1e8f9ae86900e",
+  "summary": "Run 'm4-evidence-integrity-negative-controls' exited with status 0"
+}

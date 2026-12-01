@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T202703100663Z-run-7fc13846d8",
+  "kind": "run",
+  "previous": [
+    "20261126T202201868717Z-run-d507772ae2"
+  ],
+  "recorded_at_utc": "2026-11-26T20:27:03.100663Z",
+  "run": {
+    "duration_seconds": 5.548,
+    "exit_code": 0,
+    "label": "m4-abc-final-database-fixtures"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "cd705d884d4f5d504bada0516af82f9f0459ffa6838d0ab42b86c3fb923f5c42",
+  "summary": "Run 'm4-abc-final-database-fixtures' exited with status 0"
+}

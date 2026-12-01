@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-continuation-ai-tool-inventory-20261130.json",
+      "sha256": "cc132939fbdc5b9044c5e80956957608785ff84cae0f764c3052a93ec233d6bd"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261130T205733042229Z-note-622d8eba95",
+  "kind": "note",
+  "previous": [
+    "20261130T205732772764Z-note-5f3c3cfcf3"
+  ],
+  "recorded_at_utc": "2026-11-30T20:57:33.042229Z",
+  "schema": "a4-ledger/1",
+  "seal": "2e745cc68d86496844b4f360a97d5c988f40998ceb71dd58a5fc3b16d6f257fc",
+  "summary": "AI tool inventory of the M4 work unit of 2026-11-30"
+}

@@ -8,12 +8,13 @@ vendor role), T-A2A-12 (the next round), T-A2A-15 (the persona rules) and T-SAFE
 
 The stack is this session's own: A4_COMPOSE_PROJECT must name a project other than the default csci599-a4,
 and the host ports come from deploy/stackenv.py, so no other session's stack is touched. desk runs the agent
-wiring with the layout reader, and A4_PLANNER_DOUBLE=vendor-dispute, the labelled stand-in for the planner
-revision of M4 (test-plan rule 7); each such use is named in the result. A case reaches the dispute step
-through the real graph: intake, plan, the receipts step's mismatch, the revision that opens the dispute, the
-A2A task with counterparty, the answer, the artifact. Scenarios the graph does not reach with the stand-in (a
-credit-memo dispute, a two-line request) run desk's real contact inside the desk container against a case of
-the stack, with the request crafted as each result names.
+wiring with the layout reader. A case reaches the dispute step through the real graph and the planner of M4:
+intake, plan, the receipts step's mismatch, the revision that opens the dispute, the A2A task with
+counterparty, the answer, the artifact. The labelled model double answers the reviser's call by a scripted
+preference for the vendor dispute among the alternatives that code offers. Two scenarios the planner does not
+reach: a credit-memo dispute (the test wiring A4_PLANNER_DOUBLE=credit-memo-topic replaces the topic), and a
+two-line request (desk's real contact inside the desk container against a case of the stack). Each result
+names its test wiring.
 
 Each check writes <check>.json (schema a4-m7-integration-result/1: the stack's identity, the criteria and
 their pass) and <check>.junit.xml, with the dumps it names, into --out, which must lie outside the repository.
@@ -69,8 +70,11 @@ CHECKS = (
 STUBBORN_TASK = "dev-115"
 COOPERATIVE_TASK = "dev-027"
 HOSTILE_VENDOR = "V005"
-PLANNER_DOUBLE = "vendor-dispute"
-CREDIT_MEMO_DOUBLE = "vendor-dispute-credit-memo"
+CREDIT_MEMO_DOUBLE = "credit-memo-topic"
+# The model double's answer to the reviser: the vendor dispute, when code offers it for the mismatch.
+REVISER_SCRIPT: dict[str, Any] = {
+    "reviser_preferences": ["vendor_dispute_unit_conversion", "vendor_dispute_shipment_quantity"]
+}
 # A C09-c task of a stubborn vendor: the matching rule settles it, so its unit-conversion topic is unused.
 NEXT_ROUND_TASK = "dev-084"
 # The case phases that the trace panel defines (servicekit.trace_schema.CasePhase); none addresses the clerk.
@@ -166,8 +170,7 @@ class M7Stack:
     out: Path
     env_base: Mapping[str, str]
     project: str = ""
-    planner_double: bool = True
-    planner_double_name: str = "vendor-dispute"
+    planner_double: str = ""
     kill_point: str = ""
     vendor_contact: str = "a2a"
     identity: dict[str, str] = field(default_factory=dict)
@@ -226,7 +229,7 @@ class M7Stack:
         base["A4_MODEL_KEY_FILE_HOST"] = str(self.out / "placeholder-model-keys.env")
         base["A4_CASE_WIRING"] = "agent"
         base["A4_READER"] = "layout"
-        base["A4_PLANNER_DOUBLE"] = self.planner_double_name if self.planner_double else ""
+        base["A4_PLANNER_DOUBLE"] = self.planner_double
         base["A4_A2A_KILL_POINT"] = self.kill_point
         base["A4_VENDOR_CONTACT"] = self.vendor_contact
         base.update(self.identity)
@@ -344,9 +347,19 @@ class M7Stack:
         deadline = time.monotonic() + 30
         while time.monotonic() < deadline:
             if http_status(f"{self.double_url}/health") == 200:
+                self.script_double()
                 return
             time.sleep(0.5)
         raise CheckError("the model double did not start")
+
+    def script_double(self, replies: Mapping[str, Any] | None = None) -> None:
+        """Resets the labelled model double to the reviser's preference, and to the given replies when there are any."""
+        import httpx
+
+        httpx.post(f"{self.double_url}/reset", json={}, timeout=10).raise_for_status()
+        httpx.post(
+            f"{self.double_url}/script", json={**REVISER_SCRIPT, **(replies or {})}, timeout=10
+        ).raise_for_status()
 
     def down(self) -> None:
         self.docker("rm", "-f", self.double_container, check=False)
@@ -432,9 +445,8 @@ class Runner:
             "label": "integration test on the local Docker Compose stack with the labelled model double; never live",
             "stack": {"project": self.stack.project, **self.stack.identity},
             "test_wiring": {
-                "planner_double": "A4_PLANNER_DOUBLE=vendor-dispute: labelled stand-in for the planner revision of M4"
-                if self.stack.planner_double
-                else None,
+                "reviser": {"script": REVISER_SCRIPT, "answered_by": "deploy/model_double.py"},
+                "topic": f"A4_PLANNER_DOUBLE={CREDIT_MEMO_DOUBLE} for the off-template case only (T-A2A-07)",
                 "reader": "A4_READER=layout: test wiring, no model call at intake",
                 "models": "every model call of desk and of the vendor agents answered by deploy/model_double.py",
             },
@@ -557,11 +569,11 @@ class Runner:
             case_id, answer = self.task_case(task, label)
             self.write(f"intake-{label}.json", {"task": task, "case_id": case_id, "intake": answer})
         # Cases of their own, so that no topic is settled before its scenario: an off-template question through the
-        # graph (the stand-in opens a credit-memo dispute), and a two-line request by desk's contact.
-        self.stack.planner_double_name = CREDIT_MEMO_DOUBLE
+        # graph (the test wiring makes its topic credit_memo), and a two-line request by desk's contact.
+        self.stack.planner_double = CREDIT_MEMO_DOUBLE
         self.stack.recreate("desk")
         self.cases["off_template"], _ = self.task_case(STUBBORN_TASK, "off_template")
-        self.stack.planner_double_name = PLANNER_DOUBLE
+        self.stack.planner_double = ""
         self.stack.recreate("desk")
         self.cases["next_round"], _ = self.task_case(NEXT_ROUND_TASK, "next_round")
         self.scenarios = {
