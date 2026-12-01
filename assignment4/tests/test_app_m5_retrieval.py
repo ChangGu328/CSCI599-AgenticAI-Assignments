@@ -13,6 +13,7 @@ from __future__ import annotations
 import ast
 import contextlib
 import datetime
+import functools
 import hashlib
 import importlib
 import inspect
@@ -56,8 +57,16 @@ from desk.retrieval.chooser import ChooserAnswer, ModelChooser, RuleChooser, See
 from desk.retrieval.needs import EvidenceNeed, NeedKind, evidence_needs, open_needs
 from desk.retrieval.pointers import find_pointers, resolve
 from desk.retrieval.search import ItemFacts, PostgresSectionSearch, SearchScope, search_sql, subject_of
-from desk.retrieval.store import MemoryRoundStore
-from desk.retrieval.subgraph import RULE_COVERAGE, RetrievalInputs, Workspace, build_subgraph, drive, run_loop
+from desk.retrieval.store import MemoryRoundStore, RoundRow
+from desk.retrieval.subgraph import (
+    RULE_COVERAGE,
+    PointerEntry,
+    RetrievalInputs,
+    Workspace,
+    build_subgraph,
+    drive,
+    run_loop,
+)
 from desk.retrieval.verify import (
     HASH_DIFFERS,
     IN_FORCE,
@@ -300,6 +309,29 @@ class PointerTests(unittest.TestCase):
         self.assertGreaterEqual(reached, 10)
 
 
+def altered_spans(span: str) -> dict[str, str]:
+    """The span with one character changed: the last, the middle one, the case of one letter, or one space."""
+    letter = next(at for at, character in enumerate(span) if character.isalpha())
+    middle, space, last = len(span) // 2, span.index(" "), len(span) - 1
+
+    def put(at: int, text: str) -> str:
+        return span[:at] + text + span[at + 1 :]
+
+    return {
+        "last character": put(last, "X" if span[last] != "X" else "Y"),
+        "middle character": put(middle, "X" if span[middle] != "X" else "Y"),
+        "case of one letter": put(letter, span[letter].swapcase()),
+        "removed space": put(space, ""),
+        "doubled space": put(space, "  "),
+        "added leading space": " " + span,
+    }
+
+
+def flipped(version_hash: str) -> str:
+    """The version hash with only its last digit changed."""
+    return version_hash[:-1] + ("0" if version_hash[-1] != "0" else "1")
+
+
 def _governing_citation(verifier: CitationVerifier, task_id: str) -> tuple[Citation, datetime.date]:
     g = gold(task_id)
     clause = g["evidence_needs"][0]["clause"]
@@ -353,6 +385,14 @@ class VerifierTests(unittest.TestCase):
             "superseded": (stale.citation, superseded_on, IN_FORCE),
         }
 
+    def one_character_mutations(self) -> dict[str, tuple[Citation, datetime.date, str]]:
+        mutated = {
+            name: (self.control.model_copy(update={"quoted_span": CodeText(span)}), self.on, SPAN)
+            for name, span in altered_spans(str(self.control.quoted_span)).items()
+        }
+        one_digit = self.control.model_copy(update={"version_hash": flipped(self.control.version_hash)})
+        return {**mutated, "last digit of the version hash": (one_digit, self.on, VERSION_HASH)}
+
     def test_the_unmutated_control_citation_passes(self) -> None:
         check = self.verifier.check(self.control, self.on)
         self.assertTrue(check.verified, check.failures)
@@ -370,10 +410,20 @@ class VerifierTests(unittest.TestCase):
             self.assertIn(prop, check.failed_properties, name)
             self.assertIn(expected[name], check.failures, name)
 
+    def test_one_altered_character_is_rejected_whatever_it_is(self) -> None:
+        for name, (citation, on, prop) in self.one_character_mutations().items():
+            with self.subTest(name):
+                check = self.verifier.check(citation, on)
+                self.assertFalse(check.verified)
+                self.assertEqual(check.failures, (SPAN_NOT_VERBATIM if prop == SPAN else HASH_DIFFERS,))
+                self.assertEqual(check.failed_properties, (prop,))
+
     def test_the_verify_case_node_refuses_a_decision_carrying_any_mutated_citation(self) -> None:
         facts = facts_of(self.task)
         refused = 0
-        for name, (citation, on, _) in self.mutations().items():
+        mutations = {**self.mutations(), **self.one_character_mutations()}
+        self.assertEqual((len(self.mutations()), len(mutations)), (4, 11))
+        for name, (citation, on, _) in mutations.items():
             context = AgentContext(self.source, None, writer())
             state: Any = {
                 "case_id": uuid.uuid4(),
@@ -401,7 +451,7 @@ class VerifierTests(unittest.TestCase):
             self.assertFalse(result.passed, name)
             self.assertIn(CITATION_UNVERIFIED, [str(text) for text in result.failed_invariants], name)
             refused += 1
-        self.assertEqual(refused, 4)
+        self.assertEqual(refused, 11)
         context = AgentContext(self.source, None, writer())
         state = {
             "case_id": uuid.uuid4(),
@@ -475,8 +525,10 @@ class CoverageTests(unittest.TestCase):
         mutations: list[tuple[str, Any, RetrievalInputs, str]] = [
             ("section", MutatedSource(vendor, missing=True), base, span),
             ("span", None, base, span[:-1] + "#"),
+            *(("span", None, base, altered) for altered in altered_spans(span).values()),
             ("span", None, base, " "),
             ("version_hash", MutatedSource(vendor, version_hash="0" * 64), base, span),
+            ("version_hash", MutatedSource(vendor, version_hash=flipped(document.version_hash)), base, span),
             ("integrity", MutatedSource(vendor, full_text_suffix=" altered"), base, span),
             ("integrity", MutatedSource(vendor, cut_body=True), base, span),
             ("in_force", None, replace(base, on=document.effective_from - datetime.timedelta(days=1)), span),
@@ -1072,9 +1124,11 @@ FORBIDDEN_MODULES = (
     "weaviate",
 )
 FORBIDDEN_FAMILIES = ("langchain_", "llama_index_")
-IMPORT_CALLS = ("import_module", "__import__")
+IMPORT_CALLS = ("import_module", "__import__", "find_spec")
+CODE_CALLS = ("exec", "eval")
 MESSAGE_NAMES = ("add_messages", "MessagesState", "AnyMessage", "BaseMessage", "MessageGraph")
 LIST_TYPES = ("list", "List", "Sequence", "MutableSequence", "tuple", "Tuple", "Iterable", "Collection", "deque")
+MESSAGE_WORDS = frozenset({"messages", "history", "conversation", "transcript", "chat"})
 FIELD_MAKERS = ("TypedDict", "create_model", "make_dataclass")
 
 
@@ -1100,25 +1154,67 @@ def module_forbidden(name: str) -> bool:
     )
 
 
+def strings_of(node: ast.AST) -> list[str]:
+    """The string constants under a node, docstrings left out."""
+    docstrings: set[int] = set()
+    for part in ast.walk(node):
+        if isinstance(part, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and part.body:
+            first = part.body[0]
+            docstrings.add(id(first.value) if isinstance(first, ast.Expr) else 0)
+    return [
+        part.value
+        for part in ast.walk(node)
+        if isinstance(part, ast.Constant) and isinstance(part.value, str) and id(part) not in docstrings
+    ]
+
+
 def forbidden_imports(source: str) -> list[str]:
-    """Every forbidden module that a source text imports, in any import form, and every dynamic import whose
-    module is not a literal."""
+    """What a source text holds of these, and of nothing else:
+
+    - an import statement, absolute, at any depth, of a forbidden module or of a name in one;
+    - an attribute path that writes a forbidden module, also through an imported name or its alias;
+    - a string constant, docstrings left out, that holds the dotted name of a forbidden module;
+    - a call of import_module, __import__ or find_spec whose module is not an absolute string literal, or whose
+      literal joined with another string of the call (a fromlist) names a forbidden module;
+    - one of those three functions imported under another name, or used other than by calling it;
+    - a call of exec or eval, whatever its argument, or another use of these names.
+    """
     found: list[str] = []
-    for node in ast.walk(ast.parse(source)):
+    tree = ast.parse(source)
+    bound: dict[str, str] = {}
+    called: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            bound.update({alias.asname: alias.name for alias in node.names if alias.asname})
+        elif isinstance(node, ast.ImportFrom) and not node.level and node.module:
+            bound.update({alias.asname or alias.name: f"{node.module}.{alias.name}" for alias in node.names})
+        elif isinstance(node, ast.Call):
+            called.add(id(node.func))
+    for node in ast.walk(tree):
         names: list[str] = []
         if isinstance(node, ast.Import):
             names = [alias.name for alias in node.names]
-        elif isinstance(node, ast.ImportFrom) and not node.level and node.module:
-            names = [node.module, *(f"{node.module}.{alias.name}" for alias in node.names)]
-        elif isinstance(node, ast.Attribute):
-            names = [dotted(node)]
+        elif isinstance(node, ast.ImportFrom):
+            found.extend(f"alias of {a.name}" for a in node.names if a.asname and a.name in IMPORT_CALLS + CODE_CALLS)
+            if not node.level and node.module:
+                names = [node.module, *(f"{node.module}.{alias.name}" for alias in node.names)]
+        elif isinstance(node, ast.Attribute) and dotted(node):
+            first, _, rest = dotted(node).partition(".")
+            names = [dotted(node), f"{bound.get(first, first)}.{rest}"]
         elif isinstance(node, ast.Call) and last_name(node.func) in IMPORT_CALLS:
             named = [*node.args[:1], *(keyword.value for keyword in node.keywords if keyword.arg == "name")]
             literal = named[0].value if named and isinstance(named[0], ast.Constant) else None
-            names = [literal] if isinstance(literal, str) else []
-            if not names:
+            if isinstance(literal, str) and not literal.startswith("."):
+                names = [literal, *(f"{literal}.{text}" for text in strings_of(node))]
+            else:
                 found.append("dynamic import of a computed module")
+        if last_name(node) in CODE_CALLS:
+            found.append(f"use of {last_name(node)}")
+        elif last_name(node) in IMPORT_CALLS and id(node) not in called:
+            found.append(f"reference to {last_name(node)}")
         found.extend(name for name in names if module_forbidden(name))
+    for text in strings_of(tree):
+        found.extend(name for name in re.findall(r"\w+(?:\.\w+)*", text) if module_forbidden(name))
     return found
 
 
@@ -1133,12 +1229,15 @@ def _quoted_types(node: ast.AST) -> list[ast.AST]:
 
 
 def _message_field(name: str) -> bool:
-    return name == "messages" or name.endswith("_messages")
+    return not MESSAGE_WORDS.isdisjoint(name.lower().split("_"))
 
 
 def message_state(source: str) -> list[str]:
-    """Every sign of message-list state in a source text: the framework's message names, a list of a message type
-    (quoted or not), and a field, attribute or functional field named messages."""
+    """What a source text holds of these, and of nothing else: one of MESSAGE_NAMES; a type of LIST_TYPES (quoted
+    or not) whose parameters name a type that ends in Message or Messages; and, under a name with a word of
+    MESSAGE_WORDS between its underscores, an annotated variable, field or attribute, an attribute that is
+    assigned, a variable assigned in a class body, or a field of a FIELD_MAKERS call. Lists under other names are
+    for the test that pins the list attributes of the loop's objects."""
     found: list[str] = []
     roots: list[ast.AST] = [ast.parse(source)]
     for node in ast.walk(roots[0]):
@@ -1160,6 +1259,9 @@ def message_state(source: str) -> list[str]:
             )
         if isinstance(node, ast.AnnAssign) and _message_field(last_name(node.target)):
             found.append(f"field {last_name(node.target)}")
+        if isinstance(node, ast.ClassDef):
+            assigned = [target for part in node.body if isinstance(part, ast.Assign) for target in part.targets]
+            found.extend(f"field {last_name(target)}" for target in assigned if _message_field(last_name(target)))
         if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store) and _message_field(node.attr):
             found.append(f"attribute {node.attr}")
         if isinstance(node, ast.Call) and last_name(node.func) in FIELD_MAKERS:
@@ -1212,6 +1314,33 @@ class StructureScanTests(unittest.TestCase):
             "from langgraph.graph.message import add_messages",
             "from langgraph.graph import message",
             "import chromadb",
+            "from importlib import import_module as im\nim('desk.retrieval.search')",
+            "from importlib import util as u, import_module as im",
+            "import importlib as il\nil.import_module('langgraph.' + 'prebuilt')",
+            "import importlib\nload = importlib.import_module",
+            "import importlib\nimportlib.import_module(name)",
+            "from importlib import import_module\nimport_module('.prebuilt', 'langgraph')",
+            "__import__('langgraph', fromlist=['prebuilt'])",
+            "load = __import__",
+            "from builtins import __import__ as i",
+            "import importlib.util\nimportlib.util.find_spec('langgraph.prebuilt')",
+            "import importlib.util\nimportlib.util.find_spec('langgraph.' + name)",
+            "from importlib.util import find_spec as fs",
+            "exec('import ' + 'langgraph.prebuilt')",
+            "exec('pass')",
+            "eval('1')",
+            "import builtins\nbuiltins.exec('pass')",
+            "run = exec",
+            "from builtins import eval as e",
+            "import langgraph as lg\nlg.prebuilt.ToolNode([])",
+            "from langgraph import graph as g\ng.message.add_messages",
+            "NAME = 'langgraph.prebuilt'",
+            "def f() -> str:\n    return 'langgraph.prebuilt'",
+            "NAMES = {'node': ['langgraph.prebuilt.tool_node']}",
+            "LINE = 'from langgraph.prebuilt import ToolNode'",
+            "name = f'langgraph.prebuilt.{node}'",
+            "import sys\nsys.modules['langchain_core.vectorstores']",
+            "def f(name: str = 'chromadb') -> None:\n    pass",
         ):
             self.assertTrue(forbidden_imports(planted), planted)
         for allowed in (
@@ -1223,6 +1352,12 @@ class StructureScanTests(unittest.TestCase):
             "from .search import pgvector_literal",
             "importlib.import_module('desk.retrieval.search')",
             '"""It imports no langgraph.prebuilt."""',
+            'class C:\n    """No langgraph.prebuilt."""\n\n    async def f(self) -> None:\n        """No chromadb."""',
+            "from importlib import import_module\nimport_module('desk.retrieval.search')",
+            "import importlib.util\nimportlib.util.find_spec('desk.retrieval.search')",
+            "from langgraph import graph as g\ng.StateGraph",
+            "connection.execute('SELECT 1')\nevaluate = executor = None",
+            "NAME = 'langgraph.graph'\nKIND = 'langgraph.prebuilts'",
         ):
             self.assertEqual(forbidden_imports(allowed), [], allowed)
 
@@ -1247,12 +1382,23 @@ class StructureScanTests(unittest.TestCase):
             "S = make_dataclass('S', [('messages', list)])",
             "class W:\n    def __init__(self) -> None:\n        self.messages = []",
             "def node(log: 'list[AIMessage]') -> None: ...",
+            *(
+                form.format(name)
+                for name in ("messages", "history", "conversation", "transcript", "chat", "chat_history", "_history")
+                for form in (
+                    "class W:\n    def __init__(self) -> None:\n        self.{}: list[str] = []",
+                    "class W:\n    def __init__(self) -> None:\n        self.{} = []",
+                    "class W:\n    {}: list[str]",
+                    "class W:\n    {} = []",
+                )
+            ),
         ):
             self.assertTrue(message_state(planted), planted)
         for allowed in (
             "class S(TypedDict, total=False):\n    finished: bool",
             "class S(BaseModel):\n    message: str\n    rows: list[RoundRow]",
             '"""No messages are kept."""\nnote = "messages"',
+            "class W:\n    def __init__(self) -> None:\n        self.rows: list[RoundRow] = []\n        self.old = 1",
         ):
             self.assertEqual(message_state(allowed), [], allowed)
 
@@ -1271,6 +1417,28 @@ class StructureScanTests(unittest.TestCase):
         self.assertEqual(typing.get_type_hints(subgraph_module._GraphState), {"finished": bool})
         compiled = build_subgraph(Workspace(loop_inputs("dev-001", NeverStops())))
         self.assertEqual({name for name in compiled.channels if not name.startswith(("__", "branch:"))}, {"finished"})
+
+    def test_the_loop_keeps_no_list_beside_its_pointers_rows_and_read_sections(self) -> None:
+        """Targets: desk.retrieval.subgraph:Workspace, desk.retrieval.chooser:ModelChooser"""
+
+        def lists(holder: Any) -> set[str]:
+            held = {**vars(type(holder)), **vars(holder)}
+            return {
+                name
+                for name, value in held.items()
+                if not name.startswith("__") and isinstance(value, (Sequence, set)) and not isinstance(value, str)
+            }
+
+        search = act("search_documents", need="N1", scope="in_force_on_invoice_date")
+        models = RecordingModels([search, act("stop_retrieval")])
+        chooser = ModelChooser(models, lambda: None, case_id=None, run_id="test", step_index=2)  # type: ignore[arg-type]
+        kept = {"pointers", "rows", "pending_verdicts", "followed_sources", "unregistered_read", "found_now"}
+        work = Workspace(loop_inputs("dev-009", chooser))
+        self.assertEqual((lists(work), lists(chooser)), (kept, set()))
+        self.assertEqual(drive(work).rounds, 1)
+        self.assertEqual((lists(work), lists(chooser)), (kept, set()))
+        self.assertEqual({type(row) for row in work.rows}, {RoundRow})
+        self.assertEqual({type(entry) for entry in work.pointers + work.found_now}, {PointerEntry})
 
     def test_pgvector_sql_stands_only_in_the_search_module(self) -> None:
         """Targets: desk.retrieval.search:search_sql"""
@@ -1616,6 +1784,32 @@ class OutputSchemaTests(unittest.TestCase):
             self.assertEqual(schema_problems(claude_strict_schema(schema)), [])
             self.assertEqual(schema, output_schema())
 
+    def test_the_schema_holds_exactly_the_pinned_properties_and_values(self) -> None:
+        schema = output_schema()
+        item, action = schema["properties"]["citations"]["items"], schema["properties"]["action"]
+        pinned = (
+            (schema, ["citations", "action"]),
+            (item, ["need", "section", "span"]),
+            (action, ["kind", "need", "scope", "target"]),
+        )
+        for node, names in pinned:
+            self.assertEqual(sorted(node["properties"]), sorted(names))
+            self.assertEqual(sorted(node["required"]), sorted(names))
+            self.assertEqual((node["type"], node["additionalProperties"]), ("object", False))
+        text, null = {"type": "string"}, {"type": "null"}
+        kinds = ["search_documents", "open_section", "list_amendments", "stop_retrieval"]
+        scopes = ["in_force_on_invoice_date", "any_vendor_document"]
+        self.assertEqual(item["properties"], {"need": text, "section": text, "span": text})
+        self.assertEqual(
+            action["properties"],
+            {
+                "kind": {**text, "enum": kinds},
+                "need": {"anyOf": [text, null]},
+                "scope": {"anyOf": [{**text, "enum": scopes}, null]},
+                "target": {"anyOf": [text, null]},
+            },
+        )
+
     def test_the_site_scanner_flags_every_planted_request(self) -> None:
         for planted, count in (
             ("def ask():\n    return ModelRequest(system='', user='', node='')", 1),
@@ -1811,10 +2005,9 @@ class DecisionStopsTests(unittest.TestCase):
         return DecisionCase(context, workspace, services, cases, approvals, state)
 
     @staticmethod
-    def alter_span(case: DecisionCase) -> None:
+    def alter_span(case: DecisionCase, change: str = "last character") -> None:
         entry = case.workspace.covered["N1"]
-        span = str(entry.check.citation.quoted_span)
-        changed = CodeText(span[:-1] + ("X" if span[-1] != "X" else "Y"))
+        changed = CodeText(altered_spans(str(entry.check.citation.quoted_span))[change])
         entry.check = CitationCheck(entry.check.citation.model_copy(update={"quoted_span": changed}), ())
 
     @staticmethod
@@ -1823,6 +2016,13 @@ class DecisionStopsTests(unittest.TestCase):
         citation = entry.check.citation
         other = next(d for d in case.workspace.inputs.documents if d.document_id != citation.document_id)
         entry.check = CitationCheck(citation.model_copy(update={"version_hash": other.version_hash}), ())
+
+    @staticmethod
+    def alter_digit(case: DecisionCase) -> None:
+        entry = case.workspace.covered["N1"]
+        citation = entry.check.citation
+        changed = citation.model_copy(update={"version_hash": flipped(citation.version_hash)})
+        entry.check = CitationCheck(changed, ())
 
     @staticmethod
     def end_period(case: DecisionCase) -> None:
@@ -1854,6 +2054,12 @@ class DecisionStopsTests(unittest.TestCase):
             "superseded": (self.supersede, IN_FORCE),
         }
 
+    def every_mutation(self) -> dict[str, tuple[Any, str]]:
+        """The four mutations of T-RAG-03 and each other way to alter one character of the span or the hash."""
+        others = [name for name in altered_spans("a b") if name != "last character"]
+        spans = {name: (functools.partial(self.alter_span, change=name), SPAN) for name in others}
+        return {**self.mutations(), **spans, "last digit of the version hash": (self.alter_digit, VERSION_HASH)}
+
     @staticmethod
     def run_graph(case: DecisionCase) -> dict[str, Any]:
         """The compiled case graph from the end of its check node, which routes a finished plan to verify."""
@@ -1868,7 +2074,7 @@ class DecisionStopsTests(unittest.TestCase):
 
     def test_the_node_and_its_routing_stop_every_mutated_citation(self) -> None:
         stopped = 0
-        for name, (mutate, failed_property) in self.mutations().items():
+        for name, (mutate, failed_property) in self.every_mutation().items():
             case = self.decision_case()
             mutate(case)
             update = make_verify(case.services)(case.state)
@@ -1881,11 +2087,11 @@ class DecisionStopsTests(unittest.TestCase):
             self.assertEqual([check.failed_properties for check in checks], [(failed_property,)], name)
             self.assertEqual(route_after_verify(after), "replan", name)
             stopped += 1
-        self.assertEqual(stopped, 4)
+        self.assertEqual((len(self.mutations()), stopped), (4, 10))
 
     def test_no_decision_with_a_mutated_citation_leaves_the_case_graph(self) -> None:
         stopped = 0
-        for name, (mutate, _) in self.mutations().items():
+        for name, (mutate, _) in self.every_mutation().items():
             case = self.decision_case()
             mutate(case)
             values = self.run_graph(case)
@@ -1897,7 +2103,7 @@ class DecisionStopsTests(unittest.TestCase):
             self.assertNotIn("approval_request_id", values, name)
             self.assertEqual((case.cases.citations, case.approvals.requests), ([], 0), name)
             stopped += 1
-        self.assertEqual(stopped, 4)
+        self.assertEqual((len(self.mutations()), stopped), (4, 10))
 
     def test_the_unmutated_control_leaves_the_node_for_the_decision_and_is_recorded(self) -> None:
         case = self.decision_case()
@@ -1944,7 +2150,9 @@ class RoundNodeTests(unittest.TestCase):
             },
         )
 
-    def test_each_round_runs_one_action_in_run_action_and_stores_one_row_with_it(self) -> None:
+    def watched_run(self, task: str, actions: list[Any]) -> tuple[list[tuple[str, Any]], Any, MemorySink]:
+        """Runs the loop on the answers; returns the node of each tool call, of each pointer followed and of each
+        row written, in order, then the row store and the trace."""
         ran: list[tuple[str, Any]] = []
 
         def record(what: Any) -> None:
@@ -1961,6 +2169,10 @@ class RoundNodeTests(unittest.TestCase):
                 record("open_section")
                 return super()._open(arguments)
 
+            def _follow(self, target: str) -> BaseModel:
+                record(("follow", target))
+                return super()._follow(target)
+
             def _list(self, arguments: BaseModel) -> BaseModel:
                 record("list_amendments")
                 return super()._list(arguments)
@@ -1976,6 +2188,17 @@ class RoundNodeTests(unittest.TestCase):
                 record(("row", row.round_number))
                 super().write(row)
 
+        store, sink = WatchedStore(), MemorySink()
+        work = Watched(loop_inputs(task, Scripted(list(actions)), store=store, sink=sink))
+        steps = [
+            name
+            for update in build_subgraph(work).stream({"finished": False}, stream_mode="updates")
+            for name in update
+        ]
+        self.assertEqual(steps, ["choose_action", "cover_needs", "run_action"] * len(actions))
+        return ran, store, sink
+
+    def test_each_round_runs_one_action_in_run_action_and_stores_one_row_with_it(self) -> None:
         actions = [
             act("search_documents", need="N1", scope="in_force_on_invoice_date"),
             act("list_amendments"),
@@ -1983,14 +2206,8 @@ class RoundNodeTests(unittest.TestCase):
             act("stop_retrieval"),
         ]
         kinds = [answer["action"]["kind"] for answer in actions]
-        store, sink = WatchedStore(), MemorySink()
-        work = Watched(loop_inputs("dev-002", Scripted(list(actions)), store=store, sink=sink))
-        steps = [
-            name
-            for update in build_subgraph(work).stream({"finished": False}, stream_mode="updates")
-            for name in update
-        ]
-        self.assertEqual(steps, ["choose_action", "cover_needs", "run_action"] * 4)
+        ran, store, sink = self.watched_run("dev-002", actions)
+        self.assertEqual(len(store.rows), 4)
         expected: list[tuple[str, Any]] = []
         for number, kind in zip((1, 2, 3, None), kinds, strict=True):
             expected += [("run_action", kind), ("run_action", ("row", number))]
@@ -2005,6 +2222,26 @@ class RoundNodeTests(unittest.TestCase):
             (event.tool, event.node) for event in sink.events if isinstance(event, ToolCallEvent) and event.allowed
         ]
         self.assertEqual(tools, [(kind, "retrieval") for kind in kinds])
+
+    def test_a_pointer_is_followed_in_run_action_of_its_own_round_only(self) -> None:
+        """Targets: desk.retrieval.subgraph:build_subgraph, desk.retrieval.subgraph:Workspace._follow"""
+        task, seen = "dev-009", []
+
+        def open_pointer(view: Any) -> dict[str, Any]:
+            seen.append(next(p.handle for p in view.pointers if "N1" in p.serves and not p.followed))
+            return act("open_section", target=seen[0])
+
+        search = act("search_documents", need="N1", scope="in_force_on_invoice_date")
+        ran, store, _ = self.watched_run(task, [search, open_pointer, act("stop_retrieval")])
+        expected = [
+            *("search_documents", ("row", 1), "open_section", ("follow", seen[0]), ("row", 2)),
+            *("stop_retrieval", ("row", None)),
+        ]
+        self.assertEqual(ran, [("run_action", what) for what in expected])
+        clause = gold(task)["evidence_needs"][0]["clause"]
+        target = world().section(clause["document_id"], clause["section_number"])
+        resolved = [row.action_result["record"]["resolved_sections"] for row in store.rows if row.round_number == 2]
+        self.assertIn(str(target.section_id), [section["section_id"] for section in resolved[0]])
 
 
 if __name__ == "__main__":

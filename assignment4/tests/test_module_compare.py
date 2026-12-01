@@ -263,6 +263,19 @@ class ListedModulesTest(RepositoryCase):
         report = self.compare("--prefix", "planning/", "--prefix", "evals/")
         self.assertEqual(sorted(self.listed(report)), ["evals/e.py", "planning/tool.py"])
 
+    def test_each_default_prefix_is_listed(self) -> None:
+        paths = ["db/a.sql", "deploy/a.py", "evals/a.py", "scripts/a.py", "src/a.py"]
+        self.commit("Add", dict.fromkeys(paths, "VALUE = 1\n"))
+        self.assertEqual(sorted(self.listed(self.compare())), paths)
+
+    def test_a_renamed_and_edited_module_is_listed_under_its_new_name(self) -> None:
+        run_git(self.app, "mv", "src/desk/app.py", "src/desk/renamed.py")
+        commit = self.commit("Rename", {"src/desk/renamed.py": text_of([*numbered("base_app", 4), "edited = 1"])})
+        self.assertRegex(run_git(self.repository, "show", "--name-status", "--format=", commit), r"\AR\d\d\d\t")
+        row = self.listed(self.compare())["src/desk/renamed.py"]
+        self.assertEqual([item["commit"] for item in row["commits"]], [commit])
+        self.assertEqual(sorted(self.listed(self.compare())), ["src/desk/renamed.py"])
+
     def test_a_module_removed_again_is_not_listed(self) -> None:
         self.commit("Add", {"src/desk/new.py": module([]), "src/desk/gone.py": module(FIRST)})
         (self.app / "src" / "desk" / "gone.py").unlink()
@@ -358,6 +371,13 @@ class SharedRunTest(RepositoryCase):
         self.assertEqual(self.run_of(report), 5)
         self.assertEqual(self.failed(report), [])
         self.assertEqual(self.listed(report)["src/desk/new.py"]["largest_share_in_runs"], 0.0)
+
+    def test_a_run_of_lines_that_a_long_template_repeats_fails(self) -> None:
+        write(self.corpus, {"first.py": text_of(FIRST * 30)})
+        self.write_manifest(self.manifest, {"first.py": FIRST_URL, "second.py": SECOND_URL})
+        report = self.compare_module(module(FIRST[:6]))
+        self.assertEqual(self.run_of(report), 6)
+        self.assertEqual(self.failed(report), [RUNS])
 
     def test_two_runs_of_three_lines_are_no_run_of_six(self) -> None:
         report = self.compare_module(module([*FIRST[:3], "between = 1", *FIRST[3:6]]))
@@ -459,6 +479,13 @@ class ShareTest(RepositoryCase):
         self.assertEqual(self.share_of(report), round(6 / 13, 4))
         self.assertEqual(self.failed(report), [])
 
+    def test_the_share_is_that_of_the_module_s_lines_when_the_template_is_longer(self) -> None:
+        write(self.corpus, {"first.py": text_of([*FIRST, *numbered("long_sample", 92)])})
+        self.write_manifest(self.manifest, {"first.py": FIRST_URL, "second.py": SECOND_URL})
+        report = self.compare_module(module([attribution(FIRST_URL), *FIRST[:6]], own=6))
+        self.assertEqual(self.share_of(report), 0.5)
+        self.assertEqual(self.failed(report), [SHARE])
+
     def test_a_copied_file_fails_both_limits(self) -> None:
         report = self.compare_module(text_of(FIRST))
         self.assertEqual(self.share_of(report), 1.0)
@@ -518,6 +545,13 @@ class CorpusTest(RepositoryCase):
         report = self.compare()
         self.assertEqual(self.failed(report), [LISTED, RUNS, SHARE])
         self.assertEqual(len(self.criterion(report, LISTED)["problems"]), 2)
+
+    def test_a_corpus_with_an_empty_template_list_is_not_evaluated(self) -> None:
+        self.commit("Add", {"src/desk/new.py": module([])})
+        self.write_manifest(self.manifest, {})
+        report = self.compare()
+        self.assertEqual(self.failed(report), [LISTED, RUNS, SHARE])
+        self.assertEqual(len(report["corpora"]), 1)
 
     def test_without_a_corpus_the_comparison_is_not_evaluated(self) -> None:
         self.commit("Add", {"src/desk/new.py": module([])})

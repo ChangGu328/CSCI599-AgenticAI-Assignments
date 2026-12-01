@@ -38,10 +38,10 @@ def fixed(number: int) -> uuid.UUID:
     return uuid.UUID(f"00000000-0000-4000-8000-{number:012d}")
 
 
-CASE, OTHER_CASE = fixed(1), fixed(2)
-SPECIAL, REPEATED, ABSENT, DRAFT, FOREIGN = fixed(11), fixed(12), fixed(13), fixed(14), fixed(15)
+CASE, OTHER_CASE, RESUMED_CASE = fixed(1), fixed(2), fixed(3)
+SPECIAL, REPEATED, ABSENT, DRAFT, FOREIGN, RESUMED = (fixed(number) for number in range(11, 17))
 SCHEDULE, AMENDMENT, AGREEMENT = fixed(21), fixed(22), fixed(23)
-PRICES, UNITS, FREIGHT = fixed(31), fixed(32), fixed(33)
+PRICES, UNITS, FREIGHT, SCOPE, PARTIES = fixed(31), fixed(32), fixed(33), fixed(34), fixed(35)
 
 # HTML special characters, entities that are text, tags that are text, two spaces, a line end and a trailing space.
 SPAN = "Line <D-1>: USD 24.19 & \"EA\" &amp; 'PK' &lt;b&gt;\n<b>2  EA</b> <script>alert(1)</script> "
@@ -59,8 +59,10 @@ DOCUMENTS = (
     (AMENDMENT, "DOC-7000001", "Amendment 2", "amendment", "amendment-2", "b" * 64),
     (AGREEMENT, "DOC-8000001", "Master Agreement", "master_agreement", "master", "c" * 64),
 )
-# (section_id, document_id, section_number, heading, body, ordinal)
+# (section_id, document_id, section_number, heading, body, ordinal); two cited documents store another section first.
 SECTIONS = (
+    (SCOPE, SCHEDULE, "1.1", "Scope", "These prices apply to one plant.", 0),
+    (PARTIES, AGREEMENT, "1", "Parties", "The parties are named here.", 0),
     (PRICES, SCHEDULE, "1.2", "Unit prices & <units>", PRICE_BODY, 1),
     (UNITS, AMENDMENT, "3", "Amended prices", UNIT_BODY, 1),
     (FREIGHT, AGREEMENT, "7", "Freight", FREIGHT_BODY, 1),
@@ -77,6 +79,7 @@ CITATIONS = (
     (ABSENT, CASE, AGREEMENT, "c" * 64, FREIGHT, "Freight is collect <b>", 0, 1),
     (DRAFT, CASE, AGREEMENT, "c" * 64, FREIGHT, "Freight is prepaid", 1, 0),
     (FOREIGN, OTHER_CASE, SCHEDULE, "e" * 64, PRICES, "Line", 1, 1),
+    (RESUMED, RESUMED_CASE, SCHEDULE, "e" * 64, PRICES, "Line", 1, 1),
 )
 FINAL = (SPECIAL, REPEATED, ABSENT)
 VERDICTS = [
@@ -97,9 +100,23 @@ FOLLOWED = {
     }
 }
 GAPS = [{"need": "unit_price"}, {"need": "freight"}]
+
+
+def loop_round(loop: int, output_index: int, need: str, created_at: str) -> tuple[Any, ...]:
+    """A stored search of the resumed case."""
+    action = {"need": need}
+    return (fixed(loop), RESUMED_CASE, output_index, 1, "search", action, SEARCH, [], [], None, "model", created_at)
+
+
 # (loop_id, case_id, output_index, round_number, action_kind, action, action_result, verdicts, gaps_after,
 #  stop_reason, chooser, created_at), stored here in another order than the page's.
 ROUNDS: tuple[tuple[Any, ...], ...] = (
+    # Two loops that alternate: neither order of their ids is the order of created_at; one pair has the same time.
+    loop_round(52, 3, "fifth", "2026-11-30T11:00:09Z"),
+    loop_round(51, 2, "fourth", "2026-11-30T11:00:05Z"),
+    loop_round(51, 1, "third", "2026-11-30T11:00:05Z"),
+    loop_round(52, 2, "second", "2026-11-30T11:00:03Z"),
+    loop_round(52, 1, "first", "2026-11-30T11:00:01Z"),
     (fixed(41), CASE, 3, None, "stop_retrieval", {}, None, [], [], "chooser", "model", "2026-11-30T10:00:09Z"),
     (
         fixed(41),
@@ -241,6 +258,8 @@ class BrokenReader:
     def rounds(self, case_id: uuid.UUID) -> list[dict[str, Any]]:
         raise OSError("text-that-stays-out")
 
+
+HIDING = r"display\s*:\s*none|visibility\s*:\s*(hidden|collapse)|opacity\s*:\s*0(?![.\d])|content-visibility"
 
 VOID = frozenset({"br", "hr", "img", "input", "link", "meta"})
 
@@ -435,6 +454,62 @@ class CitationPageTest(ViewerCase):
         self.assertEqual([row["attrs"]["data-round"] for row in rows], ["1", "2", ""])
         self.assertEqual([row["attrs"]["data-action"] for row in rows], ["search", "follow_pointer", "stop_retrieval"])
 
+    def test_the_rounds_of_two_loops_are_shown_in_the_order_of_their_times(self) -> None:
+        answer = self.client().get(citation_path(RESUMED, RESUMED_CASE))
+        self.assertEqual(
+            [row[2] for row in Page(answer.text).rounds()], ["first", "second", "third", "fourth", "fifth"]
+        )
+
+    def test_markup_in_the_stored_values_is_text_of_the_page(self) -> None:
+        row = self.reader.citation(CASE, SPECIAL)
+        assert row is not None
+        shown = {
+            "document-title": "title",
+            "document-number": "document_number",
+            "document-kind": "doc_kind",
+            "version-hash": "version_hash",
+            "quoted-text": "quoted_span",
+        }
+        hostile = {
+            column: f"{column} <i>&amp;</i>"
+            for column in (*shown.values(), "superseded_by_number", "section_number", "heading")
+        }
+        hostile["stored_hash"] = hostile["version_hash"]
+        rounds = [
+            {
+                "round_number": 1,
+                "action_kind": "kind <i>&amp;</i>",
+                "action": {"need": "need <i>&amp;</i>", "scope": "scope <i>&amp;</i>"},
+                "action_result": {
+                    "record": {
+                        "sections": [{"document_number": "DOC <i>&amp;</i>", "section_number": "1 <i>&amp;</i>"}]
+                    }
+                },
+                "gaps_after": [{"need": "gap <i>&amp;</i>"}],
+            }
+        ]
+        reader = mock.Mock()
+        reader.citation.return_value = {**row, **hostile}
+        reader.rounds.return_value = rounds
+        page = Page(signed_in(citations=reader).get(citation_path(SPECIAL)).text)
+        self.assertEqual({name: page.text(name) for name in shown}, {name: hostile[shown[name]] for name in shown})
+        self.assertIn("superseded by superseded_by_number <i>&amp;</i>", page.text("registry"))
+        self.assertEqual(page.text("section"), "section_number <i>&amp;</i> heading <i>&amp;</i>")
+        self.assertEqual(
+            page.rounds(),
+            [
+                [
+                    "1",
+                    "kind <i>&amp;</i> (scope <i>&amp;</i>)",
+                    "need <i>&amp;</i>",
+                    "DOC <i>&amp;</i> section 1 <i>&amp;</i>",
+                    "",
+                    "gap <i>&amp;</i>",
+                ]
+            ],
+        )
+        self.assertEqual(page.all("i"), [])
+
     def test_a_case_without_rounds_says_so(self) -> None:
         row = self.reader.citation(CASE, SPECIAL)
         assert row is not None
@@ -501,6 +576,16 @@ class CitationRefusalTest(ViewerCase):
         self.assertIn("/login", client.get(citation_path(SPECIAL), headers={"accept": "text/html"}).text)
         self.assertEqual((self.stored.connections, self.stored.statements), ([], []))
 
+    def test_the_page_is_read_only_a_post_is_refused_and_nothing_is_read(self) -> None:
+        visitor = desk(citations=self.reader, evidence=PostgresEvidenceReader(cast(Any, self.stored)))
+        for client in (self.client(), visitor):
+            for method in ("POST", "PUT", "PATCH", "DELETE"):
+                with self.subTest(method=method):
+                    answer = client.request(method, citation_path(SPECIAL))
+                    self.assertEqual(answer.status_code, 405)
+                    self.assertNotIn("24.19", answer.text)
+        self.assertEqual((self.stored.connections, self.stored.statements), ([], []))
+
     def test_a_sign_out_closes_the_page(self) -> None:
         client = self.client()
         token = re.search(r'name="form_token" value="([^"]+)"', client.get(citation_path(SPECIAL)).text)
@@ -559,6 +644,38 @@ class CitationLinkTest(ViewerCase):
             item = link["inside"][-1]
             self.assertEqual((item["tag"], item["attrs"]["data-evidence"]), ("li", "citation"))
             self.assertEqual(link["attrs"]["href"], citation_path(item["attrs"]["data-id"]))
+
+    def test_each_link_is_visible(self) -> None:
+        client = self.client()
+        links = self.links(client)
+        self.assertEqual(len(links), 4)
+        for link in links:
+            self.assertNotEqual(link["text"].strip(), "")
+            for element in (link, *link["inside"]):
+                with self.subTest(tag=element["tag"]):
+                    self.assertNotIn(element["tag"], ("template", "noscript", "details", "dialog"))
+                    self.assertEqual({"hidden", "inert"} & element["attrs"].keys(), set())
+                    self.assertNotEqual(element["attrs"].get("aria-hidden"), "true")
+                    self.assertNotRegex(element["attrs"].get("style") or "", HIDING)
+        (style,) = Page(client.get(f"/cases/{CASE}").text).all("style")
+        self.assertNotRegex(style["text"], rf"citation-link[^}}]*({HIDING})")
+
+    def test_markup_in_a_document_number_is_text_of_the_link(self) -> None:
+        item = {
+            "id": str(SPECIAL),
+            "document_number": "DOC <i>&amp;</i>",
+            "section_number": "1 <i>&amp;</i>",
+            "heading": "heading <i>&amp;</i>",
+            "quoted_span": "span <i>&amp;</i>",
+        }
+        reader = mock.Mock()
+        reader.evidence_for.return_value = {"plan_version": [], "citation": [item], "decision": [], "payment": []}
+        page = Page(signed_in(citations=self.reader, evidence=reader).get(f"/cases/{CASE}").text)
+        (link,) = page.all("a", class_="citation-link")
+        self.assertEqual(link["text"], "DOC <i>&amp;</i> section 1 <i>&amp;</i>")
+        shown = link["inside"][-1]["text"]
+        self.assertIn('(heading <i>&amp;</i>): "span <i>&amp;</i>"', shown)
+        self.assertEqual(page.all("i"), [])
 
     def test_following_the_link_of_each_final_citation_opens_its_page(self) -> None:
         client = self.client()
@@ -643,6 +760,10 @@ class CitationReaderTest(ViewerCase):
         self.assertEqual((rounds[2]["round_number"], rounds[2]["stop_reason"]), (None, "chooser"))
         self.assertEqual([row["action"] for row in self.reader.rounds(OTHER_CASE)], [{"need": "foreign"}])
         self.assertEqual(self.reader.rounds(fixed(99)), [])
+        self.assertEqual(
+            [(row["loop_id"], row["output_index"]) for row in self.reader.rounds(RESUMED_CASE)],
+            [(fixed(52), 1), (fixed(52), 2), (fixed(51), 1), (fixed(51), 2), (fixed(52), 3)],
+        )
 
     def test_each_read_is_one_select_with_bound_parameters_on_a_closed_autocommit_connection(self) -> None:
         self.reader.citation(CASE, SPECIAL)
