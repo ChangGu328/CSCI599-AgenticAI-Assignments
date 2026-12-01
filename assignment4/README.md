@@ -26,7 +26,7 @@ rules-only baseline's 3 of 34; failure drills, live checks and attack round 1
 are recorded (decision records 0054 to 0058). The feature milestones M4 to M8
 run in parallel from 2026-11-26, each in its own branch (plan Section 11.3).
 On the M6 branch the human-in-the-loop approval seam is built and its exit
-checks on Docker Compose pass (decision records 0081 to 0086); the milestone is
+checks on Docker Compose and the deployed services pass (decision records 0081 to 0089); the milestone is
 complete when `planning/STATUS.md` says so. Setup, run and deployment instructions
 come with the release candidate (M10). The Capability-to-Code Map below lists
 what is implemented and verified; an advanced feature gets its row only after
