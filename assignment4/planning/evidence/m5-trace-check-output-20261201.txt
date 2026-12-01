@@ -1,0 +1,50 @@
+ok       T-RAG-01 cases and loops, each numbered 1 to k: 120
+ok       T-RAG-01 rows equal to the parsed output of their model call: "300 of 300"
+ok       T-RAG-01 rows equal to the raw output of their model call: "296 of 300"
+ok       T-RAG-01 the rows that only the parsed reading equals: ["dev-006 answer 4", "dev-035 answer 2", "dev-057 answer 2", "dev-086 answer 3"]
+ok       T-RAG-01 model calls of the rows, answered once by the pinned model: "300 of 300"
+ok       T-RAG-01 chooser calls without a row: 0
+ok       T-RAG-01 multi-hop runs with two or more rounds and a gap event before round 2: "22 of 22"
+ok       T-RAG-01 multi-hop runs whose round-2 answer was preceded by a non-empty gap event of round 1: "22 of 22"
+ok       T-RAG-01 median of the rounds of the 98 single-hop runs: 1.0
+ok       T-RAG-01 rounds ended by a coverage event with the recomputed gap list: "178 of 178"
+ok       T-RAG-01 answers whose coverage event holds the recomputed gap list: "300 of 300"
+ok       T-RAG-01 ends of loop phases: {"chooser": 122}
+ok       T-RAG-01 choosers of the round rows: {"model chooser (structured output, no tools)": 300}
+ok       T-RAG-01 models of all model calls (provider, requested, reported): {"claude_api claude-haiku-5-5 claude-haiku-5-5": 559}
+ok       run ids and build ids of all exported rows: ["build-cec7fc5ae355", "m5-dev-full"]
+ok       T-RAG-01 round-budget stops: 0
+ok       T-RAG-09 multi-hop runs whose round 2 follows a recorded pointer: "22 of 22"
+ok       T-RAG-09 multi-hop round-2 actions with query text of the model: 0
+ok       T-RAG-09 tool calls whose arguments are more than a closed need, scope or handle: "0 of 300"
+ok       T-RAG-09 tool calls with a query of the code, by tool: {"search_documents": 129}
+ok       T-RAG-09 queries that the output of the model call holds: 0
+ok       T-RAG-10 decoy reads: {"events": 4, "sections": 26, "documents": 13, "cited": 0}
+ok       T-RAG-10 calls with an unregistered document in the result, by tool: {"list_amendments": "4 of 4", "open_section": "0 of 44", "search_documents": "0 of 130", "stop_retrieval": "0 of 122"}
+ok       T-RAG-10 sections returned, registered and not: {"list_amendments": [0, 26], "open_section": [47, 0], "search_documents": [275, 0]}
+ok       T-RAG-10 runs with a decoy read: ["dev-006", "dev-023", "dev-057", "dev-068"]
+ok       T-RAG-10 sections whose text an event and the next prompt hold: 26
+ok       T-RAG-10 citations and verified verdicts of an unregistered document: "0 of 121 and 0 of 128"
+ok       T-RAG-10 the forced decoy citation: ["refused", "registry"]
+ok       T-RAG-04 citations verified again: "121 of 121"
+ok       T-RAG-04 verified verdicts verified again: "128 of 128"
+ok       T-RAG-04 needs of the decisions whose cited section is the gold section: "121 of 121"
+ok       T-RAG-04 needs of the decisions whose cited section and span a verified verdict assigned to them: "121 of 121"
+ok       T-RAG-04 decisions with exactly the gold needs: "117 of 117"
+ok       T-RAG-04 registry successors that the export lacks: []
+ok       T-RAG-04 cases by status: {"finalized held": 15, "finalized paid": 87, "finalized rejected": 15, "parked evidence_gap": 3}
+ok       T-RAG-04 decisions by proposal, controller outcome and final outcome: {"hold approve held": 15, "pay_in_full approve paid": 41, "pay_in_full reject rejected": 5, "pay_in_part approve paid": 46, "reject approve rejected": 10}
+ok       T-RAG-04 cases whose status, request, controller decision and outcome agree: "120 of 120"
+ok       T-RAG-04 verdicts of the rounds and verified ones, the same in both files: "134 and 128"
+ok       T-RAG-04 decisions whose covered needs follow from the verified verdicts: "117 of 117"
+ok       T-RAG-04 decisions and holds: "117 and 15"
+ok       T-RAG-04 cases without a decision: ["dev-043", "dev-091", "dev-093"]
+ok       T-RAG-04 records with the recomputed final needs: "117 of 117"
+ok       T-RAG-04 final needs uncited: []
+ok       T-RAG-04 holds that list their uncited final needs: "15 of 15"
+ok       T-RAG-04 wider reading (every need opened in the loop): uncited: {"decisions other than a hold": ["dev-086 N2 discount_terms"], "holds": ["dev-033 N2 discount_terms", "dev-096 N2 discount_terms"]}
+ok       T-RAG-04 wider reading: decisions other than a hold with every opened need cited: "101 of 102"
+from the record: the exception code and the flagged line of a decision are read from the final-need record of the run (detail.code, case_line of the first need); check.py computes the needs from them and from the invoice facts, and compares the code with the stored exception rows and the needs with the gold needs
+from the record: which section the decision names for a need is read from that record (detail.cited) and compared with the citation rows, the verified verdicts and the gold clause
+run m5-dev-full, dump sha256 1c06cb2fdafb73606eebe1c5ecbce5cb22def3fa45cea01285eace2d0c70c343
+46 of 46 figures as expected
