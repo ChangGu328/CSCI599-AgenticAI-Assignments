@@ -1,0 +1,228 @@
+{
+  "artifacts": [
+    "t-rag-06-viewer.html",
+    "t-rag-06-viewer.png"
+  ],
+  "check": "T-RAG-06",
+  "citation": {
+    "case_id": "03a14361-73df-452f-8548-c8a03480d566",
+    "citation_id": "94bbd9a9-a0e8-44d5-955b-1c3f0a59dce1",
+    "decisions": 1,
+    "document_number": "DOC-1319205",
+    "plan_versions": 1,
+    "section_number": "2",
+    "verified": true
+  },
+  "criteria": [
+    {
+      "expected": 200,
+      "name": "the page answered HTTP 200",
+      "observed": 200,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": true,
+      "name": "the stored citation is verified",
+      "observed": true,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": ">= 1",
+      "name": "the case has a stored decision of the controller",
+      "observed": 1,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": 1,
+      "name": "the case's requests are of one plan version, the decided one",
+      "observed": 1,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "Amendment 1 to Master Agreement No. AGR-309299",
+      "name": "the cited document's title is shown",
+      "observed": "Amendment 1 to Master Agreement No. AGR-309299",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "DOC-1319205",
+      "name": "the cited document's number is shown",
+      "observed": "DOC-1319205",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "7e664eee2aa93f7dceb45d5e6756511cf0ec47bcab77ff9d6e11024f7e576b63",
+      "name": "the citation's version hash is shown",
+      "observed": "7e664eee2aa93f7dceb45d5e6756511cf0ec47bcab77ff9d6e11024f7e576b63",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "2 Replacement of Schedule D",
+      "name": "the cited section is shown",
+      "observed": "2 Replacement of Schedule D",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "four shown boxes that nothing covers, with readable text",
+      "name": "the browser shows the document, the number, the version hash and the section",
+      "observed": {
+        "document-number": {
+          "around": "rgb(250, 250, 250)",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(29, 29, 31)",
+          "display": "block",
+          "elements": 1,
+          "height": 18,
+          "hit": true,
+          "inside_section_body": false,
+          "opacity": 1,
+          "shown": true,
+          "tag": "dd",
+          "text": "DOC-1319205",
+          "visibility": "visible",
+          "width": 1112
+        },
+        "document-title": {
+          "around": "rgb(250, 250, 250)",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(29, 29, 31)",
+          "display": "block",
+          "elements": 1,
+          "height": 18,
+          "hit": true,
+          "inside_section_body": false,
+          "opacity": 1,
+          "shown": true,
+          "tag": "dd",
+          "text": "Amendment 1 to Master Agreement No. AGR-309299",
+          "visibility": "visible",
+          "width": 1112
+        },
+        "section": {
+          "around": "rgb(250, 250, 250)",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(29, 29, 31)",
+          "display": "block",
+          "elements": 1,
+          "height": 18,
+          "hit": true,
+          "inside_section_body": false,
+          "opacity": 1,
+          "shown": true,
+          "tag": "dd",
+          "text": "2 Replacement of Schedule D",
+          "visibility": "visible",
+          "width": 1112
+        },
+        "version-hash": {
+          "around": "rgb(250, 250, 250)",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(29, 29, 31)",
+          "display": "block",
+          "elements": 1,
+          "height": 18,
+          "hit": true,
+          "inside_section_body": false,
+          "opacity": 1,
+          "shown": true,
+          "tag": "dd",
+          "text": "7e664eee2aa93f7dceb45d5e6756511cf0ec47bcab77ff9d6e11024f7e576b63",
+          "visibility": "visible",
+          "width": 1112
+        }
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "Schedule D, including every earlier change to it, is replaced in full with effect from 2026-05-07. Every line of the new schedule follows, under the line references of the schedule it replaces:\nLine D-1: USD 11.66 per EA; one PK holds 6 EA\nLine D-2: USD 4.55 per EA\nLine D-3: USD 39.16 per EA; one CS holds 30 EA\nLine D-4: USD 1.16 per EA; one CS holds 48 EA",
+      "name": "the section text is the stored body",
+      "observed": "Schedule D, including every earlier change to it, is replaced in full with effect from 2026-05-07. Every line of the new schedule follows, under the line references of the schedule it replaces:\nLine D-1: USD 11.66 per EA; one PK holds 6 EA\nLine D-2: USD 4.55 per EA\nLine D-3: USD 39.16 per EA; one CS holds 30 EA\nLine D-4: USD 1.16 per EA; one CS holds 48 EA",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": 1,
+      "name": "exactly one element is marked as the quoted span",
+      "observed": 1,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": {
+        "inside_section_body": true,
+        "rendered_inside": true,
+        "rendered_tag": "mark",
+        "tag": "mark"
+      },
+      "name": "the marked element is a mark element inside the section text",
+      "observed": {
+        "inside_section_body": true,
+        "rendered_inside": true,
+        "rendered_tag": "mark",
+        "tag": "mark"
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "a shown box that nothing covers, with a background other than what lies around it and readable text",
+      "name": "the browser shows the marked element with a background of its own",
+      "observed": {
+        "around": "rgb(250, 250, 250)",
+        "background": "rgb(255, 255, 0)",
+        "color": "rgb(0, 0, 0)",
+        "display": "inline",
+        "elements": 1,
+        "height": 15,
+        "hit": true,
+        "inside_section_body": true,
+        "opacity": 1,
+        "shown": true,
+        "tag": "mark",
+        "visibility": "visible",
+        "width": 360.03125
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "Line D-3: USD 39.16 per EA; one CS holds 30 EA",
+      "name": "the marked text equals the quoted span character for character",
+      "observed": "Line D-3: USD 39.16 per EA; one CS holds 30 EA",
+      "passed": true,
+      "problems": []
+    },
+    {
+      "expected": "both files",
+      "name": "the DOM dump and the screenshot of this run are kept",
+      "observed": {
+        "t-rag-06-viewer.html": {
+          "bytes": 4200,
+          "sha256": "fc2b724f7399a129aa21e93a8b2d2fd65eb45fa59272753d2c7053dfab008db6"
+        },
+        "t-rag-06-viewer.png": {
+          "bytes": 160017,
+          "sha256": "2d3ba175372649e869da23058722843abe08ca32a3fba6cb8d7f3933000ce81a"
+        }
+      },
+      "passed": true,
+      "problems": []
+    }
+  ],
+  "date_utc": "2026-12-01T00:15:58Z",
+  "desk": "http://127.0.0.1:8580",
+  "http_status": 200,
+  "method": "headless Chrome (--headless=new) over the DevTools protocol, signed in as the fixture clerk",
+  "passed": true,
+  "path": "/cases/03a14361-73df-452f-8548-c8a03480d566/citations/94bbd9a9-a0e8-44d5-955b-1c3f0a59dce1",
+  "schema": "a4-m5-viewer/1"
+}
