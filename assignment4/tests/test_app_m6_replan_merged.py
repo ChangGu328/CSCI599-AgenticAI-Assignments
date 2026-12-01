@@ -81,7 +81,7 @@ class ReadingProvider(m4_database.DoubleProvider):
     payment terms that the sections of the request hold whatever else the request asks for."""
 
     def send(self, route: Route, request: ModelRequest) -> ProviderReply:
-        if request.node != "retrieval":
+        if request.node != "retrieval" or model_double.request_kind(request.system) == model_double.CHOOSER:
             return super().send(route, request)
         self.received.append(request)
         return ProviderReply(

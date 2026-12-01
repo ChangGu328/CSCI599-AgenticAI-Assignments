@@ -714,7 +714,11 @@ def build_subgraph(work: Workspace) -> Any:
 def drive(work: Workspace) -> RetrievalOutcome:
     """Runs the loop of a workspace to its stop. A refused action or an unusable answer ends it with stopped_by set;
     a failure of a dependency (the trace, the database, a model route, a budget) propagates to the caller."""
-    build_subgraph(work).invoke({"finished": False}, {"recursion_limit": 6 * (work.inputs.round_budget + 2)})
+    # The case graph runs with durability "sync" (ADR 0084), which a nested run takes over from it, and a graph without
+    # checkpoints then fails: the library waits for a checkpoint that it never wrote (ADR 0076).
+    build_subgraph(work).invoke(
+        {"finished": False}, {"recursion_limit": 6 * (work.inputs.round_budget + 2)}, durability="async"
+    )
     return RetrievalOutcome(
         loop_id=work.loop_id,
         needs=work.inputs.needs,

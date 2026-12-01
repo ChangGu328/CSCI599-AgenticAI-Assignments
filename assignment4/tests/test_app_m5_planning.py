@@ -31,6 +31,7 @@ from desk.agent.services import GAP_BLOCKS_PAYMENT, NEED_UNCITED, TERMS_UNREAD, 
 from desk.agent.terms import GoverningTerms
 from desk.agent.terms import NeedKind as ReaderNeed
 from desk.baseline_ledger import OrderLine
+from desk.casework import DURABILITY
 from desk.checkpoint import checkpoint_serializer
 from desk.graph import compile_case_graph, thread_config
 from desk.planning.revision import AlternativeKind, alternatives, build_revision
@@ -143,7 +144,9 @@ class Case:
 
     def run(self) -> dict[str, Any]:
         graph = compile_case_graph(self.services, InMemorySaver(serde=checkpoint_serializer()))
-        result: dict[str, Any] = graph.invoke(self.state, thread_config(str(loop_fixtures.CASE)))
+        # As desk runs it (ADR 0084): the loop's nested run must not take over a durability that needs checkpoints.
+        config = thread_config(str(loop_fixtures.CASE))
+        result: dict[str, Any] = graph.invoke(self.state, config, durability=DURABILITY)
         self.state = {**self.state, **{k: v for k, v in result.items() if not k.startswith("__")}}
         return result
 
