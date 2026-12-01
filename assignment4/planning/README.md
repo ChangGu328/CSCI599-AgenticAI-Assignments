@@ -99,6 +99,7 @@ record's status cell names the later record and the part it changes.
 | [0088](decisions/0088-corrections-from-the-second-audit-of-m6.md) | Corrections from the second audit of M6 | accepted; agent decisions; completes ADR 0087 |
 | [0089](decisions/0089-the-limits-that-the-third-audit-of-m6-left.md) | The limits that the third audit of M6 left | accepted; agent decision; two known limits |
 | [0090](decisions/0090-what-the-merge-of-m4-changed-in-m6.md) | What the merge of M4 changed in M6 | accepted; agent decision; corrects item 9 of ADR 0081 on the stored diff |
+| [0093](decisions/0093-a2a-sdk-joins-the-runtime-dependencies.md) | a2a-sdk joins the runtime dependencies | accepted; the owner's decision |
 
 ## Routine commands
 
