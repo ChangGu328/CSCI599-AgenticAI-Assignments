@@ -1,0 +1,2363 @@
+{
+ "authority": "planning/prompts/2026-12-01T232628Z-owner-approves-the-twelve-further-samples.md",
+ "check": "T-OBJ-06",
+ "corpus_root": "build/retrieval-corpus-3 under the assignment directory (git-ignored build/); only this manifest is committed",
+ "derived_again": [
+  "m3-template-corpus-20261125.json: github/langchain-ai/langgraph/examples/rag/langgraph_agentic_rag.ipynb",
+  "m3-template-corpus-20261125.json: github-at-moved-commit/langchain-ai/langgraph/docs/docs/tutorials/plan-and-execute/plan-and-execute.ipynb",
+  "m5-retrieval-corpus-20261130.json: raw/langgraph_self_rag.ipynb",
+  "m5-retrieval-corpus-20261130.json: raw/langgraph_crag.ipynb",
+  "m5-retrieval-corpus-20261130.json: raw/langgraph_adaptive_rag.ipynb",
+  "m5-retrieval-corpus-20261130.json: raw/temporal_agents.html",
+  "m5-retrieval-corpus-20261130.json: raw/neo4j_agentic_graphrag.html",
+  "m5-retrieval-corpus-20261130.json: raw/llamaindex_sub_question.html",
+  "m5-retrieval-corpus-20261130.json: raw/codelab_langchain_cloud_run.html",
+  "m5-retrieval-corpus-20261130.json: raw/langchain_pgvector.html",
+  "m5-retrieval-corpus-2-20261201.json: raw/langgraph_agentic_rag.html",
+  "m5-retrieval-corpus-2-20261201.json: raw/citation_grounding.html",
+  "m5-retrieval-corpus-2-20261201.json: raw/instructor_exact_citations.html"
+ ],
+ "fetch_method": "each file fetched without credentials by curl with a generic client name, following https redirects, within one minute of the start; the repository files from raw.githubusercontent.com at the default-branch commit read on that day (the Gemini quickstart commit equals the one that the M3 corpus pins), each matching its git blob id in the tree of that commit; the pages hold no revision identifier, so the SHA-256 of the page as fetched is their pin. The file lists of eight public repositories were read to choose the files; no file was taken from huggingface/cookbook, run-llama/llama_index and stanfordnlp/dspy",
+ "fetch_started_at_utc": "2026-12-01T23:27:36Z",
+ "handling": "every downloaded file is untrusted data, kept in its own directory, read as bytes or text and never imported or run",
+ "label": "the further retrieval samples and tutorials of ADR 0074 item 2 (eight pages and 124 files of five repositories at fixed commits), and the derived sources of the three earlier corpora derived again block by block",
+ "not_compared": [],
+ "not_included": [
+  {
+   "reason": "the record names the repository and read its README; its README, package modules, root script and cookbook script and notebooks are included",
+   "source": "VectifyAI/PageIndex: tests, sub-READMEs and other files"
+  },
+  {
+   "reason": "its Python modules and notebooks are included",
+   "source": "tomasonjo-labs/legal-tech-chat: the TypeScript front end, the READMEs and the two empty package files"
+  },
+  {
+   "reason": "the record names the README of the first and one module of the second",
+   "source": "pgvector/pgvector-python and langchain-ai/langchain: every other file"
+  },
+  {
+   "reason": "not listed in ADR 0074 item 2; graph.py, state.py, app.py, tools_and_schemas.py and configuration.py are in the M3 corpus and prompts.py is here",
+   "source": "google-gemini/gemini-fullstack-langgraph-quickstart: README, utils.py, __init__.py, cli_research.py, the test notebook and the TypeScript front end"
+  },
+  {
+   "reason": "the served page renders the Python tab; the others are in its script payload only",
+   "source": "Anthropic citations page: the eight language tabs other than Python"
+  },
+  {
+   "reason": "read for the record, not listed in ADR 0074 item 2 and so not covered by the owner's approval",
+   "source": "the LlamaIndex post on agentic retrieval, Google's check grounding page, the Deterministic Quoting post (no code given), the README of langchain-ai/rag-research-agent-template and the README of Local Deep Researcher"
+  },
+  {
+   "reason": "no code read for the record",
+   "source": "papers and course landing pages read at abstract level, and the stub or redirect addresses that the record could not read"
+  }
+ ],
+ "provenance": [
+  {
+   "kind": "as fetched (not compared)",
+   "path": "raw/anthropic_citations.html",
+   "sha256": "4645d96256bfb4c903496e0007b042117536ff221cbe836e1c75d84f9fb782b0",
+   "size": 1409813,
+   "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+  },
+  {
+   "kind": "as fetched (not compared)",
+   "path": "raw/dspy_multihop.html",
+   "sha256": "9dd1c886118d9ecc87fe04bec83e7705368f1d6603aac83f7a09f999387369a2",
+   "size": 136405,
+   "url": "https://dspy.ai/current/tutorials/multihop_search/"
+  },
+  {
+   "kind": "as fetched (not compared)",
+   "path": "raw/hf_agent_rag.html",
+   "sha256": "b4a4e6b7ed5adce0c41efed0babc4a314f0208b47ec92f77e4ddd7d1fa5aa7ce",
+   "size": 151536,
+   "url": "https://huggingface.co/learn/cookbook/en/agent_rag"
+  },
+  {
+   "kind": "as fetched (not compared)",
+   "path": "raw/langchain_rag.html",
+   "redirected_to": "https://docs.langchain.com/oss/python/deepagents/rag",
+   "sha256": "b69f0c6062b4b65ea465db8dde752f81ba8bf0a7829a920312ee3fb846fac118",
+   "size": 1281923,
+   "url": "https://docs.langchain.com/oss/python/langchain/rag"
+  },
+  {
+   "kind": "as fetched (not compared)",
+   "path": "raw/langchain_retrieval.html",
+   "redirected_to": "https://docs.langchain.com/oss/python/deepagents/retrieval",
+   "sha256": "4078dfe73cf05a26613bfebc570702048a65f3f72188233ee6142ad4cfed6996",
+   "size": 360466,
+   "url": "https://docs.langchain.com/oss/python/langchain/retrieval"
+  },
+  {
+   "address_note": "the record names this source without an address; the publisher's own page or module of that name is used",
+   "kind": "as fetched (not compared)",
+   "path": "raw/llamaindex_citation_query_engine.html",
+   "sha256": "59521eabb525cc6e7a17f4b2f1835c7fafab3623771bef010b2192ecdecaafb6",
+   "size": 115447,
+   "url": "https://developers.llamaindex.ai/python/examples/query_engine/citation_query_engine/"
+  },
+  {
+   "kind": "as fetched (not compared)",
+   "path": "raw/llamaindex_corrective_rag.html",
+   "sha256": "dfdfb5a058dc82322bd67ded61d2e527928f00dddd1cc7bd63909a51c2af92d7",
+   "size": 143061,
+   "url": "https://developers.llamaindex.ai/python/examples/workflow/corrective_rag_pack/"
+  },
+  {
+   "address_note": "the record names this source without an address; the publisher's own page or module of that name is used",
+   "kind": "as fetched (not compared)",
+   "path": "raw/llamaindex_multi_document_agents.html",
+   "sha256": "93a14ca8c3b8551046b46063febbc60dc05708569dccbfe06ee6cf547366729e",
+   "size": 195656,
+   "url": "https://developers.llamaindex.ai/python/examples/agent/multi_document_agents-v1/"
+  },
+  {
+   "commit": "815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "git_blob_sha1": "92f135e16645e7bf3db6e91cbab3a1fa26070486",
+   "kind": "as fetched (not compared)",
+   "path": "repo/tomasonjo-labs/legal-tech-chat/research/benchmark/benchmark_evaluate.ipynb",
+   "sha256": "f0fe551a5b0f8f2e6699b65d28adc3d24962a01a4519377db2e4f855141c6a93",
+   "size": 60021,
+   "url": "https://raw.githubusercontent.com/tomasonjo-labs/legal-tech-chat/815a69c6e961a4098b6313d2f6bfc0157d6b735a/research/benchmark/benchmark_evaluate.ipynb"
+  },
+  {
+   "commit": "815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "git_blob_sha1": "ca1fff02b3c25f6bb1d387b92d8026a10985983d",
+   "kind": "as fetched (not compared)",
+   "path": "repo/tomasonjo-labs/legal-tech-chat/research/import-graph/import.ipynb",
+   "sha256": "914099f0e14d78611b7767d26840d768895558b888b305552175632c4acddaa7",
+   "size": 5791,
+   "url": "https://raw.githubusercontent.com/tomasonjo-labs/legal-tech-chat/815a69c6e961a4098b6313d2f6bfc0157d6b735a/research/import-graph/import.ipynb"
+  },
+  {
+   "commit": "815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "git_blob_sha1": "ee597d6bd7d033ffaf6a275a1d5a115c3fa27325",
+   "kind": "as fetched (not compared)",
+   "path": "repo/tomasonjo-labs/legal-tech-chat/research/import-graph/process_and_import.ipynb",
+   "sha256": "af223ab2aeecc48c8254d80fb9c979d1ac1d35a3e7d46f5ae2118d1c68c56cf0",
+   "size": 43560,
+   "url": "https://raw.githubusercontent.com/tomasonjo-labs/legal-tech-chat/815a69c6e961a4098b6313d2f6bfc0157d6b735a/research/import-graph/process_and_import.ipynb"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "cfcb16cb588e8050d20c9e88c4edfbf11a5fe861",
+   "kind": "as fetched (not compared)",
+   "path": "repo/VectifyAI/PageIndex/README.md",
+   "sha256": "678713cfa8fd4cb0bd22c936a2856cb76f2e2c3d5f9e5e2d9ad782b27474ca2a",
+   "size": 24476,
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/README.md"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "f615d68add284ce2cacde3883c62fce3fb561e3d",
+   "kind": "as fetched (not compared)",
+   "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-citation.ipynb",
+   "sha256": "fb17448ce66ed36126e51f3880f6024a894f4ead3431832f80eef2006755ff9a",
+   "size": 1008288,
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-citation.ipynb"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "4a04c72e85073247868b7915c0c6cb0fadfe9537",
+   "kind": "as fetched (not compared)",
+   "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-flash-demo.ipynb",
+   "sha256": "20bef8a5dad0b6446add58775eda5b3a976ab0ee4cad8238f07e354a745e8927",
+   "size": 9572,
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-flash-demo.ipynb"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "38a8dcca63a7cd3937c3e505aeb6fe059fbd658b",
+   "kind": "as fetched (not compared)",
+   "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-indexing-cost-demo.ipynb",
+   "sha256": "42a7a86731294c47f0c289310502187ffc9fdfae913f385b8847214df414e079",
+   "size": 10760,
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-indexing-cost-demo.ipynb"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "d12ca9dba7e092f9d980cba78dfe2352ce673089",
+   "kind": "as fetched (not compared)",
+   "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-metadata.ipynb",
+   "sha256": "1dba127872c927b2a6895b693739b22b6c8a1e3777f3b632361330db97d9250f",
+   "size": 22559,
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-metadata.ipynb"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "b7317fe334fbdfbff3a2c4cd4592b403b82ec474",
+   "kind": "as fetched (not compared)",
+   "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-multimodal.ipynb",
+   "sha256": "06319c536e92a9e796606383e29eab49140cfe68f016097c43e4d6345dd451ba",
+   "size": 63551,
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-multimodal.ipynb"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "8e205675b9258b86f95ba203325012f5e110aeca",
+   "kind": "as fetched (not compared)",
+   "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-query-pricing-demo.ipynb",
+   "sha256": "257918c9753f664862c2b5fb766afcb9faa29e21263cacdbd58c9dd0b216db0f",
+   "size": 15349,
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-query-pricing-demo.ipynb"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "769767962fd9469eeb065d0b9933c2a0954d07f9",
+   "kind": "as fetched (not compared)",
+   "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-vision-rag.ipynb",
+   "sha256": "a566c5196fefb35b2db51b8fd7259ffad59224d7393f8d568aaf505cae250a3e",
+   "size": 25685,
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-vision-rag.ipynb"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "d26f067279394e223fa9f1b6676ba66ba56ff490",
+   "kind": "as fetched (not compared)",
+   "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-vs-vector-10k/pageindex-vs-embeddings-10k.ipynb",
+   "sha256": "9c1f8d29995b1e0360a7ef4a2adeddcc66e33a37c1ce30b4c028d2ce45d45566",
+   "size": 31416,
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-vs-vector-10k/pageindex-vs-embeddings-10k.ipynb"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "8827b3ffabb1e645a403a88eba3dc7b3580e75b4",
+   "kind": "as fetched (not compared)",
+   "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-vs-vector-10k/pageindex-vs-vector-10k.ipynb",
+   "sha256": "eba6b8c1e48e1b3d1a36869537c22f3f538673b25db5eb3ae6a69b21426aaf35",
+   "size": 28859,
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-vs-vector-10k/pageindex-vs-vector-10k.ipynb"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "7de1c12af37c66a9cde6b0c568718a69cc3bf746",
+   "kind": "as fetched (not compared)",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/model/char_stats.py",
+   "sha256": "5d66da220dead3afb3e1322bf846f26af146beefa7f437cdde5c294d2ea49c64",
+   "size": 7859,
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/model/char_stats.py"
+  },
+  {
+   "commit": "d2ace87ca497517b73ffa2c88a50896f65a2b17a",
+   "git_blob_sha1": "26dccfb0111b2eff33171169f54d313674da696f",
+   "kind": "as fetched (not compared)",
+   "path": "repo/pgvector/pgvector-python/README.md",
+   "sha256": "60ec429cc0f365a5430f9f965d12d850cd0788781719d338441f73f88b29e2f4",
+   "size": 19083,
+   "url": "https://raw.githubusercontent.com/pgvector/pgvector-python/d2ace87ca497517b73ffa2c88a50896f65a2b17a/README.md"
+  }
+ ],
+ "schema": "a4-template-corpus/1",
+ "templates": [
+  {
+   "blocks": 7,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "raw/anthropic_citations.html",
+    "sha256": "4645d96256bfb4c903496e0007b042117536ff221cbe836e1c75d84f9fb782b0"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 190,
+   "origin": "derived",
+   "path": "derived/anthropic_citations.html.code.py",
+   "sha256": "55da6c61af10d97a454c01315a840c75895e68e0597ab857d084f942319608b1",
+   "size": 5662,
+   "source": "Anthropic documentation: Citations, page as fetched",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+  },
+  {
+   "blocks": 8,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the remaining blocks: those that do not parse as Python and those that hold only bare values or names",
+   "derived_from": {
+    "path": "raw/anthropic_citations.html",
+    "sha256": "4645d96256bfb4c903496e0007b042117536ff221cbe836e1c75d84f9fb782b0"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 173,
+   "origin": "derived",
+   "path": "derived/anthropic_citations.html.other.txt",
+   "sha256": "bd502fc00b48a3d007ead6cca9973aedabeed3e0163bd20683120ccdb979a7b4",
+   "size": 4486,
+   "source": "Anthropic documentation: Citations, page as fetched",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+  },
+  {
+   "blocks": 18,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "raw/dspy_multihop.html",
+    "sha256": "9dd1c886118d9ecc87fe04bec83e7705368f1d6603aac83f7a09f999387369a2"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 152,
+   "origin": "derived",
+   "path": "derived/dspy_multihop.html.code.py",
+   "sha256": "4044973362e28247cd0a8981a18f8b5632a8484e589d79679d9a2d06db17d5e1",
+   "size": 4969,
+   "source": "DSPy tutorial: multi-hop search, page as fetched",
+   "url": "https://dspy.ai/current/tutorials/multihop_search/"
+  },
+  {
+   "blocks": 12,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the remaining blocks: those that do not parse as Python and those that hold only bare values or names",
+   "derived_from": {
+    "path": "raw/dspy_multihop.html",
+    "sha256": "9dd1c886118d9ecc87fe04bec83e7705368f1d6603aac83f7a09f999387369a2"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 367,
+   "origin": "derived",
+   "path": "derived/dspy_multihop.html.other.txt",
+   "sha256": "d6bf785ee4d76f4590b853b02d886abeca03ffc0374c4c9dbba48b0071ee651b",
+   "size": 28811,
+   "source": "DSPy tutorial: multi-hop search, page as fetched",
+   "url": "https://dspy.ai/current/tutorials/multihop_search/"
+  },
+  {
+   "blocks": 14,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "raw/hf_agent_rag.html",
+    "sha256": "b4a4e6b7ed5adce0c41efed0babc4a314f0208b47ec92f77e4ddd7d1fa5aa7ce"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 244,
+   "origin": "derived",
+   "path": "derived/hf_agent_rag.html.code.py",
+   "sha256": "1b134d4971b6e34dc93a2a41d74d83da6dde497f62d6def07f3b5601c5c96569",
+   "size": 9036,
+   "source": "Hugging Face cookbook: Agentic RAG, page as fetched",
+   "url": "https://huggingface.co/learn/cookbook/en/agent_rag"
+  },
+  {
+   "blocks": 3,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the remaining blocks: those that do not parse as Python and those that hold only bare values or names",
+   "derived_from": {
+    "path": "raw/hf_agent_rag.html",
+    "sha256": "b4a4e6b7ed5adce0c41efed0babc4a314f0208b47ec92f77e4ddd7d1fa5aa7ce"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 7,
+   "origin": "derived",
+   "path": "derived/hf_agent_rag.html.other.txt",
+   "sha256": "d4e350910c0958b7e62c1994c16c870f0eaf03850d7d8eef9b6d29e9d7487e04",
+   "size": 385,
+   "source": "Hugging Face cookbook: Agentic RAG, page as fetched",
+   "url": "https://huggingface.co/learn/cookbook/en/agent_rag"
+  },
+  {
+   "blocks": 51,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "raw/langchain_rag.html",
+    "sha256": "b69f0c6062b4b65ea465db8dde752f81ba8bf0a7829a920312ee3fb846fac118"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 953,
+   "origin": "derived",
+   "path": "derived/langchain_rag.html.code.py",
+   "redirected_to": "https://docs.langchain.com/oss/python/deepagents/rag",
+   "sha256": "5f5009941f8dcd99226073b4021360ef5ec8985a6b92b30dca985a4a4cebdfa8",
+   "size": 28224,
+   "source": "LangChain docs: RAG, page as fetched",
+   "url": "https://docs.langchain.com/oss/python/langchain/rag"
+  },
+  {
+   "blocks": 34,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the remaining blocks: those that do not parse as Python and those that hold only bare values or names",
+   "derived_from": {
+    "path": "raw/langchain_rag.html",
+    "sha256": "b69f0c6062b4b65ea465db8dde752f81ba8bf0a7829a920312ee3fb846fac118"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 78,
+   "origin": "derived",
+   "path": "derived/langchain_rag.html.other.txt",
+   "redirected_to": "https://docs.langchain.com/oss/python/deepagents/rag",
+   "sha256": "31829a09c1e2c281e6e2ec64c14ebc0027e193a33ee9cd35160f467a65f50213",
+   "size": 1690,
+   "source": "LangChain docs: RAG, page as fetched",
+   "url": "https://docs.langchain.com/oss/python/langchain/rag"
+  },
+  {
+   "blocks": 2,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "raw/langchain_retrieval.html",
+    "sha256": "4078dfe73cf05a26613bfebc570702048a65f3f72188233ee6142ad4cfed6996"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 96,
+   "origin": "derived",
+   "path": "derived/langchain_retrieval.html.code.py",
+   "redirected_to": "https://docs.langchain.com/oss/python/deepagents/retrieval",
+   "sha256": "607f9fe5a614e34ea4d2b338113e844a20758a5f6d1d493ca0125571df586359",
+   "size": 2914,
+   "source": "LangChain docs: Retrieval, page as fetched",
+   "url": "https://docs.langchain.com/oss/python/langchain/retrieval"
+  },
+  {
+   "address_note": "the record names this source without an address; the publisher's own page or module of that name is used",
+   "blocks": 14,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "raw/llamaindex_citation_query_engine.html",
+    "sha256": "59521eabb525cc6e7a17f4b2f1835c7fafab3623771bef010b2192ecdecaafb6"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 62,
+   "origin": "derived",
+   "path": "derived/llamaindex_citation_query_engine.html.code.py",
+   "sha256": "9f49e738f4aeb1e2b841434bbba5edf2918ef5021f6e4b86f3bdaabbf68dd593",
+   "size": 1795,
+   "source": "LlamaIndex example: CitationQueryEngine, page as fetched",
+   "url": "https://developers.llamaindex.ai/python/examples/query_engine/citation_query_engine/"
+  },
+  {
+   "address_note": "the record names this source without an address; the publisher's own page or module of that name is used",
+   "blocks": 8,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the remaining blocks: those that do not parse as Python and those that hold only bare values or names",
+   "derived_from": {
+    "path": "raw/llamaindex_citation_query_engine.html",
+    "sha256": "59521eabb525cc6e7a17f4b2f1835c7fafab3623771bef010b2192ecdecaafb6"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 63,
+   "origin": "derived",
+   "path": "derived/llamaindex_citation_query_engine.html.other.txt",
+   "sha256": "ae76f299c55ec669b89728823192cf98d4e96f51d00ce694497813985d9d3abc",
+   "size": 8804,
+   "source": "LlamaIndex example: CitationQueryEngine, page as fetched",
+   "url": "https://developers.llamaindex.ai/python/examples/query_engine/citation_query_engine/"
+  },
+  {
+   "blocks": 7,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "raw/llamaindex_corrective_rag.html",
+    "sha256": "dfdfb5a058dc82322bd67ded61d2e527928f00dddd1cc7bd63909a51c2af92d7"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 256,
+   "origin": "derived",
+   "path": "derived/llamaindex_corrective_rag.html.code.py",
+   "sha256": "16c775ec143725a240e40642e504f836c8ead0695fe84081ffcffc64e700aaf7",
+   "size": 8427,
+   "source": "LlamaIndex example: Corrective RAG workflow, page as fetched",
+   "url": "https://developers.llamaindex.ai/python/examples/workflow/corrective_rag_pack/"
+  },
+  {
+   "blocks": 1,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the remaining blocks: those that do not parse as Python and those that hold only bare values or names",
+   "derived_from": {
+    "path": "raw/llamaindex_corrective_rag.html",
+    "sha256": "dfdfb5a058dc82322bd67ded61d2e527928f00dddd1cc7bd63909a51c2af92d7"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 6,
+   "origin": "derived",
+   "path": "derived/llamaindex_corrective_rag.html.other.txt",
+   "sha256": "9a2a51d3f33ac095148377c8e3cba5c91a4d3287b203cf418db237adcd121914",
+   "size": 106,
+   "source": "LlamaIndex example: Corrective RAG workflow, page as fetched",
+   "url": "https://developers.llamaindex.ai/python/examples/workflow/corrective_rag_pack/"
+  },
+  {
+   "address_note": "the record names this source without an address; the publisher's own page or module of that name is used",
+   "blocks": 26,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "raw/llamaindex_multi_document_agents.html",
+    "sha256": "93a14ca8c3b8551046b46063febbc60dc05708569dccbfe06ee6cf547366729e"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 340,
+   "origin": "derived",
+   "path": "derived/llamaindex_multi_document_agents.html.code.py",
+   "sha256": "beca9ebaa0fa97f51132d25087335334696d576a3af17c50d5d77e699e121b53",
+   "size": 10248,
+   "source": "LlamaIndex example: Multi-Document Agents (V1), page as fetched",
+   "url": "https://developers.llamaindex.ai/python/examples/agent/multi_document_agents-v1/"
+  },
+  {
+   "address_note": "the record names this source without an address; the publisher's own page or module of that name is used",
+   "blocks": 10,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the remaining blocks: those that do not parse as Python and those that hold only bare values or names",
+   "derived_from": {
+    "path": "raw/llamaindex_multi_document_agents.html",
+    "sha256": "93a14ca8c3b8551046b46063febbc60dc05708569dccbfe06ee6cf547366729e"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 71,
+   "origin": "derived",
+   "path": "derived/llamaindex_multi_document_agents.html.other.txt",
+   "sha256": "433777d5cd24f835f32db1be5fbc97f4b7e782d01239aaa698724c1ad88361fd",
+   "size": 5959,
+   "source": "LlamaIndex example: Multi-Document Agents (V1), page as fetched",
+   "url": "https://developers.llamaindex.ai/python/examples/agent/multi_document_agents-v1/"
+  },
+  {
+   "commit": "e34e569de465340e42f36cd3cab4fac0c3ce7036",
+   "git_blob_sha1": "8963f6a6eb4f871ed32bcf0bd698bedcb1e9ba62",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/google-gemini/gemini-fullstack-langgraph-quickstart/backend/src/agent/prompts.py",
+   "sha256": "7a99837a6da7d3e231aa23e3cef468b0c036b763b0b14ba0558efd0197ca4c55",
+   "size": 4688,
+   "source": "google-gemini/gemini-fullstack-langgraph-quickstart at e34e569de465340e42f36cd3cab4fac0c3ce7036",
+   "url": "https://raw.githubusercontent.com/google-gemini/gemini-fullstack-langgraph-quickstart/e34e569de465340e42f36cd3cab4fac0c3ce7036/backend/src/agent/prompts.py"
+  },
+  {
+   "commit": "815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "git_blob_sha1": "a30b937baedfc71e6e2415ee0d952f126c60209d",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/tomasonjo-labs/legal-tech-chat/backend/agent.py",
+   "sha256": "1c36cd08a4a98bb651698c5c242f50c30f530f0c24915d5e4f2d4bda6159e5dd",
+   "size": 1743,
+   "source": "tomasonjo-labs/legal-tech-chat at 815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "url": "https://raw.githubusercontent.com/tomasonjo-labs/legal-tech-chat/815a69c6e961a4098b6313d2f6bfc0157d6b735a/backend/agent.py"
+  },
+  {
+   "commit": "815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "git_blob_sha1": "c7510818eb4457938a0b6acc1f7c64260c7adea4",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/tomasonjo-labs/legal-tech-chat/backend/agent_manager.py",
+   "sha256": "12dad6ea52d35c95f3c060bd332073ded4cd54ada9d362ed4d903b44b6eafc42",
+   "size": 1658,
+   "source": "tomasonjo-labs/legal-tech-chat at 815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "url": "https://raw.githubusercontent.com/tomasonjo-labs/legal-tech-chat/815a69c6e961a4098b6313d2f6bfc0157d6b735a/backend/agent_manager.py"
+  },
+  {
+   "commit": "815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "git_blob_sha1": "bfbe51ed4109837707adc20bd63e167b446c1557",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/tomasonjo-labs/legal-tech-chat/backend/main.py",
+   "sha256": "aae2b9d1fccffd7fb68c258f2a461cfdab359b3f4b318408fb2c01508a62dfec",
+   "size": 4245,
+   "source": "tomasonjo-labs/legal-tech-chat at 815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "url": "https://raw.githubusercontent.com/tomasonjo-labs/legal-tech-chat/815a69c6e961a4098b6313d2f6bfc0157d6b735a/backend/main.py"
+  },
+  {
+   "commit": "815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "git_blob_sha1": "a03c4f58cf7b126dfd19da16bfdfd78678425a52",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/tomasonjo-labs/legal-tech-chat/backend/tools/contract_search_tool.py",
+   "sha256": "c65dcb469aae30397b6c11b737c6ee103bba1b14628d02903081354372e96144",
+   "size": 9880,
+   "source": "tomasonjo-labs/legal-tech-chat at 815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "url": "https://raw.githubusercontent.com/tomasonjo-labs/legal-tech-chat/815a69c6e961a4098b6313d2f6bfc0157d6b735a/backend/tools/contract_search_tool.py"
+  },
+  {
+   "commit": "815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "git_blob_sha1": "c2469ebdc639f63b0b360d37e26438bd33bfa6ac",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/tomasonjo-labs/legal-tech-chat/backend/tools/utils.py",
+   "sha256": "f4dd21206f6777c40b3321c8c63a9f77a4ae0bb6286d4e347ad36d25cf751ada",
+   "size": 394,
+   "source": "tomasonjo-labs/legal-tech-chat at 815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "url": "https://raw.githubusercontent.com/tomasonjo-labs/legal-tech-chat/815a69c6e961a4098b6313d2f6bfc0157d6b735a/backend/tools/utils.py"
+  },
+  {
+   "blocks": 13,
+   "commit": "815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "repo/tomasonjo-labs/legal-tech-chat/research/benchmark/benchmark_evaluate.ipynb",
+    "sha256": "f0fe551a5b0f8f2e6699b65d28adc3d24962a01a4519377db2e4f855141c6a93"
+   },
+   "git_blob_sha1": "92f135e16645e7bf3db6e91cbab3a1fa26070486",
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 219,
+   "origin": "derived",
+   "path": "derived/tomasonjo-labs__legal-tech-chat__research__benchmark__benchmark_evaluate.ipynb.code.py",
+   "sha256": "15656900e3248b6013e083175222ac44a3c6583ba68b45fca5cf8f0d4345877e",
+   "size": 8329,
+   "source": "tomasonjo-labs/legal-tech-chat at 815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "url": "https://raw.githubusercontent.com/tomasonjo-labs/legal-tech-chat/815a69c6e961a4098b6313d2f6bfc0157d6b735a/research/benchmark/benchmark_evaluate.ipynb"
+  },
+  {
+   "blocks": 9,
+   "commit": "815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "repo/tomasonjo-labs/legal-tech-chat/research/import-graph/import.ipynb",
+    "sha256": "914099f0e14d78611b7767d26840d768895558b888b305552175632c4acddaa7"
+   },
+   "git_blob_sha1": "ca1fff02b3c25f6bb1d387b92d8026a10985983d",
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 70,
+   "origin": "derived",
+   "path": "derived/tomasonjo-labs__legal-tech-chat__research__import-graph__import.ipynb.code.py",
+   "sha256": "e8a5dadaad6021c148c7507c35944a3671daa9b12822e3f9ff504c00952196d6",
+   "size": 2327,
+   "source": "tomasonjo-labs/legal-tech-chat at 815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "url": "https://raw.githubusercontent.com/tomasonjo-labs/legal-tech-chat/815a69c6e961a4098b6313d2f6bfc0157d6b735a/research/import-graph/import.ipynb"
+  },
+  {
+   "blocks": 19,
+   "commit": "815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "repo/tomasonjo-labs/legal-tech-chat/research/import-graph/process_and_import.ipynb",
+    "sha256": "af223ab2aeecc48c8254d80fb9c979d1ac1d35a3e7d46f5ae2118d1c68c56cf0"
+   },
+   "git_blob_sha1": "ee597d6bd7d033ffaf6a275a1d5a115c3fa27325",
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 337,
+   "origin": "derived",
+   "path": "derived/tomasonjo-labs__legal-tech-chat__research__import-graph__process_and_import.ipynb.code.py",
+   "sha256": "f9641d9638293781de2c58b63a99ae021c3a03fb0781f31e4661482d1b8252fa",
+   "size": 10890,
+   "source": "tomasonjo-labs/legal-tech-chat at 815a69c6e961a4098b6313d2f6bfc0157d6b735a",
+   "url": "https://raw.githubusercontent.com/tomasonjo-labs/legal-tech-chat/815a69c6e961a4098b6313d2f6bfc0157d6b735a/research/import-graph/process_and_import.ipynb"
+  },
+  {
+   "address_note": "the record names this source without an address; the publisher's own page or module of that name is used",
+   "commit": "f52d748abe5d74780004cdbf5824a79be329e8c5",
+   "git_blob_sha1": "8e2e906a9e373ec97b3ee7e8a29c71e69e24643e",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/langchain-ai/langchain/libs/langchain/langchain_classic/chains/openai_functions/citation_fuzzy_match.py",
+   "sha256": "0715119672055bec4d13c1fc0c7e93ef869dcefbfb207d09d62c7393aad26108",
+   "size": 5617,
+   "source": "langchain-ai/langchain at f52d748abe5d74780004cdbf5824a79be329e8c5",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langchain/f52d748abe5d74780004cdbf5824a79be329e8c5/libs/langchain/langchain_classic/chains/openai_functions/citation_fuzzy_match.py"
+  },
+  {
+   "blocks": 20,
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "conversion": "the text of every fenced code block in order; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "repo/VectifyAI/PageIndex/README.md",
+    "sha256": "678713cfa8fd4cb0bd22c936a2856cb76f2e2c3d5f9e5e2d9ad782b27474ca2a"
+   },
+   "git_blob_sha1": "cfcb16cb588e8050d20c9e88c4edfbf11a5fe861",
+   "kind": "sample code (fenced blocks of a README)",
+   "lines": 132,
+   "origin": "derived",
+   "path": "derived/VectifyAI__PageIndex__README.md.code.py",
+   "sha256": "12b15ccb618004c8b98d8bc3a1bb2817a1bbda354ee110ad9c782b5e77e85dd8",
+   "size": 4586,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/README.md"
+  },
+  {
+   "blocks": 6,
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "conversion": "the text of every fenced code block in order; the remaining blocks: those that do not parse as Python and those that hold only bare values or names",
+   "derived_from": {
+    "path": "repo/VectifyAI/PageIndex/README.md",
+    "sha256": "678713cfa8fd4cb0bd22c936a2856cb76f2e2c3d5f9e5e2d9ad782b27474ca2a"
+   },
+   "git_blob_sha1": "cfcb16cb588e8050d20c9e88c4edfbf11a5fe861",
+   "kind": "sample code (fenced blocks of a README)",
+   "lines": 42,
+   "origin": "derived",
+   "path": "derived/VectifyAI__PageIndex__README.md.other.txt",
+   "sha256": "ab7d8f508f04358739d1ffb718ca32e8e422e6522a30b87fc5aab405046cefa9",
+   "size": 1265,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/README.md"
+  },
+  {
+   "blocks": 4,
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-citation.ipynb",
+    "sha256": "fb17448ce66ed36126e51f3880f6024a894f4ead3431832f80eef2006755ff9a"
+   },
+   "git_blob_sha1": "f615d68add284ce2cacde3883c62fce3fb561e3d",
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 23,
+   "origin": "derived",
+   "path": "derived/VectifyAI__PageIndex__cookbook__pageindex-citation.ipynb.code.py",
+   "sha256": "c2220311bcf5ac404f1e84af01101a0dc209710f5fd8e547b6e4a733ccb11bd3",
+   "size": 721,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-citation.ipynb"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "547f7f000149839048152178f9712fff7de92121",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-claude-subscription.py",
+   "sha256": "7032c785157dcb477484229e745adbb968de0272ad05c6ab4ef966fb3ea38a88",
+   "size": 1063,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-claude-subscription.py"
+  },
+  {
+   "blocks": 4,
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-flash-demo.ipynb",
+    "sha256": "20bef8a5dad0b6446add58775eda5b3a976ab0ee4cad8238f07e354a745e8927"
+   },
+   "git_blob_sha1": "4a04c72e85073247868b7915c0c6cb0fadfe9537",
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 31,
+   "origin": "derived",
+   "path": "derived/VectifyAI__PageIndex__cookbook__pageindex-flash-demo.ipynb.code.py",
+   "sha256": "78a069810e258ffb949c86e0c8ddef7018a27cbd0fd7f1b06225229574b8b8a1",
+   "size": 954,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-flash-demo.ipynb"
+  },
+  {
+   "blocks": 5,
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-indexing-cost-demo.ipynb",
+    "sha256": "42a7a86731294c47f0c289310502187ffc9fdfae913f385b8847214df414e079"
+   },
+   "git_blob_sha1": "38a8dcca63a7cd3937c3e505aeb6fe059fbd658b",
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 86,
+   "origin": "derived",
+   "path": "derived/VectifyAI__PageIndex__cookbook__pageindex-indexing-cost-demo.ipynb.code.py",
+   "sha256": "998e906566ae61b994e8da0e3ca1d886976700f576fe1248f7acd3803d663457",
+   "size": 3266,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-indexing-cost-demo.ipynb"
+  },
+  {
+   "blocks": 8,
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-metadata.ipynb",
+    "sha256": "1dba127872c927b2a6895b693739b22b6c8a1e3777f3b632361330db97d9250f"
+   },
+   "git_blob_sha1": "d12ca9dba7e092f9d980cba78dfe2352ce673089",
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 118,
+   "origin": "derived",
+   "path": "derived/VectifyAI__PageIndex__cookbook__pageindex-metadata.ipynb.code.py",
+   "sha256": "cbbc7835568ee523bc49b079132ac6945fd7e9098cbd86d434df70d491c08727",
+   "size": 5128,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-metadata.ipynb"
+  },
+  {
+   "blocks": 4,
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-multimodal.ipynb",
+    "sha256": "06319c536e92a9e796606383e29eab49140cfe68f016097c43e4d6345dd451ba"
+   },
+   "git_blob_sha1": "b7317fe334fbdfbff3a2c4cd4592b403b82ec474",
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 92,
+   "origin": "derived",
+   "path": "derived/VectifyAI__PageIndex__cookbook__pageindex-multimodal.ipynb.code.py",
+   "sha256": "630b37e73a69df96c2c307404545a40d26f06182f24f60f4c26354c20339bfd7",
+   "size": 3369,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-multimodal.ipynb"
+  },
+  {
+   "blocks": 4,
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-query-pricing-demo.ipynb",
+    "sha256": "257918c9753f664862c2b5fb766afcb9faa29e21263cacdbd58c9dd0b216db0f"
+   },
+   "git_blob_sha1": "8e205675b9258b86f95ba203325012f5e110aeca",
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 57,
+   "origin": "derived",
+   "path": "derived/VectifyAI__PageIndex__cookbook__pageindex-query-pricing-demo.ipynb.code.py",
+   "sha256": "eeea5ee78aee9238c94e0f7b58885217893e0099a50207b2ea7243e67c589f15",
+   "size": 2353,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-query-pricing-demo.ipynb"
+  },
+  {
+   "blocks": 9,
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-vision-rag.ipynb",
+    "sha256": "a566c5196fefb35b2db51b8fd7259ffad59224d7393f8d568aaf505cae250a3e"
+   },
+   "git_blob_sha1": "769767962fd9469eeb065d0b9933c2a0954d07f9",
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 148,
+   "origin": "derived",
+   "path": "derived/VectifyAI__PageIndex__cookbook__pageindex-vision-rag.ipynb.code.py",
+   "sha256": "1592c46a97311e5a6d5aacb990bada0f03aa51677e92eaa49f15c64373b7e1d1",
+   "size": 5716,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-vision-rag.ipynb"
+  },
+  {
+   "blocks": 10,
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-vs-vector-10k/pageindex-vs-embeddings-10k.ipynb",
+    "sha256": "9c1f8d29995b1e0360a7ef4a2adeddcc66e33a37c1ce30b4c028d2ce45d45566"
+   },
+   "git_blob_sha1": "d26f067279394e223fa9f1b6676ba66ba56ff490",
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 303,
+   "origin": "derived",
+   "path": "derived/VectifyAI__PageIndex__cookbook__pageindex-vs-vector-10k__pageindex-vs-embeddings-10k.ipynb.code.py",
+   "sha256": "02f656a109cccd69aeb0e32fba9f06b33508002b107d450da7764c5aef777f52",
+   "size": 14652,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-vs-vector-10k/pageindex-vs-embeddings-10k.ipynb"
+  },
+  {
+   "blocks": 10,
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "repo/VectifyAI/PageIndex/cookbook/pageindex-vs-vector-10k/pageindex-vs-vector-10k.ipynb",
+    "sha256": "eba6b8c1e48e1b3d1a36869537c22f3f538673b25db5eb3ae6a69b21426aaf35"
+   },
+   "git_blob_sha1": "8827b3ffabb1e645a403a88eba3dc7b3580e75b4",
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 283,
+   "origin": "derived",
+   "path": "derived/VectifyAI__PageIndex__cookbook__pageindex-vs-vector-10k__pageindex-vs-vector-10k.ipynb.code.py",
+   "sha256": "071c567b94516af8914004e7a6d7b1ac041efc6ed27b09ba55b4902106b71690",
+   "size": 13314,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/cookbook/pageindex-vs-vector-10k/pageindex-vs-vector-10k.ipynb"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "aaf62987d3f516cb12c87a4cf09a4fada52ffa1f",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/__init__.py",
+   "sha256": "fa4249d48ad919178cfab0fc4e88a744ca5cc14e7ad3314328ffb3d61445d462",
+   "size": 2425,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/__init__.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "da5c00c2cd5b64b3048da621bd1be6288c6cd9f1",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/_version.py",
+   "sha256": "41bcbdad5df750e1ff20be4ee2acb1fe1314d7f0cd4d7d6da8e37a802ee2ba1f",
+   "size": 283,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/_version.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "260a948f636a3546a59cfd785e296d0e4af74a93",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/agent_tools.py",
+   "sha256": "7861c376f67f70dedfc59c82eea87fa28ada6683c97149eba615547b33838d0d",
+   "size": 84434,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/agent_tools.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "4022e4d0060a2e862b44544233c72635aabf1486",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/chat_stream.py",
+   "sha256": "233bf3d80e3ea240735af874ad2740f085cdb1f92a11a37a8272f4e79a9a1070",
+   "size": 7453,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/chat_stream.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "76c9d3d7c026217c74dad0e2ebb8a7101beb8ffa",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/client.py",
+   "sha256": "da724783fc76bcdbc7a8f2c2ebbe132d4f0c714250570cffbc256f2f5b398c7a",
+   "size": 179794,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/client.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "605ae8e614081aa2b2e4e506a964d3c8bad0afa2",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/cloud_api.py",
+   "sha256": "d31277136798a0431486f840cef083db009b0fc5a949c54e7f8a4d3b9c2b463a",
+   "size": 47390,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/cloud_api.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "c964947a6eea4afd4af09ab45c555cbe5ca6d480",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/errors.py",
+   "sha256": "99b65994fa693895a1265a41ec56623f8af7da7f0e3b205e8f42bc177479da03",
+   "size": 1347,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/errors.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "43268ed22963b407facb49c85a89e40826404f8d",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/__init__.py",
+   "sha256": "94f3bd7d3098cdc010868a36298bddb5c1c911ac4900995c2522894907c0bd37",
+   "size": 153,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/__init__.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "dd1ca30434cbe9f358d5d376ba60f9aca537092d",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/api.py",
+   "sha256": "cb312b291f95b49fc8b1d2c3be272efdfe5d66a155a15274d7fdcf8d2950a8a6",
+   "size": 20611,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/api.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "5da9d4d2f038aee8e37f13cf6e641f7e97b9d8f9",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/blocks/__init__.py",
+   "sha256": "da593a6d526c6d21967f3d7c99cc424ebeac623fc29142459e682fe27e9aeb51",
+   "size": 1500,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/blocks/__init__.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "d12245c963cdd639f82d467e830a1872e11625dd",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/blocks/build.py",
+   "sha256": "e11738ae19446e7a5a771e4a5541fc32616bc6abe93a77ae6c97df2922ed5f98",
+   "size": 7416,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/blocks/build.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "9f96e6da0563f5527d489f4a4c20299dbea585d2",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/blocks/join_rules.py",
+   "sha256": "80cc24be57f4e80073ca9eecbdd776b19d6c6d7994caf2ea9a82da200048ce29",
+   "size": 14184,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/blocks/join_rules.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "0ad7706d7644d1af3c91d9b76c3cf4d14ea33745",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/classification/__init__.py",
+   "sha256": "c857bb927f01c117bd2e4b104a83014c169468edd5708b862c4b14b7754d4d97",
+   "size": 3792,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/classification/__init__.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "6eb1871e629540d181eb2cb21768fa7b6961e013",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/classification/body_text.py",
+   "sha256": "5858cfca17d3504b1fdc4281475dd533b16656b165a7c4f5c9c5378016d42755",
+   "size": 7458,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/classification/body_text.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "d3dfefac1853ffc449279b802aa07eb4769bc9ea",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/classification/header_footer.py",
+   "sha256": "a2a3a68cae53ce6d1d83fb17e2d425ce7b6f7776c1375b80569f8a548c7955a7",
+   "size": 25745,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/classification/header_footer.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "62f2fe6fcb2ddae712ed23ef62f2cd5e7728c88c",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/classification/keyword_tables.py",
+   "sha256": "24c67498dc025333335c41f818386d20d7864af76f8860a4a7d8f06bd540f90c",
+   "size": 3821,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/classification/keyword_tables.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "9ca2d1eecc3485b38b5c98d06d816a34150034f7",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/classification/toc_boilerplate.py",
+   "sha256": "9f003510ade18b20bf5066d5a2dc69a4d3ea0ef74dca7fa777f5d39aa823ba81",
+   "size": 17956,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/classification/toc_boilerplate.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "2839a629ae97c5b740cc8f2311aa403b7c86389f",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/clustering/__init__.py",
+   "sha256": "cb76756ac8d5c93fe989766660e387a289fa29a71748d83800088002c1d000c0",
+   "size": 1790,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/clustering/__init__.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "3abf07c9c9a29a31f00221816a6cc89c933fdf3d",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/clustering/build.py",
+   "sha256": "945bf1e71522d0a8a522159c41416629e59bbe403cff83fc2354a8c17053d8f0",
+   "size": 9825,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/clustering/build.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "b807a5a171af9a6db9724296591686fcab1137d1",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/clustering/merge_rules.py",
+   "sha256": "b95601c479341fcb7ae5e165e97e63f26ab1d0aa95eb80ac3eb6b7ab81cba6f2",
+   "size": 8783,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/clustering/merge_rules.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "8dbc0ecfe6d59685385bbd9d5f254ee6d754aca5",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/columns/__init__.py",
+   "sha256": "77bc5a52a4210b04151b30d5d47e123b22ed951336c44b823acbbddea75e0cff",
+   "size": 1441,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/columns/__init__.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "9ca9c41ac923adbf7c57d1bcedcadf21c23292ed",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/columns/gutters.py",
+   "sha256": "101264d6acd806d5174c669bd79fb34d1a2d401414c5ec7b61ee76dbf01e9076",
+   "size": 15852,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/columns/gutters.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "018fa1ec84838c84d39a77ada82c605ff4530494",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/columns/splitting.py",
+   "sha256": "d67bc513813cd4b97fb30606d237bf2b901d606f3f8bcc9650ac73a934ed9b2a",
+   "size": 10512,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/columns/splitting.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "0bfdafc717c5dbd392f231c58fe63e99389db0c1",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/embedded_toc.py",
+   "sha256": "990322315f703d735409b3e390faedfb4bf036781124986348a3cfb70eac9d6f",
+   "size": 23207,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/embedded_toc.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "db464e3e1376d0ce9b0bce8f30c1b8d8cf31d492",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/heading_detection/__init__.py",
+   "sha256": "a096747ba524b8e43c29f9db4ffa4fad5fb677585933fb02287f41964d2a95d8",
+   "size": 4990,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/heading_detection/__init__.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "a5d9639279a0cd9f6119a3f8b68f0a1ec158a591",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/heading_detection/candidates.py",
+   "sha256": "f5d1bd4190a0098c97e5c8a1e3ab39931a8511465691070c763594aa49d4cefd",
+   "size": 10554,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/heading_detection/candidates.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "66e1834202cb9db918d310952366b00dd0c7c33b",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/heading_detection/detectors.py",
+   "sha256": "08d7cdd3f8425856ea14ee09a66337991b59ce306b2ddb0c0690c7b2d6fce545",
+   "size": 23178,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/heading_detection/detectors.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "0816bf1db85ac2aa07ee2c42e8eae919551a2bf3",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/heading_detection/keyword_tables.py",
+   "sha256": "bb5ad66ce71d49069c7f0e1078c84059899c1c1f02a255d63c5ccdf0e795d676",
+   "size": 5358,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/heading_detection/keyword_tables.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "db06778fb3dc25d3dfa0947d4205edda4871a044",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/heading_detection/neighbors.py",
+   "sha256": "ae6e4e9d12b153d209eac6b556f39b059623ba3763a17d4253948fc0922278c7",
+   "size": 8967,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/heading_detection/neighbors.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "fc52c4927bd257349155d8ca012c0e7cf77204fc",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/heading_detection/page_scan.py",
+   "sha256": "e6a17fec53f897e5b5546e4e20052d0221cac9f2c2f86cb9c99e1d9e45d1fb50",
+   "size": 24361,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/heading_detection/page_scan.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "fa19c804f4e3eafa4e2828338933fd0d05530c39",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/heading_detection/style_detectors.py",
+   "sha256": "14552be9771ce85a5fbb400ca2f53331dcbfc9769955b8fc7fe590c78ff03d0f",
+   "size": 21435,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/heading_detection/style_detectors.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "cd0203b8a6973933d92867ba904d0ae8ce594299",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/heading_detection/text_checks.py",
+   "sha256": "21677a584977e68203c5e1fda01224bddbe9135bd913da60e8456d95bc415cf4",
+   "size": 10045,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/heading_detection/text_checks.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "f2690826b6c537a3c7af3263d50b8b6eb9ee7ee2",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/labels/__init__.py",
+   "sha256": "95ddfe6d3bb519330bfb7b16eb394aa63030f429ff70c7876bdc05f477259efa",
+   "size": 2090,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/labels/__init__.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "748b61612ba10780c8e3803b284765426651c564",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/labels/caption_regions.py",
+   "sha256": "7dd13323d1189a1ed044bdb3973af5ae05d34d5e420c3f425c7db361fada1aff",
+   "size": 16857,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/labels/caption_regions.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "258acbce55743dd77b33564009a3d05dd993a2fc",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/labels/caption_text.py",
+   "sha256": "2a3e8988da161da804a5127d928e7834313eb516ddaebfa8476fc4b67fc07669",
+   "size": 7031,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/labels/caption_text.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "d9387b6515731ccbb19e3bf65ecc5c4aab0337ee",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/main.py",
+   "sha256": "ef1ad957b6abfc0eaeabf1e6fd842537f33c489ffc78ff47c13c1da42a012dae",
+   "size": 15395,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/main.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "06b889a4df23d91a53506e6a54e56fd3899e7f3a",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/model/__init__.py",
+   "sha256": "d838313aa12d782a29d72db5adf27e104a1cc22e03332fec7f7b49bf9ec7f40a",
+   "size": 3400,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/model/__init__.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "11cd5f0a41e423c76439a6c34eadbcfcbec2c9c2",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/model/block.py",
+   "sha256": "0a4dfb6ab1874ac074a788013d07ef38b5488579444580879ec534619c451e43",
+   "size": 12147,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/model/block.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "conversion": "the module with its line separator characters other than the line feed replaced by a space",
+   "derived_from": {
+    "path": "repo/VectifyAI/PageIndex/pageindex/flash/model/char_stats.py",
+    "sha256": "5d66da220dead3afb3e1322bf846f26af146beefa7f437cdde5c294d2ea49c64"
+   },
+   "git_blob_sha1": "7de1c12af37c66a9cde6b0c568718a69cc3bf746",
+   "kind": "sample module",
+   "origin": "derived",
+   "path": "derived/VectifyAI__PageIndex__pageindex__flash__model__char_stats.py",
+   "sha256": "a0b7d79d7e8e3ad4a0a603e084af954b9c71f865d892b781d1b2ddb68bba8cb1",
+   "size": 7851,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/model/char_stats.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "9105de6f5a63a9b376aff982f38d36beee0c0950",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/model/numbering.py",
+   "sha256": "bb5bf3259c06ff2bad05fbf4b7b37943dae93a751b05fbba4d6bd9ba41473cae",
+   "size": 4902,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/model/numbering.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "0ac9933905fcc66b0e4f2ac4675c499563d4c65e",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/model/rects.py",
+   "sha256": "6a195a418e37af3e477c78a68c503ab2cda638ddd0e78f08fbad0955506eec12",
+   "size": 11147,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/model/rects.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "2c6379a056370f5bc98a2860e3727a7913827588",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/model/span_line.py",
+   "sha256": "1baa9e722876f9e8ef61b4314488e49929c1df944ff80ffc698610dba75c7bd6",
+   "size": 8798,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/model/span_line.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "e9d5ca0dabed7bf4465532c17eb5e58cba5342e1",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/outline/__init__.py",
+   "sha256": "8ca78ab74ed6c41f37a92f23e6ffc4b9264a58288efdaa4e9b3a2631ca5710de",
+   "size": 1456,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/outline/__init__.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "3bc26e06ce78d4236b2479984791c9e7b11b1d2d",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/outline/filtering.py",
+   "sha256": "e1601b2d734261f1d59ad0158ef47aa861daa320ceb0c7c431a63c37f527e6b0",
+   "size": 9709,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/outline/filtering.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "c9469f46c92a9641ba06125e1440f1033d7bbc5a",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/outline/tree.py",
+   "sha256": "68dbadd320ae4882f9dd63944778fc3834720691377f8a86f9ebeb69c4b5b959",
+   "size": 5816,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/outline/tree.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "2abc42ef8747177100b1e7ff1396372628fe690f",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/outline_assembly/__init__.py",
+   "sha256": "10e270297c4eaff5cf5350ab4515d50526aa7111f681ad4bfe973cae996d7e75",
+   "size": 4073,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/outline_assembly/__init__.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "44f638323c947c613b0119124d15aea1e947e66e",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/outline_assembly/assembly.py",
+   "sha256": "e5f963ab93b79a89c576ac55a13fa997d5a0a5aaf2bc9ff3b4f3ebddc082d76f",
+   "size": 19327,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/outline_assembly/assembly.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "6d0ca2846b4a116292c0e826e6c90555a4515762",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/outline_assembly/candidates.py",
+   "sha256": "60a9531127471635463648fce76328490715e5e85c5c0c0e9996ba4a1304a968",
+   "size": 11535,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/outline_assembly/candidates.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "f87fd4e81c5ae84fd3b0b23f468a600ce0b68082",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/outline_assembly/cliques.py",
+   "sha256": "e2a6bdf3526a1ec56745748d282e6301e8a30eb723124bd0a5205a3dfff44654",
+   "size": 19505,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/outline_assembly/cliques.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "234856bbafa877473761ee3a6488a6321defa8c0",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/outline_assembly/selection.py",
+   "sha256": "e56ee50d5c1347cffaeb239b78e5b426bcc434e637cc1dbd89c3b70164a4d5ec",
+   "size": 18207,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/outline_assembly/selection.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "e80da375d8d0623cb98fd3fb3f76ba51b3644598",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/outline_assembly/style_context.py",
+   "sha256": "95029e77c150c2e7e7a3e18e1e7e7724d78bbc07d5105db2e025fc803eddbc42",
+   "size": 18464,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/outline_assembly/style_context.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "d354e37614bf23ab5914345aee386506e5de2342",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/parser_pdfium_charlevel/__init__.py",
+   "sha256": "af39d9100123e65b68520fc23fb9911d7138d28e1abd27e1bdb579e5b2053f96",
+   "size": 4426,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/parser_pdfium_charlevel/__init__.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "e04b9a44b33e25f20f4b8864779d1754898eb777",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/parser_pdfium_charlevel/char_extract.py",
+   "sha256": "e8070ee563ee5fbbe14fbf607618bae74b937c78815c0173a12ec9798dba011b",
+   "size": 23690,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/parser_pdfium_charlevel/char_extract.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "b16148e32c8e84ee5e2b41ab24efca9e1f1d67b9",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/parser_pdfium_charlevel/cmap_parse.py",
+   "sha256": "5921787fa3412de473a8eac32ae0ac87f7855c63117138cf9aed12f8fd1e6e9c",
+   "size": 17761,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/parser_pdfium_charlevel/cmap_parse.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "83ce2f8e989fc7bcd2552c4e993cbb8ff71a9ef2",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/parser_pdfium_charlevel/code_walk.py",
+   "sha256": "3720a2b947b80c30fe878215759045281ca7e06797fc1d03d8bf8615ae7eb60b",
+   "size": 14374,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/parser_pdfium_charlevel/code_walk.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "5cd4e41955a6d7c46315f15f07e963bb6318f3b0",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/parser_pdfium_charlevel/content_stream.py",
+   "sha256": "f0c687ae973d440284b7578903d2b5019f03cf3a72907880fcee1355e0607b86",
+   "size": 24429,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/parser_pdfium_charlevel/content_stream.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "454d702507685821db1a1e14c9791113f4aeb593",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/parser_pdfium_charlevel/font_unicode.py",
+   "sha256": "4bc128d63aa01563f347e872a2ad03ded3143db79124c93ca2ca407839f3f710",
+   "size": 22500,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/parser_pdfium_charlevel/font_unicode.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "436d7dde407cc20d9de46978cac49f52144d25c6",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/parser_pdfium_charlevel/geometry.py",
+   "sha256": "6d8d436ef3d892a7fc1b1c29eb81e4455a3e956e49c7573cbe6c1ba94c77a3da",
+   "size": 13279,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/parser_pdfium_charlevel/geometry.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "efacd64f20b55bad020a2692929b63d3c1693173",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/parser_pdfium_charlevel/glyph_tables.py",
+   "sha256": "ffc826e5d22eed9047de3653fea613e3fcbb7b212a673a95f9fd3faf23615f67",
+   "size": 3457,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/parser_pdfium_charlevel/glyph_tables.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "c7b31a65659bad9cce252a896dedb7ae2a50262e",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/parser_pdfium_charlevel/merge.py",
+   "sha256": "2e6c109aeea80ef28ebad9f4412e06a83cc9c1037591e2cce7139a7c92296998",
+   "size": 29509,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/parser_pdfium_charlevel/merge.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "7b58d2a00d637b51e146a1d1b915b0bc60e46b55",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/parser_pdfium_charlevel/pdf_objects.py",
+   "sha256": "375d6f6be2dfbf376e5695fb7c75488a02087977886e563e9efc9b84dc57275d",
+   "size": 6943,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/parser_pdfium_charlevel/pdf_objects.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "d8a57a7b68a08fc9a1da6d9060ed32ad5c3e6669",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/parser_pdfium_charlevel/pipeline.py",
+   "sha256": "ee1b2ca145f6dc3a31d6da312d6e90ff109a8e275079e0ccba2316b96e76d787",
+   "size": 14373,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/parser_pdfium_charlevel/pipeline.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "65459ba57854bae895b959e380b1ba723ce7795c",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/parser_pdfium_charlevel/remerge.py",
+   "sha256": "d72ded424463b612bf13048b4f10d91cb5c68072e0f286d859ec4588c2c84a49",
+   "size": 17929,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/parser_pdfium_charlevel/remerge.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "1cc3acadaa3b808a8bb4e9cb095789223a623d8a",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/parser_pdfium_charlevel/text_normalize.py",
+   "sha256": "573ef9fc29528dc79c64a8b5bee9f879f6850a47ed9da286dbbb2ec520c15687",
+   "size": 14737,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/parser_pdfium_charlevel/text_normalize.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "4088d53a1a65fbfde4480b58a61d7c8867ba5784",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/parser_pdfium_charlevel/unicode_apply.py",
+   "sha256": "cf73337b1fe6187aa8358cbfbf56027a8ab196052df4de1766a40b6a28bbb3ea",
+   "size": 25130,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/parser_pdfium_charlevel/unicode_apply.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "376074a7383a45db2591af7461deb6e1bd9bdc7f",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/parser_pdfium_parallel.py",
+   "sha256": "987770fff814f5e962bc54d094237e50f6832efa598ba7933e897cd395dca53e",
+   "size": 6934,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/parser_pdfium_parallel.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "bb263d2ebcd08e2a44043f47d79f4d885cb5b7d0",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/phases/__init__.py",
+   "sha256": "6c9af9c044c10765dae70656356a6d60ae649b484f9896fc5a28a38ba46faffe",
+   "size": 1236,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/phases/__init__.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "3144440c1fe86a499a083f9e99a32727097ba43a",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/phases/line_numbers.py",
+   "sha256": "ad243d0eddfb2b1303ae5bce0c4ce99c9d24195c121e07183ac4cd074394ee57",
+   "size": 6666,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/phases/line_numbers.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "464b0506f9b9959166afd7bf935ddfe7909a4c29",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/phases/page_view.py",
+   "sha256": "4cfaa499cb5dcae4ee58c7001b227bd7f42aed00bc44017e0c5af2ac8ccbacb3",
+   "size": 6281,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/phases/page_view.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "ccfc5f3b57cbf3e7278253123b626f239be3731a",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/stats/__init__.py",
+   "sha256": "a25910f54c48018d823308111705e06f9462f8a854436ed6415bceef8fed73e0",
+   "size": 1154,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/stats/__init__.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "422cf78daf93f7d23724673a4a4a506da1933ecb",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/stats/aggregates.py",
+   "sha256": "4bd7e6f885afe95772f40105754581c05a0f2fddc3516b0ed15192c2c03ad23e",
+   "size": 14091,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/stats/aggregates.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "5b6c90c0353e977f08a733de471294d1cad0b19f",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/stats/scripts.py",
+   "sha256": "3702773d8d92666ee3087c45ece0ddb4e7389d48fca9f8011ef961e8bc184e38",
+   "size": 2925,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/stats/scripts.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "77d5cdd2ac9cef59798853ce7183c2779b080aea",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/title/__init__.py",
+   "sha256": "8e5bfaf123d21ddd8528e2d1cb46d27157660bfeb9451604cd65a0a647d481cb",
+   "size": 1750,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/title/__init__.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "14f561e9473c6ef5d0c1029e9d151e023e89ee01",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/title/detect.py",
+   "sha256": "1c6a25659984d612bb1149f8497b718da49afbd75a20750c326234c8e67ea259",
+   "size": 5432,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/title/detect.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "42e07dc220895d3ea52419e3cc9385966fc1eebb",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/title/dicts.py",
+   "sha256": "d018c1ebc8580e70e0a23713c9f4afe80873ea4146cdf78f5bb998a513b3745b",
+   "size": 1389,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/title/dicts.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "89c382875362e13fdc075606b7bcf37dad1cff92",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/title/scoring.py",
+   "sha256": "c0d28517cf5c962d754ccff6e3ed03fb7bafbb129a0ee1d47a7d945091be2655",
+   "size": 10544,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/title/scoring.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "edc14737daeb49d206757e33a0adaa99aa23f86e",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/tokens/__init__.py",
+   "sha256": "c9f63a4e0d40b4791be0850c19225c06503518dfb5cc732cb57f2b2dbd9e2101",
+   "size": 2822,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/tokens/__init__.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "b6fe040173af236a32b58aa066af222fb3e98be6",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/tokens/hashing.py",
+   "sha256": "01a17b223e248ee2cd072af9b8062d341dd20f33df0fd03be0232c99b9a4ff19",
+   "size": 6477,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/tokens/hashing.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "56e88c005c1f41abfae8cee4fec139eb4f7c7202",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/tokens/token_types.py",
+   "sha256": "fc66890bec1abc0f9281d49a18e4960095f4b7bcdd9a376be1ee0adfee493eab",
+   "size": 8631,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/tokens/token_types.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "1246f0b584d0bd894e95e4d4394c96723f693bc6",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/tokens/tokenizer.py",
+   "sha256": "7ec0bb94fcb813007c6274807ce9d7246bd4a6b00a838d63baf212cf0c0a648e",
+   "size": 12077,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/tokens/tokenizer.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "1ec129b07ca1ed3782a3af19bf2a6b3bbed81bcb",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/flash/tokens/tries.py",
+   "sha256": "ffc884ccb4c8bf1878c34a73710fee61c6424205e06acb31dfd442e63cf2abcb",
+   "size": 12090,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/flash/tokens/tries.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "0f0a9e7de5ff979ea602f25ffcaaac5c50c4ca9e",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/imaging.py",
+   "sha256": "d96e3f7463b23f05a871f5b0ffb217583d95cc338b3c4c429e8f77dfae0c356b",
+   "size": 1514,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/imaging.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "47ba5976183f765f3195f1b4e65383aeef0c06b0",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/integrations/__init__.py",
+   "sha256": "265cea4c9868aa5f7acd9737c8a345e949ff90f8f3edf9f2e5614be9938ad9d6",
+   "size": 249,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/integrations/__init__.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "402da0c9e493c57b10d3d182d9b9c0c30fb19f1d",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/integrations/anthropic_sdk.py",
+   "sha256": "3bd7b4612aa81b365c9162848b0b90e879e1eab082ef950704ac33a10a8bcb45",
+   "size": 3794,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/integrations/anthropic_sdk.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "5c449ce90c114bc7f167b2f0f490a8dbc12bb990",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/integrations/claude_agent_sdk.py",
+   "sha256": "c2b35a92e5ad0d0a649c0e304e2573bdbdfaabab61669298e3bba4fe5b8c4f1d",
+   "size": 37719,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/integrations/claude_agent_sdk.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "b48cc667263013a32d92929a0ebf7a8271216eb3",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/integrations/openai_agents.py",
+   "sha256": "b3fbd65cf4695c6e742454bc1912d1758942a31c231c9b207169d2a5801404d5",
+   "size": 4086,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/integrations/openai_agents.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "b2a301e402fddaa9b51fbc0cc24128c7474dd0a6",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/local_api.py",
+   "sha256": "89a30a2eca64651cc5a29e6eddfc7f26ccd2348ff0cbc1e5799b62878ffd72c2",
+   "size": 19550,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/local_api.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "7b7ad8e4858895c6c963bdee76784cad2d8aeaaf",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/local_chat.py",
+   "sha256": "c8a1672652556ef75d7abfc7fc2560c16dc4ad66f6bf349eb10a1607efeee9e0",
+   "size": 129632,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/local_chat.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "6b014385c648a3a610d164bb1203e3e4165805e7",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/local_store.py",
+   "sha256": "693d937daffb264acf05262b2657688f038f88d13e290f387625f244896df57f",
+   "size": 6500,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/local_store.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "3140c1aba1964a47c2d99d0bdbfd2c093228ad3b",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/mcp_bridge.py",
+   "sha256": "2fb4853318e191b6290c0f56889c32e8ab220ef97db33de2aafd8e72ecd4bf85",
+   "size": 15526,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/mcp_bridge.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "2b9dcca0469ab994839b504403d8cdb91fa451dc",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/naming.py",
+   "sha256": "04ec3e4b49f2acfeb8727bca58677460d54afe72d066066fa1cda8a123aeda94",
+   "size": 3784,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/naming.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "a8c2ac3ec05316671dcbfa5cfb69925bd6f616f3",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/page_classify.py",
+   "sha256": "91a3345afd3b55822196b2a394ccc052a881b6ac1842c556e9f882dca524ffc4",
+   "size": 10096,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/page_classify.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "b564d18751301dbad4b707bd63817b1a6b556d6a",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/page_extract.py",
+   "sha256": "391f3c1f86a10fd8688739a998a833a3713c3232549225c32a5a9d7cd9f7fd1f",
+   "size": 12721,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/page_extract.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "8e55c4707732d6f3bb22b3cd3382d9857fadb155",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/page_index_classic.py",
+   "sha256": "c10b2f4c8a7b59444311e9aa9e13e43acabd0be7d791bf40c9a602d50aa34197",
+   "size": 56711,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/page_index_classic.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "86ef2a145d0da78ab8ccf2972b592b6a7041a35f",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/page_index_md.py",
+   "sha256": "62c8d3acfb51476e7dc1226f4346fec201a31cb64c47fe922593c06b4dc30b27",
+   "size": 12171,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/page_index_md.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "80082fd74b237f1d4814e8cb973ab5b7670c6aae",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/page_search.py",
+   "sha256": "db387e5bbfa5439902c6e5fcd96e527b118aa1344515de763f7ba4c70410e4c4",
+   "size": 14361,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/page_search.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "6e3504d5f897f1a683ce691436601a6162f5734f",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/page_split.py",
+   "sha256": "3f3ba6a0631f8376b0df1f972d1dcc87319e5c7fab6e557de5aa1f3943963b5a",
+   "size": 10720,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/page_split.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "2ff27b89c420c8e1a1a464eadfef18fa17b57046",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/retry.py",
+   "sha256": "c50197b4920b21f1b7f99d35927f65762f1379d9734056c8ea99064839bc7cbd",
+   "size": 3798,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/retry.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "85aa6f8da95f78aa5cd36b41db4fe588dcb85fe9",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/tree_optimize.py",
+   "sha256": "dbc5c71da87ee484ccc6213d2eba705f817555f3c0b7081d86632f7f515ddf9b",
+   "size": 50636,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/tree_optimize.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "209223cbc99be50a06b790695ad1f4dcdbcc53ab",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/types.py",
+   "sha256": "70f2e6bd4a2f1c39d7b4704fb916d75862a83a926e463ee9f77b91083c910575",
+   "size": 2002,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/types.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "9aa6cfdfdf12449a1a68ebec97a5df05d3111c22",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/pageindex/utils.py",
+   "sha256": "73e80d1278fcc53d9455e4976df598d39fdcb44f71f8382140522a9ddf0c4ec8",
+   "size": 88585,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/pageindex/utils.py"
+  },
+  {
+   "commit": "01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "git_blob_sha1": "c0244e5b02acfdaed74ea1185c337cebb1af5a9c",
+   "kind": "sample module",
+   "origin": "downloaded",
+   "path": "repo/VectifyAI/PageIndex/run_pageindex.py",
+   "sha256": "20bf4700b3a0109096880a5b92d57bf7d5caa455e1ac801eba8fb243d3d74c8b",
+   "size": 11883,
+   "source": "VectifyAI/PageIndex at 01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6",
+   "url": "https://raw.githubusercontent.com/VectifyAI/PageIndex/01e1ef370cc7441ae6a4ee7fdc22b672a0005dd6/run_pageindex.py"
+  },
+  {
+   "blocks": 87,
+   "commit": "d2ace87ca497517b73ffa2c88a50896f65a2b17a",
+   "conversion": "the text of every fenced code block in order; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_from": {
+    "path": "repo/pgvector/pgvector-python/README.md",
+    "sha256": "60ec429cc0f365a5430f9f965d12d850cd0788781719d338441f73f88b29e2f4"
+   },
+   "git_blob_sha1": "26dccfb0111b2eff33171169f54d313674da696f",
+   "kind": "sample code (fenced blocks of a README)",
+   "lines": 350,
+   "origin": "derived",
+   "path": "derived/pgvector__pgvector-python__README.md.code.py",
+   "sha256": "cec6c53d29e3c0001836ba2ae6cb08bbe4706c4358dc53355b598fbc98d41950",
+   "size": 9473,
+   "source": "pgvector/pgvector-python at d2ace87ca497517b73ffa2c88a50896f65a2b17a",
+   "url": "https://raw.githubusercontent.com/pgvector/pgvector-python/d2ace87ca497517b73ffa2c88a50896f65a2b17a/README.md"
+  },
+  {
+   "blocks": 3,
+   "commit": "d2ace87ca497517b73ffa2c88a50896f65a2b17a",
+   "conversion": "the text of every fenced code block in order; the remaining blocks: those that do not parse as Python and those that hold only bare values or names",
+   "derived_from": {
+    "path": "repo/pgvector/pgvector-python/README.md",
+    "sha256": "60ec429cc0f365a5430f9f965d12d850cd0788781719d338441f73f88b29e2f4"
+   },
+   "git_blob_sha1": "26dccfb0111b2eff33171169f54d313674da696f",
+   "kind": "sample code (fenced blocks of a README)",
+   "lines": 12,
+   "origin": "derived",
+   "path": "derived/pgvector__pgvector-python__README.md.other.txt",
+   "sha256": "a2336125656500a7f8e31b7657bee916571277a15bb7ddfc08a3cb9ce6ff9e5f",
+   "size": 250,
+   "source": "pgvector/pgvector-python at d2ace87ca497517b73ffa2c88a50896f65a2b17a",
+   "url": "https://raw.githubusercontent.com/pgvector/pgvector-python/d2ace87ca497517b73ffa2c88a50896f65a2b17a/README.md"
+  },
+  {
+   "blocks": 8,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_again_from_manifest": "m3-template-corpus-20261125.json",
+   "derived_from": {
+    "path": "github/langchain-ai/langgraph/examples/rag/langgraph_agentic_rag.ipynb",
+    "sha256": "2dfe3dd07ac5beb38ddcabe37e9293a6e86f4126edd1e5dfbc68425b4126a2fa"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 288,
+   "origin": "derived",
+   "path": "again/m3-template-corpus__langgraph_agentic_rag.ipynb.code.py",
+   "sha256": "4ee515b826022b168fa1f82e58e66538c690f3be850ee9aa92e9529caafddac8",
+   "size": 7961,
+   "source": "langchain-ai/langgraph at f96105368f9e9385d4c9e38bffaa457aba17f095, code cells",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langgraph/f96105368f9e9385d4c9e38bffaa457aba17f095/examples/rag/langgraph_agentic_rag.ipynb"
+  },
+  {
+   "blocks": 13,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_again_from_manifest": "m3-template-corpus-20261125.json",
+   "derived_from": {
+    "path": "github-at-moved-commit/langchain-ai/langgraph/docs/docs/tutorials/plan-and-execute/plan-and-execute.ipynb",
+    "sha256": "c9789f6602bcd1184f32521b256f4ded224e2ff93085955c3eadd83b21026cb1"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 193,
+   "origin": "derived",
+   "path": "again/m3-template-corpus__plan-and-execute.ipynb.code.py",
+   "sha256": "167861449985127bdb92a64d6fb5707adf396fe6a03359f03f81e9662cabd3d6",
+   "size": 5390,
+   "source": "langchain-ai/langgraph at 23961cff61a42b52525f3b20b4094d8d2fba1744, code cells",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langgraph/23961cff61a42b52525f3b20b4094d8d2fba1744/docs/docs/tutorials/plan-and-execute/plan-and-execute.ipynb"
+  },
+  {
+   "blocks": 12,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_again_from_manifest": "m5-retrieval-corpus-20261130.json",
+   "derived_from": {
+    "path": "raw/langgraph_self_rag.ipynb",
+    "sha256": "491fa8966e376c823f02c568572670f516af18704b3b3634f04a5e6661b7ffd1"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 420,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus__langgraph_self_rag.ipynb.code.py",
+   "sha256": "46df14b2c59372f6df0483936cd649680b7e41ef288721458f31b5603974c73d",
+   "size": 11894,
+   "source": "LangGraph Self-RAG notebook, commit f96105368f9e9385d4c9e38bffaa457aba17f095",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langgraph/f96105368f9e9385d4c9e38bffaa457aba17f095/examples/rag/langgraph_self_rag.ipynb"
+  },
+  {
+   "blocks": 11,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_again_from_manifest": "m5-retrieval-corpus-20261130.json",
+   "derived_from": {
+    "path": "raw/langgraph_crag.ipynb",
+    "sha256": "7cbb47eb2a118c04c00d5b49de786a0d7b4b6fefc869d4f687896c58445da589"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 354,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus__langgraph_crag.ipynb.code.py",
+   "sha256": "da052b38d1d52f708d56674d34b65f6c7c3418d92698d7724a8fe523fc1daae4",
+   "size": 9556,
+   "source": "LangGraph Corrective RAG notebook, commit f96105368f9e9385d4c9e38bffaa457aba17f095",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langgraph/f96105368f9e9385d4c9e38bffaa457aba17f095/examples/rag/langgraph_crag.ipynb"
+  },
+  {
+   "blocks": 14,
+   "conversion": "the source of every code cell in notebook order, without outputs and markdown cells; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_again_from_manifest": "m5-retrieval-corpus-20261130.json",
+   "derived_from": {
+    "path": "raw/langgraph_adaptive_rag.ipynb",
+    "sha256": "61cf05daa2da2ff124ea09b021077acb3ab19968a349e14d4b29b8659279de99"
+   },
+   "kind": "tutorial code (notebook code cells)",
+   "lines": 531,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus__langgraph_adaptive_rag.ipynb.code.py",
+   "sha256": "951d10938fe6df806952c3bc089bc5c5b68a38663224ba1d7d7cd28fb0e071ea",
+   "size": 14683,
+   "source": "LangGraph Adaptive RAG notebook, commit f96105368f9e9385d4c9e38bffaa457aba17f095",
+   "url": "https://raw.githubusercontent.com/langchain-ai/langgraph/f96105368f9e9385d4c9e38bffaa457aba17f095/examples/rag/langgraph_adaptive_rag.ipynb"
+  },
+  {
+   "blocks": 72,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_again_from_manifest": "m5-retrieval-corpus-20261130.json",
+   "derived_from": {
+    "path": "raw/temporal_agents.html",
+    "sha256": "8be8c3b9059bdf1d9d29a1aa3d1834273f6cdcb4625356e995c0bea2bd883d5b"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 3065,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus__temporal_agents.html.code.py",
+   "sha256": "dc228a41b7092590804b8d23f068cc0991ee2672a289f2ea6b0ab1ae17fcd58b",
+   "size": 121274,
+   "source": "OpenAI cookbook: Temporal Agents with Knowledge Graphs, page as fetched",
+   "url": "https://developers.openai.com/cookbook/examples/partners/temporal_agents_with_knowledge_graphs/temporal_agents"
+  },
+  {
+   "blocks": 10,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the remaining blocks: those that do not parse as Python and those that hold only bare values or names",
+   "derived_again_from_manifest": "m5-retrieval-corpus-20261130.json",
+   "derived_from": {
+    "path": "raw/temporal_agents.html",
+    "sha256": "8be8c3b9059bdf1d9d29a1aa3d1834273f6cdcb4625356e995c0bea2bd883d5b"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 56,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus__temporal_agents.html.other.txt",
+   "sha256": "2cdaa1a9c4d11193e57aa5315265068513fc051b679691f73661d3d051721fce",
+   "size": 1469,
+   "source": "OpenAI cookbook: Temporal Agents with Knowledge Graphs, page as fetched",
+   "url": "https://developers.openai.com/cookbook/examples/partners/temporal_agents_with_knowledge_graphs/temporal_agents"
+  },
+  {
+   "blocks": 16,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_again_from_manifest": "m5-retrieval-corpus-20261130.json",
+   "derived_from": {
+    "path": "raw/neo4j_agentic_graphrag.html",
+    "sha256": "985d4c4fc901d6e8bb7d9f63f957be82dcff2d9a12a6ef6e1f005030ee99463e"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 226,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus__neo4j_agentic_graphrag.html.code.py",
+   "sha256": "c00b7f0ab455cc03b497685351345eceaab3f8d2d0b0e812d1d65a1a027ae8ba",
+   "size": 8107,
+   "source": "Neo4j: Agentic GraphRAG for commercial contracts, page as fetched",
+   "url": "https://neo4j.com/blog/developer/agentic-graphrag-for-commercial-contracts/"
+  },
+  {
+   "blocks": 5,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the remaining blocks: those that do not parse as Python and those that hold only bare values or names",
+   "derived_again_from_manifest": "m5-retrieval-corpus-20261130.json",
+   "derived_from": {
+    "path": "raw/neo4j_agentic_graphrag.html",
+    "sha256": "985d4c4fc901d6e8bb7d9f63f957be82dcff2d9a12a6ef6e1f005030ee99463e"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 91,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus__neo4j_agentic_graphrag.html.other.txt",
+   "sha256": "1b44c66651bf17aa8de9bb6fb8b01c06fe8ef7faa290f51a99002160be4a3ce7",
+   "size": 3144,
+   "source": "Neo4j: Agentic GraphRAG for commercial contracts, page as fetched",
+   "url": "https://neo4j.com/blog/developer/agentic-graphrag-for-commercial-contracts/"
+  },
+  {
+   "blocks": 8,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_again_from_manifest": "m5-retrieval-corpus-20261130.json",
+   "derived_from": {
+    "path": "raw/llamaindex_sub_question.html",
+    "sha256": "501f5fbcc91d907ce120227d971e8359bcd79d1d6156e89616afcf6f372cad78"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 62,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus__llamaindex_sub_question.html.code.py",
+   "sha256": "f8892310b3cc59f7f3f9582f04d5e2e1927699de668d09f1636f8c02438a52ae",
+   "size": 1899,
+   "source": "LlamaIndex Sub Question Query Engine example, page as fetched",
+   "url": "https://developers.llamaindex.ai/python/examples/query_engine/sub_question_query_engine/"
+  },
+  {
+   "blocks": 5,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the remaining blocks: those that do not parse as Python and those that hold only bare values or names",
+   "derived_again_from_manifest": "m5-retrieval-corpus-20261130.json",
+   "derived_from": {
+    "path": "raw/llamaindex_sub_question.html",
+    "sha256": "501f5fbcc91d907ce120227d971e8359bcd79d1d6156e89616afcf6f372cad78"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 68,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus__llamaindex_sub_question.html.other.txt",
+   "sha256": "35faa53ae403cc1a183dffb5e2c76eab33cf5387879a81f89983b7b05d011fac",
+   "size": 4610,
+   "source": "LlamaIndex Sub Question Query Engine example, page as fetched",
+   "url": "https://developers.llamaindex.ai/python/examples/query_engine/sub_question_query_engine/"
+  },
+  {
+   "blocks": 5,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_again_from_manifest": "m5-retrieval-corpus-20261130.json",
+   "derived_from": {
+    "path": "raw/codelab_langchain_cloud_run.html",
+    "sha256": "a3f7b37de3ca7c0801193e1d7fd7fb13eb72b6718b4cc6ec212204e2f3741247"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 132,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus__codelab_langchain_cloud_run.html.code.py",
+   "sha256": "aaba701d4b8383da836c755b530f7fb5d8f830a2169231bc5d514f4c48f8f395",
+   "size": 3443,
+   "source": "Google codelab: Build and deploy a LangChain app on Cloud Run, page as fetched",
+   "url": "https://codelabs.developers.google.com/codelabs/build-and-deploy-a-langchain-app-on-cloud-run"
+  },
+  {
+   "blocks": 13,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the remaining blocks: those that do not parse as Python and those that hold only bare values or names",
+   "derived_again_from_manifest": "m5-retrieval-corpus-20261130.json",
+   "derived_from": {
+    "path": "raw/codelab_langchain_cloud_run.html",
+    "sha256": "a3f7b37de3ca7c0801193e1d7fd7fb13eb72b6718b4cc6ec212204e2f3741247"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 60,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus__codelab_langchain_cloud_run.html.other.txt",
+   "sha256": "675836bc64c554e4cd9cf9b242bdb517430faffa57f04101325123ec30225b72",
+   "size": 1581,
+   "source": "Google codelab: Build and deploy a LangChain app on Cloud Run, page as fetched",
+   "url": "https://codelabs.developers.google.com/codelabs/build-and-deploy-a-langchain-app-on-cloud-run"
+  },
+  {
+   "blocks": 25,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_again_from_manifest": "m5-retrieval-corpus-20261130.json",
+   "derived_from": {
+    "path": "raw/langchain_pgvector.html",
+    "sha256": "ddf1913de52a90d53aa8e8eece7741ac4358d129269f14683d6a463089ea4146"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 231,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus__langchain_pgvector.html.code.py",
+   "sha256": "061524c2ff881f1d5914f8dc69debc78a09c637fa562a94a2396cd60fceabb0e",
+   "size": 6726,
+   "source": "LangChain PGVector integration page, page as fetched",
+   "url": "https://docs.langchain.com/oss/python/integrations/vectorstores/pgvector"
+  },
+  {
+   "blocks": 22,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the remaining blocks: those that do not parse as Python and those that hold only bare values or names",
+   "derived_again_from_manifest": "m5-retrieval-corpus-20261130.json",
+   "derived_from": {
+    "path": "raw/langchain_pgvector.html",
+    "sha256": "ddf1913de52a90d53aa8e8eece7741ac4358d129269f14683d6a463089ea4146"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 48,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus__langchain_pgvector.html.other.txt",
+   "sha256": "5aa992475ad0482331274aa32166e485285dbdc9768f12fe7e7af15d067a4e8c",
+   "size": 1652,
+   "source": "LangChain PGVector integration page, page as fetched",
+   "url": "https://docs.langchain.com/oss/python/integrations/vectorstores/pgvector"
+  },
+  {
+   "blocks": 20,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_again_from_manifest": "m5-retrieval-corpus-2-20261201.json",
+   "derived_from": {
+    "path": "raw/langgraph_agentic_rag.html",
+    "sha256": "e55ce822688728a533a49301132687f49b978b38be08d7ae4c769f06c471e0b7"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 359,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus-2__langgraph_agentic_rag.html.code.py",
+   "sha256": "15985253b51c397c827070f49d3db35816021b563133d456f7b25ec4abc7d9ce",
+   "size": 10912,
+   "source": "LangChain docs: Build a custom RAG agent with LangGraph, page as fetched",
+   "url": "https://docs.langchain.com/oss/python/langgraph/agentic-rag"
+  },
+  {
+   "blocks": 6,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the remaining blocks: those that do not parse as Python and those that hold only bare values or names",
+   "derived_again_from_manifest": "m5-retrieval-corpus-2-20261201.json",
+   "derived_from": {
+    "path": "raw/langgraph_agentic_rag.html",
+    "sha256": "e55ce822688728a533a49301132687f49b978b38be08d7ae4c769f06c471e0b7"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 21,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus-2__langgraph_agentic_rag.html.other.txt",
+   "sha256": "cfd756aabfb9e7cbbb7a3875018ae851e1e9861fb496f47941bbdae28057a483",
+   "size": 1054,
+   "source": "LangChain docs: Build a custom RAG agent with LangGraph, page as fetched",
+   "url": "https://docs.langchain.com/oss/python/langgraph/agentic-rag"
+  },
+  {
+   "blocks": 7,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_again_from_manifest": "m5-retrieval-corpus-2-20261201.json",
+   "derived_from": {
+    "path": "raw/citation_grounding.html",
+    "sha256": "eff2d0414056cbc2f2486b1693022a1ab62c502d3d8d2ff37f8ef96b72b4a651"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 162,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus-2__citation_grounding.html.code.py",
+   "sha256": "cd7d6021d3016b92e4a49533b38c3dfcea78bd4f663e6567b76ef386ddbcde0a",
+   "size": 6171,
+   "source": "C# Corner: Citation grounding for compliance-heavy industries using LangGraph, page as fetched",
+   "url": "https://www.c-sharpcorner.com/article/citation-grounding-for-compliance-heavy-industries-using-langgraph/"
+  },
+  {
+   "blocks": 1,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the remaining blocks: those that do not parse as Python and those that hold only bare values or names",
+   "derived_again_from_manifest": "m5-retrieval-corpus-2-20261201.json",
+   "derived_from": {
+    "path": "raw/citation_grounding.html",
+    "sha256": "eff2d0414056cbc2f2486b1693022a1ab62c502d3d8d2ff37f8ef96b72b4a651"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 9,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus-2__citation_grounding.html.other.txt",
+   "sha256": "3dc428a7a2c5e05342fa6397d036bae1262affed1cfa16b5ac726b3cf5c59f8b",
+   "size": 537,
+   "source": "C# Corner: Citation grounding for compliance-heavy industries using LangGraph, page as fetched",
+   "url": "https://www.c-sharpcorner.com/article/citation-grounding-for-compliance-heavy-industries-using-langgraph/"
+  },
+  {
+   "blocks": 4,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the blocks that parse as Python, shell and magic lines removed, blocks of only such lines dropped",
+   "derived_again_from_manifest": "m5-retrieval-corpus-2-20261201.json",
+   "derived_from": {
+    "path": "raw/instructor_exact_citations.html",
+    "sha256": "445816b1257e2ed0ef3c78f1830d71072dd3b1538cd1614f63d05bf0ee72fb5f"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 65,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus-2__instructor_exact_citations.html.code.py",
+   "sha256": "8bf7f7e9fc6300441e108d89d4363d3777ea6e3b0014b9302f828e6104e9a693",
+   "size": 2290,
+   "source": "Instructor: exact citations example, page as fetched",
+   "url": "https://python.useinstructor.com/examples/exact_citations"
+  },
+  {
+   "blocks": 1,
+   "conversion": "the text of every pre element in page order, interactive prompts removed; the remaining blocks: those that do not parse as Python and those that hold only bare values or names",
+   "derived_again_from_manifest": "m5-retrieval-corpus-2-20261201.json",
+   "derived_from": {
+    "path": "raw/instructor_exact_citations.html",
+    "sha256": "445816b1257e2ed0ef3c78f1830d71072dd3b1538cd1614f63d05bf0ee72fb5f"
+   },
+   "kind": "tutorial code (code blocks of a web page)",
+   "lines": 13,
+   "origin": "derived",
+   "path": "again/m5-retrieval-corpus-2__instructor_exact_citations.html.other.txt",
+   "sha256": "afb251b19b98ef4f634424c072f0b95519a2e100d409643f7ecf963d10922c89",
+   "size": 381,
+   "source": "Instructor: exact citations example, page as fetched",
+   "url": "https://python.useinstructor.com/examples/exact_citations"
+  }
+ ]
+}

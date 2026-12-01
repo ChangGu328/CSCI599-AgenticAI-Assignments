@@ -1,0 +1,203 @@
+{
+ "schema": "a4-review/1",
+ "recorded_at_utc": "2026-12-01T23:44:00Z",
+ "check": "T-OBJ-06",
+ "subject": "the first draft of the third corpus, its derivation, the result and ADR 0077 (drafts, not committed)",
+ "method": "four model reviewers (completeness, derivation, independent recomputation, records), each finding judged by a second model agent; read only",
+ "findings": [
+  {
+   "lens": "completeness",
+   "finding": "ADR 0077 item 5 (and the manifest not_included) misses pages and a repository that topics[2] says were read or names as code, and that no corpus covers",
+   "claimed_severity": "should-fix",
+   "confirmed": true,
+   "verifier_severity": "should-fix",
+   "disposition": "fixed: ADR 0077 item 5 and the manifest list the read pages that item 2 of ADR 0074 omits"
+  },
+  {
+   "lens": "completeness",
+   "finding": "ADR 0077 Consequences understate what a stricter reader may still name",
+   "claimed_severity": "should-fix",
+   "confirmed": true,
+   "verifier_severity": "should-fix",
+   "disposition": "fixed: the consequences say it"
+  },
+  {
+   "lens": "completeness",
+   "finding": "LangChain citation matching also has no address in the record, but reading 2 and the manifest say this only of two LlamaIndex pages",
+   "claimed_severity": "should-fix",
+   "confirmed": true,
+   "verifier_severity": "should-fix",
+   "disposition": "fixed: the note covers the LangChain module"
+  },
+  {
+   "lens": "completeness",
+   "finding": "Item 5 and item 2 are narrower than the manifest on files left out of the named repositories",
+   "claimed_severity": "note",
+   "confirmed": true,
+   "verifier_severity": "note",
+   "disposition": "fixed in the ADR and the manifest"
+  },
+  {
+   "lens": "completeness",
+   "finding": "Mapping: all twelve items of ADR 0074 item 2 are covered and the fetched pages are the right ones",
+   "claimed_severity": "note",
+   "confirmed": true,
+   "verifier_severity": "none",
+   "disposition": "no defect"
+  },
+  {
+   "lens": "derivation",
+   "finding": "18 of the 22 derived files do not parse as Python, so trailing comments and multi-line imports stay in the template and can hide a run of 6 lines; the planted-copy control cannot see this",
+   "claimed_severity": "should-fix",
+   "confirmed": true,
+   "verifier_severity": "should-fix",
+   "disposition": "fixed: the sources are derived block by block and the control plants statements; rerun longest run 3"
+  },
+  {
+   "lens": "derivation",
+   "finding": "Anthropic citations page: eight of the nine language tabs (cURL, CLI, TypeScript, C#, Go, Java, PHP, Ruby) are only in the page's script payload and are not in the derived file",
+   "claimed_severity": "note",
+   "confirmed": true,
+   "verifier_severity": "note",
+   "disposition": "fixed: stated in the manifest and the ADR"
+  },
+  {
+   "lens": "derivation",
+   "finding": "The manifest's not_included text suggests that all Python modules and notebooks of the named repositories are included",
+   "claimed_severity": "note",
+   "confirmed": true,
+   "verifier_severity": "note",
+   "disposition": "fixed: not_included lists them"
+  },
+  {
+   "lens": "recompute",
+   "finding": "ADR item 3 wording: 2 of the 47 modules have no net change between the stated base and head",
+   "claimed_severity": "note",
+   "confirmed": true,
+   "verifier_severity": "note",
+   "disposition": "fixed: the ADR states 47 touched and 45 that differ"
+  },
+  {
+   "lens": "recompute",
+   "finding": "One M5-added file below a compared prefix is outside the module list by its suffix",
+   "claimed_severity": "note",
+   "confirmed": true,
+   "verifier_severity": "note",
+   "disposition": "stated: compose YAML is not a module of the script"
+  },
+  {
+   "lens": "records",
+   "finding": "ADR draft item 5 understates what is still not compared: pages the record says were READ are left out, not only papers, abstracts or search results",
+   "claimed_severity": "should-fix",
+   "confirmed": true,
+   "verifier_severity": "should-fix",
+   "disposition": "fixed: as completeness 1"
+  },
+  {
+   "lens": "records",
+   "finding": "Three sources, not two, have no address in the record; the fetch went past the prompt record's own reading and the ADR does not say so",
+   "claimed_severity": "should-fix",
+   "confirmed": true,
+   "verifier_severity": "should-fix",
+   "disposition": "fixed: the ADR names the three sources and the reading of the prompt record"
+  },
+  {
+   "lens": "records",
+   "finding": "Scope of the fetched repositories is described more widely than what was fetched",
+   "claimed_severity": "should-fix",
+   "confirmed": true,
+   "verifier_severity": "should-fix",
+   "disposition": "fixed in the ADR and the manifest"
+  },
+  {
+   "lens": "records",
+   "finding": "The range in ADR item 3 is not the range the script compared",
+   "claimed_severity": "should-fix",
+   "confirmed": true,
+   "verifier_severity": "note",
+   "disposition": "fixed: the ADR names the merge base"
+  },
+  {
+   "lens": "records",
+   "finding": "The control (item 4) and the file selection rest on scripts and output that are not kept",
+   "claimed_severity": "should-fix",
+   "confirmed": true,
+   "verifier_severity": "should-fix",
+   "disposition": "fixed: the control script and report are kept, the usage line corrected"
+  },
+  {
+   "lens": "records",
+   "finding": "Workflow rules the draft does not meet yet, and stale text",
+   "claimed_severity": "should-fix",
+   "confirmed": false,
+   "verifier_severity": "note",
+   "disposition": "landing steps, done with this record"
+  },
+  {
+   "lens": "records",
+   "finding": "fetched_at_utc precedes every file it describes; metadata of unnamed repositories was read too",
+   "claimed_severity": "note",
+   "confirmed": true,
+   "verifier_severity": "note",
+   "disposition": "fixed: fetch start named, lists read stated"
+  },
+  {
+   "lens": "records",
+   "finding": "The two prompt records are consistent with Git, with limits on what could be checked offline",
+   "claimed_severity": "note",
+   "confirmed": true,
+   "verifier_severity": "none",
+   "disposition": "no defect"
+  },
+  {
+   "lens": "records",
+   "finding": "Coverage statement: PageIndex and LangChain redirects are stated plainly; approval covers the items, with the exceptions above",
+   "claimed_severity": "note",
+   "confirmed": false,
+   "verifier_severity": "none",
+   "disposition": "no defect"
+  }
+ ],
+ "found_after_the_review": [
+  {
+   "finding": "one PageIndex module holds U+2028, at which str.splitlines of scripts/sample_scan.py breaks and the tokenizer does not, so the line numbers of its comments shift",
+   "disposition": "the module is compared in a copy with the characters replaced by a space; the normalization itself is unchanged and reported as a follow-up"
+  }
+ ],
+ "second_review": {
+  "method": "two model reviewers on the revised files (derivation and own comparison; records and reruns); read only; not judged by a further agent",
+  "findings": [
+   {
+    "finding": "dropping duplicate blocks removes real adjacency: verbatim copies of consecutive blocks with 6 or 7 kept lines were not reported (34 windows in four sources); the result of the 47 modules was not affected",
+    "severity": "should-fix",
+    "disposition": "fixed: duplicates kept, the control plants runs of statements, manifest, result and control regenerated; the planted pgvector README cases of the reviewer are reported"
+   },
+   {
+    "finding": "the .other.txt parts also hold blocks that parse, and shell-only blocks are in neither part (two reviewers)",
+    "severity": "note",
+    "disposition": "fixed: wording of the manifest and of ADR 0077 item 3"
+   },
+   {
+    "finding": "the list of what is not compared misses the TypeScript front end of the Gemini quickstart and the tests and sub-README of PageIndex",
+    "severity": "note",
+    "disposition": "fixed in the manifest and in ADR 0077 item 7"
+   },
+   {
+    "finding": "12 of the 13 earlier derived templates have the same derivation limit, which the draft did not say",
+    "severity": "note",
+    "disposition": "fixed: ADR 0077 item 3"
+   },
+   {
+    "finding": "README.md did not list ADR 0077",
+    "severity": "note",
+    "disposition": "fixed"
+   },
+   {
+    "finding": "no ledger event pinned the files yet",
+    "severity": "note",
+    "disposition": "landing step"
+   }
+  ],
+  "confirmed_by_the_reviewers": "own comparison without the script: 47 modules, 275 templates, longest run 3 (on the files before the duplicates were kept; the rerun after it also gives 3)"
+ }
+}
