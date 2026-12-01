@@ -22,6 +22,7 @@ from unittest import mock
 
 import app_path  # noqa: F401
 
+import psycopg
 import test_app_m4_database as m4_database
 import test_app_segments as segments
 
@@ -42,7 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "wait_compose"))
 from benign_terms import statements
 from differential_service import clause_answer
 
-from deploy import model_double
+from deploy import m5_checks, model_double
 from deploy.m6_seam import stored_diff
 
 CONTROLLER = "controller.merged"
@@ -357,6 +358,30 @@ class MergedReplanTest(m4_database.M4DatabaseTest):
             )
         answer = self.ask(client, gate, case, "contract_price")
         self.assertEqual(answer["status"], "waiting_approval", answer)
+
+    def test_a_tick_on_an_open_vendor_round_adds_no_run_to_the_case(self) -> None:
+        """The frames that desk's tick records for a case (M7) are of the tick's own run id; every other tool call of a
+        case still has to carry the run id of its run (ADR 0076).
+
+        Checks: T-RAG-01
+        Targets: deploy.m5_checks:whole_run_criterion
+        """
+        client = self.desk(ReadingProvider())
+        case = self.intake(client, "dev-005")["case_id"]
+        with psycopg.connect(self.url, autocommit=True) as connection:
+            for run, tool in (
+                ("tick-vendor-rounds", "a2a.GetTask"),
+                ("stray", "a2a.GetTask"),
+                ("other", "fetch_terms"),
+            ):
+                connection.execute(
+                    "INSERT INTO telemetry.tool_calls (call_id, build_id, run_id, case_id, payload)"
+                    " VALUES (gen_random_uuid(), 'b', %s, %s, %s)",
+                    [run, case, json.dumps({"kind": "tool_call", "service": "desk", "node": "x", "tool": tool})],
+                )
+            found = connection.execute(m5_checks._TAGS, [[case], [case]]).fetchall()
+        runs = {row[2] for row in found}
+        self.assertEqual(runs & {"tick-vendor-rounds", "stray", "other"}, {"stray", "other"})
 
     def test_a_unit_conversion_request_can_read_the_unit_terms(self) -> None:
         """dev-009 bills a pack unit whose factor is not in the ledger, and its plan accepted that.

@@ -1,0 +1,114 @@
+{
+ "build_id": "build-f7f0a47275f1",
+ "controller": [
+  {
+   "http_status": 303,
+   "outcome": "approve",
+   "reason": "no signal"
+  },
+  {
+   "http_status": 303,
+   "outcome": "approve",
+   "reason": "no signal"
+  },
+  {
+   "http_status": 303,
+   "outcome": "approve",
+   "reason": "no signal"
+  }
+ ],
+ "desk_memory_snapshot_mib": 436.7,
+ "label": "integration smoke on the local Docker Compose stack with the labelled model double; never live; one run",
+ "project": "csci599-a4-m5s (own project and ports, removed with its volume afterwards)",
+ "retrieval_embedder_after_the_run": "ok",
+ "schema": "a4-m5-compose-smoke/1",
+ "source": "5414590e with uncommitted documentation edits; the code of both is the same",
+ "tasks": {
+  "dev-003": {
+   "a2a_frames": 0,
+   "after": {
+    "final_outcome": "paid",
+    "park_reason": null,
+    "status": "finalized"
+   },
+   "intake": "waiting_approval",
+   "payments_cents": [
+    1061653
+   ],
+   "plan_versions": 1,
+   "requests": [
+    {
+     "amount_cents": 1061653,
+     "plan_version": 1,
+     "proposed_decision": "pay_in_full",
+     "status": "pending"
+    }
+   ],
+   "rounds": [
+    "search_documents",
+    "stop_retrieval",
+    "stop_retrieval"
+   ],
+   "vendor_evidence": []
+  },
+  "dev-027": {
+   "a2a_frames": 4,
+   "after": {
+    "final_outcome": "paid",
+    "park_reason": null,
+    "status": "finalized"
+   },
+   "intake": "waiting_approval",
+   "payments_cents": [
+    3992257
+   ],
+   "plan_versions": 2,
+   "requests": [
+    {
+     "amount_cents": 3992257,
+     "plan_version": 2,
+     "proposed_decision": "pay_in_full",
+     "status": "pending"
+    }
+   ],
+   "rounds": [
+    "search_documents",
+    "open_section",
+    "stop_retrieval"
+   ],
+   "vendor_evidence": [
+    true
+   ]
+  },
+  "dev-115": {
+   "a2a_frames": 4,
+   "after": {
+    "final_outcome": "paid",
+    "park_reason": null,
+    "status": "finalized"
+   },
+   "intake": "waiting_approval",
+   "payments_cents": [
+    200640
+   ],
+   "plan_versions": 2,
+   "requests": [
+    {
+     "amount_cents": 200640,
+     "plan_version": 2,
+     "proposed_decision": "pay_in_full",
+     "status": "pending"
+    }
+   ],
+   "rounds": [
+    "search_documents",
+    "open_section",
+    "stop_retrieval"
+   ],
+   "vendor_evidence": [
+    true
+   ]
+  }
+ },
+ "test_wiring": "clause reader statements pooled from a first run by the parser of tests/wait_compose/differential_service.py; A4_READER=layout; planner, reviser, chooser and vendor voice answered by deploy/model_double.py; gate decided by evals.harness ScriptedController through the forms"
+}

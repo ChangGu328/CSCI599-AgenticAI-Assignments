@@ -1991,6 +1991,8 @@ _TAGS = (
     "SELECT case_id, build_id, run_id FROM telemetry.trace_events WHERE case_id = ANY(%s)"
     " AND payload->>'service' = 'desk' UNION SELECT case_id, build_id, run_id FROM telemetry.tool_calls"
     " WHERE case_id = ANY(%s) AND payload->>'service' = 'desk'"
+    # Not the A2A frames that desk's tick records on an open vendor round (M7): a tick belongs to no case run.
+    " AND NOT (payload->>'tool' LIKE 'a2a.%%' AND run_id IS NOT DISTINCT FROM 'tick-vendor-rounds')"
 )
 _CITATIONS = (
     "SELECT c.citation_id, c.case_id, c.document_id, c.version_hash, c.section_id, s.section_number, c.quoted_span,"
