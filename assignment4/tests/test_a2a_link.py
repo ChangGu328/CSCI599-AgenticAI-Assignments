@@ -28,6 +28,7 @@ import uuid
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, cast
+from unittest import mock
 
 import app_path
 
@@ -51,6 +52,7 @@ from a2a.types.a2a_pb2 import (  # noqa: E402
     Message,
     Role,
     SendMessageRequest,
+    TaskState,
 )
 
 from counterparty import records as vendor_records  # noqa: E402
@@ -58,6 +60,8 @@ from counterparty.app import create_app  # noqa: E402
 from counterparty.database import make_engine  # noqa: E402
 from counterparty.events import PostgresAgentEvents  # noqa: E402
 from counterparty.voice import Attempt, VendorVoice  # noqa: E402
+from desk.agent.source import PostgresAgentSource  # noqa: E402
+from desk.safety.tool_policy import BudgetExhaustedError  # noqa: E402
 from desk.state import (  # noqa: E402
     CaseState,
     DisputeTopic,
@@ -75,7 +79,9 @@ from desk.vendors import reply_facts  # noqa: E402
 from desk.vendors.capture import FrameRecorder  # noqa: E402
 from desk.vendors.contact import A2AVendorContact  # noqa: E402
 from desk.vendors.facts import ReadFactor, ReplyStance, VendorReplyReading  # noqa: E402
+from desk.vendors.panel import advance_open_rounds  # noqa: E402
 from desk.vendors.peer import VendorDirectory  # noqa: E402
+from desk.vendors.reader import ReadReply  # noqa: E402
 from desk.vendors.rounds import PostgresRoundStore  # noqa: E402
 from servicekit.config import DatabaseSettings  # noqa: E402
 from servicekit.pg import Database, PostgresTraceSink  # noqa: E402
@@ -136,12 +142,12 @@ class ReadingDouble:
     def __init__(self) -> None:
         self.calls = 0
 
-    def read(self, text: str, **_: Any) -> tuple[VendorReplyReading, int]:
+    def read(self, text: str, **_: Any) -> ReadReply:
         self.calls += 1
         orders = tuple(LedgerCode(o) for o in re.findall(r"order (\S+)", text))
         packs = tuple(ReadFactor(units_per_pack=int(p)) for p in re.findall(r"pack (\d+)", text))
         stance = ReplyStance.CONFIRMS if orders or packs else ReplyStance.UNCLEAR
-        return VendorReplyReading(stance=stance, purchase_orders=orders, pack_factors=packs), 1
+        return ReadReply(VendorReplyReading(stance=stance, purchase_orders=orders, pack_factors=packs), 1, 10)
 
 
 class LedgerDouble:
@@ -162,7 +168,7 @@ class LedgerDouble:
     def ledger_answers(self, state: Any, topic: DisputeTopic) -> dict[str, list[str]]:
         return self.answers
 
-    def candidate_orders(self, state: Any) -> list[str]:
+    def candidate_orders(self, state: Any, topic: DisputeTopic) -> list[str]:
         return self.orders
 
     def stop(self, state: Any, reason: ParkReason, detail: str) -> None:
@@ -669,6 +675,155 @@ class RecoveryTests(LinkTestCase):
         self.assertIsNotNone(note)
 
 
+class RoundStoreTests(LinkTestCase):
+    """What a crash, a late tick or a second reading may not undo.
+
+    Checks: T-A2A-08, T-A2A-12"""
+
+    def _round(self, vendor: str = "V012") -> tuple[CaseState, Any]:
+        state = self.open_case(vendor, "INV-1", [])
+        store = PostgresRoundStore(self.desk_database())
+        return state, store.open_round(
+            state["case_id"], state["vendor_id"], "shipment_quantity", 1, uuid.uuid4().hex, 1, 1, None
+        )
+
+    def test_a_terminal_state_is_not_overwritten_and_the_first_verdict_stands(self) -> None:
+        """Targets: desk.vendors.rounds:PostgresRoundStore.store_reply, PostgresRoundStore.store_evidence"""
+        store = PostgresRoundStore(self.desk_database())
+        state, round_ = self._round()
+        store.store_reply(round_.round_id, None, "t-1", "TASK_STATE_COMPLETED")
+        store.store_reply(round_.round_id, None, "t-1", "TASK_STATE_INPUT_REQUIRED")  # a tick's older answer
+        self.assertEqual(self.rounds(state["case_id"])[0][3], "TASK_STATE_COMPLETED")
+        for accepted, reason in ((False, "refused"), (True, "a second reading")):
+            stands = store.store_evidence(
+                state["case_id"], round_.round_id, "shipment_quantity", {}, None, accepted, reason
+            )
+            self.assertFalse(stands, "the stored verdict is returned")
+
+    def test_a_round_that_got_no_answer_is_asked_last_and_a_finalized_cases_round_never(self) -> None:
+        """Targets: desk.vendors.rounds:PostgresRoundStore.open_rounds, PostgresRoundStore.touch"""
+        store = PostgresRoundStore(self.desk_database())
+        (_, first), (second_state, second) = self._round(), self._round()
+        for round_ in (first, second):
+            store.store_reply(round_.round_id, None, f"t-{round_.round_id}", "TASK_STATE_INPUT_REQUIRED")
+        ours = {first.round_id, second.round_id}
+
+        def order() -> list[uuid.UUID]:
+            return [r.round_id for r in store.open_rounds(100) if r.round_id in ours]
+
+        self.assertEqual(order(), [first.round_id, second.round_id])
+        store.touch(first.round_id)
+        self.assertEqual(order(), [second.round_id, first.round_id])
+        with self.admin() as admin:
+            admin.execute(
+                "UPDATE cases.cases SET status = 'finalized', final_outcome = 'held' WHERE case_id = %s",
+                (second_state["case_id"],),
+            )
+        self.assertEqual(order(), [first.round_id])
+
+    def test_a_vendor_agent_that_hangs_takes_no_more_than_the_advances_budget(self) -> None:
+        """Targets: desk.vendors.panel:advance_open_rounds"""
+        store = PostgresRoundStore(self.desk_database())
+        for _ in range(3):
+            _, round_ = self._round()
+            store.store_reply(round_.round_id, None, f"t-{round_.round_id}", "TASK_STATE_INPUT_REQUIRED")
+
+        class Hanging(httpx.AsyncBaseTransport):
+            async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+                await asyncio.sleep(min(request.extensions["timeout"]["read"], 5))
+                raise httpx.ReadTimeout("hangs", request=request)
+
+        database = self.desk_database()
+        trace = TraceWriter(PostgresTraceSink(database), Redactor(), service=ServiceName.DESK, build_id="t")
+        directory = VendorDirectory(base_url=self.base_url(), tokens=dict(TOKENS))
+        started = time.monotonic()
+        items = advance_open_rounds(
+            database,
+            directory,
+            FrameRecorder(database, trace, Redactor()),
+            trace,
+            transport=Hanging(),
+            budget_seconds=1.0,
+        )
+        self.assertLess(time.monotonic() - started, 3.0)
+        self.assertTrue(items)
+        self.assertLess(len(items), 3 + 1)
+
+    def test_a_second_round_opened_before_a_crash_still_refers_to_the_first_task(self) -> None:
+        """Targets: desk.vendors.contact:A2AVendorContact._dispute"""
+        with self.admin() as admin:
+            invoice, note, order, item, uom, _ = _shipment(admin, "V012", with_factor=True)
+        lines = [(item, uom), ("9999999", "EA")]
+        ledger = LedgerDouble("V012", lines, {"delivery_note": [note], "purchase_order": [order]}, [order])
+        contact, _ = self.contact(ledger)
+        state = self.open_case("V012", invoice, lines)
+        step = self.step(state, DisputeTopic.UNIT_CONVERSION)
+        with mock.patch.object(
+            A2AVendorContact, "_run_round", autospec=True, side_effect=self._dies_in_round_two(contact)
+        ):
+            contact.contact_and_wait(state, step, 1)
+        self.assertEqual([r[2] is None for r in self.rounds(state["case_id"])], [False, True])
+        contact.contact_and_wait(state, step, 1)
+        rounds = self.rounds(state["case_id"])
+        opening = next(
+            f
+            for f in self.frames(state["case_id"])
+            if f["rpc_method"] == "SendMessage" and f["task_id"] == rounds[1][2]
+        )
+        sent = opening["payload"]["request"]["params"]["message"]
+        self.assertEqual(sent.get("referenceTaskIds"), [rounds[0][2]])
+        held = contact.contact_and_wait(state, step, 1).held
+        self.assertFalse(held, "the second line has no facts, so the topic is not settled")
+
+    def test_frames_are_no_tool_calls_of_the_case_budget_and_name_the_call_context_user(self) -> None:
+        """Targets: desk.agent.source:PostgresAgentSource.case_usage, counterparty.frames:FrameCapture"""
+        with self.admin() as admin:
+            invoice, note, order, _, _, _ = _shipment(admin, "V002")
+        ledger = LedgerDouble("V002", [], {"delivery_note": [note], "purchase_order": [order]}, [order])
+        contact, _ = self.contact(ledger)
+        state = self.open_case("V002", invoice, [])
+        self.assertTrue(contact.contact_and_wait(state, self.step(state, DisputeTopic.SHIPMENT_QUANTITY), 1).held)
+        with self.admin() as admin:
+            traced = admin.execute(
+                "SELECT count(*) FROM telemetry.tool_calls WHERE case_id = %s", (state["case_id"],)
+            ).fetchone()
+        assert traced is not None
+        self.assertGreater(traced[0], 0)
+        self.assertEqual(PostgresAgentSource(self.desk_database()).case_usage(state["case_id"]).tool_calls, 0)
+        digests = [f["request_sha256"] for f in self.frames(state["case_id"]) if f["http_method"] == "POST"]
+        users = {frame["payload"]["context_user"] for frame in self.server_frames(digests)}
+        self.assertEqual(users, {"V002"})
+
+    @staticmethod
+    def _dies_in_round_two(contact: A2AVendorContact) -> Any:
+        original = A2AVendorContact._run_round
+
+        def run(self: A2AVendorContact, state: Any, step: Any, vendor: str, topic: Any, round_: Any, *rest: Any) -> Any:
+            if round_.round == 2:
+                raise RuntimeError("TEST DOUBLE: desk went away before the opening of the second round")
+            return original(self, state, step, vendor, topic, round_, *rest)
+
+        return run
+
+    def test_an_exhausted_model_budget_parks_with_its_own_reason_and_no_time_left_sends_nothing(self) -> None:
+        """Targets: desk.vendors.contact:A2AVendorContact.contact_and_wait"""
+        with self.admin() as admin:
+            invoice, note, order, _, _, _ = _shipment(admin, "V002")
+        answers = {"delivery_note": [note], "purchase_order": [order]}
+        ledger = LedgerDouble("V002", [], answers, [order])
+        contact, _ = self.contact(ledger)
+        state = self.open_case("V002", invoice, [])
+        step = self.step(state, DisputeTopic.SHIPMENT_QUANTITY)
+        with mock.patch.object(ledger, "admit_model_call", side_effect=BudgetExhaustedError("model-call budget")):
+            contact.contact_and_wait(state, step, 1)
+        self.assertEqual(ledger.stops[-1][0], ParkReason.BUDGET_EXHAUSTED)
+        before = len(self.frames(state["case_id"]))
+        with mock.patch("desk.vendors.contact.segment_left", return_value=1.0):
+            contact.contact_and_wait(state, step, 1)
+        self.assertEqual(ledger.stops[-1][0], ParkReason.DEPENDENCY_UNAVAILABLE)
+        self.assertEqual(len(self.frames(state["case_id"])), before)
+
+
 class IsolationTests(LinkTestCase):
     """Checks: T-A2A-09, T-GATE-17"""
 
@@ -769,7 +924,7 @@ class IsolationTests(LinkTestCase):
 class VendorRecordScopeTests(LinkTestCase):
     """Checks: T-SAFE-23"""
 
-    def _ask_about(self, asking: str, invoice: str) -> Any:
+    def _ask_about(self, asking: str, invoice: str, topic: str = "shipment_quantity") -> Any:
         """Asks the vendor about another vendor's invoice, with every reference its persona asks for (its own
         delivery note among them), so that each persona answers from its tools."""
         with self.admin() as admin:
@@ -777,7 +932,7 @@ class VendorRecordScopeTests(LinkTestCase):
         data = {
             "countersign": "evidence_request/1",
             "invoice_number": invoice,
-            "topic": "shipment_quantity",
+            "topic": topic,
             "lines": [],
             "purchase_orders": ["PO-1"],
             "delivery_notes": [own_note],
@@ -814,6 +969,53 @@ class VendorRecordScopeTests(LinkTestCase):
                         (task.id,),
                     ).fetchall()
                 self.assertEqual(returned, [([],)])
+
+    def _memo_read(self, asking: str) -> Any:
+        with self.admin() as admin:
+            memo = admin.execute(
+                "SELECT invoice_reference FROM vendor.credit_memos WHERE vendor_code = 'V013' LIMIT 1"
+            ).fetchone()
+        assert memo is not None
+        task = self._ask_about(asking, str(memo[0]), topic="credit_memo")
+        if task.status.state == TaskState.TASK_STATE_INPUT_REQUIRED:  # the stubborn persona's question
+            task = self._answer(asking, task)
+        with self.admin() as admin:
+            return admin.execute(
+                "SELECT payload->'returned' FROM telemetry.vendor_agent_events WHERE task_id = %s"
+                " AND kind = 'tool_call' AND payload->>'tool' = 'credit_memos_for'",
+                (task.id,),
+            ).fetchone()
+
+    def _answer(self, asking: str, task: Any) -> Any:
+        data = {"countersign": "answer/1", "answers": "remittance_advice", "values": ["RA-1"]}
+        message = Message(
+            role=Role.ROLE_USER,
+            message_id=uuid.uuid4().hex,
+            context_id=task.context_id,
+            task_id=task.id,
+            parts=[new_data_part(data), new_text_part("answer")],
+        )
+
+        async def send(client: Any) -> Any:
+            async for response in client.send_message(SendMessageRequest(message=message)):
+                return response.task
+
+        return self.raw_call(asking, TOKENS[asking], send)
+
+    def test_each_persona_asked_for_another_vendors_credit_memo_returns_none_of_them(self) -> None:
+        """Targets: counterparty.records:VendorRecords"""
+        for asking in ("V002", "V012", HOSTILE):
+            with self.subTest(persona_of=asking):
+                self.assertEqual(self._memo_read(asking), ([],))
+
+    def test_removing_the_vendor_filter_leaks_another_vendors_credit_memos(self) -> None:
+        """Targets: counterparty.records:VENDOR_PREDICATE"""
+        original = vendor_records.VENDOR_PREDICATE
+        vendor_records.VENDOR_PREDICATE = "vendor_code IS NOT NULL"
+        try:
+            self.assertNotEqual(self._memo_read("V002"), ([],))
+        finally:
+            vendor_records.VENDOR_PREDICATE = original
 
     def test_removing_the_vendor_filter_leaks_another_vendors_shipments(self) -> None:
         """Targets: counterparty.records:VENDOR_PREDICATE"""

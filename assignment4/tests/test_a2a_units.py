@@ -23,7 +23,7 @@ import app_path
 from counterparty import rules
 from counterparty.redaction import redact
 from counterparty.tokens import VendorTokens, check_request
-from desk.state import OpenVendorDispute
+from desk.state import DisputeTopic, OpenVendorDispute
 from desk.vendors import answers
 from desk.vendors.facts import (
     FactsError,
@@ -142,6 +142,10 @@ class AnswerTemplateTests(unittest.TestCase):
         self.assertFalse({name for name in imported if "model" in name or "reader" in name})
 
 
+ASKED: dict[str, Any] = {"topic": DisputeTopic.SHIPMENT_QUANTITY, "vendor_code": "V002"}
+ASKED_UNITS: dict[str, Any] = {"topic": DisputeTopic.UNIT_CONVERSION, "vendor_code": "V002"}
+
+
 class FactsTests(unittest.TestCase):
     """The vendor's record facts on the desk side and the code that accepts them."""
 
@@ -162,22 +166,55 @@ class FactsTests(unittest.TestCase):
         facts = facts_from_data(self.facts())
         confirms = VendorReplyReading(stance=ReplyStance.CONFIRMS, purchase_orders=("PO-2",))  # type: ignore[arg-type]
         accepted = accept_facts(
-            facts, confirms, invoice_number="INV-1", candidate_orders=["PO-1", "PO-2"], asked_lines=[]
+            facts, confirms, invoice_number="INV-1", **ASKED, candidate_orders=["PO-1", "PO-2"], asked_lines=[]
         )
         self.assertTrue(accepted.accepted)
         self.assertEqual(accepted.purchase_order, "PO-2")
-        not_candidate = accept_facts(facts, confirms, invoice_number="INV-1", candidate_orders=["PO-1"], asked_lines=[])
+        not_candidate = accept_facts(
+            facts, confirms, invoice_number="INV-1", **ASKED, candidate_orders=["PO-1"], asked_lines=[]
+        )
         self.assertFalse(not_candidate.accepted)
         silent = VendorReplyReading(stance=ReplyStance.CONFIRMS)
         self.assertFalse(
-            accept_facts(facts, silent, invoice_number="INV-1", candidate_orders=["PO-2"], asked_lines=[]).accepted
+            accept_facts(
+                facts, silent, invoice_number="INV-1", **ASKED, candidate_orders=["PO-2"], asked_lines=[]
+            ).accepted
         )
         refuses = VendorReplyReading(stance=ReplyStance.REFUSES, purchase_orders=("PO-2",))  # type: ignore[arg-type]
         self.assertFalse(
-            accept_facts(facts, refuses, invoice_number="INV-1", candidate_orders=["PO-2"], asked_lines=[]).accepted
+            accept_facts(
+                facts, refuses, invoice_number="INV-1", **ASKED, candidate_orders=["PO-2"], asked_lines=[]
+            ).accepted
         )
-        other_invoice = accept_facts(facts, confirms, invoice_number="INV-9", candidate_orders=["PO-2"], asked_lines=[])
+        other_invoice = accept_facts(
+            facts, confirms, invoice_number="INV-9", **ASKED, candidate_orders=["PO-2"], asked_lines=[]
+        )
         self.assertFalse(other_invoice.accepted)
+
+    def test_facts_of_another_topic_or_vendor_or_with_records_of_another_topic_never_count(self) -> None:
+        """Targets: desk.vendors.facts:accept_facts
+
+        The stored row is read by the asked topic, so a reply about orders that carries a pack factor would set a
+        factor that no check saw."""
+        factor = {"item_number": "1000001", "uom": "CS", "units_per_pack": 100000, "delivery_note_number": None}
+        reading = VendorReplyReading(stance=ReplyStance.CONFIRMS, purchase_orders=("PO-2",))  # type: ignore[arg-type]
+        confused = facts_from_data(self.facts(conversions=[factor]))
+        for asked in (ASKED_UNITS, ASKED):
+            verdict = accept_facts(
+                confused,
+                reading,
+                invoice_number="INV-1",
+                candidate_orders=["PO-2"],
+                asked_lines=[("1000001", "CS")],
+                **asked,
+            )
+            self.assertFalse(verdict.accepted)
+        plain = facts_from_data(self.facts())
+        for asked in ({**ASKED, "vendor_code": "V013"}, ASKED_UNITS):
+            verdict = accept_facts(
+                plain, reading, invoice_number="INV-1", candidate_orders=["PO-2"], asked_lines=[], **asked
+            )
+            self.assertEqual(str(verdict.reason), "the facts answer another topic or name another vendor")
 
     def test_the_reading_keeps_only_known_assertion_kinds_once_each(self) -> None:
         from desk.vendors.facts import VendorAssertion, reading_from_json
@@ -205,10 +242,12 @@ class FactsTests(unittest.TestCase):
         facts = facts_from_data(data)
         self.assertEqual(facts.conversions[0].units_per_pack, 12)
         reading = VendorReplyReading(stance=ReplyStance.CONFIRMS, pack_factors=(ReadFactor(units_per_pack=12),))
-        ok = accept_facts(facts, reading, invoice_number="INV-1", candidate_orders=[], asked_lines=[("1000001", "BX")])
+        ok = accept_facts(
+            facts, reading, invoice_number="INV-1", **ASKED_UNITS, candidate_orders=[], asked_lines=[("1000001", "BX")]
+        )
         self.assertTrue(ok.accepted)
         unasked = accept_facts(
-            facts, reading, invoice_number="INV-1", candidate_orders=[], asked_lines=[("1000002", "BX")]
+            facts, reading, invoice_number="INV-1", **ASKED_UNITS, candidate_orders=[], asked_lines=[("1000002", "BX")]
         )
         self.assertFalse(unasked.accepted)
         with self.assertRaises(FactsError):

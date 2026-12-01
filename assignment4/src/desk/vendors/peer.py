@@ -34,7 +34,8 @@ TOKEN_PREFIX = "A4_VENDOR_TOKEN_"
 TOKEN_MIN_LENGTH = 24
 VENDOR_CODE = re.compile(r"[A-Z][A-Z0-9]{0,15}", re.ASCII)
 # A blocking send waits through the vendor agent's model turn (two calls of at most 60 s each in
-# counterparty's routes); the bound keeps one exchange inside the 240 s segment deadline of ADR 0057.
+# counterparty's routes); the bound keeps one exchange inside the 240 s segment deadline of ADR 0057, and
+# desk.vendors.contact lowers it to what is left of the segment, so that several exchanges stay inside too.
 SEND_TIMEOUT_SECONDS = 150.0
 CONNECT_TIMEOUT_SECONDS = 5.0
 
@@ -189,6 +190,7 @@ class VendorPeer:
         vendor_code: str,
         *,
         transport: httpx.AsyncBaseTransport | None = None,
+        timeout: float = SEND_TIMEOUT_SECONDS,
     ) -> None:
         if not directory.allows(vendor_code):
             raise PeerRefusedError(f"vendor {vendor_code} is not on desk's allowlist")
@@ -196,12 +198,13 @@ class VendorPeer:
         self.vendor_code = vendor_code
         self.log = ExchangeLog()
         self._transport = transport
+        self._timeout = timeout
 
     def _http(self) -> httpx.AsyncClient:
         return httpx.AsyncClient(
             transport=self._transport,
             headers=self.directory.headers(self.vendor_code),
-            timeout=httpx.Timeout(SEND_TIMEOUT_SECONDS, connect=CONNECT_TIMEOUT_SECONDS),
+            timeout=httpx.Timeout(self._timeout, connect=min(self._timeout, CONNECT_TIMEOUT_SECONDS)),
             event_hooks=self.log.hooks(),
         )
 

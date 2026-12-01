@@ -96,6 +96,8 @@ record's status cell names the later record and the part it changes.
 | [0095](decisions/0095-two-check-rows-time-a-vendor-turn.md) | Two check rows time a vendor turn | accepted; the owner's decision, the second row's number the agent's |
 | [0096](decisions/0096-m7-on-the-planner-of-m4.md) | M7 on the planner of M4 | accepted; the owner's instruction, the items the agent's |
 | [0097](decisions/0097-how-the-live-evaluation-of-m7-runs.md) | How the live evaluation of M7 runs | accepted by the agent within the owner's approvals |
+| [0098](decisions/0098-the-second-a2a-go-or-no-go.md) | The second A2A go or no-go | accepted by the agent on the rule of ADR 0004: go |
+| [0099](decisions/0099-corrections-after-the-two-audits-of-m7.md) | Corrections after the two audits of M7 | accepted; the agent's, after two audits |
 
 ## Routine commands
 

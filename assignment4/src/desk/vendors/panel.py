@@ -15,8 +15,10 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import functools
 import json
+import time
 import uuid
 from collections.abc import Callable, Sequence
 from typing import Any
@@ -43,6 +45,9 @@ MODEL_CALLS_SQL = (
 )
 EVENT_TABLES = ("telemetry.trace_events", "telemetry.model_calls", "telemetry.tool_calls", "telemetry.guardrail_events")
 TICK_ROUNDS = 10
+# The tick's advance of open rounds: its whole time and the time of one call (the tick's own budget is 20 s).
+TICK_ADVANCE_SECONDS = 5.0
+TICK_CALL_SECONDS = 3.0
 # The run id of the frames the tick's advance writes, so a drill can tell them from a case's own frames.
 TICK_RUN_ID = "tick-vendor-rounds"
 
@@ -160,14 +165,21 @@ def advance_open_rounds(
     *,
     transport: Any = None,
     limit: int = TICK_ROUNDS,
+    budget_seconds: float = TICK_ADVANCE_SECONDS,
 ) -> list[dict[str, Any]]:
-    """GetTask on each open round's stored task identifier, its state stored; nothing is sent."""
+    """GetTask on each open round's stored task identifier, its state stored; nothing is sent. The whole advance
+    has a time budget and each call a short timeout, so that a vendor agent that hangs takes no more than the
+    budget from the tick's case pickups; a round left out or without an answer is asked first by a later tick."""
     from a2a.types.a2a_pb2 import GetTaskRequest, TaskState
 
     del trace
     store = PostgresRoundStore(database)
     items: list[dict[str, Any]] = []
+    ends = time.monotonic() + budget_seconds
     for round_ in store.open_rounds(limit):
+        left = ends - time.monotonic()
+        if left <= 0:
+            break
         with database.connect() as conn:
             row = conn.execute(
                 "SELECT vendor_code FROM erp.vendors WHERE vendor_id = %s", (round_.vendor_id,)
@@ -175,7 +187,7 @@ def advance_open_rounds(
         vendor = str(row["vendor_code"]) if row else ""
         entry: dict[str, Any] = {"item": "vendor_round", "case_id": str(round_.case_id), "round": round_.round}
         try:
-            peer = VendorPeer(directory, vendor, transport=transport)
+            peer = VendorPeer(directory, vendor, transport=transport, timeout=min(left, TICK_CALL_SECONDS))
             task_id = round_.task_id or ""
             try:
                 _, task = asyncio.run(peer.call(functools.partial(_get_task, GetTaskRequest(id=task_id))))
@@ -191,10 +203,17 @@ def advance_open_rounds(
             store.store_reply(round_.round_id, None, task.id, state)
             items.append({**entry, "outcome": "advanced", "state": state})
         except (PeerRefusedError, PeerUnavailableError) as error:
+            _touch(store, round_.round_id)
             items.append({**entry, "outcome": "pending", "reason": str(error)[:200]})
         except Exception as error:
+            _touch(store, round_.round_id)
             items.append({**entry, "outcome": "pending", "reason": type(error).__name__})
     return items
+
+
+def _touch(store: PostgresRoundStore, round_id: uuid.UUID) -> None:
+    with contextlib.suppress(Exception):  # the database is what failed
+        store.touch(round_id)
 
 
 def frame_rows(frames: Sequence[dict[str, Any]]) -> list[str]:

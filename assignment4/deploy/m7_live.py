@@ -514,7 +514,9 @@ def constant(path: Path, name: str) -> float:
 def timing(rows: Mapping[str, Any], run_id: str) -> dict[str, Any]:
     bound = constant(ASSIGNMENT / "src" / "desk" / "vendors" / "peer.py", "SEND_TIMEOUT_SECONDS")
     deadline = constant(ASSIGNMENT / "src" / "desk" / "model_factory.py", "SEGMENT_DEADLINE_SECONDS")
-    exchanges = [float(f["payload"]["elapsed_ms"]) for f in rows["frames"] if f["side"] == "client"]
+    client = [f for f in rows["frames"] if f["side"] == "client"]
+    exchanges = [float(f["payload"]["elapsed_ms"]) for f in client]
+    sends = [float(f["payload"]["elapsed_ms"]) for f in client if f["rpc_method"] == "SendMessage"]
     calls = [float(e["payload"]["latency_ms"]) for e in rows["vendor_events"] if e["kind"] == "model_call"]
 
     def figures(values: list[float]) -> dict[str, float | int]:
@@ -527,6 +529,7 @@ def timing(rows: Mapping[str, Any], run_id: str) -> dict[str, Any]:
         "client_bound_seconds": bound,
         "segment_deadline_seconds": deadline,
         "exchanges": figures(exchanges),
+        "send_message_exchanges": figures(sends),
         "vendor_model_calls": figures(calls),
         "criteria": [
             criterion(

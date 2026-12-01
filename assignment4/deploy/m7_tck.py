@@ -39,6 +39,12 @@ ASSIGNMENT = Path(__file__).resolve().parent.parent
 SCHEMA = "a4-m7-tck-result/1"
 KIT_COMMIT = "5e6f37c2d38eb3d7684686243c34d365c83df49b"
 LABEL = "supporting evidence only, not full conformance"
+FAILURES_NOTE = (
+    "a failure of tests/compatibility/core_operations/test_artifacts asks for a reply made of text, file or file-URL"
+    " parts, or for a Message instead of a Task, on the kit's own trigger message; that is the behaviour of the kit's"
+    " sample server. The vendor agents answer an evidence_request/1 data part with a Task and its artifact and refuse"
+    " any other message, so these tests do not apply to them. Every skipped test is listed with its outcome."
+)
 HOP_HEADERS = frozenset({"connection", "keep-alive", "transfer-encoding", "content-length", "authorization"})
 
 
@@ -119,6 +125,7 @@ def result_of(
         "schema": SCHEMA,
         "check": "T-A2A-05",
         "label": LABEL,
+        "failures_note": FAILURES_NOTE,
         "kit": {"project": "a2aproject/a2a-tck", **kit},
         "protocol_version": versions,
         "agent_card": card,
@@ -172,8 +179,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
     finally:
         server.shutdown()
+    (out / "T-A2A-05.junit.xml").write_bytes(junit.read_bytes())
     (out / "tck.log").write_text((done.stdout + done.stderr)[-200_000:], encoding="utf-8")
+    import httpx
+
+    health = httpx.get(f"{stackenv.counterparty_url(os.environ)}/health", timeout=30).json()
     run = {
+        "build_id": health.get("build_id"),
+        "commit": health.get("commit"),
         "started_utc": started.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "seconds": round((datetime.datetime.now(datetime.UTC) - started).total_seconds(), 1),
         "exit": done.returncode,

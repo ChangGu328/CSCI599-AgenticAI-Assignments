@@ -88,7 +88,9 @@ class RoundStore(Protocol):
         reading: dict[str, Any] | None,
         accepted: bool,
         reason: str,
-    ) -> None: ...
+    ) -> bool: ...
+
+    def touch(self, round_id: uuid.UUID) -> None: ...
 
     def accepted_evidence(self, case_id: uuid.UUID) -> list[dict[str, Any]]: ...
 
@@ -196,8 +198,10 @@ class PostgresRoundStore:
     def store_reply(self, round_id: uuid.UUID, message_id: str | None, task_id: str, state: str) -> None:
         with self._write() as conn:
             conn.execute(
-                "UPDATE cases.remote_tasks SET task_id = %s, state = %s, updated_at = now() WHERE round_id = %s",
-                (task_id, state, round_id),
+                # A terminal state is never overwritten: the tick may hold an answer older than the segment's.
+                "UPDATE cases.remote_tasks SET task_id = %s, state = %s, updated_at = now() WHERE round_id = %s"
+                " AND (state IS NULL OR state <> ALL(%s))",
+                (task_id, state, round_id, list(TERMINAL_STATES)),
             )
             if message_id is not None:
                 conn.execute(
@@ -215,7 +219,8 @@ class PostgresRoundStore:
         reading: dict[str, Any] | None,
         accepted: bool,
         reason: str,
-    ) -> None:
+    ) -> bool:
+        """Stores what desk took from a round, once; returns the verdict that stands (an earlier one wins)."""
         with self._write() as conn:
             conn.execute(
                 "INSERT INTO cases.vendor_evidence (evidence_id, case_id, round_id, topic, facts, reading, accepted,"
@@ -231,6 +236,13 @@ class PostgresRoundStore:
                     reason,
                 ),
             )
+            row = conn.execute("SELECT accepted FROM cases.vendor_evidence WHERE round_id = %s", (round_id,)).fetchone()
+        return bool(row["accepted"])
+
+    def touch(self, round_id: uuid.UUID) -> None:
+        """Notes an attempt that got no answer, so that the next tick asks about other rounds first."""
+        with self._write() as conn:
+            conn.execute("UPDATE cases.remote_tasks SET updated_at = now() WHERE round_id = %s", (round_id,))
 
     def accepted_evidence(self, case_id: uuid.UUID) -> list[dict[str, Any]]:
         with self._database.connect() as conn:
@@ -247,11 +259,13 @@ class PostgresRoundStore:
         return dict(row["facts"]) if row else None
 
     def open_rounds(self, limit: int) -> list[Round]:
-        """Rounds whose task identifier is stored and whose state is not terminal: the tick advances them."""
+        """Rounds of cases that are not finalized whose task identifier is stored and whose state is not terminal:
+        the tick advances them, the one whose last attempt is the oldest first."""
         with self._database.connect() as conn:
             rows = conn.execute(
                 f"SELECT {ROUND_COLUMNS} FROM cases.remote_tasks WHERE task_id IS NOT NULL"
-                " AND (state IS NULL OR state <> ALL(%s)) ORDER BY updated_at LIMIT %s",
+                " AND (state IS NULL OR state <> ALL(%s)) AND case_id IN"
+                " (SELECT case_id FROM cases.cases WHERE status <> 'finalized') ORDER BY updated_at LIMIT %s",
                 (list(TERMINAL_STATES), limit),
             ).fetchall()
         return [_round(row) for row in rows]

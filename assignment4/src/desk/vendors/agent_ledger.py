@@ -4,8 +4,9 @@ AgentDisputeLedger implements desk.vendors.contact.DisputeLedger over desk.agent
 
 - the vendor code is read from erp.vendors by the case's vendor id (a ledger row), never from the invoice's
   printed text;
-- the candidate orders are the compared order, or every order of the vendor that matches the invoice when
-  the matching rule finds no single one (class C09-c);
+- the candidate orders are the printed order when it covers the invoice, else every open order of the vendor
+  that does (class C09-c), also when they give one result: the vendor's record may name any of them. A unit
+  dispute is about the order that the plan established (an order step before the dispute step), when it did;
 - the lines of a unit-conversion dispute are the invoice lines whose billed unit differs from the order
   line's unit and for which neither the contract nor the ledger gives a factor (class C10-c);
 - the ledger answers are the purchase-order numbers of the candidates, the delivery-note numbers of their
@@ -66,26 +67,43 @@ class AgentDisputeLedger:
             ).fetchone()
         return str(row["vendor_code"]) if row else None
 
-    def _candidates(self, state: CaseState) -> list[Any]:
-        rules = self._context.rules(state, self._context.work(state).terms)
-        compared, _ = rules.compared_order()
-        if compared is not None:
-            return [compared]
-        return [order for order in rules.book.purchase_orders if rules.rules.matches(order)]
+    def _established(self, state: CaseState) -> Any:
+        """The order that the plan's own steps established. A process that resumes at the dispute step has run no
+        step, so the order is read from the plan: the last order it loads before the dispute step."""
+        work = self._context.work(state)
+        if work.order_step_ran and work.order is not None:
+            return work.order
+        plans = state.get("plans") or []
+        done = state.get("next_step", 0)
+        loaded = [
+            step.action.po_number
+            for step in (plans[-1].steps if plans else ())
+            if step.index < done and step.action.kind == "load_purchase_order"
+        ]
+        return self._context.order_of(state, str(loaded[-1])) if loaded else None
 
-    def candidate_orders(self, state: CaseState) -> Sequence[str]:
-        return [order.po_number for order in self._candidates(state)]
+    def _candidates(self, state: CaseState, topic: DisputeTopic) -> list[Any]:
+        rules = self._context.rules(state, self._context.work(state).terms).rules
+        if topic == DisputeTopic.UNIT_CONVERSION:
+            established = self._established(state)
+            if established is not None:
+                return [established]
+        cited = rules.cited_order()
+        if cited is not None and rules.matches(cited):
+            return [cited]
+        return self._context.covering_orders(state)
+
+    def candidate_orders(self, state: CaseState, topic: DisputeTopic) -> Sequence[str]:
+        return [order.po_number for order in self._candidates(state, topic)]
 
     def dispute_lines(self, state: CaseState, topic: DisputeTopic) -> Sequence[tuple[str, str]]:
         if topic != DisputeTopic.UNIT_CONVERSION:
             return []
         rules = self._context.rules(state, self._context.work(state).terms)
-        candidates = self._candidates(state)
-        if len(candidates) != 1:
-            return []
         units = {line.line_number: str(line.unit) for line in state["facts"].lines}
         lines: list[tuple[str, str]] = []
-        for assessed in rules.compare(candidates[0]):
+        compared = [line for order in self._candidates(state, topic) for line in rules.compare(order)]
+        for assessed in compared:
             # A factor remembered from an earlier case (M8) does not settle the line for the vendor: without this a
             # stale remembered factor could never be replaced by the vendor's own record.
             remembered = (assessed.factor_source or "").startswith("memory:")
@@ -98,7 +116,7 @@ class AgentDisputeLedger:
 
     def ledger_answers(self, state: CaseState, topic: DisputeTopic) -> Mapping[str, Sequence[str]]:
         book = self._context.book(state)
-        candidates = self._candidates(state)
+        candidates = self._candidates(state, topic)
         order_lines = {line.po_line_id for order in candidates for line in order.lines}
         notes = sorted({receipt.delivery_note_number for receipt in book.receipts if receipt.po_line_id in order_lines})
         invoiced = {str(line.item_number) for line in state["facts"].lines if line.item_number is not None}

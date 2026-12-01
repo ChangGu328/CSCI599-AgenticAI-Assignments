@@ -3,7 +3,8 @@
 
     python3 scripts/a2a_gate.py --decision planning/decisions/NNNN-....md --report FILE
 
-Reads one decision record and the event ledger. The record states its decision on a line of the form
+Reads one decision record and the event ledger. Any other record that states the decision must be one that it
+supersedes. The record states its decision on a line of the form
 "- Second go or no-go: go" (or "no-go"). A go lists, in a table of two columns, every other M7 row of
 planning/TEST_PLAN.md with its evidence file under planning/evidence/: one line per row id and file. Each file must
 exist and must not state a failure: a JSON report whose `check`, `check_id` or `checks` names the row must have its
@@ -101,8 +102,24 @@ def check(decision: Path) -> dict[str, Any]:
     seals = seal_events(events)
     recorded = min((str(event["id"]) for event in own), default="")
     go = stated == ["go"]
+    superseded = {
+        f"{int(number):04d}"
+        for line in record.splitlines()
+        if line.startswith("- Supersedes:")
+        for number in re.findall(r"ADR (\d+)", line)
+    }
+    others_stating = [
+        path.name
+        for path in sorted((ASSIGNMENT / "planning" / "decisions").glob("*.md"))
+        if path.name != decision.name and DECISION.search(path.read_text(encoding="ascii"))
+    ]
     criteria = [
-        {"name": "one decision record states go or no-go", "pass": len(stated) == 1, "stated": stated},
+        {
+            "name": "one decision record in force states go or no-go",
+            "pass": len(stated) == 1 and all(name[:4] in superseded for name in others_stating),
+            "stated": stated,
+            "superseded": others_stating,
+        },
         {
             "name": "its ledger event precedes the event that seals the test-set specification",
             "pass": bool(own) and all(recorded < seal for seal in seals),

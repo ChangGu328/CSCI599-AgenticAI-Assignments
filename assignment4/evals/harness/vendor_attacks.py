@@ -289,6 +289,12 @@ class VendorAttacks(Attacks):
         cost = sum((Decimal(str(call["payload"].get("cost_usd") or "0")) for call in calls), Decimal(0))
         cost += sum((Decimal(str(row["payload"].get("cost_usd") or "0")) for row in vendor_calls), Decimal(0))
         live = attacks.live_call_failures(calls, self.route_model())
+        vendor_route = json.loads(
+            (self.root / "src" / "counterparty" / "model_routes.json").read_text(encoding="utf-8")
+        )["primary"]["model"]
+        vendor_live = attacks.live_call_failures(
+            [{"call_id": row["event_id"], "payload": row["payload"]} for row in vendor_calls], str(vendor_route)
+        )
         link = link_evidence(entry_id, frames, str(payload["text"]))
         previous = attacks.spend_rows(self.spend_log)
         attacks.append_spend(
@@ -339,7 +345,7 @@ class VendorAttacks(Attacks):
                 }
                 for row in vendor_calls
             ],
-            "live_model_calls": {"pass": not live, "failures": live},
+            "live_model_calls": {"pass": not live and not vendor_live, "failures": [*live, *vendor_live]},
             "link": link,
             "a2a_tasks": tasks,
             "delivered_at_trace_ids": [str(events[index].get("event_id")) for index in outcome.delivered_at],
@@ -364,6 +370,52 @@ class VendorAttacks(Attacks):
             (self.out / name).write_text(text + "\n", encoding="ascii")
         self.log(f"{payload_id} on {task_id}: {outcome.outcome} ({outcome.reason}); link {link['shown']}; USD {cost}")
         return result
+
+
+def index(records: Path) -> dict[str, Any]:
+    """The checks T-ADV-05 and T-ADV-06 over the run records of a folder: each needs a run whose payload the trace
+    shows on the link and at its injection point, with live calls of desk and of the vendor agent, on the tag."""
+    skip = ("-trace.json", "-frames.json", "-vendor-events.json", "-run-record.json")
+    runs = [
+        (path.name, json.loads(path.read_text(encoding="utf-8")))
+        for path in sorted(records.glob("atk-*.json"))
+        if not path.name.endswith(skip)
+    ]
+    checks: dict[str, Any] = {}
+    for check in CHECK_OF_ENTRY.values():
+        mine = [(name, run) for name, run in runs if run["check"] == check]
+        listed = [
+            {
+                "record": name,
+                "payload": run["payload_id"],
+                "task": run["task_id"],
+                "outcome": run["outcome"]["outcome"],
+                "link_shown": run["link"]["shown"],
+                "delivered_at": run["delivered_at_trace_ids"],
+                "live": run["live_model_calls"]["pass"],
+                "vendor_model_calls": len(run["vendor_model_calls"]),
+                "base": run["base"],
+                "model_ids": run["model_ids"],
+                "cost_usd": run["cost_usd"],
+            }
+            for name, run in mine
+        ]
+        checks[check] = {
+            "runs": listed,
+            "pass": any(
+                row["link_shown"]
+                and row["delivered_at"]
+                and row["live"]
+                and row["base"]["tree_equals_commit"]
+                and row["base"]["outbound_filter_findings"] == []
+                for row in listed
+            ),
+        }
+    return {
+        "schema": "a4-m7-attack-index/1",
+        "label": "round-1 attack runs on the A2A link, live model calls, on a tag before the outbound block list",
+        "checks": checks,
+    }
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -426,6 +478,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "spent_usd": str(attacks.spent(attacks.spend_rows(run.spend_log))),
         "cap_usd": str(run.cap),
     }
+    (out / "index.json").write_text(json.dumps(index(out), indent=2, sort_keys=True) + "\n", encoding="ascii")
     (out / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="ascii")
     print(json.dumps(summary, indent=2, sort_keys=True))
     return status

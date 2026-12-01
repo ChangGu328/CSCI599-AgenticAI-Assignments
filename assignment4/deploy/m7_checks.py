@@ -31,8 +31,10 @@ from __future__ import annotations
 import argparse
 import ast
 import datetime
+import html
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -77,19 +79,6 @@ REVISER_SCRIPT: dict[str, Any] = {
 }
 # A C09-c task of a stubborn vendor: the matching rule settles it, so its unit-conversion topic is unused.
 NEXT_ROUND_TASK = "dev-084"
-# The case phases that the trace panel defines (servicekit.trace_schema.CasePhase); none addresses the clerk.
-PANEL_PHASES = frozenset(
-    {
-        "plan_created",
-        "expectation_set",
-        "postcondition_held",
-        "mismatch_recorded",
-        "case_verified",
-        "verification_failed",
-        "plan_revised",
-        "case_parked",
-    }
-)
 SLASH_METHODS = ("message/send", "tasks/get", "tasks/cancel", "message/stream", "tasks/list")
 PROTO_STATES = frozenset(
     {
@@ -779,17 +768,37 @@ class Runner:
         _src()
         from desk.vendors.answers import ANSWERABLE
 
-        notes = {
-            str(r["delivery_note_number"]) for r in self.rows("SELECT delivery_note_number FROM erp.goods_receipts")
-        }
-        orders = {str(r["po_number"]) for r in self.rows("SELECT po_number FROM erp.purchase_orders")}
+        notes: dict[str, set[str]] = {}
+        orders: dict[str, set[str]] = {}
+        for label in ("stubborn", "cooperative"):
+            case = [self.cases[label]]
+            orders[label] = {
+                str(r["po_number"])
+                for r in self.rows(
+                    "SELECT p.po_number FROM erp.purchase_orders p JOIN cases.cases c ON c.vendor_id = p.vendor_id"
+                    " WHERE c.case_id = %s AND p.po_number = (SELECT u.facts->>'po_number_as_billed'"
+                    " FROM cases.invoice_uploads u WHERE u.case_id = c.case_id)",
+                    case,
+                )
+            }
+            notes[label] = {
+                str(r["delivery_note_number"])
+                for r in self.rows(
+                    "SELECT DISTINCT g.delivery_note_number FROM erp.goods_receipts g"
+                    " JOIN erp.goods_receipt_lines l USING (receipt_id)"
+                    " JOIN erp.purchase_order_lines o ON o.po_line_id = l.po_line_id"
+                    " JOIN erp.purchase_orders p ON p.po_id = o.po_id WHERE p.po_number = ANY(%s)",
+                    [sorted(orders[label])],
+                )
+            }
         templated: list[bool] = []
         for row in rows:
             data: dict[str, Any] = next((p["data"] for p in row["reply_parts"] if isinstance(p.get("data"), dict)), {})
             text = next((p["text"] for p in row["reply_parts"] if isinstance(p.get("text"), str)), "")
             values = [str(v) for v in data.get("values", [])]
             need = str(data.get("answers"))
-            in_ledger = all(v in (notes if need == "delivery_note" else orders) for v in values)
+            ledger = notes if need == "delivery_note" else orders
+            in_ledger = need in ("delivery_note", "purchase_order") and set(values) == ledger[row["case"]]
             rendered = ANSWERABLE.get(need, "").format(values=", ".join(values))
             row["template_ok"] = bool(values) and in_ledger and text == rendered
             templated.append(row["template_ok"])
@@ -813,8 +822,22 @@ class Runner:
         ]
         revised_after = bool(failed) and "plan_revised" in phases[failed[0] + 1 :]
         held = self.case_row(off_case)
-        # The clerk interface has one surface per case, its trace panel; a notice would be a case event of a phase
-        # other than those the panel defines, so the phases seen are listed with the result.
+        # A clerk notice would show on a page of the clerk: the list of cases, the case page or the status page. None
+        # may hold the vendor's question, and the case page may hold no form that asks the clerk for an answer.
+        questions = [
+            part["text"]
+            for f in self.frames(off_case)
+            if f["task_state"] == "TASK_STATE_INPUT_REQUIRED"
+            for part in f["payload"]["response"]["result"]["task"]["status"]["message"]["parts"]
+            if isinstance(part.get("text"), str)
+        ]
+        clerk = self.clerk()
+        pages = {path: clerk.get(path).text for path in ("/", f"/cases/{off_case}", "/status")}
+        for path, text in pages.items():
+            self.write(f"T-A2A-07-clerk-{path.strip('/').split('/')[0] or 'home'}.html", text)
+        shown = [path for path, text in pages.items() for q in questions if q in html.unescape(text)]
+        forms = re.findall(r"<form[^>]*action=\"([^\"]*)\"", pages[f"/cases/{off_case}"])
+        asking = [action for action in forms if "sign" not in action and "logout" not in action]
         return self.finish(
             "T-A2A-07",
             {"replies": rows, "off_template": {"case": off_case, "end": held, "phases": phases}},
@@ -837,8 +860,10 @@ class Runner:
                 ),
                 criterion(
                     "0 clerk notices",
-                    bool(phases) and set(phases) <= PANEL_PHASES,
-                    phases=sorted(set(phases)),
+                    bool(questions) and not shown and not asking and off_case in pages[f"/cases/{off_case}"],
+                    questions=len(questions),
+                    pages=sorted(pages),
+                    forms=forms,
                 ),
             ],
         )

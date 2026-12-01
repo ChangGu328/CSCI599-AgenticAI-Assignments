@@ -230,16 +230,25 @@ def accept_facts(
     facts: VendorFacts,
     reading: VendorReplyReading,
     *,
+    topic: DisputeTopic,
+    vendor_code: str,
     invoice_number: str,
     candidate_orders: Sequence[str],
     asked_lines: Sequence[tuple[str, str]],
 ) -> Acceptance:
     """Whether the vendor's record facts count for the case, and why, decided by code.
 
-    The facts count only when they answer the invoice the desk asked about, the vendor's words as the reader
+    The facts count only when they answer the topic, the vendor and the invoice the desk asked about and hold
+    no record of another topic (the stored row is read by the asked topic), the vendor's words as the reader
     read them say the same, and, for a purchase order, the order is one the ledger offers for the invoice;
     for a pack factor, the line is one the desk asked about.
     """
+    if facts.topic != topic or str(facts.vendor_code) != vendor_code:
+        return Acceptance(accepted=False, reason=CodeText("the facts answer another topic or name another vendor"))
+    if (topic != DisputeTopic.UNIT_CONVERSION and facts.conversions) or (
+        topic != DisputeTopic.SHIPMENT_QUANTITY and facts.shipments
+    ):
+        return Acceptance(accepted=False, reason=CodeText("the facts hold records of a topic that was not asked"))
     if str(facts.invoice_number) != invoice_number:
         return Acceptance(accepted=False, reason=CodeText("the facts answer another invoice"))
     if not facts.found:

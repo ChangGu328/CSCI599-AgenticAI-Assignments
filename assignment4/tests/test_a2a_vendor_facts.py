@@ -33,7 +33,7 @@ if not URL:
         raise RuntimeError("A4_TEST_DATABASE_URL is required (A4_REQUIRE_DATABASE=1)")
     raise unittest.SkipTest("A4_TEST_DATABASE_URL is not set: the vendor facts tests need PostgreSQL")
 
-from desk.agent.assess import VendorRecordFacts  # noqa: E402
+from desk.agent.assess import ContractRules, VendorRecordFacts  # noqa: E402
 from desk.agent.services import AgentContext  # noqa: E402
 from desk.agent.source import PostgresAgentSource  # noqa: E402
 from desk.planning.planner import RevisionOutcome  # noqa: E402
@@ -45,6 +45,7 @@ from desk.state import (  # noqa: E402
     InvoiceLine,
     LedgerCode,
     LineKind,
+    LoadPurchaseOrder,
     LoadReceipts,
     MismatchRecord,
     MismatchSource,
@@ -54,7 +55,7 @@ from desk.state import (  # noqa: E402
     Postcondition,
     Predicate,
 )
-from desk.vendors.agent_ledger import vendor_record_facts  # noqa: E402
+from desk.vendors.agent_ledger import AgentDisputeLedger, vendor_record_facts  # noqa: E402
 from desk.vendors.testing import CreditMemoTopicDouble  # noqa: E402
 from servicekit.config import DatabaseSettings  # noqa: E402
 from servicekit.pg import Database  # noqa: E402
@@ -265,6 +266,64 @@ class DisputeDoubleTests(unittest.TestCase):
         revised = ThinPlanner.revise(state, mismatch, None)
         self.assertEqual((revised.version, revised.frozen_through), (2, 1))
         self.assertEqual(revised.steps[0].expects[0].predicate, Predicate.VENDOR_REPLY_RECEIVED)
+
+
+class DisputeCandidateTests(unittest.TestCase):
+    """The orders a dispute is about, read again in a process that ran none of the plan's steps.
+
+    Checks: T-A2A-07"""
+
+    def ledger(self, *, cited: Any = None, established: Any = None, steps: tuple[PlanStep, ...] = ()) -> Any:
+        orders = {number: SimpleNamespace(po_number=number, lines=()) for number in ("PO-1", "PO-2")}
+        rules = SimpleNamespace(cited_order=lambda: orders.get(cited), matches=lambda order: True)
+        context = SimpleNamespace(
+            work=lambda state: SimpleNamespace(
+                terms=None, order=orders.get(established), order_step_ran=established is not None
+            ),
+            rules=lambda state, terms=None: SimpleNamespace(rules=rules),
+            covering_orders=lambda state: list(orders.values()),
+            order_of=lambda state, number: orders.get(number),
+        )
+        state = cast(CaseState, {"plans": [PlanVersion(version=1, steps=steps)] if steps else [], "next_step": 1})
+        return AgentDisputeLedger(cast(Any, context), None), state
+
+    def test_a_shipment_dispute_is_about_every_covering_order_also_when_they_agree(self) -> None:
+        """Targets: desk.vendors.agent_ledger:AgentDisputeLedger.candidate_orders"""
+        ledger, state = self.ledger()
+        self.assertEqual(ledger.candidate_orders(state, DisputeTopic.SHIPMENT_QUANTITY), ["PO-1", "PO-2"])
+        ledger, state = self.ledger(cited="PO-2", established="PO-1")
+        self.assertEqual(ledger.candidate_orders(state, DisputeTopic.SHIPMENT_QUANTITY), ["PO-2"])
+
+    def test_a_unit_dispute_is_about_the_order_the_plan_established(self) -> None:
+        """Targets: desk.vendors.agent_ledger:AgentDisputeLedger.candidate_orders"""
+        load = PlanStep(
+            index=0,
+            action=LoadPurchaseOrder(po_number=LedgerCode("PO-2")),
+            expects=(Postcondition(predicate=Predicate.PURCHASE_ORDER_FOUND),),
+        )
+        for ledger, state in (self.ledger(established="PO-2"), self.ledger(steps=(load,))):
+            self.assertEqual(ledger.candidate_orders(state, DisputeTopic.UNIT_CONVERSION), ["PO-2"])
+        ledger, state = self.ledger()
+        self.assertEqual(ledger.candidate_orders(state, DisputeTopic.UNIT_CONVERSION), ["PO-1", "PO-2"])
+
+
+class VendorFactorUnitTests(unittest.TestCase):
+    """Checks: T-A2A-14"""
+
+    def test_a_vendor_factor_converts_to_a_base_unit_and_to_no_other_pack_unit(self) -> None:
+        """Targets: desk.agent.assess:ContractRules.factor"""
+        rules = SimpleNamespace(
+            inputs=SimpleNamespace(
+                terms=SimpleNamespace(packs={}),
+                vendor=VendorRecordFacts(pack_factors={("1000001", "CS"): 24}),
+            ),
+            rules=SimpleNamespace(factor=lambda item, billed, ordered: None),
+        )
+        line = SimpleNamespace(unit="CS", item_number="1000001")
+        for ordered, expected in (("EA", (Decimal(24), "vendor_record")), ("BX", (None, None))):
+            order_line = SimpleNamespace(uom=ordered, item_id=uuid.uuid4())
+            found = ContractRules.factor(cast(Any, rules), cast(Any, line), cast(Any, order_line))
+            self.assertEqual(found, expected)
 
 
 class VendorNamedOrderTests(unittest.TestCase):

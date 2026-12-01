@@ -264,6 +264,31 @@ def prompt_strings(files: dict[str, ast.Module]) -> list[tuple[str, str]]:
     return found
 
 
+def callers(files: dict[str, ast.Module], name: str) -> list[str]:
+    """Every method call of that name in src/desk: module and enclosing function."""
+    found: set[str] = set()
+    for module, tree in files.items():
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+                calls = [inner.func for inner in ast.walk(node) if isinstance(inner, ast.Call)]
+                if any(isinstance(called, ast.Attribute) and called.attr == name for called in calls):
+                    found.add(f"{module}:{node.name}")
+    return sorted(found)
+
+
+# The send path, from the client's call up to the graph node: each function and its only allowed callers.
+SEND_PATH = {
+    "send_message": {"desk/vendors/contact.py:_send"},
+    "_send_message": {"desk/vendors/contact.py:_run_round"},
+    "_run_round": {"desk/vendors/contact.py:_dispute"},
+    "_dispute": {"desk/vendors/contact.py:contact_and_wait"},
+    "contact_and_wait": {
+        "desk/vendors/nodes.py:make_vendor_contact_and_wait",
+        "desk/vendors/nodes.py:vendor_contact_and_wait",
+    },
+}
+
+
 def model_paths(files: dict[str, ast.Module]) -> dict[str, Any]:
     graph = CallGraph(files)
     handlers = registered_handlers(files)
@@ -323,7 +348,13 @@ def check_model_paths() -> dict[str, Any]:
             if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name in COMMON
         )
     ]
+    path_callers = {name: callers(files, name) for name in SEND_PATH}
     criteria = [
+        {
+            "name": "the only send path of an A2A message starts at the contact node",
+            "pass": all(found_in and set(found_in) <= SEND_PATH[name] for name, found_in in path_callers.items()),
+            "callers": path_callers,
+        },
         {
             "name": "0 model-bound tools reach the A2A send path",
             "pass": not found["handlers_reaching_a_send"]

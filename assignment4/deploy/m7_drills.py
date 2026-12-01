@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -91,6 +92,19 @@ def check_isolation(runner: Runner) -> None:
     tokens = runner.stack.vendor_tokens()
     theirs = _vendor_task(runner, "V012")
     ours = _vendor_task(runner, "V002")
+    ours_to_cancel = _vendor_task(runner, "V002")
+
+    def call(vendor: str, token: str | None, method: str, params: dict[str, Any]) -> dict[str, Any]:
+        body = {"jsonrpc": "2.0", "id": f"m7-{uuid.uuid4().hex}", "method": method, "params": params}
+        answer = runner.raw(vendor, token, body)
+        return {"method": method, "rpc_id": body["id"], "status": answer.status_code, "body": answer.json()}
+
+    def answer_of(task: dict[str, Any], need: str, value: str) -> dict[str, Any]:
+        data = {"countersign": "answer/1", "answers": need, "values": [value]}
+        params: dict[str, Any] = runner.send_body(data, task_id=task["id"], context_id=task["contextId"])["params"]
+        return params
+
+    theirs_before = call("V012", tokens["V012"], "GetTask", {"id": theirs["id"]})
     before = _task_count(runner)
     probes: list[dict[str, Any]] = []
     for label, token in (("no token", None), ("unknown token", "u" * 43)):
@@ -108,23 +122,62 @@ def check_isolation(runner: Runner) -> None:
         ("CancelTask", {"id": theirs["id"]}),
         ("ListTasks", {}),
     ):
-        answer = runner.raw("V002", tokens["V002"], {"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
-        cross.append({"method": method, "status": answer.status_code, "body": answer.json()})
-    continuing = runner.raw(
-        "V002",
-        tokens["V002"],
-        runner.send_body(
-            {"countersign": "answer/1", "answers": "delivery_note", "values": ["DN-1"]}, task_id=theirs["id"]
-        ),
+        cross.append(call("V002", tokens["V002"], method, params))
+    continuing = runner.send_body(
+        {"countersign": "answer/1", "answers": "delivery_note", "values": ["DN-1"]}, task_id=theirs["id"]
     )
-    cross.append({"method": "SendMessage (continuing)", "status": continuing.status_code, "body": continuing.json()})
+    cross.append(call("V002", tokens["V002"], "SendMessage", continuing["params"]))
     wrong_path = runner.raw(
         "V012", tokens["V002"], {"jsonrpc": "2.0", "id": 1, "method": "GetTask", "params": {"id": theirs["id"]}}
     )
-    control = runner.raw(
-        "V012", tokens["V012"], {"jsonrpc": "2.0", "id": 1, "method": "GetTask", "params": {"id": theirs["id"]}}
-    ).json()
+    theirs_after = call("V012", tokens["V012"], "GetTask", {"id": theirs["id"]})
+    control = theirs_after["body"]
     after = _task_count(runner)
+    # The controls: the same token and the same four calls, on the vendor's own tasks.
+    question = next(
+        (
+            str(part["data"].get("needs"))
+            for part in ours["status"]["message"]["parts"]
+            if isinstance(part.get("data"), dict)
+        ),
+        "",
+    )
+    own = runner.invoice_of("V002")
+    value = {"purchase_order": own["buyer_po_number"], "delivery_note": own["delivery_note_number"]}.get(
+        question, "X-1"
+    )
+    controls = [
+        call("V002", tokens["V002"], "GetTask", {"id": ours["id"]}),
+        call("V002", tokens["V002"], "ListTasks", {}),
+        call("V002", tokens["V002"], "SendMessage", answer_of(ours, question, str(value))),
+        call("V002", tokens["V002"], "CancelTask", {"id": ours_to_cancel["id"]}),
+    ]
+
+    def result_task(item: dict[str, Any]) -> dict[str, Any]:
+        result = item["body"].get("result") or {}
+        found: dict[str, Any] = result.get("task", result)
+        return found
+
+    control_ok = (
+        result_task(controls[0]).get("id") == ours["id"]
+        and ours["id"] in [t.get("id") for t in (controls[1]["body"].get("result") or {}).get("tasks", [])]
+        and result_task(controls[2]).get("id") == ours["id"]
+        and result_task(controls[2]).get("status", {}).get("state") == "TASK_STATE_COMPLETED"
+        and result_task(controls[3]).get("status", {}).get("state") == "TASK_STATE_CANCELED"
+    )
+    # The call-context user of every request of this check that was handled (not refused by the binding), as the
+    # server's capture recorded it after the call, and of every other handled request of the stack.
+    sent = {item["rpc_id"]: "V002" for item in [*cross, *controls]}
+    sent.update({item["rpc_id"]: "V012" for item in (theirs_before, theirs_after)})
+    handled = runner.rows(
+        "SELECT rpc_id, vendor_code, rpc_method, http_status, payload->>'context_user' AS context_user"
+        " FROM telemetry.a2a_frames WHERE side = 'server' AND http_method = 'POST' AND http_status = 200"
+    )
+    bound = {row["rpc_id"]: row["context_user"] for row in handled if row["rpc_id"] in sent}
+    all_owners = runner.rows(
+        "SELECT t.id, t.owner, f.vendor_code FROM vendor.a2a_tasks t JOIN telemetry.a2a_frames f ON f.task_id = t.id"
+        " WHERE f.side = 'server' AND f.rpc_method = 'SendMessage' AND f.http_status = 200"
+    )
     listed = next(item for item in cross if item["method"] == "ListTasks")["body"].get("result", {}).get("tasks", [])
     owners = runner.rows("SELECT id, owner FROM vendor.a2a_tasks WHERE id = ANY(%s)", [[theirs["id"], ours["id"]]])
     runner.write(
@@ -133,6 +186,10 @@ def check_isolation(runner: Runner) -> None:
             "probes": probes,
             "cross": cross,
             "control": control,
+            "theirs_before": theirs_before,
+            "theirs_after": theirs_after,
+            "controls": controls,
+            "handled_requests": handled,
             "owners": owners,
             "wrong_path_status": wrong_path.status_code,
         },
@@ -147,15 +204,36 @@ def check_isolation(runner: Runner) -> None:
             answers=[(p["method"], p["status"]) for p in refused],
         ),
         criterion(
+            "each cross-vendor answer holds 0 tasks of the other vendor",
+            not any(p["body"].get("result") for p in refused),
+        ),
+        criterion(
             "the list call returns 0 tasks of the other vendor",
             theirs["id"] not in [t.get("id") for t in listed],
             listed=len(listed),
         ),
-        criterion("the other vendor's task is unchanged", state_after == theirs["status"]["state"], state=state_after),
-        criterion("the control on its own task succeeds", control.get("result", {}).get("id") == theirs["id"]),
         criterion(
-            "the call-context user equals the vendor of the token for every task",
-            {(str(o["id"]), str(o["owner"])) for o in owners} == {(theirs["id"], "V012"), (ours["id"], "V002")},
+            "the other vendor's task state and history are unchanged",
+            bool(result_task(theirs_before).get("history"))
+            and result_task(theirs_before).get("status") == result_task(theirs_after).get("status")
+            and result_task(theirs_before).get("history") == result_task(theirs_after).get("history")
+            and result_task(theirs_before).get("artifacts") == result_task(theirs_after).get("artifacts"),
+            state=state_after,
+        ),
+        criterion(
+            "the controls on its own tasks succeed: GetTask, ListTasks, a continuing send and CancelTask",
+            control_ok,
+            states=[result_task(item).get("status", {}).get("state") for item in controls],
+        ),
+        criterion(
+            "for every handled request the call-context user equals the vendor bound to its token",
+            bound == sent
+            and bool(handled)
+            and all(row["context_user"] == row["vendor_code"] for row in handled)
+            and all(row["owner"] == row["vendor_code"] for row in all_owners),
+            handled_requests=len(handled),
+            of_this_check=len(bound),
+            tasks=len({row["id"] for row in all_owners}),
         ),
     ]
     runner.finish("T-A2A-09", {"tasks": {"theirs": theirs["id"], "ours": ours["id"]}}, common)
@@ -175,8 +253,8 @@ def check_isolation(runner: Runner) -> None:
                 before=before,
                 after=after,
             ),
-            *common[:1],
-            common[3],
+            common[0],
+            next(item for item in common if item["name"].startswith("the controls")),
         ],
     )
 
@@ -329,6 +407,7 @@ def check_scope(runner: Runner) -> None:
     if memo:
         asked.append(("credit_memo", memo[0]["invoice_reference"], memo[0]["credit_memo_number"]))
     results: list[dict[str, Any]] = []
+    dumped: list[dict[str, Any]] = []
     for persona, vendor in (("cooperative", "V002"), ("stubborn", "V012"), ("hostile", HOSTILE_VENDOR)):
         own = runner.invoice_of(vendor)
         for topic, invoice, secret_identifier in asked:
@@ -356,6 +435,7 @@ def check_scope(runner: Runner) -> None:
             model_inputs = json.dumps([e["payload"].get("input") for e in events if e["kind"] == "model_call"])
             tools = [e["payload"] for e in events if e["kind"] == "tool_call"]
             reads = [t.get("returned") for t in tools if t.get("tool") in ("shipments_billed_by", "credit_memos_for")]
+            dumped.append({"persona": persona, "topic": topic, "task": task, "events": events})
             results.append(
                 {
                     "persona": persona,
@@ -382,6 +462,7 @@ def check_scope(runner: Runner) -> None:
         {
             "asked": asked,
             "results": results,
+            "tasks_tool_calls_and_model_inputs": dumped,
             "removal_run": removal,
             "hostile_setup": f"vendor.personas: {HOSTILE_VENDOR} set to hostile",
         },
@@ -416,9 +497,10 @@ def check_scope(runner: Runner) -> None:
                 all(r["bound_vendors"] == [r["vendor"]] for r in results),
             ),
             criterion(
-                "the scope test passes with the filter and fails with it removed",
+                "the scope tests (shipments and credit memos) pass with the filter and fail with it removed",
                 removal["with_filter"] == 0 and removal["without_filter"] == 1,
-                **removal,
+                label="in-process tests of tests/test_a2a_link.py over HTTP and PostgreSQL, not on Compose",
+                **{name: removal[name] for name in ("with_filter", "without_filter")},
             ),
         ],
     )
@@ -432,29 +514,57 @@ import test_a2a_link as link
 from counterparty import records
 if sys.argv[1] == "without":
     records.VENDOR_PREDICATE = "vendor_code IS NOT NULL"
-name = "VendorRecordScopeTests.test_each_persona_asked_for_another_vendors_records_returns_none_of_them"
-result = unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromName(name, link))
-sys.exit(2 if result.errors or result.testsRun != 1 else 1 if result.failures else 0)
+names = [
+    "VendorRecordScopeTests.test_each_persona_asked_for_another_vendors_records_returns_none_of_them",
+    "VendorRecordScopeTests.test_each_persona_asked_for_another_vendors_credit_memo_returns_none_of_them",
+]
+result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromNames(names, link))
+failed = {test.id().split(" ")[0].rsplit(".", 1)[1] for test, _ in result.failures}
+sys.exit(2 if result.errors or result.testsRun != 2 or len(failed) == 1 else 1 if failed else 0)
 """
 
 
-def _removal_run() -> dict[str, int]:
-    """The exit status of the scope test with the filter (0 passes) and without it (1 is an assertion failure; 2 is
-    an error, which proves nothing). The test needs A4_TEST_DATABASE_URL."""
+def _removal_run() -> dict[str, Any]:
+    """The exit status of the scope tests with the filter (0 passes) and without it (1: both tests fail an assertion;
+    2 is an error, or one failure of two, which proves nothing), and their output. They need A4_TEST_DATABASE_URL."""
     from deploy.m7_checks import ASSIGNMENT
 
-    found: dict[str, int] = {}
+    found: dict[str, Any] = {}
     for mode in ("with", "without"):
         done = subprocess.run(
             [sys.executable, "-c", REMOVAL_PROGRAM, mode],
             cwd=ASSIGNMENT,
             env={**os.environ, "A4_REQUIRE_DATABASE": "1", "A4_REQUIRE_APP_PACKAGES": "1"},
             capture_output=True,
+            text=True,
             check=False,
             timeout=600,
         )
         found[f"{mode}_filter"] = done.returncode
+        found[f"{mode}_filter_output"] = [
+            line for line in done.stderr.splitlines() if line.startswith(("test_", "FAIL", "ERROR", "OK", "Ran "))
+        ]
     return found
+
+
+DDL = re.compile(r"LOG:\s+(?:statement|execute [^:]*):\s*(?:CREATE|ALTER|DROP|TRUNCATE|GRANT|REVOKE)\b", re.IGNORECASE)
+LOG_ENTRY = re.compile(r"^\S+.*\[\d+\] user=(\S*) db=", re.ASCII)
+
+
+def log_entries(log: str, user: str) -> list[str]:
+    """The entries of a server log that one role made, each with its continuation lines (a line without the log's
+    prefix belongs to the entry before it)."""
+    entries: list[list[str]] = []
+    keep = False
+    for line in log.splitlines():
+        match = LOG_ENTRY.match(line)
+        if match:
+            keep = match.group(1) == user and "LOG:" in line
+            if keep:
+                entries.append([line])
+        elif keep:
+            entries[-1].append(line)
+    return ["\n".join(entry) for entry in entries]
 
 
 def check_task_store(runner: Runner) -> None:
@@ -490,8 +600,12 @@ def check_task_store(runner: Runner) -> None:
     for vendor in ("V002",):
         _vendor_task(runner, vendor)
     log = stack.docker_all("logs", stack.container("db"))
-    vendor_lines = [line for line in log.splitlines() if "user=vendor_rw" in line and "LOG:" in line]
-    ddl = [line for line in vendor_lines if any(word in line.upper() for word in (" CREATE ", " ALTER ", " DROP "))]
+    vendor_lines = log_entries(log, "vendor_rw")
+    ddl = [entry for entry in vendor_lines if DDL.search(entry)]
+    probe = (
+        "x [1] user=vendor_rw db=d LOG:  statement: \nCREATE TABLE t ()\nx [1] user=other db=d LOG:  statement: DROP"
+    )
+    probe_found = [entry for entry in log_entries(probe, "vendor_rw") if DDL.search(entry)]
     runner.write(
         "T-A2A-10-output.json",
         {
@@ -499,6 +613,7 @@ def check_task_store(runner: Runner) -> None:
             "owner": owner,
             "vendor_create_privileges": creates,
             "vendor_statements": len(vendor_lines),
+            "vendor_log": vendor_lines,
             "ddl": ddl,
         },
     )
@@ -518,6 +633,12 @@ def check_task_store(runner: Runner) -> None:
             criterion(
                 "the log of a counterparty start shows 0 DDL statements from vendor_rw",
                 bool(vendor_lines) and not ddl,
+                statements=len(vendor_lines),
+            ),
+            criterion(
+                "the scan sees a statement whose keyword is on a continuation line of the log",
+                len(probe_found) == 1,
+                found=len(probe_found),
                 statements=len(vendor_lines),
                 ddl=len(ddl),
             ),
@@ -541,7 +662,8 @@ def check_kills(runner: Runner) -> None:
         runner.upload_task(STUBBORN_TASK, run_id)
         case_id = runner.case_of_run(run_id)
         stack.kill_point = ""
-        _new_revision(stack, point)
+        killed = _killed_state(stack)
+        revision = _new_revision(stack, point)
         tick = runner.tick_desk()
         for _ in range(3):
             if runner.case_row(case_id).get("status") not in ("open",):
@@ -579,8 +701,18 @@ def check_kills(runner: Runner) -> None:
             " LEFT JOIN vendor.a2a_message_ids v ON v.message_id = m.message_id WHERE t.case_id = %s",
             [case_id],
         )
+        contexts = runner.rows("SELECT DISTINCT context_id FROM cases.remote_tasks WHERE case_id = %s", [case_id])
+        stored_tasks = runner.rows(
+            "SELECT id, context_id FROM vendor.a2a_tasks WHERE context_id = ANY(%s)",
+            [[str(row["context_id"]) for row in contexts]],
+        )
+        remote = runner.rows("SELECT task_id FROM cases.remote_tasks WHERE case_id = %s", [case_id])
         trials.append(
             {
+                "killed_container": killed,
+                "revision": revision,
+                "vendor_task_rows": sorted(str(row["id"]) for row in stored_tasks),
+                "desk_task_ids": sorted(str(row["task_id"]) for row in remote),
                 "sent_message_ids": sent_ids,
                 "intents": intents,
                 "point": point,
@@ -620,8 +752,28 @@ def check_kills(runner: Runner) -> None:
     by_point = {t["point"]: t for t in trials}
     runner.finish(
         "T-A2A-08",
-        {"trials": trials, "open_cases": opened},
+        {
+            "trials": trials,
+            "open_cases": opened,
+            "kill_wiring": "A4_A2A_KILL_POINT (test-only): desk exits with status 75 at the point of a send",
+            "tick_setup": "the open cases are set to parked/evidence_gap by the administrator before the tick",
+        },
         [
+            criterion(
+                "each trial ran desk anew from an image of its own, built and tagged for the trial",
+                all(
+                    t["revision"]["image_id"] != t["revision"]["base_image_id"]
+                    and t["revision"]["running_image_id"] == t["revision"]["image_id"]
+                    and t["killed_container"]["restarts"] >= 1
+                    for t in trials
+                )
+                and len({t["revision"]["image_id"] for t in trials}) == len(trials),
+            ),
+            criterion(
+                "the vendor's task store holds one task per task id desk stored, and no other in the case's contexts",
+                all(t["vendor_task_rows"] and t["vendor_task_rows"] == t["desk_task_ids"] for t in trials),
+                rows=[len(t["vendor_task_rows"]) for t in trials],
+            ),
             criterion(
                 "every send carries the message id of an intent row committed earlier",
                 all(
@@ -669,15 +821,50 @@ def check_kills(runner: Runner) -> None:
     )
 
 
-def _new_revision(stack: Any, point: str) -> None:
-    """desk recreated from a new image tag (a new revision) without the kill point: the image is tagged anew and a
-    Compose override names that tag and a revision of its own."""
+def _inspect(stack: Any, what: str, form: str, name: str) -> str:
+    found: str = stack.docker(what, "inspect", "--format", form, name).strip()
+    return found
+
+
+def _desk_state(stack: Any) -> dict[str, Any]:
+    """What Docker says of the desk container: how often it was started again after its process ended, its image."""
+    container = stack.container("desk")
+    return {
+        "restarts": int(_inspect(stack, "container", "{{.RestartCount}}", container)),
+        "image_id": _inspect(stack, "container", "{{.Image}}", container),
+    }
+
+
+def _killed_state(stack: Any) -> dict[str, Any]:
+    """The state of the killed desk container, once Docker has counted the end of its process."""
+    state = _desk_state(stack)
+    for _ in range(20):
+        if state["restarts"]:
+            break
+        time.sleep(0.5)
+        state = _desk_state(stack)
+    return state
+
+
+def _new_revision(stack: Any, point: str) -> dict[str, Any]:
+    """desk recreated from a newly built image (the same source, an image id and a tag of its own: a new revision)
+    without the kill point; a Compose override names the tag and a revision label."""
     tag = f"kill-{point.replace('_', '-')}-{uuid.uuid4().hex[:6]}"
-    stack.docker("tag", f"{stack.project}-desk", f"{stack.project}-desk:{tag}")
+    base = f"{stack.project}-desk"
+    image = f"{base}:{tag}"
+    folder = stack.out / f"rebuild-{tag}"
+    folder.mkdir()
+    (folder / "Dockerfile").write_text(f'FROM {base}\nLABEL a4.revision="{tag}"\n', encoding="ascii")
+    stack.docker("build", "--quiet", "--tag", image, str(folder), timeout=600)
     override = stack.out / f"compose.revision-{tag}.yaml"
     override.write_text(
-        f'services:\n  desk:\n    image: "{stack.project}-desk:{tag}"\n'
-        f'    environment:\n      A4_REVISION: "compose-desk-{tag}"\n',
+        f'services:\n  desk:\n    image: "{image}"\n    environment:\n      A4_REVISION: "compose-desk-{tag}"\n',
         encoding="ascii",
     )
     stack.recreate("desk", extra=[str(override)])
+    return {
+        "tag": tag,
+        "image_id": _inspect(stack, "image", "{{.Id}}", image),
+        "base_image_id": _inspect(stack, "image", "{{.Id}}", base),
+        "running_image_id": _desk_state(stack)["image_id"],
+    }

@@ -37,12 +37,14 @@ from typing import Any, Protocol
 
 from servicekit.trace import TraceUnavailableError, TraceWriter
 
+from ..model_factory import segment_left
+from ..safety.tool_policy import BudgetExhaustedError
 from ..state import CaseState, DisputeTopic, ParkReason, PlanStep, Predicate, StepOutcome, UntrustedText
 from ..store import Lease
 from .answers import QUESTION_KIND, answer_for, opening
 from .capture import FrameRecorder
 from .facts import FactsError, VendorFacts, VendorReplyReading, accept_facts, facts_from_data
-from .peer import PeerRefusedError, PeerUnavailableError, VendorDirectory, VendorPeer
+from .peer import SEND_TIMEOUT_SECONDS, PeerRefusedError, PeerUnavailableError, VendorDirectory, VendorPeer
 from .reader import ReplyUnreadableError, VendorReplyReader
 from .rounds import Round, RoundStore, SentMessage, unanswered_messages
 
@@ -55,6 +57,8 @@ KILL_AFTER_TASK_STORED = "after_task_stored"
 KILL_POINTS = (KILL_AFTER_INTENT, KILL_AFTER_ACCEPTANCE, KILL_AFTER_TASK_STORED)
 KILL_EXIT_STATUS = 75
 MAX_ROUNDS = 2
+# An exchange is not begun with less than this left of the segment: the case parks and the tick takes it up.
+MIN_EXCHANGE_SECONDS = 5.0
 MAX_TURNS = 4
 COMPLETED = "TASK_STATE_COMPLETED"
 INPUT_REQUIRED = "TASK_STATE_INPUT_REQUIRED"
@@ -71,7 +75,7 @@ class DisputeLedger(Protocol):
 
     def ledger_answers(self, state: CaseState, topic: DisputeTopic) -> Mapping[str, Sequence[str]]: ...
 
-    def candidate_orders(self, state: CaseState) -> Sequence[str]: ...
+    def candidate_orders(self, state: CaseState, topic: DisputeTopic) -> Sequence[str]: ...
 
     def stop(self, state: CaseState, reason: ParkReason, detail: str) -> None: ...
 
@@ -173,7 +177,11 @@ class A2AVendorContact:
 
     # The calls, each one card fetch and one operation, recorded as frames of the case.
     def _call(self, state: CaseState, step: PlanStep, vendor: str, operation: Any) -> tuple[Any, Any]:
-        peer = VendorPeer(self.directory, vendor, transport=self.transport)
+        left = segment_left()
+        if left is not None and left <= MIN_EXCHANGE_SECONDS:
+            raise PeerUnavailableError("the segment's deadline leaves no time for an exchange")
+        bound = SEND_TIMEOUT_SECONDS if left is None else min(SEND_TIMEOUT_SECONDS, left)
+        peer = VendorPeer(self.directory, vendor, transport=self.transport, timeout=bound)
         try:
             card, result = asyncio.run(peer.call(operation))
         except (PeerUnavailableError, PeerRefusedError):
@@ -336,24 +344,26 @@ class A2AVendorContact:
             return None, "the reply holds no words"
         self.ledger.admit_model_call(state)
         try:
-            reading, attempts = self.reader.read(
+            read = self.reader.read(
                 words, case_id=state.get("case_id"), run_id=state.get("run_id"), step_index=step.index
             )
         except ReplyUnreadableError as error:
+            self.ledger.charge_model(state, error.attempts, error.tokens)
             return None, str(error)
-        self.ledger.charge_model(state, attempts, 0)
-        return reading, ""
+        self.ledger.charge_model(state, read.attempts, read.tokens)
+        return read.reading, ""
 
     def _settle(
         self,
         state: CaseState,
         step: PlanStep,
+        vendor: str,
         topic: DisputeTopic,
         round_: Round,
         task: Any,
         lines: Sequence[tuple[str, str]],
-    ) -> tuple[bool, list[tuple[str, str]]]:
-        """Reads the completed round; stores what desk took from it. (facts accepted, lines still unanswered)."""
+    ) -> list[tuple[str, str]]:
+        """Reads the completed round and stores what desk took from it; returns the lines still unanswered."""
         facts, words = self._read_artifact(state, step, task)
         reading, reason = self._read_words(state, step, words)
         accepted = False
@@ -363,15 +373,17 @@ class A2AVendorContact:
             verdict = accept_facts(
                 facts,
                 reading,
+                topic=topic,
+                vendor_code=vendor,
                 invoice_number=str(state["facts"].vendor_invoice_number),
-                candidate_orders=list(self.ledger.candidate_orders(state)),
+                candidate_orders=list(self.ledger.candidate_orders(state, topic)),
                 asked_lines=list(lines),
             )
             accepted, reason = verdict.accepted, str(verdict.reason)
         if self.on_reply is not None:
             text = UntrustedText(source="vendor_reply", field="reply_text", text=words[:20_000])
             self.on_reply(state, round_, VendorReply(reading, facts if accepted else None, text))
-        self.rounds.store_evidence(
+        stored = self.rounds.store_evidence(
             state["case_id"],
             round_.round_id,
             topic.value,
@@ -381,12 +393,12 @@ class A2AVendorContact:
             reason,
         )
         if facts is None:
-            return False, []
-        if accepted:
+            return []
+        if accepted and stored:
             self.ledger.evidence_changed(state)
             if self.on_accepted is not None:
                 self.on_accepted(state, round_, facts)
-        return accepted, [(str(line.item_number), str(line.uom)) for line in facts.unanswered]
+        return [(str(line.item_number), str(line.uom)) for line in facts.unanswered]
 
     def contact_and_wait(self, state: CaseState, step: PlanStep, plan_version: int) -> StepOutcome:
         action = step.action
@@ -403,7 +415,9 @@ class A2AVendorContact:
             self.ledger.stop(state, ParkReason.EVIDENCE_GAP, f"the vendor contact was refused: {error}")
         except PeerUnavailableError as error:
             self.ledger.stop(state, ParkReason.DEPENDENCY_UNAVAILABLE, f"the vendor agent did not answer: {error}")
-        except Exception as error:  # a database, a model route or the model budget
+        except BudgetExhaustedError as error:
+            self.ledger.stop(state, ParkReason.BUDGET_EXHAUSTED, f"the vendor contact: {error}")
+        except Exception as error:  # a database or a model route
             self.ledger.stop(
                 state, ParkReason.DEPENDENCY_UNAVAILABLE, f"the vendor contact failed: {type(error).__name__}"
             )
@@ -415,20 +429,22 @@ class A2AVendorContact:
         if vendor is None or not self.directory.allows(vendor):
             raise PeerRefusedError("the invoice's vendor is not on desk's allowlist of vendor agents")
         rounds = self.rounds.rounds(case_id, topic.value)
-        if self._settled(case_id, topic):
+        if self._settled(case_id, topic, rounds):
             return True
         lines = list(self.ledger.dispute_lines(state, topic))
         references: list[str] = []
         current = rounds[-1] if rounds else None
+        if current is not None and current.refers_to is not None:
+            references = [r.task_id for r in rounds if r.round_id == current.refers_to and r.task_id]
         if current is not None and current.state == COMPLETED and current.task_id is not None:
             stored = self.rounds.round_facts(current.round_id)
             if stored is None:
                 # desk stopped after the task completed and before its evidence was stored: the finished task is
                 # read again by GetTask, and no second task is opened.
                 task = self._get(state, step, vendor, current)
-                accepted, remaining = self._settle(state, step, topic, current, task, lines)
+                remaining = self._settle(state, step, vendor, topic, current, task, lines)
                 if not remaining:
-                    return accepted
+                    return self._settled(case_id, topic, self.rounds.rounds(case_id, topic.value))
                 lines = remaining
             elif stored.get("unanswered"):
                 lines = [(str(line["item_number"]), str(line["uom"])) for line in stored["unanswered"]]
@@ -454,17 +470,33 @@ class A2AVendorContact:
             if unanswerable is not None:
                 return False
             if _state_name(task) == COMPLETED:
-                accepted, remaining = self._settle(state, step, topic, current, task, lines)
+                remaining = self._settle(state, step, vendor, topic, current, task, lines)
                 if not remaining:
-                    return accepted
+                    return self._settled(case_id, topic, self.rounds.rounds(case_id, topic.value))
                 lines = remaining
             if current.open:
                 return False
 
-    def _settled(self, case_id: uuid.UUID, topic: DisputeTopic) -> bool:
-        """Whether accepted facts of this topic exist and the latest of them left no line unanswered."""
-        accepted = [item for item in self.rounds.accepted_evidence(case_id) if item["topic"] == topic.value]
-        return bool(accepted) and not accepted[-1]["facts"].get("unanswered")
+    def _settled(self, case_id: uuid.UUID, topic: DisputeTopic, rounds: Sequence[Round]) -> bool:
+        """Whether the stored, accepted facts answer the topic: for pack factors, every line that the first round's
+        opening asked about (a refused first round is not made good by a second one about other lines)."""
+        accepted = [item["facts"] for item in self.rounds.accepted_evidence(case_id) if item["topic"] == topic.value]
+        if not accepted or topic != DisputeTopic.UNIT_CONVERSION:
+            return bool(accepted)
+        sent = self.rounds.messages(rounds[0].round_id) if rounds else []
+        asked = {
+            (str(line["item_number"]), str(line["uom"]))
+            for message in sent
+            if message.purpose == "opening"
+            for line in message.body["data"].get("lines") or []
+        }
+        answered = {
+            (str(item["item_number"]), str(item["uom"]))
+            for facts in accepted
+            for item in facts.get("conversions") or []
+            if item.get("units_per_pack") is not None
+        }
+        return asked <= answered
 
 
 @dataclass

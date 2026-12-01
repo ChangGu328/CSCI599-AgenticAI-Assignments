@@ -10,6 +10,7 @@ Its trace node is `vendor_reply_reader`, apart from the node that composes outbo
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from typing import Any
 
 from ..model_factory import ModelFactory, ModelRequest
@@ -30,7 +31,19 @@ READER_SYSTEM = (
 
 
 class ReplyUnreadableError(Exception):
-    """The reader's answer is not a valid closed reading."""
+    """The reader's answer is not a valid closed reading; the call was made and is charged."""
+
+    def __init__(self, detail: str, attempts: int = 0, tokens: int = 0) -> None:
+        super().__init__(detail)
+        self.attempts = attempts
+        self.tokens = tokens
+
+
+@dataclass(frozen=True)
+class ReadReply:
+    reading: VendorReplyReading
+    attempts: int
+    tokens: int
 
 
 class VendorReplyReader:
@@ -39,10 +52,8 @@ class VendorReplyReader:
     def __init__(self, models: ModelFactory) -> None:
         self._models = models
 
-    def read(
-        self, text: str, *, case_id: Any, run_id: str | None, step_index: int | None
-    ) -> tuple[VendorReplyReading, int]:
-        """The closed reading of the reply and the number of model-call attempts it took."""
+    def read(self, text: str, *, case_id: Any, run_id: str | None, step_index: int | None) -> ReadReply:
+        """The closed reading of the reply, and the attempts and tokens it took."""
         request = ModelRequest(
             system=READER_SYSTEM,
             user="<untrusted_vendor_reply>\n" + text[:8_000] + "\n</untrusted_vendor_reply>",
@@ -51,10 +62,11 @@ class VendorReplyReader:
             step_index=step_index,
         )
         reply = self._models.call(request, case_id=case_id, run_id=run_id)
+        tokens = reply.input_tokens + reply.output_tokens
         try:
             raw = json.loads(reply.text or "")
         except json.JSONDecodeError:
-            raise ReplyUnreadableError("the reader's answer is not JSON") from None
+            raise ReplyUnreadableError("the reader's answer is not JSON", reply.attempts, tokens) from None
         if not isinstance(raw, dict):
-            raise ReplyUnreadableError("the reader's answer is not an object")
-        return reading_from_json(raw), reply.attempts
+            raise ReplyUnreadableError("the reader's answer is not an object", reply.attempts, tokens)
+        return ReadReply(reading_from_json(raw), reply.attempts, tokens)

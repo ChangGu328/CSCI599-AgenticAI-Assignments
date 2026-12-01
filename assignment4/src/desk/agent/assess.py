@@ -29,6 +29,7 @@ from decimal import Decimal
 
 from ..baseline import POLICY_TOPICS, Registry, Rules, governs, round_half_up, tolerance_cents
 from ..baseline_ledger import LedgerBook, OrderLine, PurchaseOrder
+from ..planning.vocabulary import PACK_UNITS
 from ..state import ApprovalRoute, ExceptionCode, InvoiceFacts, InvoiceLine, LineKind, ProposedDecision
 from .source import HistoryLine
 from .terms import (
@@ -328,8 +329,11 @@ class ContractRules:
         ledger = self.rules.factor(order_line.item_id, billed, ordered)
         if ledger is not None:
             return ledger, "ledger"
-        # M7: a pack factor that the vendor's own shipment line states, accepted by desk.vendors.
-        vendor = self.inputs.vendor.pack_factors.get((str(line.item_number), billed)) if line.item_number else None
+        # M7: a pack factor that the vendor's own shipment line states, accepted by desk.vendors: the base units in a
+        # billed pack, so it converts to an order line in the base unit and to no other pack unit.
+        if ordered in PACK_UNITS or line.item_number is None:
+            return None, None
+        vendor = self.inputs.vendor.pack_factors.get((str(line.item_number), billed))
         return (Decimal(vendor), "vendor_record") if vendor is not None else (None, None)
 
     def evaluate_line(self, order: PurchaseOrder, line: InvoiceLine) -> LineAssessment:

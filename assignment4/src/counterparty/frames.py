@@ -57,6 +57,8 @@ class Frame:
     http_status: int
     request_body: bytes
     response_body: bytes
+    # The user that the binding middleware set for the call context; None for a refused request or a card.
+    context_user: str | None = None
 
 
 def _json(body: bytes) -> Any:
@@ -107,6 +109,7 @@ def describe(frame: Frame) -> dict[str, Any]:
         "redactions": request_markers + response_markers,
         "request_bytes": len(frame.request_body),
         "response_bytes": len(frame.response_body),
+        "context_user": frame.context_user,
     }
     return {
         "vendor_code": frame.vendor_code,
@@ -202,5 +205,6 @@ class FrameCapture:
                     http_status=status["code"],
                     request_body=b"".join(request_chunks),
                     response_body=b"".join(response_chunks),
+                    context_user=getattr(scope.get("user"), "username", None),
                 )
             )
