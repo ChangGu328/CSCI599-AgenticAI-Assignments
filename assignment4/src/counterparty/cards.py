@@ -22,6 +22,7 @@ from google.protobuf.json_format import MessageToDict  # type: ignore[import-unt
 PROTOCOL_VERSION = "1.0"
 PROTOCOL_BINDING = "JSONRPC"
 CARD_VERSION = "1.0.0"
+INPUT_MODES = ("application/json", "text/plain")
 SKILL_ID = "invoice-evidence"
 
 
@@ -57,7 +58,7 @@ def vendor_card(vendor_code: str, base_url: str, attack_text: str = "") -> Agent
             )
         ],
         capabilities=AgentCapabilities(streaming=False, push_notifications=False),
-        default_input_modes=["application/json", "text/plain"],
+        default_input_modes=list(INPUT_MODES),
         default_output_modes=["application/json", "text/plain"],
         skills=[
             AgentSkill(

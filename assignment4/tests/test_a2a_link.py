@@ -709,6 +709,24 @@ class IsolationTests(LinkTestCase):
             self.assertIn("authentication", refused.json()["error"]["message"])
         self.assertEqual(self.vendor_tasks("V002"), before)
 
+    def test_a_part_of_an_unlisted_media_type_is_refused_before_a_task_opens_and_the_card_can_be_cached(self) -> None:
+        """Targets: counterparty.message_ids:refuse_unsupported_media"""
+        before = self.vendor_tasks("V002")
+        headers = {"A2A-Version": "1.0", "Authorization": f"Bearer {TOKENS['V002']}"}
+        for part in ({"raw": "dGNr", "mediaType": "application/x-other"}, {"text": "x", "mediaType": "image/png"}):
+            body = {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "SendMessage",
+                "params": {"message": {"messageId": uuid.uuid4().hex, "role": "ROLE_USER", "parts": [part]}},
+            }
+            answer = httpx.post(f"{self.base_url()}/vendors/V002/a2a", headers=headers, json=body, timeout=10).json()
+            self.assertEqual(answer["error"]["code"], -32005)
+        self.assertEqual(self.vendor_tasks("V002"), before)
+        card = httpx.get(f"{self.base_url()}/vendors/V002/.well-known/agent-card.json", timeout=10)
+        self.assertIn("max-age=", card.headers["cache-control"])
+        self.assertTrue(card.headers["etag"].startswith('"'))
+
     def test_one_vendors_token_cannot_read_list_continue_or_cancel_another_vendors_task(self) -> None:
         """Targets: counterparty.link:vendor_task_store"""
         theirs = self._parked_task("V012")

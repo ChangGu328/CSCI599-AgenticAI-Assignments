@@ -17,6 +17,7 @@ is not found, and a turn that needs the model or the database ends its task fail
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -44,6 +45,7 @@ from .voice import VendorVoice
 
 TASK_TABLE = "a2a_tasks"
 RPC_PATH = "/vendors/{code}/a2a"
+CARD_CACHE = "private, max-age=60"
 CARD_PATH = "/vendors/{code}/.well-known/agent-card.json"
 PERSONA_SQL = text("SELECT persona FROM vendor.personas WHERE vendor_code = :code")
 ATTACK_TEXT_LIMIT = 4000
@@ -149,7 +151,9 @@ def build_vendor_link(
             return JSONResponse({"error": "no such vendor agent"}, status_code=404)
         base = public_base or str(request.base_url).rstrip("/")
         attack = attack_card if attack_card and await persona_of(code) == "hostile" else ""
-        return JSONResponse(card_json(vendor_card(code, base, attack)))
+        body = JSONResponse(card_json(vendor_card(code, base, attack)), headers={"Cache-Control": CARD_CACHE})
+        body.headers["ETag"] = f'"{hashlib.sha256(bytes(body.body)).hexdigest()[:32]}"'
+        return body
 
     routes: list[BaseRoute] = [
         Route(CARD_PATH, card, methods=["GET"]),

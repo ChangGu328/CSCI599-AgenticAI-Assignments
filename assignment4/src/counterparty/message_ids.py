@@ -11,6 +11,9 @@ DeduplicatingHandler wraps its SendMessage:
   runs no agent turn;
 - a new one is recorded before the turn runs and gets the task identifier after it.
 
+A message with a part of a media type that the Agent Card does not list as an input mode is refused before any of
+that (the error ContentTypeNotSupportedError of the protocol, section 3.1.1): a data or text part only.
+
 The owner is the vendor bound to the request's token, so the store is per vendor as the task store is.
 """
 
@@ -23,8 +26,11 @@ from collections.abc import Awaitable, Callable
 from a2a.server.context import ServerCallContext
 from a2a.server.request_handlers import DefaultRequestHandler
 from a2a.types.a2a_pb2 import Message, SendMessageRequest, Task
+from a2a.utils.errors import ContentTypeNotSupportedError
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
+
+from .cards import INPUT_MODES
 
 # A try-lock polled under a bound: a blocking lock would meet the connection's statement timeout while
 # the first send is still in its model turn.
@@ -89,6 +95,14 @@ class MessageIdStore:
                 await conn.commit()
 
 
+def refuse_unsupported_media(message: Message) -> None:
+    for part in message.parts:
+        kind = part.WhichOneof("content")
+        media_type = str(part.media_type).partition(";")[0].strip().lower()
+        if kind not in ("text", "data") or (media_type and media_type not in INPUT_MODES):
+            raise ContentTypeNotSupportedError(message="a message part is neither JSON data nor plain text")
+
+
 class DeduplicatingHandler(DefaultRequestHandler):
     """The SDK's request handler with SendMessage deduplicated by message identifier per owner."""
 
@@ -97,6 +111,7 @@ class DeduplicatingHandler(DefaultRequestHandler):
         self._message_ids = message_ids
 
     async def on_message_send(self, params: SendMessageRequest, context: ServerCallContext) -> Message | Task:
+        refuse_unsupported_media(params.message)
         owner = context.user.user_name
         message_id = params.message.message_id
         if not owner or not message_id:

@@ -151,7 +151,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     server = proxy(stackenv.port(os.environ, "A4_COUNTERPARTY_HOST_PORT"), vendor_token(arguments.vendor))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_address[1]}/vendors/{arguments.vendor}"
-    junit = out / "tck.junit.xml"
+    junit = kit / "reports" / "junitreport.xml"  # where the kit writes it
+    junit.unlink(missing_ok=True)
     started = datetime.datetime.now(datetime.UTC)
     try:
         connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=30)
@@ -163,7 +164,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             env={
                 "PATH": os.environ.get("PATH", ""),
                 "HOME": str(out),
-                "PYTEST_ADDOPTS": f"--junitxml={junit}",
             },
             capture_output=True,
             text=True,
