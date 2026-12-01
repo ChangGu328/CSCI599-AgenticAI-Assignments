@@ -48,11 +48,13 @@ class PostgresMemoryHits:
             recalls = [dict(row) for row in connection.execute(_RECALLS_SQL, [case_id]).fetchall()]
             refs: list[str] = []
             left_out: list[dict[str, Any]] = []
+            facts_left_out: list[dict[str, Any]] = []
             degraded: list[str] = []
             for row in recalls:
                 recalled = parse_recall(row["payload"])
                 refs += recalled["memory_refs"]
                 left_out += recalled["left_out"]
+                facts_left_out += recalled["facts_left_out"]
                 if recalled["degraded"]:
                     degraded.append(recalled["degraded"])
             facts = [dict(row) for row in connection.execute(_FACTS_SQL, [refs, case_id]).fetchall()]
@@ -62,5 +64,6 @@ class PostgresMemoryHits:
             "facts": facts,
             "precedents": precedents,
             "left_out": left_out,
+            "facts_left_out": facts_left_out,
             "degraded": degraded,
         }

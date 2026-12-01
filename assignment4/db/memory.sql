@@ -52,8 +52,8 @@ $$;
 
 -- A trusted row is written in the transaction that records its source (ADR
 -- 0017, item 4a; T-MEM-08). Checked at commit: an approving decision of the
--- same case and vendor (the foreign key holds both) and of this transaction
--- for a fact or a precedent; a decision or a form submission of this
+-- same case and vendor (the foreign key holds both), of its own request and of
+-- this transaction for a fact or a precedent; a decision or a form submission of this
 -- transaction and of the same controller for a preference.
 CREATE FUNCTION memory.check_decision_source() RETURNS trigger
     LANGUAGE plpgsql
@@ -61,8 +61,10 @@ AS $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM approvals.decisions AS d
+        JOIN cases.approval_requests AS r ON (r.request_id, r.case_id, r.vendor_id, r.packet_hash)
+            = (d.request_id, d.case_id, d.vendor_id, d.packet_hash) AND r.status = 'decided'
         WHERE d.decision_id = NEW.source_decision_id AND d.case_id = NEW.case_id AND d.vendor_id = NEW.vendor_id
-          AND d.outcome = 'approve' AND d.xact_id = NEW.xact_id
+          AND d.outcome = 'approve' AND d.writer_role = 'gate_rw' AND d.xact_id = NEW.xact_id
     ) THEN
         RAISE EXCEPTION 'a trusted memory row needs the approving decision of its own transaction'
             USING ERRCODE = 'integrity_constraint_violation';
@@ -91,6 +93,40 @@ BEGIN
         RETURN NULL;
     END IF;
     RAISE EXCEPTION 'a preference needs the submission or decision of its own transaction and controller'
+        USING ERRCODE = 'integrity_constraint_violation';
+END;
+$$;
+
+-- A row is superseded once, by a row of the same key that this transaction
+-- wrote: gate_rw can neither take a supersession back nor point it elsewhere.
+CREATE FUNCTION memory.check_fact_supersession() RETURNS trigger
+    LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF OLD.superseded_by IS NULL AND EXISTS (
+        SELECT 1 FROM memory.vendor_facts AS f
+        WHERE f.fact_id = NEW.superseded_by AND f.vendor_id = NEW.vendor_id AND f.attribute = NEW.attribute
+          AND f.xact_id = pg_current_xact_id()
+    ) THEN
+        RETURN NULL;
+    END IF;
+    RAISE EXCEPTION 'a fact is superseded once, by the new fact of its key in the same transaction'
+        USING ERRCODE = 'integrity_constraint_violation';
+END;
+$$;
+
+CREATE FUNCTION memory.check_preference_supersession() RETURNS trigger
+    LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF OLD.superseded_by IS NULL AND EXISTS (
+        SELECT 1 FROM memory.preferences AS p
+        WHERE p.preference_id = NEW.superseded_by AND p.controller = NEW.controller
+          AND p.setting_code = NEW.setting_code AND p.xact_id = pg_current_xact_id()
+    ) THEN
+        RETURN NULL;
+    END IF;
+    RAISE EXCEPTION 'a preference is superseded once, by the new one of its setting in the same transaction'
         USING ERRCODE = 'integrity_constraint_violation';
 END;
 $$;
@@ -196,6 +232,11 @@ CREATE CONSTRAINT TRIGGER vendor_facts_check_source
     AFTER INSERT ON memory.vendor_facts
     DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION memory.check_decision_source();
+
+CREATE CONSTRAINT TRIGGER vendor_facts_check_supersession
+    AFTER UPDATE ON memory.vendor_facts
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION memory.check_fact_supersession();
 
 -- How an earlier case with the same vendor and exception code was resolved,
 -- as typed references only: the decision and the cited clause (document,
@@ -333,3 +374,8 @@ CREATE CONSTRAINT TRIGGER preferences_check_source
     AFTER INSERT ON memory.preferences
     DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION memory.check_preference_source();
+
+CREATE CONSTRAINT TRIGGER preferences_check_supersession
+    AFTER UPDATE ON memory.preferences
+    DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION memory.check_preference_supersession();

@@ -201,9 +201,11 @@ _VENDOR_SQL = "SELECT vendor_code FROM erp.vendors WHERE vendor_id = %s"
 # transaction, for the same case and vendor. The table constraints hold the same; this is the read side of it.
 _DECIDED = """EXISTS (
     SELECT 1 FROM approvals.decisions AS d
+    JOIN cases.approval_requests AS r ON (r.request_id, r.case_id, r.vendor_id, r.packet_hash)
+        = (d.request_id, d.case_id, d.vendor_id, d.packet_hash) AND r.status = 'decided'
     WHERE d.decision_id = {row}.source_decision_id AND d.case_id = {row}.case_id AND d.vendor_id = {row}.vendor_id
-      AND d.outcome = 'approve' AND d.xact_id = {row}.xact_id AND {row}.writer_role = 'gate_rw'
-      AND {row}.trust_level = 'trusted'
+      AND d.outcome = 'approve' AND d.writer_role = 'gate_rw' AND d.xact_id = {row}.xact_id
+      AND {row}.writer_role = 'gate_rw' AND {row}.trust_level = 'trusted'
 )"""
 _FACTS_SQL = f"""
 SELECT f.fact_id, f.vendor_id, f.attribute, f.item_id, f.value_integer, f.valid_from, f.source_decision_id, f.case_id,

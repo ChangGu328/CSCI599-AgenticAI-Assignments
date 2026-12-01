@@ -29,7 +29,7 @@ the trusted tables and inserts claims; it writes nothing trusted.</p>
     <td data-field="value_integer">{{ fact.value_integer }}</td>
     <td data-field="valid_from">{{ fact.valid_from }}</td>
     <td data-field="trust_level">{{ fact.trust_level }}</td>
-    <td data-field="source_decision_id">{{ fact.source_decision_id or "" }}{% if fact.decision_outcome %} ({{ fact.decision_outcome }} by {{ fact.decision_controller }} at {{ fact.decided_at }}){% endif %}</td>
+    <td data-field="source_decision_id">{{ fact.source_decision_id or "" }}{% if fact.decision_outcome %} ({{ fact.decision_outcome }} by {{ fact.decision_controller }} at {{ fact.decided_at }}){% else %} (no decision of this row's transaction: never recalled){% endif %}</td>
     <td data-field="case_id">{{ fact.case_id or "" }}</td>
     <td data-field="writer_role">{{ fact.writer_role }}</td>
     <td data-field="writer_revision">{{ fact.writer_revision }}</td>
@@ -100,7 +100,7 @@ the trusted tables and inserts claims; it writes nothing trusted.</p>
   <tr data-recall="{{ event.call_id }}">
     <td>{{ event.call_id }}</td><td>{{ event.case_id }}</td><td>{{ event.occurred_at }}</td><td>{{ event.build_id }}</td>
     <td data-field="memory_refs">{{ event.memory_refs | join(", ") }}</td>
-    <td data-field="left_out">{% for item in event.left_out %}{{ item.precedent_id }} ({{ item.reason }}){% if not loop.last %}; {% endif %}{% endfor %}</td>
+    <td data-field="left_out">{% for item in event.left_out %}{{ item.precedent_id }} ({{ item.reason }}){% if not loop.last %}; {% endif %}{% endfor %}{% for item in event.facts_left_out %}{% if loop.first and event.left_out %}; {% endif %}{{ item.fact_id }} ({{ item.reason }}){% if not loop.last %}; {% endif %}{% endfor %}</td>
     <td>{{ event.ranking or "" }}{% if event.degraded %} - degraded: {{ event.degraded }}{% endif %}</td>
   </tr>
   {% endfor %}

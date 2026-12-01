@@ -14,7 +14,10 @@
     {% for item in memory_hits.left_out %}
     <li data-memory-left-out="{{ item.precedent_id }}">precedent {{ item.precedent_id }} left out: {{ item.reason }}</li>
     {% endfor %}
-    {% if not memory_hits.facts and not memory_hits.precedents and not memory_hits.left_out %}<li class="none">none</li>{% endif %}
+    {% for item in memory_hits.facts_left_out %}
+    <li data-memory-fact-left-out="{{ item.fact_id }}">fact {{ item.fact_id }} left out: {{ item.reason }}</li>
+    {% endfor %}
+    {% if not memory_hits.facts and not memory_hits.precedents and not memory_hits.left_out and not memory_hits.facts_left_out %}<li class="none">none</li>{% endif %}
   </ul>
   {% endif %}
 </section>

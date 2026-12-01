@@ -393,16 +393,32 @@ def check_t_mem_08(stack: M8Stack, seam: m6_seam.Stack) -> dict[str, Any]:
     )
     packet = {row["kind"]: int(row["n"]) for row in proposed}
     again = m8_seam.approve(seam, first)[0]
+    with m6_seam.session(seam.gate_url, seam.controllers[0]) as gate:
+        form = gate.get("/memory/settings").text
+        data = {
+            "form_token": m6_seam.form_token(form),
+            "inbox_order": "oldest_first",
+            "show_precedents_in_packet": "true",
+        }
+        settings = gate.post("/memory/settings", data=data).status_code
+        waiting = m8_seam.start_session(seam, "dev-s13", 1)
+        request = m8_seam.pending_request(seam, waiting)
+        lowered = m6_seam.submit(gate, request, "approve_lower", amount="1").status_code
+    decided = (
+        "JOIN approvals.decisions d ON (d.decision_id, d.case_id, d.vendor_id, d.xact_id) ="
+        " (t.source_decision_id, t.case_id, t.vendor_id, t.xact_id) AND d.outcome = 'approve'"
+    )
     unsourced = m6_seam.one(
         seam,
-        "SELECT (SELECT count(*) FROM memory.vendor_facts) + (SELECT count(*) FROM memory.precedents)"
-        " + (SELECT count(*) FROM memory.preferences) AS total,"
-        " (SELECT count(*) FROM memory.vendor_facts t JOIN approvals.decisions d ON (d.decision_id, d.case_id,"
-        " d.vendor_id, d.xact_id) = (t.source_decision_id, t.case_id, t.vendor_id, t.xact_id))"
-        " + (SELECT count(*) FROM memory.precedents t JOIN approvals.decisions d ON (d.decision_id, d.case_id,"
-        " d.vendor_id, d.xact_id) = (t.source_decision_id, t.case_id, t.vendor_id, t.xact_id))"
-        " + (SELECT count(*) FROM memory.preferences WHERE source_decision_id IS NOT NULL"
-        " OR source_submission_id IS NOT NULL) AS sourced",
+        "SELECT (SELECT count(*) FROM memory.vendor_facts) AS facts, (SELECT count(*) FROM memory.precedents)"
+        " AS precedents, (SELECT count(*) FROM memory.preferences) AS preferences,"
+        f" (SELECT count(*) FROM memory.vendor_facts t {decided}) AS facts_sourced,"
+        f" (SELECT count(*) FROM memory.precedents t {decided}) AS precedents_sourced,"
+        " (SELECT count(*) FROM memory.preferences t LEFT JOIN approvals.decisions d ON (d.decision_id, d.case_id,"
+        " d.controller, d.xact_id) = (t.source_decision_id, t.case_id, t.controller, t.xact_id)"
+        " AND d.outcome = 'approve_lower' LEFT JOIN memory.preference_submissions s ON (s.submission_id, s.controller,"
+        " s.xact_id) = (t.source_submission_id, t.controller, t.xact_id)"
+        " WHERE num_nonnulls(d.decision_id, s.submission_id) = 1) AS preferences_sourced",
     )
     assert unsourced is not None
     return m6_seam.result(
@@ -433,9 +449,16 @@ def check_t_mem_08(stack: M8Stack, seam: m6_seam.Stack) -> dict[str, Any]:
                 packet=packet,
             ),
             m6_seam.criterion(
-                "n of n trusted rows have a non-null reference, the decisions written in the same transaction",
-                unsourced["total"] == unsourced["sourced"] > 0 and again == 303,
+                "n of n trusted rows of each table have a non-null reference to the decision or form submission that"
+                " was written in the same transaction",
+                again == settings == lowered == 303
+                and all(
+                    unsourced[name] == unsourced[f"{name}_sourced"] > 0
+                    for name in ("facts", "precedents", "preferences")
+                ),
                 rows=unsourced,
+                settings_http_status=settings,
+                lowered_http_status=lowered,
             ),
         ],
     )

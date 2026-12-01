@@ -566,8 +566,9 @@ class RecallTests(MemoryDatabaseTest):
             )
             connection.execute(
                 "INSERT INTO approvals.decisions (decision_id, request_id, case_id, vendor_id, outcome, controller,"
-                " packet_hash) VALUES (%s, %s, %s, %s, 'approve', 'controller.memory', 'x')",
-                [decision_id, request, case["case_id"], vendor],
+                " packet_hash) SELECT %s, request_id, case_id, vendor_id, 'approve', 'controller.memory', packet_hash"
+                " FROM cases.approval_requests WHERE request_id = %s",
+                [decision_id, request],
             )
             connection.execute(
                 "INSERT INTO memory.precedents (precedent_id, vendor_id, exception_code, decision, document_id,"

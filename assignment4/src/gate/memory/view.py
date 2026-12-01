@@ -22,7 +22,8 @@ SELECT f.fact_id, v.vendor_code, f.vendor_id, f.attribute, f.item_id, f.source_i
        f.writer_role::text AS writer_role, f.writer_revision, f.xact_id::text AS xact_id
 FROM memory.vendor_facts AS f
 JOIN erp.vendors AS v ON v.vendor_id = f.vendor_id
-LEFT JOIN approvals.decisions AS d ON d.decision_id = f.source_decision_id
+LEFT JOIN approvals.decisions AS d ON (d.decision_id, d.case_id, d.vendor_id, d.xact_id)
+    = (f.source_decision_id, f.case_id, f.vendor_id, f.xact_id)
 WHERE (%(vendor)s::text IS NULL OR v.vendor_code = %(vendor)s)
 ORDER BY v.vendor_code, f.attribute, f.created_at
 """
@@ -40,7 +41,8 @@ SELECT p.precedent_id, v.vendor_code, p.exception_code, p.decision, p.document_i
        p.writer_role::text AS writer_role, p.writer_revision, p.xact_id::text AS xact_id
 FROM memory.precedents AS p
 JOIN erp.vendors AS v ON v.vendor_id = p.vendor_id
-LEFT JOIN approvals.decisions AS d ON d.decision_id = p.source_decision_id
+LEFT JOIN approvals.decisions AS d ON (d.decision_id, d.case_id, d.vendor_id, d.xact_id)
+    = (p.source_decision_id, p.case_id, p.vendor_id, p.xact_id)
 WHERE (%(vendor)s::text IS NULL OR v.vendor_code = %(vendor)s)
 ORDER BY v.vendor_code, p.created_at
 """

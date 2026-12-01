@@ -28,7 +28,8 @@ def _items(value: Any) -> list[Any]:
 
 
 def parse_recall(payload: Any) -> dict[str, Any]:
-    """memory_refs (uuid texts), left_out (precedent id and reason), ranking and degraded of one event payload."""
+    """memory_refs (uuid texts), left_out (precedent id and reason), facts_left_out (fact id and reason), ranking and
+    degraded of one event payload."""
     loaded = json.loads(payload) if isinstance(payload, str) else payload
     result = loaded.get("result") if isinstance(loaded, Mapping) else None
     if not isinstance(result, Mapping):
@@ -38,9 +39,15 @@ def parse_recall(payload: Any) -> dict[str, Any]:
         ident = _uuid_text(item.get("precedent_id")) if isinstance(item, Mapping) else None
         if ident is not None:
             left_out.append({"precedent_id": ident, "reason": str(item.get("reason"))})
+    facts_left_out = []
+    for item in _items(result.get("facts_left_out")):
+        ident = _uuid_text(item.get("fact_id")) if isinstance(item, Mapping) else None
+        if ident is not None:
+            facts_left_out.append({"fact_id": ident, "reason": str(item.get("reason"))})
     return {
         "memory_refs": [ref for ref in map(_uuid_text, _items(result.get("memory_refs"))) if ref is not None],
         "left_out": left_out,
+        "facts_left_out": facts_left_out,
         "ranking": result.get("ranking") if isinstance(result.get("ranking"), str) else None,
         "degraded": result.get("degraded") if isinstance(result.get("degraded"), str) else None,
     }

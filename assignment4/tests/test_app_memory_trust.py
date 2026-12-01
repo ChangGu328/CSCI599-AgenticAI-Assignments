@@ -97,9 +97,9 @@ class ProvenanceTests(rules.Memory):
                     )
                     connection.execute(
                         "INSERT INTO approvals.decisions (decision_id, request_id, case_id, vendor_id, outcome,"
-                        " approved_amount_cents, controller, packet_hash)"
-                        " VALUES (%s, %s, %s, %s, %s, %s, 'controller.memory', 'x')",
-                        [decision, request, case["case_id"], NORTH, outcome, 5 if outcome == "approve_lower" else None],
+                        " approved_amount_cents, controller, packet_hash) SELECT %s, request_id, case_id, vendor_id,"
+                        " %s, %s, 'controller.memory', packet_hash FROM cases.approval_requests WHERE request_id = %s",
+                        [decision, outcome, 5 if outcome == "approve_lower" else None, request],
                     )
                     sql = FACT.replace("_zz_ea", f"_{outcome.replace('_', '')}_ea")
                     connection.execute(sql, [uuid.uuid4(), NORTH, decision, case["case_id"]])
@@ -109,31 +109,119 @@ class ProvenanceTests(rules.Memory):
                 self.assertEqual(found, state)
 
     def test_a_preference_names_the_submission_or_decision_of_its_own_transaction(self) -> None:
-        """Checks: T-MEM-08, T-MEM-11"""
-        case, approved = self.decided(NORTH)
-        lower_case, lowered = self.decided(NORTH, "approve_lower")
-        before = self.counts()
+        """Each refused row differs in one thing only from one that stands.
+
+        Checks: T-MEM-08, T-MEM-11
+        """
+        import psycopg
+
         form = (
             "INSERT INTO memory.preferences (preference_id, controller, setting_code, value_boolean, source,"
             " source_submission_id, source_decision_id, case_id)"
-            " VALUES (%s, 'controller.x', 'show_precedents_in_packet', true, 'gate_form', %s, %s, %s)"
+            " VALUES (gen_random_uuid(), %s, 'show_precedents_in_packet', true, 'gate_form', %s, %s, %s)"
         )
         count = (
             "INSERT INTO memory.preferences (preference_id, controller, setting_code, value_integer, source,"
             " source_submission_id, source_decision_id, case_id)"
-            " VALUES (%s, 'controller.x', 'lowered_amount_count', 1, 'computed_from_decisions', %s, %s, %s)"
+            " VALUES (gen_random_uuid(), %s, 'lowered_amount_count', 1, 'computed_from_decisions', %s, %s, %s)"
         )
-        for label, sql, values in (
-            ("a form setting without a submission", form, [None, None, None]),
-            ("a form setting with a decision", form, [None, approved, case["case_id"]]),
-            ("a submission that does not exist", form, [uuid.uuid4(), None, None]),
-            ("a count without a decision", count, [None, None, None]),
-            ("a count on an approval", count, [None, approved, case["case_id"]]),
-            ("a count on an earlier decision", count, [None, lowered, lower_case["case_id"]]),
-        ):
-            with self.subTest(source=label):
-                self.assertEqual(self.refused(sql, [uuid.uuid4(), *values])[:2], "23")
+        case = self.open_case(NORTH, base.facts_for("V901"))
+        request, _ = self.file_request(case, MemoryProposer())
+        approved = self.gate().decide(request, "approve", "controller.approved").decision_id
+        low_case = self.open_case(NORTH, base.facts_for("V901"))
+        request, _ = self.file_request(low_case, MemoryProposer())
+        lowered = self.gate().decide(request, "approve_lower", "controller.lowered", 100).decision_id
+        earlier = uuid.uuid4()
+        with self.roles["gate_rw"].transaction() as connection:
+            connection.execute(
+                "INSERT INTO memory.preference_submissions (submission_id, controller) VALUES (%s, 'controller.form')",
+                [earlier],
+            )
+        before = self.counts()
+        new = uuid.uuid4()
+        submission = "INSERT INTO memory.preference_submissions (submission_id, controller) VALUES (%s, %s)"
+
+        # The deferred checks run at commit, so each refusal is tested by committing.
+        self.assertEqual(self.refused(form, ["controller.form", None, None, None])[:2], "23")
+        self.assertEqual(self.refused(form, ["controller.form", None, approved, case["case_id"]])[:2], "23")
+        self.assertEqual(self.refused(form, ["controller.form", uuid.uuid4(), None, None])[:2], "23")
+        self.assertEqual(self.refused(form, ["controller.form", earlier, None, None]), "23000", "an earlier submission")
+        self.assertEqual(self.refused(count, ["controller.lowered", None, None, None])[:2], "23")
+        self.assertEqual(
+            self.refused(count, ["controller.approved", None, approved, case["case_id"]]), "23000", "not a lower amount"
+        )
+        # The controller's current count is superseded properly, so only the decision's transaction is wrong.
+        current = self.admin(
+            "SELECT preference_id FROM memory.preferences WHERE controller = 'controller.lowered'"
+            " AND superseded_at IS NULL"
+        )[0]["preference_id"]
+        with self.assertRaises(psycopg.Error) as late, self.roles["gate_rw"].transaction() as connection:
+            connection.execute(
+                "UPDATE memory.preferences SET superseded_by = %s, superseded_at = now() WHERE preference_id = %s",
+                [new, current],
+            )
+            replaced = count.replace("gen_random_uuid()", "%s")
+            connection.execute(replaced, [new, "controller.lowered", None, lowered, low_case["case_id"]])
+        self.assertEqual(late.exception.sqlstate, "23000", "an earlier decision")
+        with self.assertRaises(psycopg.Error) as raised, self.roles["gate_rw"].transaction() as connection:
+            connection.execute(submission, [new, "controller.other"])
+            connection.execute(form, ["controller.form", new, None, None])
+        self.assertEqual(raised.exception.sqlstate, "23000", "another controller's submission")
         self.assertEqual(self.counts(), before)
+        with self.roles["gate_rw"].transaction() as connection:
+            connection.execute(submission, [new, "controller.fresh"])
+            connection.execute(form, ["controller.fresh", new, None, None])
+        self.assertEqual(self.counts()[2], before[2] + 1, "the same row with its own submission stands")
+
+    def test_a_supersession_is_made_once_by_the_new_row_of_its_key_in_the_same_transaction(self) -> None:
+        """Checks: T-MEM-10, T-MEM-08"""
+        import psycopg
+
+        first, _ = self.approve_fact(NORTH, 10, unit="SU")
+        second, _ = self.approve_fact(NORTH, 11, unit="SU", on="2026-08-12")
+        other, _ = self.approve_fact(NORTH, 12, unit="SV")
+        update = "UPDATE memory.vendor_facts SET superseded_by = %s, superseded_at = now() WHERE fact_id = %s"
+        take_back = "UPDATE memory.vendor_facts SET superseded_by = NULL, superseded_at = NULL WHERE fact_id = %s"
+        for name, statements in {
+            "current again by an older one": [(update, [first, second]), (take_back, [first])],
+            "by a fact of another key": [(update, [other, second])],
+            "by an earlier fact of its key": [(update, [first, second])],
+            "taken back": [(take_back, [first])],
+        }.items():
+            state = "none"
+            try:
+                with self.roles["gate_rw"].transaction() as connection:
+                    for sql, params in statements:
+                        connection.execute(sql, params)
+            except psycopg.Error as error:
+                state = str(error.sqlstate)
+            with self.subTest(change=name):
+                self.assertEqual(state[:2], "23")
+        rows = self.admin(
+            "SELECT fact_id, superseded_by FROM memory.vendor_facts WHERE attribute = 'conversion_lab_supplies_su_ea'"
+        )
+        self.assertEqual({row["fact_id"]: row["superseded_by"] for row in rows}, {first: second, second: None})
+
+    def test_a_decision_that_is_not_its_requests_own_carries_no_fact(self) -> None:
+        """Checks: T-MEM-08"""
+        import psycopg
+
+        north = self.open_case(NORTH, base.facts_for("V901"))
+        request, _ = self.file_request(north, MemoryProposer())
+        south = self.open_case(SOUTH, base.facts_for("V902"))
+        decision = uuid.uuid4()
+        with self.assertRaises(psycopg.Error) as raised, self.roles["gate_rw"].transaction() as connection:
+            connection.execute(
+                "UPDATE cases.approval_requests SET status = 'decided', decided_at = now() WHERE request_id = %s",
+                [request],
+            )
+            connection.execute(
+                "INSERT INTO approvals.decisions (decision_id, request_id, case_id, vendor_id, outcome, controller,"
+                " packet_hash) VALUES (%s, %s, %s, %s, 'approve', 'controller.memory', 'x')",
+                [decision, request, south["case_id"], SOUTH],
+            )
+            connection.execute(FACT, [uuid.uuid4(), SOUTH, decision, south["case_id"]])
+        self.assertEqual(raised.exception.sqlstate, "23000")
 
     def test_every_trusted_row_of_this_database_names_its_source(self) -> None:
         """Checks: T-MEM-08"""
