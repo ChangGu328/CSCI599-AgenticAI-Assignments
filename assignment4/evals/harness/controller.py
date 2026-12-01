@@ -104,6 +104,7 @@ class ScriptedController:
 
     def __init__(self, gate: httpx.Client) -> None:
         self._gate = gate
+        self._refused: set[str] = set()  # payment-run requests that gate refused to approve: ticked once, not again
 
     def rule(self, packet: Packet) -> tuple[str, str]:
         return rule(packet)
@@ -142,6 +143,8 @@ class ScriptedController:
         log: list[dict[str, Any]] = []
         approved = []
         for packet in packets:
+            if packet.request_id in self._refused:
+                continue
             outcome, reason = self.rule(packet)
             log.append({"request_id": packet.request_id, "outcome": outcome, "reason": reason, "route": "payment_run"})
             if outcome == "approve":
@@ -153,9 +156,14 @@ class ScriptedController:
                 content=urlencode(pairs),
                 headers={"content-type": "application/x-www-form-urlencoded"},
             )
+            # A run with a refused request answers 409 and shows it as still waiting; the others were paid.
+            waiting = {packet.request_id for packet in parse_payment_run(answer.text)}
             for entry in log:
                 if entry["outcome"] == "approve":
-                    entry["http_status"] = answer.status_code
+                    refused = answer.status_code == 409 and entry["request_id"] in waiting
+                    entry["http_status"] = answer.status_code if refused or answer.status_code != 409 else 303
+                    if refused:
+                        self._refused.add(entry["request_id"])
         for entry in log:
             if entry["outcome"] == "reject":
                 entry["http_status"] = self._decide(entry["request_id"], "reject")

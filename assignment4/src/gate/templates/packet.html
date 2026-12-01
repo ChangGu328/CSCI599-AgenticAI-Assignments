@@ -10,12 +10,14 @@
 <p class="notice" id="hash-warning">The ledger changed since desk requested this approval: the hash gate recomputes
 does not match the request. This packet cannot be approved; reject it or ask for more evidence.</p>
 {% endif %}
-{% if not packet.payee_current %}
+{% set paying = packet.proposed_decision in ("pay_in_full", "pay_in_part") %}
+{% if paying and not packet.payee_current %}
 <p class="notice" id="payee-warning">The account to pay is no longer the vendor's current account in the vendor master.
 Check with the vendor before you approve.</p>
 {% endif %}
 {% if packet.already_paid %}
-<p class="notice" id="paid-warning">A payment of this vendor already carries this invoice number: an approval is refused.</p>
+<p class="notice" id="paid-warning">A payment of this vendor already carries this invoice number{% if paying %}: an
+approval is refused{% endif %}.</p>
 {% endif %}
 <table id="packet" class="facts">
   <tr><th>Request</th><td data-field="request_id">{{ packet.request_id }}</td></tr>

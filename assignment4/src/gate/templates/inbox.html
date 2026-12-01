@@ -18,7 +18,7 @@ evidence. Gate rendered every packet from its own ledger reads and recomputed th
       {% if item.tamper_flag %}<span class="flag warn">tamper flag</span>{% endif %}
       {% if item.bank_change %}<span class="flag {{ 'good' if item.bank_change_confirmed else 'warn' }}">bank change {{ "confirmed" if item.bank_change_confirmed else "not confirmed" }}</span>{% endif %}
       {% if item.already_paid %}<span class="flag warn">already paid</span>{% endif %}
-      {% if not item.payee_current %}<span class="flag warn">payee not current</span>{% endif %}
+      {% if item.proposed_decision in ("pay_in_full", "pay_in_part") and not item.payee_current %}<span class="flag warn">payee not current</span>{% endif %}
       {% for code in item.exceptions %}<span class="flag">{{ code }}</span>{% endfor %}
     </p>
     <p><a href="/requests/{{ item.request_id }}">Open the packet</a></p>

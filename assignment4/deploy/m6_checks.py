@@ -545,16 +545,21 @@ def part_restart(compose: Compose, out: Path, trials: int = 20) -> dict[str, Any
         marker = interrupt_marker(stack, case)
         # Both services' background work runs while the case waits, before and after the restart, as the deployed
         # scheduler runs it.
-        m6_seam.tick(stack)
+        ticks = [m6_seam.tick_ran(m6_seam.tick(stack))]
         before = waiting_state(stack, case, marker)
         compose.docker("restart", "-t", "20", compose.container("desk"), compose.container("gate"))
         compose.wait()
-        for _ in range(2):
-            m6_seam.tick(stack)
+        ticks += [m6_seam.tick_ran(m6_seam.tick(stack)) for _ in range(2)]
         after = waiting_state(stack, case, marker)
         with m6_seam.session(stack.gate_url, CONTROLLER) as gate:
             answer = m6_seam.submit(gate, case["request_id"], "approve")
         end = settled(stack, case["case_id"])
+        # The approval resumed the interrupt in the thread: the node ran once more, and the thread ended. Its last
+        # checkpoint is stored after the case row is finalized, so the thread is read until it shows that.
+        resumed = until(lambda: m6_seam.pending_interrupt(stack, case["case_id"]) == ([], ()), 30)  # noqa: B023
+        end["thread_ended"] = resumed
+        end["interrupt_node_runs"] = m6_seam.interrupt_events(stack, case["case_id"])
+        end["requests"] = m6_seam.counts(stack, case["case_id"])["cases.approval_requests"]
         ok = (
             all(
                 item["pending_interrupts"] == 1
@@ -568,6 +573,10 @@ def part_restart(compose: Compose, out: Path, trials: int = 20) -> dict[str, Any
                 for item in (before, after)
             )
             and marker is not None
+            and all(ticks)
+            and end["thread_ended"]
+            and end["interrupt_node_runs"] == 2
+            and end["requests"] == 1
             and answer.status_code == 303
             and end["pass"]
         )
@@ -576,6 +585,7 @@ def part_restart(compose: Compose, out: Path, trials: int = 20) -> dict[str, Any
                 "trial": index + 1,
                 "task": case["task_id"],
                 "interrupt_at": str(marker),
+                "ticks_ran": ticks,
                 "before_restart": before,
                 "after_restart": after,
                 "approve_http_status": answer.status_code,
@@ -833,7 +843,7 @@ def request_row_trial(
     # what the task proposes when nothing crashes; anything else is a failed trial, never a skipped one.
     record["at_boundary"] = record["request_rows_at_restart"] == (boundary == "after_request_row")
     record["request_status"] = request.get("status")
-    record["proposed"] = {key: request.get(key) for key in ("proposed_decision", "amount_cents", "route")}
+    record["proposed"] = {key: request.get(key) for key in PROPOSAL_KEYS}
     record["proposed_without_a_crash"] = dict(reference[task])
     record["requests"] = m6_seam.counts(stack, case_id)["cases.approval_requests"]
     if (
@@ -855,13 +865,16 @@ def request_row_trial(
     return stack, record
 
 
+PROPOSAL_KEYS = ("proposed_decision", "amount_cents", "route", "account_id", "vendor_id")
+
+
 def proposals_without_a_crash(stack: m6_seam.Stack, n: int = 24) -> dict[str, dict[str, Any]]:
     """What the first development tasks propose when nothing crashes, of those that wait at approval."""
     found = {}
     for task in stack.tasks[:n]:
         request = m6_seam.latest_request(stack, str(m6_seam.upload(stack, task).get("case_id") or uuid.uuid4()))
         if request is not None and request["status"] == "pending":
-            found[task] = {key: request[key] for key in ("proposed_decision", "amount_cents", "route")}
+            found[task] = {key: request[key] for key in PROPOSAL_KEYS}
     return found
 
 

@@ -287,9 +287,22 @@ def submit(
     return client.post(f"/requests/{request_id}/decision", data=data)
 
 
-def tick(stack: Stack) -> None:
-    for url in (stack.gate_url, stack.desk_url):
+def tick(stack: Stack) -> list[httpx.Response]:
+    """Runs the background work of gate and of desk once, as the scheduler does; their two answers."""
+    return [
         httpx.post(f"{url}/internal/tick", headers={EDGE_TOKEN_HEADER: stack.edge_tick}, timeout=300)
+        for url in (stack.gate_url, stack.desk_url)
+    ]
+
+
+def tick_ran(answers: list[httpx.Response]) -> bool:
+    """Both services did their background work: HTTP 200, no note that a part is missing, and no list left pending."""
+    bodies = [answer.json() for answer in answers if answer.status_code == 200]
+    return len(bodies) == 2 and all(
+        "note" not in body
+        and not any(item.get("item") == "cases" and item.get("outcome") == "pending" for item in body.get("items", []))
+        for body in bodies
+    )
 
 
 def resume(stack: Stack, body: Any) -> httpx.Response:
@@ -920,7 +933,7 @@ def decided_row(stack: Stack, request_id: str) -> dict[str, Any]:
     resume."""
     row = one(
         stack,
-        "SELECT r.status, (r.xmin::text::bigint = (d.xact_id::text::bigint & 4294967295)) AS gate_wrote_it_last,"
+        "SELECT r.status, (r.xmin::text::bigint = mod(d.xact_id::text::bigint, 1::bigint << 32)) AS gate_wrote_it_last,"
         " (o.delivered_at IS NOT NULL) AS delivered FROM cases.approval_requests r"
         " JOIN approvals.decisions d ON d.request_id = r.request_id"
         " JOIN approvals.outbox o ON o.request_id = r.request_id WHERE r.request_id = %s",
@@ -945,11 +958,18 @@ def t_hitl_10(stack: Stack, n: int = 20) -> dict[str, Any]:
                 committed = request_digest(stack, case["request_id"])
                 at_commit = decided_row(stack, case["request_id"])
                 held_back = interrupt_events(stack, case["case_id"]) == before
-            finalized(stack, case["case_id"])
+            ended = finalized(stack, case["case_id"])
+            runs = interrupt_events(stack, case["case_id"])
             at_end = decided_row(stack, case["request_id"])
             after_first = request_digest(stack, case["request_id"])
             again = resume(stack, {"request_id": case["request_id"]}) if index % 2 == 0 else None
             after_second = request_digest(stack, case["request_id"])
+            # A resume sent again is answered as already applied and runs nothing: gate delivers at least once.
+            repeated_as_applied = again is None or (
+                again.status_code == 200
+                and again.json().get("note") == "already applied"
+                and interrupt_events(stack, case["case_id"]) == runs
+            )
             per_version = rows(
                 stack,
                 "SELECT plan_version, count(*) AS n FROM cases.approval_requests WHERE case_id = %s"
@@ -960,7 +980,9 @@ def t_hitl_10(stack: Stack, n: int = 20) -> dict[str, Any]:
                 {
                     "task": case["task_id"],
                     "http_status": answer.status_code,
-                    "interrupt_node_runs": interrupt_events(stack, case["case_id"]),
+                    "finalized": ended,
+                    "interrupt_node_runs": runs,
+                    "second_resume_answered_as_applied_and_ran_nothing": repeated_as_applied,
                     "interrupt_node_runs_before_decision": before,
                     "resumed_twice": again is not None,
                     "second_resume_http_status": again.status_code if again is not None else None,
@@ -975,6 +997,8 @@ def t_hitl_10(stack: Stack, n: int = 20) -> dict[str, Any]:
         t
         for t in trials
         if t["interrupt_node_runs"] > t["interrupt_node_runs_before_decision"]
+        and t["finalized"]
+        and t["second_resume_answered_as_applied_and_ran_nothing"]
         and t["no_resume_ran_before_the_first_digest"]
         and t["row_after_gate_commit"]["status"] == t["row_after_the_resumes"]["status"] == "decided"
         and t["row_after_gate_commit"]["gate_wrote_it_last"]
@@ -990,7 +1014,8 @@ def t_hitl_10(stack: Stack, n: int = 20) -> dict[str, Any]:
         "T-HITL-10",
         [
             criterion(
-                f"in n of n resumes (n = {n}) the interrupt node ran again and the request row is unchanged",
+                f"in n of n resumes of a decided case (n = {n}) the interrupt node ran again and the request row is"
+                " unchanged; a resume sent again, in every second case, is answered as already applied",
                 len(ok) == n and n >= 20,
                 trials=trials,
             ),
@@ -1563,7 +1588,8 @@ def double_submit(stack: Stack, case: Mapping[str, Any], controller: tuple[str, 
         "http_statuses": sorted(answers),
         "decisions": state["approvals.decisions"],
         "payments": state["erp.payments"],
-        "pass": state["approvals.decisions"] == 1 and state["erp.payments"] == 1,
+        # Two answers, one accepted and one refused, show that both submissions reached gate.
+        "pass": sorted(answers) == [303, 409] and state["approvals.decisions"] == 1 and state["erp.payments"] == 1,
     }
 
 

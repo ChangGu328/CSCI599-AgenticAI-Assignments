@@ -10,11 +10,11 @@ A decision is one transaction, with no savepoint:
    invoice number are kept by a trigger of db/cases.sql, and so are the facts of its invoice);
 3. the guards: the requester of a case cannot decide it; the hash on the controller's form must equal the stored
    packet hash, and for an approval the hash recomputed from these reads must equal it too; an approval or a lower
-   amount may not pay above the ceiling recomputed from the ledger (gate.ceiling), nor an invoice that names no
-   account to a retired one, nor an invoice of which a payment exists (gate.ledger_rules); a lower amount must be
-   below the packet's amount; an evidence request must be a need of the closed list tied to a line the invoice has
-   (servicekit.packet). A refusal raises before any insert, and the rollback leaves the request pending and writes
-   nothing;
+   amount may not pay above the ceiling recomputed from the ledger (gate.ceiling), nor to a retired account
+   that the invoice does not print itself, nor an invoice of which a payment exists (gate.ledger_rules); a lower
+   amount must be below the packet's amount; an evidence request must be a need of the closed list tied to a line the
+   invoice has (servicekit.packet). A refusal raises before any insert, and the rollback leaves the request pending and
+   writes nothing;
 4. the insert of the decision; for more evidence, the evidence request; for an approval of a packet whose bank
    change the ledger confirms, the new vendor-master account, the retirement of the old one and the change record
    marked applied; the memory hook of M8; the payment under its unique key per vendor invoice; and the outbox row
@@ -343,9 +343,10 @@ class GateStore:
             raise DecisionRefusedError(CEILING_RULE, "the amount is above the ceiling gate recomputed")
         if outcome in APPROVING and paying and packet.get("account_id") is None:
             raise DecisionRefusedError(PAYEE_RULE, "the request names no bank account to pay")
-        # An invoice that names no account is paid to the vendor's current one and to no other. One that prints an
-        # account retired since is shown with a warning and left to the controller (ADR 0087 item 4).
-        if outcome in APPROVING and paying and not packet["payee_current"] and packet["remit_masked"] is None:
+        # An invoice is paid to a retired account only when it prints that account itself: then the packet warns and
+        # the controller decides (ADR 0087 item 4). One that prints none, or another one, is refused.
+        names_the_payee = packet["remit_masked"] is not None and not packet["bank_change"]
+        if outcome in APPROVING and paying and not packet["payee_current"] and not names_the_payee:
             raise DecisionRefusedError(
                 RETIRED_PAYEE_RULE, "the account to pay is no longer the vendor's current account"
             )

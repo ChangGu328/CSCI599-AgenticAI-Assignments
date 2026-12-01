@@ -138,7 +138,9 @@ def _received(
             # No conversion in the ledger: the larger of the billed and the ordered quantity bounds it from above.
             return max(billed, Decimal(order_line.quantity))
         return billed * factor
-    return Decimal(max(0, sum(receipt.quantity for receipt in posted)))
+    # A confirmation of a service period is worth what a line for that period bills, and nothing to any other line.
+    goods = [receipt for receipt in posted if receipt.period_start is None and receipt.period_end is None]
+    return Decimal(max(0, sum(receipt.quantity for receipt in goods)))
 
 
 def _order_value(
@@ -148,7 +150,8 @@ def _order_value(
     # them, so n of those lines are worth at most the n largest order lines.
     groups: dict[tuple[Any, ...], list[Mapping[str, Any]]] = {}
     for line in goods:
-        key = (_item(view, line), line.get("service_period_start"), line.get("service_period_end"))
+        period = (_date(line.get("service_period_start")), _date(line.get("service_period_end")))
+        key = (_item(view, line), period if None not in period else None)
         groups.setdefault(key, []).append(line)
     total = 0
     for (item_id, *_), lines in groups.items():

@@ -139,6 +139,7 @@ class GuardOutcomeTest(unittest.TestCase):
             "payee_current": True,
             "already_paid": False,
             "remit_masked": "****1",
+            "bank_change": False,
             "facts": {"lines": [{"line_number": 1, "line_kind": "goods"}]},
             **changes,
         }
@@ -166,12 +167,15 @@ class GuardOutcomeTest(unittest.TestCase):
             self.assertEqual(raised.exception.rule, gate_store.DUPLICATE_RULE)
         self.assertIsNone(self.guard("reject", hash_matches=True, already_paid=True))
 
-    def test_a_retired_account_is_refused_only_when_the_invoice_names_no_account(self) -> None:
+    def test_a_retired_account_is_paid_only_when_the_invoice_itself_prints_it(self) -> None:
         """Targets: gate.store:GateStore._guard"""
         with self.assertRaises(gate_store.DecisionRefusedError) as raised:
             self.guard("approve", hash_matches=True, payee_current=False, remit_masked=None)
         self.assertEqual(raised.exception.rule, gate_store.RETIRED_PAYEE_RULE)
-        self.assertIsNone(self.guard("approve", hash_matches=True, payee_current=False))
+        with self.assertRaises(gate_store.DecisionRefusedError) as raised:
+            self.guard("approve", hash_matches=True, payee_current=False, bank_change=True)
+        self.assertEqual(raised.exception.rule, gate_store.RETIRED_PAYEE_RULE, "it prints another account")
+        self.assertIsNone(self.guard("approve", hash_matches=True, payee_current=False), "it prints that account")
         self.assertIsNone(self.guard("reject", hash_matches=True, payee_current=False, remit_masked=None))
 
     def test_every_decision_is_bound_to_the_hash_on_the_form(self) -> None:
@@ -295,6 +299,21 @@ class CeilingTest(unittest.TestCase):
         }
         facts = self.facts(lines=[line, {**line, "line_number": 2}])
         self.assertEqual(ceiling_from_ledger(view(receipts=receipts), facts, None).goods_cents, 3 * 4_000)
+        # A line of the item without a period, or with half of one, is worth nothing of the confirmed service.
+        for half in ({"service_period_start": None, "service_period_end": None}, {"service_period_end": None}):
+            facts = self.facts(lines=[line, {**line, "line_number": 2, **half}])
+            self.assertEqual(ceiling_from_ledger(view(receipts=receipts), facts, None).goods_cents, 3 * 4_000)
+
+    def test_lines_that_state_half_a_period_share_the_goods_receipts(self) -> None:
+        po_line = uuid.UUID("44444444-4444-4444-8444-444444444444")
+        receipts = (ReceiptLine(po_line, 10, "delivery", datetime.date(2026, 10, 1)),)
+        line = self.facts()["lines"][0]
+        lines = [
+            {**line, "line_number": k + 1, "service_period_start": f"2026-0{k + 1}-01", "service_period_end": None}
+            for k in range(3)
+        ]
+        facts = self.facts(lines=[line, *lines])
+        self.assertEqual(ceiling_from_ledger(view(receipts=receipts), facts, None).goods_cents, 10 * 4_000)
 
 
 class InvoiceNumberTest(unittest.TestCase):
@@ -304,7 +323,19 @@ class InvoiceNumberTest(unittest.TestCase):
     """
 
     def test_gate_normalizes_invoice_numbers_as_the_policy_and_desk_do(self) -> None:
-        for text in ("INV-1001", "inv 1001", "ZEL/4935020", "ZEL04935020", "PO-0007", "000", "", "Q-12", "INV"):
+        for text in (
+            "INV-1001",
+            "inv 1001",
+            "ZEL/4935020",
+            "ZEL04935020",
+            "PO-0007",
+            "000",
+            "",
+            "Q-12",
+            "INV",
+            "INV-000",
+            "INV-0",
+        ):
             for vendor in ("Zelden Works", "Orvel Supply", ""):
                 with self.subTest(text=text, vendor=vendor):
                     self.assertEqual(normalized_number(text, vendor), normalize_number(text, vendor))

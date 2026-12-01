@@ -91,6 +91,7 @@ record's status cell names the later record and the part it changes.
 | [0085](decisions/0085-the-crash-drill-checks-the-side-of-the-request-row.md) | The crash drill checks on which side of the request row it killed | accepted; agent correction of the drill |
 | [0086](decisions/0086-a-thread-with-stored-writes-and-no-checkpoint-is-open.md) | A thread whose step holds writes but no checkpoint is still open | accepted; agent decision on the third failure of the M6 crash drill; adds to ADR 0084 |
 | [0087](decisions/0087-corrections-from-the-audit-of-the-m6-exit-checks.md) | Corrections from the audit of the M6 exit checks | accepted; agent decisions; corrects items 4 and 5 and the consequences of ADR 0081, items 3 and 4 of ADR 0082 and item 2 of ADR 0085 |
+| [0088](decisions/0088-corrections-from-the-second-audit-of-m6.md) | Corrections from the second audit of M6 | accepted; agent decisions; completes ADR 0087 |
 
 ## Routine commands
 

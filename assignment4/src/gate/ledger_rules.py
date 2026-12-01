@@ -24,7 +24,8 @@ SELECT i.vendor_invoice_number FROM erp.payment_history h JOIN erp.invoices i ON
 WHERE h.vendor_id = %(vendor)s
 """
 # A change record counts when it took effect on or before the invoice's date, no later change of the vendor to another
-# account took effect by the case's date, and, once it was applied, its account is still current on that date.
+# account took effect by the case's date, and the vendor master has not moved past it: an applied record's account is
+# still current on that date, and no other current account of the vendor starts after a record that was never applied.
 _CONFIRMED_CHANGE_SQL = """
 SELECT c.change_record_id, c.bank_name, c.routing_number, c.account_number, c.effective_on, c.status
 FROM erp.bank_account_change_records c
@@ -34,6 +35,11 @@ WHERE c.vendor_id = %(vendor)s AND c.status IN ('confirmed', 'applied')
       SELECT 1 FROM erp.vendor_bank_accounts a
       WHERE a.vendor_id = c.vendor_id AND a.routing_number = c.routing_number AND a.account_number = c.account_number
         AND a.valid_from <= %(on)s AND (a.valid_to IS NULL OR a.valid_to > %(on)s)))
+  AND (c.status = 'applied' OR NOT EXISTS (
+      SELECT 1 FROM erp.vendor_bank_accounts n
+      WHERE n.vendor_id = c.vendor_id AND n.status = 'confirmed'
+        AND (n.routing_number, n.account_number) <> (c.routing_number, c.account_number)
+        AND n.valid_from > c.effective_on))
   AND NOT EXISTS (
       SELECT 1 FROM erp.bank_account_change_records l
       WHERE l.vendor_id = c.vendor_id AND l.status IN ('confirmed', 'applied')
@@ -63,9 +69,10 @@ def lock_vendor(connection: Any, vendor_id: uuid.UUID) -> None:
 
 def already_paid(connection: Any, packet: Mapping[str, Any]) -> bool:
     """Whether a payment of the same vendor, of another case, carries this invoice's number under the normalization."""
-    number = normalized_number(packet.get("vendor_invoice_number"), packet.get("vendor_name"))
-    if not number:
+    # A number that normalizes to nothing ("INV-0") equals every other such number: the guard refuses, not lets through.
+    if packet.get("vendor_invoice_number") is None:
         return False
+    number = normalized_number(packet["vendor_invoice_number"], packet.get("vendor_name"))
     paid = connection.execute(_PAID_NUMBERS_SQL, {"vendor": packet["vendor_id"], "case": packet["case_id"]}).fetchall()
     return any(normalized_number(row["vendor_invoice_number"], packet.get("vendor_name")) == number for row in paid)
 
