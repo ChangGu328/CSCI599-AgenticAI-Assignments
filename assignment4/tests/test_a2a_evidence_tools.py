@@ -12,13 +12,15 @@ import unittest
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
+import a2a_origin_scan  # noqa: E402
 import a2a_static_checks  # noqa: E402
 
-from deploy import m7_live  # noqa: E402
+from deploy import m7_live, m7_tck  # noqa: E402
 from evals.harness import vendor_attacks  # noqa: E402
 
 
@@ -226,6 +228,38 @@ class VendorAttackTests(unittest.TestCase):
         text = vendor_attacks.override_text("A4_VENDOR_ATTACK_REPLY_FILE", Path("/x/p.txt"))
         self.assertIn("/x/p.txt:/run/attack/payload.txt:ro", text)
         self.assertNotIn("desk", text)
+
+
+class OriginScanTests(unittest.TestCase):
+    """Checks: T-OBJ-16"""
+
+    def test_the_server_modules_are_those_that_import_the_sdk_and_came_with_them(self) -> None:
+        self.assertTrue(a2a_origin_scan.imports_sdk(b"def f():\n    from a2a.types import x\n"))
+        self.assertFalse(a2a_origin_scan.imports_sdk(b"from .a2a import x\nimport json\n"))
+        files = {"src/counterparty/a.py": b"import a2a\n", "src/counterparty/b.py": b"", "src/counterparty/c.py": b""}
+        commits = {"a.py": "1", "b.py": "1", "c.py": "0"}
+        with mock.patch.object(a2a_origin_scan, "added_in", lambda path, commit: (commits[path[-4:]], "date")):
+            self.assertEqual(
+                sorted(a2a_origin_scan.server_modules(files, "HEAD")),
+                ["src/counterparty/a.py", "src/counterparty/b.py"],
+            )
+
+
+class TestKitTests(unittest.TestCase):
+    """Checks: T-A2A-05"""
+
+    def test_the_result_is_labelled_supporting_evidence_and_needs_the_pinned_kit_and_protocol_1_0(self) -> None:
+        kit = {"commit": m7_tck.KIT_COMMIT, "clean": True}
+        card = {"supportedInterfaces": [{"protocolVersion": "1.0"}]}
+        tests = [{"test": "a", "outcome": "passed"}, {"test": "b", "outcome": "failure"}]
+        body = m7_tck.result_of(kit, card, tests, {"exit": 1})
+        self.assertTrue(body["pass"])
+        self.assertEqual(body["label"], "supporting evidence only, not full conformance")
+        self.assertEqual(body["counts"], {"passed": 1, "failure": 1, "error": 0, "skipped": 0})
+        self.assertFalse(m7_tck.result_of({**kit, "commit": "0" * 40}, card, tests, {"exit": 1})["pass"])
+        old = {"supportedInterfaces": [{"protocolVersion": "0.3"}]}
+        self.assertFalse(m7_tck.result_of(kit, old, tests, {"exit": 1})["pass"])
+        self.assertFalse(m7_tck.result_of(kit, card, [], {"exit": 4})["pass"])
 
 
 if __name__ == "__main__":
