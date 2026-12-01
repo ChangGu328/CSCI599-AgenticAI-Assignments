@@ -77,7 +77,9 @@ MANIFEST_SCHEMA: Final = "a4-world-manifest/1"
 # only a service writes at run time: every payment carries a controller's
 # decision, so the world's paid history is erp.payment_history.
 WORLD_SCHEMAS: Final = ("erp", "kb", "vendor")
-RUNTIME_TABLES: Final = frozenset({"erp.payments"})
+# Tables that only the running services write; a world package never fills them (the A2A task store and
+# the message-id store of M7 are written by counterparty).
+RUNTIME_TABLES: Final = frozenset({"erp.payments", "vendor.a2a_tasks", "vendor.a2a_message_ids"})
 FRESH_PREFIX: Final = "a4_fresh_"
 # The package whose setup() creates the checkpoint tables, for the step report.
 CHECKPOINTER_PACKAGE: Final = "langgraph-checkpoint-postgres"

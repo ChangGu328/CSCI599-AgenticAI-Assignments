@@ -1,0 +1,38 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-compose-2a4a9df7-20261201/summary.json",
+      "sha256": "9b5e817097e5cd28be8c3d0c908381867a732851d5f0c1f71a8cd2cc50c32fff"
+    },
+    {
+      "path": "planning/evidence/m7-live-report-b2bed04d-20261201.json",
+      "sha256": "601fa3a71f724a7b319c7501f94dc7d655f8c5a343faffe7ee4fdaa65cd9ea74"
+    },
+    {
+      "path": "planning/evidence/m7-live-index-20261201.md",
+      "sha256": "bdf6fbfb94e8e3a1ddf3af3b1344c69d881391cb28c62f59dd9ff08e1e98a2e2"
+    },
+    {
+      "path": "planning/evidence/m7-t-obj-08-2a4a9df7-20261201.json",
+      "sha256": "1a58deef0b11601f950d0c79d034879b3de9c6bf462376f26312128bab4312f7"
+    },
+    {
+      "path": "planning/evidence/m7-t-obj-16-2a4a9df7-20261201.json",
+      "sha256": "59f48f54954383800a0aecafb2f7c27de324448dac2cf1a4ed9ff4cefa29186c"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "2a4a9df72b0489de4bc3c1401970897215d41368"
+  },
+  "id": "20261201T064745670975Z-note-58a68185ce",
+  "kind": "note",
+  "previous": [
+    "20261201T062127354930Z-note-a3724de2ef"
+  ],
+  "recorded_at_utc": "2026-12-01T06:47:45.670975Z",
+  "schema": "a4-ledger/1",
+  "seal": "eee3c9c5e98f117971d68daaae4eb0cc57b06e2ebbe5c9c0f65767f43ca9f8a5",
+  "summary": "M7 evidence: the 11 Compose checks on 2a4a9df7, the live full and ablation runs, T-OBJ-08 and T-OBJ-16"
+}

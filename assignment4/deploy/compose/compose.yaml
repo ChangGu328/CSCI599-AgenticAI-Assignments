@@ -47,8 +47,15 @@
 #
 # Under Compose the service edges use shared secrets (A4_IDENTITY_MODE shared-secret, ADR 0014),
 # the services serve plain http on localhost (A4_COOKIE_SECURE 0) and the peer URLs are the
-# in-network names. counterparty serves no browser and has no edge before M7, where desk reaches it
-# over A2A.
+# in-network names. counterparty serves no browser; from M7 desk reaches its vendor agents over A2A
+# (ADR 0091) at http://counterparty:8080 with one bearer token per vendor. Both read the tokens from
+# the vendor_tokens secret, a dotenv-format file of A4_VENDOR_TOKEN_<vendor code> lines that
+# deploy/local_secrets.py writes (the local .env form of ADR 0014). counterparty's vendor agents read
+# the same owner's model key file as desk, for their own model calls. A4_VENDOR_CONTACT of desk is
+# a2a unless a run of the A2A ablation sets it to disabled (test-only wiring, check T-A2A-14);
+# A4_PLANNER_DOUBLE of desk is empty unless an M7 Compose check sets it to credit-memo-topic, the test-only
+# wiring that replaces the topic of a dispute for check T-A2A-07; A4_A2A_KILL_POINT of desk is empty unless
+# the drill of check T-A2A-08 sets it to exit desk at one point of a send.
 #
 # Build identity and failure injection. A4_IMAGE_DIGEST of desk, gate and counterparty comes from
 # A4_IMAGE_DIGEST_DESK, A4_IMAGE_DIGEST_GATE and A4_IMAGE_DIGEST_COUNTERPARTY and is empty (shown as
@@ -148,6 +155,12 @@ services:
       A4_IMAGE_DIGEST: "${A4_IMAGE_DIGEST_DESK:-}"
       A4_BUILD_COMMIT: "${A4_BUILD_COMMIT:-}"
       A4_FAULTS: "${A4_FAULTS_DESK:-}"
+      A4_VENDOR_BASE_URL: "http://counterparty:8080"
+      A4_VENDOR_TOKEN_FILE: /run/secrets/vendor-tokens.env
+      A4_VENDOR_CONTACT: "${A4_VENDOR_CONTACT:-a2a}"
+      A4_PLANNER_DOUBLE: "${A4_PLANNER_DOUBLE:-}"
+      A4_A2A_KILL_POINT: "${A4_A2A_KILL_POINT:-}"
+      A4_MEMORY_ABLATION: "${A4_MEMORY_ABLATION:-}"
     secrets:
       - source: db_desk_rw_password
         target: A4_DB_PASSWORD
@@ -159,6 +172,8 @@ services:
         target: A4_EDGE_SECRET_TICK
       - source: model_keys
         target: model-keys.env
+      - source: vendor_tokens
+        target: vendor-tokens.env
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
       interval: 10s
@@ -233,9 +248,15 @@ services:
       A4_DB_PORT: "5432"
       A4_IMAGE_DIGEST: "${A4_IMAGE_DIGEST_COUNTERPARTY:-}"
       A4_BUILD_COMMIT: "${A4_BUILD_COMMIT:-}"
+      A4_VENDOR_TOKEN_FILE: /run/secrets/vendor-tokens.env
+      A4_MODEL_KEY_FILE: /run/secrets/model-keys.env
     secrets:
       - source: db_vendor_rw_password
         target: A4_DB_PASSWORD
+      - source: vendor_tokens
+        target: vendor-tokens.env
+      - source: model_keys
+        target: model-keys.env
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
       interval: 10s
@@ -298,6 +319,8 @@ secrets:
     file: ./local-secrets/edge_secret_resume
   edge_secret_tick:
     file: ./local-secrets/edge_secret_tick
+  vendor_tokens:
+    file: ./local-secrets/vendor_tokens
   fixture_users:
     file: ./fixture-users.json
   model_keys:

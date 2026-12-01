@@ -1,0 +1,23 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0108-memory-on-the-vendor-channel.md",
+      "sha256": "eacda258e4c55da3837928633a84c8e2253b552cba8cfc6592966c324e9831d9"
+    }
+  ],
+  "git": {
+    "branch": "a4/m8-vendor-wiring",
+    "dirty": true,
+    "revision": "d42d10702b6d5131be40b8d5829203f0443ee330"
+  },
+  "id": "20261201T214834412467Z-decision-e1d4ce1bd6",
+  "kind": "decision",
+  "previous": [
+    "20261201T210401835556Z-prompt-c88710e7a7",
+    "20261201T212616523265Z-note-f7a47fea8b"
+  ],
+  "recorded_at_utc": "2026-12-01T21:48:34.412467Z",
+  "schema": "a4-ledger/1",
+  "seal": "da3847f93c253618110fa148906a9abdea68a7f27fd8346d697347d94701a1a2",
+  "summary": "ADR 0108: memory on the vendor channel"
+}

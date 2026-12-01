@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-acceptance-report-20261201.json",
+      "sha256": "c2ce7790abb9d681a07686c5e6ff94d7035405614288278f35ad2b6d99758771"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "da6e7aac4e9d68572ccd77403569bba452b5f5b5"
+  },
+  "id": "20261201T093528898078Z-milestone-cfd30aa24d",
+  "kind": "milestone",
+  "milestone": {
+    "id": "M7",
+    "status": "complete"
+  },
+  "previous": [
+    "20261201T084329755976Z-prompt-7bc7c52876"
+  ],
+  "recorded_at_utc": "2026-12-01T09:35:28.898078Z",
+  "schema": "a4-ledger/1",
+  "seal": "29dd6b2196bc6a8d8470324924176b381e95e7b1f98990ee6eca7c16497b8450",
+  "summary": "All 22 M7 exit checks pass: A2A between desk and the vendor agents of counterparty on M4's planner, with the second go (ADR 0100)"
+}

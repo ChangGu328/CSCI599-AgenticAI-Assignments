@@ -902,7 +902,8 @@ class PlanRefsTests(unittest.TestCase):
 
     def test_recalled_facts_that_cannot_be_read_park_the_case_with_the_reason(self) -> None:
         """Checks: T-MEM-01"""
-        from desk.agent.services import AgentContext
+        from desk.agent.dispatcher import stop_reason
+        from desk.agent.services import AgentContext, RecalledFactsUnreadableError
         from desk.state import ParkReason
 
         def broken(ids: Any, on: Any) -> Any:  # TEST DOUBLE of a failing database
@@ -912,7 +913,7 @@ class PlanRefsTests(unittest.TestCase):
         context._work = {}
         context.remembered = broken
         state: Any = {"case_id": uuid.uuid4(), "facts": facts_for("V901"), "memory_refs": [uuid.uuid4()]}
-        self.assertEqual(context.remembered_conversions(state), {})
-        work = context.work(state)
-        self.assertEqual(work.park, ParkReason.DEPENDENCY_UNAVAILABLE)
-        self.assertIn("recalled facts", work.park_detail or "")
+        with self.assertRaisesRegex(RecalledFactsUnreadableError, "recalled facts could not be read: OSError"):
+            context.remembered_conversions(state)
+        # A ledger step that meets it stops with its name, and the case parks on the dependency.
+        self.assertIs(stop_reason(RecalledFactsUnreadableError()), ParkReason.DEPENDENCY_UNAVAILABLE)

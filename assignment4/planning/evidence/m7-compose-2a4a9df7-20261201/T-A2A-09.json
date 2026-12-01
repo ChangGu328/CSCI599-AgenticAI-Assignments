@@ -1,0 +1,68 @@
+{
+  "check": "T-A2A-09",
+  "criteria": [
+    {
+      "answers": [
+        [
+          "GetTask",
+          200
+        ],
+        [
+          "CancelTask",
+          200
+        ],
+        [
+          "SendMessage (continuing)",
+          200
+        ]
+      ],
+      "name": "each cross-vendor request is refused or answered task not found",
+      "pass": true
+    },
+    {
+      "listed": 1,
+      "name": "the list call returns 0 tasks of the other vendor",
+      "pass": true
+    },
+    {
+      "name": "the other vendor's task is unchanged",
+      "pass": true,
+      "state": "TASK_STATE_INPUT_REQUIRED"
+    },
+    {
+      "name": "the control on its own task succeeds",
+      "pass": true
+    },
+    {
+      "name": "the call-context user equals the vendor of the token for every task",
+      "pass": true
+    }
+  ],
+  "finished_utc": "2026-12-01T06:43:59Z",
+  "label": "integration test on the local Docker Compose stack with the labelled model double; never live",
+  "pass": true,
+  "schema": "a4-m7-integration-result/1",
+  "stack": {
+    "A4_BUILD_COMMIT": "2a4a9df72b0489de4bc3c1401970897215d41368",
+    "A4_BUILD_ID": "build-1ef19649c98f",
+    "project": "csci599-a4-m7"
+  },
+  "tasks": {
+    "ours": "37edce56-8d84-4b3e-b7e3-1a3f177ec7c7",
+    "theirs": "74fa412e-80b0-4142-9abe-9b1d9d720dc1"
+  },
+  "test_wiring": {
+    "models": "every model call of desk and of the vendor agents answered by deploy/model_double.py",
+    "reader": "A4_READER=layout: test wiring, no model call at intake",
+    "reviser": {
+      "answered_by": "deploy/model_double.py",
+      "script": {
+        "reviser_preferences": [
+          "vendor_dispute_unit_conversion",
+          "vendor_dispute_shipment_quantity"
+        ]
+      }
+    },
+    "topic": "A4_PLANNER_DOUBLE=credit-memo-topic for the off-template case only (T-A2A-07)"
+  }
+}

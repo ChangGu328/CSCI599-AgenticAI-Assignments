@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "39f138e70976acc867e7a9f358092a1eca829f00"
+  },
+  "id": "20261201T054709162762Z-change-36ce34e45c",
+  "kind": "change",
+  "previous": [
+    "20261201T053800220260Z-decision-6bc5040e50"
+  ],
+  "recorded_at_utc": "2026-12-01T05:47:09.162762Z",
+  "schema": "a4-ledger/1",
+  "seal": "50bbd653f80404fbba9bd76b4e67ff2eaf475343bc5f2009672999fa284e394b",
+  "summary": "M7 evidence tools: static A2A checks, live-run report, vendor attack runner; the topic double notes the replaced topic as asked"
+}

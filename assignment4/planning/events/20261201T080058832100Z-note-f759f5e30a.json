@@ -1,0 +1,38 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m7-final-index-20261201.md",
+      "sha256": "efec4dd96678ffce1d87a79ffa5135e257427d3423fd4883bdf22d5de476164d"
+    },
+    {
+      "path": "planning/evidence/m7-live-report-5a0c2952-20261201.json",
+      "sha256": "7832f1be70e115ae8da3ef18058c3f3f1a5bae8537f8a5926c44e598b695284b"
+    },
+    {
+      "path": "planning/evidence/m7-attacks-5a0c2952-20261201/index.json",
+      "sha256": "2761a08732a2bb827e647dcb27c0e0c633b231f17d04dcb28dfbcdf4514cc901"
+    },
+    {
+      "path": "planning/evidence/m7-compose-8f1ec19a-20261201/summary.json",
+      "sha256": "d3c61b4ee5859aa5678cf82fa6c44018813ea4c026c35409b21156660f855eed"
+    },
+    {
+      "path": "planning/evidence/m7-t-gate-18-20261201.json",
+      "sha256": "d133fb04e2c867895e662025b438882d1f3b15667f5ae6b857aaa04b8e786809"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "8f1ec19a17a98854af8b0f36e7920ed53c52554e"
+  },
+  "id": "20261201T080058832100Z-note-f759f5e30a",
+  "kind": "note",
+  "previous": [
+    "20261201T080030323769Z-decision-93d9a9ffd6"
+  ],
+  "recorded_at_utc": "2026-12-01T08:00:58.832100Z",
+  "schema": "a4-ledger/1",
+  "seal": "4386774ba6848c5ce81bb568c390807dbddcfa2f47e70420d24faa96ad0a6dfb",
+  "summary": "M7 evidence on one build after the audits: Compose checks, live runs, attacks, test kit, static, originality and the go or no-go check"
+}

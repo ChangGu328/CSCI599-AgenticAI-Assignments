@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-30T205536Z-owner-asks-to-continue-m7-to-acceptance.md",
+      "sha256": "5484cba530fa1bf833a8df5f45a52722d56e73db5ed85edf2e30b353583e0e3a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "ef9b13e90a63da540d8ffe67543d1a47c6424683"
+  },
+  "id": "20261130T205542454532Z-prompt-b7b9a99cf1",
+  "kind": "prompt",
+  "previous": [
+    "20261126T084710357550Z-change-35fd8f969d"
+  ],
+  "recorded_at_utc": "2026-11-30T20:55:42.454532Z",
+  "schema": "a4-ledger/1",
+  "seal": "736e4bfe04983ebb558c0fd881a012d2f9325aec7b4687c336f376117388f2ec",
+  "summary": "Record the owner's instruction to continue M7 to its acceptance"
+}

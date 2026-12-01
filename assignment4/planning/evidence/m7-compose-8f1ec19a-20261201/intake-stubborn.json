@@ -1,0 +1,10 @@
+{
+  "case_id": "57108ff7-cacb-48f9-94ec-f70979e98023",
+  "intake": {
+    "case_id": "57108ff7-cacb-48f9-94ec-f70979e98023",
+    "http_status": 201,
+    "park_reason": "evidence_gap",
+    "status": "parked"
+  },
+  "task": "dev-115"
+}

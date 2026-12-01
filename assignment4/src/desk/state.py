@@ -239,8 +239,10 @@ class DisputeTopic(enum.StrEnum):
 
 
 class OpenVendorDispute(Closed):
+    """Ask the vendor of the case about a topic. The step names no vendor and no address: code takes the vendor
+    from the case's invoice and contacts it only when desk's allowlist names it (ADR 0017, item 5a; ADR 0094)."""
+
     kind: Literal["open_vendor_dispute"] = "open_vendor_dispute"
-    vendor_id: UUID
     topic: DisputeTopic
 
 

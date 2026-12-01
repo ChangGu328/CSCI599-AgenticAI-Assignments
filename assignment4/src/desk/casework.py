@@ -34,9 +34,10 @@ TEST_ONLY_WIRINGS = frozenset({"baseline", "agent-no-replan"})
 
 
 def bind_to_lease(services: CaseServices, lease: Lease) -> CaseServices:
-    """The case services with the case, approval and memory stores bound to the segment's lease, so that the nodes'
-    state-changing writes (finalize, park, the approval request) run on the session that holds the case."""
-    for name in ("cases", "approvals", "memory"):
+    """The case services with the case and approval stores, the vendor contact (M7) and the memory (M8) bound to the
+    segment's lease, so that the nodes' state-changing writes (finalize, park, the approval request, a dispute round,
+    the proposed memory change) run on the session that holds the case."""
+    for name in ("cases", "approvals", "vendors", "memory"):
         bound = getattr(getattr(services, name), "bound", None)
         if callable(bound):
             setattr(services, name, bound(lease))

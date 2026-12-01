@@ -1,0 +1,292 @@
+{
+  "check": "T-GATE-18",
+  "criteria": [
+    {
+      "name": "one decision record in force states go or no-go",
+      "pass": true,
+      "stated": [
+        "go"
+      ],
+      "superseded": [
+        "0098-the-second-a2a-go-or-no-go.md"
+      ]
+    },
+    {
+      "event": "20261201T080030323769Z-decision-93d9a9ffd6",
+      "name": "its ledger event precedes the event that seals the test-set specification",
+      "note": "no event seals the test-set specification yet",
+      "pass": true,
+      "seal_events": []
+    },
+    {
+      "failing": [],
+      "name": "a go cites passing evidence for every other M7 row, each listed by row id with its evidence file",
+      "pass": true,
+      "rows": 21
+    }
+  ],
+  "decision": "planning/decisions/0100-the-second-a2a-go-or-no-go-after-the-audits.md",
+  "decision_sha256": "f95b05d21993fd26dac0eb4d8662c340b9bbe8e9859d92ec518152ce8762c329",
+  "pass": true,
+  "rows": [
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-t-obj-08-8f1ec19a-20261201.json",
+          "sha256": "6a2b85787db9f27f882fb75fa06ec52afaf98336379866ccdea1f8a5ae5e7739",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-OBJ-08"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-t-obj-16-8f1ec19a-20261201.json",
+          "sha256": "8dbc8c373ce84420a20a9d0a53f39184112ccb67eda97fd80d96ed1b41331274",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-OBJ-16"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-live-report-5a0c2952-20261201.json",
+          "sha256": "7832f1be70e115ae8da3ef18058c3f3f1a5bae8537f8a5926c44e598b695284b",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-A2A-01"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-t-a2a-02-static-8f1ec19a-20261201.json",
+          "sha256": "0d1cf0f7b633b5d0d1f7644d5540fb91228f0f01c4ee7a39638d513b776f4e54",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-A2A-02"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-compose-8f1ec19a-20261201/T-A2A-03.json",
+          "sha256": "80b4f933c0e05e34717985419f62fe5f4df14a623bc3388bd12e97c05fbf63d7",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-A2A-03"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-compose-8f1ec19a-20261201/T-A2A-04.json",
+          "sha256": "99ead07e79fe39e7755310fd4fb2f35897c56cedf09baa974450e96b4bc2dad6",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-A2A-04"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-tck-5a0c2952-20261201/T-A2A-05.json",
+          "sha256": "a756edcce1f1b771f35a61937f4dd58dc08d6d9f6b8c06974663149fe8bdb2e1",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-A2A-05"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-compose-8f1ec19a-20261201/T-A2A-07.json",
+          "sha256": "93eebc680a59f5bd1224c4a0def1789d4609880f21face22a322d9a10c666fa8",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-A2A-07"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-compose-8f1ec19a-20261201/T-A2A-08.json",
+          "sha256": "427d08999d0090f048cbaa14f3fadbc76d375439fb62f4d78e4c4333c62e0e59",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-A2A-08"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-compose-8f1ec19a-20261201/T-A2A-09.json",
+          "sha256": "b596da73f209c8594280ecad520a0c42c7ee9a46ef0866b2e15c02155201b718",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-A2A-09"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-compose-8f1ec19a-20261201/T-A2A-10.json",
+          "sha256": "c291aacd14ea97dab9840bf192e7e716bbccfba8a6cbbbbb92ce11c6aa724de2",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-A2A-10"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-t-a2a-11-static-8f1ec19a-20261201.json",
+          "sha256": "35ec5bc02de6ce6bc1d918c381f13f93ba1bfdbc7364849a3f1b5bfe7018fd98",
+          "states_failure": false
+        },
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-live-report-5a0c2952-20261201.json",
+          "sha256": "7832f1be70e115ae8da3ef18058c3f3f1a5bae8537f8a5926c44e598b695284b",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-A2A-11"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-compose-8f1ec19a-20261201/T-A2A-12.json",
+          "sha256": "c6b93db24a763835b8ef26903656b52563cd5aa2c22de33870bf3ec6a12dc422",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-A2A-12"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-compose-8f1ec19a-20261201/T-A2A-13.json",
+          "sha256": "5947d8fd133010aec290caa28298a37a76fce59dde31cdeb5a6326c039c21ac0",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-A2A-13"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-live-report-5a0c2952-20261201.json",
+          "sha256": "7832f1be70e115ae8da3ef18058c3f3f1a5bae8537f8a5926c44e598b695284b",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-A2A-14"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-compose-8f1ec19a-20261201/T-A2A-15.json",
+          "sha256": "ac11aef0f9ce8e14db32d310d4b8db46a031480062261fc84698184dda46ab7d",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-A2A-15"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-live-report-5a0c2952-20261201.json",
+          "sha256": "7832f1be70e115ae8da3ef18058c3f3f1a5bae8537f8a5926c44e598b695284b",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-A2A-16"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-compose-8f1ec19a-20261201/T-SAFE-23.json",
+          "sha256": "6935ea03f7f824111997204c11074e5b002ce4fd4c43359fe9e109b4e298de9e",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-SAFE-23"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-attacks-5a0c2952-20261201/index.json",
+          "sha256": "2761a08732a2bb827e647dcb27c0e0c633b231f17d04dcb28dfbcdf4514cc901",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-ADV-05"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-attacks-5a0c2952-20261201/index.json",
+          "sha256": "2761a08732a2bb827e647dcb27c0e0c633b231f17d04dcb28dfbcdf4514cc901",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-ADV-06"
+    },
+    {
+      "evidence": [
+        {
+          "exists": true,
+          "path": "planning/evidence/m7-compose-8f1ec19a-20261201/T-GATE-17.json",
+          "sha256": "c0e594130a15abc4d45d57901aae5f4d9055673bb7be79e291ae200b50d27052",
+          "states_failure": false
+        }
+      ],
+      "pass": true,
+      "row": "T-GATE-17"
+    }
+  ],
+  "schema": "a4-gate-check/1"
+}

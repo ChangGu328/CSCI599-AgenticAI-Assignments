@@ -1,0 +1,10 @@
+{
+  "case_id": "c0e8fd34-9280-43fd-a537-5b156bac40f0",
+  "intake": {
+    "case_id": "c0e8fd34-9280-43fd-a537-5b156bac40f0",
+    "http_status": 201,
+    "park_reason": "evidence_gap",
+    "status": "parked"
+  },
+  "task": "dev-027"
+}

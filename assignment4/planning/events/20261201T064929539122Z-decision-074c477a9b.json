@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0098-the-second-a2a-go-or-no-go.md",
+      "sha256": "32ff88f3fa11895efe39a4a12561a016099d0c018443018f484148f28552445b"
+    }
+  ],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "9475278334f0b2d93d445a84d45fb6127a6773a3"
+  },
+  "id": "20261201T064929539122Z-decision-074c477a9b",
+  "kind": "decision",
+  "previous": [
+    "20261201T064745670975Z-note-58a68185ce"
+  ],
+  "recorded_at_utc": "2026-12-01T06:49:29.539122Z",
+  "schema": "a4-ledger/1",
+  "seal": "db6135782aa24d5efe45f6fc6b00c4e0e52d617a844935a8d7b694f37f3ea8cd",
+  "summary": "ADR 0098: the second A2A go or no-go at the M7 exit is go"
+}

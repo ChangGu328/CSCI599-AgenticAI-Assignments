@@ -1,0 +1,17 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m7-a2a",
+    "dirty": true,
+    "revision": "d9230c3b831016703cbcf32896ceba9be633b2e3"
+  },
+  "id": "20261201T083326355348Z-change-57b1b5decb",
+  "kind": "change",
+  "previous": [
+    "20261201T080058832100Z-note-f759f5e30a"
+  ],
+  "recorded_at_utc": "2026-12-01T08:33:26.355348Z",
+  "schema": "a4-ledger/1",
+  "seal": "69a6597793935cd8343d14200daf9f4a708f571430ba558aa509cef46fd4b7d3",
+  "summary": "Test labels of the audit's regression tests corrected; check_results reads row ids that hold a digit (T-A2A). The suite run on 5a0c2952 is void: its environment lacked the optional groups"
+}

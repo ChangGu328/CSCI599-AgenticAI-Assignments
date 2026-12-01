@@ -31,6 +31,7 @@ from decimal import Decimal
 
 from ..baseline import POLICY_TOPICS, Registry, Rules, governs, round_half_up, tolerance_cents
 from ..baseline_ledger import LedgerBook, OrderLine, PurchaseOrder
+from ..planning.vocabulary import PACK_UNITS
 from ..state import ApprovalRoute, ExceptionCode, InvoiceFacts, InvoiceLine, LineKind, ProposedDecision
 from .source import HistoryLine
 from .terms import (
@@ -97,6 +98,16 @@ def remembered_factor(
 
 
 @dataclass(frozen=True)
+class VendorRecordFacts:
+    """What vendor agents stated from their own records over A2A and desk's code accepted (M7, desk.vendors):
+    the purchase order that the shipment record of the invoiced delivery names, and the pack factor of a billed
+    unit, keyed by buyer item number and billed unit. Empty when no vendor was asked."""
+
+    named_orders: tuple[str, ...] = ()
+    pack_factors: Mapping[tuple[str, str], int] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class CaseInputs:
     """Everything the rules read for one case."""
 
@@ -111,6 +122,7 @@ class CaseInputs:
     remembered: Mapping[tuple[str, str, str], tuple[int, uuid.UUID]] = field(default_factory=dict)
     # M8: whether the price terms were read; before that a remembered factor is judged on receipts alone.
     prices_read: bool = True
+    vendor: VendorRecordFacts = field(default_factory=VendorRecordFacts)
 
 
 class PriceSource:
@@ -346,6 +358,13 @@ class ContractRules:
         ledger = self.rules.factor(order_line.item_id, billed, ordered)
         if ledger is not None:
             return ledger, "ledger"
+        # M7: a pack factor that the vendor's own shipment line states, accepted by desk.vendors: the base units in a
+        # billed pack, so it converts to an order line in the base unit and to no other pack unit.
+        if ordered not in PACK_UNITS and line.item_number is not None:
+            vendor = self.inputs.vendor.pack_factors.get((str(line.item_number), billed))
+            if vendor is not None:
+                return Decimal(vendor), "vendor_record"
+        # M8: last, a trusted conversion that recall returned; this case's own sources come before it.
         family = self.inputs.groups.get(order_line.item_id)
         if family is not None:
             remembered = remembered_factor(self.inputs.remembered, family, billed, ordered)
@@ -563,6 +582,10 @@ class ContractRules:
             return candidates[0], True
         if candidates and len({self._outcome(order) for order in candidates}) == 1:
             return candidates[0], True
+        # M7: the order that the vendor's shipment record of the invoiced delivery names, when it is a candidate.
+        named = [order for order in candidates if order.po_number in self.inputs.vendor.named_orders]
+        if len(named) == 1:
+            return named[0], True
         return None, True
 
     def assess(self, established: tuple[PurchaseOrder | None, bool] | None = None) -> Assessment:

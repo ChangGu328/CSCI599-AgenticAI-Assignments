@@ -163,6 +163,8 @@ class AgentDispatcher:
             candidates = context.covering_orders(state)
             # Exactly one covering order is found; several are a mismatch whose diagnosis says whether they give
             # one result, and the reviser chooses (another order, the vendor's shipment record, or a person).
+            # M7: the vendor's accepted shipment record may name one of several.
+            candidates = context.named_by_vendor(state, candidates) or candidates
             found = len(candidates) == 1
             work.order_step_ran = True
             if found:
@@ -213,7 +215,7 @@ class AgentDispatcher:
     def begin_recheck(self, state: CaseState) -> None:
         """Discard stale read-through caches, not budgets, evidence or recorded holds. Rebuild the prefix in order."""
         work = self._context.work(state)
-        work.book = work.groups = work.history = work.dates = work.plan_input = None
+        work.book = work.groups = work.history = work.dates = work.plan_input = work.vendor_facts = None
         work.assessment = work.proposal = work.order = work.terms = None
         work.order_step_ran = work.order_reference_failed = False
         work.unit_terms_read = work.amendment_terms_read = False

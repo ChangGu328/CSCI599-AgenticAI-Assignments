@@ -14,7 +14,8 @@ import copy
 import datetime
 import threading
 import uuid
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from typing import Any
 
 from servicekit.pg import Database
 from servicekit.trace import TraceWriter
@@ -60,7 +61,10 @@ class PostgresMemory:
         *,
         embedder: Embedder | None = None,
         conversions: ConversionSource | None = None,
+        on_vendor_reply: Callable[[CaseState, Any, Any], None] | None = None,
     ) -> None:
+        # The hook of the vendor contact (M7): what memory keeps of a completed reply, or None without one.
+        self.on_vendor_reply = on_vendor_reply
         self._database = database
         self._trace = trace
         self._embedder = embedder

@@ -120,7 +120,10 @@ _USAGE = (
     " AS model_calls,"
     " (SELECT coalesce(sum((payload->>'input_tokens')::bigint + (payload->>'output_tokens')::bigint), 0)"
     " FROM telemetry.model_calls WHERE case_id = %s) AS model_tokens,"
-    " (SELECT count(*) FROM telemetry.tool_calls WHERE case_id = %s) AS tool_calls"
+    # M7: the A2A frames of the vendor contact are traced as tool calls of their own and are no request of the
+    # tool policy; the in-process meter does not count them either.
+    " (SELECT count(*) FROM telemetry.tool_calls WHERE case_id = %s AND payload->>'tool' NOT LIKE 'a2a.%%')"
+    " AS tool_calls"
 )
 
 
