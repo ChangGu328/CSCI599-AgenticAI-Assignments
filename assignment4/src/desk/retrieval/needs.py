@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import datetime
 import enum
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -127,6 +127,19 @@ class EvidenceNeed:
             return f"{self.need_id}: the payment terms and early-payment discount in force on the invoice date"
         charge = self.charge.value if self.charge is not None else "charge"
         return f"{self.need_id}: whether {charge} may be invoiced as a separate line"
+
+    def record(self) -> dict[str, Any]:
+        """Every field as JSON, for the receipt that a recheck after a wait reads (need_of)."""
+        return {
+            "need_id": self.need_id,
+            "kind": self.kind.value,
+            "invoice_date": self.invoice_date.isoformat(),
+            "item_numbers": list(self.item_numbers),
+            "charge": self.charge.value if self.charge is not None else None,
+            "topic": self.topic,
+            "case_line": self.case_line,
+            "code": self.code.value if self.code is not None else None,
+        }
 
     def as_json(self) -> dict[str, Any]:
         return {
@@ -266,6 +279,20 @@ def same_need(first: EvidenceNeed, second: EvidenceNeed) -> bool:
             first.item_numbers and second.item_numbers
         )
     return True
+
+
+def need_of(record: Mapping[str, Any]) -> EvidenceNeed:
+    """The need of a record; a record that is none raises (KeyError, TypeError or ValueError)."""
+    return EvidenceNeed(
+        str(record["need_id"]),
+        NeedKind(record["kind"]),
+        datetime.date.fromisoformat(record["invoice_date"]),
+        tuple(str(item) for item in record["item_numbers"]),
+        LineKind(record["charge"]) if record["charge"] is not None else None,
+        record["topic"],
+        record["case_line"],
+        ExceptionCode(record["code"]) if record["code"] is not None else None,
+    )
 
 
 def needs_json(needs: Sequence[EvidenceNeed]) -> list[dict[str, Any]]:

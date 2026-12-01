@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-exit-readiness-20261129.md",
+      "sha256": "606bb78ff594cb7d7ac7bcc5056005152f5c53501bac67f7db326063669e776a"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T084331295698Z-note-7316574d0a",
+  "kind": "note",
+  "previous": [
+    "20261129T084331176125Z-note-774628ef4b"
+  ],
+  "recorded_at_utc": "2026-11-29T08:43:31.295698Z",
+  "schema": "a4-ledger/1",
+  "seal": "aa11de2ebc5903bcb4a7ac0fb67a4e9cff77502f85cd242f9b0e66dae30e3259",
+  "summary": "Reconcile all 16 M4 exit rows and the additional tagged-surface obligation; five checks evidenced and eleven open"
+}

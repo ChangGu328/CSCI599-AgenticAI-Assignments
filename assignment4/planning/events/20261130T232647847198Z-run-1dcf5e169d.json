@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "62e93a85ae06a26b43a490377906131074836c8c"
+  },
+  "id": "20261130T232647847198Z-run-1dcf5e169d",
+  "kind": "run",
+  "previous": [
+    "20261130T232647058984Z-run-a8f2dff5aa"
+  ],
+  "recorded_at_utc": "2026-11-30T23:26:47.847198Z",
+  "run": {
+    "duration_seconds": 0.341,
+    "exit_code": 0,
+    "label": "m4-exit-ablation-score"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "ee54b63b820813b147dbd5807178ee09fd540ed2bdc20e02c74c60a54ec44fd7",
+  "summary": "Run 'm4-exit-ablation-score' exited with status 0"
+}

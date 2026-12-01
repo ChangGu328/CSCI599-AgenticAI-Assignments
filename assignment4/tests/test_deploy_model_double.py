@@ -48,8 +48,7 @@ def planner_input(*, cited: bool = True, matches: bool = True) -> str:
         {
             "vendor": {"kind": "vendor", "code": "V001", "ledger_id": VENDOR_ID},
             "invoice_id": INVOICE_ID,
-            "cited_purchase_order": {"kind": "purchase_order", "code": "PO-1", "ledger_id": "x"} if cited else None,
-            "cited_purchase_order_matches": matches,
+            "printed_purchase_order": {"kind": "purchase_order", "code": "PO-1", "ledger_id": "x"} if cited else None,
         }
     )
 
@@ -90,6 +89,37 @@ def chooser_section(handle: str, text: str, document: str = "Schedule B", number
     )
 
 
+def _step(kind: str, **arguments: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "type": "object",
+        "properties": {"kind": {"type": "string", "enum": [kind]}, **arguments},
+        "required": ["kind", *arguments],
+        "additionalProperties": False,
+    }
+
+
+def plan_schema(*, printed: bool = True) -> dict[str, Any]:
+    """A per-case planner schema of the shape desk.planning.vocabulary.plan_schema writes."""
+    vendor = {"type": "string", "enum": [VENDOR_ID]}
+    order = {"type": "string", "enum": ["PO-1"]}
+    branches = (
+        [_step("load_purchase_order", po_number=order), _step("load_receipts", po_number=order)]
+        if printed
+        else [_step("find_purchase_order", vendor_id=vendor)]
+    )
+    needs = {"type": "array", "items": {"type": "string", "enum": ["volume_tier", "early_payment_discount"]}}
+    branches += [
+        _step("fetch_terms", vendor_id=vendor, needs=needs),
+        _step("compute_payable", invoice_id={"type": "string", "enum": [INVOICE_ID]}),
+    ]
+    return {
+        "type": "object",
+        "properties": {"steps": {"type": "array", "items": {"anyOf": branches}}},
+        "required": ["steps"],
+        "additionalProperties": False,
+    }
+
+
 def body(system: str, user: str, schema: dict[str, Any] | None = None) -> dict[str, Any]:
     request: dict[str, Any] = {
         "model": "claude-haiku-5-5",
@@ -118,25 +148,44 @@ class ReplyTest(unittest.TestCase):
         self.assertEqual(usage["output_tokens"], math.ceil(len("Test double reply.") / 4))
         self.assertEqual((usage["cache_creation_input_tokens"], usage["cache_read_input_tokens"]), (0, 0))
 
-    def test_the_planner_gets_a_plan_from_the_closed_input_values(self) -> None:
+    def test_the_planner_gets_a_plan_from_the_schema_of_its_case(self) -> None:
         state = model_double.DoubleState()
-        response, _, kind = state.answer(body(PLANNER_SYSTEM, planner_input()))
+        response, _, kind = state.answer(body(PLANNER_SYSTEM, planner_input(), plan_schema()))
         self.assertEqual(kind, "planner")
         steps = json.loads(response["content"][0]["text"])["steps"]
         self.assertEqual(
             [step["kind"] for step in steps], ["load_purchase_order", "load_receipts", "fetch_terms", "compute_payable"]
         )
-        self.assertEqual(steps[0]["po_number"], "PO-1")
-        self.assertEqual(steps[2]["vendor_id"], VENDOR_ID)
-        self.assertEqual(steps[3]["invoice_id"], INVOICE_ID)
-        unmatched = model_double.planner_plan(planner_input(matches=False))["steps"]
+        self.assertEqual(steps[0], {"kind": "load_purchase_order", "po_number": "PO-1"})
         self.assertEqual(
-            unmatched[0], {"kind": "find_purchase_order", "po_number": None, "vendor_id": VENDOR_ID, "invoice_id": None}
+            steps[2],
+            {"kind": "fetch_terms", "vendor_id": VENDOR_ID, "needs": ["volume_tier", "early_payment_discount"]},
         )
-        scripted = model_double.planner_plan(planner_input(), ["load_purchase_order", "fetch_terms", "compute_payable"])
+        self.assertEqual(steps[3], {"kind": "compute_payable", "invoice_id": INVOICE_ID})
+        unprinted = model_double.planner_plan(plan_schema(printed=False))["steps"]
+        self.assertEqual(unprinted[0], {"kind": "find_purchase_order", "vendor_id": VENDOR_ID})
+        scripted = model_double.planner_plan(plan_schema(), ["load_purchase_order", "fetch_terms", "compute_payable"])
         self.assertEqual(
             [step["kind"] for step in scripted["steps"]], ["load_purchase_order", "fetch_terms", "compute_payable"]
         )
+
+    def test_the_reviser_gets_the_preferred_or_the_first_offered_alternative(self) -> None:
+        schema = {
+            "type": "object",
+            "properties": {
+                "choice": {"type": "string", "enum": ["another_order_1", "accept_observed", "park_for_a_person"]}
+            },
+            "required": ["choice"],
+        }
+        self.assertEqual(model_double.reviser_choice(schema), {"choice": "another_order_1"})
+        self.assertEqual(model_double.reviser_choice(schema, ["accept_observed"]), {"choice": "accept_observed"})
+        self.assertEqual(
+            model_double.reviser_choice({"properties": {"choice": {"enum": ["park_for_a_person"]}}}),
+            {"choice": "park_for_a_person"},
+        )
+        reviser = "You revise the investigation plan of one supplier invoice."
+        _, _, kind = model_double.DoubleState().answer(body(reviser, "{}", schema))
+        self.assertEqual(kind, "reviser")
 
     def test_without_a_script_the_schema_gets_its_smallest_object(self) -> None:
         schema = {
@@ -203,7 +252,7 @@ class ReplyTest(unittest.TestCase):
 
     def test_the_log_keeps_the_request_and_the_response_and_reset_clears_it(self) -> None:
         state = model_double.DoubleState()
-        request = body(PLANNER_SYSTEM, planner_input())
+        request = body(PLANNER_SYSTEM, planner_input(), plan_schema())
         response, delay, kind = state.answer(request)
         state.record(kind, request, response, delay)
         listing = state.listing()
@@ -227,7 +276,7 @@ class ReplyTest(unittest.TestCase):
             self.skipTest("the anthropic package of the locked environment is missing")
         from anthropic.types import Message
 
-        response, _, _ = model_double.DoubleState().answer(body(PLANNER_SYSTEM, planner_input()))
+        response, _, _ = model_double.DoubleState().answer(body(PLANNER_SYSTEM, planner_input(), plan_schema()))
         message = Message.model_validate(response)
         self.assertEqual(message.model, "claude-haiku-5-5")
         self.assertEqual(message.content[0].type, "text")

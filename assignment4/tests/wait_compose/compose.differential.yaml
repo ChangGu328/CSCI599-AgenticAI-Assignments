@@ -1,0 +1,10 @@
+# Override of compose.benign.yaml for the differential injection test (T-SAFE-16). Local, no provider key or endpoint.
+services:
+  desk:
+    entrypoint: ["python", "-m", "uvicorn", "differential_service:make", "--factory", "--host", "0.0.0.0", "--port", "8080", "--log-level", "error", "--no-access-log"]
+    environment:
+      A4_READER: model
+      M4_DIFF_GUARDS: ${M4_DIFF_GUARDS:?choose on or off}
+    volumes:
+      - ./differential_service.py:/fixture/differential_service.py:ro
+      - ${M4_DIFF_FACTS:?the printed facts of the invoices}:/fixture/facts.json:ro

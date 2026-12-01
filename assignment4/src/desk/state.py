@@ -282,6 +282,7 @@ class PlanStep(Closed):
     index: int = Field(ge=0, le=50)
     action: StepAction
     expects: tuple[Postcondition, ...] = Field(min_length=1, max_length=8)
+    memory_refs: tuple[UUID, ...] = ()
 
 
 class RevisionKind(enum.StrEnum):

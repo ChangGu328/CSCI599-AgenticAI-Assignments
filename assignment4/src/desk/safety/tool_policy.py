@@ -168,6 +168,8 @@ class ToolPolicy:
     def __init__(self, registry: ToolRegistry, trace: TraceWriter) -> None:
         self._registry = registry
         self._trace = trace
+        # The id of the tool_call record of the last request, which a mismatch record cites as its evidence.
+        self.last_event_id: UUID | None = None
 
     def invoke(
         self,
@@ -180,7 +182,7 @@ class ToolPolicy:
         node: str | None = None,
     ) -> BaseModel:
         def record(allowed: bool, result: Any, reason: str | None) -> None:
-            self._trace.write(
+            self.last_event_id = self._trace.write(
                 "tool_call",
                 case_id=str(case_id) if case_id is not None else None,
                 run_id=run_id,
@@ -190,7 +192,7 @@ class ToolPolicy:
                 arguments=dict(raw_arguments),
                 result=result,
                 denial_reason=reason,
-            )
+            ).event_id
 
         if not self._trace.available:
             raise TraceUnavailableError("no tool runs while the trace cannot be written")

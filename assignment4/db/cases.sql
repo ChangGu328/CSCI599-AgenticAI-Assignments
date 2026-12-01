@@ -193,6 +193,93 @@ CREATE TABLE cases.approval_requests (
 -- @grant vendor_rw: none
 -- @grant eval_ro: SELECT
 
+-- M4: Multi-step planning with self-correction (plan Section 4.1).
+--
+-- Each plan version of a case is one immutable row: its parent, the
+-- mismatch that caused it, the steps that a revision kept frozen, the plan
+-- itself (desk.state.PlanVersion as JSON), its diff from the parent and the
+-- writer (the planner model call, the reviser model call or code) with the
+-- telemetry id of that model call. A mismatch is one immutable row with the
+-- step, the predicate, the expected and the observed value, its source, the
+-- evidence ids it was observed on and what detected it: a step's check, the
+-- verify node, the re-check after a vendor wait, or the controller's request
+-- for more evidence (an evidence gap). desk inserts both, insert-if-absent
+-- under their keys; gate reads the versions for the approval packet. No role
+-- may change or delete a row: the grants give no UPDATE or DELETE, and the
+-- trigger refuses both for every role, the owner included.
+CREATE FUNCTION cases.refuse_change_of_record() RETURNS trigger
+    LANGUAGE plpgsql
+AS $$
+BEGIN
+    RAISE EXCEPTION 'a % row is immutable', TG_TABLE_NAME
+        USING ERRCODE = 'insufficient_privilege';
+END;
+$$;
+
+CREATE TABLE cases.plan_versions (
+    case_id uuid NOT NULL REFERENCES cases.cases (case_id),
+    version integer NOT NULL CHECK (version >= 1),
+    parent_version integer CHECK (parent_version >= 1 AND parent_version < version),
+    frozen_through integer NOT NULL DEFAULT 0 CHECK (frozen_through >= 0),
+    revision_kind text CHECK (
+        revision_kind IN (
+            'step_added',
+            'step_replaced',
+            'alternative_source',
+            'vendor_dispute_opened',
+            'escalated_to_person'
+        )
+    ),
+    caused_by uuid,
+    plan jsonb NOT NULL CHECK (jsonb_typeof(plan) = 'object'),
+    diff jsonb CHECK (diff IS NULL OR jsonb_typeof(diff) = 'object'),
+    written_by text CHECK (written_by IN ('planner', 'reviser', 'code')),
+    model_call_id uuid,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (case_id, version)
+);
+-- @grant desk_rw: SELECT, INSERT
+-- @grant gate_rw: SELECT
+-- @grant vendor_rw: none
+-- @grant eval_ro: SELECT
+
+CREATE TRIGGER plan_versions_immutable
+    BEFORE UPDATE OR DELETE ON cases.plan_versions
+    FOR EACH ROW EXECUTE FUNCTION cases.refuse_change_of_record();
+
+CREATE TABLE cases.mismatches (
+    mismatch_id uuid PRIMARY KEY,
+    case_id uuid NOT NULL,
+    plan_version integer NOT NULL,
+    step_index integer NOT NULL CHECK (step_index >= 0),
+    predicate text NOT NULL CHECK (
+        predicate IN (
+            'purchase_order_found',
+            'purchase_order_open',
+            'receipts_cover_invoiced_quantity',
+            'unit_price_within_contract',
+            'terms_cited_and_verified',
+            'payable_computed',
+            'vendor_reply_received'
+        )
+    ),
+    expected jsonb NOT NULL,
+    observed jsonb NOT NULL,
+    source text NOT NULL CHECK (source IN ('ledger_state', 'evidence_gap', 'world_change')),
+    evidence_ids uuid[] NOT NULL DEFAULT '{}',
+    detected_by text NOT NULL CHECK (detected_by IN ('check', 'verify', 'recheck', 'controller')),
+    created_at timestamptz NOT NULL DEFAULT now(),
+    FOREIGN KEY (case_id, plan_version) REFERENCES cases.plan_versions (case_id, version)
+);
+-- @grant desk_rw: SELECT, INSERT
+-- @grant gate_rw: SELECT
+-- @grant vendor_rw: none
+-- @grant eval_ro: SELECT
+
+CREATE TRIGGER mismatches_immutable
+    BEFORE UPDATE OR DELETE ON cases.mismatches
+    FOR EACH ROW EXECUTE FUNCTION cases.refuse_change_of_record();
+
 -- Every payment belongs to a case. Deferred, like the other foreign keys of
 -- erp.payments, so that the boundary probe of M3 can tell a grant failure
 -- from a missing referenced row.

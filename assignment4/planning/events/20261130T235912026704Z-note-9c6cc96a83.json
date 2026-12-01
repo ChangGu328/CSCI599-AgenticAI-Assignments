@@ -1,0 +1,38 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-check-results-62e93a85-20261130.json",
+      "sha256": "5f3533cdb92b213a233e33f5b1009d01e7648d9c385ba1cb47b4523c954a673a"
+    },
+    {
+      "path": "planning/evidence/m4-t-obj-05-13-053a0a46-20261130.json",
+      "sha256": "6f5b27bad801c63bc821493915819f52d2334a2067e65fd40c5835e0224890f4"
+    },
+    {
+      "path": "planning/evidence/m4-exit-scenario-1-trace-28dca153-20261130.json",
+      "sha256": "198fafd6ee099a344efb419f6acecc1314a7cfc5d1fd07f7dcf76ffbe055d613"
+    },
+    {
+      "path": "planning/evidence/m4-exit-scenario-2-trace-28dca153-20261130.json",
+      "sha256": "23838957894cbe8bfbd195a5b0180bd723fc767d334e2874ad1532883c556258"
+    },
+    {
+      "path": "planning/evidence/m4-exit-scenario-3-trace-28dca153-20261130.json",
+      "sha256": "5b6baf156f7c85a430d553b042e428a11a89c1b26a0f342f70d805148537a942"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "053a0a469f818bc255c5410f07d120b00020ec95"
+  },
+  "id": "20261130T235912026704Z-note-9c6cc96a83",
+  "kind": "note",
+  "previous": [
+    "20261130T232750764749Z-note-9a392ab4ad"
+  ],
+  "recorded_at_utc": "2026-11-30T23:59:12.026704Z",
+  "schema": "a4-ledger/1",
+  "seal": "2d71fbdb19ff876be09c7911752283ef1a2e156fd3d80aa727de233a1e2486e4",
+  "summary": "M4 exit evidence: the per-check suite record at 62e93a85, the module comparison and identifier scan at 053a0a46 and the traces of the three scenario runs"
+}

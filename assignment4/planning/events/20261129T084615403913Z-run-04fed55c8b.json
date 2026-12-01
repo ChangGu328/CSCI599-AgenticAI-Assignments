@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T084615403913Z-run-04fed55c8b",
+  "kind": "run",
+  "previous": [
+    "20261129T084450344044Z-run-2317e59341"
+  ],
+  "recorded_at_utc": "2026-11-29T08:46:15.403913Z",
+  "run": {
+    "duration_seconds": 4.673,
+    "exit_code": 0,
+    "label": "m4-benign-ordinary-payment-control"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "2c16c315d67b1fd82090f16008d45a4b5489943866ba88b6c62193c294e1e045",
+  "summary": "Run 'm4-benign-ordinary-payment-control' exited with status 0"
+}

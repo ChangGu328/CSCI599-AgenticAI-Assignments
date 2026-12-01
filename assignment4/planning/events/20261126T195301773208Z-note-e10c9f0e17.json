@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-bare-regression-blocker-20261126.json",
+      "sha256": "00f7e879bfa9bf0ef9d4b8f84013b8220c6fcab97ac65cd89fea22b47771eb63"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261126T195301773208Z-note-e10c9f0e17",
+  "kind": "note",
+  "previous": [
+    "20261126T195140912063Z-run-89a092f406"
+  ],
+  "recorded_at_utc": "2026-11-26T19:53:01.773208Z",
+  "schema": "a4-ledger/1",
+  "seal": "047cc98ddc73bcb9072db79f516540e511444a2418183627cd8983ea4cfe70ac",
+  "summary": "Full bare regression has one inherited deployment privacy-check failure, reproduced in isolation; M4 is not accepted"
+}

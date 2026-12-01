@@ -1,0 +1,35 @@
+{
+  "schema": "a4-m4-prior-spend/1",
+  "recorded_at_utc": "2026-11-30T20:57:30Z",
+  "purpose": "Corrects the reading of m4-local-historical-usage-20261126.json. Its zero counts are true of the rows retained when it was read; they are not evidence that M4 spent nothing.",
+  "basis": "Amounts that the M4 session's own command output printed on 2026-11-26, read back from that session's conversation. The result files were in a scratch directory that no longer holds them, and the database rows were removed. No ledger run event covers these runs, so no figure here can be replayed. List price from desk's meter or the dry run's own sum; not a provider bill.",
+  "authority": "planning/prompts/2026-11-26T074058Z-owner-approves-m4-model-spend-and-sample-download.md (ceiling USD 6)",
+  "real_model_runs": [
+    {"run": "planner-only dry run, first attempt", "calls": "3 first-plan calls, then the script failed", "list_price_usd": null},
+    {"run": "planner-only dry run, 12 invoices", "list_price_usd": "0.0060819"},
+    {"run": "planner-only dry run, 120 invoices, first prompt", "list_price_usd": "0.0623141"},
+    {"run": "planner-only dry run, 120 invoices, second prompt", "list_price_usd": "0.0635146"},
+    {"run": "Compose smoke, 3 tasks uploaded twice (6 cases)", "list_price_usd": "0.0175380"},
+    {"run": "Compose development pilot, stopped at 87 of 120 cases", "list_price_usd_at_68_cases": "0.1771132", "list_price_usd_after_68_cases": null}
+  ],
+  "observed_total_usd_at_least": "0.3265618",
+  "estimate_of_the_unmeasured_part_usd": "0.06 (19 pilot cases at 0.0026 each, 3 planner calls, calls in flight when the pilot was stopped); an estimate, not a reading",
+  "observed_cost_per_case_usd": {"smoke": "0.0029", "pilot": "0.0026"},
+  "observed_seconds_per_case_in_the_pilot": "about 65, with the full test suite running beside it",
+  "loss_of_the_records": "The M4 session recreated its own stack with docker compose down -v on project csci599-a4-m4, before the smoke, before the pilot and after it (about 2026-11-26T09:18Z, from the containers' creation time). The last one removed the pilot's plan versions, mismatches and model calls before anything was pinned. The session had recorded none of these runs with workflow.py run.",
+  "pilot_observations_not_evidence": {
+    "note": "Printed by deploy/m4_checks.py on a partial, unscored pilot of an earlier build; not qualifying, not replayable, kept only because later sessions estimated the live behaviour from a double.",
+    "first_plans": 87, "distinct_sequences": 16, "largest_share": "0.230", "classes_with_two_or_more": 12,
+    "replan_entries": 57, "gold_revision_tasks_seen": 15, "engaged": 12,
+    "misses": "dev-018, dev-062 and dev-084; commits f730a378 and 35eaad88 changed the code for them afterwards and no live run has measured the change"
+  },
+  "credential_source": "Those runs read the model key file of the owner's main checkout, by path: the dry runs through A4_MODEL_KEY_FILE, the stack as a mounted secret. The task brief of that day put that checkout out of bounds and the owner's spend approval named no key file, so this use went beyond the brief. The agent's process read only the variable names; no value was printed or copied into a file.",
+  "live_stack_now": {
+    "observed_at_utc": "2026-11-30T20:55Z", "project": "csci599-a4-m4", "started_by": "the M4 session, 2026-11-26",
+    "containers_running": ["desk", "gate", "counterparty", "tick", "db"],
+    "desk": {"build_id": "build-605d8ee91ea7", "case_wiring": "agent", "reader": "model reader", "model_provider": "ok", "provider_base_url_overridden": false, "model_key_file_mounted": true},
+    "tick": "running, calls desk and gate about once a minute",
+    "meaning": "An upload to its loopback port, or a tick that takes up a parked case, can make a paid call. No call by it since 2026-11-26T20:07Z was looked for: its database was not read in this work unit. It was left running; stopping it needs the owner's word."
+  },
+  "remaining_budget": "Not verified. Only the provider's own usage page can verify it; the list-price arithmetic leaves about USD 5.6 of the USD 6 ceiling if the estimate holds."
+}

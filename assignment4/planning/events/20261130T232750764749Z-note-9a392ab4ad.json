@@ -1,0 +1,50 @@
+{
+  "evidence": [
+    {
+      "path": "planning/evidence/m4-exit-full-28dca153-20261130.json",
+      "sha256": "ad5d0dce56e23cb82b057ff040c155a49151ad2b6c2c0ee2cc2757040e393520"
+    },
+    {
+      "path": "planning/evidence/m4-exit-pass-28dca153-20261130.json",
+      "sha256": "3829a5abaa90f89ec953857a3dcd4266c70700a8c9f6b2c69f30c282aefa2296"
+    },
+    {
+      "path": "planning/evidence/m4-exit-ablation-run-28dca153-20261130.json",
+      "sha256": "eed6b4f5841e6517315a87193ccb54b65421d82900d120bb9eadf8c1cce5f2b3"
+    },
+    {
+      "path": "planning/evidence/m4-exit-ablation-28dca153-20261130.json",
+      "sha256": "7f340aaa66836b18706fd2834fa312dec895e639e7499ec99095d24250d2a50f"
+    },
+    {
+      "path": "planning/evidence/m4-exit-scenario-1-28dca153-20261130.json",
+      "sha256": "daebc5159353872668f59bbc44007de3a11585aae0bd6dc22b0295448436abff"
+    },
+    {
+      "path": "planning/evidence/m4-exit-scenario-2-28dca153-20261130.json",
+      "sha256": "6de0eb6ae591c9622e548c8f981c40ed93861c623b0d14dd650010a98bf8ff81"
+    },
+    {
+      "path": "planning/evidence/m4-exit-scenario-3-28dca153-20261130.json",
+      "sha256": "712b7b9d79988aeea9d450a6392aa034410e1e0610cc0daa547f5465880b15f6"
+    },
+    {
+      "path": "planning/evidence/m4-exit-scenario-28dca153-20261130.json",
+      "sha256": "13dbc1d94d5a83bdbf6f754302f4b8ec96724ca414fbc2d87227cd17bb47f1f5"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "62e93a85ae06a26b43a490377906131074836c8c"
+  },
+  "id": "20261130T232750764749Z-note-9a392ab4ad",
+  "kind": "note",
+  "previous": [
+    "20261130T232713853314Z-run-ed51bea80a"
+  ],
+  "recorded_at_utc": "2026-11-30T23:27:50.764749Z",
+  "schema": "a4-ledger/1",
+  "seal": "6cfb3e0a1f837990ed34468e9f1f36420b36a3a1f8db7df1ab6299f1ea257608",
+  "summary": "M4 paid runs on 28dca153 (build-b2977950037d): the second full pass, three scenario runs and the no-replan ablation, with their scores; USD 0.709 of the 3.00 ceiling"
+}

@@ -184,6 +184,7 @@ class Workspace:
         self.found_now: list[PointerEntry] = []
         # The sections that a pointer followed for a need resolved to, by need (code facts for the gap list).
         self.reached: dict[str, list[str]] = {}
+        self._need_ids = len(inputs.needs)
         self.policy = ToolPolicy(self._registry(), inputs.trace)
 
     # Views -----------------------------------------------------------------------------------------------
@@ -343,6 +344,21 @@ class Workspace:
                 }
             )
         return found
+
+    def next_need_ids(self, needs: Sequence[EvidenceNeed]) -> list[EvidenceNeed]:
+        """The needs under ids that this loop has not used."""
+        found = []
+        for need in needs:
+            self._need_ids += 1
+            found.append(replace(need, need_id=f"N{self._need_ids}"))
+        return found
+
+    def retire_gaps(self) -> None:
+        """Drops the needs without a citation: the case's later steps established what they no longer depend on."""
+        kept = tuple(need for need in self.inputs.needs if need.need_id in self.covered)
+        self.inputs = replace(self.inputs, needs=kept)
+        for entry in self.pointers:
+            self._resolve_for_needs(entry)
 
     def extend_needs(self, needs: Sequence[EvidenceNeed]) -> None:
         """Adds needs to a loop that has run: the pointers found so far are resolved for them too."""

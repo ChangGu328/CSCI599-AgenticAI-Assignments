@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T094046740413Z-run-e6aacab889",
+  "kind": "run",
+  "previous": [
+    "20261129T093930179220Z-prompt-7d7650e572"
+  ],
+  "recorded_at_utc": "2026-11-29T09:40:46.740413Z",
+  "run": {
+    "duration_seconds": 0.178,
+    "exit_code": 0,
+    "label": "m4-privacy-regression-after-minimization"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "09ffd93931b7edc7eeb741dd2866ae235183cd4e41cb6979ff98ba9ab372810d",
+  "summary": "Run 'm4-privacy-regression-after-minimization' exited with status 0"
+}

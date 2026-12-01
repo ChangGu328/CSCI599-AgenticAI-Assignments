@@ -1,0 +1,10 @@
+{
+  "schema": "a4-record-corrections/1",
+  "recorded_at_utc": "2026-11-30T20:57:59Z",
+  "corrections": [
+    {"record": "planning/evidence/m4-continuation-ai-tool-inventory-20261130.json", "field": "first_record", "was": "empty (a shell pattern matched no file)", "is": "planning/prompts/2026-11-30T205515Z-owner-hands-m4-back-to-continue.md"},
+    {"record": "planning/evidence/m4-prior-spend-and-live-stack-20261130.json", "field": "recorded_at_utc", "was": "typed by hand", "is": "between the events of 2026-11-30T20:56:38Z and 2026-11-30T20:57:32Z"},
+    {"record": "planning/evidence/m4-zero-cost-review-20261130.md", "statement": "source digests of the five pinned reports were compared and match", "was": "only the digests of the report files had been compared when it was written", "is": "compared afterwards: src/desk gives 2b3342c5d344c1c998887a2c57ee639f4db40293242e34d145615ef37bbff4c2, equal to the run index"},
+    {"record": "planning/evidence/m4-zero-cost-review-20261130.md", "statement": "the source preview does not list the two new files and one changed file", "was": "incomplete", "is": "of the 66 listed modules, deploy/m4_checks.py, evals/harness/run.py and tests/test_m4_run_evidence.py differ; evals/harness/spend.py and tests/test_harness_spend.py are not listed"}
+  ]
+}

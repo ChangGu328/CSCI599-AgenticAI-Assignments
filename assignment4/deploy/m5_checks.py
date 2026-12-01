@@ -1947,7 +1947,7 @@ def revision(commit: str | None) -> Row:
 
 def rules_of() -> Row:
     """The rule names of the guardrail events that the analysis reads."""
-    from desk.agent.services import RULE_BUDGET
+    from desk.agent.dispatcher import RULE_BUDGET
     from desk.retrieval.loop import RULE_GAP_STOP, RULE_UNCITED_FINAL
     from desk.retrieval.subgraph import RULE_COVERAGE
 
@@ -2442,23 +2442,28 @@ def drill_services(database: Any, trace: Any, gold: Row, search: Any) -> tuple[A
     """The case services of the agent wiring over desk's stores, with the labelled doubles of the planner, the clause
     reader and the chooser; and the doubles' labels."""
     from desk.agent.clause_reader import ClauseReading
-    from desk.agent.planner import ThinPlanner
     from desk.agent.services import AgentPlanner, agent_services
     from desk.agent.source import PostgresAgentSource
     from desk.agent.terms import ReaderStatements
+    from desk.planning.planner import carrier_steps
+    from desk.planning.vocabulary import make_step
     from desk.ports import CaseServices
     from desk.retrieval.chooser import RuleChooser
     from desk.retrieval.loop import IterativeRetrieval, database_items
     from desk.retrieval.store import PostgresRoundStore
+    from desk.state import PlanVersion
     from desk.store import CaseStore, PostgresApprovalStore
 
-    class PlannerDouble(ThinPlanner):
-        """TEST DOUBLE planner: the plan that code builds from the same closed values; no model call."""
+    class PlannerDouble(AgentPlanner):
+        """TEST DOUBLE planner: the plan that code builds from the same closed values; no model call. It has no
+        draft outcome, so the draft node stores its plan as written by code."""
 
         label = f"{DRILL_LABEL}: planner without a model (the plan built by code)"
+        draft_outcome = None  # type: ignore[assignment]
 
-        def draft(self, state: Any, facts: Any, *, withheld: str | None = None) -> Any:
-            return super().draft(state, facts, withheld=withheld or self.label)
+        def draft(self, state: Any) -> Any:
+            actions = carrier_steps(self._context.plan_input(state))
+            return PlanVersion(version=1, steps=tuple(make_step(i, action) for i, action in enumerate(actions)))
 
     class ReaderDouble:
         """TEST DOUBLE clause reader: states nothing; no model call."""
@@ -2485,7 +2490,7 @@ def drill_services(database: Any, trace: Any, gold: Row, search: Any) -> tuple[A
     planner = services.planner
     assert isinstance(planner, AgentPlanner)
     context = planner._context
-    context.planner = PlannerDouble(None, trace)
+    services.planner = PlannerDouble(context)
     context.reader = ReaderDouble()  # type: ignore[assignment]
     labels = {"planner": PlannerDouble.label, "clause_reader": ReaderDouble.label, "chooser": chooser.label}
     return services, labels

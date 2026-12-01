@@ -1,0 +1,13 @@
+# Overlay on compose.yaml, only for the isolated T-PLAN-10 project. No builds, live providers or real secrets.
+services:
+  desk:
+    entrypoint: ["python", "/wait/budget_service.py"]
+    environment:
+      A4_BUDGET_FIXTURE_DB: ${A4_BUDGET_FIXTURE_DB:?preflight an exact absent fixture database first}
+    labels:
+      org.csci599.m4-budget-owner: ${A4_BUDGET_RUN_OWNER:?set a unique local drill identifier}
+    restart: "no"
+    ports:
+      - "127.0.0.1::8080"
+    volumes:
+      - ./budget_service.py:/wait/budget_service.py:ro

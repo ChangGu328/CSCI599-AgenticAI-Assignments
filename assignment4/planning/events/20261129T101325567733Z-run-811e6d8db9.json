@@ -1,0 +1,22 @@
+{
+  "evidence": [],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "35eaad88ec58c4bbba77696aca29cb491d7ed5c4"
+  },
+  "id": "20261129T101325567733Z-run-811e6d8db9",
+  "kind": "run",
+  "previous": [
+    "20261129T095012712219Z-note-f455992507"
+  ],
+  "recorded_at_utc": "2026-11-29T10:13:25.567733Z",
+  "run": {
+    "duration_seconds": 3.257,
+    "exit_code": 0,
+    "label": "m4-post-minimization-static"
+  },
+  "schema": "a4-ledger/1",
+  "seal": "e97d191977c66e5a733865fc62710bc1af06d2a2030499a71d74e3af56743b5e",
+  "summary": "Run 'm4-post-minimization-static' exited with status 0"
+}

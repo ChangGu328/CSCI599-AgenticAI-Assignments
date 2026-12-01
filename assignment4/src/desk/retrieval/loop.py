@@ -1,7 +1,8 @@
 """The iterative retrieval of the fetch-terms step (M5): needs, the loop, the second reading and the final citations.
 
-It runs after the thin agent's one-shot screen (desk.agent.services.AgentContext.fetch_terms), which reads the
-terms in force by heading and lets code assess the case (desk.agent.assess). Then:
+It runs after the one-shot screen of the plan's last fetch-terms step (desk.agent.services.AgentContext.fetch_terms);
+the screens read the terms in force by heading and let code assess the case (desk.agent.assess) with the order that
+the plan's steps established. Then:
 
 1. Needs. Code takes the screen's exception code and the line it concerns (open_exception) and computes the
    evidence needs (desk.retrieval.needs, ADR 0017, item 3a).
@@ -18,6 +19,11 @@ terms in force by heading and lets code assess the case (desk.agent.assess). The
    never keeps an earlier decision's citations; a need still uncited blocks every decision but a hold, and a
    price that no section read states blocks a payment (desk.agent.services.AgentVerifier).
 
+A fetch-terms step that a revision adds continues the same loop: its citations, its sections and the rounds it used
+stay, its needs without a citation are dropped for those the steps opened since, and text that only the loop found
+is read again with the new step's (ADR 0075). After a wait for a vendor, restore() takes the loop's evidence from the
+step's receipt and checks it against current rows with no model call (check T-PLAN-11).
+
 A failure in any phase parks the case with its own reason (desk.agent.services.stop_reason), and a refused action
 or an unusable answer parks it in either phase.
 """
@@ -27,7 +33,7 @@ from __future__ import annotations
 import json
 import re
 import uuid
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
@@ -35,11 +41,13 @@ from servicekit.settings import Limit, Problems
 from servicekit.trace_schema import GuardrailAction, GuardrailLayer
 
 from ..agent.assess import Assessment, NeedSection
-from ..agent.retrieval import Candidate, RetrievalRound
+from ..agent.citations import CitationVerifier
+from ..agent.retrieval import Candidate, RetrievalRound, merge_rounds, needs_for_codes, one_shot
 from ..agent.source import SectionBody
 from ..agent.terms import NeedKind as ReaderNeed
 from ..baseline import POLICY_TOPICS, Citations, Registry, governs
 from ..model_factory import ModelFactory
+from ..planning.wait import RecheckUnavailableError
 from ..state import CaseState, Citation, ExceptionCode, LineKind, ParkReason
 from .chooser import Chooser, ModelChooser
 from .needs import (
@@ -48,6 +56,7 @@ from .needs import (
     NeedKind,
     NeedRuleError,
     evidence_needs,
+    need_of,
     needs_json,
     open_needs,
     same_need,
@@ -71,6 +80,7 @@ RULE_GAP_STOP = "a retrieval stop that leaves a need without a verified citation
 RULE_REFUSED = "a retrieval answer or action outside the closed type parks the case"
 RULE_UNCITED_FINAL = "a final evidence need without a verified citation blocks every decision but a hold"
 RULE_NOT_GOVERNING = "a citation must be the section the decision's governing term comes from"
+UNREAD_PRICE = "no section in force read states the price of item"
 NOT_GOVERNING_REASON = "the cited section does not set the term that decides this need; cite the one that does"
 
 
@@ -144,12 +154,13 @@ def _unstated(context: AgentContext, state: CaseState) -> tuple[list[str], list[
 
     work = context.work(state)
     assert work.terms is not None
+    found = merge_rounds([*work.rounds.values()]) if work.rounds else None
     items = [
         str(line.item_number)
         for line in state["facts"].lines
         if line.item_number is not None and line.line_kind == LineKind.GOODS
     ]
-    terms = [TERM_NEED[need] for need in coverage_gaps(work.found, work.terms)] if work.found is not None else []
+    terms = [TERM_NEED[need] for need in coverage_gaps(found, work.terms)] if found is not None else []
     return price_stand_ins(list(dict.fromkeys(items)), work.terms), terms
 
 
@@ -203,7 +214,7 @@ class IterativeRetrieval:
         try:
             self._retrieve(context, state, step_index)
         except Exception as error:  # a model route, the trace, the database or a budget, in any phase of the loop
-            from ..agent.services import RULE_BUDGET, stop_reason
+            from ..agent.dispatcher import RULE_BUDGET, stop_reason
 
             reason = stop_reason(error)
             work.citations_for = None
@@ -218,40 +229,24 @@ class IterativeRetrieval:
         work = context.work(state)
         assert work.terms is not None
         facts = state["facts"]
-        provisional = context.rules(state, work.terms).assess()
+        known = {candidate.section.section_id for found in work.rounds.values() for candidate in found.candidates}
+        if set(work.loop_sections) - known:
+            # A step read terms again after an earlier run of the loop: the text that run found is read with them,
+            # so that no later reading of the schedules alone replaces what an amendment says.
+            self._read_with(context, state, work.loop_sections, step_index)
+            if not _readable(work):
+                return
+        provisional = context.provisional(state)
         code, line = open_exception(provisional)
         unstated = _unstated(context, state)
         needs = open_needs(code, facts, line, *unstated, compared=provisional.compared_po is not None)
-        book = context.book(state)
-        numbers = sorted({str(x.item_number) for x in facts.lines if x.item_number is not None})
-        workspace = Workspace(
-            RetrievalInputs(
-                case_id=state.get("case_id"),
-                run_id=state.get("run_id"),
-                plan_version=state["plans"][-1].version if state.get("plans") else 1,
-                step_index=step_index if step_index is not None else 0,
-                vendor_id=state["vendor_id"],
-                on=facts.invoice_date,
-                needs=needs,
-                documents=book.documents,
-                sections=book.sections,
-                source=context.source,
-                search=self.search,
-                items=self.items(state["vendor_id"], numbers),
-                chooser=self.chooser(context, state, step_index),
-                trace=context.trace,
-                store=self.store,
-                meter=context.meter(state),
-                round_budget=self.round_budget,
-                charge=lambda answer: context.charge_model(
-                    state, answer.model_calls, answer.input_tokens + answer.output_tokens
-                ),
-            )
-        )
-        outcome = drive(workspace)
-        work.retrieval = outcome
-        if self._parked_by_loop(context, state, outcome):
-            return
+        workspace = self._workspace(context, state, needs, step_index)
+        if len(workspace.covered) < len(workspace.inputs.needs) and (
+            not workspace.rows or workspace.rounds < workspace.inputs.round_budget
+        ):
+            work.retrieval = drive(workspace)
+            if self._parked_by_loop(context, state, work.retrieval):
+                return
         final: Assessment | None = None
         for attempt in range(2):
             self._read_again(context, state, workspace, step_index)
@@ -262,18 +257,16 @@ class IterativeRetrieval:
             final = context.assessment(state)
             if final is None:
                 return
-            needs, _, missing = self._cited(context, state, workspace, final)
+            needs, _, missing = self._cited(context, state, _covered(workspace), final)
             if not missing or attempt or workspace.rounds >= workspace.inputs.round_budget:
                 break
             # The final needs left without a fitting citation go back to the loop under new ids, after the loop's
             # own needs, with the reason; the round budget is the one the loop already used.
-            follow: list[EvidenceNeed] = []
-            for need in needs:
-                if need.need_id in missing:
-                    again = replace(need, need_id=f"N{len(workspace.inputs.needs) + len(follow) + 1}")
-                    follow.append(again)
-                    if missing[need.need_id]:
-                        workspace.failures[again.need_id] = (missing[need.need_id],)
+            unmet = [need for need in needs if need.need_id in missing]
+            follow = workspace.next_need_ids(unmet)
+            for need, again in zip(unmet, follow, strict=True):
+                if missing[need.need_id]:
+                    workspace.failures[again.need_id] = (missing[need.need_id],)
             if not follow:
                 break
             workspace.extend_needs(follow)
@@ -283,6 +276,47 @@ class IterativeRetrieval:
                 return
         if final is not None:
             self._settle(context, state, workspace, final)
+
+    def _workspace(
+        self, context: AgentContext, state: CaseState, needs: Sequence[EvidenceNeed], step_index: int | None
+    ) -> Workspace:
+        """The case's loop in this segment: a new one, or the one that ran already, with the needs that the steps
+        since then opened. It keeps its citations, its sections and the rounds it has used."""
+        work = context.work(state)
+        facts = state["facts"]
+        book = context.book(state)
+        numbers = sorted({str(x.item_number) for x in facts.lines if x.item_number is not None})
+        inputs = RetrievalInputs(
+            case_id=state.get("case_id"),
+            run_id=state.get("run_id"),
+            plan_version=state["plans"][-1].version if state.get("plans") else 1,
+            step_index=step_index if step_index is not None else 0,
+            vendor_id=state["vendor_id"],
+            on=facts.invoice_date,
+            needs=tuple(needs),
+            documents=book.documents,
+            sections=book.sections,
+            source=context.source,
+            search=self.search,
+            items=self.items(state["vendor_id"], numbers),
+            chooser=self.chooser(context, state, step_index),
+            trace=context.trace,
+            store=self.store,
+            meter=context.meter(state),
+            round_budget=self.round_budget,
+            charge=lambda answer: context.charge_model(
+                state, answer.model_calls, answer.input_tokens + answer.output_tokens
+            ),
+        )
+        workspace = work.workspace
+        if not isinstance(workspace, Workspace):
+            work.workspace = workspace = Workspace(inputs)
+            return workspace
+        workspace.inputs = replace(inputs, needs=workspace.inputs.needs)
+        workspace.retire_gaps()
+        opened = [need for need in needs if not any(same_need(need, held) for held in workspace.inputs.needs)]
+        workspace.extend_needs(workspace.next_need_ids(opened))
+        return workspace
 
     # Steps ------------------------------------------------------------------------------------------------
     def _parked_by_loop(self, context: AgentContext, state: CaseState, outcome: RetrievalOutcome) -> bool:
@@ -314,8 +348,8 @@ class IterativeRetrieval:
     ) -> None:
         """A further clause reading when the loop read text in force that the reader has not been given yet."""
         work = context.work(state)
-        given = work.found
-        known = {candidate.section.section_id for candidate in given.candidates} if given is not None else set()
+        known = {candidate.section.section_id for found in work.rounds.values() for candidate in found.candidates}
+        known |= set(work.loop_sections)
         wanted: dict[uuid.UUID, set[ReaderNeed]] = {}
         needs = {need.need_id: need for need in workspace.inputs.needs}
         for need_id, entry in workspace.covered.items():
@@ -327,37 +361,33 @@ class IterativeRetrieval:
                 kind = READER_NEED.get(needs[need_id].kind)
                 if kind is not None:
                     wanted.setdefault(pointer.pointer.source_section_id, set()).add(kind)
-        new = [section_id for section_id in wanted if section_id not in known]
-        if not new:
+        if not set(wanted) - known:
             return
-        book = context.book(state)
-        on = state["facts"].invoice_date
-        by_id = Registry(book.documents).by_id
-        added = [
-            Candidate(section=body, document=by_id[body.document_id], needs=tuple(sorted(wanted[body.section_id])))
-            for body in context.source.section_bodies(new)
-            if body.document_id in by_id
-            and by_id[body.document_id].registered
-            and governs(by_id[body.document_id], on, by_id)
-        ]
-        merged = [
-            replace(
-                candidate, needs=tuple(sorted(set(candidate.needs) | wanted.get(candidate.section.section_id, set())))
-            )
-            for candidate in (given.candidates if given is not None else ())
-        ]
-        found = RetrievalRound(
-            on=on,
-            needs=given.needs if given is not None else (),
-            governing=given.governing if given is not None else (),
-            candidates=(*merged, *added),
-        )
+        for section_id, kinds in work.loop_sections.items():
+            wanted.setdefault(section_id, set()).update(kinds)
+        self._read_with(context, state, wanted, step_index)
+
+    def _read_with(
+        self,
+        context: AgentContext,
+        state: CaseState,
+        wanted: Mapping[uuid.UUID, set[ReaderNeed]],
+        step_index: int | None,
+    ) -> None:
+        """The clause reader reads the plan's sections and the loop's together; their terms replace the case's."""
+        work = context.work(state)
+        given = [work.rounds[key] for key in _ordered(work.rounds)]
+        found = _with_sections(context, state, given, wanted)
         work.terms = None
         work.gaps = []
-        context.read_round(state, found, step_index)
+        proof = context.read_round(state, found, step_index, _codes(work.rounds))
+        if proof is None:
+            return
+        work.loop_sections = {section_id: set(kinds) for section_id, kinds in wanted.items()}
+        work.loop_reading = proof
 
     def _cited(
-        self, context: AgentContext, state: CaseState, workspace: Workspace, assessment: Assessment
+        self, context: AgentContext, state: CaseState, covered: Sequence[CoveredNeed], assessment: Assessment
     ) -> tuple[tuple[EvidenceNeed, ...], dict[str, Citation], dict[str, str]]:
         """The final needs of an assessment, the loop's citation of each and the needs left without one."""
         facts = state["facts"]
@@ -367,18 +397,15 @@ class IterativeRetrieval:
         except NeedRuleError as error:
             return (), {}, {"rule": str(error)}
         policy = Citations(context.book(state), context.source, facts.invoice_date)
-        cited, missing = self._match(workspace, needs, required_sections(assessment, needs, policy))
+        cited, missing = self._match(covered, needs, required_sections(assessment, needs, policy))
         return needs, cited, missing
 
     def _settle(self, context: AgentContext, state: CaseState, workspace: Workspace, final: Assessment) -> None:
         """Records the final needs with their citations, and hands proposal() the rule that computes them again."""
         work = context.work(state)
 
-        def citations_for(assessment: Assessment) -> tuple[tuple[Citation, ...], dict[str, str]]:
-            _, cited, missing = self._cited(context, state, workspace, assessment)
-            return tuple({citation.section_id: citation for citation in cited.values()}.values()), missing
-
-        needs, cited, missing = self._cited(context, state, workspace, final)
+        covered = _covered(workspace)
+        needs, cited, missing = self._cited(context, state, covered, final)
         policy = Citations(context.book(state), context.source, state["facts"].invoice_date)
         required = required_sections(final, needs, policy)
         record = {
@@ -399,9 +426,12 @@ class IterativeRetrieval:
             "rounds": workspace.rounds,
         }
         unread = _unstated(context, state)[0]
-        if unread:
+        if unread or work.gaps:
             # Once the loop has run, a price still unread is a gap of the reading: it blocks a payment.
-            work.gaps = [*work.gaps, *(f"no section in force read states the price of item {item}" for item in unread)]
+            work.gaps = [
+                *(gap for gap in work.gaps if not gap.startswith(UNREAD_PRICE)),
+                *(f"{UNREAD_PRICE} {item}" for item in unread),
+            ]
         context.guard(
             state,
             "verify",
@@ -410,32 +440,162 @@ class IterativeRetrieval:
             RULE_UNCITED_FINAL,
             json.dumps(record, sort_keys=True),
         )
+        work.loop_record = {
+            "reads": [[code.value for code in key] for key in _ordered(work.rounds)],
+            "sections": [
+                [str(section_id), sorted(kind.value for kind in kinds)]
+                for section_id, kinds in sorted(work.loop_sections.items())
+            ],
+            "reading": work.loop_reading,
+            "covered": [
+                {
+                    "need": entry.need.record(),
+                    "citation": entry.citation.model_dump(mode="json"),
+                    "output_index": entry.output_index,
+                }
+                for entry in covered
+            ],
+            "gaps": list(work.gaps),
+        }
+        self._adopt(context, state, lambda: _covered(workspace))
+
+    def _adopt(self, context: AgentContext, state: CaseState, covered: Callable[[], Sequence[CoveredNeed]]) -> None:
+        """The rule that proposal() computes the decision's citations with, over the loop's verified citations."""
+        work = context.work(state)
+
+        def citations_for(assessment: Assessment) -> tuple[tuple[Citation, ...], dict[str, str]]:
+            _, cited, missing = self._cited(context, state, covered(), assessment)
+            return tuple({citation.section_id: citation for citation in cited.values()}.values()), missing
+
         work.citations_for = citations_for
+        work.loop_basis = context.loop_basis(state)
+
+    def restore(self, context: AgentContext, state: CaseState, record: Any) -> bool:
+        """The loop's evidence from its receipt, checked again against current rows after a wait (M4, T-PLAN-11): the
+        terms of its own reading, and each citation through the one verifier. No model is called and no section is
+        searched. False when a source changed, so that the step runs again; RecheckUnavailableError when the receipt
+        is unusable."""
+        work = context.work(state)
+        try:
+            keys = [tuple(ExceptionCode(code) for code in key) for key in record["reads"]]
+            wanted = {
+                uuid.UUID(section_id): {ReaderNeed(kind) for kind in kinds} for section_id, kinds in record["sections"]
+            }
+            covered = [
+                CoveredNeed(
+                    need_of(entry["need"]),
+                    Citation.model_validate_json(json.dumps(entry["citation"])),
+                    entry["output_index"],
+                )
+                for entry in record["covered"]
+            ]
+            reading, gaps = record["reading"], [str(gap) for gap in record["gaps"]]
+            usable = all(type(entry.output_index) is int for entry in covered) and (
+                (reading is None and not wanted)
+                or (isinstance(reading, dict) and set(reading) == {"context_sha256", "accepted", "dropped"})
+            )
+        except (KeyError, TypeError, ValueError):
+            usable = False
+        if not usable:
+            raise RecheckUnavailableError("incomplete receipt of the iterative retrieval")
+        facts, book = state["facts"], context.book(state)
+        if reading is not None:
+            given = [
+                one_shot(context.source, book, state["vendor_id"], facts, needs_for_codes(facts, key) if key else None)
+                for key in keys
+            ]
+            found = _with_sections(context, state, given, wanted)
+            work.terms = None
+            work.gaps = []
+            if not context.restore_read(state, found, reading, _codes(keys)):
+                return False
+        verifier = CitationVerifier(context.source, book.documents, book.sections)
+        if not all(verifier.check(entry.citation, facts.invoice_date).verified for entry in covered):
+            return False
+        work.loop_sections, work.loop_reading, work.loop_record = wanted, reading, record
+        work.gaps = list(dict.fromkeys([*work.gaps, *gaps]))
+        work.assessment = work.proposal = None
+        self._adopt(context, state, lambda: covered)
+        return True
 
     @staticmethod
     def _match(
-        workspace: Workspace, needs: Sequence[EvidenceNeed], required: Mapping[str, tuple[uuid.UUID, ...]]
+        covered: Sequence[CoveredNeed], needs: Sequence[EvidenceNeed], required: Mapping[str, tuple[uuid.UUID, ...]]
     ) -> tuple[dict[str, Citation], dict[str, str]]:
         """For each final need, the loop's newest verified citation of the same need in a section that answers it;
         the needs without one, with the reason."""
         cited: dict[str, Citation] = {}
         missing: dict[str, str] = {}
-        loop_needs = {need.need_id: need for need in workspace.inputs.needs}
         for need in needs:
             candidates = sorted(
-                (
-                    entry
-                    for need_id, entry in workspace.covered.items()
-                    if need_id in loop_needs and same_need(loop_needs[need_id], need)
-                ),
+                (entry for entry in covered if same_need(entry.need, need)),
                 key=lambda entry: -entry.output_index,
             )
-            fitting = [entry for entry in candidates if entry.check.citation.section_id in required[need.need_id]]
+            fitting = [entry for entry in candidates if entry.citation.section_id in required[need.need_id]]
             if fitting:
-                cited[need.need_id] = fitting[0].check.citation
+                cited[need.need_id] = fitting[0].citation
             else:
                 missing[need.need_id] = NOT_GOVERNING_REASON if candidates else ""
         return cited, missing
+
+
+@dataclass(frozen=True)
+class CoveredNeed:
+    """A need of the loop with its verified citation and the chooser's answer that proposed it."""
+
+    need: EvidenceNeed
+    citation: Citation
+    output_index: int
+
+
+def _covered(workspace: Workspace) -> list[CoveredNeed]:
+    needs = {need.need_id: need for need in workspace.inputs.needs}
+    return [
+        CoveredNeed(needs[need_id], entry.check.citation, entry.output_index)
+        for need_id, entry in workspace.covered.items()
+        if need_id in needs
+    ]
+
+
+type ReadKey = tuple[ExceptionCode, ...]
+
+
+def _ordered(reads: Iterable[ReadKey]) -> list[ReadKey]:
+    """The reads of a plan in one order, so that a recheck rebuilds the same candidates."""
+    return sorted(reads, key=lambda key: [code.value for code in key])
+
+
+def _codes(reads: Iterable[ReadKey]) -> tuple[ExceptionCode, ...] | None:
+    """The codes the plan's reads were for, or None when a read was for every need (no code given)."""
+    keys = _ordered(reads)
+    return None if () in keys else tuple(dict.fromkeys(code for key in keys for code in key))
+
+
+def _with_sections(
+    context: AgentContext,
+    state: CaseState,
+    given: Sequence[RetrievalRound],
+    wanted: Mapping[uuid.UUID, set[ReaderNeed]],
+) -> RetrievalRound:
+    """The plan's rounds as one, with the loop's sections that are in force and the needs each was found for."""
+    book = context.book(state)
+    on = state["facts"].invoice_date
+    by_id = Registry(book.documents).by_id
+    base = merge_rounds(given) if given else RetrievalRound(on, (), (), ())
+    known = {candidate.section.section_id for candidate in base.candidates}
+    bodies = context.source.section_bodies([section_id for section_id in wanted if section_id not in known])
+    added = [
+        Candidate(section=body, document=by_id[body.document_id], needs=tuple(sorted(wanted[body.section_id])))
+        for body in bodies
+        if body.document_id in by_id
+        and by_id[body.document_id].registered
+        and governs(by_id[body.document_id], on, by_id)
+    ]
+    kept = [
+        replace(candidate, needs=tuple(sorted(set(candidate.needs) | wanted.get(candidate.section.section_id, set()))))
+        for candidate in base.candidates
+    ]
+    return replace(base, candidates=(*kept, *added))
 
 
 def _readable(work: Any) -> bool:

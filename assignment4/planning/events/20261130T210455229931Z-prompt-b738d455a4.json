@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-30T210448Z-owner-approves-the-m4-paid-steps-and-the-key-source.md",
+      "sha256": "59801ab8247e678f057e657bab46d6f2dae1ef5d8b489c09e252f765b4f28055"
+    }
+  ],
+  "git": {
+    "branch": "a4/m4-planning",
+    "dirty": true,
+    "revision": "9493970327f14c9deac5906d276da8fd7f9cc09b"
+  },
+  "id": "20261130T210455229931Z-prompt-b738d455a4",
+  "kind": "prompt",
+  "previous": [
+    "20261130T210037418452Z-prompt-24a9e3be00"
+  ],
+  "recorded_at_utc": "2026-11-30T21:04:55.229931Z",
+  "schema": "a4-ledger/1",
+  "seal": "a63048aba80f20d4e94a9755dad574fa23f9e5d6aadd030ea51c9a72fb0324df",
+  "summary": "Owner approves the M4 paid steps up to USD 3 and the key source by path"
+}
