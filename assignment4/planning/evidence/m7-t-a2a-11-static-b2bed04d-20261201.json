@@ -1,0 +1,110 @@
+{
+  "check": "T-A2A-11",
+  "criteria": [
+    {
+      "common_names_in_sending_modules": [],
+      "model_requests": 6,
+      "name": "0 model-bound tools reach the A2A send path",
+      "pass": true,
+      "requests_offering_a_tool": []
+    },
+    {
+      "fields": [
+        "kind",
+        "topic"
+      ],
+      "name": "the contact step has no vendor or address field",
+      "pass": true
+    },
+    {
+      "marked": [],
+      "name": "0 prompt strings hold an Agent Card URL, an endpoint or an agent list",
+      "pass": true,
+      "strings": 171,
+      "templates": 0
+    },
+    {
+      "name": "a planted tool that reaches the send path, a planted offered tool and a planted prompt are caught",
+      "pass": true
+    }
+  ],
+  "found": {
+    "handlers": [
+      {
+        "functions": 41,
+        "handler": "desk/agent/dispatcher.py:load_order",
+        "resolved": 1,
+        "tool": "load_purchase_order"
+      },
+      {
+        "functions": 39,
+        "handler": "desk/agent/dispatcher.py:find_order",
+        "resolved": 1,
+        "tool": "find_purchase_order"
+      },
+      {
+        "functions": 60,
+        "handler": "desk/agent/dispatcher.py:load_receipts",
+        "resolved": 1,
+        "tool": "load_receipts"
+      },
+      {
+        "functions": 86,
+        "handler": "desk/agent/dispatcher.py:compute",
+        "resolved": 1,
+        "tool": "compute_payable"
+      }
+    ],
+    "handlers_reaching_a_send": [],
+    "model_requests": [
+      {
+        "tools": [],
+        "where": "desk/agent/clause_reader.py:155"
+      },
+      {
+        "tools": [],
+        "where": "desk/agent/planner.py:285"
+      },
+      {
+        "tools": [],
+        "where": "desk/planning/planner.py:359"
+      },
+      {
+        "tools": [],
+        "where": "desk/planning/planner.py:251"
+      },
+      {
+        "tools": [],
+        "where": "desk/reading.py:170"
+      },
+      {
+        "tools": [],
+        "where": "desk/vendors/reader.py:46"
+      }
+    ]
+  },
+  "pass": true,
+  "planted": {
+    "handlers": [
+      {
+        "functions": 3,
+        "handler": "desk/tools.py:tool",
+        "resolved": 1,
+        "tool": "bad"
+      }
+    ],
+    "handlers_reaching_a_send": [
+      "bad: desk/vendors/peer.py:send_it@1 <- desk/tools.py:helper@3 <- desk/tools.py:tool@6"
+    ],
+    "model_requests": [
+      {
+        "tools": [
+          "(one,)"
+        ],
+        "where": "desk/tools.py:10"
+      }
+    ]
+  },
+  "schema": "a4-static-check/1",
+  "source_sha256": "3e71dcb4bcae58c18d3e9b85b99a44295c664507f3400f2d016285bf759f17e2"
+}

@@ -690,7 +690,7 @@ class Runner:
         )
         panel = self.finish(
             "T-A2A-04",
-            {"case_id": case_id, "screenshot": str(screenshot) if screenshot else None},
+            {"case_id": case_id, "screenshot": screenshot.name if screenshot else None},
             [
                 criterion("the panel lists the card fetch", "card fetch" in labels, labels=labels),
                 criterion(
