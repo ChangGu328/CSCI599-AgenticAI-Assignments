@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-12-01T235352Z-owner-approves-the-push-and-pr-of-the-further-samples.md",
+      "sha256": "4dae473d3d6bb88a0c2bca5503a02324ceae255b5edca0d66a30963e508c5a8f"
+    }
+  ],
+  "git": {
+    "branch": "a4/m5-more-samples",
+    "dirty": true,
+    "revision": "a38c5e770577e1c19a444edc9103c65d4ca57452"
+  },
+  "id": "20261201T235352208915Z-prompt-4b53c0e504",
+  "kind": "prompt",
+  "previous": [
+    "20261201T234401136145Z-change-46cbc268c4"
+  ],
+  "recorded_at_utc": "2026-12-01T23:53:52.208915Z",
+  "schema": "a4-ledger/1",
+  "seal": "8c322fde01367be5680454aa3bb4c2e3fdb6720a005b1c87c5bdf683469e77cf",
+  "summary": "The owner approved one push of a4/m5-more-samples and its pull request; the merge is not granted"
+}
