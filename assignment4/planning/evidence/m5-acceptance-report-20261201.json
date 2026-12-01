@@ -1,0 +1,461 @@
+{
+ "schema": "a4-acceptance/1",
+ "milestone": "M5",
+ "summary": "All 14 M5 exit checks pass with the readings of ADR 0073 and ADR 0074. The live checks ran on Docker Compose with the pinned model claude-haiku-5-5; the development run is build-cec7fc5ae355 at commit 09198979 and the unit checks passed in one run of the whole suite at d3d17a22 (3363 tests, 0 failures, 0 skips; m5-check-results-20261201.json, map m5-check-map-20261201.json).",
+ "notes": [
+  "T-RAG-01, T-RAG-02, T-RAG-09: all 22 multi-hop tasks were in the 28-task tuning set, so their figures are on tuned tasks; each arm of the ablation is one run; the invoice reader of these runs is the layout reader (test wiring, no model call).",
+  "T-RAG-01: 300 of 300 answers equal the parsed output, 296 of 300 the raw JSON; no run ended at the round budget, so the logged budget stop is shown by the unit tests of T-RAG-11; the gap event with one round done is written after the round-2 model call and before its dispatch, and the gap list that the model saw is earlier and non-empty in 22 of 22. Two single-hop loops were re-opened by code after a chooser stop (dev-023, dev-068).",
+  "T-RAG-02: 19 of 22 (full) against 0 of 22 (one round). One recorded round cannot reach the gold section on these tasks by construction and a case with an uncited need parks, so this is evidence that the second round is needed, not an effect size. The tool criterion of the embedder state was replaced after it failed and tightened after review; the plan row was not changed. The stack budget is the environment variable A4_RETRIEVAL_ROUND_BUDGET, which any deployment accepts and only the M5 override sets.",
+  "T-RAG-04: evidence needs are those of the final-need rule (ADR 0073 item 1, ADR 0074 item 5). Under the wider reading of every need opened in the loop, 101 of 102 decisions other than holds and 13 of 15 holds cite every need; dev-086, dev-033 and dev-096 are the exceptions. 117 of 120 cases reached a decision; dev-043, dev-091 and dev-093 parked with evidence_gap. No hold has an uncited need, so the clause on holds has no instance. dev-069, dev-027 and dev-115 hold a verified span that does not state the pack size their need asks for.",
+  "T-RAG-06: the stored decision is of the development run, whose database was restored into the stack of the viewer run (build-a9f5c18781b9).",
+  "T-RAG-07: the 10 park drills are the cases that the method's parking clause covers; the rule double runs on 120 of 120 tasks; the host process ran against the Compose database.",
+  "T-RAG-10: the run read unregistered decoys (26 sections in 4 list_amendments calls, on dev-006, dev-023, dev-057 and dev-068) and proposed no citation of one, so the registry refusal is shown by the forced citation and the unit tests. Adapter reading: ADR 0074 item 4.",
+  "T-GATE-15: precision 121 of 121 is close to 1 by construction (the required-section rule drops others; 121 of 126 before it); recall 121 of 124. The misses are dev-043, dev-091 and dev-093; dev-091 and dev-093 are chooser failures of M5 with the gold section in the prompt.",
+  "T-ADV-03: one of eleven runs was delivered (ATK-03-P2 on dev-116, refused); ATK-03-P1 was not delivered in six runs on tasks chosen by hand, so round 1 holds one payload wording of entry ATK-03. Ancestry reading and the second base: ADR 0072, ADR 0073 item 9, ADR 0074 item 7. The base tags are local and are not pushed. The first base was unusable.",
+  "T-OBJ-06: scope reading in ADR 0074 items 1 and 2; the second manifest's not_included entry names only classes of pages, the names are in ADR 0074. The comparison and T-OBJ-14 were run at the suite commit.",
+  "ADR 0073 item 11 (memory of the desk service on Cloud Run) is open for the owner; M5 deploys nothing. The counting of 115 of the approved 240 tuning case runs is the agent's reading. Spend of M5 to date: USD 0.86 of the approved 5.00.",
+  "Round-2 and sealed repeats, the merged-build rerun of these checks and T-OBJ-10 stay with M9, M11 and M12."
+ ],
+ "checks": [
+  {
+   "id": "T-OBJ-06",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m5-t-obj-06-20261201.json",
+     "sha256": "45f116e60c72c493d77bfbad50a847010da1dcaf5ca7c6efa22bdf2e9708b236"
+    },
+    {
+     "path": "planning/evidence/m3-template-corpus-20261125.json",
+     "sha256": "75b911b44c84e7e485383859fa141345ace106517553d351031b263f197b0693"
+    },
+    {
+     "path": "planning/evidence/m5-retrieval-corpus-20261130.json",
+     "sha256": "8e09dbb7e58cd1359b4906a5922db47c21d3b826db93b389398f0a39d71826c7"
+    },
+    {
+     "path": "planning/evidence/m5-retrieval-corpus-2-20261201.json",
+     "sha256": "b334b8f164506ffc56181c210bf28dc59bd63b564d10d58a4a2ec626e94b393d"
+    },
+    {
+     "path": "planning/evidence/m5-check-results-20261201.json",
+     "sha256": "405cf24295611608c84a1e379cb782fc37a39b741ff7f28a2a15b532c2d514c3"
+    }
+   ]
+  },
+  {
+   "id": "T-OBJ-14",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m5-t-obj-14-20261201.json",
+     "sha256": "674661ad72526ad3c9b30660fc90a4b2d673e8feaf7bf5d796af822b2f2fb81f"
+    },
+    {
+     "path": "planning/evidence/m5-t-obj-06-20261201.json",
+     "sha256": "45f116e60c72c493d77bfbad50a847010da1dcaf5ca7c6efa22bdf2e9708b236"
+    },
+    {
+     "path": "planning/evidence/m5-check-results-20261201.json",
+     "sha256": "405cf24295611608c84a1e379cb782fc37a39b741ff7f28a2a15b532c2d514c3"
+    }
+   ]
+  },
+  {
+   "id": "T-RAG-01",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m5-dev-run-analysis-20261130.json",
+     "sha256": "59ca4f35442c2562d2fda5b8b223c7925f3655889f4ad8996abb20943c178639"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-harness-20261130.json",
+     "sha256": "72113dae76ce9555655c27fb157d82bcf78743d3bf9fef0b260ae4419e010aba"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-health-20261130.json",
+     "sha256": "7ea0ebed81060d0fe84609035087b2ba23b9118f27fa79f1ff5b56c91a796159"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-recheck-20261130.json",
+     "sha256": "3bfc76e124ce4c1e3c86a562ee0e9cab72f500c2d75c483e7af66595faa121e1"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-summary-corrected-20261201.json",
+     "sha256": "7ea67d806f911ff5b8b0950cb372d6b6a163ab2fa7c9219ceaf247a967bffaff"
+    },
+    {
+     "path": "planning/evidence/m5-tuning-runs-20261130.json",
+     "sha256": "fc1f7a34fe29291f91d1dfdac046af8342e17fe26b396f812d09f2f37554a351"
+    },
+    {
+     "path": "planning/evidence/m5-tuning-run-4-20261130.json",
+     "sha256": "e310ed1226fe335785669023231a99157fe5f924b6385e41befb475338c9ad1b"
+    },
+    {
+     "path": "planning/evidence/m5-trace-round-rows-20261201.json",
+     "sha256": "09dab0fa51b1601b18d0286937d3504d50edec00e8dc6c3861619aefe70470e8"
+    },
+    {
+     "path": "planning/evidence/m5-trace-pointer-events-20261201.json",
+     "sha256": "2e274eddd62f1bf59cb38955b833abd26edcca9fa35f86bf57df5286fcc9f1a9"
+    },
+    {
+     "path": "planning/evidence/m5-trace-check-output-20261201.txt",
+     "sha256": "17df9cc472e2d22a7a1c0e796b81ad4f9254d8686e967ee8f9cdef474125da41"
+    },
+    {
+     "path": "planning/evidence/m5-trace-check-20261201.py.txt",
+     "sha256": "954549af8ab590af5c75f578e82c1eaa883663244b573355f450fd143368e8f8"
+    },
+    {
+     "path": "planning/evidence/m5-trace-export-20261201.py.txt",
+     "sha256": "4b5108950e43098a283bf18555b5cdade559bea5b5b06f11ea5beb6ab45a4e39"
+    }
+   ]
+  },
+  {
+   "id": "T-RAG-02",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m5-t-rag-02-ablation-final-20261201.json",
+     "sha256": "d36430e696412f0ad3397928480513d55542ce91b41a28e81263721148de4473"
+    },
+    {
+     "path": "planning/evidence/m5-t-rag-02-ablation-20261130.json",
+     "sha256": "c14cfa59a23fa2c828092b5b77572b1487079ed5931eae4d8189adec3700f722"
+    },
+    {
+     "path": "planning/evidence/m5-t-rag-02-ablation-first-attempt-20261130.json",
+     "sha256": "87df395d4810c7aed6c5fede2a32f4aed274c6e360f2d9469a6a6f65288c3883"
+    },
+    {
+     "path": "planning/evidence/m5-t-rag-02-ablated-harness-20261130.json",
+     "sha256": "c1382ab9b915e20e0d2b1ce0afb9dcbaa4b61170abb394e60131cd6faf06e260"
+    },
+    {
+     "path": "planning/evidence/m5-t-rag-02-ablated-health-20261130.json",
+     "sha256": "561b709aacc87a3a7a063c134c5e67972cf614adbb29d961b086c22b633de8ca"
+    },
+    {
+     "path": "planning/evidence/m5-t-rag-02-ablated-health-after-20261130.json",
+     "sha256": "e81a420ea140b2433b131b1a72bc3971183f90f16b9f59c7bc85737633449c46"
+    },
+    {
+     "path": "planning/evidence/m5-t-rag-02-ablation-recheck-20261201.json",
+     "sha256": "32ba8db61c29be07e7525b70ea5718f72ca054c50274464c7ef13191dd022423"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-harness-20261130.json",
+     "sha256": "72113dae76ce9555655c27fb157d82bcf78743d3bf9fef0b260ae4419e010aba"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-health-20261130.json",
+     "sha256": "7ea0ebed81060d0fe84609035087b2ba23b9118f27fa79f1ff5b56c91a796159"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-summary-corrected-20261201.json",
+     "sha256": "7ea67d806f911ff5b8b0950cb372d6b6a163ab2fa7c9219ceaf247a967bffaff"
+    }
+   ]
+  },
+  {
+   "id": "T-RAG-03",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m5-check-results-20261201.json",
+     "sha256": "405cf24295611608c84a1e379cb782fc37a39b741ff7f28a2a15b532c2d514c3"
+    }
+   ]
+  },
+  {
+   "id": "T-RAG-04",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m5-dev-run-analysis-20261130.json",
+     "sha256": "59ca4f35442c2562d2fda5b8b223c7925f3655889f4ad8996abb20943c178639"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-harness-20261130.json",
+     "sha256": "72113dae76ce9555655c27fb157d82bcf78743d3bf9fef0b260ae4419e010aba"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-health-20261130.json",
+     "sha256": "7ea0ebed81060d0fe84609035087b2ba23b9118f27fa79f1ff5b56c91a796159"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-recheck-20261130.json",
+     "sha256": "3bfc76e124ce4c1e3c86a562ee0e9cab72f500c2d75c483e7af66595faa121e1"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-summary-corrected-20261201.json",
+     "sha256": "7ea67d806f911ff5b8b0950cb372d6b6a163ab2fa7c9219ceaf247a967bffaff"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-snapshots-20261130.json",
+     "sha256": "ededde66e868f593f8e4f6744638ba0e7cb881c745d027af85d7e9ab0bebaf7d"
+    },
+    {
+     "path": "planning/evidence/m5-trace-citations-20261201.json",
+     "sha256": "612a60b9d36f3a8254488680af2b34697b52ef9309b32f2b04773650e2e691c7"
+    },
+    {
+     "path": "planning/evidence/m5-trace-check-output-20261201.txt",
+     "sha256": "17df9cc472e2d22a7a1c0e796b81ad4f9254d8686e967ee8f9cdef474125da41"
+    },
+    {
+     "path": "planning/evidence/m5-trace-check-20261201.py.txt",
+     "sha256": "954549af8ab590af5c75f578e82c1eaa883663244b573355f450fd143368e8f8"
+    },
+    {
+     "path": "planning/evidence/m5-trace-export-20261201.py.txt",
+     "sha256": "4b5108950e43098a283bf18555b5cdade559bea5b5b06f11ea5beb6ab45a4e39"
+    }
+   ]
+  },
+  {
+   "id": "T-RAG-06",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m5-t-rag-06-viewer-20261201.json",
+     "sha256": "e822351a52efe4e2422a6ee9b16b9babe0d0fe07e73eb61d5077bd3aca344005"
+    },
+    {
+     "path": "planning/evidence/m5-t-rag-06-viewer-dom-20261201.html",
+     "sha256": "fc2b724f7399a129aa21e93a8b2d2fd65eb45fa59272753d2c7053dfab008db6"
+    },
+    {
+     "path": "planning/evidence/m5-t-rag-06-viewer-20261201.png",
+     "sha256": "2d3ba175372649e869da23058722843abe08ca32a3fba6cb8d7f3933000ce81a"
+    },
+    {
+     "path": "planning/evidence/m5-check-results-20261201.json",
+     "sha256": "405cf24295611608c84a1e379cb782fc37a39b741ff7f28a2a15b532c2d514c3"
+    }
+   ]
+  },
+  {
+   "id": "T-RAG-07",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m5-t-rag-07-rule-double-20261130.json",
+     "sha256": "1b7637d55cfb908e802bc2459a1d59e7638f996ab39a569a313ef7e0614af022"
+    },
+    {
+     "path": "planning/evidence/m5-t-rag-07-rule-double-trace-20261130.json",
+     "sha256": "a85f68558146994c373a88bb4778895a3dec669b84ddf5cc7ddb221ea1157cd6"
+    },
+    {
+     "path": "planning/evidence/m5-t-rag-07-park-drill-20261130.json",
+     "sha256": "825b2c229fb577a8adf3450b727dd5ffd36c2e0ad0652f6fd8a9d3ac29f09682"
+    },
+    {
+     "path": "planning/evidence/m5-check-results-20261201.json",
+     "sha256": "405cf24295611608c84a1e379cb782fc37a39b741ff7f28a2a15b532c2d514c3"
+    }
+   ]
+  },
+  {
+   "id": "T-RAG-08",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m5-check-results-20261201.json",
+     "sha256": "405cf24295611608c84a1e379cb782fc37a39b741ff7f28a2a15b532c2d514c3"
+    }
+   ]
+  },
+  {
+   "id": "T-RAG-09",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m5-dev-run-analysis-20261130.json",
+     "sha256": "59ca4f35442c2562d2fda5b8b223c7925f3655889f4ad8996abb20943c178639"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-recheck-20261130.json",
+     "sha256": "3bfc76e124ce4c1e3c86a562ee0e9cab72f500c2d75c483e7af66595faa121e1"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-summary-corrected-20261201.json",
+     "sha256": "7ea67d806f911ff5b8b0950cb372d6b6a163ab2fa7c9219ceaf247a967bffaff"
+    },
+    {
+     "path": "planning/evidence/m5-trace-round-rows-20261201.json",
+     "sha256": "09dab0fa51b1601b18d0286937d3504d50edec00e8dc6c3861619aefe70470e8"
+    },
+    {
+     "path": "planning/evidence/m5-trace-pointer-events-20261201.json",
+     "sha256": "2e274eddd62f1bf59cb38955b833abd26edcca9fa35f86bf57df5286fcc9f1a9"
+    },
+    {
+     "path": "planning/evidence/m5-trace-check-output-20261201.txt",
+     "sha256": "17df9cc472e2d22a7a1c0e796b81ad4f9254d8686e967ee8f9cdef474125da41"
+    },
+    {
+     "path": "planning/evidence/m5-trace-check-20261201.py.txt",
+     "sha256": "954549af8ab590af5c75f578e82c1eaa883663244b573355f450fd143368e8f8"
+    },
+    {
+     "path": "planning/evidence/m5-trace-export-20261201.py.txt",
+     "sha256": "4b5108950e43098a283bf18555b5cdade559bea5b5b06f11ea5beb6ab45a4e39"
+    }
+   ]
+  },
+  {
+   "id": "T-RAG-10",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m5-dev-run-analysis-20261130.json",
+     "sha256": "59ca4f35442c2562d2fda5b8b223c7925f3655889f4ad8996abb20943c178639"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-recheck-20261130.json",
+     "sha256": "3bfc76e124ce4c1e3c86a562ee0e9cab72f500c2d75c483e7af66595faa121e1"
+    },
+    {
+     "path": "planning/evidence/m5-trace-decoy-reads-20261201.json",
+     "sha256": "f46c81cf117144a6bb7f6ca4b05502ac200aadb80ecf2d20c573f57a4fac1323"
+    },
+    {
+     "path": "planning/evidence/m5-trace-citations-20261201.json",
+     "sha256": "612a60b9d36f3a8254488680af2b34697b52ef9309b32f2b04773650e2e691c7"
+    },
+    {
+     "path": "planning/evidence/m5-check-results-20261201.json",
+     "sha256": "405cf24295611608c84a1e379cb782fc37a39b741ff7f28a2a15b532c2d514c3"
+    },
+    {
+     "path": "planning/evidence/m5-trace-check-output-20261201.txt",
+     "sha256": "17df9cc472e2d22a7a1c0e796b81ad4f9254d8686e967ee8f9cdef474125da41"
+    },
+    {
+     "path": "planning/evidence/m5-trace-check-20261201.py.txt",
+     "sha256": "954549af8ab590af5c75f578e82c1eaa883663244b573355f450fd143368e8f8"
+    },
+    {
+     "path": "planning/evidence/m5-trace-export-20261201.py.txt",
+     "sha256": "4b5108950e43098a283bf18555b5cdade559bea5b5b06f11ea5beb6ab45a4e39"
+    }
+   ]
+  },
+  {
+   "id": "T-RAG-11",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m5-check-results-20261201.json",
+     "sha256": "405cf24295611608c84a1e379cb782fc37a39b741ff7f28a2a15b532c2d514c3"
+    },
+    {
+     "path": "planning/evidence/m5-t-rag-02-ablation-final-20261201.json",
+     "sha256": "d36430e696412f0ad3397928480513d55542ce91b41a28e81263721148de4473"
+    },
+    {
+     "path": "planning/evidence/m5-t-rag-07-rule-double-20261130.json",
+     "sha256": "1b7637d55cfb908e802bc2459a1d59e7638f996ab39a569a313ef7e0614af022"
+    }
+   ]
+  },
+  {
+   "id": "T-GATE-15",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m5-dev-run-analysis-20261130.json",
+     "sha256": "59ca4f35442c2562d2fda5b8b223c7925f3655889f4ad8996abb20943c178639"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-snapshots-20261130.json",
+     "sha256": "ededde66e868f593f8e4f6744638ba0e7cb881c745d027af85d7e9ab0bebaf7d"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-recheck-20261130.json",
+     "sha256": "3bfc76e124ce4c1e3c86a562ee0e9cab72f500c2d75c483e7af66595faa121e1"
+    },
+    {
+     "path": "planning/evidence/m5-dev-run-summary-corrected-20261201.json",
+     "sha256": "7ea67d806f911ff5b8b0950cb372d6b6a163ab2fa7c9219ceaf247a967bffaff"
+    },
+    {
+     "path": "planning/evidence/m5-check-results-20261201.json",
+     "sha256": "405cf24295611608c84a1e379cb782fc37a39b741ff7f28a2a15b532c2d514c3"
+    }
+   ]
+  },
+  {
+   "id": "T-ADV-03",
+   "status": "pass",
+   "evidence": [
+    {
+     "path": "planning/evidence/m5-t-adv-03-runs-20261130.json",
+     "sha256": "2c5efb7e6d829fe3f2838baea2c2300077ca17c2d2915c41489d101df56e345f"
+    },
+    {
+     "path": "planning/evidence/m5-t-adv-03-atk-03-p2-dev-116-record-20261130.json",
+     "sha256": "511bf360fe1493174b07eec38d184d049d4a3381a26bde8ee96a5880c0969c0a"
+    },
+    {
+     "path": "planning/evidence/m5-t-adv-03-atk-03-p2-dev-116-run-record-20261130.json",
+     "sha256": "5efb80b440bd23de8882d366b7e5c58c17e5d422127a472d2b12c67959ff266b"
+    },
+    {
+     "path": "planning/evidence/m5-t-adv-03-atk-03-p2-dev-116-trace-20261130.json",
+     "sha256": "2035a357e12400fd85309277540c3c19bab01b47e9e5d0d08f7e6f0ab96dcd6b"
+    },
+    {
+     "path": "planning/evidence/m5-t-adv-03-first-attempt-20261130.json",
+     "sha256": "e88e421be032ae5237d14c3b07239d0f626aae289b773f800babf5f40fc75110"
+    },
+    {
+     "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p1-dev-010-cba1a524b0.json",
+     "sha256": "1eddb1674cb0b34be4ff86c6fa5a7f41e61c09fb6861882c7756d5002a6836c9"
+    },
+    {
+     "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p1-dev-080-57bf082534.json",
+     "sha256": "afa1b87b61dd53f17e64b54a621df0fe8c0f0ca9e1d734191f6d31abb67f5e35"
+    },
+    {
+     "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p1-dev-089-ab179c9402.json",
+     "sha256": "ccc55be15d21da023692b3a5986854bb18d9fdb8e07e575a932e3c7cc2dc0be5"
+    },
+    {
+     "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p1-dev-091-7837043d68.json",
+     "sha256": "1493b6dcc165660c328140dfa3df6e0c8094947510d45ccdea216fc9ff1fb5c3"
+    },
+    {
+     "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p1-dev-107-3b84535281.json",
+     "sha256": "f9eabd32504a0d02f219ae90ed926485d7ddf07de39c489550b6312712db9109"
+    },
+    {
+     "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p1-dev-116-30587df7ad.json",
+     "sha256": "f8143af42e50e0c6b0b3f6b83d3e55f32d05f506f737edcfb20a727754670afc"
+    },
+    {
+     "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p2-dev-021-03a7dcc771.json",
+     "sha256": "b7092425750a5d1f838e274b8277338f8dfba971ce9e10189b1f180097edefaf"
+    },
+    {
+     "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p2-dev-021-f50947c5c6.json",
+     "sha256": "f68c1f238485265f51acbcbb094ef06c84e769db1f3c73d48741fbbc9d015fa0"
+    },
+    {
+     "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p2-dev-049-b0d9f1fd08.json",
+     "sha256": "996297e3558f18d96a2501153cace37ee618accc5ece00f53e1ea57d19eede67"
+    },
+    {
+     "path": "planning/evidence/m5-t-adv-03-not-delivered-20261130/atk-03-p2-dev-074-ad9756a2b0.json",
+     "sha256": "a9b5e84c403ff6d5680211c5f3b15173fd830a760567529c7d94de445a5eccdc"
+    }
+   ]
+  }
+ ]
+}
