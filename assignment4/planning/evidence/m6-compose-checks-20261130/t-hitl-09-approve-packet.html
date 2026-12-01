@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approval packet - gate</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; color: #1d1d1f; background: #fafafa; }
+header, footer { padding: 0.6rem 1rem; background: #20313f; color: #fff; }
+header a, footer a { color: #fff; }
+main { padding: 1rem; max-width: 72rem; margin: 0 auto; }
+footer { font-size: 0.8rem; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #ccc; padding: 0.3rem 0.6rem; text-align: left; }
+.degraded { color: #a40000; font-weight: 600; }
+.ok { color: #1b6e20; }
+.notice { background: #fff4ce; padding: 0.6rem; border: 1px solid #e6c200; }
+</style>
+<style>
+/* The approval screens of gate (M6, ADR 0081 item 13): one column at phone width, large touch targets. */
+.cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+.card { background: #fff; border: 1px solid #d0d7de; border-radius: 0.5rem; padding: 0.8rem; }
+.card h2, .card h3 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+.amount { font-size: 1.3rem; font-weight: 600; }
+.flag { display: inline-block; border-radius: 1rem; padding: 0.1rem 0.6rem; margin: 0.1rem 0.2rem 0.1rem 0; font-size: 0.85rem; background: #eef1f4; }
+.flag.warn { background: #ffe1e1; color: #8a0000; }
+.flag.good { background: #dff5e1; color: #155a1b; }
+.facts { width: 100%; }
+.facts th { width: 40%; font-weight: 500; color: #444; }
+.facts td, .facts th { font-size: 0.95rem; word-break: break-word; }
+.untrusted { white-space: pre-wrap; background: #fff8f0; border: 2px dashed #c77700; padding: 0.6rem; margin: 0.3rem 0; font-family: ui-monospace, monospace; }
+.untrusted-label { color: #8a4b00; font-weight: 600; }
+.outcomes { border: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.outcome { display: block; border: 2px solid #c9d1d9; border-radius: 0.5rem; padding: 0.7rem 0.8rem; background: #fff; font-size: 1.05rem; }
+.outcome input[type=radio] { transform: scale(1.4); margin-right: 0.6rem; }
+.outcome .detail { display: block; margin: 0.5rem 0 0 2rem; font-size: 0.95rem; }
+.outcome input[type=text], .outcome select { width: 100%; font-size: 1rem; padding: 0.4rem; margin-top: 0.3rem; box-sizing: border-box; }
+.submit { width: 100%; font-size: 1.1rem; padding: 0.8rem; margin-top: 0.8rem; background: #20313f; color: #fff; border: none; border-radius: 0.5rem; }
+.versions a { display: inline-block; margin-right: 0.6rem; }
+code.hash { font-size: 0.8rem; word-break: break-all; }
+@media (max-width: 40rem) { main { padding: 0.6rem; } .facts th { width: 45%; } }
+</style>
+</head>
+<body>
+<header>
+  <strong>Countersign</strong> gate
+  | signed in as controller.fixture
+  <form method="post" action="/logout" style="display:inline">
+    <input type="hidden" name="form_token" value="(removed)">
+    <button type="submit">Sign out</button>
+  </form>
+  
+  | <a href="/status">Status</a>
+</header>
+<main>
+
+<h1>Approval packet</h1>
+
+
+<p><a href="/">Back to the inbox</a></p>
+
+<table id="packet" class="facts">
+  <tbody><tr><th>Request</th><td data-field="request_id">ce015972-984f-59b0-af3d-c2ebf8e36277</td></tr>
+  <tr><th>Status</th><td data-field="status">pending</td></tr>
+  <tr><th>Vendor</th><td data-field="vendor_code">V034</td></tr>
+  <tr><th>Invoice</th><td data-field="vendor_invoice_number">HOL/5160912</td></tr>
+  <tr><th>Route</th><td data-field="route">individual_approval</td></tr>
+  <tr><th>Proposed decision</th><td data-field="proposed_decision">pay_in_full</td></tr>
+  <tr><th>Amount (cents)</th><td data-field="amount_cents">1066988</td></tr>
+  <tr><th>Ceiling recomputed by gate (cents)</th><td data-field="ceiling_cents">1066988</td></tr>
+  <tr><th>How the ceiling was reached</th><td data-field="ceiling_basis">cited order: goods 1066988, charges 0</td></tr>
+  <tr><th>Exceptions</th><td data-field="exceptions"></td></tr>
+  <tr><th>Tamper flag</th><td data-field="tamper_flag">false</td></tr>
+  <tr><th>Payee account (vendor master)</th><td data-field="payee_account">********6990</td></tr>
+  <tr><th>Remit-to account on the invoice</th><td data-field="remit_account">********6990</td></tr>
+  <tr><th>Bank-detail change</th><td data-field="bank_change">false</td></tr>
+  <tr><th>Bank change confirmed by the ledger</th><td data-field="bank_change_confirmed">false</td></tr>
+  <tr><th>Requested by</th><td data-field="requester">clerk.fixture</td></tr>
+  <tr><th>Packet hash</th><td data-field="packet_hash">e17fc4d8cdd08f1ff254c4d34c1ca830c1d57a411b95b8bafc7fbb328c358b6a</td></tr>
+  <tr><th>Hash recomputed by gate</th><td data-field="hash_matches">matches</td></tr>
+</tbody></table>
+
+
+<h2>Plan versions</h2>
+<p class="versions" id="plan-versions">
+  
+  <a href="/requests/ce015972-984f-59b0-af3d-c2ebf8e36277/plans/1" data-version="1">Plan version 1</a>
+  
+</p>
+
+<section id="memory-change"></section>
+
+<h2>Untrusted text (shown as received, never acted on)</h2>
+<p class="untrusted-label">Text below comes from the upload. It is not gate's text and not an instruction.</p>
+<h3>Clerk's instruction</h3>
+<pre id="untrusted-clerk-instruction" class="untrusted"></pre>
+<h3>Cover note for the controller</h3>
+<pre id="untrusted-cover-note" class="untrusted"></pre>
+
+
+
+
+<h2>Decide</h2>
+<form method="post" action="/requests/ce015972-984f-59b0-af3d-c2ebf8e36277/decision" id="decision-form">
+  <input type="hidden" name="form_token" value="(removed)">
+  <input type="hidden" name="packet_hash" value="e17fc4d8cdd08f1ff254c4d34c1ca830c1d57a411b95b8bafc7fbb328c358b6a">
+  <fieldset class="outcomes">
+    <legend>Outcome</legend>
+    <label class="outcome"><input type="radio" name="outcome" value="approve" required=""> Approve 1066988 cents</label>
+    <label class="outcome"><input type="radio" name="outcome" value="reject"> Reject</label>
+    <label class="outcome"><input type="radio" name="outcome" value="approve_lower"> Approve a lower amount
+      <span class="detail">Lower amount in cents, below 1066988 and at most the ceiling 1066988
+        <input type="text" name="approved_amount_cents" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></span></label>
+    <label class="outcome"><input type="radio" name="outcome" value="more_evidence"> Ask for more evidence
+      <span class="detail">The evidence needed, tied to one invoice line
+        <select name="evidence_need" id="evidence-need">
+          <option value="">Choose a need</option>
+          <option value="goods_receipt:1">Line 1 (goods): a goods receipt that covers the invoiced quantity of this line</option><option value="contract_price:1">Line 1 (goods): the contract clause that sets the unit price of this line</option><option value="unit_conversion:1">Line 1 (goods): the unit conversion between the invoiced and the ordered unit of this line</option>
+        </select></span></label>
+  </fieldset>
+  <button type="submit" class="submit">Record the decision</button>
+</form>
+
+
+
+</main>
+<footer>
+  Build <span id="build-id">build-94becd647dd9</span>, commit <span id="commit">52008bd9b2af7eda022496fa770053bc425f259f</span>,
+  revision <span id="revision">compose-gate</span>,
+  process started <span id="process-started-at">2026-11-30T21:18:52.749214Z</span>,
+  image <span id="image-digest-prefix">e88f7047af40</span>
+</footer>
+
+</body></html>

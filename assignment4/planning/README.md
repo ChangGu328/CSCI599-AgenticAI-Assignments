@@ -94,6 +94,16 @@ record's status cell names the later record and the part it changes.
 | [0073](decisions/0073-m5-changes-after-the-tuning-runs-and-the-review.md) | M5 changes after the tuning runs and the review | accepted; agent decisions, item 9 on the owner's option A, item 11 open for the owner |
 | [0074](decisions/0074-readings-and-corrections-from-the-audit-of-the-m5-exit-checks.md) | Readings and corrections from the audit of the M5 exit checks | accepted; agent decisions |
 | [0075](decisions/0075-the-loop-inside-m4-plans.md) | The loop inside M4 plans | accepted; agent decisions on the merge with main |
+| [0081](decisions/0081-design-of-the-m6-approval-seam.md) | Design of the M6 approval seam | accepted; agent decisions under the owner's instruction to start M4 to M8; items 4, 9 and 12 agreed with the M4 and M8 sessions |
+| [0082](decisions/0082-readings-and-corrections-of-the-m6-exit-checks.md) | Readings and corrections of the M6 exit checks | accepted; agent decisions; corrects item 4 of ADR 0081 and four checks that the first Compose run overstated |
+| [0083](decisions/0083-a-resume-after-a-crash-before-the-interrupt-is-applied.md) | A resume after a crash before the interrupt is applied | accepted; agent decision on a failure of the M6 crash drill |
+| [0084](decisions/0084-the-case-graph-stores-each-step-before-the-next.md) | The case graph stores each step before the next one starts | accepted; agent decision on the second failure of the M6 crash drill; adds to ADR 0083 |
+| [0085](decisions/0085-the-crash-drill-checks-the-side-of-the-request-row.md) | The crash drill checks on which side of the request row it killed | accepted; agent correction of the drill |
+| [0086](decisions/0086-a-thread-with-stored-writes-and-no-checkpoint-is-open.md) | A thread whose step holds writes but no checkpoint is still open | accepted; agent decision on the third failure of the M6 crash drill; adds to ADR 0084 |
+| [0087](decisions/0087-corrections-from-the-audit-of-the-m6-exit-checks.md) | Corrections from the audit of the M6 exit checks | accepted; agent decisions; corrects items 4 and 5 and the consequences of ADR 0081, items 3 and 4 of ADR 0082 and item 2 of ADR 0085 |
+| [0088](decisions/0088-corrections-from-the-second-audit-of-m6.md) | Corrections from the second audit of M6 | accepted; agent decisions; completes ADR 0087 |
+| [0089](decisions/0089-the-limits-that-the-third-audit-of-m6-left.md) | The limits that the third audit of M6 left | accepted; agent decision; two known limits |
+| [0090](decisions/0090-what-the-merge-of-m4-changed-in-m6.md) | What the merge of M4 changed in M6 | accepted; agent decision; corrects item 9 of ADR 0081 on the stored diff |
 | [0093](decisions/0093-a2a-sdk-joins-the-runtime-dependencies.md) | a2a-sdk joins the runtime dependencies | accepted; the owner's decision |
 
 ## Routine commands

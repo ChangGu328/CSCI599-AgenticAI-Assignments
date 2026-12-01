@@ -1,0 +1,30 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0088-corrections-from-the-second-audit-of-m6.md",
+      "sha256": "c990ccf3dc512853185f3ca1a31d0582c4e6e269ab41f4f42a1c50bacaccfbb9"
+    },
+    {
+      "path": "planning/evidence/m6-exit-audit-2-20261201.json",
+      "sha256": "69b263aa4e9544a1372481d2fa5974d82a07b996f456ef2abe8dd93f1273d4f0"
+    },
+    {
+      "path": "planning/evidence/m6-t-hitl-07-crash-attempt-5c366597-20261201.json",
+      "sha256": "9611c8bd66068b7f0040059b4a1878341c663b403c376ed0afd72ece82063506"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "5c366597b4c5f87c1d5c3efab1866c0d9c99bb27"
+  },
+  "id": "20261201T004006300323Z-decision-659de4eb15",
+  "kind": "decision",
+  "previous": [
+    "20261201T002543132743Z-decision-f6c931ec81"
+  ],
+  "recorded_at_utc": "2026-12-01T00:40:06.300323Z",
+  "schema": "a4-ledger/1",
+  "seal": "06092a19cce338b8ea82b78014a7ee9e38c6f085cf9ba9d1ecab61d771fa8426",
+  "summary": "ADR 0088: corrections from the second audit of M6"
+}

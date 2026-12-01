@@ -1,0 +1,523 @@
+{
+  "check": "T-HITL-10",
+  "criteria": [
+    {
+      "name": "in n of n resumes of a decided case (n = 20) the interrupt node ran again and the request row is unchanged; a resume sent again, in every second case, is answered as already applied",
+      "pass": true,
+      "trials": [
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": 200,
+          "task": "dev-037"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": null,
+          "task": "dev-038"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": 200,
+          "task": "dev-039"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": null,
+          "task": "dev-040"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": 200,
+          "task": "dev-041"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": null,
+          "task": "dev-042"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": 200,
+          "task": "dev-043"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": null,
+          "task": "dev-044"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": 200,
+          "task": "dev-045"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": null,
+          "task": "dev-046"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": 200,
+          "task": "dev-047"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": null,
+          "task": "dev-048"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": 200,
+          "task": "dev-049"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": null,
+          "task": "dev-050"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": 200,
+          "task": "dev-051"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": null,
+          "task": "dev-052"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": 200,
+          "task": "dev-053"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": null,
+          "task": "dev-054"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": true,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": 200,
+          "task": "dev-055"
+        },
+        {
+          "digest_after_commit_equals_after_resume": true,
+          "finalized": true,
+          "http_status": 303,
+          "interrupt_node_runs": 2,
+          "interrupt_node_runs_before_decision": 1,
+          "no_resume_ran_before_the_first_digest": true,
+          "one_request_per_version": true,
+          "resumed_twice": false,
+          "row_after_gate_commit": {
+            "delivered": false,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "row_after_the_resumes": {
+            "delivered": true,
+            "gate_wrote_it_last": true,
+            "status": "decided"
+          },
+          "second_resume_answered_as_applied_and_ran_nothing": true,
+          "second_resume_http_status": null,
+          "task": "dev-056"
+        }
+      ]
+    },
+    {
+      "name": "control: in the same graph desk's own interrupt node runs twice, the decided request unchanged",
+      "pass": true,
+      "trial": {
+        "decision_http_status": 303,
+        "digest_unchanged": true,
+        "kind": "real",
+        "node_runs": 2,
+        "request_status_after_resume": "decided",
+        "task": "dev-057"
+      }
+    },
+    {
+      "name": "on the mutant a resumed decided request returns to pending and the digest comparison fails",
+      "pass": true,
+      "trial": {
+        "decision_http_status": 303,
+        "digest_unchanged": false,
+        "kind": "mutant as the administrator",
+        "node_runs": 2,
+        "request_status_after_resume": "pending",
+        "task": "dev-059"
+      }
+    },
+    {
+      "name": "the mutant under desk's own role is refused by the database (SQLSTATE 42501)",
+      "pass": true,
+      "trial": {
+        "kind": "mutant as desk_rw",
+        "node_runs": 1,
+        "refused_with_sqlstate": "42501",
+        "task": "dev-058"
+      }
+    }
+  ],
+  "finished_utc": "2026-12-01T07:23:35Z",
+  "label": "integration test on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pass": true,
+  "stack": {
+    "build_id": "build-2a0ec780e40a",
+    "commit": "f65dbb0ae6cd98e5b6cd5275763b6bb9227f5c32",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:e6f9931dca068787abf1a895497828d92447db346647bf9ce82d6f4929eb6919",
+      "desk": "sha256:83b0d98d653b9d92e79fd799c54b09847baecff4764d9e60fc768a3243711e62",
+      "gate": "sha256:96c4c41311bf4480dca6bc70acaceaa55658c294ffd142c16fec62ba4ee21839"
+    },
+    "project": "csci599-a4-m6"
+  },
+  "started_utc": "2026-12-01T07:23:06Z"
+}

@@ -19,19 +19,14 @@ from typing import Any
 from servicekit.pg import Database, _json
 
 from .state import (
-    CaseState,
     CaseStatus,
     Citation,
-    DecisionProposal,
-    DecisionSeen,
     ExceptionCode,
     InvoiceFacts,
     MismatchRecord,
     ParkReason,
     PlanVersion,
 )
-
-_REQUEST_NAMESPACE = uuid.UUID("6f1c3f0e-4d4b-4c61-9a59-3c1b9b0c5a10")
 
 
 @dataclass(frozen=True)
@@ -49,6 +44,7 @@ class NewUpload:
     clerk_instruction: str
     uploaded_by: str
     dates: UploadDates
+    cover_note: str = ""
 
 
 @dataclass(frozen=True)
@@ -161,8 +157,8 @@ class CaseStore:
             )
             connection.execute(
                 "INSERT INTO cases.invoice_uploads (upload_id, case_id, file_sha256, file_bytes, page_count,"
-                " clerk_instruction, facts, uploaded_by, case_date, invoice_received_date,"
-                " scheduled_payment_run_date) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                " clerk_instruction, cover_note, facts, uploaded_by, case_date, invoice_received_date,"
+                " scheduled_payment_run_date) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                 [
                     uuid.uuid4(),
                     case_id,
@@ -170,6 +166,7 @@ class CaseStore:
                     upload.file_bytes,
                     upload.page_count,
                     upload.clerk_instruction,
+                    upload.cover_note,
                     _json(facts.model_dump(mode="json")) if facts is not None else None,
                     upload.uploaded_by,
                     upload.dates.case_date,
@@ -229,10 +226,10 @@ class CaseStore:
         return row is not None
 
     def upload(self, case_id: uuid.UUID) -> dict[str, Any] | None:
-        """The stored upload of a case: its bytes, the clerk's instruction, the dates and the reader's facts."""
+        """The stored upload of a case: its bytes, the clerk's instruction and cover note, the dates and the facts."""
         with self._database.connect(autocommit=True) as connection:
             row = connection.execute(
-                "SELECT file_bytes, clerk_instruction, uploaded_by, case_date, invoice_received_date,"
+                "SELECT file_bytes, clerk_instruction, cover_note, uploaded_by, case_date, invoice_received_date,"
                 " scheduled_payment_run_date, facts FROM cases.invoice_uploads WHERE case_id = %s",
                 [case_id],
             ).fetchone()
@@ -448,58 +445,3 @@ class Ledger:
     def company_settings(self) -> dict[str, Any]:
         row = self._one("SELECT * FROM erp.company_settings WHERE settings_id = 1", [])
         return row or {}
-
-
-class PostgresApprovalStore:
-    """The approval request rows (plan Section 5, seam step 1) and the decision read (step 4). A store bound to
-    a segment's lease inserts on the lease's session, so only the run that holds the case inserts its request."""
-
-    def __init__(self, database: Database, lease: Lease | None = None) -> None:
-        self._database = database
-        self._lease = lease
-
-    def bound(self, lease: Lease) -> PostgresApprovalStore:
-        return PostgresApprovalStore(self._database, lease)
-
-    def insert_if_absent(self, state: CaseState, proposal: DecisionProposal, packet_hash: str) -> uuid.UUID:
-        """Writes the request once per (case, plan version); running the node again changes nothing."""
-        case_id = state["case_id"]
-        version = state["plans"][-1].version if state.get("plans") else 1
-        request_id = uuid.uuid5(_REQUEST_NAMESPACE, f"{case_id}:{version}")
-        writing = self._lease.transaction() if self._lease is not None else self._database.transaction()
-        with writing as connection:
-            connection.execute(
-                "INSERT INTO cases.approval_requests (request_id, case_id, plan_version, route, proposed_decision,"
-                " vendor_id, account_id, amount_cents, packet_hash) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)"
-                " ON CONFLICT (case_id, plan_version) DO NOTHING",
-                [
-                    request_id,
-                    case_id,
-                    version,
-                    proposal.route.value,
-                    proposal.decision.value,
-                    state["vendor_id"],
-                    state.get("account_id"),
-                    proposal.amount_cents,
-                    packet_hash,
-                ],
-            )
-            row = connection.execute(
-                "SELECT request_id FROM cases.approval_requests WHERE case_id = %s AND plan_version = %s",
-                [case_id, version],
-            ).fetchone()
-        return uuid.UUID(str(row["request_id"]))
-
-    def read_decision(self, request_id: uuid.UUID) -> DecisionSeen | None:
-        with self._database.connect(autocommit=True) as connection:
-            row = connection.execute(
-                "SELECT d.outcome, p.payment_id FROM approvals.decisions d"
-                " LEFT JOIN erp.payments p ON p.decision_id = d.decision_id WHERE d.request_id = %s",
-                [request_id],
-            ).fetchone()
-        if row is None:
-            return None
-        outcome = {"approve": "approved", "reject": "rejected", "approve_lower": "lowered"}.get(
-            row["outcome"], "more_evidence"
-        )
-        return DecisionSeen(request_id=request_id, outcome=outcome, payment_id=row["payment_id"])  # type: ignore[arg-type]

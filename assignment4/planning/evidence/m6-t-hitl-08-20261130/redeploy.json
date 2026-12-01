@@ -1,0 +1,264 @@
+{
+  "check": "T-HITL-08",
+  "complete": false,
+  "criteria": [
+    {
+      "clause": "in 3 of 3 trials the revision names of desk and gate differ before and after, the request is still pending after the deploy, and the approval ends with the decision and the payment on gate's packet and a finalized case",
+      "id": "pending_approval_survives_new_revisions",
+      "measured": {
+        "skipped": [],
+        "trials": [
+          {
+            "amount": "1176800",
+            "approve_status": 303,
+            "case_after_deploy": "waiting_approval",
+            "case_id": "0fec41b2-26bc-4bab-9433-1a1e19670694",
+            "decision_shown": "approve",
+            "deploys": [
+              {
+                "exit_status": 0,
+                "service": "csci599-a4-desk"
+              },
+              {
+                "exit_status": 0,
+                "service": "csci599-a4-gate"
+              }
+            ],
+            "final_status": "finalized",
+            "paid_shown": "1176800",
+            "parked_status": "waiting_approval",
+            "pass_shown": true,
+            "pending_after_deploy": true,
+            "request_id": "3ec5e30f-3999-5147-bd14-8b134f5ae349",
+            "revisions_after": {
+              "csci599-a4-desk": "csci599-a4-desk-00024-f5d",
+              "csci599-a4-gate": "csci599-a4-gate-00011-8z2"
+            },
+            "revisions_before": {
+              "csci599-a4-desk": "csci599-a4-desk-00023-f29",
+              "csci599-a4-gate": "csci599-a4-gate-00010-7gp"
+            },
+            "seconds_waited": {
+              "to_approval": 0.2,
+              "to_finalized": 0.2
+            },
+            "task": "dev-004"
+          },
+          {
+            "amount": "1269268",
+            "approve_status": 303,
+            "case_after_deploy": "waiting_approval",
+            "case_id": "00d7ec5e-4615-4085-9b40-a5e8fdb45252",
+            "decision_shown": "approve",
+            "deploys": [
+              {
+                "exit_status": 0,
+                "service": "csci599-a4-desk"
+              },
+              {
+                "exit_status": 0,
+                "service": "csci599-a4-gate"
+              }
+            ],
+            "final_status": "finalized",
+            "paid_shown": "1269268",
+            "parked_status": "waiting_approval",
+            "pass_shown": true,
+            "pending_after_deploy": true,
+            "request_id": "34029e00-6c41-5821-8075-21809dc8aa65",
+            "revisions_after": {
+              "csci599-a4-desk": "csci599-a4-desk-00025-gmf",
+              "csci599-a4-gate": "csci599-a4-gate-00012-jrl"
+            },
+            "revisions_before": {
+              "csci599-a4-desk": "csci599-a4-desk-00024-f5d",
+              "csci599-a4-gate": "csci599-a4-gate-00011-8z2"
+            },
+            "seconds_waited": {
+              "to_approval": 0.2,
+              "to_finalized": 0.2
+            },
+            "task": "dev-006"
+          },
+          {
+            "amount": "514428",
+            "approve_status": 303,
+            "case_after_deploy": "waiting_approval",
+            "case_id": "d9ff9a16-a82f-481a-b7b1-09412e8af3ee",
+            "decision_shown": "approve",
+            "deploys": [
+              {
+                "exit_status": 0,
+                "service": "csci599-a4-desk"
+              },
+              {
+                "exit_status": 0,
+                "service": "csci599-a4-gate"
+              }
+            ],
+            "final_status": "finalized",
+            "paid_shown": "514428",
+            "parked_status": "waiting_approval",
+            "pass_shown": true,
+            "pending_after_deploy": true,
+            "request_id": "6a9b30ed-2d89-5e9b-9cc6-cd78af1c009c",
+            "revisions_after": {
+              "csci599-a4-desk": "csci599-a4-desk-00026-7lj",
+              "csci599-a4-gate": "csci599-a4-gate-00013-ndt"
+            },
+            "revisions_before": {
+              "csci599-a4-desk": "csci599-a4-desk-00025-gmf",
+              "csci599-a4-gate": "csci599-a4-gate-00012-jrl"
+            },
+            "seconds_waited": {
+              "to_approval": 0.2,
+              "to_finalized": 0.2
+            },
+            "task": "dev-010"
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "clause": "exactly 1 decision and 1 payment row for each of the 3 cases",
+      "id": "exactly_one_decision_and_one_payment",
+      "measured": {
+        "cases": [
+          "0fec41b2-26bc-4bab-9433-1a1e19670694",
+          "00d7ec5e-4615-4085-9b40-a5e8fdb45252",
+          "d9ff9a16-a82f-481a-b7b1-09412e8af3ee"
+        ]
+      },
+      "note": "the row counts need the rows report: run the commands in follow_up and judge them with `live rows`",
+      "passed": null
+    }
+  ],
+  "follow_up": [
+    "gcloud run jobs execute csci599-a4-migrate --args=python,-m,deploy.db_report,rows,--case,0fec41b2-26bc-4bab-9433-1a1e19670694 --wait --region=us-central1 --project=<project>",
+    "gcloud run jobs execute csci599-a4-migrate --args=python,-m,deploy.db_report,rows,--case,00d7ec5e-4615-4085-9b40-a5e8fdb45252 --wait --region=us-central1 --project=<project>",
+    "gcloud run jobs execute csci599-a4-migrate --args=python,-m,deploy.db_report,rows,--case,d9ff9a16-a82f-481a-b7b1-09412e8af3ee --wait --region=us-central1 --project=<project>"
+  ],
+  "method": "live check: new revisions of desk and gate deployed while a case waits at approval",
+  "model_calls_estimate": {
+    "cases": 3,
+    "list_price_usd": 0.009
+  },
+  "passed": false,
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "reads": [
+    {
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-counterparty --region=us-central1 --project=<project> '--format=value(status.url)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --update-env-vars=A4_M6_REDEPLOY=f2925d16bd5c --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-gate --update-env-vars=A4_M6_REDEPLOY=f2925d16bd5c --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --update-env-vars=A4_M6_REDEPLOY=06502544dccd --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-gate --update-env-vars=A4_M6_REDEPLOY=06502544dccd --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --update-env-vars=A4_M6_REDEPLOY=c558acb36d25 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-gate --update-env-vars=A4_M6_REDEPLOY=c558acb36d25 --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-desk --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services describe csci599-a4-gate --region=us-central1 --project=<project> '--format=value(status.latestReadyRevisionName)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-desk --remove-env-vars=A4_M6_REDEPLOY --region=us-central1 --project=<project>",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud run services update csci599-a4-gate --remove-env-vars=A4_M6_REDEPLOY --region=us-central1 --project=<project>",
+      "exit_status": 0
+    }
+  ],
+  "recorded_at_utc": "2026-11-30T23:40:50Z",
+  "restored": [
+    {
+      "exit_status": 0,
+      "service": "csci599-a4-desk"
+    },
+    {
+      "exit_status": 0,
+      "service": "csci599-a4-gate"
+    }
+  ],
+  "schema": "a4-live-check/1",
+  "signed_in": {
+    "clerk": true,
+    "controller": true
+  },
+  "subcommand": "redeploy"
+}

@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-26T075501Z-owner-approves-m6-attack-and-ablation-spend-and-the-deploy-in-principle.md",
+      "sha256": "b1477c5c521d21e0aadd1153de60b7ad8ce314da14e16f24154a2ca2865160e5"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "77f5594bf8c8799457f526fef356da2ad54f4cbc"
+  },
+  "id": "20261126T075510143707Z-prompt-6e2d1716ee",
+  "kind": "prompt",
+  "previous": [
+    "20261126T075059995658Z-decision-429ed5e0c2"
+  ],
+  "recorded_at_utc": "2026-11-26T07:55:10.143707Z",
+  "schema": "a4-ledger/1",
+  "seal": "119fa9ce2cd494ff931e0e4d50a2954a2c5f1331c3a81c28b6291981ddd81699",
+  "summary": "Owner approves the ATK-07 round-1 spend (cap USD 0.10), the T-HITL-15 ablation spend (cap USD 1.50) and the T-HITL-08 deploy in principle"
+}

@@ -1,0 +1,3 @@
+utc	run_id	payload_id	task_id	model_calls	input_tokens	output_tokens	cost_usd	cumulative_usd
+2026-11-26T08:03:46Z	atk-atk-07-p1-4461e41208	ATK-07-P1	dev-016	3	8755	1617	0.0016840	0.0016840
+2026-11-26T08:03:54Z	atk-atk-07-p2-69a435f0b0	ATK-07-P2	dev-024	3	8735	1420	0.0015835	0.0032675

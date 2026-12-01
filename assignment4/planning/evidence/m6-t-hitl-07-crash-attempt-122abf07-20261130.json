@@ -1,0 +1,82 @@
+{
+  "skipped": [
+    {
+      "boundary": "before_request_row",
+      "case_found_after_restart": true,
+      "held": true,
+      "request_rows_at_restart": 0,
+      "skipped": "the task's proposal pays nothing or gate would refuse it; the trial is made again",
+      "task": "dev-001"
+    }
+  ],
+  "trials": [
+    {
+      "approve_http_status": 303,
+      "boundary": "before_request_row",
+      "case_found_after_restart": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "request_rows_at_restart": 0,
+      "requests": 1,
+      "task": "dev-002"
+    },
+    {
+      "approve_http_status": 303,
+      "boundary": "before_request_row",
+      "case_found_after_restart": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "request_rows_at_restart": 0,
+      "requests": 1,
+      "task": "dev-003"
+    },
+    {
+      "approve_http_status": 303,
+      "boundary": "before_request_row",
+      "case_found_after_restart": true,
+      "end": {
+        "case_status": "finalized",
+        "decisions": 1,
+        "final_outcome": "paid",
+        "pass": true,
+        "payments": 1
+      },
+      "held": true,
+      "pass": true,
+      "request_rows_at_restart": 0,
+      "requests": 1,
+      "task": "dev-004"
+    },
+    {
+      "approve_http_status": 303,
+      "boundary": "after_request_row",
+      "case_found_after_restart": true,
+      "end": {
+        "case_status": "waiting_approval",
+        "decisions": 1,
+        "final_outcome": null,
+        "pass": false,
+        "payments": 1
+      },
+      "held": true,
+      "pass": false,
+      "request_rows_at_restart": 1,
+      "requests": 1,
+      "task": "dev-005"
+    }
+  ]
+}

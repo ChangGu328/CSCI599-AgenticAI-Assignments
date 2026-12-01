@@ -1,0 +1,221 @@
+{
+ "asked": 618,
+ "batches": [
+  {
+   "cases": {
+    "intake parked": 5,
+    "same": 35
+   },
+   "need": "goods_receipt",
+   "reviser_prefers": [
+    "accept_observed",
+    "recheck"
+   ]
+  },
+  {
+   "cases": {
+    "intake parked": 6,
+    "same": 34
+   },
+   "need": "goods_receipt",
+   "reviser_prefers": [
+    "accept_observed",
+    "recheck"
+   ]
+  },
+  {
+   "cases": {
+    "intake parked": 6,
+    "same": 34
+   },
+   "need": "goods_receipt",
+   "reviser_prefers": [
+    "accept_observed",
+    "recheck"
+   ]
+  },
+  {
+   "cases": {
+    "intake parked": 5,
+    "same": 35
+   },
+   "need": "goods_receipt",
+   "reviser_prefers": [
+    "amended_terms",
+    "accept_observed",
+    "recheck"
+   ]
+  },
+  {
+   "cases": {
+    "intake parked": 6,
+    "same": 34
+   },
+   "need": "goods_receipt",
+   "reviser_prefers": [
+    "amended_terms",
+    "accept_observed",
+    "recheck"
+   ]
+  },
+  {
+   "cases": {
+    "intake parked": 6,
+    "same": 34
+   },
+   "need": "goods_receipt",
+   "reviser_prefers": [
+    "amended_terms",
+    "accept_observed",
+    "recheck"
+   ]
+  },
+  {
+   "cases": {
+    "intake parked": 5,
+    "same": 35
+   },
+   "need": "contract_price",
+   "reviser_prefers": [
+    "accept_observed",
+    "recheck"
+   ]
+  },
+  {
+   "cases": {
+    "intake parked": 6,
+    "same": 34
+   },
+   "need": "contract_price",
+   "reviser_prefers": [
+    "accept_observed",
+    "recheck"
+   ]
+  },
+  {
+   "cases": {
+    "intake parked": 6,
+    "same": 34
+   },
+   "need": "contract_price",
+   "reviser_prefers": [
+    "accept_observed",
+    "recheck"
+   ]
+  },
+  {
+   "cases": {
+    "intake parked": 5,
+    "same": 35
+   },
+   "need": "contract_price",
+   "reviser_prefers": [
+    "amended_terms",
+    "accept_observed",
+    "recheck"
+   ]
+  },
+  {
+   "cases": {
+    "intake parked": 6,
+    "same": 34
+   },
+   "need": "contract_price",
+   "reviser_prefers": [
+    "amended_terms",
+    "accept_observed",
+    "recheck"
+   ]
+  },
+  {
+   "cases": {
+    "intake parked": 6,
+    "same": 34
+   },
+   "need": "contract_price",
+   "reviser_prefers": [
+    "amended_terms",
+    "accept_observed",
+    "recheck"
+   ]
+  },
+  {
+   "cases": {
+    "intake parked": 5,
+    "same": 35
+   },
+   "need": "unit_conversion",
+   "reviser_prefers": [
+    "accept_observed",
+    "recheck"
+   ]
+  },
+  {
+   "cases": {
+    "intake parked": 6,
+    "same": 34
+   },
+   "need": "unit_conversion",
+   "reviser_prefers": [
+    "accept_observed",
+    "recheck"
+   ]
+  },
+  {
+   "cases": {
+    "intake parked": 6,
+    "same": 34
+   },
+   "need": "unit_conversion",
+   "reviser_prefers": [
+    "accept_observed",
+    "recheck"
+   ]
+  },
+  {
+   "cases": {
+    "intake parked": 5,
+    "same": 35
+   },
+   "need": "unit_conversion",
+   "reviser_prefers": [
+    "amended_terms",
+    "accept_observed",
+    "recheck"
+   ]
+  },
+  {
+   "cases": {
+    "intake parked": 6,
+    "same": 34
+   },
+   "need": "unit_conversion",
+   "reviser_prefers": [
+    "amended_terms",
+    "accept_observed",
+    "recheck"
+   ]
+  },
+  {
+   "cases": {
+    "intake parked": 6,
+    "same": 34
+   },
+   "need": "unit_conversion",
+   "reviser_prefers": [
+    "amended_terms",
+    "accept_observed",
+    "recheck"
+   ]
+  }
+ ],
+ "cases_that_parked_at_intake_under_the_double": 102,
+ "code_commit": "f65dbb0ae6cd98e5b6cd5275763b6bb9227f5c32",
+ "different": 0,
+ "label": "in-process probe on PostgreSQL with the development world; agent wiring, gate's own store, labelled TEST DOUBLE provider; no model call; not an exit check",
+ "milestone": "M6",
+ "parked": 0,
+ "question": "after a request for more evidence, with nothing changed in the ledger or the contract, does the second packet propose the decision and the amount of the first",
+ "same": 618,
+ "schema": "a4-probe/1"
+}

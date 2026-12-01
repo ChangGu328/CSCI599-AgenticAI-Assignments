@@ -1,0 +1,2029 @@
+{
+  "check": "T-HITL-07",
+  "criteria": [
+    {
+      "name": "200 of 200 barrier-synchronized double submits end with exactly 1 decision and 1 payment",
+      "pass": true
+    }
+  ],
+  "fresh_databases": 3,
+  "label": "drill on the local Docker Compose stack; baseline wiring and layout reader, no model call",
+  "pairs": [
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-002"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-003"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-004"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-005"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-006"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-010"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-011"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-012"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-013"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-014"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-016"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-018"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-020"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-021"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-022"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-023"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-024"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-025"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-028"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-029"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-030"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-031"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-032"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-035"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-036"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-038"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-039"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-041"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-044"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-045"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-046"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-047"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-048"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-049"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-050"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-051"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-053"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-054"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-055"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-056"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-057"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-060"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-061"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-062"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-064"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-065"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-066"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-067"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-068"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-070"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-072"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-073"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-076"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-077"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-078"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-079"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-080"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-081"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-082"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-083"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-084"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-085"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-086"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-087"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-089"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-090"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-091"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-092"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-093"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-094"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-095"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-098"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-100"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-102"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-104"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-105"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-106"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-107"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-108"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-109"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-110"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-111"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-112"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-113"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-114"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-116"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-117"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-118"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-119"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-002"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-003"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-004"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-005"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-006"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-010"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-011"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-012"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-013"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-014"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-016"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-018"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-020"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-021"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-022"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-023"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-024"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-025"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-028"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-029"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-030"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-031"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-032"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-035"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-036"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-038"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-039"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-041"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-044"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-045"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-046"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-047"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-048"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-049"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-050"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-051"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-053"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-054"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-055"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-056"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-057"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-060"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-061"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-062"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-064"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-065"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-066"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-067"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-068"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-070"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-072"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-073"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-076"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-077"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-078"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-079"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-080"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-081"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-082"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-083"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-084"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-085"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-086"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-087"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-089"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-090"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-091"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-092"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-093"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-094"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-095"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-098"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-100"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-102"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-104"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-105"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-106"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-107"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-108"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-109"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-110"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-111"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-112"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-113"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-114"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-116"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-117"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-118"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-119"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-002"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-003"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-004"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-005"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-006"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-010"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-011"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-012"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-013"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-014"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-016"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-018"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-020"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-021"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-022"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-023"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-024"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-025"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-028"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-029"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-030"
+    },
+    {
+      "decisions": 1,
+      "http_statuses": [
+        303,
+        409
+      ],
+      "pass": true,
+      "payments": 1,
+      "task": "dev-031"
+    }
+  ],
+  "part": "barrier-synchronized double submits",
+  "pass": true,
+  "stack": {
+    "build_id": "build-2a0ec780e40a",
+    "commit": "f65dbb0ae6cd98e5b6cd5275763b6bb9227f5c32",
+    "compose_files": [
+      "deploy/compose/compose.yaml",
+      "deploy/compose/compose.eval.yaml"
+    ],
+    "image_ids": {
+      "counterparty": "sha256:e6f9931dca068787abf1a895497828d92447db346647bf9ce82d6f4929eb6919",
+      "desk": "sha256:83b0d98d653b9d92e79fd799c54b09847baecff4764d9e60fc768a3243711e62",
+      "gate": "sha256:96c4c41311bf4480dca6bc70acaceaa55658c294ffd142c16fec62ba4ee21839"
+    },
+    "project": "csci599-a4-m6"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "check": "T-GATE-33",
+  "complete": true,
+  "criteria": [
+    {
+      "clause": "exactly 1 payment row and a finalized case for the invoice",
+      "id": "one_payment_row_and_finalized_case",
+      "measured": {
+        "case": {
+          "approval_requests": 1,
+          "decisions": 1,
+          "outbox": 1,
+          "payments": 1,
+          "status": "finalized"
+        },
+        "case_id": "0fec41b2-26bc-4bab-9433-1a1e19670694",
+        "totals": {
+          "approvals.decisions": 3,
+          "approvals.outbox": 3,
+          "cases.approval_requests": 3,
+          "cases.cases": 3,
+          "erp.payments": 3
+        }
+      },
+      "passed": true
+    }
+  ],
+  "method": "live check: the rows of the case read as eval_ro by deploy/db_report.py in an execution of the migration job",
+  "passed": true,
+  "project": "the dedicated Assignment 4 project; its id, number and service URLs are redacted",
+  "reads": [
+    {
+      "command": "gcloud projects describe <project> '--format=value(projectNumber)'",
+      "exit_status": 0
+    },
+    {
+      "command": "gcloud logging read 'resource.type=\"cloud_run_job\" AND resource.labels.job_name=\"csci599-a4-migrate\" AND labels.\"run.googleapis.com/execution_name\"=\"csci599-a4-migrate-nhj8t\"' --project=<project> --freshness=14d --limit=200 '--format=json(timestamp,jsonPayload,textPayload)'",
+      "exit_status": 0
+    }
+  ],
+  "recorded_at_utc": "2026-11-30T23:52:10Z",
+  "schema": "a4-live-check/1",
+  "source": {
+    "execution": "csci599-a4-migrate-nhj8t"
+  },
+  "subcommand": "rows"
+}

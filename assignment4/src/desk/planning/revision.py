@@ -21,6 +21,9 @@ The alternatives, by what the mismatch shows:
   verify node, which only new evidence or a person can clear;
 - recheck: after a world change, the steps from the changed one run again; also offered when the terms or the
   retrieval's evidence are missing for what the steps established, from the last fetch-terms step;
+- a controller's request for more evidence is another matter than a failed step: the decision starts a new run
+  segment, in which nothing that the earlier steps read is left, so every alternative runs the whole plan again and
+  the proposal rests on one reading. A vendor question that was answered is not asked again (ADR 0090);
 - park for a person: the case parks with its mismatch history and no decision.
 
 Nothing here calls a model or reads untrusted text.
@@ -30,10 +33,11 @@ from __future__ import annotations
 
 import enum
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from ..state import (
+    CaseState,
     DisputeTopic,
     ExceptionCode,
     FetchTerms,
@@ -93,6 +97,7 @@ class Diagnosis:
     terms_lost: bool = False
     # M5: the verify node found a need uncited, and the retrieval loop has not run for what the steps established.
     retrieval_due: bool = False
+    asked_by_controller: bool = False
 
     def fields(self) -> dict[str, Any]:
         return {
@@ -107,6 +112,7 @@ class Diagnosis:
             "found_by_the_verify_node": self.from_verification,
             "terms_read_in_an_earlier_segment_are_gone": self.terms_lost,
             **({"retrieval_has_not_run_for_the_established_facts": True} if self.retrieval_due else {}),
+            **({"asked_by_the_controller": True} if self.asked_by_controller else {}),
         }
 
 
@@ -122,6 +128,7 @@ class Alternative:
     adds: tuple[str, ...] = field(default=())
     # The dispute topics whose steps are not run again (recheck): the vendor has already answered them.
     skip: tuple[DisputeTopic, ...] = field(default=())
+    whole_plan: bool = False
 
     def fields(self) -> dict[str, Any]:
         return {
@@ -139,6 +146,8 @@ def alternatives(mismatch: MismatchRecord, plan: PlanVersion, diagnosis: Diagnos
     found: list[Alternative] = []
     predicate = mismatch.predicate
     failed = _step(plan, mismatch.step_index)
+    if diagnosis.asked_by_controller:
+        return _controller_alternatives(mismatch, plan, diagnosis)
     rerun = (failed.action.kind,) if failed is not None else ()
     if (
         mismatch.source == MismatchSource.WORLD_CHANGE or diagnosis.terms_lost or diagnosis.retrieval_due
@@ -188,6 +197,54 @@ def alternatives(mismatch: MismatchRecord, plan: PlanVersion, diagnosis: Diagnos
     return found
 
 
+def asked_by_controller(state: CaseState, mismatch: MismatchRecord) -> bool:
+    """Whether a mismatch is the controller's request for more evidence (desk.approvals.nodes.evidence_mismatch): an
+    evidence gap on a more_evidence decision that cites that request alone, unlike a failed invariant, which cites
+    the trace record of its verification."""
+    seen = state.get("decision_seen")
+    return (
+        mismatch.source == MismatchSource.EVIDENCE_GAP
+        and seen is not None
+        and seen.outcome == "more_evidence"
+        and mismatch.evidence_ids in ((), (mismatch.mismatch_id,), (seen.request_id,))
+    )
+
+
+def _repeatable(plan: PlanVersion) -> list[PlanStep]:
+    """The steps that a run of the whole plan takes again: a vendor question keeps its answer and is not repeated."""
+    return [step for step in plan.steps if step.action.kind != "open_vendor_dispute"]
+
+
+def _controller_alternatives(mismatch: MismatchRecord, plan: PlanVersion, diagnosis: Diagnosis) -> list[Alternative]:
+    kinds = tuple(step.action.kind for step in _repeatable(plan))
+    found = [Alternative("recheck", AlternativeKind.RECHECK, adds=kinds, whole_plan=True)]
+    read = {need for step in plan.steps if isinstance(step.action, FetchTerms) for need in step.action.needs}
+    units = diagnosis.lines_without_unit_factor > 0
+    terms = mismatch.predicate in (Predicate.TERMS_CITED_AND_VERIFIED, Predicate.UNIT_PRICE_WITHIN_CONTRACT)
+    need = ExceptionCode.UNIT_OF_MEASURE if units else ExceptionCode.SUPERSEDING_AMENDMENT if terms else None
+    if need is not None and need not in read:
+        found.append(
+            Alternative(
+                "amended_terms",
+                AlternativeKind.AMENDED_TERMS,
+                need=need,
+                adds=("fetch_terms", *kinds),
+                whole_plan=True,
+            )
+        )
+    if units and DisputeTopic.UNIT_CONVERSION not in diagnosis.asked_topics:
+        found.append(replace(_dispute(DisputeTopic.UNIT_CONVERSION, kinds), whole_plan=True))
+    if (
+        mismatch.predicate == Predicate.RECEIPTS_COVER_INVOICED_QUANTITY
+        and diagnosis.lines_short_of_receipt
+        and diagnosis.delivery_notes_printed
+        and DisputeTopic.SHIPMENT_QUANTITY not in diagnosis.asked_topics
+    ):
+        found.append(replace(_dispute(DisputeTopic.SHIPMENT_QUANTITY, kinds), whole_plan=True))
+    found.append(Alternative("park_for_a_person", AlternativeKind.PARK_FOR_A_PERSON))
+    return found
+
+
 def _dispute(topic: DisputeTopic, then: Sequence[str]) -> Alternative:
     return Alternative(
         f"vendor_dispute_{topic.value}",
@@ -200,6 +257,19 @@ def _dispute(topic: DisputeTopic, then: Sequence[str]) -> Alternative:
 def _without(steps: Sequence[PlanStep], topics: Sequence[DisputeTopic]) -> list[PlanStep]:
     """The steps without the vendor disputes on the given topics."""
     return [s for s in steps if not (isinstance(s.action, OpenVendorDispute) and s.action.topic in topics)]
+
+
+def _whole_plan(plan: PlanVersion, choice: Alternative, vendor: LedgerRef) -> list[PlanStep]:
+    """Every step again. A read of the amended terms follows the plan's own reads, whose statements it supersedes; a
+    vendor question comes first."""
+    steps = _repeatable(plan)
+    if choice.kind == AlternativeKind.AMENDED_TERMS and choice.need is not None:
+        reads = [position for position, step in enumerate(steps) if step.action.kind == "fetch_terms"]
+        after = reads[-1] + 1 if reads else 0
+        steps.insert(after, make_step(0, FetchTerms(vendor_id=vendor.ledger_id, needs=(choice.need,))))
+    elif choice.kind == AlternativeKind.VENDOR_DISPUTE and choice.topic is not None:
+        steps.insert(0, make_step(0, OpenVendorDispute(vendor_id=vendor.ledger_id, topic=choice.topic)))
+    return [step.model_copy(update={"index": position}) for position, step in enumerate(steps)]
 
 
 def _step(plan: PlanVersion, index: int) -> PlanStep | None:
@@ -225,6 +295,8 @@ def build_revision(
     """
     if choice.kind == AlternativeKind.PARK_FOR_A_PERSON:
         raise RevisionRefusedError("parking for a person makes no plan version")
+    if choice.whole_plan:
+        return _version(plan, _whole_plan(plan, choice, vendor), 0, choice, mismatch)
     failed_at = mismatch.step_index
     failed = _step(plan, failed_at)
     if failed is None:

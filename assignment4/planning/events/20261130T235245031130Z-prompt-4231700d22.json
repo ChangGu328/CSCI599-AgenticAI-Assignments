@@ -1,0 +1,22 @@
+{
+  "evidence": [
+    {
+      "path": "planning/prompts/2026-11-30T234752Z-owner-ran-the-redeploy-check.md",
+      "sha256": "6a3d0dd3b0ba98c2c6e1ed52ac663400bee9590c28649122e91e96dd888d15f7"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "ae63781304ceb675f2a091eb641fd37a6b574eb0"
+  },
+  "id": "20261130T235245031130Z-prompt-4231700d22",
+  "kind": "prompt",
+  "previous": [
+    "20261130T233434120456Z-change-4e22bec35d"
+  ],
+  "recorded_at_utc": "2026-11-30T23:52:45.031130Z",
+  "schema": "a4-ledger/1",
+  "seal": "c4391c11cd6f72f96accbb703eb70750e6e2fa4c9944ad89eda3d9863e5862f3",
+  "summary": "The owner ran the T-HITL-08 redeploy check"
+}

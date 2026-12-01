@@ -2448,6 +2448,7 @@ def drill_services(database: Any, trace: Any, gold: Row, search: Any) -> tuple[A
     from desk.agent.services import AgentPlanner, agent_services
     from desk.agent.source import PostgresAgentSource
     from desk.agent.terms import ReaderStatements
+    from desk.approvals.store import PostgresApprovalStore
     from desk.planning.planner import carrier_steps
     from desk.planning.vocabulary import make_step
     from desk.ports import CaseServices
@@ -2455,7 +2456,7 @@ def drill_services(database: Any, trace: Any, gold: Row, search: Any) -> tuple[A
     from desk.retrieval.loop import IterativeRetrieval, database_items
     from desk.retrieval.store import PostgresRoundStore
     from desk.state import PlanVersion
-    from desk.store import CaseStore, PostgresApprovalStore
+    from desk.store import CaseStore
 
     class PlannerDouble(AgentPlanner):
         """TEST DOUBLE planner: the plan that code builds from the same closed values; no model call. It has no

@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0086-a-thread-with-stored-writes-and-no-checkpoint-is-open.md",
+      "sha256": "389785b69c038695abbec8d4950714d2466b5e62e20a4f16a9d1edb813cb328e"
+    },
+    {
+      "path": "planning/evidence/m6-t-hitl-07-crash-attempt-e9ad9e90-20261130.json",
+      "sha256": "48fc0194b3cc43895578fa023186fcd24aa071f57db427ba7ed70587077b03a5"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "e9ad9e9057ad9b6ed91c33ad32b369491185888e"
+  },
+  "id": "20261130T224141045352Z-decision-31dfc138b0",
+  "kind": "decision",
+  "previous": [
+    "20261130T222119561928Z-decision-1d2f5a8ad2"
+  ],
+  "recorded_at_utc": "2026-11-30T22:41:41.045352Z",
+  "schema": "a4-ledger/1",
+  "seal": "5f3a0d2c5c0f0fe658ddaf5e5cdad4af7d1cc2af2feb5dd54dad960650064d86",
+  "summary": "ADR 0086: a thread whose step holds writes but no checkpoint is still open"
+}

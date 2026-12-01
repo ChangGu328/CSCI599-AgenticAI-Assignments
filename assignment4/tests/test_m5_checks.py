@@ -1607,7 +1607,7 @@ class ParkDrillTests(ReportCase):
                     mock.patch("desk.agent.source.PostgresAgentSource", mock.Mock(return_value=source)),
                     mock.patch("desk.retrieval.store.PostgresRoundStore", mock.Mock(return_value=store)),
                     mock.patch("desk.retrieval.loop.database_items", lambda database: lambda vendor, numbers: {}),
-                    mock.patch("desk.store.PostgresApprovalStore"),
+                    mock.patch("desk.approvals.store.PostgresApprovalStore"),
                     mock.patch("desk.store.CaseStore"),
                 ):
                     services, _ = m5.drill_services(None, writer(sink), gold, planning.BookSearch())

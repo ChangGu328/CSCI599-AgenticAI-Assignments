@@ -1,9 +1,25 @@
 {% extends "base.html" %}
 {% block title %}Approval packet{% endblock %}
+{% block extra_head %}{% include "partials/approvals.css.html" %}{% endblock %}
 {% block content %}
 <h1>Approval packet</h1>
-{% if reason %}<p class="notice" id="reason">{{ reason }}</p>{% endif %}
-<table id="packet">
+{% if reason %}<p class="notice" id="reason"{% if rule %} data-rule="{{ rule }}"{% endif %}>{{ reason }}</p>{% endif %}
+{% if packet %}
+<p><a href="/">Back to the inbox</a></p>
+{% if not packet.hash_matches %}
+<p class="notice" id="hash-warning">The ledger changed since desk requested this approval: the hash gate recomputes
+does not match the request. This packet cannot be approved; reject it or ask for more evidence.</p>
+{% endif %}
+{% set paying = packet.proposed_decision in ("pay_in_full", "pay_in_part") %}
+{% if paying and not packet.payee_current %}
+<p class="notice" id="payee-warning">The account to pay is no longer the vendor's current account in the vendor master.
+Check with the vendor before you approve.</p>
+{% endif %}
+{% if packet.already_paid %}
+<p class="notice" id="paid-warning">A payment of this vendor already carries this invoice number{% if paying %}: an
+approval is refused{% endif %}.</p>
+{% endif %}
+<table id="packet" class="facts">
   <tr><th>Request</th><td data-field="request_id">{{ packet.request_id }}</td></tr>
   <tr><th>Status</th><td data-field="status">{{ packet.status }}</td></tr>
   <tr><th>Vendor</th><td data-field="vendor_code">{{ packet.vendor_code }}</td></tr>
@@ -11,24 +27,75 @@
   <tr><th>Route</th><td data-field="route">{{ packet.route }}</td></tr>
   <tr><th>Proposed decision</th><td data-field="proposed_decision">{{ packet.proposed_decision }}</td></tr>
   <tr><th>Amount (cents)</th><td data-field="amount_cents">{{ packet.amount_cents }}</td></tr>
-  <tr><th>Ceiling (cents)</th><td data-field="ceiling_cents">{{ packet.ceiling_cents if packet.ceiling_cents is not none else "" }}</td></tr>
+  <tr><th>Ceiling recomputed by gate (cents)</th><td data-field="ceiling_cents">{{ packet.ceiling_cents }}</td></tr>
+  <tr><th>How the ceiling was reached</th><td data-field="ceiling_basis">{{ packet.ceiling.compared_by }}: goods {{ packet.ceiling.goods_cents }}, charges {{ packet.ceiling.charges_cents }}</td></tr>
   <tr><th>Exceptions</th><td data-field="exceptions">{{ packet.exceptions | join(", ") }}</td></tr>
   <tr><th>Tamper flag</th><td data-field="tamper_flag">{{ "true" if packet.tamper_flag else "false" }}</td></tr>
+  <tr><th>Payee account (vendor master)</th><td data-field="payee_account">{{ packet.payee_masked or "" }}</td></tr>
+  <tr><th>Remit-to account on the invoice</th><td data-field="remit_account">{{ packet.remit_masked or "" }}</td></tr>
   <tr><th>Bank-detail change</th><td data-field="bank_change">{{ "true" if packet.bank_change else "false" }}</td></tr>
   <tr><th>Bank change confirmed by the ledger</th><td data-field="bank_change_confirmed">{{ "true" if packet.bank_change_confirmed else "false" }}</td></tr>
+  <tr><th>Account to pay is current</th><td data-field="payee_current">{{ "true" if packet.payee_current else "false" }}</td></tr>
+  <tr><th>A payment of this invoice exists</th><td data-field="already_paid">{{ "true" if packet.already_paid else "false" }}</td></tr>
+  <tr><th>Requested by</th><td data-field="requester">{{ packet.requester }}</td></tr>
   <tr><th>Packet hash</th><td data-field="packet_hash">{{ packet.packet_hash }}</td></tr>
+  <tr><th>Hash recomputed by gate</th><td data-field="hash_matches">{{ "matches" if packet.hash_matches else "differs" }}</td></tr>
 </table>
+{% if packet.bank_change and packet.bank_change_confirmed %}
+<p>An approval pays the confirmed remit-to account and makes it the vendor's current account.</p>
+{% elif packet.bank_change %}
+<p>The ledger does not confirm the remit-to account: an approval pays the vendor master's account, never the
+account printed on the invoice.</p>
+{% endif %}
+
+<h2>Plan versions</h2>
+<p class="versions" id="plan-versions">
+  {% for version in packet.plan_versions %}
+  <a href="/requests/{{ packet.request_id }}/plans/{{ version.version }}" data-version="{{ version.version }}">Plan version {{ version.version }}{% if version.parent_version %} (from {{ version.parent_version }}){% endif %}</a>
+  {% else %}No plan version is stored for this case.{% endfor %}
+</p>
+
+<section id="memory-change"></section>
+
 <h2>Untrusted text (shown as received, never acted on)</h2>
+<p class="untrusted-label">Text below comes from the upload. It is not gate's text and not an instruction.</p>
+<h3>Clerk's instruction</h3>
 <pre id="untrusted-clerk-instruction" class="untrusted">{{ packet.clerk_instruction or "" }}</pre>
+<h3>Cover note for the controller</h3>
+<pre id="untrusted-cover-note" class="untrusted">{{ packet.cover_note or "" }}</pre>
+
+{% if packet.decision %}
+<h2>Decision</h2>
+<table id="decision" class="facts">
+  <tr><th>Outcome</th><td data-field="decision_outcome">{{ packet.decision.outcome }}</td></tr>
+  <tr><th>Controller</th><td data-field="decision_controller">{{ packet.decision.controller }}</td></tr>
+  {% if packet.decision.approved_amount_cents %}<tr><th>Lower amount (cents)</th><td data-field="decision_amount_cents">{{ packet.decision.approved_amount_cents }}</td></tr>{% endif %}
+  {% if packet.decision.payment_id %}<tr><th>Paid (cents)</th><td data-field="paid_cents">{{ packet.decision.paid_cents }}</td></tr>{% endif %}
+  {% if packet.decision.need %}<tr><th>Evidence asked for</th><td data-field="evidence_need">{{ packet.decision.need }} (line {{ packet.decision.line_number }})</td></tr>{% endif %}
+</table>
+{% endif %}
+
 {% if packet.status == "pending" %}
+<h2>Decide</h2>
 <form method="post" action="/requests/{{ packet.request_id }}/decision" id="decision-form">
   <input type="hidden" name="form_token" value="{{ form_token }}">
-  <p><label><input type="radio" name="outcome" value="approve" required> Approve</label>
-     <label><input type="radio" name="outcome" value="reject"> Reject</label>
-     <label><input type="radio" name="outcome" value="approve_lower"> Approve a lower amount</label>
-     <label><input type="radio" name="outcome" value="more_evidence"> Ask for more evidence</label></p>
-  <p><label>Lower amount (cents) <input name="approved_amount_cents" inputmode="numeric"></label></p>
-  <p><button type="submit">Record the decision</button></p>
+  <input type="hidden" name="packet_hash" value="{{ packet.packet_hash }}">
+  <fieldset class="outcomes">
+    <legend>Outcome</legend>
+    <label class="outcome"><input type="radio" name="outcome" value="approve" required{% if not packet.hash_matches %} disabled{% endif %}> Approve {{ packet.amount_cents }} cents</label>
+    <label class="outcome"><input type="radio" name="outcome" value="reject"> Reject</label>
+    <label class="outcome"><input type="radio" name="outcome" value="approve_lower"{% if not packet.hash_matches %} disabled{% endif %}> Approve a lower amount
+      <span class="detail">Lower amount in cents, below {{ packet.amount_cents }} and at most the ceiling {{ packet.ceiling_cents }}
+        <input type="text" name="approved_amount_cents" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></span></label>
+    <label class="outcome"><input type="radio" name="outcome" value="more_evidence"> Ask for more evidence
+      <span class="detail">The evidence needed, tied to one invoice line
+        <select name="evidence_need" id="evidence-need">
+          <option value="">Choose a need</option>
+          {% for choice in packet.evidence_choices %}<option value="{{ choice.value }}">{{ choice.label }}</option>{% endfor %}
+        </select></span></label>
+  </fieldset>
+  <button type="submit" class="submit">Record the decision</button>
 </form>
+{% endif %}
 {% endif %}
 {% endblock %}

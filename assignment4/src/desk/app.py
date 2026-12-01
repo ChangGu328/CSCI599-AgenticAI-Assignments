@@ -59,6 +59,7 @@ from servicekit.web import (
     unavailable,
 )
 
+from .approvals.store import PostgresApprovalStore
 from .baseline import RulesDecisionMaker
 from .casework import WIRINGS, CaseRunner
 from .evidence import CaseEvidenceReader, PostgresEvidenceReader
@@ -82,7 +83,7 @@ from .segments import (
     run_resume,
 )
 from .state import ParkReason
-from .store import CaseStore, Ledger, PostgresApprovalStore, UploadDates
+from .store import CaseStore, Ledger, UploadDates
 from .tracepanel import CaseTraceReader, panel_columns
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
@@ -376,6 +377,7 @@ def create_app(
             data=data,
             pages=pages,
             clerk_instruction=fields.get("clerk_instruction", "")[:5_000],
+            cover_note=fields.get("cover_note", "")[:COVER_NOTE_LIMIT],
             clerk=str(signed_in_user(request)),
             dates=dates,
             run_id=_run_id(fields.get("run_id")),
@@ -403,6 +405,11 @@ def create_app(
             request_id = uuid.UUID(str(body["request_id"]))
         except (ValueError, KeyError, TypeError):
             return JSONResponse({"error": "refused", "reason": "a request_id is required"}, status_code=400)
+        if set(body) != {"request_id"}:
+            # The resume value carries the request id only (ADR 0017 item 2c; ADR 0081 item 10): a value that claims a
+            # decision, an amount or anything else is refused before any case is touched.
+            reason = "the resume carries the request_id only; other fields are refused"
+            return JSONResponse({"error": "refused", "reason": reason}, status_code=400)
         if ports.case_store is None:
             return unavailable("the case store is not configured")
         case_store = ports.case_store
@@ -495,6 +502,8 @@ def create_app(
 
 
 DATE_FIELDS = ("case_date", "invoice_received_date", "scheduled_payment_run_date")
+# The cover note for the controller is kept to this many characters (ADR 0081).
+COVER_NOTE_LIMIT = 2_000
 
 
 def _date(value: str | None) -> datetime.date | None:

@@ -1,0 +1,26 @@
+{
+  "evidence": [
+    {
+      "path": "planning/decisions/0089-the-limits-that-the-third-audit-of-m6-left.md",
+      "sha256": "ca1a49c21cf3f255137c9abb4932b4e67911a2a9f311ad8eedaffa35ceb860b9"
+    },
+    {
+      "path": "planning/evidence/m6-exit-audit-3-20261201.json",
+      "sha256": "8c6db55c40a0ce98bf8994f66676b8ea5ce1d825b758722b58dfd203d4288f8e"
+    }
+  ],
+  "git": {
+    "branch": "a4/m6-approvals",
+    "dirty": true,
+    "revision": "acd4f6dc3db5177ff350aeb763d5ba86b48d8e9a"
+  },
+  "id": "20261201T012154752826Z-decision-8e77416d15",
+  "kind": "decision",
+  "previous": [
+    "20261201T004006300323Z-decision-659de4eb15"
+  ],
+  "recorded_at_utc": "2026-12-01T01:21:54.752826Z",
+  "schema": "a4-ledger/1",
+  "seal": "5cb74c3796b098367f08ad87bbe8f45648d99fddeb06239229da21786e79f93c",
+  "summary": "ADR 0089: the limits that the third audit of M6 left"
+}
