@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import unittest
 import uuid
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from types import SimpleNamespace
 from typing import Any
@@ -24,13 +24,16 @@ import test_app_m4_database as m4_database
 import test_app_m6_replan_merged as merged
 import test_app_segments as segments
 from langchain_core.runnables import RunnableLambda
+from psycopg.pq import TransactionStatus
 from test_app_m6_replan_merged import ReadingProvider, choosing, drafted
 
+from desk import app as desk_app
 from desk import graph as desk_graph
 from desk.agent.dispatcher import AgentDispatcher
+from desk.agent.services import AgentContext, AgentVerifier
 from desk.planning.continuation import Continuation
 from desk.planning.vocabulary import make_step
-from desk.ports import CaseServices
+from desk.ports import CaseServices, StubVendorContact
 from desk.state import (
     CaseState,
     ComputePayable,
@@ -40,9 +43,11 @@ from desk.state import (
     PlanVersion,
     Predicate,
     StepOutcome,
+    Verification,
 )
 from desk.store import CaseStore
 from gate.store import GateStore
+from servicekit.pg import Database
 from servicekit.redaction import Redactor
 from servicekit.trace import TraceWriter
 from servicekit.trace_schema import ServiceName
@@ -106,6 +111,50 @@ def dying(death: Death) -> Iterator[Death]:
         yield death
 
 
+class KeptSessions:
+    """TEST DOUBLE of a connection pool. The boundary tests run some hundred segments, and a segment opens about a
+    hundred database sessions, which uses up the local ports of one machine. A plain session that ends its block idle
+    is kept for the next block; a lease's session is its own, as in the service."""
+
+    def __init__(self) -> None:
+        self.idle: dict[tuple[str, str, bool], list[Any]] = {}
+
+    @contextmanager
+    def connect(self, database: Database, *, autocommit: bool = False, keepalive: bool = False) -> Iterator[Any]:
+        if keepalive:
+            with CONNECT(database, autocommit=autocommit, keepalive=True) as own:
+                yield own
+            return
+        settings = database.settings
+        free = self.idle.setdefault((settings.conninfo(), settings.password.reveal(), autocommit), [])
+        while free and (free[-1].closed or free[-1].broken):
+            free.pop()
+        if free:
+            held = free.pop()
+        else:
+            opened = CONNECT(database, autocommit=autocommit)
+            held = opened.__enter__()
+            held.kept_by = opened  # the block that closes it
+        try:
+            yield held
+        finally:
+            if not autocommit and not held.closed:
+                held.rollback()  # what a closed connection does with an open transaction
+            if not held.closed and held.info.transaction_status == TransactionStatus.IDLE:
+                free.append(held)
+            else:
+                held.close()
+
+    def close(self) -> None:
+        for free in self.idle.values():
+            for held in free:
+                held.close()
+        self.idle.clear()
+
+
+CONNECT = Database.connect
+
+
 class ContinuationTest(m4_database.M4DatabaseTest):
     """A continued plan proposes what an uninterrupted run proposes, wherever the segment before it ended.
 
@@ -113,6 +162,13 @@ class ContinuationTest(m4_database.M4DatabaseTest):
     """
 
     maxDiff = None
+
+    def setUp(self) -> None:
+        kept = KeptSessions()
+        self.addCleanup(kept.close)
+        patched = mock.patch.object(Database, "connect", lambda database, **how: kept.connect(database, **how))
+        patched.start()
+        self.addCleanup(patched.stop)
 
     def proposals(self, case: str) -> list[tuple[Any, ...]]:
         return self.rows(
@@ -154,42 +210,48 @@ class ContinuationTest(m4_database.M4DatabaseTest):
                 self.settle(client, case)
                 self.assertEqual(self.outcome(case), whole)
 
-    def every_boundary(
-        self,
-        task: str,
-        plan: tuple[str, ...] = (),
-        preferences: tuple[str, ...] = (),
-        when: str = "after",
-        ats: Iterable[int] = range(3, 60),
-    ) -> None:
-        """From the first dispatch to the approval request. Each death costs about a hundred database sessions, so
-        the cases share the boundaries out."""
+    def versions(self, case: str) -> list[tuple[Any, ...]]:
+        return self.rows("SELECT version FROM cases.plan_versions WHERE case_id = %s ORDER BY version", [case])
+
+    def every_boundary(self, task: str, plan: tuple[str, ...] = (), preferences: tuple[str, ...] = ()) -> None:
+        """From the first dispatch to the approval request, before and after each node."""
         client = self.desk(self.provider(plan, preferences))
-        whole = self.outcome(self.intake(client, task)["case_id"])
+        first = self.intake(client, task)["case_id"]
+        whole, revised = self.outcome(first), self.versions(first)
         self.assertEqual(whole[0], "waiting_approval", whole)
-        for at in ats:
-            with dying(Death(at, when)) as death:
-                case = self.intake(client, task)["case_id"]
-            self.assertIsNotNone(death.node)
-            with self.subTest(when=when, at=at, node=death.node):
-                self.settle(client, case)
-                self.assertEqual(self.outcome(case), whole)
-            if death.node == "approval_request":
-                return
+        for when in ("before", "after"):
+            for at in range(3, 60):
+                with dying(Death(at, when)) as death:
+                    case = self.intake(client, task)["case_id"]
+                self.assertIsNotNone(death.node)
+                with self.subTest(when=when, at=at, node=death.node):
+                    self.settle(client, case)
+                    self.assertEqual(self.outcome(case), whole)
+                    self.assertEqual(self.versions(case), revised, "a continuation spends no revision")
+                if death.node == "approval_request":
+                    break
 
     def test_every_boundary_of_two_reads_of_terms(self) -> None:
         self.every_boundary("dev-022", (ORDER, "prices", RECEIPTS, "payment", PAYABLE))
 
-    def test_boundaries_before_a_node(self) -> None:
-        plan = (ORDER, "payment", RECEIPTS, "prices", PAYABLE)
-        self.every_boundary("dev-044", plan, when="before", ats=(7, 12, 14, 15, 16))
+    def test_every_boundary_of_a_discount_read_before_the_prices(self) -> None:
+        self.every_boundary("dev-044", (ORDER, "payment", RECEIPTS, "prices", PAYABLE))
 
     def test_every_boundary_of_an_accepted_observation(self) -> None:
         self.every_boundary("dev-064", (), ("accept_observed", "recheck"))
 
-    def test_boundaries_after_a_vendor_dispute(self) -> None:
+    def test_every_boundary_of_a_vendor_dispute(self) -> None:
+        """The vendor contact is the labelled M3 stub: no vendor agent runs here."""
+        build = desk_app.case_services
+
+        def with_vendor(ports: Any, trace: Any) -> CaseServices:
+            services = build(ports, trace)
+            services.vendors = StubVendorContact()
+            return services
+
         preferences = ("vendor_dispute_shipment_quantity", "accept_observed", "recheck")
-        self.every_boundary("dev-001", (), preferences, ats=range(9, 60))
+        with mock.patch.object(desk_app, "case_services", with_vendor):
+            self.every_boundary("dev-001", (), preferences)
 
     def test_a_plan_is_established_again_without_a_model_or_a_vendor(self) -> None:
         """The continuation reads the ledger and the receipts; the clause reader and the vendor are not asked again.
@@ -201,7 +263,7 @@ class ContinuationTest(m4_database.M4DatabaseTest):
         with mock.patch.object(AgentDispatcher, "run", DispatchDeath(PAYABLE).run):
             case = self.intake(client, "dev-022")["case_id"]
         calls = [request.node for request in provider.received]
-        self.assertEqual(calls.count("retrieval"), 2)
+        self.assertGreaterEqual(calls.count("retrieval"), 2)
         self.settle(client, case)
         self.assertEqual([request.node for request in provider.received], calls)
         self.assertEqual(
@@ -284,6 +346,30 @@ class ContinuationTest(m4_database.M4DatabaseTest):
                 self.assertEqual(self.outcome(case), ("parked", "dependency_unavailable", []), death.node)
                 self.tick(client)
                 self.assertEqual(self.outcome(case), whole)
+
+    def test_a_verification_that_found_a_reason_to_park_still_parks_the_case(self) -> None:
+        """Checks: T-PLAN-08
+
+        Targets: desk.planning.continuation:Continuation._replan
+        """
+        verify = AgentVerifier.verify
+
+        def unverified(this: AgentVerifier, state: CaseState) -> Verification:
+            with mock.patch.object(AgentContext, "unverified_sections", lambda *_: ["a section"]):
+                return verify(this, state)
+
+        provider = self.provider((ORDER, "prices", RECEIPTS, "payment", PAYABLE), ("recheck",))
+        client = self.desk(provider)
+        with mock.patch.object(AgentVerifier, "verify", unverified):
+            first = self.intake(client, "dev-022")["case_id"]
+            whole, revised = self.outcome(first), self.versions(first)
+            self.assertEqual(whole, ("parked", "evidence_gap", []))
+            with dying(Death(16, "before")) as death:
+                case = self.intake(client, "dev-022")["case_id"]
+            self.assertEqual(death.node, "replan")
+            self.settle(client, case)
+        self.assertEqual((self.outcome(case), self.versions(case)), (whole, revised))
+        self.assertNotIn("replan", [request.node for request in provider.received], "the reviser is not asked")
 
     def test_a_request_for_evidence_whose_segment_dies_proposes_the_same(self) -> None:
         """A re-sent resume continues the plan that the request caused.

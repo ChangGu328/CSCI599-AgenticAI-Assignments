@@ -15,8 +15,8 @@ segment:
 - when the steps cannot be established again, the case parks; desk's tick starts a case again that parked for a
   dependency, with a new plan and new reads. Nothing is proposed from a part of what the plan established.
 
-The guard does nothing while one segment runs the whole plan, and nothing for a dispatcher whose steps keep no memory
-(the M3 stubs and the rules-only baseline).
+The guard does nothing while one segment runs the whole plan, and nothing for a dispatcher that cannot observe a step
+again.
 """
 
 from __future__ import annotations
